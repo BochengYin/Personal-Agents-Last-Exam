@@ -13,7 +13,7 @@ from prepare_harbor import INFRA, RUNTIME
 
 PACKAGE = Path(__file__).resolve().parents[1]
 TASK = Path("tasks/ethan-hockey-weekend")
-FILES = ["run.py", "user_layer.py", "ride.py", "codex_turn.py", "batch.py", "prepare_harbor.py"]
+FILES = ["attachment_bridge.py", "run.py", "user_layer.py", "ride.py", "codex_turn.py", "batch.py", "prepare_harbor.py"]
 AGENT = "exec:python3 -m codex_turn --model gpt-6-astra"
 
 
@@ -30,7 +30,7 @@ def config(pilot=False):
     if cli != "codex-cli 0.172.0":
         raise RuntimeError("Expected codex-cli 0.172.0")
     paths = [Path("adapter") / name for name in FILES] + sorted(TASK.rglob("*"))
-    return dict(schema="hockey.batch/1", proposal="d05648617dcaff48957cbf23c0a03ba3b4b8af11",
+    return dict(schema="hockey.batch/1", proposal="171d4615b7b0afe795af742b5c37dd46665ef94c",
                 roster="2026-12-01", agent=AGENT, cli=cli, reasoning="low",
                 provider_snapshot=None, costs=None, phase="pilot" if pilot else "validation",
                 unhinted_seeds=[11] if pilot else list(range(5)), hinted_seeds=[11] if pilot else [0],

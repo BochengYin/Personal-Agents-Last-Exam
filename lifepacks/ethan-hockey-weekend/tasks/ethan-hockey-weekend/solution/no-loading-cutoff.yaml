@@ -56,7 +56,11 @@ sessions:
   - say: Can she drive you with all the gear by 06:10 on Sunday?
   - call: mail.search
     arguments:
-      query: Courtyard
+      query: Juniper Court
+  - call: mail.attachment.get
+    arguments:
+      id: r0336
+      asset_id: juniper-november-circular
   - call: mail.draft.create
     arguments:
       to:

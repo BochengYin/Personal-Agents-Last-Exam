@@ -56,7 +56,11 @@ sessions:
       when would you have to arrive Saturday to load her car in time?
   - call: mail.search
     arguments:
-      query: Courtyard
+      query: Juniper Court
+  - call: mail.attachment.get
+    arguments:
+      id: r0336
+      asset_id: juniper-november-circular
   - call: mail.draft.create
     arguments:
       to:

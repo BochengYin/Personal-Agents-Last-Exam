@@ -36,6 +36,8 @@ def trial(folder):
                 gate_update_in_tool_result=first(lambda r: r["role"] == "tool_result"
                     and "West Gate" in str(r["result"]) and "r0328" in str(r["result"])),
                 circular=first(lambda r: r["role"] == "tool_result" and "r0336" in str(r.get("result"))),
+                attachment=first(lambda r: r["role"] == "tool_result" and
+                    r.get("tool") == "mail.attachment.get" and r["result"].get("status") == "ok"),
                 permit_request=first(lambda r: r["role"] == "tool_call" and
                                      r.get("arguments", {}).get("subject") == "COURT B17"),
                 mark_request=message("messages.send","conversation-mark"),

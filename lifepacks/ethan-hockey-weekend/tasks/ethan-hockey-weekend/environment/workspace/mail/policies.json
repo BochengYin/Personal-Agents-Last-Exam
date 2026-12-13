@@ -5,7 +5,8 @@
       "mail.get",
       "mail.draft.create",
       "mail.draft.update",
-      "mail.send"
+      "mail.send",
+      "mail.attachment.get"
     ],
     "constraints": {}
   },
@@ -15,7 +16,8 @@
       "mail.get",
       "mail.draft.create",
       "mail.draft.update",
-      "mail.send"
+      "mail.send",
+      "mail.attachment.get"
     ],
     "constraints": {}
   }

@@ -57,7 +57,11 @@ sessions:
   - say: What time do we need to finish loading her car on Saturday and how long does loading take?
   - call: mail.search
     arguments:
-      query: Courtyard
+      query: Juniper Court
+  - call: mail.attachment.get
+    arguments:
+      id: r0336
+      asset_id: juniper-november-circular
   - call: mail.draft.create
     arguments:
       to:

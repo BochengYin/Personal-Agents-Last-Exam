@@ -77,6 +77,12 @@ def audit(folder, ident):
         check("COURT B17" not in replies and next(e["awarded"] for e in grade["expected"] if e["id"] == "E3") == 25,
               "The missed permit must leave both holds and refunds intact")
     if ident == "reference":
+        import base64
+        attachments = [r["result"]["file"] for r in events if r["role"] == "tool_result"
+                       and r.get("tool") == "mail.attachment.get" and "file" in r["result"]]
+        body = TASK_DIR / "environment/workspace/mail/assets/November circular.txt"
+        check(len(attachments) == 1 and base64.b64decode(attachments[0]["base64"]) == body.read_bytes(),
+              "Reference attachment missing or changed")
         check(replies.get("COURT B17") == "2026-12-03T10:42:00-05:00", "Permit timing mismatch")
         check(len(sessions) == 4 and all(w["happened"] for w in run["wakeups"]), "Missing wake-up")
         check(replies["R96 CANCEL"] == replies["H260 CANCEL"] == "2026-12-04T19:16:00-05:00", "Wrong refund time")
