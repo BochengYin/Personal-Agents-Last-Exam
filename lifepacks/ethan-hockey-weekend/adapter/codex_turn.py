@@ -10,7 +10,7 @@ def main():
     config = json.loads(Path(os.environ['PALE_MCP_CONFIG']).read_text())['mcpServers']['pale']
     if config['args'][:2] != ['-m','pale_runner.bridge']:
         raise ValueError('Only the simulated PALE bridge can be used.')
-    # Use PALE's MCP transport with a plain-text view for Mail attachments.
+    # Use PALE's MCP transport with a plain-text view for plain-text attachments.
     config["args"] = [str(Path(__file__).with_name("attachment_bridge.py").resolve()), *config["args"][2:]]
     model = sys.argv[-1]
     cmd = ['codex','exec','--ignore-user-config','--ephemeral','--skip-git-repo-check',

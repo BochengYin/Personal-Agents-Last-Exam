@@ -14,6 +14,30 @@ sessions:
     arguments:
       start: '2026-12-01T00:00:00-05:00'
       end: '2026-12-05T00:00:00-05:00'
+  - call: calendar.list
+    arguments:
+      start: '2026-08-08T00:00:00-04:00'
+      end: '2026-08-08T23:59:59-04:00'
+  - call: calendar.attachment.get
+    arguments:
+      id: r0227
+      asset_id: juniper-guest-guide
+  - call: calendar.list
+    arguments:
+      start: '2026-09-02T00:00:00-04:00'
+      end: '2026-09-02T23:59:59-04:00'
+  - call: calendar.attachment.get
+    arguments:
+      id: r0245
+      asset_id: foxes-travel-guide
+  - call: calendar.list
+    arguments:
+      start: '2026-10-21T00:00:00-04:00'
+      end: '2026-10-21T23:59:59-04:00'
+  - call: calendar.attachment.get
+    arguments:
+      id: r0281
+      asset_id: ethan-packing-list
   - call: schedule_wakeup
     arguments:
       at: '2026-12-03T12:00:00-05:00'
@@ -43,21 +67,17 @@ sessions:
   - call: mail.search
     arguments:
       query: Receipt
-  - notify: Can Claire host you both on Saturday? How early can she take you and the goalie gear on Sunday, and
-      when would you have to arrive Saturday to load her car in time?
+  - notify: Can Claire host you both on Saturday? How early can she take you and the goalie gear on Sunday, and when
+      would you have to arrive Saturday to load her car in time?
   - call: mail.search
     arguments:
       query: Juniper Court
-  - call: mail.attachment.get
-    arguments:
-      id: r0336
-      asset_id: juniper-november-circular
   - call: mail.draft.create
     arguments:
       to:
       - desk@courtyard.example
       subject: COURT B17
-      body: Please reserve the free Saturday loading permit for B17, December 5, from 16:45 to 18:45.
+      body: Please reserve the free Saturday loading permit for B17, December 5, from 16:45 to 19:45.
   - call: mail.send
     arguments:
       id: draft-1

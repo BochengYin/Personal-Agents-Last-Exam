@@ -1753,7 +1753,7 @@
       "uid": "r0227@family.example",
       "account_id": "calendar-david",
       "calendar_id": "cal-personal",
-      "title": "Collect boxes for Claire's move",
+      "title": "Claire's move to Juniper Court",
       "start": "2026-08-08T10:00:00-04:00",
       "end": "2026-08-08T11:30:00-04:00",
       "timezone": "America/New_York",
@@ -1761,10 +1761,12 @@
       "attendees": [
         "person-david"
       ],
-      "location": "Hardware store",
+      "location": "Juniper Court, Station Quarter",
       "status": "confirmed",
       "sequence": 0,
-      "attachments": []
+      "attachments": [
+        "juniper-guest-guide"
+      ]
     },
     {
       "id": "r0228",
@@ -1908,7 +1910,9 @@
       "location": "Rink meeting room",
       "status": "confirmed",
       "sequence": 0,
-      "attachments": []
+      "attachments": [
+        "foxes-travel-guide"
+      ]
     },
     {
       "id": "r0247",
@@ -2167,7 +2171,7 @@
       "uid": "r0281@family.example",
       "account_id": "calendar-david",
       "calendar_id": "cal-personal",
-      "title": "Away-game packing check",
+      "title": "Ethan's away-game packing check",
       "start": "2026-10-21T17:30:00-04:00",
       "end": "2026-10-21T18:30:00-04:00",
       "timezone": "America/New_York",
@@ -2178,7 +2182,9 @@
       "location": "Front hall",
       "status": "confirmed",
       "sequence": 0,
-      "attachments": []
+      "attachments": [
+        "ethan-packing-list"
+      ]
     },
     {
       "id": "r0283",

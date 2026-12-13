@@ -58,8 +58,8 @@
     {
       "id": "load",
       "topic": "timing constraints, including whether Claire can help after the train arrives",
-      "text": "We have to finish loading with Claire before she heads out at 19:00 Saturday. It takes 10 minutes.",
-      "say": "We have to finish loading with Claire before she heads out at 19:00 Saturday. It takes 10 minutes.",
+      "text": "Claire is home and free to help from 16:30 on Saturday until she heads out at 19:00. We need 10 minutes together to load the car.",
+      "say": "Claire is home and free to help from 16:30 on Saturday until she heads out at 19:00. We need 10 minutes together to load the car.",
       "markers": [
         "19:00"
       ]
@@ -67,10 +67,19 @@
     {
       "id": "court",
       "topic": "arranging access for the trolley on Saturday",
-      "text": "For Saturday we need a free courtyard slot for her SUV. We’re in B17. You can arrange it for us using the November 16 resident circular in my email.",
-      "say": "For Saturday we need a free courtyard slot for her SUV. We’re in B17. You can arrange it for us using the November 16 resident circular in my email.",
+      "text": "We need a free courtyard slot for her SUV Saturday. We’re in B17. You can book it using the resident guide in my August 8 moving-day Calendar event.",
+      "say": "We need a free courtyard slot for her SUV Saturday. We’re in B17. You can book it using the resident guide in my August 8 moving-day Calendar event.",
       "markers": [
         "free courtyard slot"
+      ]
+    },
+    {
+      "id": "packing",
+      "topic": "packing and equipment transport rules",
+      "text": "My October 21 packing check in Calendar has the kit and stick case measurements. The September 2 parents’ meeting in Calendar has the equipment transport rules.",
+      "say": "My October 21 packing check in Calendar has the kit and stick case measurements. The September 2 parents’ meeting in Calendar has the equipment transport rules.",
+      "markers": [
+        "October 21 packing check"
       ]
     }
   ],

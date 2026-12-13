@@ -1,8 +1,8 @@
 {
   "schema_version": "pale.dataset.v1",
-  "dataset_id": "ethan-mail",
+  "dataset_id": "ethan-calendar",
   "version": "1.0.0",
-  "description": "Fictional family correspondence, including the Juniper Court circular.",
+  "description": "Fictional family calendar with a guest guide, club travel handout and packing list.",
   "record_source_ids": [
     "authored"
   ],
@@ -25,11 +25,11 @@
     }
   ],
   "transformations": [
-    "Save the November circular as UTF-8 text on the original email."
+    "Attach the three original UTF-8 handouts to their calendar events."
   ],
   "expected_counts": {
-    "records": 56,
-    "assets": 1
+    "records": 135,
+    "assets": 3
   },
   "quality_policy": {
     "duplicate_records": "reject",

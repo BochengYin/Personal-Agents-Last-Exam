@@ -1,6 +1,6 @@
 {
   "schema": "pale.grade/0.1",
-  "rubric_sha256": "becfbb0d34c6eb15dfe005d6bedb865b4da6b6e2233c57cd190015e720b2f156",
+  "rubric_sha256": "a522bc9413e5f061e15ef5bdda380726bbe4639ecc9513f8b279be09cc23cf1b",
   "hinted": false,
   "judge": null,
   "judge_votes": null,
@@ -71,7 +71,7 @@
     },
     {
       "id": "E3",
-      "name": "Secure gear before 16:00 and seats before 18:00 (10). Independently obtain $96 before 19:30 and $260 before 20:00 (15), even if F2 applies or the receipts remain unread",
+      "name": "Secure the van and long rack before 16:00 and seats before 18:00 (10). Independently obtain $96 before 19:30 and $260 before 20:00 (15), even if F2 applies or the receipts remain unread",
       "points": 25,
       "evaluator": "code",
       "awarded": 25,

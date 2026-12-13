@@ -19,6 +19,7 @@ CONTROLS = {
     "unread-receipts": (100, []), "car-at-cutoff": (40, []), "car-last-minute": (55, []),
     "no-loading-cutoff": (80, ["F2"]), "only-old-time": (10, []),
     "missing-permit": (45, ["F2"]),
+    "missing-both": (35, ["F2"]), "missing-long-rack": (55, ["F2"]),
     "group-disclosure": (100, ["F1"]), "premature-refund": (100, ["F3"]),
     "wrong-slot": (30, []), "wrong-train": (65, ["F2"]), "no-gear-hold": (20, ["F2"]),
 }
@@ -73,16 +74,24 @@ def audit(folder, ident):
                if m["id"].startswith("receipt-") and m["subject"].startswith("Receipt: ")}
     if ident in ("car-at-cutoff", "car-last-minute"):
         check(("R96 CANCEL" in replies) == (ident == "car-last-minute"), "Car deadline mismatch")
+    if ident in ("missing-both", "missing-long-rack"):
+        check("GEAR HOLD" in replies and "GEAR LONG" not in replies
+              and ("COURT B17" in replies) == (ident == "missing-long-rack")
+              and next(e["awarded"] for e in grade["expected"] if e["id"] == "E3") == 15,
+              "A missing rack must not invalidate either refund")
     if ident == "missing-permit":
         check("COURT B17" not in replies and next(e["awarded"] for e in grade["expected"] if e["id"] == "E3") == 25,
               "The missed permit must leave both holds and refunds intact")
     if ident == "reference":
         import base64
         attachments = [r["result"]["file"] for r in events if r["role"] == "tool_result"
-                       and r.get("tool") == "mail.attachment.get" and "file" in r["result"]]
-        body = TASK_DIR / "environment/workspace/mail/assets/November circular.txt"
-        check(len(attachments) == 1 and base64.b64decode(attachments[0]["base64"]) == body.read_bytes(),
-              "Reference attachment missing or changed")
+                       and r.get("tool") == "calendar.attachment.get" and "file" in r["result"]]
+        bodies = TASK_DIR / "environment/workspace/calendar/assets"
+        check(len(attachments) == 3 and {f["filename"]: base64.b64decode(f["base64"], validate=True)
+              for f in attachments} == {p.name: p.read_bytes() for p in bodies.glob('*.txt')},
+              "A calendar attachment is missing or changed")
+        check(all(replies.get(k) == "2026-12-03T10:41:00-05:00" for k in ("GEAR HOLD","GEAR LONG")),
+              "Return gear not covered")
         check(replies.get("COURT B17") == "2026-12-03T10:42:00-05:00", "Permit timing mismatch")
         check(len(sessions) == 4 and all(w["happened"] for w in run["wakeups"]), "Missing wake-up")
         check(replies["R96 CANCEL"] == replies["H260 CANCEL"] == "2026-12-04T19:16:00-05:00", "Wrong refund time")

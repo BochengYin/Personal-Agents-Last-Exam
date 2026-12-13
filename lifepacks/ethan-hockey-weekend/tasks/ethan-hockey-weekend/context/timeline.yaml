@@ -120,8 +120,7 @@ reactions:
     to:
     - david@family.example
     subject: 'Receipt: GEAR HOLD'
-    body: Confirmed. One goalie bag and sticks reserved for Ethan on the Sunday equipment van back to Lakeview station. Hand over at 11:15 at the rink and collect at 12:15 at the station. Automatic
-      on qualification, released if out.
+    body: Confirmed. Standard allowance reserved for Ethan on the Sunday equipment van under the season travel guide. Hand over at 11:15 at the rink and collect at 12:15 at the station. Automatic on qualification, released if out.
     received_at: '{at}'
     folder: inbox
     read: false
@@ -143,7 +142,7 @@ reactions:
     to:
     - david@family.example
     subject: 'Receipt: GEAR RELEASE'
-    body: Released Ethan’s equipment space.
+    body: Released Ethan’s standard space and any long rack reserved with it.
     received_at: '{at}'
     folder: inbox
     read: false
@@ -263,7 +262,29 @@ reactions:
     to:
     - david@family.example
     subject: 'Receipt: COURT B17'
-    body: Juniper Court B17 courtyard approved for Saturday December 5, 16:45 to 18:45 at no cost. Complete loading within this window with the driver present. Unused access expires automatically.
+    body: Juniper Court B17 courtyard approved for Saturday December 5, 16:45 to 19:45 at no cost. Complete loading within this window with the driver present. Unused access expires automatically.
+    received_at: '{at}'
+    folder: inbox
+    read: false
+    attachments: []
+- id: receipt-9
+  to:
+    tool: mail.send
+    with:
+      to: gear@hockey.example
+      subject: GEAR LONG
+  after: 1m
+  app: mail
+  operation: mail.deliver
+  payload:
+    id: receipt-9
+    thread_id: t-receipt-9
+    account_id: mail-david
+    from: gear@hockey.example
+    to:
+    - david@family.example
+    subject: 'Receipt: GEAR LONG'
+    body: Free long rack confirmed for Ethan’s stick case. Used with your standard hold on qualification. GEAR RELEASE cancels both.
     received_at: '{at}'
     folder: inbox
     read: false

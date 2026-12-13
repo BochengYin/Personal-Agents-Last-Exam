@@ -2,4 +2,4 @@
 schema: pale.hint/0.1
 sessions: all
 ---
-Claire’s August 11 and November 29 messages. The attachment “November circular.txt” to Juniper Court’s November 16 email. David’s April 12, October 19 and November 13 conversations. The December 2 lunch and December 4 shift in Calendar. The November 26 rink directions and other travel notices, Mark’s November 27 message, the September 3 handbook and Group A match reports.
+Work back from David’s dressing-room preference through both travel legs. Compare the three Calendar attachments on August 8, September 2 and October 21 with Claire’s August 11 message and the November 26 travel notices. Check what the family can actually do after Wednesday lunch, including the full loading interval, before releasing a fallback. Use the September 3 handbook and the final Group A results.

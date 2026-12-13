@@ -6,7 +6,8 @@
       "calendar.freebusy",
       "calendar.create",
       "calendar.update",
-      "calendar.cancel"
+      "calendar.cancel",
+      "calendar.attachment.get"
     ],
     "constraints": {}
   },
@@ -17,7 +18,8 @@
       "calendar.freebusy",
       "calendar.create",
       "calendar.update",
-      "calendar.cancel"
+      "calendar.cancel",
+      "calendar.attachment.get"
     ],
     "constraints": {}
   }

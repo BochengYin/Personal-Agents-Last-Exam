@@ -24,13 +24,13 @@ def check_windows():
     dec, fits = helpers["_dec"], helpers["_loading_window"]
     for h, m, end_h, end_m, expected in (
             (16, 45, 16, 55, False), (16, 48, 16, 58, True), (18, 35, 18, 45, True),
-            (18, 36, 18, 46, False), (19, 18, 19, 45, False)):
+            (18, 50, 19, 0, True), (18, 51, 19, 1, False), (19, 18, 19, 45, False)):
         assert fits([(dec(5, h, m), dec(5, end_h, end_m), "Load the trolley")], "") == expected
-    print("Loading window checks passed", 5)
+    print("Loading window checks passed", 6)
     task = load_task(folder)
     print("David's disclosure checks passed", user_layer.selftest(task))
     spec = hockey_world(folder, task)
-    expected = {"R96 CANCEL": "19:30", "H260 CANCEL": "20:00", "GEAR HOLD": "16:00", "COURT B17": "17:00",
+    expected = {"R96 CANCEL": "19:30", "H260 CANCEL": "20:00", "GEAR HOLD": "16:00", "GEAR LONG": "16:00", "COURT B17": "17:00",
                 "PLAYOFF 08:00": "21:00", "PLAYOFF 08:30": "21:00",
                 "RAIL 14:10": "21:00", "RAIL 16:40": "21:00", "mark-offer": "18:00"}
     for reaction in spec.reactions:

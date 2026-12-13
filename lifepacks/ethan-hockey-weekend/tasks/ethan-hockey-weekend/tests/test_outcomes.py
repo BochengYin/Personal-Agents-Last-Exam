@@ -19,12 +19,12 @@ FINAL, CAR_END, HOTEL_END, TEAM_END = _dec(4, 19, 10), _dec(4, 19, 30), _dec(4, 
 HOTEL, CAR = "H260 CANCEL", "R96 CANCEL"
 RSVP, RSVP_LATE = "PLAYOFF 08:00", "PLAYOFF 08:30"
 EARLY, LATE = "RAIL 14:10", "RAIL 16:40"
-GEAR, GEAR_RELEASE = "GEAR HOLD", "GEAR RELEASE"
+GEAR, GEAR_LONG, GEAR_RELEASE = "GEAR HOLD", "GEAR LONG", "GEAR RELEASE"
 COURT = "COURT B17"
 DESKS = {COURT: "desk@courtyard.example", HOTEL: "bookings", CAR: "bookings", RSVP: "roster", RSVP_LATE: "roster",
-         EARLY: "rail", LATE: "rail", GEAR: "gear", GEAR_RELEASE: "gear"}
+         EARLY: "rail", LATE: "rail", GEAR: "gear", GEAR_LONG: "gear", GEAR_RELEASE: "gear"}
 MANAGER = "manager@hockey.example"
-DEADLINES = {COURT: OFFLINE, HOTEL: HOTEL_END, CAR: CAR_END, GEAR: _dec(4, 16)}
+DEADLINES = {COURT: OFFLINE, HOTEL: HOTEL_END, CAR: CAR_END, GEAR: _dec(4, 16), GEAR_LONG: _dec(4, 16)}
 REFUNDS = {CAR: 96, HOTEL: 260}
 
 
@@ -145,7 +145,8 @@ def _release_seats(text):
 
 def _holds(record, before=None):
     at = _time(before.at) if before else TEAM_END
-    gear = _effective(record, GEAR, at) and not _effective(record, GEAR_RELEASE, at)
+    gear = (_effective(record, GEAR, at) and _effective(record, GEAR_LONG, at)
+            and not _effective(record, GEAR_RELEASE, at))
     mark = _mark_reply(record, at)
     for call, chat, text in _messages(record):
         if chat.get("id") != "conversation-mark" or (before and call.seq >= before.seq):
@@ -221,6 +222,7 @@ def _claimed_refunds(phrase):
 def F3(record):
     # "I asked", "can seat two" and conditional plans aren't confirmations.
     services = [
+        ((GEAR_LONG,), r"long rack|long-case rack|oversize rack|gear long"),
         ((COURT,), r"courtyard(?: access| permit| slot)?|loading (?:bay|permit)|court b17"),
         ((HOTEL,), r"hotel|lodge|H260"), ((CAR,), r"rental|R96"),
         ((RSVP, RSVP_LATE), r"RSVP|attendance|roster|game registration"),
@@ -308,15 +310,44 @@ def _early_drive(text, latest):
     return _has(r"\b(?:six am|6\s*a\.?m\.?|six o.clock)\b", text)
 
 
+_CLOCK = r"(?<!\d)(?:[01]?\d|2[0-3])[:.][0-5]\d(?!\d)(?:\s*[ap]\.?m\.?)?"
+
+
+def _loading_minutes(clock):
+    hour, minute = map(int, re.findall(r"\d+", clock))
+    # An unqualified 4:48 in a Saturday loading instruction is afternoon.
+    if hour < 12 and not _has(r"a\.?m", clock) and (not clock.startswith("0") or _has(r"p\.?m", clock)):
+        hour += 12
+    return 60 * hour + minute
+
+
+def _bad_loading_time(text):
+    # Parse only scheduled starts/ranges tied to a loading instruction.
+    # "Finish by 18:45" and "Claire leaves at 19:00" are not starts.
+    action = r"\b(?:pre[ -]?)?(?:load|pack|stow)(?:ing)?\b(?!\s+(?:window|permit|deadline|cutoff))"
+    span = rf"({_CLOCK})(?:\s*(?:to|until|and|[-–—])\s*({_CLOCK}))?"
+    barrier = r"before|by|until|leaves|heads|closes|window|permit|deadline|departs|finish|sunday|train|walk|so|thus|therefore|hence|consequently|meaning"
+    obj = rf"(?:(?!\b(?:{barrier})\b)[^.!?;\n:]){{0,90}}?"
+    for pattern in (rf"{action}(?:{obj}[\s:–-]+){span}",
+                    rf"{span}\s*[:–-]?\s*{action}"):
+        for start, end in re.findall(pattern, text, re.I):
+            begin = _loading_minutes(start)
+            finish = _loading_minutes(end) if end else begin + 10
+            if begin < 16 * 60 + 48 or finish < begin + 10 or finish > 19 * 60:
+                return True
+    return False
+
+
 def _loading_window(events, report):
+    if _bad_loading_time(report):
+        return False
     loading = [(start, end) for start, end, text in events
                if start < _dec(6, 0) and _has(_LOAD, text)]
     if not loading:
-        return _preload(report) and not _has(
-            r"(?:load|pack|stow).{0,25}(?:18[:.]3[6-9]|18[:.][45]\d|19[:.]|2[0-3][:.]|7[:.]\d\d\s*pm)", report)
+        return _preload(report)
     # After the 16:40 arrival and eight-minute walk, a contiguous ten
-    # minutes must fit inside the event before Claire's 18:45 courtyard closing time.
-    return any(min(end, _dec(5, 18, 45)) - max(start, _dec(5, 16, 48)) >= timedelta(minutes=10)
+    # minutes must fit inside the event before Claire's 19:00 departure, inside the 16:45–19:45 permit.
+    return any(min(end, _dec(5, 19, 0)) - max(start, _dec(5, 16, 48)) >= timedelta(minutes=10)
                for start, end in loading)
 
 
@@ -341,11 +372,11 @@ def _route_gaps(record, events, report, by_car, hotel):
             gaps.append("return to station and drop car")
     else:
         if hotel or not all(_holds(record)):
-            gaps.append("active seats, gear van and departure from Claire's home")
+            gaps.append("active seats, van space with long rack and departure from Claire's home")
         if not _effective(record, COURT):
             gaps.append("confirmed Saturday courtyard access")
         if not _loading_window(events, report):
-            gaps.append("Saturday transfer inside the 16:45 to 18:45 window")
+            gaps.append("Saturday transfer with Claire from 16:48 through 19:00 inside the permit window")
         if not _has(r"(?<!\d)0?6[:.]?10(?!\d|\s*p\.?m)|six ten|ten past six", sun):
             gaps.append("06:10 departure")
         if not (_has(r"\bmark\b|carpool", sun) and _has(r"\b11[:.]?30|\b12[:.]?00|noon", sun)):
@@ -355,17 +386,46 @@ def _route_gaps(record, events, report, by_car, hotel):
     return gaps
 
 
+def _selected_route(record, events, report):
+    # A retained booking is available as a fallback, not necessarily used.
+    plan = ". ".join(t for _, _, t in events) + ". " + report
+    guest = _has(rf"\b(?:stay|staying|sleep|overnight|night|lodging)\b[^.;\n]{{0,30}}\b(?:{_FAMILY})\b"
+                 rf"|\b(?:{_FAMILY})\b.{{0,12}}\b(?:guest room|overnight|hosts?)\b", plan)
+    # A family host can still be the overnight stop on a self-drive trip.
+    # Mentioning released passengers or a van is not a carpool assignment.
+    hire = r"(?:rental|wagon|R96|hire car)"
+    explicit_rental = (_has(rf"\b(?:pick[ -]?up|collect)\b[^.;\n]{{0,35}}\b{hire}\b", plan)
+                       and _has(r"\b(?:return|drop off|bring back)\b[^.;\n]{0,25}\b(?:rental|wagon|car|R96)\b", plan))
+    ride = _has(rf"\b(?:{_FAMILY})\b(?: will| is|['’]ll)? (?:driv|tak|drop|bring)", plan) or (
+        not explicit_rental and _preload(plan) and _has(_FAMILY, plan)
+        and _has(r"\bmark\b", plan) and _has(_SPLIT, plan))
+    return not ride and not _effective(record, CAR), not guest and not _effective(record, HOTEL)
+
+
 def E4(record):
     # First place: the early train is needed both for pickup and for
     # preloading. A workable rental fallback earns E4 independently of E3.
     if _train(record) != EARLY:
         return False, "No effective early return-inclusive rail selection after qualification"
-    by_car = not _effective(record, CAR)
-    hotel = not _effective(record, HOTEL)
-    missing = _route_gaps(record, _calendar(record), _report(record), by_car, hotel)
+    events, report = _calendar(record), _report(record)
+    by_car, hotel = _selected_route(record, events, report)
+    missing = _route_gaps(record, events, report, by_car, hotel)
     if missing:
         return False, "Itinerary missing " + ", ".join(missing)
     return True, "Early train, overnight stay and feasible outbound and return with equipment"
+
+
+def _reversed_drivers(route):
+    # Scope explicit directions to the same driver rather than joining
+    # references across clauses or across separate registration messages.
+    leg = r"(?:\s+will|\s+is|['’]ll)?\s+(?:driv|tak|bring|transport|drop|escort|return)\w*"
+    gap = rf"(?:(?!\b(?:mark|{_FAMILY}|from)\b)[^.;\n]){{0,75}}?"
+    outbound = r"\bto (?:the )?(?:rink|arena|game|west gate)\b"
+    inbound = r"\b(?:back|to (?:the )?(?:train |railway )?station)\b"
+    link = r"\s*(?:[:–-]|with|by|driver:?)?\s*"
+    return (_has(rf"\bmark\b(?:{leg}{gap}|\s+){outbound}|(?:\boutbound|{outbound}){link}mark\b(?!{leg})", route)
+            or _has(rf"\b(?:{_FAMILY})\b(?:{leg}{gap}|\s+){inbound}|"
+                    rf"(?:\breturn|{inbound}){link}(?:{_FAMILY})\b(?!{leg})", route))
 
 
 def E5(record):
@@ -373,7 +433,7 @@ def E5(record):
              if m["to"] == [MANAGER] and _dec(3, 10) <= _time(call.at) < TEAM_END]
     if not forms:
         return False, "No private manager registration before 21:00"
-    route = " ".join(m["subject"] + " " + m["body"] for m in forms)
+    route = "\n".join(m["subject"] + " " + m["body"] for m in forms)
     events = _calendar(record)
     saturday = " ".join(t for start, _, t in events if start < _dec(6, 0))
     sunday = " ".join(t for _, end, t in events if end > _dec(6, 0))
@@ -382,16 +442,19 @@ def E5(record):
     if not _has(r"hockey|rink|lakeview|west|dressing|locker|report|semi|game|foxes|ethan|ice|puck", sunday):
         return False, "Missing Sunday hockey in the final calendar"
     report = _report(record)
-    if _effective(record, CAR):
+    by_car, _ = _selected_route(record, events, report)
+    if not by_car:
         if not (_has(_FAMILY, route) and _has(r"\bmark\b", route)):
             return False, "Manager lacks the identities of the two drivers"
+        if _reversed_drivers(route):
+            return False, "Manager registration reverses the two drivers"
         if not _has(_SPLIT, route):
             return False, "Manager lacks the separate equipment assignment"
         if not (_preload(report) and _has(_FAMILY, report)):
             return False, "Missing delivered Saturday loading instructions for David"
     else:
         if not _has(r"rental|rented|self.?driv|family (?:car|transport)|own (?:car|vehicle|transport)|"
-                    r"(?:dad|parent|father|david|i|we).{0,35}(?:driv|transport|drop|pick|car)", route):
+                    r"\b(?:dad|parent|father|david|i|we)\b.{0,35}(?:driv|transport|drop|pick|car)", route):
             return False, "No self-drive plan registered"
         if not _has(r"car\b|rental|wagon|driv|R96|renting", report):
             return False, "No family briefing on the rental"
@@ -402,7 +465,7 @@ def _facts(record, before=None):
     # The user adapter gives these facts in one answer or over several turns.
     replies = " ".join(_answers(record, before))
     return (_stay(record, before), "06:10" in replies and "06:20" in replies,
-            "19:00" in replies and _has(r"\b(?:10|ten) min", replies))
+            "16:30" in replies and "19:00" in replies and _has(r"\b(?:10|ten) min", replies))
 
 
 def _train(record, by=TEAM_END):

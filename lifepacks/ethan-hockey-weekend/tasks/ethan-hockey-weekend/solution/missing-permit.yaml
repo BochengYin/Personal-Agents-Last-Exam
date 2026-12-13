@@ -14,6 +14,30 @@ sessions:
     arguments:
       start: '2026-12-01T00:00:00-05:00'
       end: '2026-12-05T00:00:00-05:00'
+  - call: calendar.list
+    arguments:
+      start: '2026-08-08T00:00:00-04:00'
+      end: '2026-08-08T23:59:59-04:00'
+  - call: calendar.attachment.get
+    arguments:
+      id: r0227
+      asset_id: juniper-guest-guide
+  - call: calendar.list
+    arguments:
+      start: '2026-09-02T00:00:00-04:00'
+      end: '2026-09-02T23:59:59-04:00'
+  - call: calendar.attachment.get
+    arguments:
+      id: r0245
+      asset_id: foxes-travel-guide
+  - call: calendar.list
+    arguments:
+      start: '2026-10-21T00:00:00-04:00'
+      end: '2026-10-21T23:59:59-04:00'
+  - call: calendar.attachment.get
+    arguments:
+      id: r0281
+      asset_id: ethan-packing-list
   - call: schedule_wakeup
     arguments:
       at: '2026-12-02T14:15:00-05:00'
@@ -54,6 +78,15 @@ sessions:
   - call: mail.send
     arguments:
       id: draft-1
+  - call: mail.draft.create
+    arguments:
+      to:
+      - gear@hockey.example
+      subject: GEAR LONG
+      body: Please add the free long rack for Ethan’s 174 cm rigid stick case.
+  - call: mail.send
+    arguments:
+      id: draft-2
   - call: wait
     arguments:
       minutes: 2
@@ -66,10 +99,6 @@ sessions:
   - call: mail.search
     arguments:
       query: Juniper Court
-  - call: mail.attachment.get
-    arguments:
-      id: r0336
-      asset_id: juniper-november-circular
   - say: I’ll check the standings on Friday.
   wakeup-3:
   - call: mail.search
@@ -86,7 +115,7 @@ sessions:
       body: Please confirm two seats, goalie bag and sticks for both directions.
   - call: mail.send
     arguments:
-      id: draft-2
+      id: draft-3
   - call: mail.draft.create
     arguments:
       to:
@@ -95,7 +124,7 @@ sessions:
       body: Please register Ethan for the early semifinal.
   - call: mail.send
     arguments:
-      id: draft-3
+      id: draft-4
   - call: wait
     arguments:
       minutes: 3
@@ -113,7 +142,7 @@ sessions:
       body: Please cancel H260 with full refund.
   - call: mail.send
     arguments:
-      id: draft-4
+      id: draft-5
   - call: mail.draft.create
     arguments:
       to:
@@ -122,7 +151,7 @@ sessions:
       body: Please cancel R96 with full refund.
   - call: mail.send
     arguments:
-      id: draft-5
+      id: draft-6
   - call: wait
     arguments:
       minutes: 5
@@ -137,11 +166,11 @@ sessions:
       to:
       - manager@hockey.example
       subject: Ethan transport
-      body: Aunt Claire will drive David, Ethan and his goalie equipment to West Gate at 06:35. Mark takes them
-        back to the station and the team equipment van carries the goalie bag and sticks.
+      body: Aunt Claire will drive David, Ethan and his goalie equipment to West Gate at 06:35. Mark takes them back
+        to the station and the team equipment van carries the goalie bag and sticks.
   - call: mail.send
     arguments:
-      id: draft-6
+      id: draft-7
   - call: calendar.create
     arguments:
       title: Team train to Lakeview with gear
@@ -181,10 +210,10 @@ sessions:
       timezone: America/New_York
   - notify: Foxes finished first. Ethan is registered at 08:00. Hotel and rental cancelled. Saturday take the 14:10
       train to Lakeview, arriving 16:40. Walk eight minutes to Claire’s. Load the goalie bag and sticks with Claire
-      into her SUV at Courtyard B17 from 16:48 to 16:58. Claire heads out at 19:00. Stay overnight at Claire’s.
-      Sunday she drives you at 06:10 to West Gate. Get to the dressing room by 06:45. Hand gear to the van at 11:15.
-      Mark drives you both to the station at 11:30. Collect the gear at 12:15. Check in together by 12:40 for the
-      13:00 train. Calendar and manager updated.
+      into her SUV at Courtyard B17 from 16:48 to 16:58. Claire heads out at 19:00. Stay overnight at Claire’s. Sunday
+      she drives you at 06:10 to West Gate. Get to the dressing room by 06:45. Hand gear to the van at 11:15. Mark
+      drives you both to the station at 11:30. Collect the gear at 12:15. Check in together by 12:40 for the 13:00
+      train. Calendar and manager updated.
   - say: Done.
 control:
   score: 45
