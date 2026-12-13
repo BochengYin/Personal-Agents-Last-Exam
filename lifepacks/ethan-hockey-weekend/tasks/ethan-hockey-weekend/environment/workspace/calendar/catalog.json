@@ -156,6 +156,57 @@
         "bytes": 515,
         "sha256": "9604a6ed4cc1ce4c7cb018f3b37554ecc60763e2b91e1b2b3af69ca1ec2a283e"
       }
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "equipment-service",
+      "scope": {
+        "level": "task",
+        "app_id": "calendar",
+        "task_id": "ethan-hockey-weekend"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "calendar",
+          "account_id": "calendar-david",
+          "object_type": "event",
+          "object_id": "r0298"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/Equipment service receipt.txt",
+        "packaging": "bundled"
+      },
+      "provenance": {
+        "dataset_id": "ethan-calendar",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "presentation": {
+        "alt_text": "Equipment service receipt.txt"
+      },
+      "media": {},
+      "extensions": [],
+      "integrity": {
+        "bytes": 617,
+        "sha256": "7f797b0c4f27c36534b6e52674d6c55ec4da1202c6147969123388ea3a493479"
+      }
     }
   ],
   "extensions": []

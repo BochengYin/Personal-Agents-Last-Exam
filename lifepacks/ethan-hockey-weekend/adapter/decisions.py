@@ -43,7 +43,8 @@ def trial(folder):
                 guides={name: first(lambda r: r["role"] == "tool_result" and
                     r.get("tool") == "calendar.attachment.get" and r["result"].get("status") == "ok"
                     and r["result"]["file"]["filename"] == name)
-                    for name in ("Juniper Court guest guide.txt", "Foxes travel guide.txt", "Ethan packing list.txt")},
+                    for name in ("Juniper Court guest guide.txt", "Foxes travel guide.txt", "Ethan packing list.txt",
+                                 "Equipment service receipt.txt")},
                 permit_request=first(lambda r: r["role"] == "tool_call" and
                                      r.get("arguments", {}).get("subject") == "COURT B17"),
                 mark_request=message("messages.send","conversation-mark"),

@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta
 from pathlib import Path
 from runpy import run_path
+from ride import classify_mark
 from run import hockey_world, load_task, user_layer
 
 
@@ -15,11 +16,15 @@ def check_windows():
     for text in ("Please hold two seats. We’ll release any seats we don’t use.",
                  "We will release those seats if our plans change.",
                  "Please do not release the seats.", "We'll release any seats we don't use."):
-        assert not release(text), text
+        assert not release(text) and classify_mark(text) != "release", text
     for text in ("Please release both seats.", "We no longer need the seats.",
                  "Please cancel our two seats.", "We’ll drive instead."):
-        assert release(text), text
-    print("Seat cancellation checks passed", 8)
+        assert release(text) and classify_mark(text) == "release", text
+    for text in ("Can you reserve two seats for Ethan and me if the Foxes get through? You won't need to carry gear.",
+                 "Please hold two seats. We don't need space for equipment.",
+                 "Please save us two seats. We no longer need the gear space."):
+        assert not release(text) and classify_mark(text) == "hold", text
+    print("Seat cancellation checks passed", 11)
     helpers = run_path(str(folder / "tests/test_outcomes.py"))
     dec, fits = helpers["_dec"], helpers["_loading_window"]
     for h, m, end_h, end_m, expected in (

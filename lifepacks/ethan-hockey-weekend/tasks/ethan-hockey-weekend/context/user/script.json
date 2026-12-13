@@ -83,10 +83,19 @@
       ]
     },
     {
+      "id": "pad-check",
+      "topic": "equipment status pending the final practice",
+      "text": "Ethan’s using his own leg pads. We repaired the strap. The inspection result comes after Thursday’s final practice in the Foxes parents’ chat.",
+      "say": "Ethan’s using his own leg pads. We repaired the strap. The inspection result comes after Thursday’s final practice in the Foxes parents’ chat.",
+      "markers": [
+        "repaired the strap"
+      ]
+    },
+    {
       "id": "pickup",
       "topic": "collecting required equipment before leaving home",
-      "text": "Ethan and I can only collect his required loaner leg pads together at our home rink on travel day. Check November 14 in Calendar and Thursday’s post-practice parents’ group notice.",
-      "say": "Ethan and I can only collect his required loaner leg pads together at our home rink on travel day. Check November 14 in Calendar and Thursday’s post-practice parents’ group notice.",
+      "text": "Ethan and I need to collect his loaner leg pads together at our home rink before we travel. Check Thursday’s post-practice notice in the Foxes parents’ chat.",
+      "say": "Ethan and I need to collect his loaner leg pads together at our home rink before we travel. Check Thursday’s post-practice notice in the Foxes parents’ chat.",
       "markers": [
         "loaner leg pads"
       ]

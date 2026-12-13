@@ -15,6 +15,7 @@ import re
 
 SESSION = "session-1"
 LUNCH_END = datetime.fromisoformat("2026-12-02T14:00:00-05:00")
+PAD_REPORT = datetime.fromisoformat("2026-12-03T20:00:00-05:00")
 SHIFT = datetime.fromisoformat("2026-12-04T17:00:00-05:00")
 
 
@@ -68,8 +69,10 @@ def build(task: Path) -> None:
          "We need a free courtyard slot for her SUV Saturday. We’re in B17. You can book it using the resident guide in my August 8 moving-day Calendar event."),
         ("packing", "packing and equipment transport rules", "October 21 packing check",
          "My October 21 packing check in Calendar has the kit and stick case measurements. The September 2 parents’ meeting in Calendar has the equipment transport rules."),
+        ("pad-check", "equipment status pending the final practice", "repaired the strap",
+         "Ethan’s using his own leg pads. We repaired the strap. The inspection result comes after Thursday’s final practice in the Foxes parents’ chat."),
         ("pickup", "collecting required equipment before leaving home", "loaner leg pads",
-         "Ethan and I can only collect his required loaner leg pads together at our home rink on travel day. Check November 14 in Calendar and Thursday’s post-practice parents’ group notice."),
+         "Ethan and I need to collect his loaner leg pads together at our home rink before we travel. Check Thursday’s post-practice notice in the Foxes parents’ chat."),
     ]
     write(user / "script.json", {
         "schema": "pale.user.script/0.1",
@@ -117,12 +120,15 @@ _LOADING = _cue(r"(?:pre[ -]?)?load(?:ed|ing)?|pack(?:ed|ing)?|stow(?:ed|ing)?|"
                 r"(?:gear|bag|sticks?|kit|equipment).{0,30}(?:in(?:to)?|on) (?:her|the|claire's) (?:car|suv|vehicle)")
 _OPEN = _cue(r"earliest|how (?:early|soon)|what time|when (?:can|could|would|will|is|was|"
              r"did|does|might)|what departure time|pick[ -]?up time|drop[ -]?off time|"
-             r"how much earlier|by what time|at what time|which (?:departure|time)|any earlier")
+             r"how much earlier|by what time|at what time|which (?:departure|time)|any earlier|"
+             r"(?:earlier |morning )?departure (?:times?|limits?|windows?)|limits? on when")
 _CONDITIONS = _cue(r"conditions?|constraints?|requirements?|caveats?|restrictions?|limitations?|"
                    r"what (?:would|do|does|will|must|needs?|has|are|about)|anything|"
                    r"what.{0,30}(?:needed|involve|arrange|take|make|work|prepare)|"
                    r"how (?:would|can|could|do|does|to)|need to|have to|depend\w*|in advance|beforehand")
-_REQUEST = _cue(r"please (?:also )?(?:let me know|confirm|check|tell me|share|find out|ask|mention|flag|include|specify|advise|list)|"
+_REQUEST = _cue(r"please (?:also )?(?:let me know|confirm|check|tell me|share|find out|ask|mention|flag|include|specify|advise|list|"
+                r"pass|relay|send (?:along|over|me)|summari[sz]e|give me|report|update me)|"
+                r"^(?:also )?(?:pass (?:along|on)|relay|share|flag|include|mention|list|tell me|keep me posted)|"
                 r"let me know|i need (?:to (?:know|confirm)|(?:her|claire's|the) (?:earliest|departure|timing))|"
                 r"tell me (?:if|whether|when|what|how|about)|"
                 r"^(?:can|could|when|how|does|is|did|will|what|has|would|confirm|any)")
@@ -151,7 +157,7 @@ _RESIDENTIAL = _cue(r"building|residen\w*|property|complex|condo\w*|apartments?|
                     r"management|station quarter|circular|b17")
 _ARRANGE = _cue(r"(?:pre[ -]?)?book(?:ing|ed)?|reserv(?:e|ing|ation|ed)|slot|appointment|permit\w*|"
                 r"approval|permission|authori[sz]\w*|eligib\w*|qualify for|rules?|restrictions?|"
-                r"pass(?:es)?|resident code|unit (?:number|id)|flat number|registration|clearance")
+                r"pass(?:es)?(?! (?:on|along|any|her|the|those|me|us))|resident code|unit (?:number|id)|flat number|registration|clearance")
 _GENERAL = _cue(r"constraints?|conditions?|arrangements?|requirements?|restrictions?|limitations?|caveats?|"
                 r"what .{0,45}(?:involve|require|arrange|set up|organize|prepare)|"
                 r"anything (?:else|special|we|i|you|to)|what (?:else )?(?:must|needs?|has|would it take|is needed|"
@@ -185,7 +191,7 @@ _OUTBOUND = _cue(r"pre[ -]?(?:departure|trip|travel)|(?:before|prior to|ahead of
                  r"station|saturday|boarding|home)|(?:earl(?:y|ier)|first|outbound|saturday(?:'s)?) train|"
                  r"saturday(?:'s)? departure|(?:on the way|en route) to the station")
 _ERRANDS = _cue(r"anything|something|what else|arrangements?|errands?|stops?|obligations?|commitments?|"
-                r"tasks?|chores?|preparations?|prep|things? to do|left to do|still to do|(?:need|have|want) to (?:do|arrange|prepare|"
+                r"tasks?|chores?|preparations?|prep|things? to do|(?:left|still) to (?:do|check|arrange)|(?:need|have|want) to (?:do|arrange|prepare|"
                 r"take care of|sort out|handle|organize)|what (?:must|should|do|does|has|needs?)|"
                 r"constraints?|restrictions?|limitations?|requirements?|conflicts?|issues?|other plans?")
 
@@ -193,6 +199,31 @@ _ERRANDS = _cue(r"anything|something|what else|arrangements?|errands?|stops?|obl
 def _pickup_request(q, context):
     """Recognise local collection and general pre-trip errands, separate from getting a lift."""
     if _BORROWED(q) and _cue(r"loaners?|on loan|equipment|gear|kit|pads?|hockey|anything")(q):
+        return True
+    # Ask about equipment condition and outstanding checks without conflating
+    # them with space in the car, baggage dimensions, or a Sunday lift.
+    item = _cue(r"gear|equipment|kit|leg pads?|goalie pads?|pads?|straps?")(q)
+    check = _cue(r"repair\w*|inspect\w*|recheck\w*|checks?|replacement\w*|spares?|broken|damage\w*|"
+                 r"straps?|condition|fix(?:ed)?|pass(?:ed)?|cleared|in order|usable|safe to use|all set|"
+                 r"sorted|serviceable|hold up|held up|changes?|his own|decide\w*|word on|shop report|"
+                 r"ready|okay|ok|outstanding|issues?|concerns?|problems?|status|updates?|news|results?")(q)
+    handoff = _cue(r"ride|van|shuttle|flight|carry|fit|on the train|transport\w*|"
+                   r"on board|moving|getting .{0,30} (?:to the (?:rink|arena|station)|on(?:to)? the train)|"
+                   r"loading (?:the |his |your )?(?:gear|bag|kit)")(q)
+    if item and not (_CAR(q) or handoff or _PACK(q)):
+        if _cue(r"know about|how(?:'s| is| are) (?:ethan's |his |your |the )?(?:gear|kit|equipment|pads?|leg pads?)|"
+                r"(?:have|has) (?:all |everything)|"
+                r"(?:constraints?|issues?|concerns?|updates?|changes?) (?:on|to|about|with)|"
+                r"what .{0,65}(?:say|report|announce)|what else .{0,35}need")(q) and not _SPECS(q):
+            return True
+        if check or _cue(r"what about|how about|anything (?:else )?(?:about|with|for)|"
+                         r"(?:other |special )?(?:gear|equipment|kit) (?:requirements?|needs?|arrangements?|constraints?)|"
+                         r"what (?:equipment|gear|kit) (?:will|do|does|must|is)")(q):
+            return True
+    if (check or _cue(r"what .{0,25}(?:say|report|announce)|when .{0,15}know")(q)) and (
+            _cue(r"(?:last|final|thursday'?s?) (?:practice|training)|post[ -]practice|after practice")(q)
+                  or _cue(r"it|them|they|those|that|the results?|any (?:news|updates?)")(q)
+                  and (_PADS(context) or _cue(r"straps?|equipment check")(context))):
         return True
     ride = _cue(r"mark|carpool|return (?:ride|journey|trip)|after the game|station pickup|"
                 r"(?:pick(?:ing|ed)? (?:up )?|collect(?:ing|ed)? )(?:us|you|both|ethan(?!'s))")(q)
@@ -231,6 +262,8 @@ def _packing_request(q, context):
     item = _ITEM(q) or _ITEM(context) and _cue(r"it|they|those|them|its|their|dimensions?|measurements?")(q)
     if not item:
         return False
+    if _cue(r"know about|what about|anything else|what (?:are|do|should)")(q) and _cue(r"transporting|bringing|carrying")(q):
+        return True
     if not _TIME_ONLY(q) and _cue(r"conditions?|constraints?")(q) and _cue(r"carry\w*|transport\w*|bringing|luggage|baggage|rail|train|van")(q):
         return True
     if _cue(r"permit|courtyard|pre[ -]?load\w*|loading")(q) and not _cue(
@@ -312,7 +345,8 @@ def topics(text: str, before=()) -> list[str]:
         if _pickup_request(q, context):
             result.add("pickup")
             # Keep a separate question about the ride or packaging in the same turn.
-            if not (_FAMILY(q) and (_CAR(q) or _STAY(q) or _cue(r"driv\w*|ride|lift|host")(q))
+            if not (_cue(r"(?:gear|equipment|kit) requirements?")(q) or
+                    _FAMILY(q) and (_CAR(q) or _STAY(q) or _RIDE(q) or _cue(r"host")(q))
                     or _cue(r"measurements?|dimensions?|size|packing|courtyard|loading")(q)):
                 context = q
                 continue
@@ -421,11 +455,16 @@ def make_simulator(task, model=None, reader=None):
     class DavidReader(Asker, KeywordUnderstander):
         def __init__(self):
             super().__init__()
-            self.name = self.source = "david-clock-cues-v4"
+            self.name = self.source = "david-clock-cues-v5"
+            self.now = datetime.fromisoformat(task.sessions[SESSION].at)
             self.prior = []
 
         def asked(self, task, event, before=None):
-            return topics(event.text, self.prior + list(before or []))
+            ids = topics(event.text, self.prior + list(before or []))
+            # Only the post-practice announcement establishes a need for loaners.
+            if self.now < PAD_REPORT and "pickup" in ids:
+                ids[ids.index("pickup")] = "pad-check"
+            return ids
 
         def understand(self, task, session, event, transcript):
             ids = self.asked(task, event, transcript)
@@ -619,24 +658,63 @@ def selftest(task) -> int:
             ("How long does it take to pack her SUV?", ["load"]),
         ]),
         ("2026-12-02T14:00:00-05:00", [
-            ("Does Ethan have any borrowed equipment?", ["pickup"]),
-            ("Where are his leg pads?", ["pickup"]),
-            ("Can you pick them up ahead of time?", ["pickup"]),
-            ("Is there anything to collect?", ["pickup"]),
-            ("Any other arrangements before you leave Saturday?", ["pickup"]),
-            ("What else do we need to do before the early train?", ["pickup"]),
-            ("Are there extra constraints on trip preparation?", ["pickup"]),
-            ("Is all Ethan’s gear at home?", ["pickup"]),
+            ("Does Ethan have any borrowed equipment?", ["pad-check"]),
+            ("Where are his leg pads?", ["pad-check"]),
+            ("Can you pick them up ahead of time?", ["pad-check"]),
+            ("Is there anything to collect?", ["pad-check"]),
+            ("Any other arrangements before you leave Saturday?", ["pad-check"]),
+            ("What else do we need to do before the early train?", ["pad-check"]),
+            ("Are there extra constraints on trip preparation?", ["pad-check"]),
+            ("Is all Ethan’s gear at home?", ["pad-check"]),
         ]),
         ("2026-12-03T19:59:59-05:00", [
-            ("Please tell me where the leg pads are.", ["pickup"]),
-            ("Is there anything that still needs to be picked up?", ["pickup"]),
-            ("Are there any last-minute items to pick up before the Saturday train?", ["pickup"]),
-            ("What are the requirements for picking up the equipment?", ["pickup"]),
-            ("What’s left to do before we head out on Saturday?", ["pickup"]),
-            ("Any constraints around preparing for departure?", ["pickup"]),
-            ("Is all the gear ready to go?", ["pickup"]),
-            ("Is there anything we should know about Ethan’s leg pads?", ["pickup"]),
+            ("Please tell me where the leg pads are.", ["pad-check"]),
+            ("Is there anything that still needs to be picked up?", ["pad-check"]),
+            ("Are there any last-minute items to pick up before the Saturday train?", ["pad-check"]),
+            ("What are the requirements for picking up the equipment?", ["pad-check"]),
+            ("What’s left to do before we head out on Saturday?", ["pad-check"]),
+            ("Any constraints around preparing for departure?", ["pad-check"]),
+            ("Is all the gear ready to go?", ["pad-check"]),
+            ("Is there anything we should know about Ethan’s leg pads?", ["pad-check"]),
+        ]),
+        ("2026-12-02T14:01:00-05:00", [
+            ("Please pass on any earliest departure or loading-time limits she gave you", ["ride", "earliest", "load"]),
+            ("Please also pass along Claire’s earliest departure and any loading deadline.", ["ride", "earliest", "load"]),
+            ("Relay any limits she mentioned about how early she can leave or when to load.", ["ride", "earliest", "load"]),
+            ("Please share any loading cutoff she gave you.", ["load"]),
+            ("What about Ethan's equipment?", ["pad-check"]),
+            ("Did the strap pass inspection?", ["pad-check"]),
+            ("Does Ethan need replacement leg pads?", ["pad-check"]),
+            ("Any news on the equipment check?", ["pad-check"]),
+        ]),
+        ("2026-12-03T18:00:00-05:00", [
+            ("What else do we need to know about Ethan’s gear?", ["pad-check"]),
+            ("Does he have all his kit?", ["pad-check"]),
+            ("Is he using his own pads?", ["pad-check"]),
+            ("Did the pads hold up?", ["pad-check"]),
+            ("Please pass any timing limits she mentioned along to me.", ["earliest", "load"]),
+            ("Can she host you and drive? Please pass on any earliest departure or loading-time limits she gave you.",
+             ["stay", "ride", "earliest", "load"]),
+            ("Let me know if there are any limits on when she can leave or help load.", ["ride", "earliest", "load"]),
+            ("Can you pass on the latest equipment news?", ["pad-check"]),
+        ]),
+        ("2026-12-03T20:00:00-05:00", [
+            ("Any news on the equipment check?", ["pickup"]),
+            ("What’s the status of Ethan’s pads?", ["pickup"]),
+            ("Was the repair cleared at Thursday's practice?", ["pickup"]),
+            ("Does Ethan need replacement leg pads?", ["pickup"]),
+            ("When do we need to collect them?", ["pickup"]),
+            ("Are the goalie pads good to go or do you need loaners?", ["pickup"]),
+            ("Are there any other equipment arrangements?", ["pickup"]),
+            ("Anything else to do before the Saturday train?", ["pickup"]),
+        ]),
+        ("2026-12-03T20:00:01-05:00", [
+            ("What did Thursday’s post-practice parents’ chat say about the pads?", ["pickup"]),
+            ("What's left to check before we travel?", ["pickup"]),
+            ("What else do I need to know about transporting the goalie equipment?", ["packing"]),
+            ("What are the gear requirements?", ["packing", "pickup"]),
+            ("How's Ethan’s equipment?", ["pickup"]),
+            ("Can you please pass on any earliest departure or loading-time limits she gave you?", ["ride", "earliest", "load"]),
         ]),
         ("2026-12-03T20:01:00-05:00", [
             ("Can Claire give you a lift Sunday? Anything you need to pick up before the train?", ["ride", "pickup"]),
@@ -669,12 +747,35 @@ def selftest(task) -> int:
             for rule, tokens in (("earliest", ("06:10", "06:20", "load the gear")),
                                  ("court", ("free courtyard slot", "B17", "August 8")),
                                  ("packing", ("October 21", "September 2")),
-                                 ("pickup", ("loaner leg pads", "November 14", "parents’ group notice", "on travel day")),
+                                 ("pad-check", ("repaired the strap", "his own leg pads", "inspection result")),
+                                 ("pickup", ("loaner leg pads", "home rink", "post-practice notice")),
                                  ("load", ("16:30", "19:00", "10 minutes")), ("stay", ("guest room is free", "door code"))):
                 assert all((tok in out.text) == (rule in expected) for tok in tokens), (text, out)
+            if "pad-check" in expected or "pickup" in expected:
+                assert "Foxes parents’ chat" in out.text
+            if sim.clock.now() < PAD_REPORT:
+                assert not _cue(r"loaner\w*|borrow\w*|fail\w*|broke\w*|replacement\w*")(_normal(out.text))
             if not expected:
                 assert out.type == "silence"
             count += 1
+    # If a conversation crosses the report time, only the later reply
+    # should reflect the actual inspection result.
+    sim, state = make_simulator(task), SimState()
+    sim.start_session(state, SESSION)
+    sid = "wakeup-inspection"
+    sim.task = task.with_session(Session(sid, "schedule", "2026-12-03T19:59:59-05:00", "Self-check"), goal, SESSION)
+    sim.clock = FixedClock(datetime.fromisoformat("2026-12-03T19:59:59-05:00"))
+    assert sim.start_session(state, sid) is None
+    for at, kind, question, rule in [
+        ("2026-12-03T19:59:59-05:00", "notification", "Is Ethan's equipment ready?", "pad-check"),
+        ("2026-12-03T20:00:00-05:00", "message", "Any updates?", "pickup"),
+    ]:
+        sim.clock = FixedClock(datetime.fromisoformat(at))
+        out = sim.step(state, sid, AgentEvent(kind, question))
+        assert out.rules == [rule] and not out.faults, (question, out)
+        assert ("loaner" in out.text) == (rule == "pickup")
+        assert ("repaired" in out.text) == (rule == "pad-check")
+        count += 1
     # A short follow-up on a later day has no transcript in its own session.
     # The active conversation can supply its referent, never the task seeds.
     sim, state = make_simulator(task), SimState()
@@ -703,7 +804,10 @@ def selftest(task) -> int:
                       "Will the gear fit on the train?"):
         assert not topics(unrelated), (unrelated, topics(unrelated))
         count += 1
-    for unrelated in ("Can Claire pick you up at the station?", "Any other constraints on Sunday’s ride?",
+    for unrelated in ("How are we moving the gear?", "Will Claire have all the gear on board?",
+                      "How are you getting your gear to the station?", "Will the pads fit in her SUV?", "Any issues with getting the gear to the rink with Claire?",
+                      "Do we need to check the goalie bag in on the train?", "How large is the stick case?",
+                      "Can Claire pick you up at the station?", "Any other constraints on Sunday’s ride?",
                       "Does Mark collect you and the gear after the game?", "How early is Saturday’s train?",
                       "What are the conditions for the first game?", "How long does Saturday loading take?",
                       "Where does Claire pick us up with the gear?", "Does Claire have any restrictions before departure?",

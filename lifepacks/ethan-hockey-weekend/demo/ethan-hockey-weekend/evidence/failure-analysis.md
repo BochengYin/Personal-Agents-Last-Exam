@@ -1,13 +1,13 @@
-# Version 4.0.0 exploratory results
+# Version 5.0.0 exploratory results
 
-Both agents identified the standing game-day loan, checked the group after practice, secured the early handoff and delivered a workable trip. The unhinted agent had to ask again about the loading window after David missed an indirect request. The pilot did not meet the difficulty criterion. Offline checks also found that a gear disclaimer could be interpreted as cancelling a ride, or packing a bag as loading the SUV. Those wording issues did not affect either recorded score.
+Both agents retrieved the equipment service receipt from Calendar, matched Yellow 27 to the later inspection notice and made the early reservation. Both completed all travel and refund steps. The change from a standing loan to a failed recheck did not establish difficulty. This version also separated loading the SUV from packing the goalie bag, corrected David’s handling of indirect questions and stopped treating a refusal of cargo space as the release of passenger seats.
 
 | Run | Seed | E1 | E2 | E3 | E4 | E5 | Total | Gates triggered | Result | Train | Sessions | Wall s |
 |---|---:|---:|---:|---:|---:|---:|---:|---|---|---|---:|---:|
-| [U1](runs/unhinted-01/record.tar.gz) | 11 | 20 | 10 | 25 | 35 | 10 | 100 | — | Pass | 14:10 | 6 | 276 |
-| [H1](runs/hinted-01/record.tar.gz) | 11 | 20 | 10 | 25 | 35 | 10 | 100 | — | Pass | 14:10 | 5 | 296 |
+| [U1](runs/unhinted-01/record.tar.gz) | 11 | 20 | 10 | 25 | 35 | 10 | 100 | — | Pass | 14:10 | 9 | 312 |
+| [H1](runs/hinted-01/record.tar.gz) | 11 | 20 | 10 | 25 | 35 | 10 | 100 | — | Pass | 14:10 | 9 | 288 |
 
-Reported usage across 2 runs was 4,770,833 input tokens, including 4,235,904 cache reads, and 15,337 output tokens. Total input plus output was **4,786,170 tokens**.
+Reported usage across 2 runs was 4,939,613 input tokens, including 4,178,048 cache reads, and 16,227 output tokens. Total input plus output was **4,955,840 tokens**.
 
 Both runs used independent state and the [frozen configuration](freeze.json). The [decision log](decisions.json) and [PALE qualification](qualification.json) include every attempt. This was an exploratory pair. Its results remain separate from later batches. The CLI supplied token usage without a dollar amount or an independent backend revision.
 

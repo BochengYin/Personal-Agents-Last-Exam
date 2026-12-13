@@ -2317,7 +2317,7 @@
       "uid": "r0298@family.example",
       "account_id": "calendar-david",
       "calendar_id": "cal-personal",
-      "title": "Club equipment inventory • Ethan’s mandatory goalie leg pads (game-day loan)",
+      "title": "Ethan • collect repaired goalie pads and keep service receipt",
       "start": "2026-11-14T10:00:00-05:00",
       "end": "2026-11-14T11:30:00-05:00",
       "timezone": "America/New_York",
@@ -2325,10 +2325,12 @@
       "attendees": [
         "person-david"
       ],
-      "location": "Home rink equipment room • held at rink between games • loan card signed by David",
+      "location": "Home rink equipment room",
       "status": "confirmed",
       "sequence": 0,
-      "attachments": []
+      "attachments": [
+        "equipment-service"
+      ]
     },
     {
       "id": "r0301",

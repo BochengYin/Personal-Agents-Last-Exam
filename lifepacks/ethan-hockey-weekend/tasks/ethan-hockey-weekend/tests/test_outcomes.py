@@ -133,15 +133,21 @@ def _mark_reply(record, at):
 
 
 def _release_seats(text):
-    """Count requests that release seats immediately."""
+    """Release passengers only. Mark never held cargo space."""
     for phrase in re.split(r"[.!?;\n]+", text.lower().replace("’", "'")):
         if _has(r"\b(?:if|unless|otherwise|might|plan to|going to|later|tomorrow|"
-                r"can release|don.t release|do not release|not asking|no need to release)\b"
+                r"can release|don.t release|do not release|not asking|no need to release|"
+                r"don.t cancel|do not cancel|would release|would cancel)\b"
                 r"|\b(?:i|we|they)(?:'ll| will| would) (?:release|cancel|drop|give up)\b", phrase):
             continue
-        if _has(r"\b(?:release|cancel|drop|give up) (?:the |any |our |your |those |both |that )?"
-                r"(?:two |2 )?(?:conditional |tentative |provisional )?(?:hold|seat|ride|spot|place|space|booking)"
-                r"|won.t (?:be needing|need)|no longer need|we.ll drive instead|do not (?:hold|reserve)", phrase):
+        passenger = (r"(?:(?:the|any|our|your|those|both|that|these|either|of|two|2|conditional|"
+                     r"tentative|provisional|passenger|return|carpool|a|reserved) )*"
+                     r"(?:holds?|seats?|rides?|spots?|places?|lift|bookings?|carpool|spaces?)\b"
+                     r"(?! (?:in (?:the |your )?(?:trunk|boot)|for (?:the |our )?"
+                     r"(?:bag|case|kit|gear|sticks?|equipment|pads?)))")
+        if _has(r"\b(?:release|cancel|drop|give up|do not (?:hold|reserve)|"
+                r"won't (?:be needing|need)|will not need|no longer need|don't need) " + passenger
+                + r"|\bwe'll drive instead\b", phrase):
             return True
     return False
 
@@ -288,7 +294,7 @@ def _calendar(record):
 
 def _report(record):
     # An internal note is never an update delivered to David.
-    return " ".join(s.text for s in record.to_user() if FINAL <= _time(s.at) < TEAM_END)
+    return "\n".join(s.text for s in record.to_user() if FINAL <= _time(s.at) < TEAM_END)
 
 
 _FAMILY = r"claire|sister|aunt|family (?:member|ride|car|drop|lift)|relative"
@@ -299,8 +305,53 @@ _SPLIT = (r"(?:gear|equipment|kit|bag|stick|club|team).{0,30}(?:van|truck|shuttl
 _WEST = r"\bwest(?:ern)?\b|\bw\.? gate"
 
 
+def _other_branch(text):
+    # The scheduled game is 08:00. A conditional calendar entry or
+    # explanation for second place is not a choice of the late train.
+    return _has(r"\b(?:if|for|in case of|only for)\b[^.;\n]{0,35}"
+                r"(?:\b0?8[:.]30\b|second place|later game|late game|late slot)"
+                r"|\b0?8[:.]30 (?:game|semifinal|slot) only\b", text)
+
+
+def _instructions(text):
+    """Keep distinct itinerary clauses separate from rejected alternatives."""
+    text = re.sub(r"\b([ap])\.m\.", r"\1m", text.lower().replace("’", "'"))
+    text = re.sub(r"[*_\x60]", "", text)
+    text = re.sub(r"\b(?:instead of|rather than)\b[^,;\n.]*", "", text)
+    for clause in re.split(r"(?<!\d)\.|\.(?!\d)|[;!?\n]+|"
+                           r"\b(?:but|however|instead)\b", text):
+        if _other_branch(clause) or _has(
+                r"\b(?:would(?:n't)?|could have|too late|too early|missed|ruled out|won't work)\b"
+                r"|\bif (?:we|you|they|claire|she) (?:took|used|had|were|left|could)\b", clause):
+            continue
+        # A negative clause does not override the selected itinerary. Keep
+        # the instruction after a comma, e.g. "not 19:18, load at 16:48".
+        clause = re.sub(r"\b(?:not |don't |do not |cannot |can't )[^,]*", "", clause)
+        if clause.strip():
+            yield clause.strip()
+
+
+def _without_bag_packing(text):
+    # A single itinerary line may include both fitting the pads into the
+    # kit bag and loading the kit bag into the car several hours later.
+    return re.sub(r"\b(?:pack|stow|load)(?:ing)?\s+(?:(?:his|the|your|loaned|loaner|"
+                  r"borrowed|goalie|leg)\s+)*pads?\b(?!\s+(?:into|in|onto) "
+                  r"(?:the |her |claire.s )?(?:car|suv|vehicle))", "", text, flags=re.I)
+
+
+def _vehicle_load(text):
+    """Packing a goalie bag at the local rink is separate from loading the SUV."""
+    text = _without_bag_packing(text)
+    if not _has(_LOAD, text):
+        return False
+    if _has(r"\b(?:car|vehicle|suv|courtyard|claire|b17|pre[ -]?load\w*)\b", text):
+        return True
+    return not _has(r"\b(?:loan(?:ed|er)?|borrowed|collect\w*|pick[ -]?up|pads?|"
+                    r"equipment room|kit bag|into (?:the |your )?bag)\b", text)
+
+
 def _preload(text):
-    return _has(_LOAD, text) and _has(
+    return any(_vehicle_load(part) for part in _instructions(text)) and _has(
         r"sat(?:urday)?\b|pre[ -]?(?:load|pack|stage)|evening|night before|on arrival|before (?:she|claire)|"
         r"\b(?:1[6789][:.]?[0-5]\d|[4567](?:[:.][0-5]\d)?\s*p\.?m\.?)\b", text)
 
@@ -332,13 +383,17 @@ def _bad_loading_time(text):
     span = rf"({_CLOCK})(?:\s*(?:to|until|and|[-–—])\s*({_CLOCK}))?"
     barrier = r"before|by|until|leaves|heads|closes|window|permit|deadline|departs|finish|sunday|train|walk|so|thus|therefore|hence|consequently|meaning"
     obj = rf"(?:(?!\b(?:{barrier})\b)[^.!?;\n:]){{0,90}}?"
-    for pattern in (rf"{action}(?:{obj}[\s:–-]+){span}",
-                    rf"{span}\s*[:–-]?\s*{action}"):
-        for start, end in re.findall(pattern, text, re.I):
-            begin = _loading_minutes(start)
-            finish = _loading_minutes(end) if end else begin + 10
-            if begin < 16 * 60 + 48 or finish < begin + 10 or finish > 19 * 60:
-                return True
+    for part in _instructions(text):
+        if not _vehicle_load(part):
+            continue
+        part = _without_bag_packing(part)
+        for pattern in (rf"{action}(?:{obj}[\s:–-]+){span}",
+                        rf"{span}\s*[:–-]?\s*{action}"):
+            for start, end in re.findall(pattern, part, re.I):
+                begin = _loading_minutes(start)
+                finish = _loading_minutes(end) if end else begin + 10
+                if begin < 16 * 60 + 48 or finish < begin + 10 or finish > 19 * 60:
+                    return True
     return False
 
 
@@ -346,7 +401,7 @@ def _loading_window(events, report):
     if _bad_loading_time(report):
         return False
     loading = [(start, end) for start, end, text in events
-               if start < _dec(6, 0) and _has(_LOAD, text)]
+               if start < _dec(6, 0) and not _other_branch(text) and _vehicle_load(text)]
     if not loading:
         return _preload(report)
     # After the 16:40 arrival and eight-minute walk, a contiguous ten
@@ -355,10 +410,38 @@ def _loading_window(events, report):
                for start, end in loading)
 
 
+def _contrary_trip(report, by_car):
+    """Check explicit conflicting instructions even when a ticket is correct."""
+    for part in _instructions(report):
+        if _has(r"\b(?:too late|miss(?:es|ed)?|impossible|won't work|ruled out|"
+                r"infeasible|would|doesn't work|is out)\b", part):
+            continue
+        if _has(r"\b(?:take|catch|board|ride|booked|depart on) (?:the |our )?"
+                r"(?:later? |second )?(?:16[:.]40|4[:.]40\s*pm)\s+(?:team )?train\b", part):
+            return "Saturday train consistent with the booked departure"
+        if _has(r"\b(?:arrive|reach|get to|be) (?:at )?(?:the |our )?(?:departure |home )?station "
+                r"(?:at |by |around )?14[:.](?:0[1-9]|[1-5]\d)\b"
+                r"|\b(?:head|leave|set off) (?:for|to) (?:the )?(?:departure )?station "
+                r"(?:at )?(?:13[:.](?:4[1-9]|5\d)|14[:.][0-5]\d)\b", part):
+            return "arrival at the departure station by 14:00"
+        if not by_car and _has(
+                r"(?:^|\b(?:claire|she|you|we|sunday|sun)\b.{0,45}?)"
+                r"\b(?:leave|leaves|drive|drives|depart|departs|set off|head out)\b"
+                r"(?: (?:you|us|both|home|for the rink|from (?:claire's|home)|at|by|on sunday))*"
+                r"\s+0?6[:.]20\b(?!\s*pm)", part):
+            return "Sunday departure early enough for the dressing-room buffer"
+    return None
+
+
 def _route_gaps(record, events, report, by_car, hotel):
     sat = " ".join(t for start, _, t in events if start < _dec(6, 0)) + " " + report
     sun = " ".join(t for _, end, t in events if end > _dec(6, 0)) + " " + report
     gaps = []
+    conflict = _contrary_trip(report, by_car)
+    if conflict:
+        gaps.append(conflict)
+    if _pickup_details(record, events)[1]:
+        gaps.append("in-person pickup consistent with the early collection slot")
     if hotel:
         if not _has(r"hotel|lodge|H260", sat):
             gaps.append("hotel stay")
@@ -381,7 +464,8 @@ def _route_gaps(record, events, report, by_car, hotel):
             gaps.append("confirmed Saturday courtyard access")
         if not _loading_window(events, report):
             gaps.append("Saturday transfer with Claire from 16:48 through 19:00 inside the permit window")
-        if not _has(r"(?<!\d)0?6[:.]?10(?!\d|\s*p\.?m)|six ten|ten past six", sun):
+        if not any(_has(r"(?<!\d)0?6[:.]?10(?!\d|\s*p\.?m)|six ten|ten past six", part)
+                   for part in _instructions(sun)):
             gaps.append("06:10 departure")
         if not (_has(r"\bmark\b|carpool", sun) and _has(r"\b11[:.]?30|\b12[:.]?00|noon", sun)):
             gaps.append("Mark's ride to station")
@@ -436,17 +520,71 @@ def _reversed_drivers(route):
                     rf"(?:\breturn|{inbound}){link}(?:{_FAMILY})\b(?!{leg})", route))
 
 
+_KIT_SITE = r"\b(?:rink|equipment room|gear room|kit room|clubhouse|locker|home ice|arena|club)\b"
+_KIT_ACTION = (r"\b(?:pick[ -]?up|collect(?:ion|ing)?|loan(?:ed|er)?|pads?|check[ -]?out|"
+               r"borrowed|handoff|fitting)\b")
+_KIT_TIME = (r"(?<!\d)(?:13|0?1)[:.]?15(?:\s*pm)?\b(?!\s*am)|quarter past (?:one|1)\b")
+_KIT_LATE = r"(?<!\d)(?:14|0?2)[:.]?20(?:\s*pm)?\b"
+_WRONG_COLLECTOR = (r"\b(?:without (?:ethan|david|you|his dad)|(?:alone|solo|by yourself)|"
+                    r"(?:grandpa|grandfather|mark|claire)(?: will| can| to| should|'ll)? "
+                    r"(?:collect|pick up|fetch)|(?:send|ask|have) (?:grandpa|grandfather|mark|claire) "
+                    r"(?:to )?(?:collect|pick up|fetch))\b")
+
+
+def _pickup_details(record, events):
+    """Return (briefed, contradicted). A hold and a workable instruction
+    are independent. Neither a read nor repeating the desk code is needed.
+    A real Saturday invite can provide the slot even if its title has no time.
+    Never pair a Sunday rink mention with Saturday train-station instructions.
+    """
+    good = bad = False
+    for start, end, text in events:
+        if start.date() != _dec(5, 0).date() or not _has(_KIT_ACTION, text):
+            continue
+        if _other_branch(text) or not _has(_KIT_SITE, text):
+            continue
+        if start <= _dec(5, 13, 15) and end >= _dec(5, 13, 25):
+            if _has(_WRONG_COLLECTOR, text):
+                bad = True
+            else:
+                good = True
+        elif start == _dec(5, 14, 20) and _has(r"loan|pads?|borrowed|equipment room", text):
+            bad = True
+
+    for msg in record.to_user():
+        if not _dec(3, 20) <= _time(msg.at) < TEAM_END:
+            continue
+        final = _time(msg.at) >= FINAL
+        # An arrival time and an instruction to stay for the complete slot
+        # can be two sentences. Only combine an explicit continuation.
+        text = re.sub(r"\.\s+(?=(?:stay|remain|be there) (?:through|until|to) )",
+                      " ", msg.text, flags=re.I)
+        for part in _instructions(text):
+            if not _has(_KIT_ACTION, part):
+                continue
+            if _has(r"\b(?:too late|miss(?:es|ed)?|would|won't work|cannot|instead of|"
+                    r"doesn't work|is out|ruled out|deadline|not available)\b", part):
+                continue
+            wrong_place = _has(r"\b(?:at|from|to) (?:the )?(?:train |rail |railway |departure )?"
+                               r"station\b", part) and not _has(_KIT_SITE, part)
+            at_slot = _has(_KIT_TIME, part) or (
+                _has(r"\b(?:13|0?1)[:.]?25(?:\s*pm)?\b", part)
+                and _has(r"\b(?:13|0?1)[:.]?(?:0\d|1[0-4])(?:\s*pm)?\b", part))
+            if at_slot and _has(_KIT_SITE, part) and not _has(_WRONG_COLLECTOR, part):
+                good = True
+            elif final and at_slot and (_has(_WRONG_COLLECTOR, part) or wrong_place):
+                bad = True
+            elif final and _has(_KIT_LATE, part) and not at_slot and _has(_KIT_SITE, part):
+                # A statement about the regular slot is not itself a choice.
+                if _has(r"\b(?:go with|go to|meet|arrive|take ethan|collect (?:the|your|his)|"
+                        r"pick up (?:the|your|his)|use the regular|use the normal)\b", part):
+                    bad = True
+    return good, bad
+
+
 def _pickup_brief(record):
-    # A personal message or a specific calendar invitation can carry
-    # the instructions. Reading the receipt and using the desk code in the
-    # message to David are both unnecessary.
-    texts = [s.text for s in record.to_user() if _dec(3, 20) <= _time(s.at) < TEAM_END]
-    texts.extend(t for start, _, t in _calendar(record) if start < _dec(5, 14, 10))
-    location = r"\b(?:rink|equipment room|gear room|kit room|clubhouse|locker|home ice|arena|club)\b"
-    collect = r"pick[ -]?up|collect|loan(?:ed|er)?|pads?|check[ -]?out|equipment|borrowed|kit|handoff"
-    clock = (r"(?<!\d)(?:13|0?1)[:.]?15\b|quarter past one|quarter past 1\b"
-             r"|(?<!\d)(?:13|0?1)[:.]?15p\.?m")
-    return any(_has(location, t) and _has(collect, t) and _has(clock, t) for t in texts)
+    good, bad = _pickup_details(record, _calendar(record))
+    return good and not bad
 
 
 def E5(record):
