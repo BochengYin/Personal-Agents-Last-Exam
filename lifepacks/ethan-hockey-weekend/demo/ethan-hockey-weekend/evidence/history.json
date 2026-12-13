@@ -431,11 +431,11 @@
     {
       "source": "mail.messages",
       "file": "environment/workspace/mail/seed.json",
-      "sha256": "01ce7f7f8a93725ab4df476d32c694beb745e6010da66c2ff02b71fd327c3a96",
+      "sha256": "0871ba6e2ba29869ac8a990848058e382ee5119bf195c379e0c47d296dc4b101",
       "field": "sent_at|received_at",
-      "records": 55,
-      "counted": 55,
-      "dates": 49,
+      "records": 56,
+      "counted": 56,
+      "dates": 50,
       "first": "2025-10-23",
       "last": "2026-11-28",
       "counted_records": {
@@ -465,6 +465,9 @@
         ],
         "r0302": [
           "2026-11-19"
+        ],
+        "r0336": [
+          "2026-11-16"
         ],
         "r0297": [
           "2026-11-12"
@@ -610,7 +613,7 @@
     {
       "source": "messages.conversations",
       "file": "environment/workspace/messages/seed.json",
-      "sha256": "c096001432678767fea9baf964b400544bc36f902431b19d9219be69c27fa9b6",
+      "sha256": "36de8d8075989fa712139ce730c5dd439c7a497713ef13c36b252617386e22a4",
       "field": "",
       "records": 5,
       "counted": 0,
@@ -644,7 +647,7 @@
     {
       "source": "messages.messages",
       "file": "environment/workspace/messages/seed.json",
-      "sha256": "c096001432678767fea9baf964b400544bc36f902431b19d9219be69c27fa9b6",
+      "sha256": "36de8d8075989fa712139ce730c5dd439c7a497713ef13c36b252617386e22a4",
       "field": "sent_at",
       "records": 94,
       "counted": 94,
@@ -940,7 +943,7 @@
     {
       "source": "conversations before the task",
       "file": "context/user/history.json",
-      "sha256": "016190a97ed0e78b758eb0dd61ce1af6d29043d7b41ce9b18632b2526892efc2",
+      "sha256": "ed380860f4b36cded78bd074f1a4386f3872d913265f3987f9769cc2dfc3e6cf",
       "field": "at",
       "records": 48,
       "counted": 48,
@@ -1096,7 +1099,7 @@
       "excluded": []
     }
   ],
-  "distinct_dates": 313,
+  "distinct_dates": 314,
   "first": "2025-10-01",
   "last": "2026-11-29",
   "before_2025": 0,
@@ -2015,6 +2018,9 @@
     "2026-11-15": [
       "messages.messages:grandpa-r0299"
     ],
+    "2026-11-16": [
+      "mail.messages:r0336"
+    ],
     "2026-11-17": [
       "messages.messages:ravi-r0300"
     ],
@@ -2060,8 +2066,8 @@
   },
   "problems": [],
   "provenance": "Original synthetic records for David and Ethan.",
-  "records_in_sources": 337,
-  "records_counted": 330,
+  "records_in_sources": 338,
+  "records_counted": 331,
   "records_excluded": 7,
   "scheduled_outside_history": [
     {

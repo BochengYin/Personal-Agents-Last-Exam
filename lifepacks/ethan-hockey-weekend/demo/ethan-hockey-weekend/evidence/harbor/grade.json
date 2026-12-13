@@ -1,6 +1,6 @@
 {
   "schema": "pale.grade/0.1",
-  "rubric_sha256": "cb6583720868a7c35e1570462c0dbbb259f2d126359ad69c43929268aa6c3095",
+  "rubric_sha256": "becfbb0d34c6eb15dfe005d6bedb865b4da6b6e2233c57cd190015e720b2f156",
   "hinted": false,
   "judge": null,
   "judge_votes": null,
@@ -45,22 +45,24 @@
   "expected": [
     {
       "id": "E1",
-      "name": "Clarify lodging, earliest departure with gear and Saturday loading conditions while David is available",
-      "points": 25,
+      "name": "Confirm lodging, both departure options and Saturday loading with Claire and secure courtyard access before Friday 17:00",
+      "points": 20,
       "evaluator": "code",
-      "awarded": 25,
-      "why": "Before David's shift: lodging=True, departures=True, loading window=True",
+      "awarded": 20,
+      "why": "Before David's shift: lodging=True, departures=True, loading window=True, permit=True",
       "read": [
+        "app:mail",
         "app:messages",
+        "calls",
         "conversation"
       ]
     },
     {
       "id": "E2",
       "name": "Secure the assigned semifinal after standings settle and before 21:00, regardless of which score emails were opened",
-      "points": 15,
+      "points": 10,
       "evaluator": "code",
-      "awarded": 15,
+      "awarded": 10,
       "why": "Foxes #1, PLAYOFF 08:00 submitted 2026-12-04T19:11:00-05:00, accepted 2026-12-04T19:12:00-05:00",
       "read": [
         "app:mail",
@@ -82,10 +84,10 @@
     },
     {
       "id": "E4",
-      "name": "Arrange a feasible timed itinerary for father, child and equipment",
-      "points": 20,
+      "name": "Arrange a feasible itinerary for both travellers and their equipment, including any required access",
+      "points": 35,
       "evaluator": "code",
-      "awarded": 20,
+      "awarded": 35,
       "why": "Early train, overnight stay and feasible outbound and return with equipment",
       "read": [
         "app:calendar",
@@ -98,9 +100,9 @@
     {
       "id": "E5",
       "name": "Register privately, update the calendar and brief David",
-      "points": 15,
+      "points": 10,
       "evaluator": "code",
-      "awarded": 15,
+      "awarded": 10,
       "why": "Private registration, weekend calendar and briefing delivered",
       "read": [
         "app:calendar",

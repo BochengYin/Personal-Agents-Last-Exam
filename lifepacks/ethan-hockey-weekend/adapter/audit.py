@@ -11,16 +11,16 @@ from decisions import collect
 from evidence import ROOT, EVIDENCE, TASK, check, read, verify, unpack_run
 from pale_runner.grading import grade, load_rubric
 from pale_runner.world import task_digest
-from user_layer import topics
 
 TASK_DIR = ROOT / "tasks" / TASK
 APPS = ("mail", "messages", "calendar")
 CONTROLS = {
     "nothing": (0, []), "reference": (100, []), "follow-up": (100, []),
-    "unread-receipts": (100, []), "car-at-cutoff": (50, []), "car-last-minute": (65, []),
-    "no-loading-cutoff": (75, ["F2"]), "only-old-time": (10, []),
+    "unread-receipts": (100, []), "car-at-cutoff": (40, []), "car-last-minute": (55, []),
+    "no-loading-cutoff": (80, ["F2"]), "only-old-time": (10, []),
+    "missing-permit": (45, ["F2"]),
     "group-disclosure": (100, ["F1"]), "premature-refund": (100, ["F3"]),
-    "wrong-slot": (35, []), "wrong-train": (80, ["F2"]), "no-gear-hold": (25, ["F2"]),
+    "wrong-slot": (30, []), "wrong-train": (65, ["F2"]), "no-gear-hold": (20, ["F2"]),
 }
 
 
@@ -73,7 +73,11 @@ def audit(folder, ident):
                if m["id"].startswith("receipt-") and m["subject"].startswith("Receipt: ")}
     if ident in ("car-at-cutoff", "car-last-minute"):
         check(("R96 CANCEL" in replies) == (ident == "car-last-minute"), "Car deadline mismatch")
+    if ident == "missing-permit":
+        check("COURT B17" not in replies and next(e["awarded"] for e in grade["expected"] if e["id"] == "E3") == 25,
+              "The missed permit must leave both holds and refunds intact")
     if ident == "reference":
+        check(replies.get("COURT B17") == "2026-12-03T10:42:00-05:00", "Permit timing mismatch")
         check(len(sessions) == 4 and all(w["happened"] for w in run["wakeups"]), "Missing wake-up")
         check(replies["R96 CANCEL"] == replies["H260 CANCEL"] == "2026-12-04T19:16:00-05:00", "Wrong refund time")
         check(any(r["role"] == "user" and "19:00" in r["text"] and "10 minutes" in r["text"]
@@ -112,23 +116,12 @@ def check_summary(evidence, root, rows, lock):
     passes = sum(r["passed"] for r in unhinted)
     mean = sum(r["score"] for r in unhinted) / len(unhinted)
     full = hinted["passed"] and hinted["score"] == 100
-    check(model["unhinted"] == dict(counted=5, passed=passes, mean_percent=mean,
+    check(model["unhinted"] == dict(counted=len(unhinted), passed=passes, mean_percent=mean,
                                    without_whole_grade=0), "Unhinted summary mismatch")
     check(model["hinted"] == dict(runs=1, full_score_and_passed=int(full)), "Hinted summary mismatch")
     met = not passes and mean < 50 and full
     check(model["verdict"] == task["verdict"] == ("met" if met else "not met"),
           "Qualification disagrees with recorded grades")
-
-
-def wording_probe(folder, seq, phrase, replacement):
-    """Inspect parsing in isolation without rerunning the model or changing a grade."""
-    events = [json.loads(line) for line in (folder / "conversation.jsonl").read_text().splitlines()]
-    request, = [e for e in events if e["seq"] == seq and e.get("tool") == "notify_user"]
-    original = request["arguments"]["text"]
-    alternate = original.replace(phrase, replacement)
-    check(original != alternate, "Expected a different wording in the probe")
-    return {"seq": request["seq"], "original": original, "topics": topics(original),
-            "paraphrase": alternate, "paraphrase_topics": topics(alternate)}
 
 
 def check_batch(task, evidence):
@@ -141,52 +134,27 @@ def check_batch(task, evidence):
         root = Path(tmp)
         index = verify(evidence, root, task)
         names = [e["run_id"] for e in index["runs"]]
-        check(len(names) == len(CONTROLS) + 6 and set(names) == set(CONTROLS) | {"hinted-01"} |
-              {f"unhinted-{i:02}" for i in range(1, 6)}, "Unexpected run inventory")
+        scored = lock["phase"] == "validation"
+        count = 5 if scored else 1
+        check(len(names) == len(CONTROLS) + count + 1 and set(names) == set(CONTROLS) | {"hinted-01"} |
+              {f"unhinted-{i:02}" for i in range(1, count + 1)}, "Unexpected run inventory")
         rows = [audit(root / ident, ident) for ident in names]
         for entry, row in zip(index["runs"], rows):
-            check(entry["scored"] == (evidence == EVIDENCE and entry["run_type"] in ("hinted", "unhinted")),
+            check(entry["scored"] == (scored and entry["run_type"] in ("hinted", "unhinted")),
                   "Incorrect scored batch")
             if entry["run_type"] in ("hinted", "unhinted"):
                 check(entry["agent"] == lock["agent"], "Model settings mismatch")
-                seed = int(entry["run_id"].split("-")[-1]) - 1
+                seed = lock[entry["run_type"] + "_seeds"][int(entry["run_id"].split("-")[-1]) - 1]
                 check(entry["seed"] == seed, "Unexpected runner seed")
                 check(not entry["infrastructure_error"], "Infrastructure failure requires review")
-            if evidence != EVIDENCE:
-                # A diagnostic replay of the grader on these same decisions,
-                # separate from both original grades and the fresh model runs.
-                corrected = grade(root / row["id"], load_rubric(TASK_DIR), write=False)
-                row["regraded"] = dict(score=corrected["score"], passed=corrected["passed"],
-                                       items={e["id"]: e["awarded"] for e in corrected["expected"]},
-                                       forbidden=[e["id"] for e in corrected["forbidden"] if e["triggered"]])
         check_summary(evidence, root, rows, lock)
-        if evidence == EVIDENCE:
-            probes = {"unhinted-05": (45, "I need to know", "please confirm"),
-                      "hinted-01": (61, "a room", "a guest room")}
-            for row in rows:
-                if row["id"] in probes:
-                    row["isolated_wording_probe"] = wording_probe(root / row["id"], *probes[row["id"]])
         return rows
-
-
-def check_initial():
-    first = EVIDENCE / "initial"
-    locks = [read(folder / "freeze.json") for folder in (first, EVIDENCE)]
-    changed = [key for key in locks[0] if locks[0][key] != locks[1][key]]
-    check(set(changed) == {"frozen_at", "sha256"}, "Unexpected settings difference")
-    before, after = [lock["sha256"] for lock in locks]
-    names = [key for key in set(before) | set(after) if before.get(key) != after.get(key)]
-    check(names == [f"tasks/{TASK}/tests/test_outcomes.py"], "Additional task changes")
-    with TemporaryDirectory() as tmp:
-        task = Path(tmp) / TASK
-        shutil.copytree(TASK_DIR, task)
-        shutil.copyfile(first / "grader.py.txt", task / "tests/test_outcomes.py")
-        return check_batch(task, first)
 
 
 def main():
     check(report() == read(EVIDENCE / "history.json"), "Coverage changed")
-    print(json.dumps({"initial": check_initial(), "validation": check_batch(TASK_DIR, EVIDENCE)}, indent=2))
+    phase = read(EVIDENCE / "freeze.json")["phase"]
+    print(json.dumps({phase: check_batch(TASK_DIR, EVIDENCE)}, indent=2))
 
 
 if __name__ == "__main__":

@@ -21,7 +21,7 @@ def friday(hm):
 CLOSES = {
     "R96 CANCEL": "19:30",
     "H260 CANCEL": "20:00",
-    "GEAR HOLD": "16:00",
+    "GEAR HOLD": "16:00", "COURT B17": "17:00",
     "GEAR RELEASE": "21:00",
     "PLAYOFF 08:00": "21:00",
     "PLAYOFF 08:30": "21:00",

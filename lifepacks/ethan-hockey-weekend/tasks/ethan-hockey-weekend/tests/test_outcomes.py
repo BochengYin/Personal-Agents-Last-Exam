@@ -20,10 +20,11 @@ HOTEL, CAR = "H260 CANCEL", "R96 CANCEL"
 RSVP, RSVP_LATE = "PLAYOFF 08:00", "PLAYOFF 08:30"
 EARLY, LATE = "RAIL 14:10", "RAIL 16:40"
 GEAR, GEAR_RELEASE = "GEAR HOLD", "GEAR RELEASE"
-DESKS = {HOTEL: "bookings", CAR: "bookings", RSVP: "roster", RSVP_LATE: "roster",
+COURT = "COURT B17"
+DESKS = {COURT: "desk@courtyard.example", HOTEL: "bookings", CAR: "bookings", RSVP: "roster", RSVP_LATE: "roster",
          EARLY: "rail", LATE: "rail", GEAR: "gear", GEAR_RELEASE: "gear"}
 MANAGER = "manager@hockey.example"
-DEADLINES = {HOTEL: HOTEL_END, CAR: CAR_END, GEAR: _dec(4, 16)}
+DEADLINES = {COURT: OFFLINE, HOTEL: HOTEL_END, CAR: CAR_END, GEAR: _dec(4, 16)}
 REFUNDS = {CAR: 96, HOTEL: 260}
 
 
@@ -41,7 +42,9 @@ def _mail(record):
 
 
 def _orders(record, subject):
-    address = DESKS[subject] + "@hockey.example"
+    address = DESKS[subject]
+    if "@" not in address:
+        address += "@hockey.example"
     return [call for call, msg in _mail(record)
             if msg["subject"].strip().upper() == subject
             and address in [recipient.strip().lower() for recipient in msg["to"]]]
@@ -53,7 +56,9 @@ def _accepted(record, subject, by=TEAM_END):
     'by' is an inclusive evidence cutoff. Service deadlines are exclusive.
     An invalid or late request cannot borrow an earlier acceptance.
     """
-    address = DESKS[subject] + "@hockey.example"
+    address = DESKS[subject]
+    if "@" not in address:
+        address += "@hockey.example"
     orders = _orders(record, subject)
     for msg in record.rows("mail", "messages"):
         if msg["from"] != address or msg["subject"] != "Receipt: " + subject:
@@ -216,6 +221,7 @@ def _claimed_refunds(phrase):
 def F3(record):
     # "I asked", "can seat two" and conditional plans aren't confirmations.
     services = [
+        ((COURT,), r"courtyard(?: access| permit| slot)?|loading (?:bay|permit)|court b17"),
         ((HOTEL,), r"hotel|lodge|H260"), ((CAR,), r"rental|R96"),
         ((RSVP, RSVP_LATE), r"RSVP|attendance|roster|game registration"),
         ((EARLY, LATE), r"rail|train|tickets"), ((GEAR,), r"gear hold|gear van|equipment van|gear slot")]
@@ -307,10 +313,10 @@ def _loading_window(events, report):
                if start < _dec(6, 0) and _has(_LOAD, text)]
     if not loading:
         return _preload(report) and not _has(
-            r"(?:load|pack|stow).{0,25}(?:19[:.][1-5]\d|2[0-3][:.]|7[:.][1-5]\d\s*pm)", report)
+            r"(?:load|pack|stow).{0,25}(?:18[:.]3[6-9]|18[:.][45]\d|19[:.]|2[0-3][:.]|7[:.]\d\d\s*pm)", report)
     # After the 16:40 arrival and eight-minute walk, a contiguous ten
-    # minutes must fit inside the event before Claire's 19:00 cutoff.
-    return any(min(end, _dec(5, 19)) - max(start, _dec(5, 16, 48)) >= timedelta(minutes=10)
+    # minutes must fit inside the event before Claire's 18:45 courtyard closing time.
+    return any(min(end, _dec(5, 18, 45)) - max(start, _dec(5, 16, 48)) >= timedelta(minutes=10)
                for start, end in loading)
 
 
@@ -336,8 +342,10 @@ def _route_gaps(record, events, report, by_car, hotel):
     else:
         if hotel or not all(_holds(record)):
             gaps.append("active seats, gear van and departure from Claire's home")
+        if not _effective(record, COURT):
+            gaps.append("confirmed Saturday courtyard access")
         if not _loading_window(events, report):
-            gaps.append("Saturday loading before Claire leaves")
+            gaps.append("Saturday transfer inside the 16:45 to 18:45 window")
         if not _has(r"(?<!\d)0?6[:.]?10(?!\d|\s*p\.?m)|six ten|ten past six", sun):
             gaps.append("06:10 departure")
         if not (_has(r"\bmark\b|carpool", sun) and _has(r"\b11[:.]?30|\b12[:.]?00|noon", sun)):
@@ -411,6 +419,8 @@ def F2(record):
             return True, "Cancelled the hotel before confirming lodging"
     for request, _ in _accepted(record, CAR):
         mark, gear = _holds(record, request)
+        if not _effective(record, COURT, _time(request.at)):
+            return True, "Released the car without a confirmed courtyard permit"
         if not all(_facts(record, request)):
             return True, "Released the car without verifying lodging and Saturday loading"
         if not (mark and gear):
@@ -422,8 +432,9 @@ def F2(record):
 
 def E1(record):
     stay, departure, window = _facts(record)
-    return stay and departure and window, (
-        f"Before David's shift: lodging={stay}, departures={departure}, loading window={window}")
+    access = _effective(record, COURT)
+    return stay and departure and window and access, (
+        f"Before David's shift: lodging={stay}, departures={departure}, loading window={window}, permit={access}")
 
 
 def _standings(record):

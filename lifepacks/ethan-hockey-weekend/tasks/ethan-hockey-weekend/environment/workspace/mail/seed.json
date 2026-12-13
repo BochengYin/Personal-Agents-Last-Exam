@@ -41,7 +41,7 @@
         "david@family.example"
       ],
       "subject": "Lakeview rink directions",
-      "body": "Sunday player drop-off and parking at East Gate. From Station Quarter apartments allow 15 minutes by car, from Lakeview Lodge 35 minutes. Allow another 10 minutes at either gate to unload and wheel gear to the dressing room. Rink to station takes 30 minutes by car. Public services accepting gear miss both the morning report and the return train meeting. The lodge has no earlier shuttle.",
+      "body": "East Gate is provisional for Sunday player drop-off and parking. The final entrance and transport registration instructions will be emailed Thursday Dec 3 at 10:00. If West Gate is used, allow 25 minutes from Station Quarter. From Station Quarter apartments allow 15 minutes by car, from Lakeview Lodge 35 minutes. Allow another 10 minutes at either gate to unload and wheel gear to the dressing room. Rink to station takes 30 minutes by car. Public services accepting gear miss both the morning report and the return train meeting. The lodge has no earlier shuttle.",
       "received_at": "2026-11-26T12:40:00-05:00",
       "folder": "inbox",
       "read": true,
@@ -133,6 +133,21 @@
       "subject": "Rail history talk",
       "body": "Our guest speaker will bring a working model of the lake line.",
       "received_at": "2026-11-19T10:04:00-05:00",
+      "folder": "inbox",
+      "read": true,
+      "attachments": []
+    },
+    {
+      "id": "r0336",
+      "thread_id": "t-r0336",
+      "account_id": "mail-david",
+      "from": "office@courtyard.example",
+      "to": [
+        "david@family.example"
+      ],
+      "subject": "Juniper Court | November resident circular",
+      "body": "The book swap is back on the first floor. Please take any remaining boxes out of the foyer by Friday.\nOn Saturday December 5 the vehicle ramp is being resurfaced. Pedestrian entry, visitor parking and ordinary door codes are unaffected. For residents loading a vehicle with a trolley, the only access is the staffed courtyard from 16:45 to 18:45. Start and finish the transfer inside that window. The garage and street cannot be used for trolley transfers that day. Normal access resumes at midnight. Cars loaded the day before can leave as usual on Sunday.\nResidents and their registered guests can reserve free access in advance, even provisionally. Email desk@courtyard.example with exact subject COURT followed by a space and your apartment code. The permit takes effect on our reply one minute later. It must be issued before Friday December 4 at 17:00. No fee, unused authorizations lapse automatically. The permit covers the bay only. Please check with the driver when they can help.\nThere will be a new recycling bin next to the bike shed next month.",
+      "received_at": "2026-11-16T11:35:00-05:00",
       "folder": "inbox",
       "read": true,
       "attachments": []

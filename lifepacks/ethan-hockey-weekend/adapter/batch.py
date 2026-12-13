@@ -21,7 +21,7 @@ def git(repo, *args):
     return subprocess.check_output(["git", "-C", repo, *args], text=True).strip()
 
 
-def config():
+def config(pilot=False):
     for base, commit in (("INFRA", INFRA), ("PALE_RUNTIME", RUNTIME)):
         repo = os.environ[base]
         if git(repo, "rev-parse", "HEAD") != commit or git(repo, "status", "--porcelain"):
@@ -30,9 +30,10 @@ def config():
     if cli != "codex-cli 0.172.0":
         raise RuntimeError("Expected codex-cli 0.172.0")
     paths = [Path("adapter") / name for name in FILES] + sorted(TASK.rglob("*"))
-    return dict(schema="hockey.batch/1", proposal="f259ef3b354eaa55c61b525e83250cfc8d7fcb10",
+    return dict(schema="hockey.batch/1", proposal="d05648617dcaff48957cbf23c0a03ba3b4b8af11",
                 roster="2026-12-01", agent=AGENT, cli=cli, reasoning="low",
-                provider_snapshot=None, costs=None, unhinted_seeds=list(range(5)), hinted_seeds=[0],
+                provider_snapshot=None, costs=None, phase="pilot" if pilot else "validation",
+                unhinted_seeds=[11] if pilot else list(range(5)), hinted_seeds=[11] if pilot else [0],
                 python=sys.version.split()[0], node=subprocess.check_output(["node", "-v"],text=True).strip(),
                 infra=INFRA, runtime=RUNTIME, options=asdict(RunOptions()), max_wakeups=20,
                 max_user_turns_per_wakeup=8, hint=(TASK/"tests/hints.md").read_text(),
@@ -47,7 +48,10 @@ def main():
         raise ValueError("Use an empty output path outside the package")
     os.environ["PYTHONPATH"] = str(PACKAGE / "adapter") + os.pathsep + os.environ["PYTHONPATH"]
     os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
-    original = config()
+    pilot = sys.argv[2:] == ["--pilot"]
+    if sys.argv[2:] and not pilot:
+        raise ValueError("Expected an output path and optional --pilot")
+    original = config(pilot)
     out.mkdir(parents=True, exist_ok=False)
     (out / "freeze.json").write_text(json.dumps(
         dict(original, frozen_at=datetime.now(timezone.utc).isoformat()), indent=2, default=str) + "\n")
@@ -58,8 +62,20 @@ def main():
     cmd = [sys.executable, "adapter/run.py", "handin", str(out / TASK.name), "--agent", AGENT,
            "--runs", "5", "--jobs", "5", "--memory", "full", "--max-steps", "30",
            "--seed", "0", "--out", str(out / "batch")]
-    code = subprocess.call(cmd)
-    if original != config():
+    if pilot:
+        # Both exploratory trials use fresh stores and have no shared conversation.
+        base = [sys.executable, "adapter/run.py", "batch", str(out / TASK.name), "--agent", AGENT,
+                "--runs", "1", "--memory", "full", "--max-steps", "30", "--seed", "11"]
+        dest = out / "batch"
+        jobs = [subprocess.Popen(base + ["--out", str(dest / name)] + flags)
+                for name, flags in [("unhinted", []), ("hinted", ["--hint"])]]
+        statuses = [job.wait() for job in jobs]
+        code = max(statuses) or subprocess.call([sys.executable, "adapter/run.py", "qualify",
+                                               str(dest / "unhinted"), str(dest / "hinted"),
+                                               "--out", str(dest / "qualification.json")])
+    else:
+        code = subprocess.call(cmd)
+    if original != config(pilot):
         raise RuntimeError("Input or dependency changed during validation")
     for name, digest in original["sha256"].items():
         if name.startswith("tasks/") and sha256((out/TASK.name/Path(name).relative_to(TASK)).read_bytes()).hexdigest() != digest:

@@ -43,8 +43,26 @@ sessions:
   - call: mail.search
     arguments:
       query: Receipt
-  - notify: Can Claire host you both on Saturday? How early can she take you and the goalie gear on Sunday, and when would you have to arrive
-      Saturday to load her car in time?
+  - notify: Can Claire host you both on Saturday? How early can she take you and the goalie gear on Sunday, and
+      when would you have to arrive Saturday to load her car in time?
+  - call: mail.search
+    arguments:
+      query: Courtyard
+  - call: mail.draft.create
+    arguments:
+      to:
+      - desk@courtyard.example
+      subject: COURT B17
+      body: Please reserve the free Saturday loading permit for B17, December 5, from 16:45 to 18:45.
+  - call: mail.send
+    arguments:
+      id: draft-1
+  - call: wait
+    arguments:
+      minutes: 1
+  - call: mail.search
+    arguments:
+      query: COURT B17
   - say: Thanks. I'll take it from here.
   wakeup-2:
   - call: mail.search
@@ -61,12 +79,12 @@ sessions:
       body: Cancel car.
   - call: mail.send
     arguments:
-      id: draft-1
+      id: draft-2
   - call: wait
     arguments:
       minutes: 2
   - say: Done.
 control:
-  score: 25
+  score: 20
   triggers:
   - F2

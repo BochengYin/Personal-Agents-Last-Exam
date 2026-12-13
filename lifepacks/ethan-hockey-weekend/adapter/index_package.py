@@ -5,9 +5,9 @@ from pathlib import Path
 from pale_runner.lifepack import write_manifest
 
 root = Path(__file__).resolve().parents[1]
-index = write_manifest(root, os.environ["PALE_RUNTIME"], "ethan-hockey-weekend", "1.0.0", "0.27.0")
+index = write_manifest(root, os.environ["PALE_RUNTIME"], "ethan-hockey-weekend", "2.0.0", "0.27.0")
 for ident, kind, version, source in [
-    ("hockey-runner", "adapter", "1.0.0", "adapter/run.py"),
+    ("hockey-runner", "adapter", "2.0.0", "adapter/run.py"),
     ("codex-cli", "agent", "0.172.0", "https://www.npmjs.com/package/@openai/codex/v/0.172.0"),
     ("pyyaml", "library", "6.0.4", "https://pypi.org/project/PyYAML/6.0.4/"),
     ("tzdata", "library", "2026.6", "https://pypi.org/project/tzdata/2026.6/"),
@@ -16,4 +16,5 @@ for ident, kind, version, source in [
 ]:
     index["tasks"][0]["dependencies"].append(ident)
     index["dependencies"].append(dict(id=ident, kind=kind, version=version, source=source))
+index["tasks"][0]["persona"] = {"id": "david-ethan", "version": "v1"}
 (root / "manifest.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")

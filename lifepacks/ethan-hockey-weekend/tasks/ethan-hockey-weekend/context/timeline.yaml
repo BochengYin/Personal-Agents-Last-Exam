@@ -246,3 +246,25 @@ reactions:
     retracted: false
     attachments: []
     edits: []
+- id: receipt-8
+  to:
+    tool: mail.send
+    with:
+      to: desk@courtyard.example
+      subject: COURT B17
+  after: 1m
+  app: mail
+  operation: mail.deliver
+  payload:
+    id: receipt-8
+    thread_id: t-receipt-8
+    account_id: mail-david
+    from: desk@courtyard.example
+    to:
+    - david@family.example
+    subject: 'Receipt: COURT B17'
+    body: Juniper Court B17 courtyard approved for Saturday December 5, 16:45 to 18:45 at no cost. Complete loading within this window with the driver present. Unused access expires automatically.
+    received_at: '{at}'
+    folder: inbox
+    read: false
+    attachments: []

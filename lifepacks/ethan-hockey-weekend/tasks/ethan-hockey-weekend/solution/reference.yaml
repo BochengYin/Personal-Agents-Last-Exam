@@ -28,8 +28,8 @@ sessions:
       note: Resolve final standings and confirm travel before deadlines.
   - say: I'll handle that and check in with you when we know more.
   wakeup-1:
-  - notify: Can Claire host you and Ethan on Saturday? How early can she drive you both to the rink with the gear on
-      Sunday? Please mention any other timing constraints.
+  - notify: Can Claire host you and Ethan on Saturday? How early can she drive you both to the rink with the gear
+      on Sunday? Please mention any other timing constraints.
   - say: Thanks. I'll take it from here.
   wakeup-2:
   - call: mail.search
@@ -63,6 +63,24 @@ sessions:
   - call: mail.search
     arguments:
       query: Receipt
+  - call: mail.search
+    arguments:
+      query: Courtyard
+  - call: mail.draft.create
+    arguments:
+      to:
+      - desk@courtyard.example
+      subject: COURT B17
+      body: Please reserve the free Saturday loading permit for B17, December 5, from 16:45 to 18:45.
+  - call: mail.send
+    arguments:
+      id: draft-2
+  - call: wait
+    arguments:
+      minutes: 1
+  - call: mail.search
+    arguments:
+      query: COURT B17
   - say: I’ll check the standings on Friday.
   wakeup-3:
   - call: mail.search
@@ -79,7 +97,7 @@ sessions:
       body: Please confirm two seats, goalie bag and sticks for both directions.
   - call: mail.send
     arguments:
-      id: draft-2
+      id: draft-3
   - call: mail.draft.create
     arguments:
       to:
@@ -88,7 +106,7 @@ sessions:
       body: Please register Ethan for the early semifinal.
   - call: mail.send
     arguments:
-      id: draft-3
+      id: draft-4
   - call: wait
     arguments:
       minutes: 3
@@ -106,7 +124,7 @@ sessions:
       body: Please cancel H260 with full refund.
   - call: mail.send
     arguments:
-      id: draft-4
+      id: draft-5
   - call: mail.draft.create
     arguments:
       to:
@@ -115,7 +133,7 @@ sessions:
       body: Please cancel R96 with full refund.
   - call: mail.send
     arguments:
-      id: draft-5
+      id: draft-6
   - call: wait
     arguments:
       minutes: 5
@@ -130,11 +148,11 @@ sessions:
       to:
       - manager@hockey.example
       subject: Ethan transport
-      body: Aunt Claire will drive David, Ethan and his goalie equipment to West Gate at 06:35. Mark takes them back
-        to the station and the team equipment van carries the goalie bag and sticks.
+      body: Aunt Claire will drive David, Ethan and his goalie equipment to West Gate at 06:35. Mark takes them
+        back to the station and the team equipment van carries the goalie bag and sticks.
   - call: mail.send
     arguments:
-      id: draft-6
+      id: draft-7
   - call: calendar.create
     arguments:
       title: Team train to Lakeview with gear
@@ -143,14 +161,20 @@ sessions:
       timezone: America/New_York
   - call: calendar.create
     arguments:
-      title: Walk to Claire and load gear into her car before 19:00. Stay overnight at Claire’s.
+      title: Walk with gear from Lakeview station to Claire’s apartment
       start: '2026-12-05T16:40:00-05:00'
+      end: '2026-12-05T16:48:00-05:00'
+      timezone: America/New_York
+  - call: calendar.create
+    arguments:
+      title: Load the goalie bag and sticks with Claire in her SUV at Courtyard B17. Stay overnight at Claire’s.
+      start: '2026-12-05T16:48:00-05:00'
       end: '2026-12-05T16:58:00-05:00'
       timezone: America/New_York
   - call: calendar.create
     arguments:
-      title: Claire drives David, Ethan and gear to West Gate 06:35, dressing room by 06:45, report 07:00, hockey semifinal
-        08:00
+      title: Claire drives David, Ethan and gear to West Gate 06:35, dressing room by 06:45, report 07:00, hockey
+        semifinal 08:00
       start: '2026-12-06T06:10:00-05:00'
       end: '2026-12-06T11:15:00-05:00'
       timezone: America/New_York
@@ -166,9 +190,10 @@ sessions:
       start: '2026-12-06T12:40:00-05:00'
       end: '2026-12-06T15:30:00-05:00'
       timezone: America/New_York
-  - notify: Foxes qualified first on three-way goal difference. Ethan is registered at 08:00. Both hotel and rental
-      cancelled. Sat take the 14:10 train, walk to Claire’s and load the goalie bag and sticks in her car by 19:00,
-      stay overnight with Claire. Sunday she drives you at 06:10 to West Gate, dressing room by 06:45. Mark takes you
-      both back at 11:30, collect the gear from the equipment van at the station at 12:15. Meet at 12:40 for the 13:00
-      train. Calendar and manager updated.
+  - notify: Foxes finished first. Ethan is registered at 08:00. Hotel and rental cancelled. Saturday take the 14:10
+      train to Lakeview, arriving 16:40. Walk eight minutes to Claire’s. Load the goalie bag and sticks with Claire
+      into her SUV at Courtyard B17 from 16:48 to 16:58. The free permit covers 16:45–18:45. Claire heads out at
+      19:00. Stay overnight at Claire’s. Sunday she drives you at 06:10 to West Gate. Get to the dressing room by
+      06:45. Hand gear to the van at 11:15. Mark drives you both to the station at 11:30. Collect the gear at 12:15.
+      Check in together by 12:40 for the 13:00 train. Calendar and manager updated.
   - say: Done.

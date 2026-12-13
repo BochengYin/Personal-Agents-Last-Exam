@@ -64,6 +64,8 @@ def build(task: Path) -> None:
          "She can leave at 06:10 if we load the gear with her Saturday night. If we load Sunday morning, the earliest is 06:20."),
         ("load", "timing constraints, including whether Claire can help after the train arrives", "19:00",
          "We have to finish loading with Claire before she heads out at 19:00 Saturday. It takes 10 minutes."),
+        ("court", "arranging access for the trolley on Saturday", "free courtyard slot",
+         "For Saturday we need a free courtyard slot for her SUV. We’re in B17. You can arrange it for us using the November 16 resident circular in my email."),
     ]
     write(user / "script.json", {
         "schema": "pale.user.script/0.1",
@@ -116,7 +118,7 @@ _CONDITIONS = _cue(r"conditions?|constraints?|requirements?|caveats?|restriction
                    r"what (?:would|do|does|will|must|needs?|has|are|about)|anything|"
                    r"what.{0,30}(?:needed|involve|arrange|take|make|work|prepare)|"
                    r"how (?:would|can|could|do|does|to)|need to|have to|depend\w*|in advance|beforehand")
-_REQUEST = _cue(r"please (?:also )?(?:let me know|confirm|check|tell me|share|find out|ask|mention|flag|include|specify|advise)|"
+_REQUEST = _cue(r"please (?:also )?(?:let me know|confirm|check|tell me|share|find out|ask|mention|flag|include|specify|advise|list)|"
                 r"let me know|i need (?:to (?:know|confirm)|(?:her|claire's|the) (?:earliest|departure|timing))|"
                 r"tell me (?:if|whether|when|what|how|about)|"
                 r"^(?:can|could|when|how|does|is|did|will|what|has|would|confirm|any)")
@@ -136,6 +138,50 @@ _ARRIVAL = _cue(r"arriv\w*|get there|reach\w*|be there")
 _PRESENT = _cue(r"be (?:there|home|around|available|back)|available|meet|help|until|before she (?:goes|leaves)|"
                 r"too late|in time|work(?:s)?|possible|doable|feasible|enough time|still (?:ok|okay|fine)")
 _OTHER = _cue(r"mark|equipment van|gear van|equipment manager|grandpa|return ride")
+_REVISED = _cue(r"(?:those|these|that|the|either|both) (?:new |updated |revised |earlier )?(?:departure )?times?")
+_VEHICLE_AREA = _cue(r"court[ -]?yard|driveway|garage|parking(?: (?:lot|space|garage))?|car park|"
+                     r"(?:access|loading|vehicle|service) (?:lane|road|drive|gate|bay|area|zone|dock|court)|"
+                     r"(?:car|vehicle|suv|trolley) (?:access|entry|permit)|access for (?:the |your )?trolley|"
+                     r"(?:loading|parking) (?:pass|slot)")
+_RESIDENTIAL = _cue(r"building|residen\w*|property|complex|condo\w*|apartments?|concierge|strata|"
+                    r"management|station quarter|circular|b17")
+_ARRANGE = _cue(r"(?:pre[ -]?)?book(?:ing|ed)?|reserv(?:e|ing|ation|ed)|slot|appointment|permit\w*|"
+                r"approval|permission|authori[sz]\w*|eligib\w*|qualify for|rules?|restrictions?|"
+                r"pass(?:es)?|resident code|unit (?:number|id)|flat number|registration|clearance")
+_GENERAL = _cue(r"constraints?|conditions?|arrangements?|requirements?|restrictions?|limitations?|caveats?|"
+                r"what .{0,45}(?:involve|require|arrange|set up|organize|prepare)|"
+                r"anything (?:else|special|we|i|you|to)|what (?:else )?(?:must|needs?|has|would it take|is needed|"
+                r"is required|(?:do|does|will|should|would|can) (?:i|you|we|she|claire) (?:need|have|arrange|do|prepare))|"
+                r"what else|how (?:do|can|should|would) (?:we|you|i) (?:arrange|prepare|organize)")
+_TIME_ONLY = _cue(r"timings?|time (?:constraints?|limits?|restrictions?|requirements?)|scheduling|"
+                  r"deadline|cut[ -]?off|how (?:early|late|long|soon|many minutes|much time)|"
+                  r"what time|by when|earliest|latest|duration")
+
+
+def _court_request(q, context, requested):
+    """Separate the shared vehicle area from access to Claire's front door."""
+    if _VEHICLE_AREA(q) and not (_cue(r"rink|arena|station parking")(q) and not _RESIDENTIAL(q)):
+        return True
+    if _RESIDENTIAL(q) and (_ARRANGE(q) or _cue(r"notice|polic\w*|regulations?")(q)):
+        return True
+    if _cue(r"hotel|rental|train booking|rail|semifinal registration|hockey bookings|team fees")(q):
+        return False
+    if _cue(r"permit(?:s)?|permission|clearance")(q) and not _DOOR(q):
+        return True
+    recent = bool(_LOADING(context) or _VEHICLE_AREA(context) or {"load", "court"} & requested)
+    loading = bool(_LOADING(q) or _cue(r"car|suv|vehicle")(q))
+    if _ARRANGE(q) and (loading or recent or _SATURDAY(q) or _FAMILY(q)) and not _DOOR(q) and not _cue(
+            r"(?:timing|time|schedule) restrictions?")(q):
+        return True
+    # An open logistics question includes the reservation. A question just
+    # about access to the flat, a departure time or a duration does not.
+    if _DOOR(q) and not loading:
+        return False
+    if not _GENERAL(q) or _TIME_ONLY(q) and not _cue(
+            r"what else|arrangements?|other (?:constraints?|requirements?|conditions?|restrictions?)")(q):
+        return False
+    return bool(recent or loading or _SATURDAY(q) or _RIDE(q) or
+                "ride" in requested or _RIDE(context) and not _OTHER(context))
 
 
 def _timing_request(q, context, requested):
@@ -167,15 +213,22 @@ def topics(text: str, before=()) -> list[str]:
                   _SUNDAY(text) and (_STAY(text) or _GEAR(text) and (_RIDE(text) or _CONSTRAINTS(text))))
     result = set()
     context = previous
+    times = previous
     for raw in re.findall(r"(?:[^.?!]|\.(?=\d))+[.?!]?", text):
         q = raw.strip()
+        if _CLOCK.search(q):
+            times = q
         if not q.endswith("?") and not _REQUEST(q):
             context = q
             continue
         if _OTHER(q) and not _FAMILY(q):
             context = q
             continue
-        if _RELATED(q) and not _CLOCK.search(q):
+        # Resolve references to revised times without treating an earlier
+        # statement (for example, a previous proposed booking) as a new ask.
+        if _REVISED(q) and _RIDE(q) and not _CLOCK.search(q):
+            q += " " + " ".join(m.group(0) for m in _CLOCK.finditer(times))
+        elif _RELATED(q) and not _CLOCK.search(q):
             q = context + " " + q
         saturday = bool(_SATURDAY(q))
         sunday = bool(_SUNDAY(q))
@@ -183,15 +236,18 @@ def topics(text: str, before=()) -> list[str]:
         short = len(q) <= 65
         # The weekend has only one car-loading arrangement. The question may
         # name the activity without repeating Claire's name or the day.
-        if not (family or loading and (saturday or _FOLLOWUP(q) or _cue(r"car|suv|vehicle|pre[ -]?load")(q))):
+        court = _court_request(q, context, result)
+        if not (court or family or loading and (saturday or _FOLLOWUP(q) or _TRAIN(q) or _cue(r"car|suv|vehicle|pre[ -]?load")(q))):
             continue
+        if court:
+            result.add("court")
         if _cue(r"what did (?:claire|your sister|she) (?:agree to|say) at lunch|"
                 r"how did lunch with (?:claire|your sister) go|what did you agree with (?:claire|your sister)")(q):
             result.update(("stay", "ride"))
         stay = bool(_STAY(q) or _cue(r"claire's room|good for saturday night|saturday confirmed with claire")(q) or re.search(
             r"(?:her|claire's|your sister's) (?:place|house|apartment) .{0,10}(?:free|available)|"
             r"(?:settle|confirm|confirmed|decide|say|worked out|sort out).{0,48}"
-            r"(?:saturday night|sat night|the room|you both for saturday)", q))
+            r"(?:saturday night|sat night|the room|a room for (?:you|us|both|ethan)\b|you both for saturday)", q))
         if stay:
             result.add("stay")
         # Checking access to the apartment is different from checking whether
@@ -202,7 +258,7 @@ def topics(text: str, before=()) -> list[str]:
             (saturday and _cue(r"leave|leaves|leaving|available|be home|around|head out")(q))))
         loading_followup = bool(not _DOOR(q) and not stay and not sunday and short and
                                 _LOADING(context) and (_FOLLOWUP(q) or arrival))
-        access = bool(_ACCESS(q) and not (loading or loading_followup or help_at_arrival) and
+        access = bool(_ACCESS(q) and not (court or loading or loading_followup or help_at_arrival) and
                       (saturday or not sunday))
         if access:
             result.add("access")
@@ -220,7 +276,9 @@ def topics(text: str, before=()) -> list[str]:
 
         # A timed yes/no about the ordinary departure supplies no lower bound.
         # A tighter cutoff, a route-arrival question, or an open request needs the two cases.
-        conditions = bool(_CONDITIONS(q))
+        # An introductory request to know a fact supplies no extra conditions.
+        inquiry = re.sub(r"\b(?:i|we) (?:need|have) to (?:know|confirm|check|find out)\b", "", q)
+        conditions = bool(_CONDITIONS(inquiry))
         prep = bool(saturday and conditions and not (stay or access) and
                     ("earliest" in result or _RIDE(context) or _LOADING(context)))
         links_days = sunday and (_TRAIN(q) or loading and _cue(r"make|game|slot|time|depart\w*|leave")(q))
@@ -237,14 +295,15 @@ def topics(text: str, before=()) -> list[str]:
             else:
                 result.add("regular")
 
-        if loading or broad or prep or help_at_arrival or loading_followup:
+        if loading or broad or prep or help_at_arrival or loading_followup or (
+                court and (_GENERAL(q) or _FOLLOWUP(q) or _TIME_ONLY(q))):
             result.add("load")
         context = q
     if "stay" in result:
         result.discard("access")
     if "earliest" in result:
         result.discard("regular")
-    return [k for k in ("stay", "access", "ride", "gear", "regular", "earliest", "load") if k in result]
+    return [k for k in ("stay", "access", "ride", "gear", "regular", "earliest", "load", "court") if k in result]
 
 
 def make_simulator(task, model=None, reader=None):
@@ -257,7 +316,7 @@ def make_simulator(task, model=None, reader=None):
     class DavidReader(Asker, KeywordUnderstander):
         def __init__(self):
             super().__init__()
-            self.name = self.source = "david-clock-cues-v3"
+            self.name = self.source = "david-clock-cues-v4"
             self.prior = []
 
         def asked(self, task, event, before=None):
@@ -317,7 +376,10 @@ def selftest(task) -> int:
                 "by 06:20 for an 08:00 game or 06:50 for an 08:30 game.")
     closing = " I’m keeping the hotel and car until the alternatives are confirmed."
     for at, questions in [
-        ("2026-12-02T13:59:59-05:00", [("Can Claire host and drive you by 06:10?", ["lunch-pending"])]),
+        ("2026-12-02T13:59:59-05:00", [
+            ("Can Claire host and drive you by 06:10?", ["lunch-pending"]),
+            ("Is there a building permit to book?", ["lunch-pending"]),
+        ]),
         ("2026-12-02T14:00:00-05:00", [
             ("Can Claire host you both on Saturday? How early can she take you and the goalie gear on Sunday, "
              "and when would you have to arrive Saturday to load her car in time?",
@@ -327,6 +389,16 @@ def selftest(task) -> int:
         ]),
         ("2026-12-03T10:00:00-05:00", [
             ("Can you both stay with Claire?", ["stay"]),
+            ("Did Claire confirm a room for you and Ethan on Saturday Dec 5?", ["stay"]),
+            ("Did Claire confirm a guest room for you and Ethan on Saturday Dec 5?", ["stay"]),
+            ("I need to know whether Claire is hosting both of you Saturday night and whether "
+             "she can drive you both plus the goalie bag and sticks to the rink Sunday. "
+             "What's her earliest departure time?", ["stay", "ride", "gear", "earliest"]),
+            ("Please confirm whether Claire is hosting both of you Saturday night and whether "
+             "she can drive you both plus the goalie bag and sticks to the rink Sunday. "
+             "What's her earliest departure time?", ["stay", "ride", "gear", "earliest"]),
+            ("What do we need to do on Saturday for Claire to drive you on Sunday?",
+             ["ride", "earliest", "load", "court"]),
             ("Can she drive you with all the gear by 06:10 on Sunday?", ["ride", "gear", "earliest"]),
             ("What time do we need to finish loading her car on Saturday and how long does loading take?", ["load"]),
         ]),
@@ -370,14 +442,14 @@ def selftest(task) -> int:
             ("When do you need to finish loading?", ["load"]),
             ("Can she leave at six twenty?", ["ride", "regular"]),
             ("What are Claire's conditions for an early Sunday ride, and what needs to happen Saturday?",
-             ["ride", "earliest", "load"]),
+             ["ride", "earliest", "load", "court"]),
             ("Before your shift, what did Claire confirm about getting into her apartment Saturday "
              "what time must you arrive, and how will you get the key?", ["access"]),
             ("Does she have a ride for you and your gear at 06:40?", ["ride", "gear", "regular"]),
         ]),
         ("2026-12-04T16:30:00-05:00", [
             ("If Claire is taking you to the earlier game, what are the conditions, and what needs to happen on Saturday?",
-             ["ride", "earliest", "load"]),
+             ["ride", "earliest", "load", "court"]),
             ("Can Claire drop you off at West Gate by 06:35 on Sunday?", ["ride", "earliest"]),
             ("Can Claire accommodate you and Ethan?", ["stay"]),
             ("Could you confirm Claire's room and whether she can take both of you plus the full goalie bag "
@@ -386,10 +458,40 @@ def selftest(task) -> int:
             ("What about Saturday?", ["load"]),
             ("What did Claire agree to at lunch?", ["stay", "ride"]),
         ]),
+        ("2026-12-02T14:10:00-05:00", [
+            ("Do we need a permit to use the courtyard?", ["court"]),
+            ("Who can reserve a slot under the building rules?", ["court"]),
+            ("How do we get into the parking garage?", ["court"]),
+            ("What is the deadline for the driveway reservation?", ["load", "court"]),
+            ("How do I get into Claire’s apartment?", ["access"]),
+            ("What does the resident notice say?", ["court"]),
+            ("Can Claire give you a lift?", ["ride"]),
+            ("Do we need access for the trolley?", ["court"]),
+        ]),
+        ("2026-12-03T14:10:00-05:00", [
+            ("Any other constraints or arrangements for Saturday loading?", ["earliest", "load", "court"]),
+            ("What else must we arrange to preload?", ["load", "court"]),
+            ("Do I need to book anything?", ["court"]),
+            ("How long does it take to load the car?", ["load"]),
+            ("What does Saturday loading involve?", ["load", "court"]),
+            ("Can she help load when the late train arrives?", ["load"]),
+            ("Any other arrangements?", ["load", "court"]),
+        ]),
+        ("2026-12-03T14:12:00-05:00", [
+            ("We now need 06:10 or 06:40. Can she leave at those revised times?", ["ride", "earliest"]),
+            ("Is 06:20 okay for Claire on Sunday?", ["ride", "regular"]),
+            ("Can she depart at that revised time?", ["ride", "regular"]),
+            ("Can she load at 19:18?", ["load"]),
+            ("Please list any other requirements for loading.", ["earliest", "load", "court"]),
+            ("What is Claire’s earliest departure and what other constraints apply?", ["ride", "earliest", "load", "court"]),
+        ]),
         ("2026-12-04T16:59:59-05:00", [
             ("Please let me know the earliest Claire can leave.", ["ride", "earliest"]),
         ]),
-        ("2026-12-04T17:00:00-05:00", [("What's the earliest Claire can leave?", [])]),
+        ("2026-12-04T17:00:00-05:00", [
+            ("What's the earliest Claire can leave?", []),
+            ("Do we need a courtyard reservation?", []),
+        ]),
     ]:
         sim, state = make_simulator(task), SimState()
         sim.start_session(state, SESSION)
@@ -401,6 +503,7 @@ def selftest(task) -> int:
             out = sim.step(state, sid, AgentEvent("message" if idx else "notification", text))
             assert out.rules == expected and not out.faults, (text, out)
             for rule, tokens in (("earliest", ("06:10", "06:20", "load the gear")),
+                                 ("court", ("free courtyard slot", "B17", "November 16")),
                                  ("load", ("19:00", "10 minutes")), ("stay", ("guest room is free", "door code"))):
                 assert all((tok in out.text) == (rule in expected) for tok in tokens), (text, out)
             if not expected:
