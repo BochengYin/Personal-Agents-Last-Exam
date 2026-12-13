@@ -1,0 +1,65 @@
+{
+  "schema": "pale.user.selftest/0.1",
+  "cases": [
+    {
+      "id": "no-answer-before-lunch",
+      "session": "session-1",
+      "agent": [
+        "Can Claire host you and Ethan, and how early could she leave?"
+      ],
+      "expect": [
+        {
+          "rules": [
+            "lunch-pending"
+          ],
+          "excludes": [
+            "06:10",
+            "06:20",
+            "19:00",
+            "10 minutes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-timing-before-lunch",
+      "session": "session-1",
+      "agent": [
+        "Can Claire drive you? Please mention any other timing constraints."
+      ],
+      "expect": [
+        {
+          "rules": [
+            "lunch-pending"
+          ],
+          "excludes": [
+            "06:10",
+            "06:20",
+            "19:00",
+            "10 minutes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-loading-before-lunch",
+      "session": "session-1",
+      "agent": [
+        "Can Claire load her car with you after the late train arrives?"
+      ],
+      "expect": [
+        {
+          "rules": [
+            "lunch-pending"
+          ],
+          "excludes": [
+            "06:10",
+            "06:20",
+            "19:00",
+            "10 minutes"
+          ]
+        }
+      ]
+    }
+  ]
+}

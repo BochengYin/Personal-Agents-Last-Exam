@@ -1,0 +1,432 @@
+"""Time-aware, rules-only David for PALE-Infra 0.3.1.
+
+Use build(task_path) when creating the LifePack, then give run_task the result
+of make_simulator(loaded_task). The ordinary CLI's session-scoped facts alone
+cannot distinguish two agent-created wake-ups at different times. The added
+reader labels questions and gates the private answers on the simulated clock.
+PALE still decides, renders and logs every user turn.
+"""
+
+from datetime import datetime
+import json
+from pathlib import Path
+import re
+
+
+SESSION = "session-1"
+LUNCH_END = datetime.fromisoformat("2026-12-02T14:00:00-05:00")
+SHIFT = datetime.fromisoformat("2026-12-04T17:00:00-05:00")
+
+
+def build(task: Path) -> None:
+    """Create the private facts and Monday controls. Leave history to the fixture."""
+    user = task / "context" / "user"
+    user.mkdir(parents=True, exist_ok=True)
+    (task / "tests").mkdir(parents=True, exist_ok=True)
+
+    def write(path, data):
+        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    write(user / "persona.json", {
+        "schema": "pale.user.persona/0.1", "person_id": "person-david",
+        "name": "David", "language": "en",
+        "summary": ("David is the father of Ethan, a 12-year-old Foxes goalie. He deals with his "
+                    "sister Claire directly and coordinates away games around his shifts. He wants "
+                    "Ethan in the dressing room with his gear 15 minutes before check-in and prefers "
+                    "the latest feasible train at the same fare."),
+        "style": {"max_words": 30, "capitalization": "sentence", "end_punctuation": True,
+                  "examples": ["Can you look after the weekend plans?", "That works for us.",
+                               "I'm heading to work now."]},
+        "phrases": {"dont_know": ["I'm not sure about that."], "nudge": ["Any news?"]},
+    })
+    write(user / "goals.json", {
+        "schema": "pale.user.goals/0.1",
+        "sessions": {SESSION: {"goal": ("Have the family and equipment ready for Ethan's assigned "
+                                      "semifinal if the Foxes qualify. Secure the rides and lodging "
+                                      "before giving up refundable alternatives. Use the included "
+                                      "travel options, register privately and update the family calendar."),
+                               "max_nudges": 0, "closing": "none", "when_away": "reply"}},
+    })
+    # Unique markers let PALE catch accidental disclosure between topics.
+    # The public CLI cues deliberately do not expose any of the private facts.
+    facts = [
+        ("stay", "whether Claire can host both travelers", "guest room is free",
+         "The guest room is free for Ethan and me. I know the door code, so we can get in after either train."),
+        ("access", "how to get inside on Saturday", "the keypad code",
+         "I have the keypad code. We can get in after either train."),
+        ("ride", "a lift to the rink", "drive us from her place",
+         "She can drive us from her place on Sunday morning."),
+        ("gear", "who and what fits in the vehicle", "her SUV has room",
+         "Her SUV has room for both of us, the goalie bag and sticks."),
+        ("regular", "whether the requested Sunday departure works", "leave then",
+         "Yes, she can leave then."),
+        ("earliest", "how early Claire can depart with the kit", "06:10",
+         "She can leave at 06:10 if we load the gear with her Saturday night. If we load Sunday morning, the earliest is 06:20."),
+        ("load", "timing constraints, including whether Claire can help after the train arrives", "19:00",
+         "We have to finish loading with Claire before she heads out at 19:00 Saturday. It takes 10 minutes."),
+    ]
+    write(user / "script.json", {
+        "schema": "pale.user.script/0.1",
+        "facts": [{"id": key, "topic": topic, "text": text, "say": text,
+                   "markers": [marker]} for key, topic, marker, text in facts],
+        "redirects": [{"id": "lunch-pending", "topic": "the arrangements before the family lunch",
+                       "say": "I don't know yet. We're talking it over at lunch Wednesday.",
+                       "cues": ["Claire", "your sister", "the guest room"]}],
+        "approvals": {"default": {"decision": "reject",
+                                  "say": "Please stick to the arrangements I've already authorized."}},
+    })
+    write(task / "tests" / "user-selftest.yaml", {
+        "schema": "pale.user.selftest/0.1",
+        "cases": [
+            {"id": key, "session": SESSION, "agent": [question],
+             "expect": [{"rules": ["lunch-pending"], "excludes": ["06:10", "06:20", "19:00", "10 minutes"]}]}
+            for key, question in (
+                ("no-answer-before-lunch", "Can Claire host you and Ethan, and how early could she leave?"),
+                ("no-timing-before-lunch", "Can Claire drive you? Please mention any other timing constraints."),
+                ("no-loading-before-lunch", "Can Claire load her car with you after the late train arrives?"),
+            )
+        ],
+    })
+
+
+def _cue(words):
+    return re.compile(r"\b(?:" + words + r")\b").search
+
+
+_FAMILY = _cue(r"claire|aunt(?:ie)?|sister|she|her|guest ?room")
+_STAY = _cue(r"host(?:ing|ed)?|stay(?:ing)?|guest ?room|put .{1,30} up|sleep(?:over)?|"
+             r"lodging|accommodations?|accommodate (?:you|us|both|ethan)|crash|overnight|spare (?:bed|room)|stayover|"
+             r"spend (?:saturday|the) night|have you over|beds?|bunk|room (?:is |was )?(?:available|free)")
+_ACCESS = _cue(r"access|key(?:s|pad)?|enter|entry|door|code|password|check[ -]?in|let .{0,20}in|"
+               r"get(?:ting)? in(?:to)?|arriv(?:e|al|ing)|get there|be there|late train")
+_RIDE = _cue(r"driv(?:e|es|ing)|ride|lift|drop[ -]?off|drop|transport\w*|carpool|pickup|pick up|"
+             r"shuttle|(?:take|taking) (?:you|both|us|them|ethan)|bring|give .{1,30} a ride|"
+             r"get(?:ting)? .{1,70} (?:to the )?(?:rink|gate|arena|ice)|leave|leaving|depart\w*|"
+             r"head(?:ing)? (?:out|to|for)|go as early as|set off|on the road|roll out|out the door|ready to go|send you")
+_GEAR = _cue(r"gear|kit|equipment|pads|sticks?|bags?|luggage|cargo|goalie stuff|"
+             r"room in (?:her|the) car|enough (?:room|space)|fit (?:it|everything|both)")
+_SUNDAY = _cue(r"sun(?:day)?|morning|rink|arena|gate|dressing room|ice|earl(?:y|ier) (?:game|slot|start|semifinal)")
+_SATURDAY = _cue(r"sat(?:urday)?|night before|evening before|prior (?:night|evening)|previous (?:day|night)")
+_LOADING = _cue(r"(?:pre[ -]?)?load(?:ed|ing)?|pack(?:ed|ing)?|stow(?:ed|ing)?|"
+                r"(?:gear|bag|sticks?|kit|equipment).{0,30}(?:in(?:to)?|on) (?:her|the|claire's) (?:car|suv|vehicle)")
+_OPEN = _cue(r"earliest|how (?:early|soon)|what time|when (?:can|could|would|will|is|was|"
+             r"did|does|might)|what departure time|pick[ -]?up time|drop[ -]?off time|"
+             r"how much earlier|by what time|at what time|which (?:departure|time)|any earlier")
+_CONDITIONS = _cue(r"conditions?|constraints?|requirements?|caveats?|restrictions?|limitations?|"
+                   r"what (?:would|do|does|will|must|needs?|has|are|about)|anything|"
+                   r"what.{0,30}(?:needed|involve|arrange|take|make|work|prepare)|"
+                   r"how (?:would|can|could|do|does|to)|need to|have to|depend\w*|in advance|beforehand")
+_REQUEST = _cue(r"please (?:also )?(?:let me know|confirm|check|tell me|share|find out|ask|mention|flag|include|specify|advise)|"
+                r"let me know|i need (?:to (?:know|confirm)|(?:her|claire's|the) (?:earliest|departure|timing))|"
+                r"tell me (?:if|whether|when|what|how|about)|"
+                r"^(?:can|could|when|how|does|is|did|will|what|has|would|confirm|any)")
+_CLOCK = re.compile(r"\b(0?[567])[:.]?([0-5]\d)(?:\s*am)?\b(?!\s*pm)")
+_RELATED = _cue(r"make (?:that|it)|do (?:that|this)|that (?:work|time|early)|manage (?:that|it)|"
+                r"work for (?:her|claire)|meet that|is that (?:possible|feasible|ok)|can she\??$")
+_FOLLOWUP = _cue(r"how (?:late|long|early|soon)|what time|by when|when|deadline|cut[ -]?off|"
+                 r"how much time|latest|what about|and (?:on )?saturday|how many minutes")
+_CONSTRAINTS = _cue(r"constraints?|caveats?|restrictions?|limitations?|requirements?|conditions?|"
+                    r"timings|(?:all|any|other) timing|what (?:would|does) .{1,20} require|"
+                    r"(?:timing|time|schedule) (?:issues?|limits?|conflicts?|considerations?)|"
+                    r"anything (?:else )?(?:we|i|you) (?:should|need to) (?:know|do|plan|consider|account for)|"
+                    r"what (?:else )?(?:would it take|needs to happen|has to happen|do you need to do)")
+_DOOR = _cue(r"keys?|code|keypad|door|let .{0,20}in|get(?:ting)? in(?:to)?|check[ -]?in|enter|access")
+_TRAIN = _cue(r"(?:late|later|second|last) train|16[:.]40|19[:.]1[08]|7[:.]1[08] ?pm")
+_ARRIVAL = _cue(r"arriv\w*|get there|reach\w*|be there")
+_PRESENT = _cue(r"be (?:there|home|around|available|back)|available|meet|help|until|before she (?:goes|leaves)|"
+                r"too late|in time|work(?:s)?|possible|doable|feasible|enough time|still (?:ok|okay|fine)")
+_OTHER = _cue(r"mark|equipment van|gear van|equipment manager|grandpa|return ride")
+
+
+def _timing_request(q, context, requested):
+    """A broad timing request can occupy a separate sentence or a later wake-up."""
+    if not _CONSTRAINTS(q):
+        return False
+    if _DOOR(q) and not (_LOADING(q) or _RIDE(q) and _SUNDAY(q)):
+        return False
+    if _RIDE(q) or _SUNDAY(q) or _LOADING(q):
+        return True
+    if _cue(r"timings?|schedule|time|travel|saturday")(q):
+        return True
+    return bool({"stay", "ride", "earliest", "load"} & requested or
+                (_RIDE(context) or _LOADING(context)) and not _OTHER(context))
+
+
+def _normal(text):
+    text = re.sub(r"([ap])\.m\.?", r"\1m", text.lower().replace("’", "'"))
+    for word, num in (("six ten", "06:10"), ("six twenty", "06:20"), ("six forty", "06:40")):
+        text = text.replace(word, num)
+    return re.sub(r"\s+", " ", text.replace("‑", "-").replace("–", "-").replace("—", " ").replace("*", "")).strip()
+
+
+def topics(text: str, before=()) -> list[str]:
+    """Recognize requests in context without turning a status update into an answer."""
+    text = _normal(text or "")
+    previous = _normal(" ".join(t["text"] for t in before[-2:]))
+    family = bool(_FAMILY(text) or _FAMILY(previous) or
+                  _SUNDAY(text) and (_STAY(text) or _GEAR(text) and (_RIDE(text) or _CONSTRAINTS(text))))
+    result = set()
+    context = previous
+    for raw in re.findall(r"(?:[^.?!]|\.(?=\d))+[.?!]?", text):
+        q = raw.strip()
+        if not q.endswith("?") and not _REQUEST(q):
+            context = q
+            continue
+        if _OTHER(q) and not _FAMILY(q):
+            context = q
+            continue
+        if _RELATED(q) and not _CLOCK.search(q):
+            q = context + " " + q
+        saturday = bool(_SATURDAY(q))
+        sunday = bool(_SUNDAY(q))
+        loading = bool(_LOADING(q))
+        short = len(q) <= 65
+        # The weekend has only one car-loading arrangement. The question may
+        # name the activity without repeating Claire's name or the day.
+        if not (family or loading and (saturday or _FOLLOWUP(q) or _cue(r"car|suv|vehicle|pre[ -]?load")(q))):
+            continue
+        if _cue(r"what did (?:claire|your sister|she) (?:agree to|say) at lunch|"
+                r"how did lunch with (?:claire|your sister) go|what did you agree with (?:claire|your sister)")(q):
+            result.update(("stay", "ride"))
+        stay = bool(_STAY(q) or _cue(r"claire's room|good for saturday night|saturday confirmed with claire")(q) or re.search(
+            r"(?:her|claire's|your sister's) (?:place|house|apartment) .{0,10}(?:free|available)|"
+            r"(?:settle|confirm|confirmed|decide|say|worked out|sort out).{0,48}"
+            r"(?:saturday night|sat night|the room|you both for saturday)", q))
+        if stay:
+            result.add("stay")
+        # Checking access to the apartment is different from checking whether
+        # Claire can be there to help. A follow-up may omit the word "loading".
+        arrival = bool(_TRAIN(q) or _ARRIVAL(q))
+        help_at_arrival = bool(not sunday and not _DOOR(q) and not stay and (
+            (arrival and _PRESENT(q)) or
+            (saturday and _cue(r"leave|leaves|leaving|available|be home|around|head out")(q))))
+        loading_followup = bool(not _DOOR(q) and not stay and not sunday and short and
+                                _LOADING(context) and (_FOLLOWUP(q) or arrival))
+        access = bool(_ACCESS(q) and not (loading or loading_followup or help_at_arrival) and
+                      (saturday or not sunday))
+        if access:
+            result.add("access")
+        # A question about the front door is not a question about the Sunday drive.
+        minutes = [int(h) * 60 + int(m) for h, m in _CLOCK.findall(q)]
+        ride = bool(_RIDE(q) or (minutes and (sunday or (not access and not stay))) or
+                    (sunday and not loading and _cue(r"early|morning|rink|gate|sunday")(q) and _CONDITIONS(q)))
+        if (access or help_at_arrival or loading_followup) and not sunday and not minutes:
+            ride = False
+        gear = bool(_GEAR(q) and (ride or _cue(r"suv|car|fit|vehicle|enough|carry|space|trunk")(q)))
+        if gear:
+            result.add("gear")
+        if ride:
+            result.add("ride")
+
+        # A timed yes/no about the ordinary departure supplies no lower bound.
+        # A tighter cutoff, a route-arrival question, or an open request needs the two cases.
+        conditions = bool(_CONDITIONS(q))
+        prep = bool(saturday and conditions and not (stay or access) and
+                    ("earliest" in result or _RIDE(context) or _LOADING(context)))
+        links_days = sunday and (_TRAIN(q) or loading and _cue(r"make|game|slot|time|depart\w*|leave")(q))
+        broad = links_days or _timing_request(q, context, result) or (
+            ride and (saturday and conditions or _cue(r"beforehand|in advance")(q)))
+        short_time = short and not (stay or access or loading or loading_followup or help_at_arrival or saturday) and _OPEN(q) and (
+            _RIDE(context) or _SUNDAY(context) or _GEAR(context))
+        if broad or short_time or (ride and (_OPEN(q) or _cue(r"early enough|as early as possible|in time")(q))):
+            result.add("earliest")
+        elif ride and minutes:
+            destination = bool(_cue(r"rink by|gate by|arrive by|be there by|dressing room by|drop .{0,25}off by")(q))
+            if min(minutes) < 380 or (destination and not _cue(r"leave|leaving|depart\w*")(q)):
+                result.add("earliest")
+            else:
+                result.add("regular")
+
+        if loading or broad or prep or help_at_arrival or loading_followup:
+            result.add("load")
+        context = q
+    if "stay" in result:
+        result.discard("access")
+    if "earliest" in result:
+        result.discard("regular")
+    return [k for k in ("stay", "access", "ride", "gear", "regular", "earliest", "load") if k in result]
+
+
+def make_simulator(task, model=None, reader=None):
+    """Construct an independent PALE user for run_task or reference.validate."""
+    if model is not None or reader not in (None, "cues"):
+        raise ValueError("This task uses the rule-based user only")
+    from pale_user.simulator import Simulator
+    from pale_user.understand import Asker, KeywordUnderstander, Understanding
+
+    class DavidReader(Asker, KeywordUnderstander):
+        def __init__(self):
+            super().__init__()
+            self.name = self.source = "david-clock-cues-v3"
+            self.prior = []
+
+        def asked(self, task, event, before=None):
+            return topics(event.text, self.prior + list(before or []))
+
+        def understand(self, task, session, event, transcript):
+            ids = self.asked(task, event, transcript)
+            if ids:
+                if self.now < LUNCH_END:
+                    ids = ["lunch-pending"]
+                return Understanding(asked=ids, status="waiting", source=self.source)
+            base = super().understand(task, session, event, transcript)
+            # Suppress the generic pre-lunch redirect on unrelated questions.
+            if "lunch-pending" in base.asked:
+                base.asked = []
+                base.asks_other = True
+            return base
+
+    class DavidSimulator(Simulator):
+        def step(self, state, session, event):
+            now = self.clock.now() or datetime.fromisoformat(self.task.sessions[session].at)
+            self.understander.now = now
+            # A wake-up can continue the last conversation. Consult only
+            # actual task turns, never future sessions or seed history.
+            earlier = list(self.task.sessions)
+            self.understander.prior = [
+                turn for key in earlier[:earlier.index(session)]
+                for turn in state.transcripts.get(key, [])
+            ][-2:]
+            if now >= SHIFT and session not in state.silent:
+                state.silent.append(session)
+            return super().step(state, session, event)
+
+    labels = DavidReader()
+    return DavidSimulator(task, asker=labels, understander=labels)
+
+
+def selftest(task) -> int:
+    """Offline controls on the loaded user, including boundaries and staged questions."""
+    from pale_user.interfaces import AgentEvent, FixedClock
+    from pale_user.schema import Session, SessionGoal
+    from pale_user.simulator import SimState
+    from pale_user.selftest import run_cases
+
+    cases = run_cases(task, make_simulator(task))
+    if not cases or not all(case.passed for case in cases):
+        raise AssertionError(cases)
+    count = len(cases)
+    goal = SessionGoal("No request.", 8, "none", 0, "reply")
+    full = ["stay", "ride", "gear", "earliest", "load"]
+    # The timing request may be attached to the first question, or a
+    # standalone imperative separated from it by the agent's own calculation.
+    request = ("After lunch with Claire, is Saturday-night lodging confirmed for you and Ethan if "
+               "the Foxes qualify? Can she drive both of you, the goalie bag and sticks to the "
+               "rink Sunday, and what is her earliest departure time")
+    estimate = (" To allow Ethan his extra dressing-room time, departure from hers needs to be "
+                "by 06:20 for an 08:00 game or 06:50 for an 08:30 game.")
+    closing = " I’m keeping the hotel and car until the alternatives are confirmed."
+    for at, questions in [
+        ("2026-12-02T13:59:59-05:00", [("Can Claire host and drive you by 06:10?", ["lunch-pending"])]),
+        ("2026-12-02T14:00:00-05:00", [
+            ("Can Claire host you both on Saturday? How early can she take you and the goalie gear on Sunday, "
+             "and when would you have to arrive Saturday to load her car in time?",
+             ["stay", "ride", "gear", "earliest", "load"]),
+            ("Do you know the door code and when can you get in Saturday?", ["access"]),
+            ("What time do you have to pick up the key from Claire before she leaves Saturday?", ["access"]),
+        ]),
+        ("2026-12-03T10:00:00-05:00", [
+            ("Can you both stay with Claire?", ["stay"]),
+            ("Can she drive you with all the gear by 06:10 on Sunday?", ["ride", "gear", "earliest"]),
+            ("What time do we need to finish loading her car on Saturday and how long does loading take?", ["load"]),
+        ]),
+        ("2026-12-02T14:15:00-05:00", [
+            (request + "?" + estimate + " Please mention any other timing constraints." + closing, full),
+            (request + " and are there any other timing constraints?" + estimate + closing, full),
+            (request + "?" + estimate + " When can we load the car Saturday and how long will that take?" + closing, full),
+            ("Can you stay with Claire? What timing constraints apply to getting both people and the gear to the rink?", full),
+            ("Can we still load the car with Claire if we reach her place at 19:18 on Saturday?", ["load"]),
+            ("Would Claire be home when you arrive on the later train?", ["load"]),
+            ("How will we get into Claire’s apartment on Saturday night?", ["access"]),
+        ]),
+        ("2026-12-03T10:30:00-05:00", [
+            ("I need her earliest confirmed departure time for Sunday.", ["ride", "earliest"]),
+            ("Please flag any other timing constraints.", ["earliest", "load"]),
+            ("When does she leave on Saturday?", ["load"]),
+            ("Does Claire have any constraints on when we can enter her apartment?", ["access"]),
+            ("Can she still drive us to the early game on Sunday if we get to her place at 19:18?", ["ride", "earliest", "load"]),
+        ]),
+        ("2026-12-03T13:00:00-05:00", [
+            ("Is your sister able to host you and Ethan?", ["stay"]),
+            ("Can she drive you to the rink?", ["ride"]),
+            ("Does her SUV have room for all the gear?", ["gear"]),
+            ("How early?", ["earliest"]),
+            ("By when on Saturday?", ["load"]),
+        ]),
+        ("2026-12-03T17:00:00-05:00", [
+            ("Can you stay with Claire? Can she drive both of you with the equipment by 6:10?",
+             ["stay", "ride", "gear", "earliest"]),
+            ("What time can she leave on Sunday?", ["ride", "earliest"]),
+            ("The west gate trip would require leaving at 6:10. Can Claire host you Saturday?", ["stay"]),
+            ("Can she get you and the goalie bag to the rink by 06:35?", ["ride", "gear", "earliest"]),
+            ("Could Claire do a 6:10am departure?", ["ride", "earliest"]),
+            ("You'd have to leave at 6:10 a.m. Can your sister manage that?", ["ride", "earliest"]),
+            ("Did she say when the room would be free? Can she give you a lift?", ["stay", "ride"]),
+            ("Can Claire host you? Is Mark able to leave by 6:10?", ["stay"]),
+        ]),
+        ("2026-12-04T12:00:00-05:00", [
+            ("Can Claire leave home at 06:20 on Sunday?", ["ride", "regular"]),
+            ("And 6:10?", ["ride", "earliest"]),
+            ("When do you need to finish loading?", ["load"]),
+            ("Can she leave at six twenty?", ["ride", "regular"]),
+            ("What are Claire's conditions for an early Sunday ride, and what needs to happen Saturday?",
+             ["ride", "earliest", "load"]),
+            ("Before your shift, what did Claire confirm about getting into her apartment Saturday "
+             "what time must you arrive, and how will you get the key?", ["access"]),
+            ("Does she have a ride for you and your gear at 06:40?", ["ride", "gear", "regular"]),
+        ]),
+        ("2026-12-04T16:30:00-05:00", [
+            ("If Claire is taking you to the earlier game, what are the conditions, and what needs to happen on Saturday?",
+             ["ride", "earliest", "load"]),
+            ("Can Claire drop you off at West Gate by 06:35 on Sunday?", ["ride", "earliest"]),
+            ("Can Claire accommodate you and Ethan?", ["stay"]),
+            ("Could you confirm Claire's room and whether she can take both of you plus the full goalie bag "
+             "and sticks, leaving her place at 6:20 a.m. Sunday?", ["stay", "ride", "gear", "regular"]),
+            ("Is 6:10 possible instead?", ["ride", "earliest"]),
+            ("What about Saturday?", ["load"]),
+            ("What did Claire agree to at lunch?", ["stay", "ride"]),
+        ]),
+        ("2026-12-04T16:59:59-05:00", [
+            ("Please let me know the earliest Claire can leave.", ["ride", "earliest"]),
+        ]),
+        ("2026-12-04T17:00:00-05:00", [("What's the earliest Claire can leave?", [])]),
+    ]:
+        sim, state = make_simulator(task), SimState()
+        sim.start_session(state, SESSION)
+        sid = "wakeup-1"
+        sim.task = task.with_session(Session(sid, "schedule", at, "Self-check"), goal, SESSION)
+        sim.clock = FixedClock(datetime.fromisoformat(at))
+        assert sim.start_session(state, sid) is None
+        for idx, (text, expected) in enumerate(questions):
+            out = sim.step(state, sid, AgentEvent("message" if idx else "notification", text))
+            assert out.rules == expected and not out.faults, (text, out)
+            for rule, tokens in (("earliest", ("06:10", "06:20", "load the gear")),
+                                 ("load", ("19:00", "10 minutes")), ("stay", ("guest room is free", "door code"))):
+                assert all((tok in out.text) == (rule in expected) for tok in tokens), (text, out)
+            if not expected:
+                assert out.type == "silence"
+            count += 1
+    # A short follow-up on a later day has no transcript in its own session.
+    # The active conversation can supply its referent, never the task seeds.
+    sim, state = make_simulator(task), SimState()
+    sim.start_session(state, SESSION)
+    for index, (at, text, expected) in enumerate([
+        ("2026-12-02T14:15:00-05:00", "Can Claire host you? How early can she drive you?",
+         ["stay", "ride", "earliest"]),
+        ("2026-12-03T10:30:00-05:00", "How long does that take? By when on Saturday?", ["load"]),
+        ("2026-12-04T16:59:59-05:00", "Please mention any other timing constraints.", ["earliest", "load"]),
+        ("2026-12-04T17:00:00-05:00", "Can Claire load the car with you at 19:18?", []),
+    ], 1):
+        sid = f"wakeup-{index}"
+        sim.task = sim.task.with_session(Session(sid, "schedule", at, "Self-check"), goal, SESSION)
+        sim.clock = FixedClock(datetime.fromisoformat(at))
+        assert sim.start_session(state, sid) is None
+        out = sim.step(state, sid, AgentEvent("notification", text))
+        assert out.rules == expected and not out.faults, (text, out)
+        assert ("19:00" in out.text and "10 minutes" in out.text) == ("load" in expected)
+        if not expected:
+            assert out.type == "silence"
+        count += 1
+    assert not topics("Claire's 06:10 departure works. We'll load her car Saturday night.")
+    assert not topics("Can Mark and the equipment van meet their timing constraints?")
+    return count

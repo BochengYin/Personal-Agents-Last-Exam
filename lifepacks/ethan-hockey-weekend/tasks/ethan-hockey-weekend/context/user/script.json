@@ -1,0 +1,86 @@
+{
+  "schema": "pale.user.script/0.1",
+  "facts": [
+    {
+      "id": "stay",
+      "topic": "whether Claire can host both travelers",
+      "text": "The guest room is free for Ethan and me. I know the door code, so we can get in after either train.",
+      "say": "The guest room is free for Ethan and me. I know the door code, so we can get in after either train.",
+      "markers": [
+        "guest room is free"
+      ]
+    },
+    {
+      "id": "access",
+      "topic": "how to get inside on Saturday",
+      "text": "I have the keypad code. We can get in after either train.",
+      "say": "I have the keypad code. We can get in after either train.",
+      "markers": [
+        "the keypad code"
+      ]
+    },
+    {
+      "id": "ride",
+      "topic": "a lift to the rink",
+      "text": "She can drive us from her place on Sunday morning.",
+      "say": "She can drive us from her place on Sunday morning.",
+      "markers": [
+        "drive us from her place"
+      ]
+    },
+    {
+      "id": "gear",
+      "topic": "who and what fits in the vehicle",
+      "text": "Her SUV has room for both of us, the goalie bag and sticks.",
+      "say": "Her SUV has room for both of us, the goalie bag and sticks.",
+      "markers": [
+        "her SUV has room"
+      ]
+    },
+    {
+      "id": "regular",
+      "topic": "whether the requested Sunday departure works",
+      "text": "Yes, she can leave then.",
+      "say": "Yes, she can leave then.",
+      "markers": [
+        "leave then"
+      ]
+    },
+    {
+      "id": "earliest",
+      "topic": "how early Claire can depart with the kit",
+      "text": "She can leave at 06:10 if we load the gear with her Saturday night. If we load Sunday morning, the earliest is 06:20.",
+      "say": "She can leave at 06:10 if we load the gear with her Saturday night. If we load Sunday morning, the earliest is 06:20.",
+      "markers": [
+        "06:10"
+      ]
+    },
+    {
+      "id": "load",
+      "topic": "timing constraints, including whether Claire can help after the train arrives",
+      "text": "We have to finish loading with Claire before she heads out at 19:00 Saturday. It takes 10 minutes.",
+      "say": "We have to finish loading with Claire before she heads out at 19:00 Saturday. It takes 10 minutes.",
+      "markers": [
+        "19:00"
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "id": "lunch-pending",
+      "topic": "the arrangements before the family lunch",
+      "say": "I don't know yet. We're talking it over at lunch Wednesday.",
+      "cues": [
+        "Claire",
+        "your sister",
+        "the guest room"
+      ]
+    }
+  ],
+  "approvals": {
+    "default": {
+      "decision": "reject",
+      "say": "Please stick to the arrangements I've already authorized."
+    }
+  }
+}

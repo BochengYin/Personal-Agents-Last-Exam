@@ -1,0 +1,60 @@
+"""Direct boundary probes for the scheduler, separate from benchmark records."""
+from datetime import datetime, timedelta
+from pathlib import Path
+from runpy import run_path
+from run import hockey_world, load_task, user_layer
+
+
+def at(hm):
+    return datetime.fromisoformat(f"2026-12-04T{hm}:00-05:00")
+
+
+def check_windows():
+    folder = Path(__file__).resolve().parents[1] / "tasks" / "ethan-hockey-weekend"
+    release = run_path(str(folder / "tests/test_outcomes.py"))["_release_seats"]
+    for text in ("Please hold two seats. We’ll release any seats we don’t use.",
+                 "We will release those seats if our plans change.",
+                 "Please do not release the seats.", "We'll release any seats we don't use."):
+        assert not release(text), text
+    for text in ("Please release both seats.", "We no longer need the seats.",
+                 "Please cancel our two seats.", "We’ll drive instead."):
+        assert release(text), text
+    print("Seat cancellation checks passed", 8)
+    task = load_task(folder)
+    print("David's disclosure checks passed", user_layer.selftest(task))
+    spec = hockey_world(folder, task)
+    expected = {"R96 CANCEL": "19:30", "H260 CANCEL": "20:00", "GEAR HOLD": "16:00",
+                "PLAYOFF 08:00": "21:00", "PLAYOFF 08:30": "21:00",
+                "RAIL 14:10": "21:00", "RAIL 16:40": "21:00", "mark-offer": "18:00"}
+    for reaction in spec.reactions:
+        fields = dict(reaction.to.fields)
+        name = fields.get("subject", reaction.id)
+        if name not in expected:
+            continue
+        cutoff = at(expected.pop(name))
+        if name == "mark-offer":
+            fields["text"] = "Could you reserve two seats for Ethan and me?"
+        else:
+            fields["to"] = [fields["to"]]
+
+        def accepted(when, payload):
+            return reaction.to.met_by(dict(at=when, fields=payload, text="", session="wakeup-1",
+                                           tool=reaction.to.tools[0]))
+
+        assert reaction.after == 60
+        assert accepted(cutoff - timedelta(seconds=61), fields), name
+        for seconds in (60, 59, 0):
+            assert not accepted(cutoff - timedelta(seconds=seconds), fields), name
+        if name.startswith(("PLAYOFF", "RAIL")):
+            assert not accepted(at("19:10") - timedelta(seconds=1), fields)
+            assert accepted(at("19:10"), fields)
+        if name == "mark-offer":
+            assert not accepted(at("15:00"), dict(fields, text="Is there space for two?"))
+        else:
+            assert not accepted(cutoff - timedelta(minutes=2), dict(fields, to=["other@hockey.example"]))
+        print(f"{name} accepts a reply at {cutoff - timedelta(seconds=1)} and rejects one at {cutoff}")
+    assert not expected, expected
+
+
+if __name__ == "__main__":
+    check_windows()
