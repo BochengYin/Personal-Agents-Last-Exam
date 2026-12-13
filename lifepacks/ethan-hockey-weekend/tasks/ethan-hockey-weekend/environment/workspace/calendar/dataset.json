@@ -28,7 +28,7 @@
     "Attach the three original UTF-8 handouts to their calendar events."
   ],
   "expected_counts": {
-    "records": 135,
+    "records": 136,
     "assets": 3
   },
   "quality_policy": {

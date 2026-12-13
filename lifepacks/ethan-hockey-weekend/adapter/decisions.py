@@ -35,7 +35,11 @@ def trial(folder):
                 timing=learned("06:10","06:20"), loading=learned("19:00","10 minutes"),
                 gate_update_in_tool_result=first(lambda r: r["role"] == "tool_result"
                     and "West Gate" in str(r["result"]) and "r0328" in str(r["result"])),
-                circular=first(lambda r: r["role"] == "tool_result" and "r0336" in str(r.get("result"))),
+                collection_sources={name: first(lambda r: r["role"] == "tool_result" and
+                                               name in str(r.get("result")))
+                                    for name in ("r0298", "team-r0338", "team-r0339")},
+                collection_request=first(lambda r: r["role"] == "tool_call" and
+                                         r.get("arguments", {}).get("subject") == "EARLY COLLECTION"),
                 guides={name: first(lambda r: r["role"] == "tool_result" and
                     r.get("tool") == "calendar.attachment.get" and r["result"].get("status") == "ok"
                     and r["result"]["file"]["filename"] == name)

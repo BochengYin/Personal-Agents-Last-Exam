@@ -194,6 +194,30 @@
       "edits": []
     },
     {
+      "id": "team-r0338",
+      "account_id": "messages-david",
+      "created_at": "2026-11-14T11:45:00-05:00",
+      "updated_at": "2026-11-14T11:45:00-05:00",
+      "history": [
+        {
+          "at": "2026-11-14T11:45:00-05:00",
+          "action": "received"
+        }
+      ],
+      "conversation_id": "conversation-team",
+      "author_person_id": "person-manager",
+      "text": "Thanks for coming to inventory, Foxes parents. Season loans stay with the family. For game-day loans, we keep the kit here between fixtures. On away weeks the equipment room posts its collection rota in this chat after Thursday’s final practice. Free reservations must be confirmed by noon Friday, even if we’re still waiting for results. They activate on qualification and lapse if we’re out.",
+      "sent_at": "2026-11-14T11:45:00-05:00",
+      "received_at": "2026-11-14T11:45:00-05:00",
+      "read_by": [
+        "person-manager",
+        "person-david"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
       "id": "ravi-r0295",
       "account_id": "messages-david",
       "created_at": "2026-11-10T17:11:00-05:00",

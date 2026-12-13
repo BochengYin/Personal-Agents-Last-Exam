@@ -482,6 +482,18 @@
       ]
     },
     {
+      "id": "r0338",
+      "at": "2026-09-30T18:45:00-04:00",
+      "messages": [
+        {
+          "user": "Ethan and I picked up his loaner blocker at our rink today. We always collect borrowed gear together in person. You can reserve free equipment pickup appointments for us."
+        },
+        {
+          "assistant": "I’ll book only free pickup appointments and leave the collection to you and Ethan."
+        }
+      ]
+    },
+    {
       "id": "r0267",
       "at": "2026-10-02T14:27:00-04:00",
       "messages": [

@@ -1,4 +1,4 @@
-"""Freeze a 5+1 run, run PALE handin once and check all inputs afterwards."""
+"""Freeze the evaluation and run isolated PALE batches, controls and qualification."""
 from dataclasses import asdict
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -30,7 +30,7 @@ def config(pilot=False):
     if cli != "codex-cli 0.172.0":
         raise RuntimeError("Expected codex-cli 0.172.0")
     paths = [Path("adapter") / name for name in FILES] + sorted(TASK.rglob("*"))
-    return dict(schema="hockey.batch/1", proposal="d53b9c8cead54fc42dbe1f1b53f452f449a513cc",
+    return dict(schema="hockey.batch/1", proposal="2aa650a031117581a63688e2306342b0123a709e",
                 roster="2026-12-01", agent=AGENT, cli=cli, reasoning="low",
                 provider_snapshot=None, costs=None, phase="pilot" if pilot else "validation",
                 unhinted_seeds=[11] if pilot else list(range(5)), hinted_seeds=[11] if pilot else [0],
@@ -59,22 +59,25 @@ def main():
     # pristine task copy so later reproductions never modify the published package.
     from shutil import copytree, ignore_patterns
     copytree(TASK, out / TASK.name, ignore=ignore_patterns("__pycache__"))
-    cmd = [sys.executable, "adapter/run.py", "handin", str(out / TASK.name), "--agent", AGENT,
-           "--runs", "5", "--jobs", "5", "--memory", "full", "--max-steps", "30",
-           "--seed", "0", "--out", str(out / "batch")]
-    if pilot:
-        # Both exploratory trials use fresh stores and have no shared conversation.
-        base = [sys.executable, "adapter/run.py", "batch", str(out / TASK.name), "--agent", AGENT,
-                "--runs", "1", "--memory", "full", "--max-steps", "30", "--seed", "11"]
-        dest = out / "batch"
-        jobs = [subprocess.Popen(base + ["--out", str(dest / name)] + flags)
-                for name, flags in [("unhinted", []), ("hinted", ["--hint"])]]
-        statuses = [job.wait() for job in jobs]
-        code = max(statuses) or subprocess.call([sys.executable, "adapter/run.py", "qualify",
-                                               str(dest / "unhinted"), str(dest / "hinted"),
-                                               "--out", str(dest / "qualification.json")])
-    else:
-        code = subprocess.call(cmd)
+    # PALE's native components use separate state and output paths. There
+    # is no communication between the two arms. Only the hinted arm sees --hint.
+    dest = out / "batch"
+    base = [sys.executable, "adapter/run.py", "batch", str(out / TASK.name), "--agent", AGENT,
+            "--memory", "full", "--max-steps", "30"]
+    jobs = []
+    for name, flags in [("unhinted", []), ("hinted", ["--hint"])]:
+        seeds = original[name + "_seeds"]
+        jobs.append(subprocess.Popen(base + ["--out", str(dest / name), "--runs", str(len(seeds)),
+                                             "--jobs", str(len(seeds)), "--seed", str(seeds[0])] + flags))
+    jobs.append(subprocess.Popen([sys.executable, "adapter/run.py", "validate", str(out / TASK.name),
+                                  "--out", str(dest / "validation")]))
+    statuses = [job.wait() for job in jobs]
+    print("PALE exit codes (unhinted, hinted, controls):", statuses)
+    code = next((status for status in statuses if status), 0)
+    if code == 0:
+        code = subprocess.call([sys.executable, "adapter/run.py", "qualify",
+                                str(dest / "unhinted"), str(dest / "hinted"),
+                                "--out", str(dest / "qualification.json")])
     if original != config(pilot):
         raise RuntimeError("Input or dependency changed during validation")
     for name, digest in original["sha256"].items():

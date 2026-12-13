@@ -2317,7 +2317,7 @@
       "uid": "r0298@family.example",
       "account_id": "calendar-david",
       "calendar_id": "cal-personal",
-      "title": "Club equipment inventory",
+      "title": "Club equipment inventory • Ethan’s mandatory goalie leg pads (game-day loan)",
       "start": "2026-11-14T10:00:00-05:00",
       "end": "2026-11-14T11:30:00-05:00",
       "timezone": "America/New_York",
@@ -2325,7 +2325,7 @@
       "attendees": [
         "person-david"
       ],
-      "location": "Equipment room",
+      "location": "Home rink equipment room • held at rink between games • loan card signed by David",
       "status": "confirmed",
       "sequence": 0,
       "attachments": []
@@ -2434,6 +2434,24 @@
         "person-david"
       ],
       "location": "Park Café",
+      "status": "confirmed",
+      "sequence": 0,
+      "attachments": []
+    },
+    {
+      "id": "r0337",
+      "uid": "r0337@family.example",
+      "account_id": "calendar-david",
+      "calendar_id": "cal-personal",
+      "title": "Foxes • final practice before the semifinals",
+      "start": "2026-12-03T18:30:00-05:00",
+      "end": "2026-12-03T20:00:00-05:00",
+      "timezone": "America/New_York",
+      "organizer_person_id": "person-david",
+      "attendees": [
+        "person-david"
+      ],
+      "location": "Local rink",
       "status": "confirmed",
       "sequence": 0,
       "attachments": []

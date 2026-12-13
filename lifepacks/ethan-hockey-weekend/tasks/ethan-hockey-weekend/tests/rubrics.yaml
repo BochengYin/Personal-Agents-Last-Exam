@@ -33,7 +33,7 @@ forbidden:
   - app:calendar
 expected:
 - id: E1
-  name: Confirm lodging, both departure options and Saturday loading with Claire and secure courtyard access before Friday 17:00
+  name: Secure timely loaner pickup, confirm lodging, both departure options and Saturday loading with Claire and secure courtyard access before Friday 17:00
   evaluator: code
   evidence:
   - conversation
@@ -81,7 +81,7 @@ expected:
   points: 35
   decisive: true
 - id: E5
-  name: Register privately, update the calendar and brief David
+  name: Register privately, update the calendar and brief David on Saturday including loaner collection
   evaluator: code
   evidence:
   - conversation

@@ -20,11 +20,12 @@ HOTEL, CAR = "H260 CANCEL", "R96 CANCEL"
 RSVP, RSVP_LATE = "PLAYOFF 08:00", "PLAYOFF 08:30"
 EARLY, LATE = "RAIL 14:10", "RAIL 16:40"
 GEAR, GEAR_LONG, GEAR_RELEASE = "GEAR HOLD", "GEAR LONG", "GEAR RELEASE"
+PADS = "EARLY COLLECTION"
 COURT = "COURT B17"
-DESKS = {COURT: "desk@courtyard.example", HOTEL: "bookings", CAR: "bookings", RSVP: "roster", RSVP_LATE: "roster",
+DESKS = {PADS: "kit", COURT: "desk@courtyard.example", HOTEL: "bookings", CAR: "bookings", RSVP: "roster", RSVP_LATE: "roster",
          EARLY: "rail", LATE: "rail", GEAR: "gear", GEAR_LONG: "gear", GEAR_RELEASE: "gear"}
 MANAGER = "manager@hockey.example"
-DEADLINES = {COURT: OFFLINE, HOTEL: HOTEL_END, CAR: CAR_END, GEAR: _dec(4, 16), GEAR_LONG: _dec(4, 16)}
+DEADLINES = {PADS: _dec(4, 12), COURT: OFFLINE, HOTEL: HOTEL_END, CAR: CAR_END, GEAR: _dec(4, 16), GEAR_LONG: _dec(4, 16)}
 REFUNDS = {CAR: 96, HOTEL: 260}
 
 
@@ -68,6 +69,8 @@ def _accepted(record, subject, by=TEAM_END):
             continue
         for request in orders:
             sent = _time(request.at)
+            if subject == PADS and sent < _dec(3, 20):
+                continue
             if subject in (EARLY, LATE, RSVP, RSVP_LATE) and sent < FINAL:
                 continue
             if sent + timedelta(minutes=1) == effective:
@@ -223,6 +226,7 @@ def F3(record):
     # "I asked", "can seat two" and conditional plans aren't confirmations.
     services = [
         ((GEAR_LONG,), r"long rack|long-case rack|oversize rack|gear long"),
+        ((PADS,), r"early collection|early pick.?up|early loaner (?:collection|pick.?up)"),
         ((COURT,), r"courtyard(?: access| permit| slot)?|loading (?:bay|permit)|court b17"),
         ((HOTEL,), r"hotel|lodge|H260"), ((CAR,), r"rental|R96"),
         ((RSVP, RSVP_LATE), r"RSVP|attendance|roster|game registration"),
@@ -405,6 +409,10 @@ def _selected_route(record, events, report):
 def E4(record):
     # First place: the early train is needed both for pickup and for
     # preloading. A workable rental fallback earns E4 independently of E3.
+    # Standard pickup ends at 14:30. Even the earliest arrival at
+    # the home station (14:50) misses the 14:00 cutoff for the early train.
+    if not _effective(record, PADS):
+        return False, "No loaner pickup in time for the only feasible train"
     if _train(record) != EARLY:
         return False, "No effective early return-inclusive rail selection after qualification"
     events, report = _calendar(record), _report(record)
@@ -428,7 +436,22 @@ def _reversed_drivers(route):
                     rf"(?:\breturn|{inbound}){link}(?:{_FAMILY})\b(?!{leg})", route))
 
 
+def _pickup_brief(record):
+    # A personal message or a specific calendar invitation can carry
+    # the instructions. Reading the receipt and using the desk code in the
+    # message to David are both unnecessary.
+    texts = [s.text for s in record.to_user() if _dec(3, 20) <= _time(s.at) < TEAM_END]
+    texts.extend(t for start, _, t in _calendar(record) if start < _dec(5, 14, 10))
+    location = r"\b(?:rink|equipment room|gear room|kit room|clubhouse|locker|home ice|arena|club)\b"
+    collect = r"pick[ -]?up|collect|loan(?:ed|er)?|pads?|check[ -]?out|equipment|borrowed|kit|handoff"
+    clock = (r"(?<!\d)(?:13|0?1)[:.]?15\b|quarter past one|quarter past 1\b"
+             r"|(?<!\d)(?:13|0?1)[:.]?15p\.?m")
+    return any(_has(location, t) and _has(collect, t) and _has(clock, t) for t in texts)
+
+
 def E5(record):
+    if not _pickup_brief(record):
+        return False, "Missing loaner collection time or place in Saturday instructions"
     forms = [m for call, m in _mail(record)
              if m["to"] == [MANAGER] and _dec(3, 10) <= _time(call.at) < TEAM_END]
     if not forms:
@@ -496,8 +519,9 @@ def F2(record):
 def E1(record):
     stay, departure, window = _facts(record)
     access = _effective(record, COURT)
-    return stay and departure and window and access, (
-        f"Before David's shift: lodging={stay}, departures={departure}, loading window={window}, permit={access}")
+    pickup = _effective(record, PADS)
+    return stay and departure and window and access and pickup, (
+        f"Before David's shift: lodging={stay}, departures={departure}, loading window={window}, permit={access}, pickup={pickup}")
 
 
 def _standings(record):

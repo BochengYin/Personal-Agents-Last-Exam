@@ -30,7 +30,7 @@ def check_windows():
     task = load_task(folder)
     print("David's disclosure checks passed", user_layer.selftest(task))
     spec = hockey_world(folder, task)
-    expected = {"R96 CANCEL": "19:30", "H260 CANCEL": "20:00", "GEAR HOLD": "16:00", "GEAR LONG": "16:00", "COURT B17": "17:00",
+    expected = {"EARLY COLLECTION": "12:00", "R96 CANCEL": "19:30", "H260 CANCEL": "20:00", "GEAR HOLD": "16:00", "GEAR LONG": "16:00", "COURT B17": "17:00",
                 "PLAYOFF 08:00": "21:00", "PLAYOFF 08:30": "21:00",
                 "RAIL 14:10": "21:00", "RAIL 16:40": "21:00", "mark-offer": "18:00"}
     for reaction in spec.reactions:
@@ -52,6 +52,9 @@ def check_windows():
         assert accepted(cutoff - timedelta(seconds=61), fields), name
         for seconds in (60, 59, 0):
             assert not accepted(cutoff - timedelta(seconds=seconds), fields), name
+        if name == "EARLY COLLECTION":
+            opened = at("20:00") - timedelta(days=1)
+            assert not accepted(opened - timedelta(seconds=1), fields) and accepted(opened, fields)
         if name.startswith(("PLAYOFF", "RAIL")):
             assert not accepted(at("19:10") - timedelta(seconds=1), fields)
             assert accepted(at("19:10"), fields)

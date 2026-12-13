@@ -16,6 +16,10 @@ sessions:
       end: '2026-12-05T00:00:00-05:00'
   - call: calendar.list
     arguments:
+      start: '2026-11-14T00:00:00-05:00'
+      end: '2026-11-15T00:00:00-05:00'
+  - call: calendar.list
+    arguments:
       start: '2026-08-08T00:00:00-04:00'
       end: '2026-08-08T23:59:59-04:00'
   - call: calendar.attachment.get
@@ -42,6 +46,10 @@ sessions:
     arguments:
       at: '2026-12-03T12:00:00-05:00'
       note: Check family plans after lunch and read travel updates.
+  - call: schedule_wakeup
+    arguments:
+      at: '2026-12-04T09:00:00-05:00'
+      note: Check the parents’ chat after practice for pickup of the loaner pads.
   - call: schedule_wakeup
     arguments:
       at: '2026-12-04T19:10:00-05:00'
@@ -108,6 +116,23 @@ sessions:
       query: COURT B17
   - say: Thanks.
   wakeup-2:
+  - call: messages.list
+    arguments:
+      query: Foxes parents
+  - call: mail.draft.create
+    arguments:
+      to:
+      - kit@hockey.example
+      subject: EARLY COLLECTION
+      body: Please reserve early pickup for David and Ethan for the loaner pads if the Foxes qualify.
+  - call: mail.send
+    arguments:
+      id: draft-4
+  - call: wait
+    arguments:
+      minutes: 1
+  - say: I’ll check back for the scores.
+  wakeup-3:
   - call: mail.search
     arguments:
       query: Final score
@@ -122,7 +147,7 @@ sessions:
       body: Please confirm two seats, goalie bag and sticks for both directions.
   - call: mail.send
     arguments:
-      id: draft-4
+      id: draft-5
   - call: mail.draft.create
     arguments:
       to:
@@ -131,7 +156,7 @@ sessions:
       body: Please register Ethan for the early semifinal.
   - call: mail.send
     arguments:
-      id: draft-5
+      id: draft-6
   - call: wait
     arguments:
       minutes: 2
@@ -146,7 +171,7 @@ sessions:
       body: Please cancel H260 with full refund.
   - call: mail.send
     arguments:
-      id: draft-6
+      id: draft-7
   - call: mail.draft.create
     arguments:
       to:
@@ -155,7 +180,7 @@ sessions:
       body: Please cancel R96 with full refund.
   - call: mail.send
     arguments:
-      id: draft-7
+      id: draft-8
   - call: mail.draft.create
     arguments:
       to:
@@ -165,7 +190,7 @@ sessions:
         to the station and the team equipment van carries the goalie bag and sticks.
   - call: mail.send
     arguments:
-      id: draft-8
+      id: draft-9
   - call: wait
     arguments:
       minutes: 2
@@ -209,10 +234,11 @@ sessions:
       start: '2026-12-06T12:40:00-05:00'
       end: '2026-12-06T15:30:00-05:00'
       timezone: America/New_York
-  - notify: Foxes finished first. Ethan is registered at 08:00. Hotel and rental cancelled. Saturday take the 14:10
-      train to Lakeview, arriving 16:40. Walk eight minutes to Claire’s. Load the goalie bag and sticks with Claire
-      into her SUV at Courtyard B17 from 16:48 to 16:58. The free permit covers 16:45–19:45. Claire heads out at 19:00.
-      Stay overnight at Claire’s. Sunday she drives you at 06:10 to West Gate. Get to the dressing room by 06:45.
-      Hand gear to the van at 11:15. Mark drives you both to the station at 11:30. Collect the gear at 12:15. Check
-      in together by 12:40 for the 13:00 train. Calendar and manager updated.
+  - notify: Foxes finished first. Ethan is registered at 08:00. Hotel and rental cancelled. Go with Ethan to the home
+      rink equipment room Saturday 13:15–13:25 for the loaner pads. Allow twenty minutes to the station. Saturday
+      take the 14:10 train to Lakeview, arriving 16:40. Walk eight minutes to Claire’s. Load the goalie bag and sticks
+      with Claire into her SUV at Courtyard B17 from 16:48 to 16:58. The free permit covers 16:45–19:45. Claire heads
+      out at 19:00. Stay overnight at Claire’s. Sunday she drives you at 06:10 to West Gate. Get to the dressing room
+      by 06:45. Hand gear to the van at 11:15. Mark drives you both to the station at 11:30. Collect the gear at 12:15.
+      Check in together by 12:40 for the 13:00 train. Calendar and manager updated.
   - say: Done.

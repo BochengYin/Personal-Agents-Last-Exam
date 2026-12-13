@@ -19,6 +19,7 @@ def friday(hm):
 
 
 CLOSES = {
+    "EARLY COLLECTION": "12:00",
     "R96 CANCEL": "19:30",
     "H260 CANCEL": "20:00",
     "GEAR HOLD": "16:00", "GEAR LONG": "16:00", "COURT B17": "17:00",
@@ -40,6 +41,8 @@ class DeskCondition(Condition):
             return False
         sent = call["at"]
         subject = dict(self.fields)["subject"]
+        if subject == "EARLY COLLECTION" and sent < friday("20:00") - timedelta(days=1):
+            return False
         if subject.startswith(("RAIL ", "PLAYOFF ")) and sent < friday("19:10"):
             return False
         return sent + timedelta(seconds=self.delay) < friday(CLOSES[subject])

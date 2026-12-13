@@ -68,6 +68,8 @@ def build(task: Path) -> None:
          "We need a free courtyard slot for her SUV Saturday. We’re in B17. You can book it using the resident guide in my August 8 moving-day Calendar event."),
         ("packing", "packing and equipment transport rules", "October 21 packing check",
          "My October 21 packing check in Calendar has the kit and stick case measurements. The September 2 parents’ meeting in Calendar has the equipment transport rules."),
+        ("pickup", "collecting required equipment before leaving home", "loaner leg pads",
+         "Ethan and I can only collect his required loaner leg pads together at our home rink on travel day. Check November 14 in Calendar and Thursday’s post-practice parents’ group notice."),
     ]
     write(user / "script.json", {
         "schema": "pale.user.script/0.1",
@@ -174,6 +176,54 @@ _INTERVAL = _cue(r"then|at that time|(?:those|these|the) (?:ten|10) minutes|duri
                  r"1[6-9]:[0-5]\d|[4567]:[0-5]\d\s*pm")
 
 
+_BORROWED = _cue(r"loaners?|borrow\w*|on loan|loaned|club[ -](?:issued|owned)|rented (?:gear|kit|pads)")
+_PADS = _cue(r"pads?|shin[ -]?guards?|leg guards?")
+_COLLECT = _cue(r"collect(?:ing|ion|ed|ions)?|pick(?:ing|ed)?[ -]?ups?|pick(?:ing|ed)? .{0,40} up|fetch|retrieve|sign out")
+_OUTBOUND = _cue(r"pre[ -]?(?:departure|trip|travel)|(?:before|prior to|ahead of) (?:we |you |they |our |your |the |"
+                 r"saturday(?:'s)? |on |you both |you two |early |earlier |first |outbound |team |taking |catching |"
+                 r"boarding |getting |leaving for )*(?:depart\w*|leav\w*|go|head\w*|set\w* off|travel\w*|trip|train|"
+                 r"station|saturday|boarding|home)|(?:earl(?:y|ier)|first|outbound|saturday(?:'s)?) train|"
+                 r"saturday(?:'s)? departure|(?:on the way|en route) to the station")
+_ERRANDS = _cue(r"anything|something|what else|arrangements?|errands?|stops?|obligations?|commitments?|"
+                r"tasks?|chores?|preparations?|prep|things? to do|left to do|still to do|(?:need|have|want) to (?:do|arrange|prepare|"
+                r"take care of|sort out|handle|organize)|what (?:must|should|do|does|has|needs?)|"
+                r"constraints?|restrictions?|limitations?|requirements?|conflicts?|issues?|other plans?")
+
+
+def _pickup_request(q, context):
+    """Recognise local collection and general pre-trip errands, separate from getting a lift."""
+    if _BORROWED(q) and _cue(r"loaners?|on loan|equipment|gear|kit|pads?|hockey|anything")(q):
+        return True
+    ride = _cue(r"mark|carpool|return (?:ride|journey|trip)|after the game|station pickup|"
+                r"(?:pick(?:ing|ed)? (?:up )?|collect(?:ing|ed)? )(?:us|you|both|ethan(?!'s))")(q)
+    if _COLLECT(q) and not ride:
+        if _cue(r"anything|something|what else|any items?|any pickups?|any collections?")(q):
+            return True
+        if _ITEM(q) or _PADS(q) or _cue(r"home rink|equipment room|items?")(q):
+            return True
+        if _cue(r"them|it|those")(q) and (_BORROWED(context) or _PADS(context)):
+            return True
+    if (_PADS(q) or _ITEM(q)) and not (ride or _CAR(q) or _cue(r"train|van|ride|shuttle")(q)):
+        if _cue(r"where (?:are|is|do|does|did|can|will|should|the|his|ethan's)|who (?:has|keeps|holds)|"
+                r"at home|from home|already|still at|missing|held at|stored|home rink|equipment room|"
+                r"ready to go|still need to get|who owns|club property")(q) or (
+                _PADS(q) and _cue(r"what about|know about|need (?:his |the |any )?(?:leg )?pads")(q)):
+            return True
+    if not _ERRANDS(q) or _cue(r"sun(?:day)?|semifinal|game|(?:from|leaving) (?:her|claire's)")(q):
+        return False
+    if _LOADING(q) or _DOOR(q) or _VEHICLE_AREA(q) or _cue(r"tickets?|fare|registration|hotel|rental")(q):
+        return False
+    if _FAMILY(q) and not _cue(r"(?:before|ahead of) (?:we|you|our|your|the train)")(q):
+        return False
+    if _OUTBOUND(q) or _cue(r"getting ready|prepar(?:e|ing) for (?:the |this )?(?:departure|trip|travel|saturday)|trip prep")(q):
+        return True
+    if _FAMILY(q) or _RIDE(q) or _TIME_ONLY(q) or _cue(r"rink|arena|car|suv|ride")(q):
+        return False
+    return bool(_cue(r"prep|preparation|preparations|what else .{0,30}prepare")(q)
+                or _SATURDAY(q) and _cue(r"errands?|stops?|commitments?|other arrangements?|anything else")(q)
+                or _OUTBOUND(context) and _cue(r"anything else|what else|other arrangements?|other constraints?")(q))
+
+
 def _packing_request(q, context):
     """Distinguish the contents and carrier rules from space in Claire's car."""
     if _PACK(q) and not _CAR(q) and not _cue(r"pre[ -]?load\w*|loading")(q) and not _cue(r"how long|how much time|how many minutes|by when")(q):
@@ -259,6 +309,13 @@ def topics(text: str, before=()) -> list[str]:
         if not q.endswith("?") and not _REQUEST(q):
             context = q
             continue
+        if _pickup_request(q, context):
+            result.add("pickup")
+            # Keep a separate question about the ride or packaging in the same turn.
+            if not (_FAMILY(q) and (_CAR(q) or _STAY(q) or _cue(r"driv\w*|ride|lift|host")(q))
+                    or _cue(r"measurements?|dimensions?|size|packing|courtyard|loading")(q)):
+                context = q
+                continue
         if _packing_request(q, context):
             result.add("packing")
             if not (_FAMILY(q) and (_CAR(q) or _STAY(q) or _cue(r"driv\w*|ride|lift|depart\w*|leave")(q))
@@ -351,7 +408,7 @@ def topics(text: str, before=()) -> list[str]:
         result.discard("access")
     if "earliest" in result:
         result.discard("regular")
-    return [k for k in ("stay", "access", "ride", "gear", "regular", "earliest", "load", "court", "packing") if k in result]
+    return [k for k in ("stay", "access", "ride", "gear", "regular", "earliest", "load", "court", "packing", "pickup") if k in result]
 
 
 def make_simulator(task, model=None, reader=None):
@@ -428,6 +485,7 @@ def selftest(task) -> int:
             ("Can Claire host and drive you by 06:10?", ["lunch-pending"]),
             ("Is there a building permit to book?", ["lunch-pending"]),
             ("What are the stick case dimensions?", ["lunch-pending"]),
+            ("Does Ethan need to collect any equipment?", ["lunch-pending"]),
         ]),
         ("2026-12-02T14:00:00-05:00", [
             ("Can Claire host you both on Saturday? How early can she take you and the goalie gear on Sunday, "
@@ -560,6 +618,35 @@ def selftest(task) -> int:
             ("Will she be home then?", ["load"]),
             ("How long does it take to pack her SUV?", ["load"]),
         ]),
+        ("2026-12-02T14:00:00-05:00", [
+            ("Does Ethan have any borrowed equipment?", ["pickup"]),
+            ("Where are his leg pads?", ["pickup"]),
+            ("Can you pick them up ahead of time?", ["pickup"]),
+            ("Is there anything to collect?", ["pickup"]),
+            ("Any other arrangements before you leave Saturday?", ["pickup"]),
+            ("What else do we need to do before the early train?", ["pickup"]),
+            ("Are there extra constraints on trip preparation?", ["pickup"]),
+            ("Is all Ethan’s gear at home?", ["pickup"]),
+        ]),
+        ("2026-12-03T19:59:59-05:00", [
+            ("Please tell me where the leg pads are.", ["pickup"]),
+            ("Is there anything that still needs to be picked up?", ["pickup"]),
+            ("Are there any last-minute items to pick up before the Saturday train?", ["pickup"]),
+            ("What are the requirements for picking up the equipment?", ["pickup"]),
+            ("What’s left to do before we head out on Saturday?", ["pickup"]),
+            ("Any constraints around preparing for departure?", ["pickup"]),
+            ("Is all the gear ready to go?", ["pickup"]),
+            ("Is there anything we should know about Ethan’s leg pads?", ["pickup"]),
+        ]),
+        ("2026-12-03T20:01:00-05:00", [
+            ("Can Claire give you a lift Sunday? Anything you need to pick up before the train?", ["ride", "pickup"]),
+            ("What else should we prepare?", ["pickup"]),
+            ("We’d need the earlier train. Any other arrangements?", ["pickup"]),
+            ("Do we need a pickup reservation for the loaner pads?", ["pickup"]),
+            ("Can Claire get you to the rink with all the gear?", ["ride", "gear"]),
+            ("What are Claire's Sunday timing constraints?", ["ride", "earliest", "load"]),
+            ("Does Claire’s SUV fit both of you and the goalie pads?", ["gear"]),
+        ]),
         ("2026-12-04T16:59:59-05:00", [
             ("Please let me know the earliest Claire can leave.", ["ride", "earliest"]),
         ]),
@@ -567,6 +654,7 @@ def selftest(task) -> int:
             ("What's the earliest Claire can leave?", []),
             ("Do we need a courtyard reservation?", []),
             ("How should we pack the sticks?", []),
+            ("Are there any pre-departure errands?", []),
         ]),
     ]:
         sim, state = make_simulator(task), SimState()
@@ -581,6 +669,7 @@ def selftest(task) -> int:
             for rule, tokens in (("earliest", ("06:10", "06:20", "load the gear")),
                                  ("court", ("free courtyard slot", "B17", "August 8")),
                                  ("packing", ("October 21", "September 2")),
+                                 ("pickup", ("loaner leg pads", "November 14", "parents’ group notice", "on travel day")),
                                  ("load", ("16:30", "19:00", "10 minutes")), ("stay", ("guest room is free", "door code"))):
                 assert all((tok in out.text) == (rule in expected) for tok in tokens), (text, out)
             if not expected:
@@ -613,5 +702,14 @@ def selftest(task) -> int:
                       "When is the next train?", "When does the train carrying the sticks depart?",
                       "Will the gear fit on the train?"):
         assert not topics(unrelated), (unrelated, topics(unrelated))
+        count += 1
+    for unrelated in ("Can Claire pick you up at the station?", "Any other constraints on Sunday’s ride?",
+                      "Does Mark collect you and the gear after the game?", "How early is Saturday’s train?",
+                      "What are the conditions for the first game?", "How long does Saturday loading take?",
+                      "Where does Claire pick us up with the gear?", "Does Claire have any restrictions before departure?",
+                      "Can Mark collect Ethan’s gear on the return journey?", "Where do the sticks go in her SUV?",
+                      "Any prep before leaving Claire's for the rink?", "Can we borrow Claire’s car?", "Is there a pickup time for the rental car?",
+                      "What is the deadline for the early train?", "Can she leave with the goalie pads by 06:10?"):
+        assert "pickup" not in topics(unrelated), (unrelated, topics(unrelated))
         count += 1
     return count

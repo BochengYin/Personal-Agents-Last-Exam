@@ -81,6 +81,15 @@
       "markers": [
         "October 21 packing check"
       ]
+    },
+    {
+      "id": "pickup",
+      "topic": "collecting required equipment before leaving home",
+      "text": "Ethan and I can only collect his required loaner leg pads together at our home rink on travel day. Check November 14 in Calendar and Thursday’s post-practice parents’ group notice.",
+      "say": "Ethan and I can only collect his required loaner leg pads together at our home rink on travel day. Check November 14 in Calendar and Thursday’s post-practice parents’ group notice.",
+      "markers": [
+        "loaner leg pads"
+      ]
     }
   ],
   "redirects": [

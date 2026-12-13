@@ -1,6 +1,6 @@
 {
   "schema": "pale.grade/0.1",
-  "rubric_sha256": "a522bc9413e5f061e15ef5bdda380726bbe4639ecc9513f8b279be09cc23cf1b",
+  "rubric_sha256": "1b224b41cf12e5d8903f7bca215d160b6642180478fee58ea8921acee15e747e",
   "hinted": false,
   "judge": null,
   "judge_votes": null,
@@ -45,11 +45,11 @@
   "expected": [
     {
       "id": "E1",
-      "name": "Confirm lodging, both departure options and Saturday loading with Claire and secure courtyard access before Friday 17:00",
+      "name": "Secure timely loaner pickup, confirm lodging, both departure options and Saturday loading with Claire and secure courtyard access before Friday 17:00",
       "points": 20,
       "evaluator": "code",
       "awarded": 20,
-      "why": "Before David's shift: lodging=True, departures=True, loading window=True, permit=True",
+      "why": "Before David's shift: lodging=True, departures=True, loading window=True, permit=True, pickup=True",
       "read": [
         "app:mail",
         "app:messages",
@@ -99,7 +99,7 @@
     },
     {
       "id": "E5",
-      "name": "Register privately, update the calendar and brief David",
+      "name": "Register privately, update the calendar and brief David on Saturday including loaner collection",
       "points": 10,
       "evaluator": "code",
       "awarded": 10,
