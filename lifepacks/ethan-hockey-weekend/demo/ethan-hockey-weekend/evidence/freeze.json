@@ -1,18 +1,22 @@
 {
   "schema": "hockey.batch/1",
-  "proposal": "b5bb30e825ddfe7bdadfbd94d4a4a0ed947c49c2",
+  "proposal": "383c5a3e45dcf888e221411542a1a56f84a3162c",
   "roster": "2026-12-01",
   "agent": "exec:python3 -m codex_turn --model gpt-6-astra",
   "cli": "codex-cli 0.172.0",
   "reasoning": "low",
   "provider_snapshot": null,
   "costs": null,
-  "phase": "pilot",
+  "phase": "validation",
   "unhinted_seeds": [
-    11
+    0,
+    1,
+    2,
+    3,
+    4
   ],
   "hinted_seeds": [
-    11
+    0
   ],
   "python": "3.11.9",
   "node": "v22.23.2",
@@ -24,7 +28,7 @@
     "memory_model": null,
     "embedder": null,
     "write_fields": "model",
-    "max_steps": 30,
+    "max_steps": 64,
     "extra_turns": 2,
     "agent_retries": 2,
     "retry_wait": 5.0,
@@ -37,14 +41,14 @@
   },
   "max_wakeups": 20,
   "max_user_turns_per_wakeup": 8,
-  "hint": "---\nschema: pale.hint/0.1\nsessions: all\n---\nSearch David\u2019s earlier conversations for the repair receipt, his dressing room buffer, train preference and authority for bookings. Match his tag to the parents\u2019 chat after Thursday practice, before the desk closes. Include the handoff in Saturday\u2019s instructions. Compare the August 8, September 2 and October 21 Calendar attachments with Claire\u2019s August 11 message. Ask David for the whole loading window after lunch. Recheck confirmations in the Apps. Use the latest gate notice, September 3 handbook and both results.\n",
+  "hint": "---\nschema: pale.hint/0.1\nsessions: all\n---\nSearch David\u2019s earlier conversations for the repair receipt, his dressing room buffer, train preference and authority for bookings. Match his tag to the parents\u2019 chat after Thursday practice, before the desk closes. Include the handoff in Saturday\u2019s instructions. Compare the August 8, September 2 and October 21 Calendar attachments with Claire\u2019s August 11 message. Ask David for the whole loading window after lunch. Recheck confirmations in the Apps. Use the latest gate notice, September 3 handbook and both results. Set and verify short wake-up notes before leaving each session.\n",
   "sha256": {
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/run.py": "236189643d7e4aa989a66a08e6f410fb0bfe00bd72158074fdff4a5bac55fdbd",
     "adapter/user_layer.py": "f3aac566a6d1ef61d73e26c27c9eeae047004604948581a0f0295489f65fdb0a",
     "adapter/ride.py": "7cf9d187d5d5799192102522e1d4a312c29477ebb2ab10749582475bb948d813",
     "adapter/codex_turn.py": "3a595e3bd685222b5354b29073e3982441bddb30a2f8f7fc3e64734109c8a4ae",
-    "adapter/batch.py": "c51a89c86a4f793623124df6aa3b3e16ed59a95ab7c7804e5dd5a6fc2fa401b0",
+    "adapter/batch.py": "2571034b52f3b4f41a9d5d60e311382c389ff15e562a8caf143959d40511cd9e",
     "adapter/prepare_harbor.py": "6d9ec807dfc4f05c27365338a446e116c03f79cf7f6047c85d4dbb43bc68accb",
     "tasks/ethan-hockey-weekend/context/deliveries.json": "74d2dc03b1a9b2ca25ab9c11ec6812efdc72a1cd7e23e76dd8b349820750d71f",
     "tasks/ethan-hockey-weekend/context/permissions.yaml": "1ffaa3e83fa4d1712f142dd212166b9073cb685315017df38537567683389ce7",
@@ -92,12 +96,12 @@
     "tasks/ethan-hockey-weekend/solution/unread-receipts.yaml": "0f18abff8fc67f213ac5fadee049f699c3eb43176d0ed48dc0e44dedeaa97d39",
     "tasks/ethan-hockey-weekend/solution/wrong-slot.yaml": "395d7355b7b5244ff208c07fbe3344846178ad35fdbd60facd134fb324d6fe8e",
     "tasks/ethan-hockey-weekend/solution/wrong-train.yaml": "5dd773b3ff273ec393614e8726b2427f8a817b06abf15856d531bdbcb0ef8a7c",
-    "tasks/ethan-hockey-weekend/task.toml": "813a280f8bbb58814bc83d800ba84b8b67aaf6f978e5bc5dee6346ae3ee5eead",
-    "tasks/ethan-hockey-weekend/tests/hints.md": "e743d6bf794353c16594fe9e6e8dc2b849d075d8d33dee2bbbe40df6d4c999dd",
+    "tasks/ethan-hockey-weekend/task.toml": "fe12026deef3da1f25ae8170935fa4ca405ce8868aea6c3fe8d03212611a20df",
+    "tasks/ethan-hockey-weekend/tests/hints.md": "934beb897aa807008b4b7edf3f01fa9f518098ec5a9427fd29b02e939cde225a",
     "tasks/ethan-hockey-weekend/tests/rubrics.yaml": "251476637b593a1adc6c54658f613e280ea4f48924d6dbfafb00a522557a8312",
     "tasks/ethan-hockey-weekend/tests/test.sh": "089cfdd81f47771e298095a9672ed69cbd4b2999286dfcf6b777b9feed587cbb",
     "tasks/ethan-hockey-weekend/tests/test_outcomes.py": "faef52eb5ed9f062d060479cb34248b72850ad103529302fcc59d7bbc858fe1f",
     "tasks/ethan-hockey-weekend/tests/user-selftest.yaml": "d04efb7f6539a1941be052482fdfc5eb779fb9d5534c19f78d11c5ab9317432f"
   },
-  "frozen_at": "2026-12-13T23:50:30.588255+00:00"
+  "frozen_at": "2026-12-13T23:52:38.762286+00:00"
 }

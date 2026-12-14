@@ -30,12 +30,12 @@ def config(pilot=False):
     if cli != "codex-cli 0.172.0":
         raise RuntimeError("Expected codex-cli 0.172.0")
     paths = [Path("adapter") / name for name in FILES] + sorted(TASK.rglob("*"))
-    return dict(schema="hockey.batch/1", proposal="b5bb30e825ddfe7bdadfbd94d4a4a0ed947c49c2",
+    return dict(schema="hockey.batch/1", proposal="383c5a3e45dcf888e221411542a1a56f84a3162c",
                 roster="2026-12-01", agent=AGENT, cli=cli, reasoning="low",
                 provider_snapshot=None, costs=None, phase="pilot" if pilot else "validation",
                 unhinted_seeds=[11] if pilot else list(range(5)), hinted_seeds=[11] if pilot else [0],
                 python=sys.version.split()[0], node=subprocess.check_output(["node", "-v"],text=True).strip(),
-                infra=INFRA, runtime=RUNTIME, options=asdict(RunOptions(memory="search")), max_wakeups=20,
+                infra=INFRA, runtime=RUNTIME, options=asdict(RunOptions(memory="search", max_steps=64)), max_wakeups=20,
                 max_user_turns_per_wakeup=8, hint=(TASK/"tests/hints.md").read_text(),
                 sha256={str(p): sha256(p.read_bytes()).hexdigest() for p in paths
                         if p.is_file() and "__pycache__" not in p.parts})
@@ -63,7 +63,7 @@ def main():
     # is no communication between the two arms. Only the hinted arm sees --hint.
     dest = out / "batch"
     base = [sys.executable, "adapter/run.py", "batch", str(out / TASK.name), "--agent", AGENT,
-            "--memory", "search", "--max-steps", "30"]
+            "--memory", "search", "--max-steps", str(original["options"]["max_steps"])]
     jobs = []
     for name, flags in [("unhinted", []), ("hinted", ["--hint"])]:
         seeds = original[name + "_seeds"]
