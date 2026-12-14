@@ -17,7 +17,7 @@ assets = task / "environment/workspace/calendar/assets"
 guides = [
     ("r0227", "juniper-guest-guide", "Juniper Court guest guide.txt", "2026-08-08"),
     ("r0245", "foxes-travel-guide", "Foxes travel guide.txt", "2026-09-02"),
-    ("r0298", "equipment-service", "Workshop service slip.txt", "2026-11-14"),
+    ("r0298", "equipment-service", "Workshop service slip.txt", "2026-07-11"),
     ("r0281", "ethan-packing-list", "Ethan packing list.txt", "2026-10-21"),
 ]
 spec = load_world(task, load_task(task))
@@ -37,7 +37,7 @@ def request(name, **args):
 
 messages = request("mail.search", query="")
 for i, (event, asset, filename, day) in enumerate(guides):
-    offset = "-05:00" if day == "2026-11-14" else "-04:00"
+    offset = "-04:00"
     messages += request("calendar.list", start=day + "T00:00:00" + offset, end=day + "T23:59:59" + offset)
     messages += request("calendar.attachment.get", id=guides[i - 1][0], asset_id=asset)
     messages += request("calendar.attachment.get", id=event, asset_id=asset)

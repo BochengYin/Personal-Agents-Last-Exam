@@ -1623,6 +1623,26 @@
       "attachments": []
     },
     {
+      "id": "r0298",
+      "uid": "r0298@family.example",
+      "account_id": "calendar-david",
+      "calendar_id": "cal-personal",
+      "title": "Ethan • goalie pad repair clinic",
+      "start": "2026-07-11T10:00:00-04:00",
+      "end": "2026-07-11T11:30:00-04:00",
+      "timezone": "America/New_York",
+      "organizer_person_id": "person-david",
+      "attendees": [
+        "person-david"
+      ],
+      "location": "Home rink equipment room",
+      "status": "confirmed",
+      "sequence": 0,
+      "attachments": [
+        "equipment-service"
+      ]
+    },
+    {
       "id": "r0208",
       "uid": "r0208@family.example",
       "account_id": "calendar-david",
@@ -2313,26 +2333,6 @@
       "attachments": []
     },
     {
-      "id": "r0298",
-      "uid": "r0298@family.example",
-      "account_id": "calendar-david",
-      "calendar_id": "cal-personal",
-      "title": "Ethan • goalie pad repair clinic",
-      "start": "2026-11-14T10:00:00-05:00",
-      "end": "2026-11-14T11:30:00-05:00",
-      "timezone": "America/New_York",
-      "organizer_person_id": "person-david",
-      "attendees": [
-        "person-david"
-      ],
-      "location": "Home rink equipment room",
-      "status": "confirmed",
-      "sequence": 0,
-      "attachments": [
-        "equipment-service"
-      ]
-    },
-    {
       "id": "r0301",
       "uid": "r0301@family.example",
       "account_id": "calendar-david",
@@ -2405,24 +2405,6 @@
       "attachments": []
     },
     {
-      "id": "r0318",
-      "uid": "r0318@family.example",
-      "account_id": "calendar-david",
-      "calendar_id": "cal-personal",
-      "title": "Friday evening shift • phone stays in locker until 22:00",
-      "start": "2026-12-04T17:00:00-05:00",
-      "end": "2026-12-04T22:00:00-05:00",
-      "timezone": "America/New_York",
-      "organizer_person_id": "person-david",
-      "attendees": [
-        "person-david"
-      ],
-      "location": "Front desk",
-      "status": "confirmed",
-      "sequence": 0,
-      "attachments": []
-    },
-    {
       "id": "r0326",
       "uid": "r0326@family.example",
       "account_id": "calendar-david",
@@ -2454,6 +2436,24 @@
         "person-david"
       ],
       "location": "Local rink",
+      "status": "confirmed",
+      "sequence": 0,
+      "attachments": []
+    },
+    {
+      "id": "r0318",
+      "uid": "r0318@family.example",
+      "account_id": "calendar-david",
+      "calendar_id": "cal-personal",
+      "title": "Friday evening shift • phone stays in locker until 22:00",
+      "start": "2026-12-04T17:00:00-05:00",
+      "end": "2026-12-04T22:00:00-05:00",
+      "timezone": "America/New_York",
+      "organizer_person_id": "person-david",
+      "attendees": [
+        "person-david"
+      ],
+      "location": "Front desk",
       "status": "confirmed",
       "sequence": 0,
       "attachments": []

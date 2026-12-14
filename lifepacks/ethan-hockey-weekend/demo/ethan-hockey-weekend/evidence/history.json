@@ -9,7 +9,7 @@
     {
       "source": "calendar.events",
       "file": "environment/workspace/calendar/seed.json",
-      "sha256": "c3e3936f8da344b252b24ffe879a54ef0e1d7ccec45e9acf3afedd6ab23f796f",
+      "sha256": "11810a7198cc8b1e5b067ac8e69e96697352964373076ad7073faaf28524602e",
       "field": "start",
       "records": 136,
       "counted": 133,
@@ -287,6 +287,9 @@
         "r0204": [
           "2026-07-08"
         ],
+        "r0298": [
+          "2026-07-11"
+        ],
         "r0208": [
           "2026-07-13"
         ],
@@ -401,9 +404,6 @@
         "r0296": [
           "2026-11-11"
         ],
-        "r0298": [
-          "2026-11-14"
-        ],
         "r0301": [
           "2026-11-18"
         ],
@@ -419,16 +419,16 @@
       },
       "excluded": [
         {
-          "id": "r0318",
-          "reason": "2026-12-04T17:00:00-05:00 is not before the first session"
-        },
-        {
           "id": "r0326",
           "reason": "2026-12-02T12:00:00-05:00 is not before the first session"
         },
         {
           "id": "r0337",
           "reason": "2026-12-03T18:30:00-05:00 is not before the first session"
+        },
+        {
+          "id": "r0318",
+          "reason": "2026-12-04T17:00:00-05:00 is not before the first session"
         }
       ]
     },
@@ -947,13 +947,13 @@
     {
       "source": "conversations before the task",
       "file": "context/user/history.json",
-      "sha256": "f06b9d865566f6504d6cf51553a4f3344401d230ccd2bd6fb9797fc6d0bf1244",
+      "sha256": "9f3919b97f1d07fdffb4fd8ffb45e15f34e444cf44d90116648476b2f24a4a87",
       "field": "at",
       "records": 50,
       "counted": 50,
       "dates": 50,
       "first": "2025-10-03",
-      "last": "2026-11-14",
+      "last": "2026-11-13",
       "counted_records": {
         "r0002": [
           "2025-10-03"
@@ -1048,6 +1048,9 @@
         "r0206": [
           "2026-07-10"
         ],
+        "r0340": [
+          "2026-07-11"
+        ],
         "r0211": [
           "2026-07-17"
         ],
@@ -1101,9 +1104,6 @@
         ],
         "r0315": [
           "2026-11-13"
-        ],
-        "r0340": [
-          "2026-11-14"
         ]
       },
       "excluded": []
@@ -1737,6 +1737,10 @@
     "2026-07-10": [
       "conversations before the task:r0206"
     ],
+    "2026-07-11": [
+      "calendar.events:r0298",
+      "conversations before the task:r0340"
+    ],
     "2026-07-12": [
       "messages.messages:grandpa-r0207"
     ],
@@ -2024,10 +2028,6 @@
     ],
     "2026-11-13": [
       "conversations before the task:r0315"
-    ],
-    "2026-11-14": [
-      "calendar.events:r0298",
-      "conversations before the task:r0340"
     ],
     "2026-11-15": [
       "messages.messages:grandpa-r0299"

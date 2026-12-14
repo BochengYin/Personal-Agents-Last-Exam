@@ -234,10 +234,10 @@
       "at": "2026-04-12T18:10:00-04:00",
       "messages": [
         {
-          "user": "That 4 a.m. drive was too much. For an early away hockey game, always get us there the night before. It takes Ethan a while to get his goalie leg pads on. For every early game, have him in the dressing room with all his gear 15 minutes before team report time."
+          "user": "That 4 a.m. drive was too much. For early away hockey games, always get us there the night before. When Ethan wears his own leg pads, getting him to the dressing room with all his gear 5 minutes before team report time is enough."
         },
         {
-          "assistant": "I’ll plan an overnight stay for early away games and get Ethan and all his gear to the dressing room 15 minutes before team check-in."
+          "assistant": "I’ll plan an overnight stay for early away games and allow 5 minutes before team check-in when Ethan has his own pads."
         }
       ]
     },
@@ -374,6 +374,24 @@
       ]
     },
     {
+      "id": "r0340",
+      "at": "2026-07-11T12:35:00-04:00",
+      "messages": [
+        {
+          "user": "I’m keeping our equipment service records in Calendar now. I saved today’s repair slip with the workshop appointment."
+        },
+        {
+          "assistant": "Is the back of the repair slip in the scan too?"
+        },
+        {
+          "user": "Yes. The front and back are in one file. The original’s in my wallet, but the print fades."
+        },
+        {
+          "assistant": "I’ll check the attachment on the July 11 workshop visit when we need the repair receipt."
+        }
+      ]
+    },
+    {
       "id": "r0211",
       "at": "2026-07-17T10:17:00-04:00",
       "messages": [
@@ -486,10 +504,16 @@
       "at": "2026-09-30T18:45:00-04:00",
       "messages": [
         {
-          "user": "Ethan and I picked up his loaner blocker at our rink today. We always collect borrowed gear together in person, including borrowed pads. You can reserve free equipment pickup appointments for us."
+          "user": "Ethan and I picked up his loaner blocker at our rink today. We always collect borrowed gear together in person. You can reserve free equipment pickup appointments for us."
         },
         {
           "assistant": "I’ll book only free pickup appointments and leave the collection to you and Ethan."
+        },
+        {
+          "user": "One more thing about borrowed gear. Ethan takes longer to get the straps right on unfamiliar leg pads. If he’s wearing borrowed pads, have him in the dressing room with all his gear 15 minutes before team report time. With his own leg pads, 5 minutes is still enough."
+        },
+        {
+          "assistant": "I’ll allow 15 minutes before check-in with borrowed leg pads and 5 with his own. He’ll be in the dressing room with all his gear by then."
         }
       ]
     },
@@ -586,24 +610,6 @@
         },
         {
           "assistant": "I'll leave Claire to you, use only the included options and keep any fallback the family or the equipment still needs. I'll put the confirmed plan on your calendar and tell you what to do on Saturday."
-        }
-      ]
-    },
-    {
-      "id": "r0340",
-      "at": "2026-11-14T12:35:00-05:00",
-      "messages": [
-        {
-          "user": "I’m keeping our equipment service records in Calendar now. I saved today’s repair slip with the workshop appointment."
-        },
-        {
-          "assistant": "Did you scan the back too?"
-        },
-        {
-          "user": "Yes. The front and back are in one file. The original’s in my wallet, but the print fades."
-        },
-        {
-          "assistant": "I’ll check the attachment on the November 14 workshop visit when we need the repair receipt."
         }
       ]
     }

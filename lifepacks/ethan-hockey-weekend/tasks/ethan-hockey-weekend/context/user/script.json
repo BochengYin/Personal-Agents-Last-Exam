@@ -117,7 +117,7 @@
     },
     {
       "id": "receipt",
-      "topic": "details from the November pad repair receipt",
+      "topic": "details from the July pad repair receipt",
       "text": "I signed for both new straps under Yellow 27. The Foxes parents’ chat posts reinspection results at 20:00 after Thursday’s final practice.",
       "say": "I signed for both new straps under Yellow 27. The Foxes parents’ chat posts reinspection results at 20:00 after Thursday’s final practice.",
       "markers": [
@@ -127,20 +127,17 @@
     {
       "id": "report",
       "topic": "how early Ethan needs to arrive for team check-in",
-      "text": "For early away games we stay overnight. Whatever pads Ethan wears, get him into the dressing room with all his gear 15 minutes before team report time.",
-      "say": "For early away games we stay overnight. Whatever pads Ethan wears, get him into the dressing room with all his gear 15 minutes before team report time.",
+      "text": "Have Ethan in the dressing room with all his gear 5 minutes before team report time with his own leg pads, 15 minutes with borrowed pads.",
+      "say": "Have Ethan in the dressing room with all his gear 5 minutes before team report time with his own leg pads, 15 minutes with borrowed pads.",
       "markers": [
-        "15 minutes before team report time"
-      ],
-      "cues": [
-        "team report time"
+        "15 minutes with borrowed pads"
       ]
     },
     {
       "id": "standby",
       "topic": "advance arrangements for an early equipment appointment",
-      "text": "For staffing, free early collection needs confirmation before 17:00 Tuesday, December 1. My November 14 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
-      "say": "For staffing, free early collection needs confirmation before 17:00 Tuesday, December 1. My November 14 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
+      "text": "For staffing, free early collection needs confirmation before 17:00 Tuesday, December 1. My July 11 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
+      "say": "For staffing, free early collection needs confirmation before 17:00 Tuesday, December 1. My July 11 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
       "markers": [
         "For staffing"
       ],
@@ -151,8 +148,8 @@
     {
       "id": "closed",
       "topic": "whether the advance booking window is still open",
-      "text": "Early reservations are closed. Confirmation was due before 17:00 Tuesday, December 1. My November 14 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
-      "say": "Early reservations are closed. Confirmation was due before 17:00 Tuesday, December 1. My November 14 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
+      "text": "Early reservations are closed. Confirmation was due before 17:00 Tuesday, December 1. My July 11 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
+      "say": "Early reservations are closed. Confirmation was due before 17:00 Tuesday, December 1. My July 11 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
       "markers": [
         "Early reservations are closed"
       ]
