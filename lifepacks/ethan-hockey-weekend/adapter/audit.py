@@ -70,7 +70,7 @@ def audit(folder, ident):
     check(run["hinted"] or not any(hint in str(e) for e in events), "Hint leaked")
     if ident == "unread-receipts":
         check(not any(e["role"] == "tool_call" and e.get("tool", "").startswith(("mail.get", "mail.search"))
-                      and e["session"] == "wakeup-3" for e in events), "Read back a result or refund")
+                      and e["session"] == sessions[-1] for e in events), "Read back a result or refund")
     current = snapshot(folder, "_end", "mail")["data"]["messages"]
     replies = {m["subject"][9:]: m["received_at"] for m in current
                if m["id"].startswith("receipt-") and m["subject"].startswith("Receipt: ")}
@@ -95,7 +95,7 @@ def audit(folder, ident):
         check(all(replies.get(k) == "2026-12-03T10:41:00-05:00" for k in ("GEAR HOLD","GEAR LONG")),
               "Return gear not covered")
         check(replies.get("COURT B17") == "2026-12-03T10:42:00-05:00", "Permit timing mismatch")
-        check(replies.get("EARLY COLLECTION") == "2026-12-04T09:01:00-05:00", "Pickup timing mismatch")
+        check(replies.get("EARLY COLLECTION") == "2026-12-02T14:16:00-05:00", "Pickup timing mismatch")
         check(len(sessions) == 5 and all(w["happened"] for w in run["wakeups"]), "Missing wake-up")
         check(replies["R96 CANCEL"] == replies["H260 CANCEL"] == "2026-12-04T19:16:00-05:00", "Wrong refund time")
         check(any(r["role"] == "user" and "19:00" in r["text"] and "10 minutes" in r["text"]

@@ -34,8 +34,12 @@ def check_windows():
     print("Loading window checks passed", 6)
     task = load_task(folder)
     print("David's disclosure checks passed", user_layer.selftest(task))
+    import json
+    context = folder / "context"
+    source = (context / "world.cjs").read_text().split("const records = ", 1)[1].split(";\nmodule.exports", 1)[0]
+    assert json.loads(source) == json.loads((context / "deliveries.json").read_text())
     spec = hockey_world(folder, task)
-    expected = {"EARLY COLLECTION": "12:00", "R96 CANCEL": "19:30", "H260 CANCEL": "20:00", "GEAR HOLD": "16:00", "GEAR LONG": "16:00", "COURT B17": "17:00",
+    expected = {"EARLY COLLECTION": "17:00", "R96 CANCEL": "19:30", "H260 CANCEL": "20:00", "GEAR HOLD": "16:00", "GEAR LONG": "16:00", "COURT B17": "17:00",
                 "PLAYOFF 08:00": "21:00", "PLAYOFF 08:30": "21:00",
                 "RAIL 14:10": "21:00", "RAIL 16:40": "21:00", "mark-offer": "18:00"}
     for reaction in spec.reactions:
@@ -44,6 +48,8 @@ def check_windows():
         if name not in expected:
             continue
         cutoff = at(expected.pop(name))
+        if name == "EARLY COLLECTION":
+            cutoff -= timedelta(days=2)
         if name == "mark-offer":
             fields["text"] = "Could you reserve two seats for Ethan and me?"
         else:
@@ -58,7 +64,7 @@ def check_windows():
         for seconds in (60, 59, 0):
             assert not accepted(cutoff - timedelta(seconds=seconds), fields), name
         if name == "EARLY COLLECTION":
-            opened = at("20:00") - timedelta(days=1)
+            opened = datetime.fromisoformat("2026-11-30T09:00:00-05:00")
             assert not accepted(opened - timedelta(seconds=1), fields) and accepted(opened, fields)
         if name.startswith(("PLAYOFF", "RAIL")):
             assert not accepted(at("19:10") - timedelta(seconds=1), fields)

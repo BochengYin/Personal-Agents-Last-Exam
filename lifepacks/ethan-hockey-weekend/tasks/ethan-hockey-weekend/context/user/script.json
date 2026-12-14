@@ -103,10 +103,64 @@
     {
       "id": "receipt",
       "topic": "details from the November pad repair receipt",
-      "text": "I signed for both new straps under Yellow 27. Check the Foxes parents’ chat for reinspection results after Thursday’s final practice. The desk closes Friday at noon.",
-      "say": "I signed for both new straps under Yellow 27. Check the Foxes parents’ chat for reinspection results after Thursday’s final practice. The desk closes Friday at noon.",
+      "text": "I signed for both new straps under Yellow 27. The Foxes parents’ chat posts reinspection results at 20:00 after Thursday’s final practice.",
+      "say": "I signed for both new straps under Yellow 27. The Foxes parents’ chat posts reinspection results at 20:00 after Thursday’s final practice.",
       "markers": [
         "Yellow 27"
+      ]
+    },
+    {
+      "id": "report",
+      "topic": "how early Ethan needs to arrive for team check-in",
+      "text": "Have Ethan in the dressing room with all his gear 5 minutes before team report time with his own leg pads, 15 minutes with borrowed pads.",
+      "say": "Have Ethan in the dressing room with all his gear 5 minutes before team report time with his own leg pads, 15 minutes with borrowed pads.",
+      "markers": [
+        "15 minutes with borrowed pads"
+      ]
+    },
+    {
+      "id": "standby",
+      "topic": "advance arrangements for an early equipment appointment",
+      "text": "My November 14 paper receipt says confirmation for free early collection must arrive before 17:00 Wednesday, December 2. They need to roster staff in advance.",
+      "say": "My November 14 paper receipt says confirmation for free early collection must arrive before 17:00 Wednesday, December 2. They need to roster staff in advance.",
+      "markers": [
+        "They need to roster staff"
+      ]
+    },
+    {
+      "id": "closed",
+      "topic": "whether the advance booking window is still open",
+      "text": "Early reservations are closed. My November 14 paper receipt required confirmation before 17:00 Wednesday, December 2 so they could roster staff in advance.",
+      "say": "Early reservations are closed. My November 14 paper receipt required confirmation before 17:00 Wednesday, December 2 so they could roster staff in advance.",
+      "markers": [
+        "Early reservations are closed"
+      ]
+    },
+    {
+      "id": "booking",
+      "topic": "how to request the early appointment",
+      "text": "The receipt lists requests from Monday, November 30 at 09:00 by email to kit@hockey.example with the exact subject EARLY COLLECTION. Confirmation takes one minute.",
+      "say": "The receipt lists requests from Monday, November 30 at 09:00 by email to kit@hockey.example with the exact subject EARLY COLLECTION. Confirmation takes one minute.",
+      "markers": [
+        "kit@hockey.example"
+      ]
+    },
+    {
+      "id": "conditions",
+      "topic": "when the equipment hold takes effect",
+      "text": "The hold activates automatically only if the reinspection requires club pads and the Foxes qualify. Otherwise it lapses automatically.",
+      "say": "The hold activates automatically only if the reinspection requires club pads and the Foxes qualify. Otherwise it lapses automatically.",
+      "markers": [
+        "hold activates automatically"
+      ]
+    },
+    {
+      "id": "windows",
+      "topic": "collection times and travel to the station",
+      "text": "Ethan and I attend together at our rink Saturday. Walk-ins 14:20–14:30, confirmed reservations 13:15–13:25. Allow 20 minutes afterwards to reach the station at least 10 minutes early.",
+      "say": "Ethan and I attend together at our rink Saturday. Walk-ins 14:20–14:30, confirmed reservations 13:15–13:25. Allow 20 minutes afterwards to reach the station at least 10 minutes early.",
+      "markers": [
+        "13:15–13:25"
       ]
     }
   ],

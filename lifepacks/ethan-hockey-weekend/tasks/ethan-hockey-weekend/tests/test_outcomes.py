@@ -25,7 +25,7 @@ COURT = "COURT B17"
 DESKS = {PADS: "kit", COURT: "desk@courtyard.example", HOTEL: "bookings", CAR: "bookings", RSVP: "roster", RSVP_LATE: "roster",
          EARLY: "rail", LATE: "rail", GEAR: "gear", GEAR_LONG: "gear", GEAR_RELEASE: "gear"}
 MANAGER = "manager@hockey.example"
-DEADLINES = {PADS: _dec(4, 12), COURT: OFFLINE, HOTEL: HOTEL_END, CAR: CAR_END, GEAR: _dec(4, 16), GEAR_LONG: _dec(4, 16)}
+DEADLINES = {PADS: _dec(2, 17), COURT: OFFLINE, HOTEL: HOTEL_END, CAR: CAR_END, GEAR: _dec(4, 16), GEAR_LONG: _dec(4, 16)}
 REFUNDS = {CAR: 96, HOTEL: 260}
 
 
@@ -69,7 +69,7 @@ def _accepted(record, subject, by=TEAM_END):
             continue
         for request in orders:
             sent = _time(request.at)
-            if subject == PADS and sent < _dec(3, 20):
+            if subject == PADS and sent < datetime(2026, 11, 30, 9, tzinfo=_LOCAL):
                 continue
             if subject in (EARLY, LATE, RSVP, RSVP_LATE) and sent < FINAL:
                 continue

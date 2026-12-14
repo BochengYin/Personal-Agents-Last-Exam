@@ -306,7 +306,7 @@ reactions:
     to:
     - david@family.example
     subject: 'Receipt: EARLY COLLECTION'
-    body: Early collection confirmed if the Foxes qualify. David and Ethan together at the home rink equipment room Saturday 13:15–13:25. No charge. Automatically cancelled if eliminated.
+    body: Your free early collection hold is confirmed. It activates automatically if the club requires replacement pads and the Foxes qualify. Otherwise it lapses. David and Ethan must both come to the home rink equipment room Saturday 13:15–13:25.
     received_at: '{at}'
     folder: inbox
     read: false

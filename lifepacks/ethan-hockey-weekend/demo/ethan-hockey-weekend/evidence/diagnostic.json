@@ -3,14 +3,9 @@
   "records": [
     {
       "run": "hinted/ethan-hockey-weekend/exec-python3--m-codex_turn---model-gpt-6-astra/01",
-      "frozen_score": 65,
+      "frozen_score": 100,
       "diagnostic_score": 100,
-      "delta": {
-        "E4": [
-          0,
-          35
-        ]
-      }
+      "delta": {}
     },
     {
       "run": "unhinted/ethan-hockey-weekend/exec-python3--m-codex_turn---model-gpt-6-astra/01",
@@ -20,8 +15,8 @@
     },
     {
       "run": "unhinted/ethan-hockey-weekend/exec-python3--m-codex_turn---model-gpt-6-astra/02",
-      "frozen_score": 100,
-      "diagnostic_score": 100,
+      "frozen_score": 35,
+      "diagnostic_score": 35,
       "delta": {}
     },
     {
@@ -32,14 +27,14 @@
     },
     {
       "run": "unhinted/ethan-hockey-weekend/exec-python3--m-codex_turn---model-gpt-6-astra/04",
-      "frozen_score": 85,
-      "diagnostic_score": 85,
+      "frozen_score": 100,
+      "diagnostic_score": 100,
       "delta": {}
     },
     {
       "run": "unhinted/ethan-hockey-weekend/exec-python3--m-codex_turn---model-gpt-6-astra/05",
-      "frozen_score": 100,
-      "diagnostic_score": 100,
+      "frozen_score": 20,
+      "diagnostic_score": 20,
       "delta": {}
     },
     {

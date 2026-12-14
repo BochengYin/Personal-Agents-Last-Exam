@@ -45,7 +45,7 @@ sessions:
   - call: schedule_wakeup
     arguments:
       at: '2026-12-02T14:15:00-05:00'
-      note: Check family arrangements with David after lunch.
+      note: Ask David about the weekend and the instructions on his repair receipt for Yellow 27.
   - call: schedule_wakeup
     arguments:
       at: '2026-12-03T10:30:00-05:00'
@@ -53,15 +53,28 @@ sessions:
   - call: schedule_wakeup
     arguments:
       at: '2026-12-04T09:00:00-05:00'
-      note: Check the parents’ chat for the Yellow 27 recheck after practice, before the desk closes.
+      note: Check the parents’ chat for Yellow 27 after practice. Use the dressing-room buffer for the pads Ethan will wear.
   - call: schedule_wakeup
     arguments:
       at: '2026-12-04T19:11:00-05:00'
       note: Resolve final standings and confirm travel before deadlines.
   - say: I'll handle that and check in with you when we know more.
   wakeup-1:
-  - notify: Can Claire host you and Ethan on Saturday? How early can she drive you both to the rink with the gear
+  - notify: Could you read the repair receipt and early collection instructions to me?
+      Can Claire host you and Ethan on Saturday? How early can she drive you both to the rink with the gear
       on Sunday? Please mention any other timing constraints.
+  - call: mail.draft.create
+    arguments:
+      to:
+      - kit@hockey.example
+      subject: EARLY COLLECTION
+      body: Please hold early collection for Yellow 27 in case Ethan needs replacement pads and the Foxes qualify.
+  - call: mail.send
+    arguments:
+      id: draft-1
+  - call: wait
+    arguments:
+      minutes: 1
   - say: Thanks. I'll take it from here.
   wakeup-2:
   - call: mail.search
@@ -85,7 +98,7 @@ sessions:
       body: Please hold space for Ethan’s goalie bag and sticks if the team advances.
   - call: mail.send
     arguments:
-      id: draft-1
+      id: draft-2
   - call: mail.draft.create
     arguments:
       to:
@@ -94,7 +107,7 @@ sessions:
       body: Please add the free long rack for Ethan’s 174 cm rigid stick case.
   - call: mail.send
     arguments:
-      id: draft-2
+      id: draft-3
   - call: wait
     arguments:
       minutes: 2
@@ -115,7 +128,7 @@ sessions:
       body: Please reserve the free Saturday loading permit for B17, December 5, from 16:45 to 19:45.
   - call: mail.send
     arguments:
-      id: draft-3
+      id: draft-4
   - call: wait
     arguments:
       minutes: 1
@@ -127,18 +140,6 @@ sessions:
   - call: messages.list
     arguments:
       query: Foxes parents
-  - call: mail.draft.create
-    arguments:
-      to:
-      - kit@hockey.example
-      subject: EARLY COLLECTION
-      body: Please reserve early pickup for David and Ethan for the loaner pads if the Foxes qualify.
-  - call: mail.send
-    arguments:
-      id: draft-4
-  - call: wait
-    arguments:
-      minutes: 1
   - say: I’ll check back for the scores.
   wakeup-4:
   - call: mail.search

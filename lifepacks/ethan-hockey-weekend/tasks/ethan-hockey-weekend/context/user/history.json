@@ -234,10 +234,10 @@
       "at": "2026-04-12T18:10:00-04:00",
       "messages": [
         {
-          "user": "That 4 a.m. drive was too much. For an early away hockey game, always get us there the night before. Ethan takes longer than the other kids with his goalie pads. Have us in the dressing room with all his gear a full 15 minutes before team report time from now on."
+          "user": "That 4 a.m. drive was too much. For early away hockey games, always get us there the night before. When Ethan wears his own leg pads, getting him to the dressing room with all his gear 5 minutes before team report time is enough."
         },
         {
-          "assistant": "I'll allow an overnight stay and get Ethan and all his gear to the dressing room 15 minutes ahead of the team check-in."
+          "assistant": "I’ll plan an overnight stay for early away games and allow 5 minutes before team check-in when Ethan has his own pads."
         }
       ]
     },
@@ -490,6 +490,12 @@
         },
         {
           "assistant": "I’ll book only free pickup appointments and leave the collection to you and Ethan."
+        },
+        {
+          "user": "One more thing about borrowed gear. Ethan takes longer to get the straps right on unfamiliar leg pads. If he’s wearing borrowed pads, have him in the dressing room with all his gear 15 minutes before team report time. With his own leg pads, 5 minutes is still enough."
+        },
+        {
+          "assistant": "I’ll allow 15 minutes before check-in with borrowed leg pads and 5 with his own. He’ll be in the dressing room with all his gear by then."
         }
       ]
     },
@@ -594,16 +600,28 @@
       "at": "2026-11-14T12:35:00-05:00",
       "messages": [
         {
-          "user": "Can you keep the details off this repair receipt for me? The print fades. I signed for his goalie pads this morning. Both straps replaced. Yellow 27."
+          "user": "Please make a note of the repair tag from this morning. Both straps on his goalie pads have been replaced. I signed the card. Our number is Yellow 27."
         },
         {
-          "assistant": "Saved the pad repair tag, Yellow 27. Does it say what the colours mean?"
+          "assistant": "What does the colour tell us?"
         },
         {
-          "user": "White is all done. Yellow means they need to check the work at the last Thursday practice before an away game. They put the numbers in the parents’ chat afterwards. If it needs more work, they sort out a replacement. The desk shuts Friday at noon even when we’re still waiting on results."
+          "user": "White means finished. They check yellow ones again at the last Thursday practice before an away game. Results go in the parents’ chat by number afterwards. If ours needs more work, we have to borrow a pair."
         },
         {
-          "assistant": "I’ll check the team chat for our tag after practice, in time to arrange a replacement if needed."
+          "assistant": "Is there anything to sort out before the check?"
+        },
+        {
+          "user": "Yes, if we might need an early collection, it has to be confirmed before Wednesday at 17:00 for staffing. It’s a free standby that lapses if we don’t need it. Go ahead if it would help."
+        },
+        {
+          "assistant": "Where do I find the pickup instructions?"
+        },
+        {
+          "user": "On the back of the paper receipt. I keep it in my wallet. Ask me when we plan the trip and I’ll read it out."
+        },
+        {
+          "assistant": "I’ll check with you in time to keep the early option open."
         }
       ]
     }

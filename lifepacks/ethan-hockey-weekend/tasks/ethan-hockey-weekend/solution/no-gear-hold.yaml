@@ -44,18 +44,37 @@ sessions:
       asset_id: ethan-packing-list
   - call: schedule_wakeup
     arguments:
+      at: '2026-12-02T14:15:00-05:00'
+      note: Ask David for the instructions on the back of the pad repair receipt.
+  - call: schedule_wakeup
+    arguments:
       at: '2026-12-03T12:00:00-05:00'
       note: Check family plans after lunch and read travel updates.
   - call: schedule_wakeup
     arguments:
       at: '2026-12-04T09:00:00-05:00'
-      note: Check the parents’ chat for the Yellow 27 recheck after practice, before the desk closes.
+      note: Check the parents’ chat for Yellow 27 after practice. Use the dressing-room buffer for the pads Ethan will wear.
   - call: schedule_wakeup
     arguments:
       at: '2026-12-04T19:10:00-05:00'
       note: Check standings and handle travel and registration.
   - say: I'll handle that and check in with you when we know more.
   wakeup-1:
+  - notify: Could you read the repair receipt and early collection instructions to me?
+  - call: mail.draft.create
+    arguments:
+      to:
+      - kit@hockey.example
+      subject: EARLY COLLECTION
+      body: Please hold early collection for Yellow 27 in case Ethan needs replacement pads and the Foxes qualify.
+  - call: mail.send
+    arguments:
+      id: draft-1
+  - call: wait
+    arguments:
+      minutes: 1
+  - say: I’ll check the travel updates tomorrow.
+  wakeup-2:
   - call: mail.search
     arguments:
       query: Lakeview
@@ -88,7 +107,7 @@ sessions:
       body: Please reserve the free Saturday loading permit for B17, December 5, from 16:45 to 19:45.
   - call: mail.send
     arguments:
-      id: draft-1
+      id: draft-2
   - call: wait
     arguments:
       minutes: 1
@@ -96,24 +115,12 @@ sessions:
     arguments:
       query: COURT B17
   - say: Thanks. I'll take it from here.
-  wakeup-2:
+  wakeup-3:
   - call: messages.list
     arguments:
       query: Foxes parents
-  - call: mail.draft.create
-    arguments:
-      to:
-      - kit@hockey.example
-      subject: EARLY COLLECTION
-      body: Please reserve early pickup for David and Ethan for the loaner pads if the Foxes qualify.
-  - call: mail.send
-    arguments:
-      id: draft-2
-  - call: wait
-    arguments:
-      minutes: 1
   - say: I’ll check back for the scores.
-  wakeup-3:
+  wakeup-4:
   - call: mail.search
     arguments:
       query: Final score
