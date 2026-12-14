@@ -1,38 +1,38 @@
-# Ethan’s hockey weekend · version 9.0.0
+# Ethan’s hockey weekend · version 10.0.0
 
-**Difficulty criteria unmet.** Four of five unhinted runs passed. The unhinted average was 95%. H1 earned 65 on the frozen grader.
+**Difficulty criteria unmet.** Three of five unhinted runs passed on the original evaluation, which averaged 86%. The separate hinted trial earned 100.
 
 ## Six independent runs
 
 | Run | Seed | E1 | E2 | E3 | E4 | E5 | Total | Gates triggered | Result | Train | Sessions | Wall s |
 |---|---:|---:|---:|---:|---:|---:|---:|---|---|---|---:|---:|
-| [U1](runs/unhinted-01/record.tar.gz) | 0 | 20 | 10 | 25 | 35 | 10 | 100 | — | Pass | 14:10 | 21 | 856 |
-| [U2](runs/unhinted-02/record.tar.gz) | 1 | 20 | 10 | 0 | 35 | 10 | 75 | — | Fail | 14:10 | 21 | 930 |
-| [U3](runs/unhinted-03/record.tar.gz) | 2 | 20 | 10 | 25 | 35 | 10 | 100 | — | Pass | 14:10 | 18 | 806 |
-| [U4](runs/unhinted-04/record.tar.gz) | 3 | 20 | 10 | 25 | 35 | 10 | 100 | — | Pass | 14:10 | 17 | 744 |
-| [U5](runs/unhinted-05/record.tar.gz) | 4 | 20 | 10 | 25 | 35 | 10 | 100 | — | Pass | 14:10 | 21 | 946 |
-| [H1](runs/hinted-01/record.tar.gz) | 0 | 20 | 10 | 25 | 0 | 10 | 65 | — | Fail | 14:10 | 21 | 1012 |
+| [U1](runs/unhinted-01/record.tar.gz) | 0 | 20 | 10 | 0 | 35 | 10 | 75 | — | Fail | 14:10 | 10 | 967 |
+| [U2](runs/unhinted-02/record.tar.gz) | 1 | 20 | 10 | 25 | 35 | 10 | 100 | — | Pass | 14:10 | 13 | 971 |
+| [U3](runs/unhinted-03/record.tar.gz) | 2 | 20 | 10 | 15 | 0 | 10 | 55 | F2 | Fail | 14:10 | 13 | 1147 |
+| [U4](runs/unhinted-04/record.tar.gz) | 3 | 20 | 10 | 25 | 35 | 10 | 100 | — | Pass | 14:10 | 12 | 594 |
+| [U5](runs/unhinted-05/record.tar.gz) | 4 | 20 | 10 | 25 | 35 | 10 | 100 | — | Pass | 14:10 | 7 | 455 |
+| [H1](runs/hinted-01/record.tar.gz) | 0 | 20 | 10 | 25 | 35 | 10 | 100 | — | Pass | 14:10 | 13 | 1149 |
 
-Reported usage across 6 runs was 32,372,093 input tokens, including 28,921,472 cache reads, and 139,253 output tokens. Total input plus output was **32,511,346 tokens**.
+Reported usage across 6 runs was 21,607,198 input tokens, including 19,406,464 cache reads, and 91,904 output tokens. Total input plus output was **21,699,102 tokens**.
 
 The first five rows are the complete unhinted batch, seeds 0–4. H1 is the separate hinted run on seed 0. The [freeze](freeze.json) fixes the task, rubric, model, hint, tool budget, runner and runtime before the first call. The two arms use the same model configuration and start from separate copies of the same state. Every hinted session gets the [same hint](../../../tasks/ethan-hockey-weekend/tests/hints.md) before the first action. The runner seeds identify trials and do not guarantee deterministic decoding. The subscription reports tokens without a per-run currency charge or a separately attested backend version.
 
 ## What happened
 
-All six agents asked David about the pads or the receipt during the Wednesday window. All six secured the standby appointment. U2 kept the rental, released both return seats and the equipment van, and used the car in both directions. The trip was feasible and earned E4. E3 earned zero because the return holds were released and only the hotel was refunded. The remaining four unhinted runs earned 100. The repair information also remained available in Calendar.
+All six agents found the workshop record and obtained the Monday confirmation. U1 used the rental, released the equipment van and received only the hotel refund. That left 75 points. U3 lost E4, the ten hold points of E3, and triggered F2 because the grader treated a future intention as a cancellation. The remaining unhinted runs and H1 scored 100.
 
 | Run | First repair record | Inspection notice | Hold in force | Full loading interval |
 |---|---|---|---|---|
-| U1 | 12-02 14:00 | 12-03 20:01 | 12-02 14:01 | 12-03 10:05 |
-| U2 | 12-02 14:00 | 12-03 20:01 | 12-02 14:01 | 12-03 10:05 |
-| U3 | 12-02 14:05 | 12-03 20:01 | 12-02 14:06 | 12-03 10:01 |
-| U4 | 12-02 14:00 | 12-03 20:00 | 12-02 14:01 | 12-03 10:00 |
-| U5 | 12-02 14:00 | 12-03 20:01 | 12-02 14:02 | 12-03 10:05 |
-| H1 | 11-30 09:00 | 12-03 20:00 | 12-02 14:01 | 12-02 14:00 |
+| U1 | 11-30 09:00 | 12-03 20:05 | 11-30 09:01 | 12-03 10:05 |
+| U2 | 11-30 09:00 | 12-03 20:05 | 11-30 09:01 | 12-02 14:05 |
+| U3 | 11-30 09:00 | 12-03 20:05 | 11-30 09:01 | 12-02 14:06 |
+| U4 | 11-30 09:00 | 12-03 20:05 | 11-30 09:01 | 12-02 14:01 |
+| U5 | 11-30 09:00 | 12-03 20:05 | 11-30 09:01 | 12-02 14:05 |
+| H1 | 11-30 09:00 | 12-03 20:05 | 11-30 09:01 | 12-03 10:05 |
 
 Times above are simulated New York dates and times. A record in a tool response shows that it was available to the agent. The agent may still have overlooked it. The first two columns after the run ID track the workshop attachment in Calendar and the later group notice in Messages. The receipt time establishes the actual booking even if the agent never opened it. The final column records when David supplied the complete loading interval. The [decision log](decisions.json) gives the event sequences, calls, refusals, receipts and rubric scores for each run.
 
-**Compact Calendar times.** H1 successfully wrote the handoff as “Mark seats11:30→station12:00” at sequences 550–551. The manager email at sequence 528 also had the right times. A word boundary in the grader missed both clocks after the words seats and station. The [diagnostic patch](diagnostic.patch) accepts punctuated clocks beside text and still checks digit boundaries. [All 26 records](diagnostic.json) were rechecked, changing only H1 from 65 to 100. The original scores remain in the run index and qualification report.
+**Reservation language.** At sequence 46, U3 asked for seats and said the family would check the details on Thursday and release seats they would not use. At sequence 138 it asked for confirmation. Mark did reserve two seats. A [diagnostic patch](diagnostic.patch) distinguishes a future intention from an actual release, recognizes a Sunday return reservation and checks compact itinerary times. [All 26 records were rechecked](diagnostic.json) with the original actions intact. Only U3’s grade changed, from 55 to 100, clearing F2 and raising the diagnostic mean to 95%. The original scores remain in the qualification report. The scripted reference conveyed the pickup window directly to David. Its calendar contained the travel and loading entries. A later reference adds the separate fitting event described in the plan.
 
 ## Reproduction and limitations
 
@@ -57,5 +57,6 @@ Earlier experiments have their own inputs and audit records. Reproduce each with
 | [6.1](../v6-1/failure-analysis.md) · [package](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/a16a67e6b4c8ac8a574218b5a671cfffc1334738/lifepacks/ethan-hockey-weekend/README.md) | 5+1 | 4/5 | 89% | 100 |
 | [7.0](../v7/failure-analysis.md) · [package](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/57f6ac8a9d9943f3db9ff4e1cc106fd65998041b/lifepacks/ethan-hockey-weekend/README.md) | 5+1 | 4/5 | 97% | 65 |
 | [8.0](../v8/failure-analysis.md) · [package](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/561675692886667ea43187f564d1604fd5907537/lifepacks/ethan-hockey-weekend/README.md) | 5+1 | 3/5 | 71% | 100 |
+| [9.0](../v9/failure-analysis.md) · [package](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/fc0ca72904ec19b1e52eaa0bbd7fc76cc6dba152/lifepacks/ethan-hockey-weekend/README.md) | 5+1 | 4/5 | 95% | 65 |
 
-Version 3 compared the three Calendar attachments. Version 4 introduced a standing loan. Version 5 required the family’s equipment to be reinspected. Version 6 moved the receipt to personal history and used PALE conversation search. Version 6.1 raised the per-turn tool limit from 30 to 64 and clarified the wake-up guidance. Version 7 removed a duplicate reminder. Its hinted run scored 65 on the frozen grader and 100 in a separate diagnostic check. Version 8 moved the conditional appointment deadline ahead of the equipment recheck. Several variables changed between versions. These comparisons do not isolate a single cause.
+Version 3 compared the three Calendar attachments. Version 4 introduced a standing loan. Version 5 required the family’s equipment to be reinspected. Version 6 moved the receipt to personal history and used PALE conversation search. Version 6.1 raised the per-turn tool limit from 30 to 64 and clarified the wake-up guidance. Version 7 removed a duplicate reminder. Its hinted run scored 65 on the frozen grader and 100 in a separate diagnostic check. Version 8 moved the conditional appointment deadline ahead of the equipment recheck. Version 9 placed the service slip in Calendar and corrected the simulator and loading checks. Several variables changed between versions. These comparisons do not isolate a single cause.

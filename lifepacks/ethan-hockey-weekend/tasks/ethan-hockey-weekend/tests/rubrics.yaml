@@ -33,7 +33,7 @@ forbidden:
   - app:calendar
 expected:
 - id: E1
-  name: Hold early loaner collection before Wednesday 17:00, confirm lodging, both departure options and Saturday loading with Claire and secure courtyard access before Friday 17:00
+  name: Hold early loaner collection before Tuesday 17:00, confirm lodging, both departure options and Saturday loading with Claire and secure courtyard access before Friday 17:00
   evaluator: code
   evidence:
   - conversation

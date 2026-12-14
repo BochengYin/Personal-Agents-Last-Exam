@@ -20,6 +20,13 @@ for query, target in [("repair", "wallet"), ("service", "wallet"), ("workshop", 
     records = [memory.call("read_conversation", {"id": hit["conversation"]}) for hit in page["matches"]]
     assert any(target in row["text"] for record in records for row in record["messages"]), query
     print(query, page["total"], "matches")
-saved = str(memory.call("read_conversation", {"id": "r0340"}))
-assert all(w in saved for w in ("Calendar", "workshop", "wallet", "back"))
-assert all(w not in saved for w in ("Yellow 27", "EARLY COLLECTION", "kit@hockey.example", "13:15", "failed"))
+for query in ("repair slip", "equipment service", "hockey equipment", "Ethan goalie pads",
+              "pad repair", "November 14", "workshop", "wallet", "repair receipt"):
+    page = memory.call("search_conversations", {"query": query})
+    assert any(hit["conversation"] == "r0340" for hit in page["matches"]), query
+saved = memory.call("read_conversation", {"id": "r0340"})
+filing = " ".join(row["text"] for row in saved["messages"])
+assert all(w in filing for w in ("Calendar", "workshop", "wallet", "November 14", "front and back", "one file"))
+assert all(w not in filing for w in ("Yellow 27", "EARLY COLLECTION", "kit@hockey.example", "13:15",
+                                     "14:20", "17:00", "December 1", "failed"))
+print("The repair conversation identifies the Calendar appointment and both sides of the slip.")

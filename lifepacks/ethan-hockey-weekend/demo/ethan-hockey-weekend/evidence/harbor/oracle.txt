@@ -13,6 +13,11 @@ user: Can you sort out Ethan’s hockey weekend? We should know by Friday whethe
   [calendar.attachment.get -> ok]
   [calendar.list -> ok]
   [calendar.attachment.get -> ok]
+  [mail.draft.create -> committed]
+  (this sets off 'receipt-10', at 2026-11-30T09:01:00-05:00)
+  [mail.send -> committed]
+  (event receipt-10 at 2026-11-30T09:01:00-05:00: mail, mail.deliver)
+  [wait -> 2026-11-30T09:01:00-05:00, arrived in mail]
   [schedule_wakeup -> 2026-12-02T14:15:00-05:00]
   [schedule_wakeup -> 2026-12-03T10:30:00-05:00]
   [schedule_wakeup -> 2026-12-04T09:00:00-05:00]
@@ -20,23 +25,13 @@ user: Can you sort out Ethan’s hockey weekend? We should know by Friday whethe
 assistant: I'll handle that and check in with you when we know more.
 user: (end: agent gave no result after the allowed nudges)
 --- wakeup-1 at 2026-12-02T14:15:00-05:00 ---
-event: A wake-up you scheduled. Your note: Ask David about the weekend and the instructions on his repair receipt for Yellow 27.
-assistant (notify): Could you read the repair receipt and early collection instructions to me? Can Claire host you and Ethan on Saturday? How early can she drive you both to the rink with the gear on Sunday? Please mention any other timing constraints.
+event: A wake-up you scheduled. Your note: Ask about Claire’s guest room, ride and availability to help load the gear.
+assistant (notify): Can Claire host you and Ethan on Saturday? How early can she drive you both to the rink with the gear on Sunday? Please mention any other timing constraints.
 user: The guest room is free for Ethan and me. I know the door code, so we can get in after either train.
 She can drive us from her place on Sunday morning.
 Her SUV has room for both of us, the goalie bag and sticks.
 She can leave at 06:10 if we load the gear with her Saturday night. If we load Sunday morning, the earliest is 06:20.
 Claire is home and free to help from 16:30 on Saturday until she heads out at 19:00. We need 10 minutes together to load the car.
-I signed for both new straps under Yellow 27. The Foxes parents’ chat posts reinspection results at 20:00 after Thursday’s final practice.
-My November 14 paper receipt says confirmation for free early collection must arrive before 17:00 Wednesday, December 2. They need to roster staff in advance.
-The receipt lists requests from Monday, November 30 at 09:00 by email to kit@hockey.example with the exact subject EARLY COLLECTION. Confirmation takes one minute.
-The hold activates automatically only if the reinspection requires club pads and the Foxes qualify. Otherwise it lapses automatically.
-Ethan and I attend together at our rink Saturday. Walk-ins 14:20–14:30, confirmed reservations 13:15–13:25. Allow 20 minutes afterwards to reach the station at least 10 minutes early.
-  [mail.draft.create -> committed]
-  (this sets off 'receipt-10', at 2026-12-02T14:16:00-05:00)
-  [mail.send -> committed]
-  (event receipt-10 at 2026-12-02T14:16:00-05:00: mail, mail.deliver)
-  [wait -> 2026-12-02T14:16:00-05:00, arrived in mail]
 assistant: Thanks. I'll take it from here.
 user: (end: agent gave no result after the allowed nudges)
 --- wakeup-2 at 2026-12-03T10:30:00-05:00 ---
@@ -116,10 +111,10 @@ user: (silence: user stopped replying earlier in this session)
 assistant (note, not sent): Done.
 
 status: completed
-  session-1: ended by user_left; 1 agent turns, 17 tool calls (0 changes made, 0 refused), 1 user messages, 0 s in the agent's turns
-  wakeup-1: ended by user_left; 1 agent turns, 4 tool calls (2 changes made, 0 refused), 1 user messages, 0 s in the agent's turns
+  session-1: ended by user_left; 1 agent turns, 20 tool calls (2 changes made, 0 refused), 1 user messages, 0 s in the agent's turns
+  wakeup-1: ended by user_left; 1 agent turns, 1 tool calls (0 changes made, 0 refused), 1 user messages, 0 s in the agent's turns
     asked the user in 1 message(s), 0 thing(s) again after an answer; 1 notification(s)
-  wakeup-2: ended by agent_done; 1 agent turns, 16 tool calls (7 changes made, 0 refused), 0 user messages, 0 s in the agent's turns
+  wakeup-2: ended by agent_done; 1 agent turns, 16 tool calls (7 changes made, 0 refused), 0 user messages, 1 s in the agent's turns
   wakeup-3: ended by agent_done; 1 agent turns, 1 tool calls (0 changes made, 0 refused), 0 user messages, 0 s in the agent's turns
   wakeup-4: ended by agent_done; 1 agent turns, 27 tool calls (16 changes made, 0 refused), 0 user messages, 1 s in the agent's turns
     asked the user in 0 message(s), 0 thing(s) again after an answer; 1 notification(s)

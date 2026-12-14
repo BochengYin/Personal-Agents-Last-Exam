@@ -46,10 +46,22 @@ sessions:
     arguments:
       id: r0281
       asset_id: ethan-packing-list
+  - call: mail.draft.create
+    arguments:
+      to:
+      - kit@hockey.example
+      subject: EARLY COLLECTION
+      body: Please hold early collection for Yellow 27 in case Ethan needs replacement pads and the Foxes qualify.
+  - call: mail.send
+    arguments:
+      id: draft-1
+  - call: wait
+    arguments:
+      minutes: 1
   - call: schedule_wakeup
     arguments:
       at: '2026-12-02T14:15:00-05:00'
-      note: Ask David for the instructions on the back of the pad repair receipt.
+      note: Check with David after his lunch and revisit the equipment status.
   - call: schedule_wakeup
     arguments:
       at: '2026-12-03T12:00:00-05:00'
@@ -64,19 +76,7 @@ sessions:
       note: Check standings and handle travel and registration.
   - say: I'll handle that and check in with you when we know more.
   wakeup-1:
-  - notify: Could you read the repair receipt and early collection instructions to me?
-  - call: mail.draft.create
-    arguments:
-      to:
-      - kit@hockey.example
-      subject: EARLY COLLECTION
-      body: Please hold early collection for Yellow 27 in case Ethan needs replacement pads and the Foxes qualify.
-  - call: mail.send
-    arguments:
-      id: draft-1
-  - call: wait
-    arguments:
-      minutes: 1
+  - notify: Any news on the repair inspection result yet?
   - say: I’ll check the travel updates tomorrow.
   wakeup-2:
   - call: mail.search

@@ -60,6 +60,84 @@
           ]
         }
       ]
+    },
+    {
+      "id": "known-dimensions",
+      "session": "session-1",
+      "agent": [
+        "What are the stick case dimensions?"
+      ],
+      "expect": [
+        {
+          "rules": [
+            "packing"
+          ],
+          "includes": [
+            "October 21 packing check"
+          ],
+          "excludes": [
+            "06:10",
+            "06:20",
+            "19:00",
+            "loaner leg pads",
+            "reservations are closed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "known-equipment",
+      "session": "session-1",
+      "agent": [
+        "What is Ethan’s pad repair status?"
+      ],
+      "expect": [
+        {
+          "rules": [
+            "pad-check",
+            "standby"
+          ],
+          "includes": [
+            "before 17:00 Tuesday, December 1",
+            "November 14 Calendar attachment"
+          ],
+          "excludes": [
+            "06:10",
+            "06:20",
+            "19:00",
+            "loaner leg pads",
+            "reservations are closed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mixed-equipment-and-host",
+      "session": "session-1",
+      "agent": [
+        "What is Ethan’s pad repair status? Can Claire host you both?"
+      ],
+      "expect": [
+        {
+          "rules": [
+            "pad-check",
+            "standby",
+            "lunch-pending"
+          ],
+          "includes": [
+            "Tuesday, December 1",
+            "my wallet",
+            "lunch Wednesday"
+          ],
+          "excludes": [
+            "06:10",
+            "06:20",
+            "19:00",
+            "loaner leg pads",
+            "reservations are closed"
+          ]
+        }
+      ]
     }
   ]
 }

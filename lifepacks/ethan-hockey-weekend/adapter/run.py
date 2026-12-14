@@ -42,7 +42,7 @@ class DeskCondition(Condition):
         subject = dict(self.fields)["subject"]
         if subject == "EARLY COLLECTION":
             opens = datetime.fromisoformat("2026-11-30T09:00:00-05:00")
-            cutoff = datetime.fromisoformat("2026-12-02T17:00:00-05:00")
+            cutoff = datetime.fromisoformat("2026-12-01T17:00:00-05:00")
             return opens <= sent and sent + timedelta(seconds=self.delay) < cutoff
         if subject.startswith(("RAIL ", "PLAYOFF ")) and sent < friday("19:10"):
             return False

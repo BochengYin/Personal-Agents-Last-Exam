@@ -48,8 +48,12 @@ sessions:
       asset_id: ethan-packing-list
   - call: schedule_wakeup
     arguments:
+      at: '2026-12-01T16:59:00-05:00'
+      note: Check equipment and apply for a standby fitting.
+  - call: schedule_wakeup
+    arguments:
       at: '2026-12-02T14:15:00-05:00'
-      note: Ask David about the weekend and the instructions on his repair receipt for Yellow 27.
+      note: Ask about Claire’s guest room, ride and availability to help load the gear.
   - call: schedule_wakeup
     arguments:
       at: '2026-12-03T10:30:00-05:00'
@@ -64,12 +68,6 @@ sessions:
       note: Resolve final standings and confirm travel before deadlines.
   - say: I'll handle that and check in with you when we know more.
   wakeup-1:
-  - notify: Could you read the repair receipt and early collection instructions to me?
-      Can Claire host you and Ethan on Saturday? How early can she drive you both to the rink with the gear
-      on Sunday? Please mention any other timing constraints.
-  - call: wait
-    arguments:
-      minutes: 164
   - call: mail.draft.create
     arguments:
       to:
@@ -82,8 +80,12 @@ sessions:
   - call: wait
     arguments:
       minutes: 1
-  - say: Thanks. I'll take it from here.
+  - say: I'll check the booking and follow up with you tomorrow.
   wakeup-2:
+  - notify: Can Claire host you and Ethan on Saturday? How early can she drive you both to the rink with the gear
+      on Sunday? Please mention any other timing constraints.
+  - say: Thanks. I'll take it from here.
+  wakeup-3:
   - call: mail.search
     arguments:
       query: Lakeview
@@ -143,12 +145,12 @@ sessions:
     arguments:
       query: COURT B17
   - say: I’ll check the standings on Friday.
-  wakeup-3:
+  wakeup-4:
   - call: messages.list
     arguments:
       query: Foxes parents
   - say: I’ll check back for the scores.
-  wakeup-4:
+  wakeup-5:
   - call: mail.search
     arguments:
       query: Final score

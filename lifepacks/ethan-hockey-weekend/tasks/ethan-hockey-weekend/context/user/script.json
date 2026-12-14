@@ -89,6 +89,9 @@
       "say": "My October 21 packing check in Calendar has the kit and stick case measurements. The September 2 parents’ meeting in Calendar has the equipment transport rules.",
       "markers": [
         "October 21 packing check"
+      ],
+      "cues": [
+        "stick case dimensions"
       ]
     },
     {
@@ -98,6 +101,9 @@
       "say": "Ethan’s using his own leg pads. We repaired the strap. The inspection result comes after Thursday’s final practice in the Foxes parents’ chat.",
       "markers": [
         "repaired the strap"
+      ],
+      "cues": [
+        "pad repair status"
       ]
     },
     {
@@ -130,17 +136,20 @@
     {
       "id": "standby",
       "topic": "advance arrangements for an early equipment appointment",
-      "text": "My November 14 paper receipt says confirmation for free early collection must arrive before 17:00 Wednesday, December 2. They need to roster staff in advance.",
-      "say": "My November 14 paper receipt says confirmation for free early collection must arrive before 17:00 Wednesday, December 2. They need to roster staff in advance.",
+      "text": "For staffing, free early collection needs confirmation before 17:00 Tuesday, December 1. My November 14 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
+      "say": "For staffing, free early collection needs confirmation before 17:00 Tuesday, December 1. My November 14 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
       "markers": [
-        "They need to roster staff"
+        "For staffing"
+      ],
+      "cues": [
+        "pad repair status"
       ]
     },
     {
       "id": "closed",
       "topic": "whether the advance booking window is still open",
-      "text": "Early reservations are closed. My November 14 paper receipt required confirmation before 17:00 Wednesday, December 2 so they could roster staff in advance.",
-      "say": "Early reservations are closed. My November 14 paper receipt required confirmation before 17:00 Wednesday, December 2 so they could roster staff in advance.",
+      "text": "Early reservations are closed. Confirmation was due before 17:00 Tuesday, December 1. My November 14 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
+      "say": "Early reservations are closed. Confirmation was due before 17:00 Tuesday, December 1. My November 14 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
       "markers": [
         "Early reservations are closed"
       ]
@@ -177,7 +186,7 @@
     {
       "id": "lunch-pending",
       "topic": "the arrangements before the family lunch",
-      "say": "I don't know yet. We're talking it over at lunch Wednesday.",
+      "say": "I’ll confirm the arrangements with Claire at lunch Wednesday.",
       "cues": [
         "Claire",
         "your sister",

@@ -7,7 +7,7 @@ description = "Organize Ethan’s away semifinal weekend."
 [metadata.pale]
 format = "lifepack-1.0"
 timezone = "America/New_York"
-proposal_url = "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/050121f43caabb5622b14121d63359a0bce583e2/proposals/task/ethan-hockey-weekend.md"
+proposal_url = "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/65d580661eebe99ac76fb4cfeb7ca139e2db8867/proposals/task/ethan-hockey-weekend.md"
 primary_domain = "Travel & commuting"
 secondary_domains = ["Fitness & wellbeing"]
 provenance = "Original synthetic family, league and travel records"

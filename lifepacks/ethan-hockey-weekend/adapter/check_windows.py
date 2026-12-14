@@ -49,7 +49,7 @@ def check_windows():
             continue
         cutoff = at(expected.pop(name))
         if name == "EARLY COLLECTION":
-            cutoff -= timedelta(days=2)
+            cutoff -= timedelta(days=3)
         if name == "mark-offer":
             fields["text"] = "Could you reserve two seats for Ethan and me?"
         else:

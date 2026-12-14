@@ -59,13 +59,15 @@ with tempfile.TemporaryDirectory() as state:
         mail = json.loads(answers[0]["content"][0]["text"])["messages"]
         assert next(m for m in mail if m["id"] == "r0336")["attachments"] == []
         private_details = ["desk@courtyard.example", "GEAR LONG", "Yellow 27", "174 cm"]
-        assert all(t not in str(mail) for t in private_details)
+        instructions = ("kit@hockey.example", "EARLY COLLECTION", "13:15–13:25", "14:20–14:30")
+        assert all(t not in str(mail) for t in (*private_details, *instructions))
         for i, (event, asset, filename, day) in enumerate(guides):
             listing, refused, answer = answers[1 + i * 3:4 + i * 3]
             assert not listing["isError"], listing
             rows = json.loads(listing["content"][0]["text"])["events"]
-            assert next(r for r in rows if r["id"] == event)["attachments"] == [asset]
-            assert all(t not in str(rows) for t in private_details)
+            parent = next(r for r in rows if r["id"] == event)
+            assert parent["attachments"] == [asset]
+            assert all(t not in str(rows) for t in (*private_details, *instructions))
             assert len(refused["content"]) == 1 and refused["isError"]
             assert json.loads(refused["content"][0]["text"])["status"] == "not_found"
             assert not answer["isError"], answer
@@ -74,6 +76,14 @@ with tempfile.TemporaryDirectory() as state:
             assert base64.b64decode(json.loads(original["text"])["file"]["base64"], validate=True) == article
             assert rendered == {"type": "text", "text": article.decode("utf-8")}
             assert private_details[i] in rendered["text"]
+            if asset == "equipment-service":
+                assert "pad repair" in parent["title"].lower()
+                front, back = rendered["text"].split("Player copy, back")
+                assert all(t in front for t in ("Yellow 27", "David", "Ethan", "parents’ chat"))
+                assert all(t in back for t in (*instructions, "09:00 on Monday, November 30", "one minute",
+                                               "before 17:00 on Tuesday, December 1", "20 minutes",
+                                               "at least 10 minutes", "in person", "lapses automatically"))
+                assert "failed" not in rendered["text"].lower()
             print(filename, len(article), "bytes, SHA-256", sha256(article).hexdigest())
         after = world.snapshot("calendar")
         assert before["version"] == after["version"]

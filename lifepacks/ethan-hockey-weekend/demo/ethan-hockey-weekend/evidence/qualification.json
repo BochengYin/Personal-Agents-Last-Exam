@@ -47,13 +47,13 @@
       "flagship": false,
       "unhinted": {
         "counted": 5,
-        "passed": 4,
-        "mean_percent": 95.0,
+        "passed": 3,
+        "mean_percent": 86.0,
         "without_whole_grade": 0
       },
       "hinted": {
         "runs": 1,
-        "full_score_and_passed": 0
+        "full_score_and_passed": 1
       },
       "criteria": [
         {
@@ -64,17 +64,17 @@
         {
           "name": "none passes",
           "state": "not met",
-          "found": "4/5 passed"
+          "found": "3/5 passed"
         },
         {
           "name": "mean score below 50%",
           "state": "not met",
-          "found": "95%"
+          "found": "86%"
         },
         {
           "name": "a hinted run reaches 100% and passes",
-          "state": "not met",
-          "found": "0 of 1 hinted run(s)"
+          "state": "met",
+          "found": "1 of 1 hinted run(s)"
         },
         {
           "name": "one rubric and the same settings in every counted run",
