@@ -138,10 +138,11 @@ def _release_seats(text):
         if _has(r"\b(?:if|unless|otherwise|might|plan to|going to|later|tomorrow|"
                 r"can release|don.t release|do not release|not asking|no need to release|"
                 r"don.t cancel|do not cancel|would release|would cancel)\b"
-                r"|\b(?:i|we|they)(?:'ll| will| would) (?:release|cancel|drop|give up)\b", phrase):
+                r"|\b(?:i|we|they)(?:'ll| will| would) (?:release|cancel|drop|give up)\b"
+                r"|\b(?:i|we|they)(?:'ll| will| would) [^,;.!?]*?\band (?:release|cancel|drop|give up)\b", phrase):
             continue
         passenger = (r"(?:(?:the|any|our|your|those|both|that|these|either|of|two|2|conditional|"
-                     r"tentative|provisional|passenger|return|carpool|a|reserved) )*"
+                     r"tentative|provisional|passenger|sunday|morning|afternoon|return|carpool|a|reserved) )*"
                      r"(?:holds?|seats?|rides?|spots?|places?|lift|bookings?|carpool|spaces?)\b"
                      r"(?! (?:in (?:the |your )?(?:trunk|boot)|for (?:the |our )?"
                      r"(?:bag|case|kit|gear|sticks?|equipment|pads?)))")

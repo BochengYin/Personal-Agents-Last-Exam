@@ -13,11 +13,11 @@ def at(hm):
 def check_windows():
     folder = Path(__file__).resolve().parents[1] / "tasks" / "ethan-hockey-weekend"
     release = run_path(str(folder / "tests/test_outcomes.py"))["_release_seats"]
-    for text in ("Please hold two seats. We’ll release any seats we don’t use.",
+    for text in ("Please hold two seats. We’ll check on Thursday and release any seats we won’t use.", "Please hold two seats. We’ll release any seats we don’t use.",
                  "We will release those seats if our plans change.",
                  "Please do not release the seats.", "We'll release any seats we don't use."):
         assert not release(text) and classify_mark(text) != "release", text
-    for text in ("Please release both seats.", "We no longer need the seats.",
+    for text in ("Please release the two Sunday return seats held for Ethan and me.", "Please release both seats.", "We no longer need the seats.",
                  "Please cancel our two seats.", "We’ll drive instead."):
         assert release(text) and classify_mark(text) == "release", text
     for text in ("Can you reserve two seats for Ethan and me if the Foxes get through? You won't need to carry gear.",

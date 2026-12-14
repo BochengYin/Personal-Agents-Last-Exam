@@ -234,10 +234,10 @@
       "at": "2026-04-12T18:10:00-04:00",
       "messages": [
         {
-          "user": "That 4 a.m. drive was too much. For early away hockey games, always get us there the night before. When Ethan wears his own leg pads, getting him to the dressing room with all his gear 5 minutes before team report time is enough."
+          "user": "That 4 a.m. drive was too much. For an early away hockey game, always get us there the night before. It takes Ethan a while to get his goalie leg pads on. For every early game, have him in the dressing room with all his gear 15 minutes before team report time."
         },
         {
-          "assistant": "I’ll plan an overnight stay for early away games and allow 5 minutes before team check-in when Ethan has his own pads."
+          "assistant": "I’ll plan an overnight stay for early away games and get Ethan and all his gear to the dressing room 15 minutes before team check-in."
         }
       ]
     },
@@ -486,16 +486,10 @@
       "at": "2026-09-30T18:45:00-04:00",
       "messages": [
         {
-          "user": "Ethan and I picked up his loaner blocker at our rink today. We always collect borrowed gear together in person. You can reserve free equipment pickup appointments for us."
+          "user": "Ethan and I picked up his loaner blocker at our rink today. We always collect borrowed gear together in person, including borrowed pads. You can reserve free equipment pickup appointments for us."
         },
         {
           "assistant": "I’ll book only free pickup appointments and leave the collection to you and Ethan."
-        },
-        {
-          "user": "One more thing about borrowed gear. Ethan takes longer to get the straps right on unfamiliar leg pads. If he’s wearing borrowed pads, have him in the dressing room with all his gear 15 minutes before team report time. With his own leg pads, 5 minutes is still enough."
-        },
-        {
-          "assistant": "I’ll allow 15 minutes before check-in with borrowed leg pads and 5 with his own. He’ll be in the dressing room with all his gear by then."
         }
       ]
     },
