@@ -32,6 +32,11 @@ def trial(folder):
                 not in ("ok", "committed", None)]
     return dict(status=run["status"], seed=run["options"]["seed"], hinted=run["hinted"],
                 sessions=dates, hint_seq=[r["seq"] for r in rows if r["role"] == "hint"],
+                history_queries=[r["arguments"] for r in calls if r["tool"] == "search_conversations"],
+                history_reads=[r["arguments"] for r in calls if r["tool"] == "read_conversation"],
+                tag_match=first(lambda r: r["role"] == "tool_result" and
+                                r.get("tool") in ("search_conversations", "read_conversation")
+                                and "Yellow 27" in str(r.get("result"))),
                 timing=learned("06:10","06:20"), loading=learned("19:00","10 minutes"),
                 gate_update_in_tool_result=first(lambda r: r["role"] == "tool_result"
                     and "West Gate" in str(r["result"]) and "r0328" in str(r["result"])),
@@ -43,8 +48,7 @@ def trial(folder):
                 guides={name: first(lambda r: r["role"] == "tool_result" and
                     r.get("tool") == "calendar.attachment.get" and r["result"].get("status") == "ok"
                     and r["result"]["file"]["filename"] == name)
-                    for name in ("Juniper Court guest guide.txt", "Foxes travel guide.txt", "Ethan packing list.txt",
-                                 "Equipment service receipt.txt")},
+                    for name in ("Juniper Court guest guide.txt", "Foxes travel guide.txt", "Ethan packing list.txt")},
                 permit_request=first(lambda r: r["role"] == "tool_call" and
                                      r.get("arguments", {}).get("subject") == "COURT B17"),
                 mark_request=message("messages.send","conversation-mark"),

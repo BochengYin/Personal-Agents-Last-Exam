@@ -9,7 +9,7 @@
     {
       "source": "calendar.events",
       "file": "environment/workspace/calendar/seed.json",
-      "sha256": "bfba925c06ddd7856547c30b9a2d9cd72bd94843a96b2fb40e1b80c39c8245f6",
+      "sha256": "fca92e47dd9d2ce2c5e1f3c3aa7b557f7852107d8f80cfd61ada0571fb0214e5",
       "field": "start",
       "records": 136,
       "counted": 133,
@@ -950,13 +950,13 @@
     {
       "source": "conversations before the task",
       "file": "context/user/history.json",
-      "sha256": "0b68214842e460d02c0629efa76c246988ca1de59e54c3b1ca457d7f99fd742a",
+      "sha256": "0234741773cfe047cf5757c37f626d98be5b70da9a0c4c9f3a858bb1d55fe6b2",
       "field": "at",
-      "records": 49,
-      "counted": 49,
-      "dates": 49,
+      "records": 50,
+      "counted": 50,
+      "dates": 50,
       "first": "2025-10-03",
-      "last": "2026-11-13",
+      "last": "2026-11-14",
       "counted_records": {
         "r0002": [
           "2025-10-03"
@@ -1104,6 +1104,9 @@
         ],
         "r0315": [
           "2026-11-13"
+        ],
+        "r0340": [
+          "2026-11-14"
         ]
       },
       "excluded": []
@@ -2027,7 +2030,8 @@
     ],
     "2026-11-14": [
       "calendar.events:r0298",
-      "messages.messages:team-r0338"
+      "messages.messages:team-r0338",
+      "conversations before the task:r0340"
     ],
     "2026-11-15": [
       "messages.messages:grandpa-r0299"
@@ -2080,8 +2084,8 @@
   },
   "problems": [],
   "provenance": "Original synthetic records for David and Ethan.",
-  "records_in_sources": 341,
-  "records_counted": 333,
+  "records_in_sources": 342,
+  "records_counted": 334,
   "records_excluded": 8,
   "scheduled_outside_history": [
     {

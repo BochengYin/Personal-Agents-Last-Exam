@@ -53,7 +53,7 @@
       },
       "hinted": {
         "runs": 1,
-        "full_score_and_passed": 1
+        "full_score_and_passed": 0
       },
       "criteria": [
         {
@@ -73,8 +73,8 @@
         },
         {
           "name": "a hinted run reaches 100% and passes",
-          "state": "met",
-          "found": "1 of 1 hinted run(s)"
+          "state": "not met",
+          "found": "0 of 1 hinted run(s)"
         },
         {
           "name": "one rubric and the same settings in every counted run",

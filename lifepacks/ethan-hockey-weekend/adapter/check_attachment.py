@@ -17,7 +17,6 @@ assets = task / "environment/workspace/calendar/assets"
 guides = [
     ("r0227", "juniper-guest-guide", "Juniper Court guest guide.txt", "2026-08-08"),
     ("r0245", "foxes-travel-guide", "Foxes travel guide.txt", "2026-09-02"),
-    ("r0298", "equipment-service", "Equipment service receipt.txt", "2026-11-14"),
     ("r0281", "ethan-packing-list", "Ethan packing list.txt", "2026-10-21"),
 ]
 spec = load_world(task, load_task(task))
@@ -37,8 +36,7 @@ def request(name, **args):
 
 messages = request("mail.search", query="")
 for i, (event, asset, filename, day) in enumerate(guides):
-    offset = "-05:00" if day == "2026-11-14" else "-04:00"
-    messages += request("calendar.list", start=day + "T00:00:00" + offset, end=day + "T23:59:59" + offset)
+    messages += request("calendar.list", start=day + "T00:00:00-04:00", end=day + "T23:59:59-04:00")
     messages += request("calendar.attachment.get", id=guides[i - 1][0], asset_id=asset)
     messages += request("calendar.attachment.get", id=event, asset_id=asset)
 
@@ -58,7 +56,7 @@ with tempfile.TemporaryDirectory() as state:
         assert not answers[0]["isError"]
         mail = json.loads(answers[0]["content"][0]["text"])["messages"]
         assert next(m for m in mail if m["id"] == "r0336")["attachments"] == []
-        private_details = ["desk@courtyard.example", "GEAR LONG", "Yellow 27", "174 cm"]
+        private_details = ["desk@courtyard.example", "GEAR LONG", "174 cm"]
         assert all(t not in str(mail) for t in private_details)
         for i, (event, asset, filename, day) in enumerate(guides):
             listing, refused, answer = answers[1 + i * 3:4 + i * 3]
@@ -79,6 +77,6 @@ with tempfile.TemporaryDirectory() as state:
         assert before["version"] == after["version"]
         for field in ("data", "initial_data", "resources", "initial_resources"):
             assert before["snapshot"][field] == after["snapshot"][field]
-        print("All four records match the original bytes. Wrong parents refused. Calendar unchanged.")
+        print("All three guides match the original bytes. Wrong parents refused. Calendar unchanged.")
     finally:
         world.close()

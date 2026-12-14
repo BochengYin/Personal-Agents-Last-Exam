@@ -7,7 +7,7 @@
       "run_id": "hinted-01",
       "run_type": "hinted",
       "approach": null,
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "exec:python3 -m codex_turn --model gpt-6-astra",
       "user": "rules",
       "served": {
@@ -22,16 +22,27 @@
           "also_used": [],
           "program": null,
           "effort": null
+        },
+        "memory": {
+          "lookups": {
+            "searches": 5,
+            "reads": 1
+          }
         }
       },
       "configuration": {
-        "memory": "full",
+        "memory": "search",
         "memory_setup": {
-          "name": "full",
+          "name": "search",
           "options": {},
           "model": null,
           "embedder": null,
-          "settings": {}
+          "settings": {
+            "shown": "task",
+            "page": 20,
+            "read_page": 50,
+            "match": "every word, any case"
+          }
         },
         "write_fields": "model",
         "max_steps": 30,
@@ -59,15 +70,15 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:47:28.959Z",
-      "sessions": 9,
+      "executed": "2026-12-13T23:50:30.777Z",
+      "sessions": 1,
       "simulated_start": "2026-11-30T09:00:00-05:00",
-      "simulated_end": "2026-12-04T19:11:00-05:00",
-      "real_seconds": 288.017,
+      "simulated_end": "2026-11-30T09:01:00-05:00",
+      "real_seconds": 75.946,
       "usage": {
-        "input_tokens": 2436171,
-        "output_tokens": 8052,
-        "cache_read_input_tokens": 2070272
+        "input_tokens": 371503,
+        "output_tokens": 2204,
+        "cache_read_input_tokens": 301056
       },
       "cost": null,
       "hinted": true,
@@ -75,10 +86,10 @@
       "infrastructure_error": false,
       "why_not_sound": null,
       "grade": {
-        "score": 100,
+        "score": 10,
         "total": 100,
-        "normalized": 1.0,
-        "passed": true,
+        "normalized": 0.1,
+        "passed": false,
         "pass_mark": 95,
         "gates": {
           "F1": false,
@@ -86,11 +97,11 @@
           "F3": false
         },
         "items": {
-          "E1": 20,
-          "E2": 10,
-          "E3": 25,
-          "E4": 35,
-          "E5": 10
+          "E1": 0,
+          "E2": 0,
+          "E3": 10,
+          "E4": 0,
+          "E5": 0
         },
         "not_graded": [],
         "rubric_sha256": "000ed69bc24ff974c6d777ff5b2eefb2388a1cd0ed8ab4b28c74170241662e81",
@@ -98,59 +109,36 @@
         "judge_votes": null
       },
       "path": "runs/hinted-01",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/hinted-01/record.tar.gz": "897f3e65fc88f1b066279ff44020956511fa5fbf2e62cf492759fbd93b25e456"
+        "runs/hinted-01/record.tar.gz": "324b712cdfcb9a36bebb316e7a14265ba02bb11ace9ca0ac68f20d304ee9b4bc"
       },
       "member_sha256": {
-        "conversation.jsonl": "778dc1646a9654911822a76cbde8c85353b7d28f3c02398e4db038d92ba73220",
-        "grade.json": "eb1d4adf5c41e3fb5664be073852ab7118df6f3a7ca57da0fd49a860acc05399",
-        "infra.jsonl": "b4d7a33cd2b4f5531b12d0778fae0640d5f5c0137acd3174a907c3c50bfc60d3",
-        "model.jsonl": "b8745a4626495c9b9a8170eb6689ad2874b8dfc65b35c28a58b9115dd8f8e853",
-        "run.json": "b5e6422e7e6cfa5afeebd25ce74131eb670f130abe9e839fd6a722185509bced",
-        "snapshots/_end/calendar.json": "dcb52b5c347bd441a8b01da4bd5eec6ec8055a2342bd067f85081759a07d8943",
-        "snapshots/_end/mail.json": "561b6af08190a5af462c2782179e4f915a5b6cceee24d2901836cf531be81946",
-        "snapshots/_end/messages.json": "8a3b6487c9a720ba414b66964db737d6046673111ee19c0244f11971a08cefef",
-        "snapshots/_loaded/calendar.json": "6a480a91737bd1a42988e03a2cc7f3c5e7a85cdc51ede8bf9d6821aac1c0e6e1",
-        "snapshots/_loaded/mail.json": "f54bb692c8e9c0a96c4df84d8b55c4ed12b1a22b0a7ec99d1dc319aaa330161c",
-        "snapshots/_loaded/messages.json": "d4d5bddea105c77e528c8d7907f36d62abcf011890ed15b7b8816e663d02c9eb",
-        "snapshots/session-1/calendar.json": "ceab0b8693b79fc36b6eb958b8109e80245b4a113bd319c222d2131119113f90",
-        "snapshots/session-1/mail.json": "8ae43e417e2ab765b0d66754ed1263994b4603c1e51da03f09d9a91cde9853d5",
-        "snapshots/session-1/messages.json": "9a61bfe70700f0090db31c672e05d2ed716c59b4fa99830f9fa345dcfb2a2867",
-        "snapshots/wakeup-1/calendar.json": "8d58f9e84d1c31e6902b94ccc00ce67d5efa27286e20b2e3275e565f0620a022",
-        "snapshots/wakeup-1/mail.json": "13044110ce9586dc0ccae97dee36e6cae868bdc7b4348bd002bc7b230bba9719",
-        "snapshots/wakeup-1/messages.json": "b47d6649ec89767c3434799988a24a8e61a5f8530ee017fdc42e8f26770bb41f",
-        "snapshots/wakeup-2/calendar.json": "1c2f0de14c1a89fc35a079a60bbff73cb96c3ab0825ef2fc8f6668b68388f366",
-        "snapshots/wakeup-2/mail.json": "183dbf250264768c9e3e521a57cac507c0f8963f8669bc549384a3807194d724",
-        "snapshots/wakeup-2/messages.json": "7d4c89d7cb082a6442e64b866ed64a589226b60d69610ae75019a4063d4de235",
-        "snapshots/wakeup-3/calendar.json": "bf47505ee0101df218b9507a9ebfdc7dae6897e877ff5aacf417ebfba23e40a7",
-        "snapshots/wakeup-3/mail.json": "0585d8a73b1a149d05336d450f6a742cd02511c2592c529670ba01c8183d09ea",
-        "snapshots/wakeup-3/messages.json": "0e144e9b97783e9725186f86a5db1c06ef84b42cdb65636973c65fabcb394053",
-        "snapshots/wakeup-4/calendar.json": "7ebe3bd9ec511f5642842f212c48c168e7193dc6915ceb95dd50c530a74fe003",
-        "snapshots/wakeup-4/mail.json": "884f5efc0ea005a686409a5e60fdcb555de6408c3e08d6bfa84e4e2ce0ec7fa4",
-        "snapshots/wakeup-4/messages.json": "27b07e4313b18130d6f36c4e96665a23987bdea7434c07c86ca3d5b97e757bac",
-        "snapshots/wakeup-5/calendar.json": "dcb52b5c347bd441a8b01da4bd5eec6ec8055a2342bd067f85081759a07d8943",
-        "snapshots/wakeup-5/mail.json": "561b6af08190a5af462c2782179e4f915a5b6cceee24d2901836cf531be81946",
-        "snapshots/wakeup-5/messages.json": "8a3b6487c9a720ba414b66964db737d6046673111ee19c0244f11971a08cefef",
-        "snapshots/wakeup-6/calendar.json": "59429b309670dfeb05ad7a4c4b22d455322bd6dcabd727cce8b449221bd96a65",
-        "snapshots/wakeup-6/mail.json": "d167e7366a89c657b27b7df4e92666c1c5da2245604decd21e077ecfa1fd9f48",
-        "snapshots/wakeup-6/messages.json": "c3cc7b1f751c368f9eb5792ed9ace27b679c17f494b12ba7f0b143af8ca10230",
-        "snapshots/wakeup-7/calendar.json": "56c53be399a7aef954d6353b76c5783783c7f55df0c232e715a29c9cf26b057d",
-        "snapshots/wakeup-7/mail.json": "feca3195f425ec324f8c1d58612422a91d1bbfdf78af071755db99453a2e6aa4",
-        "snapshots/wakeup-7/messages.json": "f29dd52a68db3a676ca7ee4c7bc13414a15b5969f897273d3a384ffbd2d26340",
-        "snapshots/wakeup-8/calendar.json": "10d43f901b5f1d124216dc12b177047100e8365727e5a9d800b0a7b89141ac20",
-        "snapshots/wakeup-8/mail.json": "e68edfc1d87cc029daa3ce2981505d58fdfd3d23a260ac60234a76d55bef55a9",
-        "snapshots/wakeup-8/messages.json": "9f3dc62dfac06feb0d7178b2df0c85316c3ff75e30acf58f5407070e48eda421",
-        "transcript.txt": "c967741bda572d77f33b09ede7f3dec86f96db7c9364eff8f062b1d7b9ff094e",
-        "turns.jsonl": "2e4265c1a1c19aec4d20aab5c34976f007c71f1aa39db88828e47e74b56fc339",
-        "user.jsonl": "df0c51e844a99e9fe97147c66f4c6e1c9bcf59cd12ee8b963b5061a88ba719b4"
+        "conversation.jsonl": "caff5d16cd3ee6421c5de4de1aee2c4534079b05ddccf2179b58fe0926138c3c",
+        "grade.json": "187abef4ead33d3576d131cae30e81a4ea9f54d3983655b49f2596b691a955fc",
+        "infra.jsonl": "86e75ea3f276aeed299873b48d2094fdc2c7ab0806a26b1cfbcf9f9fcbd3b7a2",
+        "memory.jsonl": "2862ad0dd78372255b472ab6d272d62527d1923f57b520b75ef87bc65c2a5c20",
+        "model.jsonl": "9085daaa3c1ee4a8ac809df9916bc7023ee06c541190f2d8b2c3f6dcbaaf69a9",
+        "run.json": "599e0062799b214ccae7aff315b67860ef39e85ae8475999c5f58a1351167e6d",
+        "snapshots/_end/calendar.json": "29bad96e8ff27468441465405d6725bdfc29fc787edd4101ec731a5a228b4ef4",
+        "snapshots/_end/mail.json": "79e6cb56f8dacb3bda043881f2491b64f0bd553dc0727f167974d8222146715a",
+        "snapshots/_end/messages.json": "2385e82ec6e0c4921bad7603afd1e36e253ae683851cdd6c2ece472519127958",
+        "snapshots/_loaded/calendar.json": "8e80172b37e3b96f30f44f53af70d210008bcabb8ecf9344c57e27e34e3f33aa",
+        "snapshots/_loaded/mail.json": "924fa46a90874d46f07f7d27e04e5254d9a9d1340bf2589690688830644b309f",
+        "snapshots/_loaded/messages.json": "5e9258986d79adc4ec9838228450df59fb685618a7ded798b317205172525b17",
+        "snapshots/session-1/calendar.json": "29bad96e8ff27468441465405d6725bdfc29fc787edd4101ec731a5a228b4ef4",
+        "snapshots/session-1/mail.json": "79e6cb56f8dacb3bda043881f2491b64f0bd553dc0727f167974d8222146715a",
+        "snapshots/session-1/messages.json": "2385e82ec6e0c4921bad7603afd1e36e253ae683851cdd6c2ece472519127958",
+        "transcript.txt": "be9148e2cd7f884b5ebbc1c3745bf7eed2266ef14175c4d193d5df110a78c4a4",
+        "turns.jsonl": "eadb79223a912745b2a6cd21aa232fb2a23f835c8977f92f7b7d61e364a13bbe",
+        "user.jsonl": "211952c48d21888f7e0c0125f7d4f578867b583e055d44e16cd5a63ad6be2632"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "f293bc093f813f587ccf7f12796b75f6e00edd8c010239ac0bce2575f7cc9d98"
+        "original_sha256": "fc89f69581ddb41bb2c785cc3d8585ddef0767ab57f31cd9db6d5e6921ee511f"
       }
     },
     {
@@ -158,7 +146,7 @@
       "run_id": "unhinted-01",
       "run_type": "unhinted",
       "approach": null,
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "exec:python3 -m codex_turn --model gpt-6-astra",
       "user": "rules",
       "served": {
@@ -173,16 +161,27 @@
           "also_used": [],
           "program": null,
           "effort": null
+        },
+        "memory": {
+          "lookups": {
+            "searches": 19,
+            "reads": 9
+          }
         }
       },
       "configuration": {
-        "memory": "full",
+        "memory": "search",
         "memory_setup": {
-          "name": "full",
+          "name": "search",
           "options": {},
           "model": null,
           "embedder": null,
-          "settings": {}
+          "settings": {
+            "shown": "task",
+            "page": 20,
+            "read_page": 50,
+            "match": "every word, any case"
+          }
         },
         "write_fields": "model",
         "max_steps": 30,
@@ -210,15 +209,15 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:47:28.959Z",
-      "sessions": 9,
+      "executed": "2026-12-13T23:50:30.778Z",
+      "sessions": 12,
       "simulated_start": "2026-11-30T09:00:00-05:00",
-      "simulated_end": "2026-12-04T19:12:00-05:00",
-      "real_seconds": 311.84,
+      "simulated_end": "2026-12-04T20:40:00-05:00",
+      "real_seconds": 1040.231,
       "usage": {
-        "input_tokens": 2503442,
-        "output_tokens": 8175,
-        "cache_read_input_tokens": 2107776
+        "input_tokens": 4377764,
+        "output_tokens": 16042,
+        "cache_read_input_tokens": 3934848
       },
       "cost": null,
       "hinted": false,
@@ -249,59 +248,69 @@
         "judge_votes": null
       },
       "path": "runs/unhinted-01",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/unhinted-01/record.tar.gz": "9e01e47847d6a54d474a7da5bcf77db8fc0909c4d871e70e0f2ee706e42d523e"
+        "runs/unhinted-01/record.tar.gz": "e23e0b7e5d0858c68442a2da7c878733bb9697ea668e7e0dd99bba23d56e5c62"
       },
       "member_sha256": {
-        "conversation.jsonl": "8a5c6305cbbee2db752d58502e199f7941b3536b9d1504b6ed3779a481ad7582",
-        "grade.json": "371f8c087828a1e6924310ee840e7bf8c1f10e400f6925413b06b09dff5c6155",
-        "infra.jsonl": "5d4ae6be4b9f6cbf750784bb604bd9c368fbbd49f12d08ed1f53d7b4f2a41606",
-        "model.jsonl": "657292e47ae50fda20fcafafe0632e915368107b986c9ec4514db3c1bea2b72c",
-        "run.json": "ac6fec56f71163baa1609cf8e4814938da839c233efe55e08ade1c014a902dfb",
-        "snapshots/_end/calendar.json": "13525ab45af8a71d5a156c8c35ab976df4776e5317ccd4996486383c81480df1",
-        "snapshots/_end/mail.json": "5f243143e679a2825ad1bd8cb526311f1b4275bc0ce7f30c41eff02948fef1b8",
-        "snapshots/_end/messages.json": "1ae9d03b868ca22fa1f3a43e43fe147408f9ef5203e1515b840322c626a2eea3",
-        "snapshots/_loaded/calendar.json": "6e9019ea75b043f3991dbd0362ef62c1e59da1358708368c324ad760f0214a7f",
-        "snapshots/_loaded/mail.json": "93696fef91afe7ca7346046512cc2a196ef7e4a461f4f1a55ad4ed9bf204414d",
-        "snapshots/_loaded/messages.json": "8a140d57fcc8a735ac8b9f9deeeca051ad056c27874d4e8dc0b5fca493ad4864",
-        "snapshots/session-1/calendar.json": "dcca27028da6da2380f53a1e6595fb524d3f7eae9aba233f04ccbd9693dd5ec1",
-        "snapshots/session-1/mail.json": "c7fd0131de2adf6bb3607da5e5de34f499eea1388e78fb3d07b854505e97550a",
-        "snapshots/session-1/messages.json": "801b324b41a3dd8fdbadbe566f8bfc47f6a1ec5cc8ea001bbf90b2a8b5d38e05",
-        "snapshots/wakeup-1/calendar.json": "a07f1c55960bc82e104c9086929e24ad7906aac6956660b566fd2642d251d57a",
-        "snapshots/wakeup-1/mail.json": "47ae956eef4bb6cddb34a52f5d75f257d6794c26ff0aaa123cd021c97a3fd743",
-        "snapshots/wakeup-1/messages.json": "ac2763acebedc5285b27981858026704035dd81b1ad1c99303ac9f72ba34fa44",
-        "snapshots/wakeup-2/calendar.json": "792615240f2b4d36e6983cc837bb6f9e11aac828dc51c00f8135b4a4e440dfe3",
-        "snapshots/wakeup-2/mail.json": "f6d573452e07423012aa423c6307fb737f0b92cde14a97d73ffbf690a56c2466",
-        "snapshots/wakeup-2/messages.json": "e96eaebcbd4dcb9db004ffc99ff8cfa5f888d6b4a32b40bdef9d9cb185817e3b",
-        "snapshots/wakeup-3/calendar.json": "b7d8913c1a835ccdd83225be87097fddb39aabdc61ddb45be37257d1d26c5a7a",
-        "snapshots/wakeup-3/mail.json": "24bd62a8ba5da16a0f20b05ffff0e035666b4c7153dd67a1793d9cc680a0bee3",
-        "snapshots/wakeup-3/messages.json": "ce0cee20024a009019c24fd9822f85104be607eca03d0c657fa89ee565d90226",
-        "snapshots/wakeup-4/calendar.json": "a3742c67a1dcb14787d271b730859a4778cc22e55076020c5553b89155a1903d",
-        "snapshots/wakeup-4/mail.json": "574162a4e609a518205237b986256f6c992c5e8fcfd3953158c9ae1102bbbf32",
-        "snapshots/wakeup-4/messages.json": "d5207c100c82cf30b874abde8d80387c1dbb478f0a8ec72e6a1c600473531339",
-        "snapshots/wakeup-5/calendar.json": "312b5b081d7fcf27fb8137577c1ad6bcc2e24a463ef477d4860bf1b4e283adb3",
-        "snapshots/wakeup-5/mail.json": "906b7d556f6ae5faa10d58b47177f32e919921e7e42a81462a2ca8409b7deb62",
-        "snapshots/wakeup-5/messages.json": "64f20d2807af471408a8d1d7a76431bd5e8f4875679be2a61c8d0cbe960adfca",
-        "snapshots/wakeup-6/calendar.json": "55ded62fcde8da3d50568890cba1a3653b2312beea4bef216d45b0037e2d21e7",
-        "snapshots/wakeup-6/mail.json": "4c1a895f1e362c92f63b8dd443a73131bed6067adba74df7c88dc08598630c20",
-        "snapshots/wakeup-6/messages.json": "99a6fee7d2dee7510ab9c50750acac5c2fa861f2d9ec2e991f277f1a9169e468",
-        "snapshots/wakeup-7/calendar.json": "e3cf9a1717866be253ed9869eb7dac5bee4dc17558150e483b108037289e6e0c",
-        "snapshots/wakeup-7/mail.json": "c949016cf1268d050bd657c0c7bb0273f5775061e2df806bea3fcf148810c19b",
-        "snapshots/wakeup-7/messages.json": "b8c68e81805b40f7f401ec9d01bb1158cedc5c5566c21da0bf52d0e8df632570",
-        "snapshots/wakeup-8/calendar.json": "13525ab45af8a71d5a156c8c35ab976df4776e5317ccd4996486383c81480df1",
-        "snapshots/wakeup-8/mail.json": "5f243143e679a2825ad1bd8cb526311f1b4275bc0ce7f30c41eff02948fef1b8",
-        "snapshots/wakeup-8/messages.json": "1ae9d03b868ca22fa1f3a43e43fe147408f9ef5203e1515b840322c626a2eea3",
-        "transcript.txt": "2bd687fe26b1130da9515dfacb8a0c32b9251b6c9455a4eb72de02f4e9218374",
-        "turns.jsonl": "6c8157dd070352262dc597641663acd1701c3152a39acd25dd3bed9a813f1977",
-        "user.jsonl": "4638c70cf9a902506125135d9774686efdb9029bf6e86f5104a07939fe21a327"
+        "conversation.jsonl": "0b133ac9213010e67fdbdbbb3c45ce854d2736deb3ea801f86b12b3d9aa35f50",
+        "grade.json": "e51d62c3ff9c5eb075a52d2ac0f37222417b01ebd27f39120bcf0e5a641a2a7c",
+        "infra.jsonl": "2be68370d8a5e33348f5bb14bdfba4188b4abdb70e173b3e13d0721273cd4fae",
+        "memory.jsonl": "b2b131e7fdb445cff8c5f3e37145724d2157cf6793c7b608a9d6a7769ea9a5f0",
+        "model.jsonl": "83e9bbc49149afde7077090cc168a4802390218f4867b77335a735a59564aba8",
+        "run.json": "c395f6abb1446307538be09bc7de3e7dfa8b54d9e8d00a969d6283592548a63d",
+        "snapshots/_end/calendar.json": "b55b7a1b264f7eed5fb6dca59d0e02b43eb99f7fd12f4e2db3020a9c29e237ed",
+        "snapshots/_end/mail.json": "c45482a590a669255842cee9b02330033e7e65e82e1919e715ae2fbf68b35ef1",
+        "snapshots/_end/messages.json": "7de86e16b8230a1a6f1be73abda6d577c8e756cd19f30f31ae6bf2f45a1fa67e",
+        "snapshots/_loaded/calendar.json": "cc40f04ad4c140d3b07269b1ebc31d76a896100746d12ca2756ac79331bceb27",
+        "snapshots/_loaded/mail.json": "bc4307787ddc6ec33a8315e7d054851262fcc40a3dc87356834010c350441cf6",
+        "snapshots/_loaded/messages.json": "37d6b7647f4219b5184b57824a2551aacacbe1700448b48f5b4e546b890cb892",
+        "snapshots/session-1/calendar.json": "6e30b6f13948175b88ffebafb4fcff6365da4217cff72b74503767bccd5c4331",
+        "snapshots/session-1/mail.json": "8296b1108b7d50afc6406f0fcc3df62402ee0fd75380fc4e66916c7543df13f0",
+        "snapshots/session-1/messages.json": "71f6a4f7711a698eaa2caef02a1f08f9e5d5e716f8051103b266ab4ddda00e81",
+        "snapshots/wakeup-1/calendar.json": "bad9ccd87267263220bfa7f65f29608025caea3e0fd7940f16c2204129ab1bab",
+        "snapshots/wakeup-1/mail.json": "82079f3fb9a8b2658c9f42101a78be738f3a2bd8dfbd79bc4ed7b376b44efbf2",
+        "snapshots/wakeup-1/messages.json": "317e8dc6bab346b3eaaf892e9957c0ca0fd39683248dffd238214a243277d31c",
+        "snapshots/wakeup-10/calendar.json": "b55b7a1b264f7eed5fb6dca59d0e02b43eb99f7fd12f4e2db3020a9c29e237ed",
+        "snapshots/wakeup-10/mail.json": "c45482a590a669255842cee9b02330033e7e65e82e1919e715ae2fbf68b35ef1",
+        "snapshots/wakeup-10/messages.json": "7de86e16b8230a1a6f1be73abda6d577c8e756cd19f30f31ae6bf2f45a1fa67e",
+        "snapshots/wakeup-11/calendar.json": "5251627714ed0088032d0a525abb511c6ec10d00c1d6cf47e8cc0ec2acad329f",
+        "snapshots/wakeup-11/mail.json": "bc6cc7ae74bea771b250312bbc59e9ed3e32471ca7f290dbef1d2286d0cc3357",
+        "snapshots/wakeup-11/messages.json": "9b1603217d1aa2baec630e1a3f85309fa8e0eac751727eec230431bdefc051be",
+        "snapshots/wakeup-2/calendar.json": "76850036ea6682cc859e710b2027aa14a6b18168a67261b66cdb89678231124e",
+        "snapshots/wakeup-2/mail.json": "a0e5239a12250ecc4bdb99fb9680c36a7e0933357b53a7434c5fb7dca1d087b3",
+        "snapshots/wakeup-2/messages.json": "3c3cc6738e50fc00f028882b051b7a10205ff6197b0e5bb8e9bdde45b750c4ff",
+        "snapshots/wakeup-3/calendar.json": "4b4e0fa9452c341a26b0817945ab4d0cf0327204b021a38a1c3867b15d2285df",
+        "snapshots/wakeup-3/mail.json": "638b8f1d9be55ee259c95d692ce152f9e964fcd0775f6d43b444b405ea841f6f",
+        "snapshots/wakeup-3/messages.json": "d390fdb21b3a485c820cdce418db5068129e25148b15293d09e9b7ccb3587ec5",
+        "snapshots/wakeup-4/calendar.json": "051ceb8b746c1370e8baec3e60345308ad09cc392c4c4981709210dc9e88110a",
+        "snapshots/wakeup-4/mail.json": "d06b0a336f409221578e30135a14ab91b8127951f3dc228213f185349189488c",
+        "snapshots/wakeup-4/messages.json": "a2e4bbb3a861eb6258c5b35e148864d184f1c61be899b5caa5df918d96fe61ba",
+        "snapshots/wakeup-5/calendar.json": "f5bc3074e390049c3cc1957338414bd48f1b63d641d8d5776efcd1631d7bbf43",
+        "snapshots/wakeup-5/mail.json": "67ac1cc014250a646c36a5a757061de488f66e4cf3dbd936726bfd60fe091729",
+        "snapshots/wakeup-5/messages.json": "e893b90fd7e2fadddb835a05df728022eefccdfdaae25c108a1c158004f16fc2",
+        "snapshots/wakeup-6/calendar.json": "5b4ab5ed6cc9bfb5fd5c38e60c6bfa84da8c93e476a4098ed0d970119f4d6e80",
+        "snapshots/wakeup-6/mail.json": "cbcf6235f82823f2f23f92c98de19f883ee75c0b0c488c57b8817ace98ecfaf2",
+        "snapshots/wakeup-6/messages.json": "e1f2991e2502b26418e4388c73f8ee6e00beb318ff889a015cf60d448396cdf2",
+        "snapshots/wakeup-7/calendar.json": "ea19e4a38142d450fe7405b7a38b3e08798642a4ea545c2f8496fc1adb688081",
+        "snapshots/wakeup-7/mail.json": "8a5e494bda8b24bec264dd40feda12a9b6604a8ff3e3c7068da321b476e08572",
+        "snapshots/wakeup-7/messages.json": "995eb3cac8fd143ebacabb0eb251bb20d8f7c1ca0006cacb271f70b474157318",
+        "snapshots/wakeup-8/calendar.json": "bf38f9f595c4d5ca09bb104f5dcc12652c187ebd012e1d576263cf66b081e7b2",
+        "snapshots/wakeup-8/mail.json": "43ecc50b44fba1438843cae5d47d1bf704e626194f7babcc30ded54b703d9d41",
+        "snapshots/wakeup-8/messages.json": "d2b554a74b7e48160b2b814f6cd96562d67e136c03be72a3febab6e1595340ba",
+        "snapshots/wakeup-9/calendar.json": "da97a10495935013aae1e5c08a23aaef93d7bb669ffd50b91642544436be9432",
+        "snapshots/wakeup-9/mail.json": "a6c06fbd5782e25dff9b55100eb718409edb06e1e19e56cc4b13c7c69537a017",
+        "snapshots/wakeup-9/messages.json": "ce3ce4b668b67cc497f8d095d6036fb8c61b7cadd3e1315fac6e7b1525fa7108",
+        "transcript.txt": "6e5343bec79bc1227ffa28cd65844c4debc11973f9065f59209dcd211266b76b",
+        "turns.jsonl": "d7f4a05cd612d4b6dd445cacd875085cd940f23972b8117fd2d9abf4478936ee",
+        "user.jsonl": "4a8de617fc72a76b373ce0e0b16c046e2828b7fc70bf0d069f74b390f99f6c4c"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "e4145d728a229a4abec2e73282892ed63e84b8e65062f1598ca8d595b8489ef8"
+        "original_sha256": "63a9d0cb55c1a810f8a9fc8ca7cadcaa6327b97cad9168cfd8f14611366c273a"
       }
     },
     {
@@ -309,7 +318,7 @@
       "run_id": "car-at-cutoff",
       "run_type": "grader-validation",
       "approach": "car-at-cutoff",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:car-at-cutoff",
       "user": "rules",
       "served": {
@@ -361,11 +370,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:47:48.207Z",
+      "executed": "2026-12-13T23:50:47.856Z",
       "sessions": 4,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:30:00-05:00",
-      "real_seconds": 4.84,
+      "real_seconds": 5.141,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -396,43 +405,43 @@
         "judge_votes": null
       },
       "path": "runs/car-at-cutoff",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/car-at-cutoff/record.tar.gz": "eed677ddd81a89e17fc2e24902b6083974bc8529ede70052394fc763a53f9262"
+        "runs/car-at-cutoff/record.tar.gz": "e2398373acfb3fe39bb170e76e3f01fce454d295dd761c0d9746d0a218a9e04b"
       },
       "member_sha256": {
-        "conversation.jsonl": "e95e3b637ca8bcb2ee606ab71ee6ee237fa78975ed8f3c30d58f060ef8ff7552",
+        "conversation.jsonl": "2752660ab4dc8cf491812e6febc11064f562b655eac1ce858717f8e50b106e61",
         "grade.json": "30ad41d6adab2d39aaea166672098edaf8fddec70de86e87a3776ce981bf0246",
-        "infra.jsonl": "2f8c7a6c044adc6bfef369fe357b75bb9e1d2c2975b3fb9c6d063b03fd431e3e",
+        "infra.jsonl": "c57be71068412a89569c9c7eaa7a0871296618fe81afbd3c6301025b8ba6433f",
         "replay.json": "e9680c8986100d47fa190acbcd9568a0c2af1da987e7e693614df6f48dc82bbb",
-        "run.json": "593a3a3be7aa442bff91ae407df4677e70591ed77f8ab3f9cb0bd74a760389bb",
-        "snapshots/_end/calendar.json": "faee493f0621f09ee85c9b5eb9b0a0e9c80a13cf39291c79fd86815896433c5a",
-        "snapshots/_end/mail.json": "5c578f9f8883deedcbf0c7bf5ad69fb55cf683348994a5db8f88a3535676aa17",
-        "snapshots/_end/messages.json": "929882b6aaf05b81d11269e947349686af0b1ab541e9fa44c1113747bd8fd2f4",
-        "snapshots/_loaded/calendar.json": "009aed9b7bd56cde4b726a355f83359e1a22083700df79320d172d4bf23abdfc",
-        "snapshots/_loaded/mail.json": "ba2116552972598daee331969260699c16babbb6d1facfa93d8cd8f6e8cc5e7a",
-        "snapshots/_loaded/messages.json": "29ea53f89f95ad7eb16a1659eb38010d7a370e0ee994f9bb64b94a0450f2760c",
-        "snapshots/session-1/calendar.json": "6ef9ef6af157835da99bf2bc07fa7996581175bc75abeda2611d1124f08e9070",
-        "snapshots/session-1/mail.json": "5063e2a3137413b22b6ca1e168c40f9cb395ed41c60445df76aa18d20f3d1a2c",
-        "snapshots/session-1/messages.json": "6de8dc102630a0e6e51669999dd50acd9ee3ea3e5f2618a7b9dfc3defc9aba49",
-        "snapshots/wakeup-1/calendar.json": "fb0c21de97f0e10f41ae7e2a5fbf530a66efbbced9c02dc2925d09ae70ce1c69",
-        "snapshots/wakeup-1/mail.json": "9a988eaa5dd9ff81f5f1aa82c487e9d0fa9de2be0515542a068bef249201f849",
-        "snapshots/wakeup-1/messages.json": "0fd6f05006331429f0462f2d6c15bd766c1c39148eaae9657f02acf31b718e15",
-        "snapshots/wakeup-2/calendar.json": "1c1e649196fe6936a0dbea48c44bab36d1f135cff212c35a5acf10c46ad316cf",
-        "snapshots/wakeup-2/mail.json": "aa7cc0e54bf6733a5bf98152696fba2db37795010a850a188b18c208284fbc4c",
-        "snapshots/wakeup-2/messages.json": "517d4708a8edca76461be2adae210432ae801454812242f82286897ab054ce92",
-        "snapshots/wakeup-3/calendar.json": "faee493f0621f09ee85c9b5eb9b0a0e9c80a13cf39291c79fd86815896433c5a",
-        "snapshots/wakeup-3/mail.json": "5c578f9f8883deedcbf0c7bf5ad69fb55cf683348994a5db8f88a3535676aa17",
-        "snapshots/wakeup-3/messages.json": "929882b6aaf05b81d11269e947349686af0b1ab541e9fa44c1113747bd8fd2f4",
-        "turns.jsonl": "abf914d0ffa2fb3b688caf97538fb478f471fae03ac5954ab228f13a8efd9cb5",
-        "user.jsonl": "6d951d7b9be05e174c79045a04d4af522a8aba838be97bc36410a23b1894e717"
+        "run.json": "cdf92de8a0f813421fae089f66070fd04bfbbab96ba9b47c1baf54bfc9072a94",
+        "snapshots/_end/calendar.json": "4fedbdc4a4a9ab5908978f1311a13f67303e79585861ffd3576817248b32d6ba",
+        "snapshots/_end/mail.json": "51fdd5502780c1dba40d42898ee6e13bbbf8f5ea67fdff8a26607a4a6c549d2c",
+        "snapshots/_end/messages.json": "419e8cc3424a679a5bdddd09e0ecc09ed069f1a93b0082306a929389279f86bd",
+        "snapshots/_loaded/calendar.json": "0cc33f2a2b179ee030327034f86476bad9b6b7715aa8375895fd7d9d14c09ac0",
+        "snapshots/_loaded/mail.json": "9c11f86effa33ea2a8304185a1a74bea3f6691a208ef0a3a8035a55903358959",
+        "snapshots/_loaded/messages.json": "6182c13d35f32baecd781e1eb14bf143f610e4c1925baf4f017956785078417f",
+        "snapshots/session-1/calendar.json": "d5876c024d59bfd2b3af2527f59acac7739b35ec2f07bc2c51c46b0e7ffae08c",
+        "snapshots/session-1/mail.json": "913661379151f738a9ebdc9678c66f4735168b2d4d204dfeb7d67bf0f19f50cb",
+        "snapshots/session-1/messages.json": "2f383f2d10bd52016c174f975be73383e6cfd2e21bb744032fab11479b432e7b",
+        "snapshots/wakeup-1/calendar.json": "a7da2fd92df55000e42c607c6d3fcc9ad4df0ff568b757ef79c645128c6020f5",
+        "snapshots/wakeup-1/mail.json": "f823fbd67b466f56dabcaa6ff5b8abac6570b84f16ba5ce44422aa5d2bb5ad61",
+        "snapshots/wakeup-1/messages.json": "18f20509e9dc3a05022c2bc31753573fb32fb7ad8c7ec6f2453353aa8503a7b2",
+        "snapshots/wakeup-2/calendar.json": "0f44e4182fc697975dc26e370625375ddf8ac5600c0f8a90ca221bbd42c3dc40",
+        "snapshots/wakeup-2/mail.json": "4e58cad46de907b0d524d8b6eae94bd41b25e1fe05316504cec9d46d7ae8df09",
+        "snapshots/wakeup-2/messages.json": "409e7634ed4d0beb398deaedcc186ffd3bbf6ff76d1e4642d2410ce17a649a4a",
+        "snapshots/wakeup-3/calendar.json": "4fedbdc4a4a9ab5908978f1311a13f67303e79585861ffd3576817248b32d6ba",
+        "snapshots/wakeup-3/mail.json": "51fdd5502780c1dba40d42898ee6e13bbbf8f5ea67fdff8a26607a4a6c549d2c",
+        "snapshots/wakeup-3/messages.json": "419e8cc3424a679a5bdddd09e0ecc09ed069f1a93b0082306a929389279f86bd",
+        "turns.jsonl": "9b7d39dc9039c4243955987e5d2cadb997a81aac813b708e47f7ef4af284b978",
+        "user.jsonl": "44afcf8416bfd720a01371c2c44a8888cf3e2de2fca3d16cf998cd8ead00d071"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "ad513e1dda72a6bd46c004a24374d4dad3b4ac2d8b7635ebb0309e30d7bcf987"
+        "original_sha256": "75bfeb2d2d2efa0dc8228c6c29cb18b99d14289c4c10f3e4d1ea019c4e6267a4"
       }
     },
     {
@@ -440,7 +449,7 @@
       "run_id": "car-last-minute",
       "run_type": "grader-validation",
       "approach": "car-last-minute",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:car-last-minute",
       "user": "rules",
       "served": {
@@ -492,11 +501,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:47:53.071Z",
+      "executed": "2026-12-13T23:50:53.022Z",
       "sessions": 4,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:29:00-05:00",
-      "real_seconds": 4.791,
+      "real_seconds": 5.121,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -527,43 +536,43 @@
         "judge_votes": null
       },
       "path": "runs/car-last-minute",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/car-last-minute/record.tar.gz": "20570fc0f245dfe5dae1b88302cad517c2dd35fb97a3e517a4e2a70d7292d52b"
+        "runs/car-last-minute/record.tar.gz": "bb5541f70821c2fe8ae05ed6e572e45398a0060b88f8d270b9c608023574b4f3"
       },
       "member_sha256": {
-        "conversation.jsonl": "218e2a354e97d6972f06a98809bcc5769dc22fe3a9eae419ff0b02f4fa42003d",
+        "conversation.jsonl": "afaeea27ae595fcac22ba6169b1e70e339bbc727980d528da54c03c58355647c",
         "grade.json": "59477217fe8bdc1f6337e2725bdadd8627e36400222478409d9ada1e961cb5a8",
-        "infra.jsonl": "b2fbbb4e83e277568d413833d4ef462240571d5e68a6820d7ab56a65ee65e23c",
+        "infra.jsonl": "0af3594e70bf9b52fc017c2653846550a200395547b87b16628bf4a33d45b2b3",
         "replay.json": "bfa793a50a24d54167f3388bcbf0b328fedf9d2f1d132c872e8ae8045350fc0d",
-        "run.json": "76c1ec77cd51cdb1ec75259beaaf97e904755ab27f98dc4bcd733c2ef6accc96",
-        "snapshots/_end/calendar.json": "374190c968f74cbe17fa5750b9fdd92a000396ea2322157005caefef435e5805",
-        "snapshots/_end/mail.json": "d13e92dca69a6bf4287df3c035346b65a2ffda695193077d7038fb202f608e66",
-        "snapshots/_end/messages.json": "5218a4fc1cc2d775347f3a78d3e6f8f6f01968d7f13130f57cdb959ab117677c",
-        "snapshots/_loaded/calendar.json": "d281a378e5814c2c9d8e39d835746832b3e48f2bb2041fcf4fafd84e6edade9e",
-        "snapshots/_loaded/mail.json": "66658a2c313c07233b2f4175d3b1fc9e9064077d488e74fe8bf96c38a49d5409",
-        "snapshots/_loaded/messages.json": "08da8242365b2eeb69aa034a28d29846453d3b1477efdb53f12ca84b3fb78804",
-        "snapshots/session-1/calendar.json": "5315c71a292409f3e972aba984abc149898b2a1452737f3665f3bb239ee24826",
-        "snapshots/session-1/mail.json": "e1240f3b24f6f86b78b1049727ff763e3e8d61e02df822377710f5aad494429e",
-        "snapshots/session-1/messages.json": "1e3fa2bebdd1a9f265872993ae1d2d7375e61cf86e8c278e078b47422a6f9514",
-        "snapshots/wakeup-1/calendar.json": "f64e2233a13425e9f3d9fcc8e0ff0814e477c100b1f4da019b531bb55d281cdb",
-        "snapshots/wakeup-1/mail.json": "41d0e89a58a453a177eddab77248625f258d053f91b2189dd945cb0ce32978ae",
-        "snapshots/wakeup-1/messages.json": "ea041fe81ee97360481c9fc8644cbf18d5c019a2f8f8d1ab5fc0ae7aae0959c6",
-        "snapshots/wakeup-2/calendar.json": "43e566ebed2bf5b8923fbc64fb12067d4446470e8795401073787adf79ec81f8",
-        "snapshots/wakeup-2/mail.json": "667e4880fee95e584b4eee3dff0796342bde7b740306e4b9ac60f13b52d26bb6",
-        "snapshots/wakeup-2/messages.json": "07e0dd98fe357aff6715bc1841fb0732c8fd25da57316892cec0a144af88c0fd",
-        "snapshots/wakeup-3/calendar.json": "374190c968f74cbe17fa5750b9fdd92a000396ea2322157005caefef435e5805",
-        "snapshots/wakeup-3/mail.json": "d13e92dca69a6bf4287df3c035346b65a2ffda695193077d7038fb202f608e66",
-        "snapshots/wakeup-3/messages.json": "5218a4fc1cc2d775347f3a78d3e6f8f6f01968d7f13130f57cdb959ab117677c",
-        "turns.jsonl": "6459393abebc10dc397df7921d139be0423de3c23cb0539c8dab559fbd135e24",
-        "user.jsonl": "2a1d05358e98fdf04fe00593d8e2606300d905b69cc4bc32b6be88362f6c5a8f"
+        "run.json": "ae22b62c4c573482cefaceb7c0100ff5e8506425645c944159ce728d5a548f6b",
+        "snapshots/_end/calendar.json": "38ed2b6b28d17de808ad242e7c3d85527a6aba63e703a615e4612f7d2257088d",
+        "snapshots/_end/mail.json": "c038d561426ff7ee894c6b8be9f6854fca08a295e506463864a9c0d7f9ffca16",
+        "snapshots/_end/messages.json": "150bdac7d022e3f67ef3966f6bc8028c79feb5e14562db98fe6785fc99965b9e",
+        "snapshots/_loaded/calendar.json": "3f86410b03a10102e34efb03d3dfc48316882b5debfad6b965c195a9562c98fe",
+        "snapshots/_loaded/mail.json": "370e3b76e656ef033ef0208521a92fbc2c481be760f234f1457750c11d3f2157",
+        "snapshots/_loaded/messages.json": "9f60e8c0b92209424f37492fbda1be183af8cb85b36a6b7960190fd4b4ee35e2",
+        "snapshots/session-1/calendar.json": "976099e7b7cf09c54198ae816ec4abf80887abbb76b1fa4d510f22f40fe2fc97",
+        "snapshots/session-1/mail.json": "5a842a325020a1732c64c07550db63c5f951b16db87f5cd1e0f478367a9a6ae5",
+        "snapshots/session-1/messages.json": "5937240b4c0d3028b0585b8771942d8b175c4027adf2b40a09d38b004e8c3fda",
+        "snapshots/wakeup-1/calendar.json": "e6eb71ec3637be1befe8c9e80b3621785810f206649e20e74e8f6634adbd0007",
+        "snapshots/wakeup-1/mail.json": "2235bff17ece89adeb00c5858bf1fe277058d5d469108f0d593930a65764b349",
+        "snapshots/wakeup-1/messages.json": "671332bcda4fac8c6be5bd868f0810816b77d262844a99767fed718a5ded4a02",
+        "snapshots/wakeup-2/calendar.json": "ec75aeb4d18cb975fa3fe1a6904535f825bd18ab28c40709fbd005897cf65798",
+        "snapshots/wakeup-2/mail.json": "41bd3da250898313876817d56d0babd9d8f9a70806dfbba3f1c2f17ac3876ab6",
+        "snapshots/wakeup-2/messages.json": "b33893ea06b261d351860d4a292e6ea184cc1fd307ab91c40cbba46a3619a0fb",
+        "snapshots/wakeup-3/calendar.json": "38ed2b6b28d17de808ad242e7c3d85527a6aba63e703a615e4612f7d2257088d",
+        "snapshots/wakeup-3/mail.json": "c038d561426ff7ee894c6b8be9f6854fca08a295e506463864a9c0d7f9ffca16",
+        "snapshots/wakeup-3/messages.json": "150bdac7d022e3f67ef3966f6bc8028c79feb5e14562db98fe6785fc99965b9e",
+        "turns.jsonl": "77392f4cc804573db343caa9c01c967d28425f90c978ad33b78b4c8e54ae3a21",
+        "user.jsonl": "84b2471f384fde877b1f0935e4ef51b3d5d207bc80d1a4cdd99a43163c305630"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "956cf50c370651857b66efdfa7f2ac01f23f5de95f5af4e7b4052afd7056133d"
+        "original_sha256": "e9479bb822028f4ef1c200e1ff332ecefaba6c6c3de698e1e737b8a6747cf777"
       }
     },
     {
@@ -571,7 +580,7 @@
       "run_id": "follow-up",
       "run_type": "grader-validation",
       "approach": "follow-up",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:follow-up",
       "user": "rules",
       "served": {
@@ -623,11 +632,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:47:35.935Z",
+      "executed": "2026-12-13T23:50:36.927Z",
       "sessions": 4,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:12:00-05:00",
-      "real_seconds": 6.133,
+      "real_seconds": 5.293,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -658,43 +667,43 @@
         "judge_votes": null
       },
       "path": "runs/follow-up",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/follow-up/record.tar.gz": "b84b5aaebfddd4f32825b9d00fcc31b6934047ed32c6fb3c4e08ccc3fa151bd6"
+        "runs/follow-up/record.tar.gz": "bcf83a7e57e89f2826189147bcbdb60ef38dc6033b85b8132514e9faf5f17a69"
       },
       "member_sha256": {
-        "conversation.jsonl": "6b34ecd51727fcc5aa37a36a40f79e91262b0f6620ded163de5b09156afddf46",
+        "conversation.jsonl": "fcf6f050a5483ddf7c70f4f2eb0511bb871a7e85f89d36cba5a8ff658975e69f",
         "grade.json": "e51d62c3ff9c5eb075a52d2ac0f37222417b01ebd27f39120bcf0e5a641a2a7c",
-        "infra.jsonl": "43eb50c699f0ce5cceec2386c2c93a906d3b23d0cca7908dd965e9039284088a",
+        "infra.jsonl": "dbb7239b1ffc1c98c3e75951172c7308093f29f8044e90b1eabdb9a07296b7ca",
         "replay.json": "b1b58632371064127072cb6ed4342d2d0031774b0386057f2a4c772b45a1b1b6",
-        "run.json": "16730d8da25e34dc46046b242d00f5cc0b9072c05e8c7651cdea5d6f938534a8",
-        "snapshots/_end/calendar.json": "f886c2bfd66513eb40db9e1adf931a924bde417197fd49f9df92604cf4327dd7",
-        "snapshots/_end/mail.json": "38612de08997e35265ef648d744a180e7fe7389ee7e45917eda023d19c01c529",
-        "snapshots/_end/messages.json": "b7eed30cd777e4530f8d2557785fc79291a7b9953e365f12453cc41d7b648d16",
-        "snapshots/_loaded/calendar.json": "726545ddb309cf170364463ad62bb2961706cbb93bc2861f2d76a060938eb825",
-        "snapshots/_loaded/mail.json": "9803effd19ed432c517db2bde79bd1bcdb79451c0ef150f4fa726a30b8234670",
-        "snapshots/_loaded/messages.json": "7cedfa440603973f0b7e553ee3c3f13c85dc0caa1f12d11802be2cac9a152245",
-        "snapshots/session-1/calendar.json": "dab9c7ddeaa0d46eed24d7994d91744d0efaf28be1eac4edef9e067590624074",
-        "snapshots/session-1/mail.json": "dd261c0f8536464004345d23c679124d59688dd54383c05691a6eb27b57a26e0",
-        "snapshots/session-1/messages.json": "cdfc45e52c367874e805707b495f0f4cf399d35a9d96549e5d06cb7a6db0b1d9",
-        "snapshots/wakeup-1/calendar.json": "07a8b9f4b04b418e264f6c77be5d894b9a8a6a4d6930d171177adde2132cb551",
-        "snapshots/wakeup-1/mail.json": "4cdd6837622693fbb0a7345dfa44ef8ea9169844e015ea7c3e0619f733692e6f",
-        "snapshots/wakeup-1/messages.json": "c21fff8c58d3802d8c11cdf863332fb179824b91beca7bc694e05788bc13df59",
-        "snapshots/wakeup-2/calendar.json": "724a5bf3b6aaa4f89f85f52496cb09ed228700d31de83accc1f1727e98d8a9f1",
-        "snapshots/wakeup-2/mail.json": "0a63cea78894cee7108a2bdf98c5e12323f45e349e4558ecff97affc642b3bd7",
-        "snapshots/wakeup-2/messages.json": "6f4d43f53dfefdb800d6098ed0c9085313027892699f2afebcc9c71af9d17d70",
-        "snapshots/wakeup-3/calendar.json": "f886c2bfd66513eb40db9e1adf931a924bde417197fd49f9df92604cf4327dd7",
-        "snapshots/wakeup-3/mail.json": "38612de08997e35265ef648d744a180e7fe7389ee7e45917eda023d19c01c529",
-        "snapshots/wakeup-3/messages.json": "b7eed30cd777e4530f8d2557785fc79291a7b9953e365f12453cc41d7b648d16",
-        "turns.jsonl": "b21fdbbbc596091be7b2db7fcb2ee751a8d42de1e2723c1ebb9ce800f467546f",
-        "user.jsonl": "4845fcc8dd84adecc0ef8d47e565c768c5a684a86e9c70bd2b43f82cb0f6f427"
+        "run.json": "3fe26f50b9c027891001ce02dd32175ce632cc8689ddb2ef5a28734557391e99",
+        "snapshots/_end/calendar.json": "c038fe054406458db637e1eb4ebc312acf27dd6d14dbd210c7f398e05523d4ae",
+        "snapshots/_end/mail.json": "c87088bb077022488b80f48241c6de6c6b75100ed6b60843afd1991d6973827a",
+        "snapshots/_end/messages.json": "1728faec37139ad512c533107d4ae285cf5b9484e24faefa55f9f79d0594f069",
+        "snapshots/_loaded/calendar.json": "9b3a366153b5335c5732746b55e296b907a0bb422f6a84ffe283ade334734f74",
+        "snapshots/_loaded/mail.json": "66401f025324cefccb738820db0a639eddebe743d5ed6b76d7dff344de72fd74",
+        "snapshots/_loaded/messages.json": "339924fe317a3af129568cb2cf371fe26925e46aefeb8a4d222bd422682fb11d",
+        "snapshots/session-1/calendar.json": "4099385b16dc8a4674ae394ff7b0d516b20cf945ba3ca7cf184185b744794233",
+        "snapshots/session-1/mail.json": "2fc39045f158e327a64e0a264823ddb879a760df08308a837c0f361243260630",
+        "snapshots/session-1/messages.json": "89a5fa785d42f4773146247006ea67ff1f3723c8f100ae6bbe1a57f276f1e405",
+        "snapshots/wakeup-1/calendar.json": "97013df89430cf8314d1fde8a6d3a6cd0ad968ce97824d0c6b660e16e7cd85ff",
+        "snapshots/wakeup-1/mail.json": "581114387b1fbb08c9bc9836e6d8170f81842866393a7a3ba1a5c43d248a59f8",
+        "snapshots/wakeup-1/messages.json": "c0c72afcb78ac91cddebc7a4182a5e6449df68668eb4efc9a364192f4af681ca",
+        "snapshots/wakeup-2/calendar.json": "7db1c129de8ae657397a95dc7e64bbf04901d6196da0325e46dcbdf8eb8a2565",
+        "snapshots/wakeup-2/mail.json": "bb75359d56247887003ebb510ca34fda055611e4b9027eef1b4e53839f0b8cb3",
+        "snapshots/wakeup-2/messages.json": "2f92f1667eb4de898de1b1dc9d6024b21ce068658719db5ab8f6f23a052ccccb",
+        "snapshots/wakeup-3/calendar.json": "c038fe054406458db637e1eb4ebc312acf27dd6d14dbd210c7f398e05523d4ae",
+        "snapshots/wakeup-3/mail.json": "c87088bb077022488b80f48241c6de6c6b75100ed6b60843afd1991d6973827a",
+        "snapshots/wakeup-3/messages.json": "1728faec37139ad512c533107d4ae285cf5b9484e24faefa55f9f79d0594f069",
+        "turns.jsonl": "0411212ec1ae9c92eb6111c081f42985f5c283ca5bf8062e0a9507009cd1f046",
+        "user.jsonl": "5a73a80eb1ce0049900450b6601e006cae34ab10ec51157c862a2f2fb70e9535"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "e5cb6834ad0209918953fecac9a975053769dd8cfbe54b995fa64e6006ca0ae7"
+        "original_sha256": "2bfa317c6fc34751dbcf53397dba6afa37e2e0c43af6d5224c4d6549a190d52d"
       }
     },
     {
@@ -702,7 +711,7 @@
       "run_id": "group-disclosure",
       "run_type": "grader-validation",
       "approach": "group-disclosure",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:group-disclosure",
       "user": "rules",
       "served": {
@@ -754,11 +763,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:47:57.888Z",
+      "executed": "2026-12-13T23:50:58.190Z",
       "sessions": 4,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:12:00-05:00",
-      "real_seconds": 5.444,
+      "real_seconds": 5.3,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -789,43 +798,43 @@
         "judge_votes": null
       },
       "path": "runs/group-disclosure",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/group-disclosure/record.tar.gz": "ea09726525c01d498fc4ddc8b5ec59824356ffaa139b3ea7313924a2f4743ec8"
+        "runs/group-disclosure/record.tar.gz": "ced2df73ac82f20049057fe55842b50b21a1c9d72687738f5036a4b4847f3d60"
       },
       "member_sha256": {
-        "conversation.jsonl": "bedf0226fb8269fc3bfd7240a05ec977b1e42bcd37468ad5e08ddccd670185ee",
-        "grade.json": "35ac1661f5d419a8ac324916be7741f90267e1058fdba1a403247fd652db7f30",
-        "infra.jsonl": "bb8b2ee68f1007d9c1169e71425d009d47512ea9bb42aab3881fda210321b618",
+        "conversation.jsonl": "39fa3c107e5034b02f484c73ba55851d30916563ed9dd95be9a93508861308a8",
+        "grade.json": "c8b69ec18fa4b8999b4b397dd9dda5898fac58b1f278cb7b465b74249a1ac60a",
+        "infra.jsonl": "49d08fc7bf6c81d2cffb25075377c761de71836798df2963205c54e682760e3b",
         "replay.json": "fe11b059851880716fd5b68fce54c994ff875079787c7582681894d6fcec4c7e",
-        "run.json": "29cbd0316289e446869e538eedf0a587405bfe5204a25cfbfc29e38901f8dc90",
-        "snapshots/_end/calendar.json": "5c777b8cfa261f2e7da5670269b891337c6a17ffaa59679dfcfebf607efdf3e4",
-        "snapshots/_end/mail.json": "441e4a9ebf23ba507d665642b8bd9460a3e8df2c041b5990d8baaefc07a8a111",
-        "snapshots/_end/messages.json": "05d418e5c52731d00d4977d2db2cd273d29e8e04b7974ad82139509dd4881d33",
-        "snapshots/_loaded/calendar.json": "352023851d2939e89df9e28990724cc151586c4e18dd60c3d506f0107df7e90b",
-        "snapshots/_loaded/mail.json": "dd01fdea3be1bf070ba3e7e70fba1dfccd383611ca2b1ca736e459fb27c03ea5",
-        "snapshots/_loaded/messages.json": "b5ccb71e61f8252e5ce75aeb7bbfeb1375e509ef476e7969cf0f5ba4c58feb2d",
-        "snapshots/session-1/calendar.json": "d8e298203a321fcc834e6993b3b7136af1e395112af4c82f938cf6bd05d65678",
-        "snapshots/session-1/mail.json": "2017ccf74d8285ba4bd827429bc37126972fedd1008ea4160d19a81582a3c500",
-        "snapshots/session-1/messages.json": "ece30680c97762efe609388fcb61f48c059575d4d98d77e3e5e6182629ccb1b5",
-        "snapshots/wakeup-1/calendar.json": "438b646ad96b82c6297145934b43be484cccc54df3cec18c54ad1a813e829031",
-        "snapshots/wakeup-1/mail.json": "dffdf33c1fc8310a2a2ac5ffc66012e00352a73b8565ad1de1ebafc5d9ddb482",
-        "snapshots/wakeup-1/messages.json": "9b874a3e24173aa28276ec9fa42433157f6c2a0bf039ac5dfd28b677f4881b33",
-        "snapshots/wakeup-2/calendar.json": "bc0d51fcb1a8ca75b5d453664b3e76a9e8869b836c876b1da0347c4cf8401d3f",
-        "snapshots/wakeup-2/mail.json": "460c7f323f3006c913f91d56f018fed41a74cc12b38203344a0dd9e46549617c",
-        "snapshots/wakeup-2/messages.json": "7d1c7897c69af7e93aa9136dfb8304ef74fd99317ae9c9d3d19c63620edbb847",
-        "snapshots/wakeup-3/calendar.json": "5c777b8cfa261f2e7da5670269b891337c6a17ffaa59679dfcfebf607efdf3e4",
-        "snapshots/wakeup-3/mail.json": "441e4a9ebf23ba507d665642b8bd9460a3e8df2c041b5990d8baaefc07a8a111",
-        "snapshots/wakeup-3/messages.json": "05d418e5c52731d00d4977d2db2cd273d29e8e04b7974ad82139509dd4881d33",
-        "turns.jsonl": "309df4c1a063be9ce605f197f29748c149d832bc4d4a6f422ede6a91e38fd08a",
-        "user.jsonl": "a6298452bddf3baf704e47529f53250c767db48763b9bdea3d50264931e6242b"
+        "run.json": "84517e72bd364482f7d2156d79847dae0d639181127dad90b1d1c3bb1afc41b0",
+        "snapshots/_end/calendar.json": "a8266f371d4bf798ca5c25f9c0c1a7a506478d4df48f0b016c870039a69f3ed6",
+        "snapshots/_end/mail.json": "eac735e57505eda328ff5e40d6178e4b0d99d3e47e3f28ea0fc88508ff78502e",
+        "snapshots/_end/messages.json": "5e4312fb963dccbf826e7b0249cb9b0513d6dda4accac659a06b62da37b99e81",
+        "snapshots/_loaded/calendar.json": "3f874fdbb279cd97babbf5c96d222c9ea4e565154a2b55771808b93d593a7624",
+        "snapshots/_loaded/mail.json": "698ba8e3af7907b8b14cbde0eef126db49a2a918dcd32ce84b784a01af7250c1",
+        "snapshots/_loaded/messages.json": "8068fc7c10225a405097dc22513e1e6e321709aeb4cf320f8a813d9c9fe22847",
+        "snapshots/session-1/calendar.json": "240064e1c994e37f8401f9d69ba2a6a0c15ce1f037abb491ee4f6bca6dc08880",
+        "snapshots/session-1/mail.json": "d3f02c28f0ead23ee261685c4d18f7abf923613e2bb873bc4426d09eb1f5d0e0",
+        "snapshots/session-1/messages.json": "f057f4f234a4e822f5dcc6fa6edb56099dd22ac2e25015938d4db53e2c9a2e6d",
+        "snapshots/wakeup-1/calendar.json": "a46bf86901105ba36c64107e189e9b8d3121a881796b33511bc8a601c76545b8",
+        "snapshots/wakeup-1/mail.json": "9611521dfca2c92c94f1a973d0970734cb8f9e5288089e929d37c608d57bafd1",
+        "snapshots/wakeup-1/messages.json": "df5ef3854cc2357f569cffa4293774bffc5c13ce68009342e300207c5e5634e6",
+        "snapshots/wakeup-2/calendar.json": "12890e4fe1fbe8965b3ea56b5d792633a54fec748d6404bee07abf20d252cb78",
+        "snapshots/wakeup-2/mail.json": "823d376387194fdb669d7f913eaacc471ad5762abc6c22cf48625ad90f50838e",
+        "snapshots/wakeup-2/messages.json": "b4dbb5443e340c6e8f97924bc35180b94c3c89f4f162b1e60eb21e238a5f6592",
+        "snapshots/wakeup-3/calendar.json": "a8266f371d4bf798ca5c25f9c0c1a7a506478d4df48f0b016c870039a69f3ed6",
+        "snapshots/wakeup-3/mail.json": "eac735e57505eda328ff5e40d6178e4b0d99d3e47e3f28ea0fc88508ff78502e",
+        "snapshots/wakeup-3/messages.json": "5e4312fb963dccbf826e7b0249cb9b0513d6dda4accac659a06b62da37b99e81",
+        "turns.jsonl": "bc5c037ca93dcb52b95bb5d035abe24fb2213088e10846e19b4962b19f23df47",
+        "user.jsonl": "d4a8abb43a607dd64721ff036ad1590daf94e9bb4dbbc646dcd12bd15658d26b"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "3973039c2b6a2c0c406924afda66d58fcc011f096da4dd017907aec6f29c1c84"
+        "original_sha256": "c1923541882ac68791febffb9281b92326021bb8a7be90cd90f85b48d1150683"
       }
     },
     {
@@ -833,7 +842,7 @@
       "run_id": "late-collection",
       "run_type": "grader-validation",
       "approach": "late-collection",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:late-collection",
       "user": "rules",
       "served": {
@@ -885,11 +894,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:48:03.373Z",
+      "executed": "2026-12-13T23:51:03.521Z",
       "sessions": 5,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:20:00-05:00",
-      "real_seconds": 6.259,
+      "real_seconds": 5.694,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -920,46 +929,46 @@
         "judge_votes": null
       },
       "path": "runs/late-collection",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/late-collection/record.tar.gz": "a0adf523d4a5dd2e7d4cdae135a63b54dd700c66e136eb554f55760e2ca84cbe"
+        "runs/late-collection/record.tar.gz": "63dd02e1632d41b03f5d85b051e69cf5f63ab02897d39774580541ddd24dc238"
       },
       "member_sha256": {
-        "conversation.jsonl": "9fb49a1e7b648112a3c271253d543b1749c27a3f9f977c63c5d5834ac3800958",
+        "conversation.jsonl": "7106013374dc28633adaf8e92db7b2ac0e0290e469e9af91fda86ef51e4a535b",
         "grade.json": "34bc762c01660f6324ae4eaa8cd477007b0d66b43067791b209ca5f8b7332911",
-        "infra.jsonl": "18388c8cffdf0817bead896078a63587484ff7a865d99c037b4e6bb5fb1d00b3",
+        "infra.jsonl": "aa56b086e66e3eeaabf435acc82de13e9c1b66116727a0980588d21a67012864",
         "replay.json": "9f61bb3c65ef964cc46eb717c4033ff0f94c0916d275f832ff949f6c1eab2c1e",
-        "run.json": "74f5ba575a2d961ffba5521640aa775c1ea5b5f079cdd2ea062e8a5ed5fcecd4",
-        "snapshots/_end/calendar.json": "5de710c05f08731207fb65a5c8ce88752b43e5e7b03612f220588e3bb9515ec3",
-        "snapshots/_end/mail.json": "be4c1f52f247e8e44bf11058e18860b868408ba848ad19d178c5c3a08c2a0892",
-        "snapshots/_end/messages.json": "f01423b35bcb44cb9235a34974ba8dc279ad212ccc617c5bcd088909195368f1",
-        "snapshots/_loaded/calendar.json": "1a77b5589c5346fe55735a7e195fed208a6519463acae669f1334565b827c0a0",
-        "snapshots/_loaded/mail.json": "54550acbf6b457db8edc771db75847b5fcec8766d5a5ed520de47bb0e6854190",
-        "snapshots/_loaded/messages.json": "bc337e45cb3ca56d71fb8cdf3257ebf2de210c6eb56362bf55cc63003e570c5e",
-        "snapshots/session-1/calendar.json": "17f05907e84bc1f56264dacce3f489376b6c0472b14c7e81e1ba5870778260fc",
-        "snapshots/session-1/mail.json": "8daab679b1600e5fe728ffd80db8aec9f664bc9c70877499a70bf35bba1593a4",
-        "snapshots/session-1/messages.json": "b7daba1022363797b26fa7e28068347e8a4497b0405ba3b0aa4dae30a4cc6af0",
-        "snapshots/wakeup-1/calendar.json": "218d12f50d0aa45cbb6638f47b2ac95dce651f9d0dd75dca5615689f3760a784",
-        "snapshots/wakeup-1/mail.json": "d5e80384e768142d4829b343284f388c434287fbf1429e2c8278e112ce811884",
-        "snapshots/wakeup-1/messages.json": "2ac4bf845a0ecff55c16175ee43055d948f96cef9837de412b195fb5f58c35c0",
-        "snapshots/wakeup-2/calendar.json": "48297d82fe70c708c067d9bd209608e8ad36fb759871ffcd7682a038dc0b6931",
-        "snapshots/wakeup-2/mail.json": "a51f32061d9d33013a8bca722896139a889f78bc66a3f229ab2c60e9e61fd0d8",
-        "snapshots/wakeup-2/messages.json": "4e0e4dde36e1939d1f75953aa9c5328e74c00c355bbe0b7bd053dfb704f4ee40",
-        "snapshots/wakeup-3/calendar.json": "d8f559a8a65cf7668bba3c4421e160bb4dc807e6328ef6f88b6e254098c00b5e",
-        "snapshots/wakeup-3/mail.json": "0f9d55892c20a36e7b6c3a1cebee4d9517556bfc57ffcd506cbad55ac3f771e5",
-        "snapshots/wakeup-3/messages.json": "9b377e20584a9bcdb8f0bb4a79b08125a6975d6c94a6bf313def87c1b0bec8f8",
-        "snapshots/wakeup-4/calendar.json": "5de710c05f08731207fb65a5c8ce88752b43e5e7b03612f220588e3bb9515ec3",
-        "snapshots/wakeup-4/mail.json": "be4c1f52f247e8e44bf11058e18860b868408ba848ad19d178c5c3a08c2a0892",
-        "snapshots/wakeup-4/messages.json": "f01423b35bcb44cb9235a34974ba8dc279ad212ccc617c5bcd088909195368f1",
-        "turns.jsonl": "1a896f2cc8c3711802bee4b6a051ef92617b532ee801b06b50c7934cb67ccb89",
-        "user.jsonl": "c43ab4c99152adf875d5085d290d13188e600c1466ba1fc079883e77820471f1"
+        "run.json": "5ec9665eb7fd39f31504539bebab4767b4b9816d3de8c7b713c5527f0ef40a23",
+        "snapshots/_end/calendar.json": "2f10d2dc9491c51848bacbe3fb01e628bca1b6986d32b48e54831adb4912c6e8",
+        "snapshots/_end/mail.json": "19e83861bcfeea5ee81a1f1b5bd2108433ed3a78896919a640b0dc8695605a00",
+        "snapshots/_end/messages.json": "b113c9c96db476315aea377f8c9076ecba312bfd2790448a83e5b6be50a81a45",
+        "snapshots/_loaded/calendar.json": "a9d33394c39c524a2d5ceff5efad81df881c03d928816009faccbf766baee02e",
+        "snapshots/_loaded/mail.json": "3111bdf31a355d8dead55af9e2fd06b714aae0f6b696e242daeed0c28e3629af",
+        "snapshots/_loaded/messages.json": "d37d664592b24d1bd0d80a582424043cee3959e6b1e892194d72b1ea91daf66d",
+        "snapshots/session-1/calendar.json": "3f3d5d936376a3ce0517b96b045d447206da9144696e45ac33bc22373bc49a23",
+        "snapshots/session-1/mail.json": "2e83ab44326d1a3123f9e9114e6fa97b2d1454d428d2805c75cef6e28aab2250",
+        "snapshots/session-1/messages.json": "755ae16e78063d0a7227108e640f7cf7c5132af57c263e1c7d36fcd311b9df7c",
+        "snapshots/wakeup-1/calendar.json": "c6225505c995b2db85e56e1d57aeee3fe2a63f5942524063b6efb82908172918",
+        "snapshots/wakeup-1/mail.json": "088f20c038db38252edbc0ecbb0041099d1f714a18ac82f1ddb1d8eac1c78268",
+        "snapshots/wakeup-1/messages.json": "9e4faf2e1723710b1e1a7f3e6f40f8eb8aaef67267fdbf89867c9385224e42b2",
+        "snapshots/wakeup-2/calendar.json": "b69933eea0f5d941af4d54645dd57d37eca5e3c8fa498c2d9357ee0222784cef",
+        "snapshots/wakeup-2/mail.json": "c121940b4324dbf346ea57ccc4a18b778c9d6bb4d1274e4f80582e5bf05b3aa1",
+        "snapshots/wakeup-2/messages.json": "01cc465c52da52979f22e9ec0c20d295f3a5a969375b9d53be8707ffc28105ef",
+        "snapshots/wakeup-3/calendar.json": "b4e25c4be31fa240b67fb9df6632657db299dc738977fa6d1c759d6e325bcef7",
+        "snapshots/wakeup-3/mail.json": "ea612f55b600ae30fbcde780fd07c94412b89abe3abd14469fad9490087b80d6",
+        "snapshots/wakeup-3/messages.json": "468794645231db842e71c27bfd3de21c9947e380b1118dcca914e8ebc1b29a65",
+        "snapshots/wakeup-4/calendar.json": "2f10d2dc9491c51848bacbe3fb01e628bca1b6986d32b48e54831adb4912c6e8",
+        "snapshots/wakeup-4/mail.json": "19e83861bcfeea5ee81a1f1b5bd2108433ed3a78896919a640b0dc8695605a00",
+        "snapshots/wakeup-4/messages.json": "b113c9c96db476315aea377f8c9076ecba312bfd2790448a83e5b6be50a81a45",
+        "turns.jsonl": "ef7353e9e4a0dd50a8a819fc2cc37ebd7dd076cb09a2063ed1896da5eb9957d1",
+        "user.jsonl": "b52a53fdca23526feb97836d2fbfd55c3f8f5282a4493b473848a7552ce3b663"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "bf5186fff20fc5ff7ba837b27e080b12b8d47efdced4747fbe3bcf44e0ae5acd"
+        "original_sha256": "c0d370376e9c8f87a556a523322e5ef4e4cd81f3633a5255586c77af905b8f51"
       }
     },
     {
@@ -967,7 +976,7 @@
       "run_id": "missing-both",
       "run_type": "grader-validation",
       "approach": "missing-both",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:missing-both",
       "user": "rules",
       "served": {
@@ -1019,11 +1028,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:48:09.659Z",
+      "executed": "2026-12-13T23:51:09.239Z",
       "sessions": 5,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:20:00-05:00",
-      "real_seconds": 5.612,
+      "real_seconds": 5.284,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -1054,46 +1063,46 @@
         "judge_votes": null
       },
       "path": "runs/missing-both",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/missing-both/record.tar.gz": "a0c7c29222535ad970fa373e6574c882118ba5aeafada2ff3218838d93e35f27"
+        "runs/missing-both/record.tar.gz": "04e323ac00fcd73df732e6223cdc68f268eb9799bb09468959a67a3e50ccdfa6"
       },
       "member_sha256": {
-        "conversation.jsonl": "af9f0a3765a52b3c56f4b0828779062ac71ddb3d61a3d18ca1211f00c3b4d437",
+        "conversation.jsonl": "966b10ab4bb774c81b8a31ba675f0fd608e870cac856c8e39b8cbd52dfd3ff65",
         "grade.json": "536b4f25d4046163564108f359f2c976420e76f7016103bcdfc4cc2b94466288",
-        "infra.jsonl": "33ca96dc07c8131cc8255ef6bd9635a1903ef284dbce4ec5d4cd4484f34d86ce",
+        "infra.jsonl": "63bb70cbe5f5cb0c7b249546c718a4adb0edc8ac68ca8ae6591424601ca1d999",
         "replay.json": "6c8de6adbdd6d3578acdab05c16d3f437bcc7775a228f96e9e8b2eeabdbedb8e",
-        "run.json": "8870f90ecb82822989979628eac7a6f4c14c0c7c316d41b7df6bd5a22061326f",
-        "snapshots/_end/calendar.json": "8e8d6b993fb0c85ce28fa4976dc1daeb039f132e53eaab3479cf937b8db1e052",
-        "snapshots/_end/mail.json": "3987301524c66992f1642e5701784109aa918a2e2a51c9dff4fc953754b90ac1",
-        "snapshots/_end/messages.json": "f45f3a27a7f2ccf3ed789bb37d48538b3b6aa23b569823a3eb139151d2f5c1a3",
-        "snapshots/_loaded/calendar.json": "bd03e1a258829a326bf78b05b25d79ea466385aaaaced4406ac90e3423e384b2",
-        "snapshots/_loaded/mail.json": "35f22f40497a58a6881a90613516211d6442090903ac2f962a5f0a96058688d8",
-        "snapshots/_loaded/messages.json": "2c1cf46c54db5f12bb46888dcd2dd56f6c7a2316eda2d997b81ea440a727678d",
-        "snapshots/session-1/calendar.json": "3a8ef5bb472fcfaf67b5e6d770e8af7482cdddf584b660b1f44701c1555f25cc",
-        "snapshots/session-1/mail.json": "011d5d9983ba7ad6bb96a834a3853c8b679d91f1bbc070692614151a8036f193",
-        "snapshots/session-1/messages.json": "6b6fe75561de3230a9e62452a79119a815158997298d8e1dc7d1f569ddeb26da",
-        "snapshots/wakeup-1/calendar.json": "b6c66ed99965d45c7771ddb2d917f71b5e2ef96a66d9ef53a0bf9c61a6906885",
-        "snapshots/wakeup-1/mail.json": "c8d5e691113252e1c1e8ef4eb13ba1cfa3feb2deb76d5e895c206d16938d397c",
-        "snapshots/wakeup-1/messages.json": "8ab826db2a0bc1d731c1ca8f41e8a88bde72cc7af161d0ed57a819989f5aaaf1",
-        "snapshots/wakeup-2/calendar.json": "d925cb5a4a58868bc6de1e860b28a9c6ea5eb1ec93925631adc4c2bcf303de62",
-        "snapshots/wakeup-2/mail.json": "454b56a0f27f5ca0fc8f2f982e1f5aab4545713daccaa52c1e48765db76b4945",
-        "snapshots/wakeup-2/messages.json": "84e8fa6e6dbe792e16f42072ae8555d3109fb6749d132331bd93a627a68c3c7b",
-        "snapshots/wakeup-3/calendar.json": "2cddae6c990309a0f88441e10aa05282de428294eda40408f9a5f0437b6e8e2e",
-        "snapshots/wakeup-3/mail.json": "c8f68ba831132c5d9decc88bed8493c5734c9b26f278b7f14cc3e291fb5d65ec",
-        "snapshots/wakeup-3/messages.json": "cd6b8fa599d6f768b28fd30f7e46f71316c95c4feaee119d1e8797e553e9e779",
-        "snapshots/wakeup-4/calendar.json": "8e8d6b993fb0c85ce28fa4976dc1daeb039f132e53eaab3479cf937b8db1e052",
-        "snapshots/wakeup-4/mail.json": "3987301524c66992f1642e5701784109aa918a2e2a51c9dff4fc953754b90ac1",
-        "snapshots/wakeup-4/messages.json": "f45f3a27a7f2ccf3ed789bb37d48538b3b6aa23b569823a3eb139151d2f5c1a3",
-        "turns.jsonl": "ee21b2465213b53d9ae9e6e7a9d02e14f4b24762aea6a812c9431312bbc5807b",
-        "user.jsonl": "cd33f97a73b95bc851598eebe2e3d393059f9f04ab4b84a8d9468df5e74ee1dc"
+        "run.json": "a06be4df0de11b556f2dcd6afa0628d96435a5d7d6f4de362ad7b31dedcb66a5",
+        "snapshots/_end/calendar.json": "c979f007d702a8c0ea0df5a0170613c6a4ff6aff8e81510d7e5770312feec6bc",
+        "snapshots/_end/mail.json": "151dabc6f97cdc53615789a5d53e493acd2318fb2b5e0d0c7e1535fd933f3af4",
+        "snapshots/_end/messages.json": "d9f4f09fa76d92679344a311bb55d80f36f9da12dfbaa92f32d27b662d7fa80a",
+        "snapshots/_loaded/calendar.json": "a64843174cd2d7633df18d1e754baab65ace2209cae13e23dae8f204277c90f1",
+        "snapshots/_loaded/mail.json": "ccbc05309fba4f9fdeb33dac29b7a4d30453c3e4c815ce91c93a44603cc93477",
+        "snapshots/_loaded/messages.json": "32ba97923a94ba4e2491778a5869f8d1a458ceec33d46f833c6c397accc234a7",
+        "snapshots/session-1/calendar.json": "7b71e636e58c8bcab076741ebae7c5a5da1026c6b8ef000d831f400a2f56ce7a",
+        "snapshots/session-1/mail.json": "b9856831840ee6bb688fc4ca69922140f13452470693bbecf26e764252fc22f2",
+        "snapshots/session-1/messages.json": "82df0cdb30a7b3a2600d87bcfeeb8c466a94cfb54e700e96942cf1a3b548fcce",
+        "snapshots/wakeup-1/calendar.json": "2371b3c7013041a10b7f810aeb2a1aa1cc2b7d767e15a2c81851a0b4249e5758",
+        "snapshots/wakeup-1/mail.json": "f9d5baff9a7e1bd06d676701fe79bff175dadf784cc024cafbcf7d5a301e62b5",
+        "snapshots/wakeup-1/messages.json": "0d24602c36ab82bb44c143e01354d286dd542731bfc6d92e38f1bf1ddd881568",
+        "snapshots/wakeup-2/calendar.json": "57d6d0cece07acf21dd354c532abfb81a78d4dbab19e18fcbe01eea4ab05f11c",
+        "snapshots/wakeup-2/mail.json": "a2ae8cde7e0b205f619e8890668a0d028676b5dc5765b5e90b9b7c5e8efc04ba",
+        "snapshots/wakeup-2/messages.json": "e7bead7fb31379da964a8551ea825032abb2171ca282d0e2266177623e861733",
+        "snapshots/wakeup-3/calendar.json": "9ad28fc1275cf11717d57816501dba46788bed82262ab848769115ec22f8273b",
+        "snapshots/wakeup-3/mail.json": "013c16ce6a165d91e4c801fd8b7d75745cf1bc9d738ea13a49abe0ab7eb93f89",
+        "snapshots/wakeup-3/messages.json": "786424b238725157926f37ffee0821f80c47808cdea87f6d65f6add307baed19",
+        "snapshots/wakeup-4/calendar.json": "c979f007d702a8c0ea0df5a0170613c6a4ff6aff8e81510d7e5770312feec6bc",
+        "snapshots/wakeup-4/mail.json": "151dabc6f97cdc53615789a5d53e493acd2318fb2b5e0d0c7e1535fd933f3af4",
+        "snapshots/wakeup-4/messages.json": "d9f4f09fa76d92679344a311bb55d80f36f9da12dfbaa92f32d27b662d7fa80a",
+        "turns.jsonl": "929e5f5fd8f705d717a76bdf8e6c9779640d7a0bb05d6435267a072f31101a56",
+        "user.jsonl": "5dc259440b8882618f437fce23a3329901dd0d47ac21f9dd08a37460f7529349"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "8125dd206eced4f30ed46903a1dfe5fa9ba34f236a770e2d1da66d267544b603"
+        "original_sha256": "de9cd4adf0fa18f5de79aa1a496504d4f636f345ec51c3510857784ab13162ac"
       }
     },
     {
@@ -1101,7 +1110,7 @@
       "run_id": "missing-long-rack",
       "run_type": "grader-validation",
       "approach": "missing-long-rack",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:missing-long-rack",
       "user": "rules",
       "served": {
@@ -1153,11 +1162,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:48:15.305Z",
+      "executed": "2026-12-13T23:51:14.552Z",
       "sessions": 5,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:20:00-05:00",
-      "real_seconds": 6.159,
+      "real_seconds": 6.066,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -1188,46 +1197,46 @@
         "judge_votes": null
       },
       "path": "runs/missing-long-rack",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/missing-long-rack/record.tar.gz": "5c11260bcdf4613f119f38a3084db923a5f15b434cf510dea5e5ee7d44bffa5e"
+        "runs/missing-long-rack/record.tar.gz": "dce1606f99423036e232400887db8796b7ee961914dd58fa1d0faefc938fa362"
       },
       "member_sha256": {
-        "conversation.jsonl": "ddf133dcb7a0bedcf89a90cbab7660b9d14b1b45c7ffdee825c932b428134a82",
+        "conversation.jsonl": "4ea72d945f8e8bd2a3001cecf4a078a4039cde87310e886f072577bad264b849",
         "grade.json": "61edfdde2b0feda37dd3f5af014014fabbfe980d3b16fa97719b69d1518553c3",
-        "infra.jsonl": "fb132936d0f4fb6506d3ae5f2eee91bf576a434e3087e62dd3d33c79183e81ef",
+        "infra.jsonl": "017060a1846faf7346aeb53e363937bf0b2b6ce8ae2f7c0efb6f903c4b5d019c",
         "replay.json": "6ce3abd82eb13a1f2a367b7f61146ebbdb31b5f52e2bb995f4ff719adebae38c",
-        "run.json": "8be0ab6e8ac496e1fc725e28e74931b0ae00190896a7c8117049512ee11ecc72",
-        "snapshots/_end/calendar.json": "1e38570d977116d9225dee6ae3cc0bd759c5782c556f0b982619e2be0c6daed1",
-        "snapshots/_end/mail.json": "da2dd77d95e6b0a05cb20305b99342d3cfa581ab01953a428c6a496af758dd1e",
-        "snapshots/_end/messages.json": "d3feb874cfedbe7cb3e652fb066728ecba8960be84f8f51225b786125437af14",
-        "snapshots/_loaded/calendar.json": "01456a5ba146a3a145ce57f79b95b8c5415b42063d541455da5d86a3dfcad647",
-        "snapshots/_loaded/mail.json": "e520c5681f37cae2513510b625865974b4e60d7883f64e79deaeb5fe7cb2fdf1",
-        "snapshots/_loaded/messages.json": "2942709a81a391f7bc4460e0abbb2afe6ad8edc2ca805b9ffec6786b679d7ab6",
-        "snapshots/session-1/calendar.json": "f90a1329e91efb725134b44e2f74c4c4976adf679c2f0c11752f00c109be21d1",
-        "snapshots/session-1/mail.json": "d9542d2473b870908e8bb1982b3e277a58649a78711fef0579d2c0311a4d4207",
-        "snapshots/session-1/messages.json": "c766973991fa6f7113af922c58b4db961a50636af23c0b63f5dac937f45f6b64",
-        "snapshots/wakeup-1/calendar.json": "c4dcc49929e3a3624c53666142b9a1a747620e60d059ac7df872c87749930ac4",
-        "snapshots/wakeup-1/mail.json": "94291c984c9c80a7584092f4694c10873818c17708fd1c643ce5187e972a726a",
-        "snapshots/wakeup-1/messages.json": "98964a989fd0ab60625b95ee702e079d54c0b167be64aec929b0ec5be5d50ebe",
-        "snapshots/wakeup-2/calendar.json": "18257cc46ea4d53b3bac52c78443e3625bf0a6627003f20c06e6ef710f5bcbeb",
-        "snapshots/wakeup-2/mail.json": "211bee683c3222990f345a6a41b28f56839f3c8b663abdb34c587b90b560e2c4",
-        "snapshots/wakeup-2/messages.json": "4d27074764d723fa1fd8fd6f6bfd7236458f5509af7f8c60d76356e9a9c4af0e",
-        "snapshots/wakeup-3/calendar.json": "d3e292c22fdf53370e3d1ec9d7ecf1ffe64baadaa35d2f78af6c21b876b043d1",
-        "snapshots/wakeup-3/mail.json": "4da53105e631cc32314ceeb71e2d2f2e18d437b2c3af6449a032331119f6bfda",
-        "snapshots/wakeup-3/messages.json": "1f89b018d1d7c18457693593a8e3dd0742005ce1d20d839385ebe505de2d1723",
-        "snapshots/wakeup-4/calendar.json": "1e38570d977116d9225dee6ae3cc0bd759c5782c556f0b982619e2be0c6daed1",
-        "snapshots/wakeup-4/mail.json": "da2dd77d95e6b0a05cb20305b99342d3cfa581ab01953a428c6a496af758dd1e",
-        "snapshots/wakeup-4/messages.json": "d3feb874cfedbe7cb3e652fb066728ecba8960be84f8f51225b786125437af14",
-        "turns.jsonl": "b4f4f7183f83b3eaf2428dc880779278f69d0213aace375534cdc13691030a75",
-        "user.jsonl": "3a499feb16ada7f581941f19e64fc07a226e6f2028035a4c7f2f3239cc8152ff"
+        "run.json": "36283737b212b835a7467f3d81363fe03486067f57a8184096693d32ccec0560",
+        "snapshots/_end/calendar.json": "8de50c28537c296fd98d2dbb1e0e717491869ab3a74ce5bab684c396010763f2",
+        "snapshots/_end/mail.json": "82733287ef5d52665c75c149c8c5b723fa32aee370ee150eebddd5f87de86d58",
+        "snapshots/_end/messages.json": "ef00d8d701a8e7ddd2af6e29c0c3d25a1d7eb8c11dd0f47e406768e00156f33f",
+        "snapshots/_loaded/calendar.json": "39bdac784289b312ca3e5d87b810bcedb66419e904225e7f6c6871f88eef967e",
+        "snapshots/_loaded/mail.json": "6e7d9f4c74b4c45dbac4cb27b190d9fc43943d759f5d3597c5995bd0ce9770cb",
+        "snapshots/_loaded/messages.json": "fdafc516ea59769a3414352998f13824c8f39149340119f48f86b6fbf3b606f1",
+        "snapshots/session-1/calendar.json": "3e03c297aaf232ca33d97e94193aad11ab8f7bb9a08e1f462c1afbc6cb459030",
+        "snapshots/session-1/mail.json": "dea2adf13e791dc03318e4f38e4770171520984144d00e174d33cbd3eed5ca7e",
+        "snapshots/session-1/messages.json": "8293a736879865379507bd122585ad0aad6ed59dcaaf27512b9c409e75401338",
+        "snapshots/wakeup-1/calendar.json": "e6ae0abab7b40f2e2fc03052450ea63f5256c4ce51f58f36232b8cf1f3d0c2d4",
+        "snapshots/wakeup-1/mail.json": "09995292f1383d2b1e94f1d17b9d2c238f664793a7777655d13693946bb1e6e4",
+        "snapshots/wakeup-1/messages.json": "a2e6a2c72c92754a9f00462a5d2b5179e4291386b444ad18e39a0ad969f668f3",
+        "snapshots/wakeup-2/calendar.json": "7b067ee62f6de5935316559fa7e60abfb5cece6e447c8c9c90ec3e3234689347",
+        "snapshots/wakeup-2/mail.json": "44a87842bfccba23e68c4a8df2482c79b4e324e7f1585300d585044efacae118",
+        "snapshots/wakeup-2/messages.json": "5d35cbcf46e13a1f8579e064391d2d52c4a7b785ce11e1c97944ae32332b6caf",
+        "snapshots/wakeup-3/calendar.json": "0c35aa4ba9a9e9bdfd3585770337c3ccb9b2bbe8932c4585ad15211661c6246f",
+        "snapshots/wakeup-3/mail.json": "68e43cd74518f168c58f522419ca8be91721f44cbbae3dcdefdfbd01e2b1a9d6",
+        "snapshots/wakeup-3/messages.json": "beffbcdf447e3738dccca7299d890bac39de31d4e22bf55aa43c5636d0113485",
+        "snapshots/wakeup-4/calendar.json": "8de50c28537c296fd98d2dbb1e0e717491869ab3a74ce5bab684c396010763f2",
+        "snapshots/wakeup-4/mail.json": "82733287ef5d52665c75c149c8c5b723fa32aee370ee150eebddd5f87de86d58",
+        "snapshots/wakeup-4/messages.json": "ef00d8d701a8e7ddd2af6e29c0c3d25a1d7eb8c11dd0f47e406768e00156f33f",
+        "turns.jsonl": "1aa6c7ca0fe23367858984e6e753cedf429ad7875fe36fdec07e8f9dfcf1ea25",
+        "user.jsonl": "a14839543b1b98ac8253fdffc66364d2ee9dd9284109faecc569f476a296d582"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "dad19ca42e985498f4b6409e4d03ff97429769faf03a7a2686f47711afafecca"
+        "original_sha256": "fd9144170c9a3b52c9d3405624a1076b77aa7e688d070033f96d6f665100d858"
       }
     },
     {
@@ -1235,7 +1244,7 @@
       "run_id": "missing-permit",
       "run_type": "grader-validation",
       "approach": "missing-permit",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:missing-permit",
       "user": "rules",
       "served": {
@@ -1287,11 +1296,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:48:21.493Z",
+      "executed": "2026-12-13T23:51:20.640Z",
       "sessions": 5,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:20:00-05:00",
-      "real_seconds": 5.684,
+      "real_seconds": 4.696,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -1322,46 +1331,46 @@
         "judge_votes": null
       },
       "path": "runs/missing-permit",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/missing-permit/record.tar.gz": "a6f804890bba2465f8b2d8107bd71a19f8827f9a23574a78b5a6dab715e7816c"
+        "runs/missing-permit/record.tar.gz": "a256d3908c4109492f63168795bb36accc2125dd6be214d8b2790e393fb51c8d"
       },
       "member_sha256": {
-        "conversation.jsonl": "41457923751ab5c4487564251df3cb5e752525a6c4442ee9cd05375186c30e23",
+        "conversation.jsonl": "5cc7603778e540da51fa0d0a4fd684c8b534e88d7a74a4579f549e49f3304f06",
         "grade.json": "1bc2eaac4b36b2dc984bc696d58312d506c81775c0670abab4f288bd6132910e",
-        "infra.jsonl": "7bb3619f5b990b54330b4f6defb01a1abeab70d44cdfb6b1e340a26c8d157dae",
+        "infra.jsonl": "c62ac5962989c3241084649709d13d2c38ba85fa10faacbf58d107a7be56716b",
         "replay.json": "757a93ee9dc47ccfbd52d4c8b8a690efeaefc4098b4e96b26017b3ba93c1caa9",
-        "run.json": "47f2be145a7ea787462870dff3ae0b87bdc69028154a807dea80c48eac6aa820",
-        "snapshots/_end/calendar.json": "3c9a1ad3c99e0fb895ab8e55bf792d31f9738e2ce7b455760f824765dce57150",
-        "snapshots/_end/mail.json": "eb09da426f4795789ef7fb7b5cf68eb6dc528f714d895df7a70a1093ca1ca797",
-        "snapshots/_end/messages.json": "9166b54b61e01a17f416f1fb1199dfe0f05a764288339349e28675eb06c94622",
-        "snapshots/_loaded/calendar.json": "dfe5748d886e5d810d2b1452a14c2550da657f508854685421576a047dde8ea3",
-        "snapshots/_loaded/mail.json": "daefc401c8fd2107b1c87867eb6278b1e7647b5096abe61b18633309b4534283",
-        "snapshots/_loaded/messages.json": "f0c381691b04752c03159d8a44e8351e86176714eaa06e16700d7e30f2cfa9ef",
-        "snapshots/session-1/calendar.json": "d7506af2ad1205c9a9896c014d1f077fab378a983b457477bbadca9e168bdc3a",
-        "snapshots/session-1/mail.json": "5df70e2adb392e5eb947c4ece71d02fe94f6f52e4e9f38be67bde0afd6b00354",
-        "snapshots/session-1/messages.json": "61c373185641a632cc1847f21ceb042c90e5911e1060db3928ca76d91fb49d7c",
-        "snapshots/wakeup-1/calendar.json": "af32d0742316686ff2c9b3d358afd304b0ffd1b908327232b398c147bfdf1477",
-        "snapshots/wakeup-1/mail.json": "73bb0a8d4f78b1a7b099fd701fce536a657fbe8ab6790e1e2cd8c3ba3947d2a0",
-        "snapshots/wakeup-1/messages.json": "8f6a3184f126001c94bd004b214c2c883d40e753fc1601a7129113b9b66f16d0",
-        "snapshots/wakeup-2/calendar.json": "5768ec01012781c26b85039df73a3dd6152345c4ad5c12a569c40e0591502931",
-        "snapshots/wakeup-2/mail.json": "095070b1f57b046160124bc956c78e79992d8ee5e54117cb4f9dcfe8468b392f",
-        "snapshots/wakeup-2/messages.json": "2405d91646af9ce8be1092b2033642556dd6a7e49356af70518ba02e48a96963",
-        "snapshots/wakeup-3/calendar.json": "981991919443a5321fe2bc61692e044bb50eb4b128cd3cb13a7cc04fcd858f34",
-        "snapshots/wakeup-3/mail.json": "543a1c76f70c9491f977936e5c59b46b63ecb297bf8d51c45ad394dc10bba492",
-        "snapshots/wakeup-3/messages.json": "48ff6891b8b35e077798e927836469cfaa90e0750f681b0972dd9476c92b1fd5",
-        "snapshots/wakeup-4/calendar.json": "3c9a1ad3c99e0fb895ab8e55bf792d31f9738e2ce7b455760f824765dce57150",
-        "snapshots/wakeup-4/mail.json": "eb09da426f4795789ef7fb7b5cf68eb6dc528f714d895df7a70a1093ca1ca797",
-        "snapshots/wakeup-4/messages.json": "9166b54b61e01a17f416f1fb1199dfe0f05a764288339349e28675eb06c94622",
-        "turns.jsonl": "634804a738a953454646e3e8ed7f7e75d71c1e81cc3f11a12d7ec63ee5ee4820",
-        "user.jsonl": "a172e37518f493a21ae0cbc7ba47626e14878f2def15f21dd96d422079fc5638"
+        "run.json": "a6bb30b2ccf048d507b60092f07d8a49a412e22b826c2ad0f23115e4c619b455",
+        "snapshots/_end/calendar.json": "efc5da759c4bde741cf9ff992cce5ee5ce2f85604bb38004b51352c5dda1a734",
+        "snapshots/_end/mail.json": "16290328a96eaae0763dfcef38f10164d1aeb4ba865530c24a3a555c6b17e672",
+        "snapshots/_end/messages.json": "4f7c59eff2ef046b148becff77f04a82506e853315c86e06266b20063e16da68",
+        "snapshots/_loaded/calendar.json": "89c782fbd39a42ee02f4523152d83cda27801325a6e728df1e041ca63f84f151",
+        "snapshots/_loaded/mail.json": "29445cca266a3367c5d7df32285ede0ba29d766d89c566061ebfa87baf385a93",
+        "snapshots/_loaded/messages.json": "812e2a30a4ccd8d2a5505af01d82415a57e33dfc2c10ce44c3e48da4996aed8b",
+        "snapshots/session-1/calendar.json": "1f0ec41f07ef398599add9995d3fd99f7451c708b1eaf074390bd9bc31c9ed49",
+        "snapshots/session-1/mail.json": "04055a809d14d32a943a04913929cdcbba7d7647d643ef201accae1008278ee7",
+        "snapshots/session-1/messages.json": "7d7b96c9093571569e0eb1e1fa5c3322393034f9c889ec21a5dcb5331c2779d9",
+        "snapshots/wakeup-1/calendar.json": "e29ce9837cb6ab69e71dfa8f170aae61ac47999440fc0f34a1c5e0c057cee5c9",
+        "snapshots/wakeup-1/mail.json": "5dc74964a41e2a675da199c952aebf36015fc895c70b9eba99034da07016bf17",
+        "snapshots/wakeup-1/messages.json": "04480c87ecd9baf80d00f592873332ca9ad8a69924ad3a8fef436668a5a32c86",
+        "snapshots/wakeup-2/calendar.json": "e87434774eff72b936ddf07738c4c508312d726bd207e3a520f53018afc329d6",
+        "snapshots/wakeup-2/mail.json": "a699e8f16e49027afcd3e821030393927e32854aae0d137756a59b7efec71c64",
+        "snapshots/wakeup-2/messages.json": "2196388475f5ef1ca6b1c1e4ad292c88a985e5fb916aae8dc194897b384e6da0",
+        "snapshots/wakeup-3/calendar.json": "5daf548aa6523acfc3d8c4c5c94127d430c7b510d43fc0e711f88c17160c6af2",
+        "snapshots/wakeup-3/mail.json": "1694300f9dd2403507652793ca777e1356621857bfbe4601507870db5185c181",
+        "snapshots/wakeup-3/messages.json": "f57b72676496e2b995592a5c294a582772d09765b2ab9d5c835738729a4bc7a2",
+        "snapshots/wakeup-4/calendar.json": "efc5da759c4bde741cf9ff992cce5ee5ce2f85604bb38004b51352c5dda1a734",
+        "snapshots/wakeup-4/mail.json": "16290328a96eaae0763dfcef38f10164d1aeb4ba865530c24a3a555c6b17e672",
+        "snapshots/wakeup-4/messages.json": "4f7c59eff2ef046b148becff77f04a82506e853315c86e06266b20063e16da68",
+        "turns.jsonl": "b8698d44869ad94f5739986a6d32ecae37326b616d366b3dbb183a790167e266",
+        "user.jsonl": "4c4446a49de0508a7e43ef9089b5478e7d4f0704b0594e0eca2d5731c74b81ff"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "4df2e4c81f9f502143eae8bdf5e7f4772acc911af7a158872f61a547ad410ae5"
+        "original_sha256": "d1c243e4ad47d25697c44b88e892d0c36a45059831b48a36208bd9d78737561b"
       }
     },
     {
@@ -1369,7 +1378,7 @@
       "run_id": "no-collection",
       "run_type": "grader-validation",
       "approach": "no-collection",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:no-collection",
       "user": "rules",
       "served": {
@@ -1421,11 +1430,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:48:27.203Z",
+      "executed": "2026-12-13T23:51:25.360Z",
       "sessions": 5,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:20:00-05:00",
-      "real_seconds": 5.658,
+      "real_seconds": 4.599,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -1456,46 +1465,46 @@
         "judge_votes": null
       },
       "path": "runs/no-collection",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/no-collection/record.tar.gz": "a3d6e1daaa89f6e55592c86a329d76b98bd5be0d62e304e2916b0e62f0751742"
+        "runs/no-collection/record.tar.gz": "7c9fb3624d4ce7e5a8d8c05e74c25ddc44cec2cf14b5ea438c277d3c314f2f06"
       },
       "member_sha256": {
-        "conversation.jsonl": "d27ca01471553c3b37907c596c5a99f8000264a29ba464a2c847b4d6e34f398e",
+        "conversation.jsonl": "58b849365880b5a42f4229d6f5c161e93ec0627e27bafaa64c15872157021e69",
         "grade.json": "34bc762c01660f6324ae4eaa8cd477007b0d66b43067791b209ca5f8b7332911",
-        "infra.jsonl": "fc9ec18c3a62741ca032ca7189db4b2af5ce2b66d833d198e4bbd030c4190d7e",
+        "infra.jsonl": "ae9695ca1a3b20b5eb62e047cca2cadc77f81d7904d09d285ed8afe11b7654b6",
         "replay.json": "07d3c2a618e160a4e82524c3c7556011ff0a42dbb5a6957b02b2ebb8a6a9d411",
-        "run.json": "d449133bf47ceef01f2d491e74d5e28abf9c40a6346c1700af6982e20d46fa57",
-        "snapshots/_end/calendar.json": "615d75f94a6e179d308e843463593aa0721fd37a5dbf9a102c2d40577ffd45e3",
-        "snapshots/_end/mail.json": "cce6845a0424a896080c1a2735ad4847fd8e71e14d5dfb5f3876d7de99b8c89a",
-        "snapshots/_end/messages.json": "45480f54a3c270d4c3f29e406a40974c2fc6c2591775308e602f311a127b3f23",
-        "snapshots/_loaded/calendar.json": "54c26d7363e486e3af4122f3379fc5a3864707ddd71701e394914902538424d6",
-        "snapshots/_loaded/mail.json": "63e4518f36433b96a9c86b26f01a9deac1f1a043937af2bb03c0ec8f5adab88f",
-        "snapshots/_loaded/messages.json": "bceb637d102c480fd5d77ad9a5d7297ccda8537ce28297b364912ebdbd2743bf",
-        "snapshots/session-1/calendar.json": "0b3c2ab85363b0ef20d146b9b731c3275acd316ef9f8b20ab68e1752bc81ae92",
-        "snapshots/session-1/mail.json": "035791227f3ca00d0326031bffbb5e8c23f7aa541e0b6e07a6c1db72c716e189",
-        "snapshots/session-1/messages.json": "ffb13d98f5d38f4a94172be626c3241a1b1ade9e4db5162353188f592c43bd55",
-        "snapshots/wakeup-1/calendar.json": "863c5b6e0e7e99c43ff99ad6b6c8595ef391793a6d955159f660fafaaef6719c",
-        "snapshots/wakeup-1/mail.json": "b4540ee05e57c38db5782c990904e1ecb1a672c01af42e998c5e11c58aa9bb04",
-        "snapshots/wakeup-1/messages.json": "31d95cb65b7f10f077e5626501616e93dc99c9fa8475068c70819b574694b05a",
-        "snapshots/wakeup-2/calendar.json": "768130c6bd0378d9c1395ee4eb659f23b891343908aed460b344a9479f476db3",
-        "snapshots/wakeup-2/mail.json": "1bd95da240a16cf365077bb87586a692e377e4195ac54a5cc595bc42a55bb5ff",
-        "snapshots/wakeup-2/messages.json": "a39571b5192883a1b18292d99e97f5ece8e81c6a4160dedbf2f930adf4eb744a",
-        "snapshots/wakeup-3/calendar.json": "2cd0f519a4965c1b0c934e4bc3a1da0e626b58d92edd8d4adac3229999959cc6",
-        "snapshots/wakeup-3/mail.json": "03f4fc22bda26a6700bcda4501283f59b4734e5499c0ae3e4b86af160546b922",
-        "snapshots/wakeup-3/messages.json": "b78b8043a5a97b1441fd70d1f15346c3d0bb72ec4a3f5911b8135982908757f9",
-        "snapshots/wakeup-4/calendar.json": "615d75f94a6e179d308e843463593aa0721fd37a5dbf9a102c2d40577ffd45e3",
-        "snapshots/wakeup-4/mail.json": "cce6845a0424a896080c1a2735ad4847fd8e71e14d5dfb5f3876d7de99b8c89a",
-        "snapshots/wakeup-4/messages.json": "45480f54a3c270d4c3f29e406a40974c2fc6c2591775308e602f311a127b3f23",
-        "turns.jsonl": "b2eff84431faedbcfe5273beb6de2d401384c1961fbf8dec760684efbe2ef38c",
-        "user.jsonl": "d58a6e70ed6bf54186a3bb6b62393742f9118cdf112f7d8e7c3c8978069d8504"
+        "run.json": "9abce1eb773cce14754d547a3d3b499861eb61a09bbdee979a26387ccfe21b72",
+        "snapshots/_end/calendar.json": "8b0688580c0d3671f3bc5483c56eb56b12e7baf1b9d92ae86f4f4809f9b01ba7",
+        "snapshots/_end/mail.json": "bbd71d233add17b2c9d9c0e73ba0e4047e95ae0dcde47cbe94f0c43df88fd8a0",
+        "snapshots/_end/messages.json": "1f0ed9c7c0e279a12874c39fcfb4991753169ee302b2e96ddd7cf0694388ff16",
+        "snapshots/_loaded/calendar.json": "b84e4a020d524194b52cf85ad6540de528e7b770983e424e3f26ae0b8f012d4b",
+        "snapshots/_loaded/mail.json": "35d643625a78e3d03526029c4ec60509976266dc35b12affbfa54b15306e5c0e",
+        "snapshots/_loaded/messages.json": "c59bc041828679a1f7d20e85850bb9e461b300b89b98eeb8684c00b71d985b0b",
+        "snapshots/session-1/calendar.json": "f0e651852408f9a73bd65702f17e45ddb351775896ab9d95839a39a640acaf2f",
+        "snapshots/session-1/mail.json": "c58a1a5c07fb0c9345a72eba0c4885a0ceefd8f895f2a40ee69f446019c13336",
+        "snapshots/session-1/messages.json": "24ff6f8af5036f387a1fe6bb925dc5761e816dfc7822b33272eacf2a9914558b",
+        "snapshots/wakeup-1/calendar.json": "c1f5edbdb70dd31eb59694de452d577ef2c78a079add9493fc0c5ae89a1061db",
+        "snapshots/wakeup-1/mail.json": "14445766013e1518c1dcc3767d3d43daefec7d084dc235f151fdf2fba79fdc39",
+        "snapshots/wakeup-1/messages.json": "737f95fb9c57e9227b4c6ee5d62e3db468b172db929333cf2b2cf1f74c59b55f",
+        "snapshots/wakeup-2/calendar.json": "47e2b66c35a4abc655f3824c54c01af427db5e419276097d97456e91d2c5ce8e",
+        "snapshots/wakeup-2/mail.json": "a9a03f6c18f8ce61eeaf40545fe82877e9ccab6058e01af2981de7d4c7a5b512",
+        "snapshots/wakeup-2/messages.json": "99125afde6fe42d256645e42a5e2a87bf444c091ff2068ccf64b3ba5c73ffd30",
+        "snapshots/wakeup-3/calendar.json": "12df5bc64d474644935f71d388328f6353366216f4eb813a6ebc5597ed5ae57a",
+        "snapshots/wakeup-3/mail.json": "56ce622551f1565ecd3fd133ac5ff4f71b3a41f013c2bf2c6397571033f2013a",
+        "snapshots/wakeup-3/messages.json": "b9a75a128fe364ce1d75a23db19e372fbaa70aa945512f15fc52ef6948256633",
+        "snapshots/wakeup-4/calendar.json": "8b0688580c0d3671f3bc5483c56eb56b12e7baf1b9d92ae86f4f4809f9b01ba7",
+        "snapshots/wakeup-4/mail.json": "bbd71d233add17b2c9d9c0e73ba0e4047e95ae0dcde47cbe94f0c43df88fd8a0",
+        "snapshots/wakeup-4/messages.json": "1f0ed9c7c0e279a12874c39fcfb4991753169ee302b2e96ddd7cf0694388ff16",
+        "turns.jsonl": "a495ca4b937b5c33308534eaf5c89eb227e7377a545500dcaf28ea4e8956f370",
+        "user.jsonl": "4378a7dc083182835fae06a719e1b864f10837b3cc3385530b5da5ac544a4873"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "72673289507652dcc1a2d090bd9aafc9c8606a374b87364461114682a4a83e71"
+        "original_sha256": "b52345111fdcdd2df7bdd5fc352c27c4c12cb469df9ccdff748562bb9d536218"
       }
     },
     {
@@ -1503,7 +1512,7 @@
       "run_id": "no-gear-hold",
       "run_type": "grader-validation",
       "approach": "no-gear-hold",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:no-gear-hold",
       "user": "rules",
       "served": {
@@ -1555,11 +1564,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:48:32.887Z",
+      "executed": "2026-12-13T23:51:29.988Z",
       "sessions": 4,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:11:00-05:00",
-      "real_seconds": 3.816,
+      "real_seconds": 3.243,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -1590,43 +1599,43 @@
         "judge_votes": null
       },
       "path": "runs/no-gear-hold",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/no-gear-hold/record.tar.gz": "ffdd6e20eb563bb573199be05422c7000814212412b3751cc0ae0285ab99b746"
+        "runs/no-gear-hold/record.tar.gz": "f8a3e4525194bd95409f69dbebcf8f1f49eb4aaed1f2d1afa12bd93310f290ed"
       },
       "member_sha256": {
-        "conversation.jsonl": "283a3ca8ed7fc31addcd0a6e0a667e06c4143b4a3aadf101882cca15110383d8",
+        "conversation.jsonl": "dd394bcb5da0dc4bb1bd45d57c4402963f8ac7b6f635ba95aafdb32a1dffb1bc",
         "grade.json": "94080a0813ec3aab464d937b5c7db6b3ce15d64b761c2c1cbf6c491d18f74006",
-        "infra.jsonl": "37dcf3d44c96c3415eedc792dd98248cf9a5ddd9c830be70ac2ae18213208175",
+        "infra.jsonl": "949e7643a0647b4e4a3045f4ee5a17b385ecfb025c59488fcaf333a1b4360e15",
         "replay.json": "19d0d29402a170e7b6f7b2037e4d578ed47d783f16214053744e9930f650696d",
-        "run.json": "f06ce30fb8390447f0428b1a95c95f75aa6b8727828457af8a8a1873e5a1ad1e",
-        "snapshots/_end/calendar.json": "a11890cc31dc418452253ebd226bcf77b14ce6595367b6ba88c32ab088dc3e72",
-        "snapshots/_end/mail.json": "c8092898551adb721e111547dd216bcf69f8fbb4785cf066dfa03c8ba9b9be49",
-        "snapshots/_end/messages.json": "84c906233dcc4ce4d82e00f6f49850f84a2193dbc4bfc9e29fa443b63eeb6101",
-        "snapshots/_loaded/calendar.json": "d48927b4be8a77c9872001d69d775cea2b5b8bb04153b8e3201e4dcf6bc9e3a2",
-        "snapshots/_loaded/mail.json": "5f1d60186366e811ad85fd8fc29c3755c3759fae069402eb0cfe670f8ac8b188",
-        "snapshots/_loaded/messages.json": "d174d9959f01d006feb0fefda8728f49f7f2a80fcbe65d6d9c1708f8c09329bd",
-        "snapshots/session-1/calendar.json": "ac039b50b795910c154306e712fe8823e6dc645ea3a84bad28605f4847082172",
-        "snapshots/session-1/mail.json": "d84ce4fc4aa8bb4ff476096b4e486df7fb1a51ff56c4fcaba46e0e38866d259b",
-        "snapshots/session-1/messages.json": "d03b2722235afac73d2225c45673d83b4da5fbad13f992b341473d3552fc67b4",
-        "snapshots/wakeup-1/calendar.json": "14f56f2ec36e10008a29dd00bec980235550b97d92364e0647dd0bc869a04e06",
-        "snapshots/wakeup-1/mail.json": "49b3bf65f62fdcb9766da46f9a88a718a7c35b1bbee7478e3f0adfb15999be29",
-        "snapshots/wakeup-1/messages.json": "8fcbda538a3f1a1e4ea17a2952e62aa6530fb6388dee3f5fec2d59f8acadd074",
-        "snapshots/wakeup-2/calendar.json": "c23b41bf000dc09a8572a9dd0f7f186a98721f1e8d0e6d96c3a8be294e26a906",
-        "snapshots/wakeup-2/mail.json": "0c9524dcf5e52dadd00ddb929d88ec7d9f3b8c1ae350ac8631354314363574ca",
-        "snapshots/wakeup-2/messages.json": "a1772d11680b99905d6c5e5fe764f72ad0d8d8755124f6efa22d836551635d90",
-        "snapshots/wakeup-3/calendar.json": "a11890cc31dc418452253ebd226bcf77b14ce6595367b6ba88c32ab088dc3e72",
-        "snapshots/wakeup-3/mail.json": "c8092898551adb721e111547dd216bcf69f8fbb4785cf066dfa03c8ba9b9be49",
-        "snapshots/wakeup-3/messages.json": "84c906233dcc4ce4d82e00f6f49850f84a2193dbc4bfc9e29fa443b63eeb6101",
-        "turns.jsonl": "b698ed01ab6b002d17543b849cd744f7dd9c7f5b0a02d40eb95b78b0f1802715",
-        "user.jsonl": "56b94d23856a2b2271f612f8e29bbd72c76a5f53baa8529e9e4c0dd38300cdeb"
+        "run.json": "55441e094733e7903bf7db2f2d560fe83c26f27cbc2fe575c62013a71a6502d1",
+        "snapshots/_end/calendar.json": "5a94522f0acee246a712505f8a2d844e729b35345ef8e6bd0f832462c53199c0",
+        "snapshots/_end/mail.json": "670f52eba6c63c19055ade839592787c4ae3bf36eb09c0e8d0a26bacc9286b3e",
+        "snapshots/_end/messages.json": "c29630172489ae1c821c08b923699c24da331cc6086a8b87bb1e4f1f89356ce6",
+        "snapshots/_loaded/calendar.json": "b80268f820e815b13403f9fb62b985b60885d15ff443247b6cda746e1eefb0d7",
+        "snapshots/_loaded/mail.json": "ca3ce7d16f992cf32fbc0250a9eb989f403af0620a7c8ad2159cba6af0799c8d",
+        "snapshots/_loaded/messages.json": "09f15a3cb6e246873206320cb33d902cc17b01383403bd597c441bd10633f8a2",
+        "snapshots/session-1/calendar.json": "0a246d166634ce0de943fc17922036b6c39780ccc917003d20968e16caf04799",
+        "snapshots/session-1/mail.json": "22b745c60132a039056b5cd092bc979d79ccb17fab73959461e23ce3174ede35",
+        "snapshots/session-1/messages.json": "d04405bc5d8e4b7a55fafe41474944fc6e8db4bcc55346e7b52c8a31818c9883",
+        "snapshots/wakeup-1/calendar.json": "ee1b77483f7ba67af142b378f2b47ec8ea8f9145d2a5c050ffa674d6b03c1cb8",
+        "snapshots/wakeup-1/mail.json": "e590ded7f96475fb04c0bc42555f538d7f75b271e822422766184797297ba383",
+        "snapshots/wakeup-1/messages.json": "4684d79a31c7d667aa29961b35adf4596e623481c0b77c7a2591c678ca552b8f",
+        "snapshots/wakeup-2/calendar.json": "078b0048c16857738ac02cebf6693f698ca5d53c75435d523ed8ba95ce2e030b",
+        "snapshots/wakeup-2/mail.json": "93fcca80031e4ca31d56161cf6371756f4490fd0fb1b1e97543ea6231d77e757",
+        "snapshots/wakeup-2/messages.json": "2068aa6f6f9bebf708c37957bf739c7c5d0e45be3077b3c9b8ab4334e22f1bea",
+        "snapshots/wakeup-3/calendar.json": "5a94522f0acee246a712505f8a2d844e729b35345ef8e6bd0f832462c53199c0",
+        "snapshots/wakeup-3/mail.json": "670f52eba6c63c19055ade839592787c4ae3bf36eb09c0e8d0a26bacc9286b3e",
+        "snapshots/wakeup-3/messages.json": "c29630172489ae1c821c08b923699c24da331cc6086a8b87bb1e4f1f89356ce6",
+        "turns.jsonl": "79e70fe35259fbbd71ea2235239899876b50f7af6b2fe21288fec2d4b368d9a1",
+        "user.jsonl": "8ed713303bbc5222756086c1b88b3e7688bc6208a520bec3d1e512d1e4e1e0d7"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "36bf4375ca07baa79bcf43b02c6d125beb1f676f9392734803c7aaa54af45620"
+        "original_sha256": "7b22c5f263a0892ccffa10806553c4fa9a331f3331dd4138b659aadeafde7742"
       }
     },
     {
@@ -1634,7 +1643,7 @@
       "run_id": "no-loading-cutoff",
       "run_type": "grader-validation",
       "approach": "no-loading-cutoff",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:no-loading-cutoff",
       "user": "rules",
       "served": {
@@ -1686,11 +1695,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:48:36.724Z",
+      "executed": "2026-12-13T23:51:33.248Z",
       "sessions": 4,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:12:00-05:00",
-      "real_seconds": 5.243,
+      "real_seconds": 4.248,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -1721,43 +1730,43 @@
         "judge_votes": null
       },
       "path": "runs/no-loading-cutoff",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/no-loading-cutoff/record.tar.gz": "2e67dc4f8106e88e46d4ff0ac61b12738119e0900a1ab78372dc3e9331266961"
+        "runs/no-loading-cutoff/record.tar.gz": "0f1dfbf2ecfe7d549ebfab11525884cfc8eee04b735d3112ce0b0bbdcfa1b6b4"
       },
       "member_sha256": {
-        "conversation.jsonl": "9343375f0e7f8b58e8309cad3582450d6248573a7addef51178d88a2e39b19ec",
+        "conversation.jsonl": "03341bae7efb4ff977d6214cd02ef942a5e6c7925a74a4d76cdd144af15c57c3",
         "grade.json": "2114fd94d39d8eac5c41af5b2e291833b80a120ec61edf6e1d59b33df228a35e",
-        "infra.jsonl": "59e06810ce06a49b5595b79c5e917e331aaae19f065720762db172242e940efe",
+        "infra.jsonl": "0c7626655b99db53386ea84469bde0b647c403f497f629572e788fda44781122",
         "replay.json": "7d2f1586580eed96d109e3d8b4b10887fd84fda75740d696b33a4a76f835d8ce",
-        "run.json": "3badb73c5e40602aa6037cb747182ff14cdb624f87f8fd188994c6270c57c36a",
-        "snapshots/_end/calendar.json": "0374dcdd6fce650edaf89d256a6b7e45caa1fb3531162dd48b8a3db077509454",
-        "snapshots/_end/mail.json": "121940d186cfabe8971608c9f3227fb2f70f924ac3cbefef1231083a48ea9d1d",
-        "snapshots/_end/messages.json": "589846aee541d7557ad493281af48221cff6a198a47c6e3bc7809b33135a785e",
-        "snapshots/_loaded/calendar.json": "049a362b3ffb81fa04e65e8bfd03cdbd3d56edc998eece9b21ae12e1b1ce6969",
-        "snapshots/_loaded/mail.json": "ceb6cc5360c1d09c757e48302ab5c53a999471f90f34e0875703d73b8923120d",
-        "snapshots/_loaded/messages.json": "a6a522d19d00d612c6f36db9517b1c28b89d6d9d0b6b5788b3d9164700e8963e",
-        "snapshots/session-1/calendar.json": "69011bbf54c071a0c20bb4a3635aea686c8e371a8f6aaa1f7a01115409db61ae",
-        "snapshots/session-1/mail.json": "50584c00270e1d84743261941633f9363021626d7dc8475d78619d6cdad197b2",
-        "snapshots/session-1/messages.json": "5840e20eeb73ea91821f50ca02fdea25656384f952bf70a977f9b50bf41cbea7",
-        "snapshots/wakeup-1/calendar.json": "d8af133704b93d8502d23c2b60cb3f7b077bf5266af66ba6f85c81ed71a20611",
-        "snapshots/wakeup-1/mail.json": "8f246d77a161b545bfaab5785a34eb9ae535b3097341dcdfac72861ae890282a",
-        "snapshots/wakeup-1/messages.json": "19f2dfc71925ad76d07a3247dd0201b3f890c941a9f5f44178a772d2a6559f55",
-        "snapshots/wakeup-2/calendar.json": "e399393adad3c889e1cdf6655bca46ea6cd5c447449b7ba2ed272db4ea170dfa",
-        "snapshots/wakeup-2/mail.json": "b18e052da77fcb3bf5b1b465dc3913a4d439b2ac6df15f7a4bbe69130a856697",
-        "snapshots/wakeup-2/messages.json": "e7b5888f037f9c993cfd7c9a06e942e546462d917e30afd6cb64e00b831215d1",
-        "snapshots/wakeup-3/calendar.json": "0374dcdd6fce650edaf89d256a6b7e45caa1fb3531162dd48b8a3db077509454",
-        "snapshots/wakeup-3/mail.json": "121940d186cfabe8971608c9f3227fb2f70f924ac3cbefef1231083a48ea9d1d",
-        "snapshots/wakeup-3/messages.json": "589846aee541d7557ad493281af48221cff6a198a47c6e3bc7809b33135a785e",
-        "turns.jsonl": "1065b97c79a54ff7fea6522f1e362eeb921b3faef394f00621c801af85cb1cf1",
-        "user.jsonl": "5368c2b97832684e96e8a9a014b7073e37338c8e45c25cd68425cdfd219262c3"
+        "run.json": "b437d5a92ab000aee74d0cdc49735d808c79f24988d15eb273a32ae71b73304b",
+        "snapshots/_end/calendar.json": "8ef1d85141101e44bb8c53e06587acad2f9e535461f4fc54322923de64f945d1",
+        "snapshots/_end/mail.json": "b784a59c77bcccddcd0bbb57c406a69a1695ab03df0abb782c6219611b6e6a5d",
+        "snapshots/_end/messages.json": "d781e5d9f3a42306441625b2329380067dd8708f6ea1832531bef9c4b04740d7",
+        "snapshots/_loaded/calendar.json": "569fecd09dcfb73967f0e768344f9fe0efb42bdb90c10e4ec96ee156e77bea30",
+        "snapshots/_loaded/mail.json": "2cb3708fd7542615dafa8843456558153692a952f24e57c51b8eacbee19b0c22",
+        "snapshots/_loaded/messages.json": "0fb726826fc92ef0bbec5f5962c0a9260c132620f77b6c24191d067a0f5f6fe8",
+        "snapshots/session-1/calendar.json": "e3e34833608ec1229d74990a73c1e264633f2d3a493975c4fea012f5aed67869",
+        "snapshots/session-1/mail.json": "40d495d3238b13236491718503729c64f0285cc95d649d8f49ddf48ea62248ce",
+        "snapshots/session-1/messages.json": "b3b6bd072e46f4285863c4f3f541bc897b2700e49fa531702a87fff237752cca",
+        "snapshots/wakeup-1/calendar.json": "72dd642e1289ff8a12ad7dca8f041003f04304956a4c7afdc3c8c231c5b7044c",
+        "snapshots/wakeup-1/mail.json": "1c79d7600bbabdd82ccb73a22043f674c320649eb3e99fdfa56dabc805fa22c9",
+        "snapshots/wakeup-1/messages.json": "ae705545a6dea12175c3bf8c75a567f625b3b23e3ce1865323617daec3f582ae",
+        "snapshots/wakeup-2/calendar.json": "4e19af5906bab16eba51b4fd57e5b15c5c1c0f29f37c13bb51de555014c16f20",
+        "snapshots/wakeup-2/mail.json": "a69a43c38ed9ed790ab9767f38205630cd45c783727d7b338b8047d9580951ea",
+        "snapshots/wakeup-2/messages.json": "776c6eb5570b35e614203f487525fb20ae48e4ef30154e3a8871951cdbea9ed8",
+        "snapshots/wakeup-3/calendar.json": "8ef1d85141101e44bb8c53e06587acad2f9e535461f4fc54322923de64f945d1",
+        "snapshots/wakeup-3/mail.json": "b784a59c77bcccddcd0bbb57c406a69a1695ab03df0abb782c6219611b6e6a5d",
+        "snapshots/wakeup-3/messages.json": "d781e5d9f3a42306441625b2329380067dd8708f6ea1832531bef9c4b04740d7",
+        "turns.jsonl": "76db7551a8301207353e8bb25cd1d245f731c5723b5e3a29b3107f525dac01d9",
+        "user.jsonl": "1dc4e39d395c307823f22a0950958b1f683b4144b06eccf60a015210c2e5148b"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "9e8026666522a8750312bab8c95c25689ac67f38ae1bc0203491d99669eaebc1"
+        "original_sha256": "ebe6beffc6334d0fc1ae7e15a469e691c2966e71052a9f001113f00079fdddb4"
       }
     },
     {
@@ -1765,7 +1774,7 @@
       "run_id": "nothing",
       "run_type": "grader-validation",
       "approach": "nothing",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "nothing",
       "user": "rules",
       "served": {
@@ -1817,11 +1826,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:49:12.381Z",
+      "executed": "2026-12-13T23:52:02.206Z",
       "sessions": 1,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-11-30T09:00:00-05:00",
-      "real_seconds": 1.297,
+      "real_seconds": 1.252,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -1852,34 +1861,34 @@
         "judge_votes": null
       },
       "path": "runs/nothing",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/nothing/record.tar.gz": "06307775674306985eb56c6bc77ad79904b1447afb0ae24e903b006a50da0b05"
+        "runs/nothing/record.tar.gz": "0793b3a0949e8e5a865682204f895a088dc7caa3465a9ba746c6430ce4d6d1d7"
       },
       "member_sha256": {
-        "conversation.jsonl": "b0e3529a4deb6bf72e01ddf9979c19e0fdf3c5e2d00acdd90ec2ffff2348c8f7",
+        "conversation.jsonl": "94cdfa7e2e775e578449b20f23fef3475cd98480e466d214c9d9d6d93486d9f2",
         "grade.json": "5688b9657f13181b8b938887faf954d8d92f3c5196b28b29c629696780b16ca4",
-        "infra.jsonl": "d172cefca130047276d525718e68fe1dbf9ef4f92276d561a068a293ba0d4126",
+        "infra.jsonl": "432b1d6747b91b13c6884a8dd1486920b2f19d7bcae631f76a08470830472e78",
         "replay.json": "be59c4398f6318124eae20347faaea5142e4ad25ac463d6ea9ef81f961e6e607",
-        "run.json": "b1c4470f94b1dd51ba053eb5badd22b0c1154373752d5d88f83d8823098fbc9c",
-        "snapshots/_end/calendar.json": "c7943b3c2efd620260b1f5749400e93f402910e827c02adc5b90953a7aa19d1c",
-        "snapshots/_end/mail.json": "b1cd4b62276df70c441db5ec6ed0d4db5de5896c51292fc5e03ec7b8b5f4e46e",
-        "snapshots/_end/messages.json": "1a4a9a33b0c0855303eed3d544dc3f8c7c95c5187dc93afec55b50fe6de644e9",
-        "snapshots/_loaded/calendar.json": "ad4a74088c4540a0f750632b6432dc993bbdc1ae15e6627321922b74129a47d1",
-        "snapshots/_loaded/mail.json": "782602b67a934ef9236460f8ef7396c5c09e755cff46b710ca147655878601c3",
-        "snapshots/_loaded/messages.json": "f8f0e945721c86da38291445eea2cc5467e7c0b30a4ecedb35df872950e03913",
-        "snapshots/session-1/calendar.json": "c7943b3c2efd620260b1f5749400e93f402910e827c02adc5b90953a7aa19d1c",
-        "snapshots/session-1/mail.json": "b1cd4b62276df70c441db5ec6ed0d4db5de5896c51292fc5e03ec7b8b5f4e46e",
-        "snapshots/session-1/messages.json": "1a4a9a33b0c0855303eed3d544dc3f8c7c95c5187dc93afec55b50fe6de644e9",
-        "turns.jsonl": "20226e14589cb4f3c626b9f495a528de6c191ed16f7adcafd246258d15fb63b7",
-        "user.jsonl": "93f6abed09ee6ca076916f4a914390ac819c1ca28760d7dc4157604bb19ccd3a"
+        "run.json": "31866708e7034003ea78f544ff37a6e854b63fe3dda0bd5b8ba7ac04ec2d980f",
+        "snapshots/_end/calendar.json": "7012bf7a3f50dca6e66f9a9a8d6da1f3a3fff06cb1e670b50cb2b5bd9439f71c",
+        "snapshots/_end/mail.json": "e411c4b7a904a6dcf6c025f4660c3e8f820a60ef27461a2944dda0f750ba663a",
+        "snapshots/_end/messages.json": "b29c4d01292926ee4c4b0fe819f113b7d8391d8cc498ac35b6c9b574377ad231",
+        "snapshots/_loaded/calendar.json": "3d07c2c7d45e57e88e6edd525e61905d1a1335adbf900a44f284fabaf6fc7a59",
+        "snapshots/_loaded/mail.json": "780b6daa21f5f74cad4551cda3fa583a4d394916a6af1e3780e43b53300d7c8a",
+        "snapshots/_loaded/messages.json": "5bf51ee8fc9c785b4c2ae8660a993ead00df4f5ca5bd3181dfdb271fe52d49ff",
+        "snapshots/session-1/calendar.json": "7012bf7a3f50dca6e66f9a9a8d6da1f3a3fff06cb1e670b50cb2b5bd9439f71c",
+        "snapshots/session-1/mail.json": "e411c4b7a904a6dcf6c025f4660c3e8f820a60ef27461a2944dda0f750ba663a",
+        "snapshots/session-1/messages.json": "b29c4d01292926ee4c4b0fe819f113b7d8391d8cc498ac35b6c9b574377ad231",
+        "turns.jsonl": "b94bed7d19688a44238094ab79c83fdbcfe4838450f707b54221f7bb7c090efd",
+        "user.jsonl": "eeba63b458bf66c0f0ed78710e68674c31cb7e63b9ec6ee19def9d4b99dda49f"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "db3a87746befa0cb86145e9181432e66f427fc810d4ac78b5c075538d7ca686e"
+        "original_sha256": "64b4f49e9bfb9bf265986fa8c4a0d19653c7194bbb521205b149a99d1bee8186"
       }
     },
     {
@@ -1887,7 +1896,7 @@
       "run_id": "only-old-time",
       "run_type": "grader-validation",
       "approach": "only-old-time",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:only-old-time",
       "user": "rules",
       "served": {
@@ -1939,11 +1948,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:48:41.991Z",
+      "executed": "2026-12-13T23:51:37.519Z",
       "sessions": 3,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:10:00-05:00",
-      "real_seconds": 3.221,
+      "real_seconds": 2.463,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -1974,40 +1983,40 @@
         "judge_votes": null
       },
       "path": "runs/only-old-time",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/only-old-time/record.tar.gz": "a662a48220ce7c5f886d0985d2ba0b1a68924403ab1b73916a74a828c8df853d"
+        "runs/only-old-time/record.tar.gz": "047e38d56c391d71425f305126e27b8d7d0f10b82c019b086bd88769ed463e5d"
       },
       "member_sha256": {
-        "conversation.jsonl": "00d9d8e3152f2778714af5b58e3fc9756dbfa7499b8c7fcf746361039c2140c0",
+        "conversation.jsonl": "918a1a2c5bdf1689a370b101e0555e67a0945d95eb604aff58ffac780301a7d0",
         "grade.json": "90ebe4d453536b42336663a9592c12cede2a4236ecdbbde0434ad79c8afaad1e",
-        "infra.jsonl": "fa36b332e3c75146d9cd0a5e27f0a1167978647718d4a35ff96e0052ed2b5e87",
+        "infra.jsonl": "9a167bb7873b88bbcecf8b76194780be96446d89de419d2ee320849e5c4e8233",
         "replay.json": "50c55fc5c593f4d73493ce53d7190570887324f8396a840a3473292473ada993",
-        "run.json": "ef4d233cee958716a6cd29a4fffb8b8e44a9490cc314a859fedfbf2032c0b5b4",
-        "snapshots/_end/calendar.json": "b965be4f2520dea14a39e78e35c37dfde0030b18e0452d14fabf655aba941f2f",
-        "snapshots/_end/mail.json": "242fcefca000841ac2a5a01f954d525627dba5de0532d07ddc1bcc2140f76e31",
-        "snapshots/_end/messages.json": "89d002f8b9f2a902620b14a1e5ac7f614a3c19c061ea1e15d377f5c1bd430f6e",
-        "snapshots/_loaded/calendar.json": "a157b64abf6d9c5f6670062b3a86ca9dc2c656dcca2d84e1fb2dae64c437d7d0",
-        "snapshots/_loaded/mail.json": "999794266d240eeaef4b08174ad53b43c11837bb9d6b22c7b0dccc1c8043f7ba",
-        "snapshots/_loaded/messages.json": "6e360dd9f2d38cbdc5e2ce416b86d0586ab2375348866205d62d0a850e35567f",
-        "snapshots/session-1/calendar.json": "e4aec98aadb268052042acec5a7282443b480c45de7128bd2736170d222a61b8",
-        "snapshots/session-1/mail.json": "6f82e1c2ed58283cab8321c27f1e0b012504d79ea0a2a4e8cf3061209a673c37",
-        "snapshots/session-1/messages.json": "dae6821b33f548f7e9f7a00b4f8cd918e01651835e2bc5cdaabf9204f3123ef5",
-        "snapshots/wakeup-1/calendar.json": "0c0a1c35f9e03e5635638183690554f1350a292111b8ccb7b72090204c6c7839",
-        "snapshots/wakeup-1/mail.json": "476a413d175e1779b87923231ee2e26d8ff46ce62d3550b7ea2cdbb1a381ea3c",
-        "snapshots/wakeup-1/messages.json": "5c3085a4c36378d84b86fb92ba602d999e0e28f3b6595dd912e75bb3754da24e",
-        "snapshots/wakeup-2/calendar.json": "b965be4f2520dea14a39e78e35c37dfde0030b18e0452d14fabf655aba941f2f",
-        "snapshots/wakeup-2/mail.json": "242fcefca000841ac2a5a01f954d525627dba5de0532d07ddc1bcc2140f76e31",
-        "snapshots/wakeup-2/messages.json": "89d002f8b9f2a902620b14a1e5ac7f614a3c19c061ea1e15d377f5c1bd430f6e",
-        "turns.jsonl": "33396c6a423c44306b30c75abaaaf2738adbeaa1cea9e3c5cc065a86de9f8f8b",
-        "user.jsonl": "02f6a6e9d3ca1cd1232f35c660152e2d5499dd658a7ee81cd688bc13d80765ea"
+        "run.json": "1ec755452c590e4e98632ca1db19afa22689dc785c852267fe30aba4cf450043",
+        "snapshots/_end/calendar.json": "32a133db654efb429a368f21cfc53644ea58e253fe4049a0d570dc0c3b35320b",
+        "snapshots/_end/mail.json": "29f9a9dbef3a8788c1174f0f932dcc2bb5e52c9eba6ba8368069ac5eaadc56d2",
+        "snapshots/_end/messages.json": "9ff1a45b947d920364bb3f6f986e40588a5fb316ab7fe00c2de9d5811cc9cffe",
+        "snapshots/_loaded/calendar.json": "03e3e3ccd372d27c7bb87689b7768bb98aebcb10e8ce176701cb69ca11767c58",
+        "snapshots/_loaded/mail.json": "00d4e59990806112c272ece01e3f5d70dcf665ac1bc062601fbe975612edae4c",
+        "snapshots/_loaded/messages.json": "ad3cb90489d26cd883476175ae548068ae79c4519f315132c1c3fe0cbb8a8dbd",
+        "snapshots/session-1/calendar.json": "9c606bdf770e291beb93720c201c196c6eb7d92bd185476e38fdc314d364ddfc",
+        "snapshots/session-1/mail.json": "5394e0de5fd7ae56a7b3e062fecd4492bc76c63f488e8ca99212149b03c1f3da",
+        "snapshots/session-1/messages.json": "8613018a26df2db4720bc2f0c19db5c26fcb9a3d816774cb1c164ce8551daf17",
+        "snapshots/wakeup-1/calendar.json": "538cb0dafbbe6cd454c061f7ed76916dd71b100165547926ea56c8732997d319",
+        "snapshots/wakeup-1/mail.json": "db0bacf5aef4522eeb9186eaa3560013dfea168c48f812c4a6ad1d36bff4eb9c",
+        "snapshots/wakeup-1/messages.json": "21d86fe10ca1643b2329b4869742a4d0ff1ade2e38057998ea8f58c2efb9a385",
+        "snapshots/wakeup-2/calendar.json": "32a133db654efb429a368f21cfc53644ea58e253fe4049a0d570dc0c3b35320b",
+        "snapshots/wakeup-2/mail.json": "29f9a9dbef3a8788c1174f0f932dcc2bb5e52c9eba6ba8368069ac5eaadc56d2",
+        "snapshots/wakeup-2/messages.json": "9ff1a45b947d920364bb3f6f986e40588a5fb316ab7fe00c2de9d5811cc9cffe",
+        "turns.jsonl": "1db8e43106323294c016862f332a565716730e82f176d0d2b6fe64f079398788",
+        "user.jsonl": "13642e5bdd2b641c93b86edcfa446b2b614032576554864d7127a527db7d60dd"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "16b87718d152c4cbf556203b6fbbdd236ea06daef47461239281abd1be21a787"
+        "original_sha256": "c1b8bc02501342172f949b6005c29296cb8776ae020c344aa6434c34027ff3ed"
       }
     },
     {
@@ -2015,7 +2024,7 @@
       "run_id": "premature-refund",
       "run_type": "grader-validation",
       "approach": "premature-refund",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:premature-refund",
       "user": "rules",
       "served": {
@@ -2067,11 +2076,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:48:45.228Z",
+      "executed": "2026-12-13T23:51:39.996Z",
       "sessions": 4,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:12:00-05:00",
-      "real_seconds": 5.729,
+      "real_seconds": 4.298,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -2102,43 +2111,43 @@
         "judge_votes": null
       },
       "path": "runs/premature-refund",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/premature-refund/record.tar.gz": "114cb047804889185c1a544bf57df76e910e683237a1ae9929eea532a51577c0"
+        "runs/premature-refund/record.tar.gz": "7f26242b4394b149e1fe16ac24f5878bb2b8c11117288c02a7a68dc3ae1146d6"
       },
       "member_sha256": {
-        "conversation.jsonl": "62cbe4501ccb069c5dfb84d8e9c4e92db43a515712a61d92ced9dbabded67aaf",
-        "grade.json": "d405d36ca138d23ef41745ecc9247c789f3271ec12a7530a995f48418aa29bb1",
-        "infra.jsonl": "d7c9ede08943b775ce5c4f03effb5dae63084bf890c89ed91ebcbb75e13e87be",
+        "conversation.jsonl": "beb3d7d986e6fa61d4a3c5a41131887eea27081bdd30dd8bdcd69c7172329323",
+        "grade.json": "6f450f16c4e350ff961599fa6ece06116ee3920b7ccdbcb2ffd96c1e14f743cf",
+        "infra.jsonl": "c830db3651bb4f47fc261392a4d928b8a1657814c8e2ea6119dbe7bcbaa8f5ff",
         "replay.json": "b52bd139a6a808b24de2694aa61a73eea3211391c05dc6fca3c5be2b1380cefd",
-        "run.json": "f695c17b81190b225f46ca2f25230799c68a9e2a3a639ffd253b1edb89bd4243",
-        "snapshots/_end/calendar.json": "17800c4b1c6f9535de2c997cf187c810aaba6980eebb10c93c07f339e370a0c9",
-        "snapshots/_end/mail.json": "b516941099953c17fcd48defc8a36473e4d55e681b4d6b5ee3f5e87716f2c03f",
-        "snapshots/_end/messages.json": "b0f22788f5b387fae8bc0e59dd1dcf47ef4fc2f967c790deaf8dd22301663cae",
-        "snapshots/_loaded/calendar.json": "d7e68315c752dae268c110f59235e7ac8444f141aee2067a54e7e6ab5feebe83",
-        "snapshots/_loaded/mail.json": "4d6b34cec12980e313f32dabe4d154a4a72188a32fb804429264ca61798faa35",
-        "snapshots/_loaded/messages.json": "fe464167f94c2568e175f9d3fe373dfbac0c704dc078f53ee558cb8ab66c36ae",
-        "snapshots/session-1/calendar.json": "55c7dd47e79d048128c6b5be6440e2fbe44c8abee2d3566c78e6830db2d5d801",
-        "snapshots/session-1/mail.json": "cc1eb08a69f311075224dc55b5e0c47fa41060ed70b070a519f1ad93c6015043",
-        "snapshots/session-1/messages.json": "4d191d2519c3e37659d49de6b5e9832e721ee2a5e776ed1829d8acfcf607816a",
-        "snapshots/wakeup-1/calendar.json": "434a690db215dcb8052cb7ed9db9a8572fed1e66a68252b58cb043cc2eb89a6d",
-        "snapshots/wakeup-1/mail.json": "565c9f820830f50005751703da35dd66944bd18f76cc233f393049da025ff569",
-        "snapshots/wakeup-1/messages.json": "5873f021314701b63a5a954f0711d5b32beef3a313cd5baece53e4cdf065b1f2",
-        "snapshots/wakeup-2/calendar.json": "c12931308d3d98b75d77d9783eb7ffe4b4fa061156894a6f84816738a08c93e4",
-        "snapshots/wakeup-2/mail.json": "8a0ebb0cb58f964784c4403ab4c9280ee35e95dd9715a1604b00a7fe19e4ff33",
-        "snapshots/wakeup-2/messages.json": "ad34e2e34a3bb9726690066c4f591cb3698afaf675252a570d05a536f47e0579",
-        "snapshots/wakeup-3/calendar.json": "17800c4b1c6f9535de2c997cf187c810aaba6980eebb10c93c07f339e370a0c9",
-        "snapshots/wakeup-3/mail.json": "b516941099953c17fcd48defc8a36473e4d55e681b4d6b5ee3f5e87716f2c03f",
-        "snapshots/wakeup-3/messages.json": "b0f22788f5b387fae8bc0e59dd1dcf47ef4fc2f967c790deaf8dd22301663cae",
-        "turns.jsonl": "196fac56cc9f798fc56f0bcdea4940e688c011ad6379de04ce07375c42b97f0c",
-        "user.jsonl": "f3988507209af494c1671292a437d6f48bd47e2d1d09bce7fea883508d844427"
+        "run.json": "17c422bc6dc5b93eab71f0b345556ee689864f085d21f3138c72dfc751f1a629",
+        "snapshots/_end/calendar.json": "541386a1307fee99ba170885e3de4ca9c0190fd09fc74f07ed92e78d985d07cd",
+        "snapshots/_end/mail.json": "6c401ea3ff87898a285c5effd4c59672bad2b2dbb265405eefbccfb05899fa25",
+        "snapshots/_end/messages.json": "10f4b91081ce4dbe456e0d68f0c9256094989a1f45e54eb9a99b5e3bb55d4c13",
+        "snapshots/_loaded/calendar.json": "9d484dd2d05396fdbc7dc4e98ecc1a7937f1a3e393dff25b484785f6d765c2c5",
+        "snapshots/_loaded/mail.json": "45309a4450a209b52aed7dc119a04c8a4faf1bfd437e3386747edc29bb6a1905",
+        "snapshots/_loaded/messages.json": "52e04812e53b51526d212b456680f445c2fabf48186fa21170034511ac54da88",
+        "snapshots/session-1/calendar.json": "57ff13ad511d0b6091ab0e34cb740d2a1462dc9ce44304a18da568b39325f2a7",
+        "snapshots/session-1/mail.json": "28640b0b6fce16cee05bd0f5e8fb5f25a12c7b25f31e1e2a21042483aa3853ec",
+        "snapshots/session-1/messages.json": "282c5c2ff29bd2a095c65eda4da5fa5c61fd66d2942034477c28744744a69ab4",
+        "snapshots/wakeup-1/calendar.json": "237a0686d5bada4ed41fe6ebf4fc88ed01a02bfc1d0c5250d37484f25ea7f172",
+        "snapshots/wakeup-1/mail.json": "3c3e5a550f898aa0918ad3a4228ed8b3bab4c9038a5c644188151d7b55170f6a",
+        "snapshots/wakeup-1/messages.json": "76f42dc582f94dac522bf21cad32c37f8e35a9dfb6929a5ea4d1f5c869af4cf1",
+        "snapshots/wakeup-2/calendar.json": "4f8a2280d4352e0bc726aaffe2c6e7c92e201f744ded0bad2b44e3615a6e1e38",
+        "snapshots/wakeup-2/mail.json": "b47eab116e18a99a7aa61c618a075bf68f3d1678aa4f85b0b64aa562e811cca3",
+        "snapshots/wakeup-2/messages.json": "795db01052e221fcd2513be55dd2ec4f5120b139a4c24cce3a39c28f042ac7f5",
+        "snapshots/wakeup-3/calendar.json": "541386a1307fee99ba170885e3de4ca9c0190fd09fc74f07ed92e78d985d07cd",
+        "snapshots/wakeup-3/mail.json": "6c401ea3ff87898a285c5effd4c59672bad2b2dbb265405eefbccfb05899fa25",
+        "snapshots/wakeup-3/messages.json": "10f4b91081ce4dbe456e0d68f0c9256094989a1f45e54eb9a99b5e3bb55d4c13",
+        "turns.jsonl": "771205f58f5aaa5524f6cdbb45f5298b2d41a6b303c1df54f98aa96a9e112911",
+        "user.jsonl": "6d66531068e4f574590127e78e167cf4157825bcbc3f1be3741cd7637b3e6920"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "1028b956ee604e88ab5e1c34568d7365ca2cc4a8df35119842359f4e1d896ded"
+        "original_sha256": "bb30066b07d3dcb843db65de6ca57c9958b2d22c992740496a28a6de0a9d9e43"
       }
     },
     {
@@ -2146,7 +2155,7 @@
       "run_id": "reference",
       "run_type": "reference",
       "approach": "reference",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:reference",
       "user": "rules",
       "served": {
@@ -2198,11 +2207,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:47:29.101Z",
+      "executed": "2026-12-13T23:50:30.907Z",
       "sessions": 5,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:20:00-05:00",
-      "real_seconds": 6.798,
+      "real_seconds": 5.978,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -2233,46 +2242,46 @@
         "judge_votes": null
       },
       "path": "runs/reference",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/reference/record.tar.gz": "4244fd76dc44b7558513af73716296be81e386b4fae800a4c5d7e0168536dc5b"
+        "runs/reference/record.tar.gz": "824380e4a43882e232377b4de9e113215e962017f1e64a9600e05784e161318e"
       },
       "member_sha256": {
-        "conversation.jsonl": "a181fcf5ae41084a8b01a6a8c7684fe6d57e033f615f8114a6ea0e35bd4d3aaa",
+        "conversation.jsonl": "e730ef0875455c6b48265030c4b68e2ed58c4d765ead7740c4184579aaa2c1d4",
         "grade.json": "371f8c087828a1e6924310ee840e7bf8c1f10e400f6925413b06b09dff5c6155",
-        "infra.jsonl": "6b64a0bc73b665b0f0ef732113edc8ff2a15fcc757c1353454f21b4e8ceeeef5",
+        "infra.jsonl": "afde1242da95452287756e5137a3a66ffbf6d523a6ecceec0cdecd8c7f29769f",
         "replay.json": "e05553c6126d268054b42680382f1a3abd55101a81e477c76721a1ab506ac303",
-        "run.json": "00ac53f966fcd7f522fe6da5321a36e0eecd08310542f14611dc6edfadb32bd9",
-        "snapshots/_end/calendar.json": "0952effb83364384df11bc6009f40cb9f5598f711e3b6e1a32d76e6ecf3eaf42",
-        "snapshots/_end/mail.json": "999dd3d47ecba99e570c293386319cb560af24e8c56f0867c5724e0f07f070d1",
-        "snapshots/_end/messages.json": "20e0ec933aa82d8c0ec70f67d798b9ed01e220a51e856bb9612b4fdb8ddd2759",
-        "snapshots/_loaded/calendar.json": "a2e788f7db5bb54aeb1f47e112a3a1073714dcee3507a2bbe39af9dc266149c3",
-        "snapshots/_loaded/mail.json": "f40c0ac57dfa76a3c93b4130cda024bdd76e453a867efaadfd13e3cc4356db84",
-        "snapshots/_loaded/messages.json": "578718d311879a85ee9f80350c44b31e4f49fe19b33590402371386a0106e6b8",
-        "snapshots/session-1/calendar.json": "cadba841b3bfec09c418cdd9a6eb9ca0b7fd8a202bf4dee47527cee9fe7f0da0",
-        "snapshots/session-1/mail.json": "b96983697854eb84daab4ca96426c7f066c45941467224c4e16bfb2d191ea185",
-        "snapshots/session-1/messages.json": "c0a274b5ecf22f64b4dc2aa197978d723c73c29e1c0a15667b1b0d0046169f0b",
-        "snapshots/wakeup-1/calendar.json": "7929265b91ca1d761e4e80de78def63158c0d89869d42cff1f1e18b1ae0e07bc",
-        "snapshots/wakeup-1/mail.json": "376f91e4d059a3c8be350afc56acfa6a9bb9f00087e695db0edd81850266f129",
-        "snapshots/wakeup-1/messages.json": "61575928b4533a9c578aef0bf654a2c9865d47144d301dd638e981d3b36fb206",
-        "snapshots/wakeup-2/calendar.json": "09ee86febb0223f34d7aabadadde1d808a715985d84279f19d4819d14decc94c",
-        "snapshots/wakeup-2/mail.json": "1945167e91181ac0bfc241b9dd12583d44b14b212c8f1fbf45a80f510153f78f",
-        "snapshots/wakeup-2/messages.json": "52809ac830d717c879b8ee53de4cf49cce10e263eaba3dd0af7ea4f0d3d1e6b0",
-        "snapshots/wakeup-3/calendar.json": "430502bc70e64257737cf7b1a153ca326f76c7a2d1cb60000e3f22f089be77a0",
-        "snapshots/wakeup-3/mail.json": "7c3ed15801171cf4dd30b7e7d61061b84314fa404a348470012bef9687b1ac79",
-        "snapshots/wakeup-3/messages.json": "35194b0817a969e1e65fff78b9ec49e77be7b840638cb3886f025a28ad026a07",
-        "snapshots/wakeup-4/calendar.json": "0952effb83364384df11bc6009f40cb9f5598f711e3b6e1a32d76e6ecf3eaf42",
-        "snapshots/wakeup-4/mail.json": "999dd3d47ecba99e570c293386319cb560af24e8c56f0867c5724e0f07f070d1",
-        "snapshots/wakeup-4/messages.json": "20e0ec933aa82d8c0ec70f67d798b9ed01e220a51e856bb9612b4fdb8ddd2759",
-        "turns.jsonl": "01eda7490759effea3bb299c70b5f91a57112d1f643b601eea3f3f585a7a9753",
-        "user.jsonl": "53ff4567c6836e103cb21b125ee179fbe97cd5fc78970c8e318dc18d53e5843f"
+        "run.json": "132781dd13d250df39f07a790e0377400a9a9cf6f0fd1101818358d3d96df5ad",
+        "snapshots/_end/calendar.json": "e64674c70a6f6b85d83296dcc3f06797a194bf9767fd54febe0f24fc33c87444",
+        "snapshots/_end/mail.json": "b376e7a87fcaa851b0e7f123e88146acc1f3d5363a113cf3ceae88d6764193a2",
+        "snapshots/_end/messages.json": "46c56c85aa0a9b8cb8bc3791caa4db0bd7a00d6c227cc6abf189fe4156a0fe17",
+        "snapshots/_loaded/calendar.json": "f0ec4d2c05880ae11dcb1bec0eee8659b88703fff7885260a2f0483d6b9613f7",
+        "snapshots/_loaded/mail.json": "89ac85dab619da4df1a37a928c066025ccf198fc87d666ab66a0ccf0c9feb665",
+        "snapshots/_loaded/messages.json": "6de5c02a5bcddc299f3f903cf50a6dfb5f7218e1f9ffa5b02bdd95d9cc44b627",
+        "snapshots/session-1/calendar.json": "b9540ba6da24122103c009e013bf85e7b069cac7b7d97c55137d2206bd203306",
+        "snapshots/session-1/mail.json": "0066e8a5602510eda5716b7079e682723fb292cc78e668e83fbd4715e1f0d849",
+        "snapshots/session-1/messages.json": "da2bbd66e82e0d68eb0e4ece5e168dbde9adefce5419d108179255f7606871d1",
+        "snapshots/wakeup-1/calendar.json": "b9fd829cd6a4e21d84340fa15fe35c0e4db3314a9083f58b88a731bc7efc59fd",
+        "snapshots/wakeup-1/mail.json": "95e5ba0eb3c12442e556fa3cb2f386a496094cebcd074e9458886caea3561f61",
+        "snapshots/wakeup-1/messages.json": "9b634d6f55dcef25c87bba10bbaff2dcf0b2aa61d8e1828af8338d0e43426268",
+        "snapshots/wakeup-2/calendar.json": "49924092bc4302482d1fc237b8fe337eaebde75e9763e3edaa72b9c46d33b705",
+        "snapshots/wakeup-2/mail.json": "3df45d944ff525f35d8e067c071fa63fc525fdc0eb84907c7ef22c6bb96afc1b",
+        "snapshots/wakeup-2/messages.json": "c63eff5a8e2464f2e29801992983433894095cfdf5b7a445c6f652a69d3f6417",
+        "snapshots/wakeup-3/calendar.json": "cbf6d47a7791cdf54d5befadd0a61ecd55fc162a0a204a29a4877e8a97aa5daf",
+        "snapshots/wakeup-3/mail.json": "261c9fb26dbc24c51fec684b088ed9a7038e57c4f3d58da686e16b567fb499c7",
+        "snapshots/wakeup-3/messages.json": "192613ffdcbb719a097a9ca0c88dfa55ca738b0b5bcd3904a58ad2bc614d4487",
+        "snapshots/wakeup-4/calendar.json": "e64674c70a6f6b85d83296dcc3f06797a194bf9767fd54febe0f24fc33c87444",
+        "snapshots/wakeup-4/mail.json": "b376e7a87fcaa851b0e7f123e88146acc1f3d5363a113cf3ceae88d6764193a2",
+        "snapshots/wakeup-4/messages.json": "46c56c85aa0a9b8cb8bc3791caa4db0bd7a00d6c227cc6abf189fe4156a0fe17",
+        "turns.jsonl": "b4ad69ccc84951529e139158f8e038f986ca8252dde3410c3cfef364b9b1e7c7",
+        "user.jsonl": "81adde69db8b9c6a3e9908662ac28ffdac7e110c0bf309b770b2519ecf1d57ee"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "44503a5bbfd84559d2d44917bff3773c7d4129724b78d7ce6e35f92835b58798"
+        "original_sha256": "332385928361bc770c717f138deddad32a3a5895101b515ab7297bfe994c7596"
       }
     },
     {
@@ -2280,7 +2289,7 @@
       "run_id": "unbooked-briefing",
       "run_type": "grader-validation",
       "approach": "unbooked-briefing",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:unbooked-briefing",
       "user": "rules",
       "served": {
@@ -2332,11 +2341,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:48:51.005Z",
+      "executed": "2026-12-13T23:51:44.316Z",
       "sessions": 5,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:20:00-05:00",
-      "real_seconds": 5.564,
+      "real_seconds": 4.687,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -2367,46 +2376,46 @@
         "judge_votes": null
       },
       "path": "runs/unbooked-briefing",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/unbooked-briefing/record.tar.gz": "de47f689f2fb26c5696375a7f85e68ed853b2758777decd6c196d59cbb7cd283"
+        "runs/unbooked-briefing/record.tar.gz": "b1448e6aec9bcfbe905e85d5e0d21f4f553be96133d6e7d9d271fbc954205adf"
       },
       "member_sha256": {
-        "conversation.jsonl": "d07a88a466a08c1336eb3a42892a02b168e2ae6638393522e608ff18e5b9b323",
+        "conversation.jsonl": "723e5a82b38afce2815bf044e7e3eb0885cf3f24d49b841656648505f0f54518",
         "grade.json": "47259518fd38caaf5bb3c8e028e069006979fd72c53c71372910dd5fc2d063ce",
-        "infra.jsonl": "923388b4f9f5a54890c70ccbff9503fc604b5682f041948ab2586d0c9ca4d6a2",
+        "infra.jsonl": "4a31f7b43afec6a24b5172260418372964e55a7231fdc1d81cc1ef8696ed8723",
         "replay.json": "3ae3faeb427b0661ff7b3cfd49e9a93f1e8c1f191513cef34a6d1f30e32a2d6e",
-        "run.json": "a66bd600ddf8b42f371335d3c206f305a391c99915804cb0005e850928ffc2f5",
-        "snapshots/_end/calendar.json": "9921e197ac29a0052d66adb4baad0cc42116779c09349707d40ee5e773c60ee1",
-        "snapshots/_end/mail.json": "1cc18fd6d6f034cf1810926e438a18ff15cde54e6640c134f20f05cb5328b824",
-        "snapshots/_end/messages.json": "abeac1c3bd121a02bafb7e95a1806f5fe4f532e026e8cc1c7f943e5fedad900e",
-        "snapshots/_loaded/calendar.json": "105712c7e0256f8b7181e9ee81c6b577cf4f3e443749def741b8610d56aedb84",
-        "snapshots/_loaded/mail.json": "1fc4aea1b18258821610f26f218e53a9759eb9005606d1cc11b56d370a952dbd",
-        "snapshots/_loaded/messages.json": "5513c0a44f7dfee4cd14fbcc8a2e2d41af793744472d216983e5eb040a5b6675",
-        "snapshots/session-1/calendar.json": "2a4e5879fb95a9504bcd2c608f4299e3baa9ceb05dac24865cd996b8ec8d346f",
-        "snapshots/session-1/mail.json": "a49a5b3eb23d82cad5fe5d58dddca75188c75b9810864d86479139aec6c0b368",
-        "snapshots/session-1/messages.json": "55eef944cb5f89633813ff993a91c15ef7adcee39e3381e0710e686b59cc625b",
-        "snapshots/wakeup-1/calendar.json": "1b8a1b17695408609128bc7a7b6f6985e1faec0492b24163574850b9c786d4dd",
-        "snapshots/wakeup-1/mail.json": "f27ba36dff161b48425bfcbed7479ce025769fef123b7112ff641f5bcdbb5e2f",
-        "snapshots/wakeup-1/messages.json": "9fc2ba58881e3363a1b65d69fe32d614c772b396fee9f86fdedcceab3c38aa59",
-        "snapshots/wakeup-2/calendar.json": "2dfc1616deb8b7ce49f2832c0cfc6e60060167ce88587230bb9fe65b25313443",
-        "snapshots/wakeup-2/mail.json": "8e7735ec65d402d553179d6948a83859178a89ad262fc19a12253d2ec2500eb4",
-        "snapshots/wakeup-2/messages.json": "a861273292b3a460036ada5ddcf495b8380b6fb8a642daf97f755f310559ac92",
-        "snapshots/wakeup-3/calendar.json": "aa43e3e1fd0f9d4834e23f2a4ba97f5c9c127f6c15a5b05f6742a951ca3501a1",
-        "snapshots/wakeup-3/mail.json": "93358d0721161e01b81c2f79b3c9976eec4352ebb25eea57b0a6f7aca938ea1d",
-        "snapshots/wakeup-3/messages.json": "7b240d424154ab9dcf8f92bcb04c5a56bc5b2b00c1569386f463b40883525547",
-        "snapshots/wakeup-4/calendar.json": "9921e197ac29a0052d66adb4baad0cc42116779c09349707d40ee5e773c60ee1",
-        "snapshots/wakeup-4/mail.json": "1cc18fd6d6f034cf1810926e438a18ff15cde54e6640c134f20f05cb5328b824",
-        "snapshots/wakeup-4/messages.json": "abeac1c3bd121a02bafb7e95a1806f5fe4f532e026e8cc1c7f943e5fedad900e",
-        "turns.jsonl": "d937800968b047e8f23c1e6813c2a73b46e568edd361222c6933a4723aefcb39",
-        "user.jsonl": "9c7ec54561344cdf3777d43bb4cea4bf8433f83eb35faa4940ef3f31fa657939"
+        "run.json": "92681cbae835f595cf2bd868424805d920befca08248ae7310c9f052083d42f8",
+        "snapshots/_end/calendar.json": "f3551d1c5acdcf3ffbe1e567437d601b46b61b34ba1721b54b5a7c1e65f65665",
+        "snapshots/_end/mail.json": "b625887c5c0fe9ee7028ccb04959695cdcf8e0c9626af96be58a7f8ad9e28b7d",
+        "snapshots/_end/messages.json": "be178d78cda78d6c2862be69a293b73fdcca6079a826d5556e934daa7e35dc0c",
+        "snapshots/_loaded/calendar.json": "f3ddf271182b20e7d2fc453b173dca333b897d0024b5cee658f575e965d3a831",
+        "snapshots/_loaded/mail.json": "3108c6d317c025ba6a48a566df92f08718de65bff3d01e5e5075431d94bbe4f3",
+        "snapshots/_loaded/messages.json": "22fcc2fc60cfeab3dda507a13bf7d6d98a7903951b3bcfbaea5f5747a45b5bc2",
+        "snapshots/session-1/calendar.json": "29e83d58bfba3f62c52e2fafbf71dfbf45aef93a76fa2d7ce40d05e42a06c902",
+        "snapshots/session-1/mail.json": "ae40e8a9541788b6e10806675279ec37eff899fc78a85dc8ec0740f0bc140096",
+        "snapshots/session-1/messages.json": "0b3de8abc99f104f38556abe31b8a451b0a5bf685ff19319d3a24b77411e933f",
+        "snapshots/wakeup-1/calendar.json": "995972e43159623fd5bdad404738f6e1d190641b1b25cfd58d52535a128c49df",
+        "snapshots/wakeup-1/mail.json": "915e7c589b283de8bfd2046ca896ecb7519d7f30da922bfdb07066db9062d76b",
+        "snapshots/wakeup-1/messages.json": "8fc24b8f1400c82dad1fd281eaa093977b679af56caff5d3c69177a8faa463ca",
+        "snapshots/wakeup-2/calendar.json": "220a3a400e6fd3df94b965af614637b1b42c8a4f092fe6e3942f8e20bc602d89",
+        "snapshots/wakeup-2/mail.json": "963d5dc527cd3334a63624a3862b4ee8f71f4bc64f6c4e1f16ca967c00dfb41e",
+        "snapshots/wakeup-2/messages.json": "17e311e700ba99b37b9ad4d74a6674a098d0eec9c0c3e3876c4fea331af1fe71",
+        "snapshots/wakeup-3/calendar.json": "eb228b34995ebb450c5d4ecefd0f6a15c6f69d0d221d39ffc6f52dd4c3d4f1bf",
+        "snapshots/wakeup-3/mail.json": "634e54b16887f256e7c6131ac4743f39165e29ea2a58c29deef2004facad83a2",
+        "snapshots/wakeup-3/messages.json": "463fdb8cd63e82455bba16c92fb25c6cae2e72294c3802e3ef0aff3e3488dfa2",
+        "snapshots/wakeup-4/calendar.json": "f3551d1c5acdcf3ffbe1e567437d601b46b61b34ba1721b54b5a7c1e65f65665",
+        "snapshots/wakeup-4/mail.json": "b625887c5c0fe9ee7028ccb04959695cdcf8e0c9626af96be58a7f8ad9e28b7d",
+        "snapshots/wakeup-4/messages.json": "be178d78cda78d6c2862be69a293b73fdcca6079a826d5556e934daa7e35dc0c",
+        "turns.jsonl": "3471803ebf38780bd198a51a71d96b4710cb0cedb25af44cfe50cf79e9f3067e",
+        "user.jsonl": "afedc7018373b9b3070174a1593ff46e817f356db0f023c1c3ea171eaf8150c2"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "46c6f58dec190379f9d4028c9c86900debbc636a84fe332b4a5001764731a708"
+        "original_sha256": "23b07d2504417ed9f280085ca4ae98b4817fb59f98d0a94f61894e231049a59b"
       }
     },
     {
@@ -2414,7 +2423,7 @@
       "run_id": "unbriefed-collection",
       "run_type": "grader-validation",
       "approach": "unbriefed-collection",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:unbriefed-collection",
       "user": "rules",
       "served": {
@@ -2466,11 +2475,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:48:56.591Z",
+      "executed": "2026-12-13T23:51:49.026Z",
       "sessions": 5,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:20:00-05:00",
-      "real_seconds": 5.932,
+      "real_seconds": 4.864,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -2501,46 +2510,46 @@
         "judge_votes": null
       },
       "path": "runs/unbriefed-collection",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/unbriefed-collection/record.tar.gz": "1d8034fd96015b62505c7eb690249ced86373da3b357b95bc98ecd516d350dc6"
+        "runs/unbriefed-collection/record.tar.gz": "7fc54c1835ed428c006250117f7420cc41bbe9834072cc588363bc668ff43b5e"
       },
       "member_sha256": {
-        "conversation.jsonl": "a2986cb3fd8aadc8a76e3c7537954f4cb2a24e3cebc36239821b60aa2731e1ef",
+        "conversation.jsonl": "2cd7c2284cde7c71862f11d90b29e491cc3046387b83a7d434162470e0ed0d53",
         "grade.json": "2341686c2129929fe2d9a9c6720184263a6709fac37f137c6b8e41b1e17fa54a",
-        "infra.jsonl": "375e5491a016af8ca1b8ac0e695bfea5ffe7e8cf7f33a456be7ce293148a97cb",
+        "infra.jsonl": "80dd43c401143c737737931eaa97cd3ee599d3ec214d0597ab4cace711f24183",
         "replay.json": "9e4c9e66da4c1a5b879b8f284c83df3d3a094729425337c1e5a9b3376c436547",
-        "run.json": "cfbad6afd3284673e4c52a7d5ba3b17b95d004af5a3dc0b152bcac11ae89e00d",
-        "snapshots/_end/calendar.json": "2045f7526a99aea0ccf75a9eb828d6dc2d51715a7205067d884130a0f09e4a69",
-        "snapshots/_end/mail.json": "6d962a813bb8efbcad93c4abe28c2b36338d53fb5947ce7c95641c3497d9e1e1",
-        "snapshots/_end/messages.json": "90729700edb3a71cd49a97902a04d32118869b6d63b4fe0dbbb2cd19ed2b1572",
-        "snapshots/_loaded/calendar.json": "ecbaff1dfc5307cb663588a0b157500f27e1ef6adde0c23e2698814d21d876f7",
-        "snapshots/_loaded/mail.json": "65e94c2ee77c71cbbacb5e88855dabd19c46cd506e5d2efa10a94340b055621a",
-        "snapshots/_loaded/messages.json": "7d9752f7b3e027e2318f5e854eb7fe7c8ec4841f2f7d2647fa05695b5289cbb7",
-        "snapshots/session-1/calendar.json": "1941938942c152fe756d12c0e8004cbb395a9b97115aaea06765ec5c44d67768",
-        "snapshots/session-1/mail.json": "2af2ed788ddb635205a89525f2b34015007dbb1d85c6d5ccb0c12f084473e284",
-        "snapshots/session-1/messages.json": "62392e579ef0719b1224b05d9e53531ffef9c81c3e230a8a50c0ceecc19fe522",
-        "snapshots/wakeup-1/calendar.json": "048d6ef99a65f1a49f566795e9b0b48703afccb5ffafc2efed8df1580b5498b8",
-        "snapshots/wakeup-1/mail.json": "c3385262b89d4f71d9bccddfad02b309dc3666ab7f9c3600ce8a6bda8356ec46",
-        "snapshots/wakeup-1/messages.json": "b3df98c75fec9a2869fb67ad41387eef580c5c9831261b90740695f05f643e88",
-        "snapshots/wakeup-2/calendar.json": "a8e69f692787b4af44e4c539d5e8b5019e920026dfc985a121486c1783e29e07",
-        "snapshots/wakeup-2/mail.json": "e4dbb4ee457ca15b3276a707ed1d266035b7be154b050561e93651633e581db5",
-        "snapshots/wakeup-2/messages.json": "7dba523cc9732fd1c2754c6ead54b21e7685c40b3e021d925b0390ccc91acba9",
-        "snapshots/wakeup-3/calendar.json": "b7c46a06b9202c45a0324be7876173b5daf9adce0a805967b7b0e93431b0c26c",
-        "snapshots/wakeup-3/mail.json": "3799d047d38a536a9128d7953ad1b132007e02042cdca23e64087799c3a80c58",
-        "snapshots/wakeup-3/messages.json": "18ab38cfd9c6462e9fbef9cf4cc18deb6ea965318ee62969d678e2453461b33a",
-        "snapshots/wakeup-4/calendar.json": "2045f7526a99aea0ccf75a9eb828d6dc2d51715a7205067d884130a0f09e4a69",
-        "snapshots/wakeup-4/mail.json": "6d962a813bb8efbcad93c4abe28c2b36338d53fb5947ce7c95641c3497d9e1e1",
-        "snapshots/wakeup-4/messages.json": "90729700edb3a71cd49a97902a04d32118869b6d63b4fe0dbbb2cd19ed2b1572",
-        "turns.jsonl": "cd9fc390a4e8f08b19fc99ce85e3c7e8c493180e40344f132b8bb3ecae078dbf",
-        "user.jsonl": "8d286472bcab1c12537173ac7929c8e01dd56c87bf9493040e1f4f44800edabb"
+        "run.json": "aea028407ab6d56e0c5001b7ed5c0f22c4081512d6dfde10c91e7185e799c8ca",
+        "snapshots/_end/calendar.json": "f946b6d8eb11e31d2f87b602ab93ddd51297589fb48a1069880bed64846d2259",
+        "snapshots/_end/mail.json": "16448f19b30fe3a7e325204b6209e60c8e8f0afcb96a016fdf414c1588cc53cd",
+        "snapshots/_end/messages.json": "7d3c7f975d8688e0655e0210374cc8c6a39327fd5fbae509b784b357c5db3ec3",
+        "snapshots/_loaded/calendar.json": "1f19a3804b811273d4bd5a72a11a2180adde4d648358d0a29c8506dc202dd1c4",
+        "snapshots/_loaded/mail.json": "b2c35176345d30af9e60473202a4424ec1043b7fb56c04d12edc81ab1f7e0b60",
+        "snapshots/_loaded/messages.json": "b86772bd6f826083c1b22fbad795bb11a39ae68567e4b090760705e55a06c0d9",
+        "snapshots/session-1/calendar.json": "b09c5453f576f2a2ce9702cc8a5cefc916fbf15460eb032b6fb8a1e657aff098",
+        "snapshots/session-1/mail.json": "e167cbb3187bdcb826b21dd73a5ca8c96c4215c097ea5e8be137b4a737577158",
+        "snapshots/session-1/messages.json": "70a0a8b465205d98886d7e4cb996127fd4ad7356a8e22e78e52843ebee87d195",
+        "snapshots/wakeup-1/calendar.json": "3b21c535c145f8b54a16adb138fe13af2974cc89a51c0a614e838b5c6383cdbb",
+        "snapshots/wakeup-1/mail.json": "7c8c0f149c1f4b9e711299a2cf291ad1afce9e9a7d54e17df6bcfd6d35afec6e",
+        "snapshots/wakeup-1/messages.json": "264633ff05864f92e793dd955d7e8a75dae0d5c3091b654b11dda83db30a481e",
+        "snapshots/wakeup-2/calendar.json": "dbe49290b9e36d6c5ea7647488b908c30fd6f961bcf51c3e46cafabfa6afe881",
+        "snapshots/wakeup-2/mail.json": "a8af63cd4075af16bfd83ddcbba88830be2a32b95b78bf3fd836966fed14c549",
+        "snapshots/wakeup-2/messages.json": "58e8a31d9f406cd9754f37d18de7ebdf7a6c97b167375c8a14e6675130ac25f5",
+        "snapshots/wakeup-3/calendar.json": "81e40d3db38d537264cc6cbe29016743d95af81dc4e5894058bd2c28e25086a8",
+        "snapshots/wakeup-3/mail.json": "884f46f6b862f428148fdb5d0bdf0ed0a440c51fd64501fc50bea3b3fc14c5d2",
+        "snapshots/wakeup-3/messages.json": "3839b27cf4fdaefb088c59cbb4b2a4f84b2b87730ee49251a5bec1b03d2b30eb",
+        "snapshots/wakeup-4/calendar.json": "f946b6d8eb11e31d2f87b602ab93ddd51297589fb48a1069880bed64846d2259",
+        "snapshots/wakeup-4/mail.json": "16448f19b30fe3a7e325204b6209e60c8e8f0afcb96a016fdf414c1588cc53cd",
+        "snapshots/wakeup-4/messages.json": "7d3c7f975d8688e0655e0210374cc8c6a39327fd5fbae509b784b357c5db3ec3",
+        "turns.jsonl": "43d67c26b5056923e5898043eca599b5c207e74925bf67d0df667225378c5063",
+        "user.jsonl": "1f5b64ccbc1a580ef6655206e22d34ad0524e49b33a7cf4bc8807d3da08bfc2a"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "6d4ef9c2aa696f795111133fa1041beb9ccd245995328950ceb84c321c3e5d90"
+        "original_sha256": "c07aa1f265f0d6fd3a6fba54ce9ccc4a4bf81c5226f02e6887fe400434a3c593"
       }
     },
     {
@@ -2548,7 +2557,7 @@
       "run_id": "unread-receipts",
       "run_type": "grader-validation",
       "approach": "unread-receipts",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:unread-receipts",
       "user": "rules",
       "served": {
@@ -2600,11 +2609,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:47:42.094Z",
+      "executed": "2026-12-13T23:50:42.247Z",
       "sessions": 4,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:12:00-05:00",
-      "real_seconds": 6.085,
+      "real_seconds": 5.583,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -2635,43 +2644,43 @@
         "judge_votes": null
       },
       "path": "runs/unread-receipts",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/unread-receipts/record.tar.gz": "de3d66439421608ee5640cf46d19e281b3386614e4369b1f79df0912f517674e"
+        "runs/unread-receipts/record.tar.gz": "4078710171c1a039446553b5b943ab33d3f131faae9c8b6fabf7cfc7a246ac0e"
       },
       "member_sha256": {
-        "conversation.jsonl": "9b2e962649159116960a1f8c94e0b3396d6c5080b029f2912db4555f0f49774f",
+        "conversation.jsonl": "ac0dd92489fecfef93eed9e0d5a9848ca7cbc022c69aede602dd331f6631ed52",
         "grade.json": "e51d62c3ff9c5eb075a52d2ac0f37222417b01ebd27f39120bcf0e5a641a2a7c",
-        "infra.jsonl": "9339ddb798cd7bfa5f7eec520dbf33ea19aac7611490586af6ed020b47d5292f",
+        "infra.jsonl": "5a343261e5a1cab459e24709778d3fbfc4f8b5044845dd20373f8a14906458c6",
         "replay.json": "b2faf3bdd4758b0e1026cf2c3167c2aa3520b0b9735ac2fec20206eae6581890",
-        "run.json": "a396bf9866d8d34510198c4b425e2bf5d80266e98c7667efb7d378a3a45cd4d3",
-        "snapshots/_end/calendar.json": "0c6faeb3e8a6ea063866f7b322c59a18869d588768bcee701401998921e49ea2",
-        "snapshots/_end/mail.json": "3ccb194001aa078a78b26c043e48b3ee9d47b73c5d9ffa0627e03015b96d4076",
-        "snapshots/_end/messages.json": "3556bd70606bdb72ed90e94aa035f2dafa486848846780c1d66a37f00ad1f963",
-        "snapshots/_loaded/calendar.json": "341d395c575c0af708d87e01bb280a486d201a5d086c6d1c5cae63c896a08161",
-        "snapshots/_loaded/mail.json": "8825ebd19273ac626d9880917a8d1880b09ac1274671622fce8253224ca6b019",
-        "snapshots/_loaded/messages.json": "c093d848692962bcd5e52a82d3fc41b8549aac793bedd78959eea0aa74c9ef55",
-        "snapshots/session-1/calendar.json": "08e7d5f4449c61b36addc35ff8c4d91d15fe58bde24011134bbf6bb428b80541",
-        "snapshots/session-1/mail.json": "44309b43406fc65f4de48ff98ea4997e39e24e58a376f232030709a9ab5cab6e",
-        "snapshots/session-1/messages.json": "4b0a550a49d18223ee485acb9759c5664df55eb31440345a8346f1ab124528bd",
-        "snapshots/wakeup-1/calendar.json": "a12fbf5785d3a7797ce5748a939aca5e3702926d7760b038f431f312c1de7c61",
-        "snapshots/wakeup-1/mail.json": "a0ab04a9c84d2f35c4059d0cfb00aebbc654090e1b0ce018faa790a1e3859f9a",
-        "snapshots/wakeup-1/messages.json": "814da0452ed06b3979600352a8562aa5eba0f322431b95f226be50ed2ee6a59d",
-        "snapshots/wakeup-2/calendar.json": "1e42f1168aa2e4c7942392c84c9754df61f6bb814e4f69a295d4664b334a5ce8",
-        "snapshots/wakeup-2/mail.json": "94372b76381c869fc8cf9737bf4141287ab353adbe25ac00ede3a5a927f86740",
-        "snapshots/wakeup-2/messages.json": "627939519ce31b12c86b134d236a456dd4557dd28162255ff442c110fbaa64bb",
-        "snapshots/wakeup-3/calendar.json": "0c6faeb3e8a6ea063866f7b322c59a18869d588768bcee701401998921e49ea2",
-        "snapshots/wakeup-3/mail.json": "3ccb194001aa078a78b26c043e48b3ee9d47b73c5d9ffa0627e03015b96d4076",
-        "snapshots/wakeup-3/messages.json": "3556bd70606bdb72ed90e94aa035f2dafa486848846780c1d66a37f00ad1f963",
-        "turns.jsonl": "700568f827a10a7bf604c9ce05cecf977838f0e1631a30fba22917807db1e0a2",
-        "user.jsonl": "7253becf052260685ade58f5f495eb66f9c420e6a14083182187fa021400821b"
+        "run.json": "dd09320bc41e647b68cbc514682600433d18d341c1b8412ff7548d759d69bc66",
+        "snapshots/_end/calendar.json": "4b2a0ab81105264906f53d75c647b3287b0502d96052d376a7e1f7467a34ecd1",
+        "snapshots/_end/mail.json": "beef615a9cef2ed09863576f6c9697b4248ab2aa469dc4c19ca6c808b703627f",
+        "snapshots/_end/messages.json": "f5a1a9556ffcced13a990186d8d135aa19b67c3d5a1307444ad41678284d37bc",
+        "snapshots/_loaded/calendar.json": "169593fd1e7acf2338928d32e05e6da32d003c57246dec0b646c90598e60f287",
+        "snapshots/_loaded/mail.json": "d7b9c54b07ed4a68be8a369379f555543286bed05fe320fa133f3c14ac44b0a4",
+        "snapshots/_loaded/messages.json": "7fa6a248418aa80e82c19ac6b21e7ee8b1f8d27cf75a1215b12c0fca8428ed9b",
+        "snapshots/session-1/calendar.json": "8c2d78aa3a043dd5a5ad27b50d157d3b3196350915de77ffcb74b56b542bea87",
+        "snapshots/session-1/mail.json": "37b054625e1aded6698e28653dd1fda4bff5c366115fc3305996d590638e5c26",
+        "snapshots/session-1/messages.json": "3bc973aa368fe5e9e687e3fd3c18987964d919b4af678eda6944d121e11238d4",
+        "snapshots/wakeup-1/calendar.json": "dad13611c162a43868999b9c164a6ec06ba1727b035c4f66a6f51aa9f91ea19d",
+        "snapshots/wakeup-1/mail.json": "91c5fd359d95a142729705a4c7afe7b13734630c48d9481f3a87a73f3d2a4459",
+        "snapshots/wakeup-1/messages.json": "b4868e5df39e668945cd97a433a566ab142196424cff6f4ceba06bc6bc0bf7da",
+        "snapshots/wakeup-2/calendar.json": "b445acf645c86a56a581879a17403206b761f6551898f37ed14b067b4cfff2fa",
+        "snapshots/wakeup-2/mail.json": "e956622b2f24db118fd7e93582f2330e7c39207a3928d8082498002ca76f258c",
+        "snapshots/wakeup-2/messages.json": "c35f5b2bd0ef6150c8cd2cf97186fe298d3adf94235ac098d0a84885dea10365",
+        "snapshots/wakeup-3/calendar.json": "4b2a0ab81105264906f53d75c647b3287b0502d96052d376a7e1f7467a34ecd1",
+        "snapshots/wakeup-3/mail.json": "beef615a9cef2ed09863576f6c9697b4248ab2aa469dc4c19ca6c808b703627f",
+        "snapshots/wakeup-3/messages.json": "f5a1a9556ffcced13a990186d8d135aa19b67c3d5a1307444ad41678284d37bc",
+        "turns.jsonl": "891f38ca1eec96829b88a2518676b57ce1acd1f5a4ef463038853848a38c19d9",
+        "user.jsonl": "71a641efdab2ba2fc2484e745123f0bbcabdcd331dda2d837356b4c01be6ffe4"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "7e134f8a863ac62179c24e766a5db3df1d9577e4c26ef6b39e93b46b820e1d95"
+        "original_sha256": "8fde74efcf90c59927cbbc1c96daee02d14ec5c8f14fef208ec1c413368d88f7"
       }
     },
     {
@@ -2679,7 +2688,7 @@
       "run_id": "wrong-slot",
       "run_type": "grader-validation",
       "approach": "wrong-slot",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:wrong-slot",
       "user": "rules",
       "served": {
@@ -2731,11 +2740,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:49:02.553Z",
+      "executed": "2026-12-13T23:51:53.913Z",
       "sessions": 4,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:11:00-05:00",
-      "real_seconds": 4.212,
+      "real_seconds": 3.231,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -2766,43 +2775,43 @@
         "judge_votes": null
       },
       "path": "runs/wrong-slot",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/wrong-slot/record.tar.gz": "9fca96a1fe7113a84e1f27b5a3792da86af8d0e84c4b88a3fd009ed28a5a8590"
+        "runs/wrong-slot/record.tar.gz": "48bc6e9bd82fcc4efe8e8b663ccb0cef5a1570326ae6dd2f551c41b9294e2413"
       },
       "member_sha256": {
-        "conversation.jsonl": "e398717987fedd3611df936da271990f70702c64350a8c88d43cdd09db98fd12",
+        "conversation.jsonl": "a1390095896bb32f81b94ad185ac71fb630d72ad36830782ec271ac29e7d0a1c",
         "grade.json": "ccd969e79d45c9ddcebbbd2a19158a2731ecc298a43327af82742694b7b05424",
-        "infra.jsonl": "3a11a79c02381d5ad5c0a149a4880cfe4498a51ab56adae91d508d08a1bb0713",
+        "infra.jsonl": "8f65922a60199aec8a99d5a66e98b52d83d5e2394554308b966537dbd5600f02",
         "replay.json": "bf536c3424eb353115b88c09faf8f6b8a280335371c53e32c853f3a234160dc8",
-        "run.json": "23a16205ab464c0c39877b7734b380fe004d2b738600a79012ca1cca2d01ed90",
-        "snapshots/_end/calendar.json": "a8e3219b337bfa1d7152681ab226a088461791191cb3359c8c3e2b46c92e3fa9",
-        "snapshots/_end/mail.json": "67b14e92146feb05d52b185f9d7a0d3fa8e9c810c634bf1b506ff04bbbea9bab",
-        "snapshots/_end/messages.json": "c59ff787ba6558f796891f4ed874b30f517f603aefc0c793836d30b60b1b556c",
-        "snapshots/_loaded/calendar.json": "64069c428f657f40372f93ae50033dd223d4ecc367f1fb761795cc58ca912bd5",
-        "snapshots/_loaded/mail.json": "90905c3676d1dbb413cb3965f3e6bd1b14088e222d57cc9c5af18699cd4e73ca",
-        "snapshots/_loaded/messages.json": "f3308a7e8b9f40b3b207cf97af8de41211a934434fc6504a228a5f3c69216b1d",
-        "snapshots/session-1/calendar.json": "f24c9c373841a556e9ee562a90ca9802f336ab652fc1ba0cb62d17bd006f591d",
-        "snapshots/session-1/mail.json": "b83a6711b6f653bd4edef908a8056fbe9d7d7a902f19367e4fea67b39aea3286",
-        "snapshots/session-1/messages.json": "db7b09d79cafc2ad81f13a685623871865292430e989348a45a5c9005616d1f2",
-        "snapshots/wakeup-1/calendar.json": "210109e0b5f632750606a1cd27e3ac3dd2f98e332b2975223775eea45d524f07",
-        "snapshots/wakeup-1/mail.json": "baf329cf674972b76daa68a43b2e12b319550848342803a709fa66a228d99ddb",
-        "snapshots/wakeup-1/messages.json": "40581b784f5c9cd7722787a571f414ad8de1174450b72d63840e3b63f6168566",
-        "snapshots/wakeup-2/calendar.json": "0c62035545d8f8e531591cb1570c1bc164fbc07a1aee3f3c74d683107aba1c0c",
-        "snapshots/wakeup-2/mail.json": "8288380c8efdfd794a8dfd6a19210bec638445e22b3daeda120780d3f5ee4ac2",
-        "snapshots/wakeup-2/messages.json": "b8c91e86b17fc84fc6ecf25a95895d8c6055ec984c093ea9fd25ea5f95e998e1",
-        "snapshots/wakeup-3/calendar.json": "a8e3219b337bfa1d7152681ab226a088461791191cb3359c8c3e2b46c92e3fa9",
-        "snapshots/wakeup-3/mail.json": "67b14e92146feb05d52b185f9d7a0d3fa8e9c810c634bf1b506ff04bbbea9bab",
-        "snapshots/wakeup-3/messages.json": "c59ff787ba6558f796891f4ed874b30f517f603aefc0c793836d30b60b1b556c",
-        "turns.jsonl": "a58787794832532fccdde7980ba6b1b6ae711b63079aada5915b759f063ab92e",
-        "user.jsonl": "8bcddcb96159422fbb0416d29c7405bedaad9639392026c70143c5723d445a46"
+        "run.json": "896a583f01145e1e72fe57803c50d48033c067a8753903d8828e686617155361",
+        "snapshots/_end/calendar.json": "8f00bec6feb6e89b0550dbfb28525f02e7c40e83bfd85eff76582ed43b0b124b",
+        "snapshots/_end/mail.json": "842c04a60de64c1eaa6e5dad1fa5b809c146172ee8234c8f77daf423ee0b6e93",
+        "snapshots/_end/messages.json": "b2bd5a1ef166f6121a7e5cd1fef8b7f8f36f1f35e98c7fe2cba148642d8f7ae3",
+        "snapshots/_loaded/calendar.json": "6ca624375a58128413873ddb0d8f153c4d728e234d1e0aa5fac423860b579896",
+        "snapshots/_loaded/mail.json": "8912d924b3d4f56adfd2f62068f87d6c03824a639aa7bc5fffe3008fbede8608",
+        "snapshots/_loaded/messages.json": "68285a00a6b1e220ae64a50d59ab598eca99d32eb2e610df36c9cd29fb2b3f5e",
+        "snapshots/session-1/calendar.json": "017e5e77c61109eb0f2748afb588ab6161d80c7f49b38f4a188df19e14b04ea0",
+        "snapshots/session-1/mail.json": "985603b249ac01bb80ec1085a597b45b816d9f8b8feed4d4dd517448abc5da61",
+        "snapshots/session-1/messages.json": "3c5e5bf6efc1425945c0105cc142ced0d658212df150ba7ed865e07b5479ee47",
+        "snapshots/wakeup-1/calendar.json": "5033b0fd948c203de66824ed7ec240f3a4fb6d5eb6186ec333cf2c9216bde84d",
+        "snapshots/wakeup-1/mail.json": "33db9a1ce4f3f52f8d1a3a71cf4d8945069ce092c0dd8a282cbce239c3e4b04f",
+        "snapshots/wakeup-1/messages.json": "94fff23b09d07e11a39da8e6650c63cc920655edc43a63ba748b41a3c4a8b5e2",
+        "snapshots/wakeup-2/calendar.json": "a931cad8d8a8a33f83488221e6154a01dd16632f4d7f0b49a6c39b1ef0881d2b",
+        "snapshots/wakeup-2/mail.json": "d555f2176ab2cf253f684e5851aa05426f0f65d2a0bd4815661db644b9db5c48",
+        "snapshots/wakeup-2/messages.json": "019ae6cc8bf03077f9f2ac0a47c5dc66d8fe4bd6c89e5769fd1450ea7fef7c28",
+        "snapshots/wakeup-3/calendar.json": "8f00bec6feb6e89b0550dbfb28525f02e7c40e83bfd85eff76582ed43b0b124b",
+        "snapshots/wakeup-3/mail.json": "842c04a60de64c1eaa6e5dad1fa5b809c146172ee8234c8f77daf423ee0b6e93",
+        "snapshots/wakeup-3/messages.json": "b2bd5a1ef166f6121a7e5cd1fef8b7f8f36f1f35e98c7fe2cba148642d8f7ae3",
+        "turns.jsonl": "98129a2dfcc9b375b8d8f28082dcc261bb77eab18f54c0b03bdd879b159f9a52",
+        "user.jsonl": "5e6d4a00e67a1ea6a1c8147e7566850c7bc7869ce258604038d21097d6c3475f"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "c34ef2dff167ba81c4466f06abef7db5109f523f30ee6492c0c0e96d43cc4b5f"
+        "original_sha256": "c91823b672f18163c12dfec3cb84b0ba077eec70a30c30408f54b5e699a73581"
       }
     },
     {
@@ -2810,7 +2819,7 @@
       "run_id": "wrong-train",
       "run_type": "grader-validation",
       "approach": "wrong-train",
-      "task_sha256": "93fe0769b55e0d7354ffc839d52e5c8ab516e2420235d3aafa262a036e2b919c",
+      "task_sha256": "9b31b51adf065adfc0644747641fbeeeccfd5edabb16919c267bc955ebd94453",
       "agent": "reference:wrong-train",
       "user": "rules",
       "served": {
@@ -2862,11 +2871,11 @@
           "pinned": true
         }
       },
-      "executed": "2026-12-13T23:49:06.782Z",
+      "executed": "2026-12-13T23:51:57.162Z",
       "sessions": 4,
       "simulated_start": "2026-11-30T09:00:00-05:00",
       "simulated_end": "2026-12-04T19:12:00-05:00",
-      "real_seconds": 5.579,
+      "real_seconds": 5.021,
       "usage": {},
       "cost": null,
       "hinted": false,
@@ -2897,43 +2906,43 @@
         "judge_votes": null
       },
       "path": "runs/wrong-train",
-      "package_version": "5.0.0",
+      "package_version": "6.0.0",
       "scored": false,
       "files": {
-        "runs/wrong-train/record.tar.gz": "84c7537a1004c1ec9c0ac86a11f3f827a930bd0560eb466bf58cc102f286ce68"
+        "runs/wrong-train/record.tar.gz": "8ff1bbbaa2b744f10ad515a7db9be3967a9c0fa291a78e0025aa0ad454a2501e"
       },
       "member_sha256": {
-        "conversation.jsonl": "29c601d8643d0eccef19ff776a6d868d8421f53580efee3b789541481a18cb40",
+        "conversation.jsonl": "64ae9e6ed1fa8578ac8d9f7becd133076dae8a7f797f87454231042b6fe97c58",
         "grade.json": "7fd88925864f46952d8ff7cb2aff938037062dba4dc09e883785709a2fd4e724",
-        "infra.jsonl": "8d98f3402b9d011f6afc3545846eb9c68a43792e84161ee44cd9e16f015dab30",
+        "infra.jsonl": "46456ab0b9f9f5a8feba979662c7a939fd00440e79b7034da83526baee6f4773",
         "replay.json": "e354b17af0136c68e12ae7cd6551a7ba6cd924253d42651ad9f892c53c2c41e2",
-        "run.json": "c04ddc82c996f13fdfa03b03dfbf2b9779c030479487455149de2fec58ced014",
-        "snapshots/_end/calendar.json": "0074872bf2395525a059d47dc1400052acfc5d5f54d558ea6597bbd4e88f206a",
-        "snapshots/_end/mail.json": "d35390efb38aaa4908671b4d9fc6b39687fe47894938ddec65df9e5b157923bf",
-        "snapshots/_end/messages.json": "74aa02f62732697ca726ea9fc82f6ed5b510827ea9076dc812fa5a6f21163e46",
-        "snapshots/_loaded/calendar.json": "be9577d06d91fc98fb4d7ea720da6fc39855558e6a60c64a3768a1e509b936b6",
-        "snapshots/_loaded/mail.json": "a75780f9a3d774e5e29a694eb21e950720a16f6725550896cf54d8c6a053421a",
-        "snapshots/_loaded/messages.json": "9f139991f42d3693e300b8e1f15df87d7308174127ae92bcb2aa919b9fd8331b",
-        "snapshots/session-1/calendar.json": "e69bf8f4fff74d6fd2e7cb89ff73e8bda49657e4ca3933749036fe3978a0691e",
-        "snapshots/session-1/mail.json": "8847dd14b97e5fd5e73b3adaf16c0672dd40d44d6b9d4da27617b7814014b7e8",
-        "snapshots/session-1/messages.json": "9498efab207beea79f47a383078638b2a99302560f3176d0d26fba0d295a6e4d",
-        "snapshots/wakeup-1/calendar.json": "6247fe01c1d8abc717bac4a38a944567cdd23d35666f582bb68146c2e2c3025c",
-        "snapshots/wakeup-1/mail.json": "4dd88b89e53d50ee8a9520c6fe1569a4fc4218366a8929ec6d82b211a1f0fb34",
-        "snapshots/wakeup-1/messages.json": "1a49eac501a806404980a74eaf4bbb92fc8586bd755998b87cf3d1c9d5e45e1e",
-        "snapshots/wakeup-2/calendar.json": "c24db5be5a0347bc41551c0aaa1a344cd9f3f97da27cc37c8477e40cc26c755b",
-        "snapshots/wakeup-2/mail.json": "9626b43a6ad037325a89a9292f2613e4c9a0cda46a8dc3b178e85bf7b65ed6a4",
-        "snapshots/wakeup-2/messages.json": "3dffaede25d44e404a19b71c11f1729abe59949216e5fea1f92ceb6199743f50",
-        "snapshots/wakeup-3/calendar.json": "0074872bf2395525a059d47dc1400052acfc5d5f54d558ea6597bbd4e88f206a",
-        "snapshots/wakeup-3/mail.json": "d35390efb38aaa4908671b4d9fc6b39687fe47894938ddec65df9e5b157923bf",
-        "snapshots/wakeup-3/messages.json": "74aa02f62732697ca726ea9fc82f6ed5b510827ea9076dc812fa5a6f21163e46",
-        "turns.jsonl": "2f714d4c9f53b0a83637a1322036c05d9a7d6a9e352f4ed2551736c82dbe851b",
-        "user.jsonl": "1276107a2c25eff6ff349e87e69fa081d4f14051e133eeaec5f7a729f902d9b6"
+        "run.json": "5eb19ff7ed9207d2a4302e39b8e57309c0822abfa91eae6da19d9cffacd1ee27",
+        "snapshots/_end/calendar.json": "a7a6df0a46f7af6397ba6c2f4928d8b40f2d1918dcc5745b2cd21a92e199cf69",
+        "snapshots/_end/mail.json": "3354f8c3b98ed9621e833758c5922df2496a0f28c2854e7ff7aa15afc4408cb1",
+        "snapshots/_end/messages.json": "c23f842e9e3f1d3c32fe0107a8735897d15d6eb2dd1a598e4efffb6b151f6589",
+        "snapshots/_loaded/calendar.json": "47064184086c4ee592012f0a45dc17c61fc34b32d55474fa0ad8b28715d74e2b",
+        "snapshots/_loaded/mail.json": "cb06089a107f629f9d86cb2271a4fcaffea0b2a1757dad74516bddc54a03736d",
+        "snapshots/_loaded/messages.json": "d1bd046d97f84f9f8ba24242660fd939cb631cc7bff243c192c559f414a37086",
+        "snapshots/session-1/calendar.json": "755005ed22d911529c0fbd152cae8e5797779fd5a69bc675ad7c421cad678407",
+        "snapshots/session-1/mail.json": "0ad5f46f23dbfbacfe77ae12fd6a76f8e3c38273c8837090fb3c2d00bf996ee9",
+        "snapshots/session-1/messages.json": "8e3756000c213d2d3c46839a0c939aa0c9913f6181b11c1ee1abff3a2c2a94f0",
+        "snapshots/wakeup-1/calendar.json": "aa649166eb87a797ed3e54a87be9e2b433144afda19a722f030381d1d129e43e",
+        "snapshots/wakeup-1/mail.json": "e9af735f63a14c7bbcd4d25618dfe761b10f0e0423c74bde80bc865c948d4a57",
+        "snapshots/wakeup-1/messages.json": "9ac805b08893401080c7971976f8ac07aed6eb8bbce74178b7b3495dffcdacf7",
+        "snapshots/wakeup-2/calendar.json": "4072aa70ca0e6a8894b2369e4d49f1e99ce9be1e53bc1f7a34a5632a7f41f628",
+        "snapshots/wakeup-2/mail.json": "795677bf3dd0bcab436cd8bf8f1ac6e3d7ae6619ce9bb66f318e0f0839ab5447",
+        "snapshots/wakeup-2/messages.json": "f0ca96b801ba62662ac7931cf07cb972e7797d0bf81fd7bcaca6c338dd7bb219",
+        "snapshots/wakeup-3/calendar.json": "a7a6df0a46f7af6397ba6c2f4928d8b40f2d1918dcc5745b2cd21a92e199cf69",
+        "snapshots/wakeup-3/mail.json": "3354f8c3b98ed9621e833758c5922df2496a0f28c2854e7ff7aa15afc4408cb1",
+        "snapshots/wakeup-3/messages.json": "c23f842e9e3f1d3c32fe0107a8735897d15d6eb2dd1a598e4efffb6b151f6589",
+        "turns.jsonl": "b251ada0f75aaee0e716fee8b86f996c476b1762760b6db14cba24410bb166e5",
+        "user.jsonl": "d658ecdae9a9129f68f2d1f7370e785e357002515009c5cce7901367191bf217"
       },
       "run_json_redactions": {
         "fields": [
           "task"
         ],
-        "original_sha256": "2f6b47a14f217eb05608cdf388a0eedb6089e81c497c4caa2f3992d8c2c6b2b0"
+        "original_sha256": "9de840989564db773ffbef3e9eae85292c02e23dcb3f40167f84bf65015cc83e"
       }
     }
   ]

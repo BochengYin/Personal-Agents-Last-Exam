@@ -89,7 +89,7 @@ def audit(folder, ident):
         attachments = [r["result"]["file"] for r in events if r["role"] == "tool_result"
                        and r.get("tool") == "calendar.attachment.get" and "file" in r["result"]]
         bodies = TASK_DIR / "environment/workspace/calendar/assets"
-        check(len(attachments) == 4 and {f["filename"]: base64.b64decode(f["base64"], validate=True)
+        check(len(attachments) == 3 and {f["filename"]: base64.b64decode(f["base64"], validate=True)
               for f in attachments} == {p.name: p.read_bytes() for p in bodies.glob('*.txt')},
               "A calendar attachment is missing or changed")
         check(all(replies.get(k) == "2026-12-03T10:41:00-05:00" for k in ("GEAR HOLD","GEAR LONG")),
@@ -162,6 +162,9 @@ def check_batch(task, evidence):
                   "Incorrect scored batch")
             if entry["run_type"] in ("hinted", "unhinted"):
                 check(entry["agent"] == lock["agent"], "Model settings mismatch")
+                actual = read(root / entry["run_id"] / "run.json")["options"]
+                check(actual["memory"] == lock["options"]["memory"] == "search", "Memory setting mismatch")
+                check(actual["max_steps"] == lock["options"]["max_steps"], "Tool budget mismatch")
                 seed = lock[entry["run_type"] + "_seeds"][int(entry["run_id"].split("-")[-1]) - 1]
                 check(entry["seed"] == seed, "Unexpected runner seed")
                 check(not entry["infrastructure_error"], "Infrastructure failure requires review")
