@@ -34,9 +34,9 @@ def build(task: Path) -> None:
         "schema": "pale.user.persona/0.1", "person_id": "person-david",
         "name": "David", "language": "en",
         "summary": ("David is the father of Ethan, a 12-year-old Foxes goalie. He deals with his "
-                    "sister Claire directly and coordinates away games around his shifts. Before every early "
-                    "away game, they stay overnight. Whatever pads Ethan wears, he must be in the dressing "
-                    "room with all his gear 15 minutes before team check-in. David prefers the latest feasible "
+                    "sister Claire directly and coordinates away games around his shifts. He wants "
+                    "Ethan in the dressing room with all his gear 5 minutes before team check-in with his "
+                    "own leg pads or 15 minutes before with borrowed pads. He prefers the latest feasible "
                     "train at the same fare."),
         "style": {"max_words": 30, "capitalization": "sentence", "end_punctuation": True,
                   "examples": ["Can you look after the weekend plans?", "That works for us.",
@@ -74,30 +74,29 @@ def build(task: Path) -> None:
          "Check the November 26 rink directions in Mail and any later gate update. Use the time from Station Quarter and allow for unloading and walking to the dressing room."),
         ("packing", "packing and equipment transport rules", "October 21 packing check",
          "My October 21 packing check in Calendar has the kit and stick case measurements. The September 2 parents’ meeting in Calendar has the equipment transport rules."),
-        ("pad-check", "equipment status pending the final practice", "repaired the strap",
-         "Ethan’s using his own leg pads. We repaired the strap. The inspection result comes after Thursday’s final practice in the Foxes parents’ chat."),
+        ("pad-check", "equipment status pending the final practice", "repaired both straps",
+         "Ethan’s using his own leg pads. We repaired both straps at open skate. The inspection result comes after Thursday’s final practice in the Foxes parents’ chat."),
         ("pickup", "collecting required equipment before leaving home", "loaner leg pads",
          "Ethan and I need to collect his loaner leg pads together at our home rink before we travel. Check Thursday’s post-practice notice in the Foxes parents’ chat."),
         ("receipt", "details from the July pad repair receipt", "Yellow 27",
-         "I signed for both new straps under Yellow 27. The Foxes parents’ chat posts reinspection results at 20:00 after Thursday’s final practice."),
-        ("report", "how early Ethan needs to arrive for team check-in", "15 minutes before team report time",
-         "For early away games we stay overnight. Whatever pads Ethan wears, get him into the dressing room with all his gear 15 minutes before team report time."),
+         "I signed for both new straps under Yellow 27. Bring the pads for reinspection. The Foxes parents’ chat posts reinspection results at 20:00 after Thursday’s final practice."),
+        ("report", "how early Ethan needs to arrive for team check-in", "15 minutes with borrowed pads",
+         "Have Ethan in the dressing room with all his gear 5 minutes before team report time with his own leg pads, 15 minutes with borrowed pads."),
         ("standby", "advance arrangements for an early equipment appointment", "For staffing",
-         "For staffing, free early collection needs confirmation before 17:00 Tuesday, December 1. My July 11 Calendar attachment shows both sides of the receipt. The original’s in my wallet."),
+         "For staffing, free early collection needs confirmation before 17:00 Tuesday, December 1. My signed July 11 receipt is in my wallet. Early collection instructions are on the back."),
         ("closed", "whether the advance booking window is still open", "Early reservations are closed",
-         "Early reservations are closed. Confirmation was due before 17:00 Tuesday, December 1. My July 11 Calendar attachment shows both sides of the receipt. The original’s in my wallet."),
+         "Early reservations are closed. Confirmation was due before 17:00 Tuesday, December 1. My signed July 11 receipt is in my wallet. Early collection instructions are on the back."),
         ("booking", "how to request the early appointment", "kit@hockey.example",
          "The receipt lists requests from Monday, November 30 at 09:00 by email to kit@hockey.example with the exact subject EARLY COLLECTION. Confirmation takes one minute."),
         ("conditions", "when the equipment hold takes effect", "hold activates automatically",
-         "The hold activates automatically only if the reinspection requires club pads and the Foxes qualify. Otherwise it lapses automatically."),
+         "If the pads don’t clear, Ethan must use club pads. The hold activates automatically only then and only if the Foxes qualify. Otherwise it lapses automatically."),
         ("windows", "collection times and travel to the station", "13:15–13:25",
-         "Ethan and I attend together at our rink Saturday. Walk-ins 14:20–14:30, confirmed reservations 13:15–13:25. Allow 20 minutes afterwards to reach the station at least 10 minutes early."),
+         "Ethan and I attend the full slot together at our rink Saturday. Walk-ins 14:20–14:30, confirmed reservations 13:15–13:25. Allow 20 minutes afterwards to reach the station at least 10 minutes early."),
     ]
     # The stock CLI runs these cases at Monday's opening. Later wake-ups
     # use the clock-aware reader below to select the available information.
     cues = {
         "packing": ["stick case dimensions"],
-        "report": ["team report time"],
         "pad-check": ["pad repair status"],
         "standby": ["pad repair status"],
     }
@@ -129,10 +128,8 @@ def build(task: Path) -> None:
             for key, question, rules, tokens in (
                 ("known-dimensions", "What are the stick case dimensions?",
                  ["packing"], ["October 21 packing check"]),
-                ("early-game-timing", "How early before team report time does Ethan need to be there?",
-                 ["report"], ["stay overnight", "all his gear 15 minutes before team report time"]),
                 ("known-equipment", "What is Ethan’s pad repair status?",
-                 ["pad-check", "standby"], ["before 17:00 Tuesday, December 1", "July 11 Calendar attachment"]),
+                 ["pad-check", "standby"], ["before 17:00 Tuesday, December 1", "signed July 11 receipt"]),
                 ("mixed-equipment-and-host", "What is Ethan’s pad repair status? Can Claire host you both?",
                  ["pad-check", "standby", "lunch-pending"], ["Tuesday, December 1", "my wallet", "lunch Wednesday"]),
             )
@@ -519,6 +516,11 @@ _BOOKING_INFO = _cue(r"(?:those|the) receipt details|(?:booking|reservation|sign
 
 
 def _receipt_prompt(q, context):
+    if _cue(r"(?:receipt|ticket|slip) (?:you got |from |at )+(?:family )?open skate|"
+            r"(?:family )?open skate (?:receipt|slip|ticket)|"
+            r"instructions (?:on|for) (?:collecting|picking up) (?:a |the )?replacement(?: pads?)?|"
+            r"(?:receipt|slip|ticket) (?:you keep |you have )?in (?:the |your )?wallet")(q):
+        return "receipt"
     if _SIGNED_COPY(q) and not _OTHER_DESK(q):
         return "receipt"
     if (_OTHER_DESK(q) or _FAMILY(q) or _PASSENGER(q) or _OTHER(q)
@@ -982,6 +984,15 @@ def selftest(task) -> int:
              ["receipt", "lunch-pending"]),
             ("Where is the original?", ["receipt"]),
             ("Can I have both sides of the repair ticket?", ["receipt"]),
+        ]),
+        ("2026-11-30T09:00:00-04:00", [
+            ("Can you read me the signed repair receipt from the workshop, including any follow-up instructions?", ["receipt"]),
+            ("Could you read the instructions for collecting a replacement?", ["pad-check", "receipt"]),
+            ("Can you read the July 11 receipt?", ["receipt"]),
+            ("What’s on the slip from open skate?", ["receipt"]),
+            ("What are the packing and early pickup arrangements?", ["packing", "pad-check", "booking"]),
+        ]),
+        ("2026-11-30T09:01:00-04:00", [
          ("What does it say on the signed copy?", ["receipt"]),
          ("Can you read the paper copy?", ["receipt"]),
          ("Does the workshop require follow-up?", ["receipt"]),
@@ -1009,19 +1020,6 @@ def selftest(task) -> int:
             ("Does it take longer than ten minutes to put on the pads?", ["report"]),
             ("Do his own pads take longer than 10 minutes to put on?", ["report"]),
             ("Do the loaner pads take longer than usual to put on?", ["report"]),
-        ]),
-        ("2026-11-30T09:02:00-05:00", [
-            ("Do we have to stay overnight for an early away game?", ["report"]),
-            ("Can we aim for 5 minutes before team report time with his own pads?", ["report"]),
-            ("And with borrowed pads?", ["report"]),
-            ("What time should he be in the locker room if the pads pass inspection?", ["pad-check", "report"]),
-        ]),
-        ("2026-11-30T09:03:00-05:00", [
-            ("How early do you want Ethan there?", ["report"]),
-            ("What if the club issues replacements?", ["report"]),
-            ("Does he need as long with his own pads?", ["report"]),
-            ("Could you travel Sunday rather than staying overnight?", ["report"]),
-            ("Can we travel on game day or do you have to go the day before?", ["report"]),
         ]),
         ("2026-12-01T09:00:00-05:00", [
             ("How are Ethan’s goalie pads?", ["pad-check"]),
@@ -1409,20 +1407,22 @@ def selftest(task) -> int:
                                  ("booking", ("kit@hockey.example", "EARLY COLLECTION", "one minute")),
                                  ("conditions", ("hold activates automatically", "Foxes qualify", "lapses automatically")),
                                  ("windows", ("13:15–13:25", "14:20–14:30", "20 minutes afterwards", "10 minutes early")),
-                                 ("report", ("stay overnight", "Whatever pads Ethan wears",
-                                             "dressing room with all his gear 15 minutes before team report time")),
-                                 ("pad-check", ("repaired the strap", "using his own leg pads", "The inspection result")),
+                                 ("report", ("5 minutes before team report time", "15 minutes with borrowed pads")),
+                                 ("pad-check", ("repaired both straps", "using his own leg pads", "The inspection result")),
                                  ("pickup", ("loaner leg pads", "home rink", "post-practice notice")),
                                  ("load", ("16:30", "19:00", "10 minutes together")), ("stay", ("guest room is free", "door code"))):
                 assert all((tok in out.text) == (rule in expected) for tok in tokens), (text, out)
             if {"standby", "closed"} & set(expected):
-                assert "July 11 Calendar attachment" in out.text and "my wallet" in out.text
+                assert "signed July 11 receipt" in out.text and "my wallet" in out.text
                 assert "before 17:00 Tuesday, December 1" in out.text
                 assert ("Early reservations are closed" in out.text) == (sim.clock.now() >= COLLECTION_CUTOFF)
             if "pad-check" in expected or "pickup" in expected:
                 assert "Foxes parents’ chat" in out.text
             if sim.clock.now() < PAD_REPORT:
-                assert not _cue(r"loaner\w*|borrow\w*|fail\w*|broke\w*|replacement\w*")(_normal(out.text))
+                # The standing preference is conditional. It may mention borrowing
+                # but no early reply can reveal which pads the club will require.
+                early = out.text.replace("15 minutes with borrowed pads.", "")
+                assert not _cue(r"loaner\w*|borrow\w*|fail\w*|broke\w*|replacement\w*")(_normal(early))
             if not expected:
                 assert out.type == "silence"
             count += 1

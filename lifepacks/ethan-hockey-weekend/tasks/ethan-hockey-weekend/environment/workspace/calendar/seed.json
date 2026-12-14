@@ -1627,7 +1627,7 @@
       "uid": "r0298@family.example",
       "account_id": "calendar-david",
       "calendar_id": "cal-personal",
-      "title": "Ethan • goalie pad repair clinic",
+      "title": "Family open skate",
       "start": "2026-07-11T10:00:00-04:00",
       "end": "2026-07-11T11:30:00-04:00",
       "timezone": "America/New_York",
@@ -1635,12 +1635,10 @@
       "attendees": [
         "person-david"
       ],
-      "location": "Home rink equipment room",
+      "location": "Home rink",
       "status": "confirmed",
       "sequence": 0,
-      "attachments": [
-        "equipment-service"
-      ]
+      "attachments": []
     },
     {
       "id": "r0208",

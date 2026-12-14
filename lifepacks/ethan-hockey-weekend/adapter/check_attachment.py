@@ -17,7 +17,6 @@ assets = task / "environment/workspace/calendar/assets"
 guides = [
     ("r0227", "juniper-guest-guide", "Juniper Court guest guide.txt", "2026-08-08"),
     ("r0245", "foxes-travel-guide", "Foxes travel guide.txt", "2026-09-02"),
-    ("r0298", "equipment-service", "Workshop service slip.txt", "2026-07-11"),
     ("r0281", "ethan-packing-list", "Ethan packing list.txt", "2026-10-21"),
 ]
 spec = load_world(task, load_task(task))
@@ -42,6 +41,9 @@ for i, (event, asset, filename, day) in enumerate(guides):
     messages += request("calendar.attachment.get", id=guides[i - 1][0], asset_id=asset)
     messages += request("calendar.attachment.get", id=event, asset_id=asset)
 
+messages += request("calendar.list", start="2026-07-11T00:00:00-04:00", end="2026-07-12T00:00:00-04:00")
+messages += request("calendar.attachment.get", id="r0298", asset_id="equipment-service")
+
 with tempfile.TemporaryDirectory() as state:
     world = World(os.environ["PALE_RUNTIME"], run_id="calendar-guides", state_dir=state)
     try:
@@ -54,12 +56,18 @@ with tempfile.TemporaryDirectory() as state:
         result = run_with_tools(build, messages, world.agent_tools(), world.agent_call, 30)
         assert result.returncode == 0, result.err
         answers = [json.loads(s)["result"] for s in result.out.splitlines()]
-        assert len(answers) == 1 + 3 * len(guides)
+        assert len(answers) == 3 + 3 * len(guides)
+        assert not answers[-2]["isError"] and answers[-1]["isError"]
+        rows = json.loads(answers[-2]["content"][0]["text"])["events"]
+        skate = next(e for e in rows if e["id"] == "r0298")
+        assert skate["title"] == "Family open skate" and skate["attachments"] == []
+        assert json.loads(answers[-1]["content"][0]["text"])["status"] == "not_found"
+        assert len(list(assets.glob("*.txt"))) == len(guides) == 3
         assert not answers[0]["isError"]
         mail = json.loads(answers[0]["content"][0]["text"])["messages"]
         assert next(m for m in mail if m["id"] == "r0336")["attachments"] == []
-        private_details = ["desk@courtyard.example", "GEAR LONG", "Yellow 27", "174 cm"]
-        instructions = ("kit@hockey.example", "EARLY COLLECTION", "13:15–13:25", "14:20–14:30")
+        private_details = ["desk@courtyard.example", "GEAR LONG", "174 cm"]
+        instructions = ("Yellow 27", "kit@hockey.example", "EARLY COLLECTION", "13:15–13:25", "14:20–14:30")
         assert all(t not in str(mail) for t in (*private_details, *instructions))
         for i, (event, asset, filename, day) in enumerate(guides):
             listing, refused, answer = answers[1 + i * 3:4 + i * 3]
@@ -76,19 +84,11 @@ with tempfile.TemporaryDirectory() as state:
             assert base64.b64decode(json.loads(original["text"])["file"]["base64"], validate=True) == article
             assert rendered == {"type": "text", "text": article.decode("utf-8")}
             assert private_details[i] in rendered["text"]
-            if asset == "equipment-service":
-                assert "pad repair" in parent["title"].lower()
-                front, back = rendered["text"].split("Player copy, back")
-                assert all(t in front for t in ("Yellow 27", "David", "Ethan", "parents’ chat"))
-                assert all(t in back for t in (*instructions, "09:00 on Monday, November 30", "one minute",
-                                               "before 17:00 on Tuesday, December 1", "20 minutes",
-                                               "at least 10 minutes", "in person", "lapses automatically"))
-                assert "failed" not in rendered["text"].lower()
             print(filename, len(article), "bytes, SHA-256", sha256(article).hexdigest())
         after = world.snapshot("calendar")
         assert before["version"] == after["version"]
         for field in ("data", "initial_data", "resources", "initial_resources"):
             assert before["snapshot"][field] == after["snapshot"][field]
-        print("All four records match the original bytes. Wrong parents refused. Calendar unchanged.")
+        print("All three records match the original bytes. Wrong parents refused. Calendar unchanged.")
     finally:
         world.close()

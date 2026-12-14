@@ -30,7 +30,7 @@ def config(pilot=False):
     if cli != "codex-cli 0.172.0":
         raise RuntimeError("Expected codex-cli 0.172.0")
     paths = [Path("adapter") / name for name in FILES] + sorted(TASK.rglob("*"))
-    return dict(schema="hockey.batch/1", proposal="713b88ba67ea08f6135350ad8d08af67c3edeec5",
+    return dict(schema="hockey.batch/1", proposal="326961689027c9110511a26866bb0e063790650f",
                 roster="2026-12-01", agent=AGENT, cli=cli, reasoning="low",
                 provider_snapshot=None, costs=None, phase="pilot" if pilot else "validation",
                 unhinted_seeds=[11] if pilot else list(range(5)), hinted_seeds=[11] if pilot else [0],

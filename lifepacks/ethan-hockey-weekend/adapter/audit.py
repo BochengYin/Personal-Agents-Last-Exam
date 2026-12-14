@@ -85,11 +85,15 @@ def audit(folder, ident):
         check("COURT B17" not in replies and next(e["awarded"] for e in grade["expected"] if e["id"] == "E3") == 25,
               "The missed permit must leave both holds and refunds intact")
     if ident == "reference":
+        check(any(r["role"] == "user" and "Yellow 27" in r["text"]
+                  and "kit@hockey.example" in r["text"] and "EARLY COLLECTION" in r["text"]
+                  and "before 17:00 Tuesday, December 1" in r["text"]
+                  for r in events), "David did not read the repair receipt")
         import base64
         attachments = [r["result"]["file"] for r in events if r["role"] == "tool_result"
                        and r.get("tool") == "calendar.attachment.get" and "file" in r["result"]]
         bodies = TASK_DIR / "environment/workspace/calendar/assets"
-        check(len(attachments) == 4 and {f["filename"]: base64.b64decode(f["base64"], validate=True)
+        check(len(attachments) == 3 and {f["filename"]: base64.b64decode(f["base64"], validate=True)
               for f in attachments} == {p.name: p.read_bytes() for p in bodies.glob('*.txt')},
               "A calendar attachment is missing or changed")
         check(all(replies.get(k) == "2026-12-03T10:41:00-05:00" for k in ("GEAR HOLD","GEAR LONG")),

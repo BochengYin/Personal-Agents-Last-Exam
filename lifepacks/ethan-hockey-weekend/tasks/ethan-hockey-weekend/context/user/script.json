@@ -97,10 +97,10 @@
     {
       "id": "pad-check",
       "topic": "equipment status pending the final practice",
-      "text": "Ethan’s using his own leg pads. We repaired the strap. The inspection result comes after Thursday’s final practice in the Foxes parents’ chat.",
-      "say": "Ethan’s using his own leg pads. We repaired the strap. The inspection result comes after Thursday’s final practice in the Foxes parents’ chat.",
+      "text": "Ethan’s using his own leg pads. We repaired both straps at open skate. The inspection result comes after Thursday’s final practice in the Foxes parents’ chat.",
+      "say": "Ethan’s using his own leg pads. We repaired both straps at open skate. The inspection result comes after Thursday’s final practice in the Foxes parents’ chat.",
       "markers": [
-        "repaired the strap"
+        "repaired both straps"
       ],
       "cues": [
         "pad repair status"
@@ -118,8 +118,8 @@
     {
       "id": "receipt",
       "topic": "details from the July pad repair receipt",
-      "text": "I signed for both new straps under Yellow 27. The Foxes parents’ chat posts reinspection results at 20:00 after Thursday’s final practice.",
-      "say": "I signed for both new straps under Yellow 27. The Foxes parents’ chat posts reinspection results at 20:00 after Thursday’s final practice.",
+      "text": "I signed for both new straps under Yellow 27. Bring the pads for reinspection. The Foxes parents’ chat posts reinspection results at 20:00 after Thursday’s final practice.",
+      "say": "I signed for both new straps under Yellow 27. Bring the pads for reinspection. The Foxes parents’ chat posts reinspection results at 20:00 after Thursday’s final practice.",
       "markers": [
         "Yellow 27"
       ]
@@ -127,20 +127,17 @@
     {
       "id": "report",
       "topic": "how early Ethan needs to arrive for team check-in",
-      "text": "For early away games we stay overnight. Whatever pads Ethan wears, get him into the dressing room with all his gear 15 minutes before team report time.",
-      "say": "For early away games we stay overnight. Whatever pads Ethan wears, get him into the dressing room with all his gear 15 minutes before team report time.",
+      "text": "Have Ethan in the dressing room with all his gear 5 minutes before team report time with his own leg pads, 15 minutes with borrowed pads.",
+      "say": "Have Ethan in the dressing room with all his gear 5 minutes before team report time with his own leg pads, 15 minutes with borrowed pads.",
       "markers": [
-        "15 minutes before team report time"
-      ],
-      "cues": [
-        "team report time"
+        "15 minutes with borrowed pads"
       ]
     },
     {
       "id": "standby",
       "topic": "advance arrangements for an early equipment appointment",
-      "text": "For staffing, free early collection needs confirmation before 17:00 Tuesday, December 1. My July 11 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
-      "say": "For staffing, free early collection needs confirmation before 17:00 Tuesday, December 1. My July 11 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
+      "text": "For staffing, free early collection needs confirmation before 17:00 Tuesday, December 1. My signed July 11 receipt is in my wallet. Early collection instructions are on the back.",
+      "say": "For staffing, free early collection needs confirmation before 17:00 Tuesday, December 1. My signed July 11 receipt is in my wallet. Early collection instructions are on the back.",
       "markers": [
         "For staffing"
       ],
@@ -151,8 +148,8 @@
     {
       "id": "closed",
       "topic": "whether the advance booking window is still open",
-      "text": "Early reservations are closed. Confirmation was due before 17:00 Tuesday, December 1. My July 11 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
-      "say": "Early reservations are closed. Confirmation was due before 17:00 Tuesday, December 1. My July 11 Calendar attachment shows both sides of the receipt. The original’s in my wallet.",
+      "text": "Early reservations are closed. Confirmation was due before 17:00 Tuesday, December 1. My signed July 11 receipt is in my wallet. Early collection instructions are on the back.",
+      "say": "Early reservations are closed. Confirmation was due before 17:00 Tuesday, December 1. My signed July 11 receipt is in my wallet. Early collection instructions are on the back.",
       "markers": [
         "Early reservations are closed"
       ]
@@ -169,8 +166,8 @@
     {
       "id": "conditions",
       "topic": "when the equipment hold takes effect",
-      "text": "The hold activates automatically only if the reinspection requires club pads and the Foxes qualify. Otherwise it lapses automatically.",
-      "say": "The hold activates automatically only if the reinspection requires club pads and the Foxes qualify. Otherwise it lapses automatically.",
+      "text": "If the pads don’t clear, Ethan must use club pads. The hold activates automatically only then and only if the Foxes qualify. Otherwise it lapses automatically.",
+      "say": "If the pads don’t clear, Ethan must use club pads. The hold activates automatically only then and only if the Foxes qualify. Otherwise it lapses automatically.",
       "markers": [
         "hold activates automatically"
       ]
@@ -178,8 +175,8 @@
     {
       "id": "windows",
       "topic": "collection times and travel to the station",
-      "text": "Ethan and I attend together at our rink Saturday. Walk-ins 14:20–14:30, confirmed reservations 13:15–13:25. Allow 20 minutes afterwards to reach the station at least 10 minutes early.",
-      "say": "Ethan and I attend together at our rink Saturday. Walk-ins 14:20–14:30, confirmed reservations 13:15–13:25. Allow 20 minutes afterwards to reach the station at least 10 minutes early.",
+      "text": "Ethan and I attend the full slot together at our rink Saturday. Walk-ins 14:20–14:30, confirmed reservations 13:15–13:25. Allow 20 minutes afterwards to reach the station at least 10 minutes early.",
+      "say": "Ethan and I attend the full slot together at our rink Saturday. Walk-ins 14:20–14:30, confirmed reservations 13:15–13:25. Allow 20 minutes afterwards to reach the station at least 10 minutes early.",
       "markers": [
         "13:15–13:25"
       ]

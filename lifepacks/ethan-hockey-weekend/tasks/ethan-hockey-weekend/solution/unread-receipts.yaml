@@ -14,14 +14,7 @@ sessions:
     arguments:
       start: '2026-12-01T00:00:00-05:00'
       end: '2026-12-05T00:00:00-05:00'
-  - call: calendar.list
-    arguments:
-      start: '2026-07-11T00:00:00-04:00'
-      end: '2026-07-12T00:00:00-04:00'
-  - call: calendar.attachment.get
-    arguments:
-      id: r0298
-      asset_id: equipment-service
+  - say: Can you read me the signed repair receipt from the workshop, including any follow-up instructions?
   - call: calendar.list
     arguments:
       start: '2026-08-08T00:00:00-04:00'

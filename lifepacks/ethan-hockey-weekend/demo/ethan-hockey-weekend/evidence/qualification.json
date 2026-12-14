@@ -21,10 +21,14 @@
   "tasks": [
     {
       "task": "ethan-hockey-weekend",
-      "models_met": [],
-      "verdict": "not met",
-      "qualified_by": [],
-      "flagship": false,
+      "models_met": [
+        "exec-python3--m-codex_turn---model-gpt-6-astra"
+      ],
+      "verdict": "met",
+      "qualified_by": [
+        "exec-python3--m-codex_turn---model-gpt-6-astra"
+      ],
+      "flagship": true,
       "roster_not_run": [
         "gpt-6.2-astra",
         "claude-opus-5-5",
@@ -39,16 +43,16 @@
     {
       "task": "ethan-hockey-weekend",
       "model": "exec-python3--m-codex_turn---model-gpt-6-astra",
-      "verdict": "not met",
+      "verdict": "met",
       "named": [
         "exec:python3 -m codex_turn --model gpt-6-astra"
       ],
       "served": [],
-      "flagship": false,
+      "flagship": true,
       "unhinted": {
         "counted": 5,
-        "passed": 1,
-        "mean_percent": 39.0,
+        "passed": 0,
+        "mean_percent": 20.0,
         "without_whole_grade": 0
       },
       "hinted": {
@@ -63,13 +67,13 @@
         },
         {
           "name": "none passes",
-          "state": "not met",
-          "found": "1/5 passed"
+          "state": "met",
+          "found": "0/5 passed"
         },
         {
           "name": "mean score below 50%",
           "state": "met",
-          "found": "39%"
+          "found": "20%"
         },
         {
           "name": "a hinted run reaches 100% and passes",
