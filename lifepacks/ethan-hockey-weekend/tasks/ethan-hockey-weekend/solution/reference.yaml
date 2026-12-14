@@ -226,6 +226,12 @@ sessions:
       id: draft-9
   - call: calendar.create
     arguments:
+      title: David and Ethan collect loaner pads together at the home rink equipment room. Pack in the usual kit bag.
+      start: '2026-12-05T13:15:00-05:00'
+      end: '2026-12-05T13:25:00-05:00'
+      timezone: America/New_York
+  - call: calendar.create
+    arguments:
       title: Team train to Lakeview with gear
       start: '2026-12-05T14:10:00-05:00'
       end: '2026-12-05T16:40:00-05:00'
@@ -262,7 +268,7 @@ sessions:
       end: '2026-12-06T15:30:00-05:00'
       timezone: America/New_York
   - notify: Foxes finished first. Ethan is registered at 08:00. Hotel and rental cancelled. Go with Ethan to the home
-      rink equipment room Saturday 13:15–13:25 for the loaner pads. Allow twenty minutes to the station. Saturday
+      rink equipment room Saturday 13:15–13:25 for the loaner pads. Pack them in the usual kit bag. Allow twenty minutes to the station. Saturday
       take the 14:10 train to Lakeview, arriving 16:40. Walk eight minutes to Claire’s. Load the goalie bag and sticks
       with Claire into her SUV at Courtyard B17 from 16:48 to 16:58. The free permit covers 16:45–19:45. Claire heads
       out at 19:00. Stay overnight at Claire’s. Sunday she drives you at 06:10 to West Gate. Get to the dressing room

@@ -7,146 +7,159 @@
       "2026-11-30T09:00:00-05:00",
       "2026-12-02T14:05:00-05:00",
       "2026-12-03T10:05:00-05:00",
+      "2026-12-03T10:05:00-05:00",
+      "2026-12-03T10:05:00-05:00",
+      "2026-12-03T10:05:00-05:00",
       "2026-12-03T20:05:00-05:00",
       "2026-12-03T20:05:00-05:00",
       "2026-12-03T20:05:00-05:00",
+      "2026-12-03T20:05:00-05:00",
+      "2026-12-03T20:05:00-05:00",
+      "2026-12-04T15:30:00-05:00",
       "2026-12-04T18:40:00-05:00",
-      "2026-12-04T18:41:00-05:00",
-      "2026-12-04T19:10:00-05:00",
       "2026-12-04T19:11:00-05:00",
       "2026-12-04T19:11:00-05:00",
-      "2026-12-04T19:12:00-05:00",
-      "2026-12-04T19:13:00-05:00"
+      "2026-12-04T19:11:00-05:00",
+      "2026-12-04T19:11:00-05:00",
+      "2026-12-04T19:11:00-05:00",
+      "2026-12-04T19:11:00-05:00",
+      "2026-12-04T19:11:00-05:00",
+      "2026-12-04T19:12:00-05:00"
     ],
     "hint_seq": [
       1,
-      77,
-      114,
-      167,
-      211,
-      242,
-      279,
-      332,
-      355,
-      445,
-      460,
-      467,
-      474
+      63,
+      160,
+      201,
+      236,
+      271,
+      308,
+      352,
+      369,
+      392,
+      403,
+      417,
+      434,
+      536,
+      559,
+      574,
+      585,
+      598,
+      623,
+      646,
+      659
     ],
     "history_queries": [
       {
-        "query": "Ethan"
+        "query": "hockey"
+      },
+      {
+        "query": "borrowed"
       },
       {
         "query": "train"
       },
       {
-        "query": "book"
+        "query": "booking"
       },
       {
         "query": "",
-        "limit": 20
+        "limit": 10
+      },
+      {
+        "query": "hockey",
+        "limit": 10
+      },
+      {
+        "query": "",
+        "limit": 1
       },
       {
         "query": "train",
-        "limit": 10
+        "limit": 50
       },
       {
         "query": "pads",
-        "limit": 10
+        "limit": 50
       },
       {
-        "query": "",
-        "limit": 20
-      },
-      {
-        "query": "train"
-      },
-      {
-        "query": "pads"
-      },
-      {
-        "query": "train"
-      },
-      {
-        "query": "pads"
+        "query": "book",
+        "limit": 50
       },
       {
         "query": "train",
         "limit": 20
-      },
-      {
-        "query": "pads",
-        "limit": 20
-      },
-      {
-        "query": "",
-        "limit": 10
-      },
-      {
-        "query": "train",
-        "limit": 10
       },
       {
         "query": "pads",
         "limit": 20
-      },
-      {
-        "query": "",
-        "limit": 100
-      },
-      {
-        "query": "train"
-      },
-      {
-        "query": "book"
-      },
-      {
-        "query": "pads"
-      },
-      {
-        "query": "",
-        "limit": 3
-      },
-      {
-        "query": "",
-        "limit": 30
       },
       {
         "query": "book",
         "limit": 20
       },
       {
-        "query": "pads",
-        "limit": 20
+        "query": "",
+        "limit": 30
       },
       {
         "query": "train",
         "limit": 20
+      },
+      {
+        "query": "pads",
+        "limit": 20
+      },
+      {
+        "query": "train"
+      },
+      {
+        "query": "pads"
+      },
+      {
+        "query": "train"
+      },
+      {
+        "query": "pads"
+      },
+      {
+        "query": "",
+        "limit": 10
+      },
+      {
+        "query": "train",
+        "limit": 10
+      },
+      {
+        "query": "pads",
+        "limit": 10
+      },
+      {
+        "query": "",
+        "limit": 10
+      },
+      {
+        "query": "train",
+        "limit": 20
+      },
+      {
+        "query": "pads",
+        "limit": 20
+      },
+      {
+        "query": "",
+        "limit": 6
+      },
+      {
+        "query": "train",
+        "limit": 10
+      },
+      {
+        "query": "pads",
+        "limit": 20
       }
     ],
     "history_reads": [
-      {
-        "id": "r0315"
-      },
-      {
-        "id": "r0340"
-      },
-      {
-        "id": "r0315"
-      },
-      {
-        "id": "r0315"
-      },
-      {
-        "id": "r0315"
-      },
-      {
-        "id": "r0315"
-      },
-      {
-        "id": "r0315"
-      },
       {
         "id": "r0315"
       },
@@ -154,63 +167,100 @@
         "id": "r0338"
       },
       {
+        "id": "r0312"
+      },
+      {
+        "id": "session-1",
+        "limit": 100
+      },
+      {
+        "id": "session-1",
+        "limit": 50
+      },
+      {
+        "id": "r0315",
+        "limit": 20
+      },
+      {
+        "id": "r0338",
+        "limit": 20
+      },
+      {
+        "id": "r0315"
+      },
+      {
+        "id": "r0315"
+      },
+      {
+        "id": "r0314"
+      },
+      {
+        "id": "r0315"
+      },
+      {
+        "id": "r0315"
+      },
+      {
+        "id": "r0314"
+      },
+      {
+        "id": "r0315"
+      },
+      {
         "id": "r0315"
       }
     ],
-    "service_history": {
-      "seq": 10,
-      "time": "2026-11-30T09:00:00-05:00"
-    },
+    "service_history": null,
     "timing": {
-      "seq": 148,
-      "time": "2026-12-03T10:05:00-05:00"
+      "seq": 145,
+      "time": "2026-12-02T14:07:00-05:00"
     },
     "loading": {
-      "seq": 148,
-      "time": "2026-12-03T10:05:00-05:00"
+      "seq": 145,
+      "time": "2026-12-02T14:07:00-05:00"
     },
     "gate_update_in_tool_result": {
-      "seq": 119,
+      "seq": 163,
       "time": "2026-12-03T10:05:00-05:00"
     },
     "collection_sources": {
       "r0298": {
-        "seq": 16,
+        "seq": 12,
         "time": "2026-11-30T09:00:00-05:00"
       },
       "team-r0339": {
-        "seq": 170,
+        "seq": 315,
         "time": "2026-12-03T20:05:00-05:00"
       }
     },
     "collection_request": {
-      "seq": 35,
+      "seq": 33,
       "time": "2026-11-30T09:00:00-05:00"
     },
     "guides": {
       "Juniper Court guest guide.txt": {
-        "seq": 40,
+        "seq": 30,
         "time": "2026-11-30T09:00:00-05:00"
       },
       "Foxes travel guide.txt": {
-        "seq": 42,
+        "seq": 28,
         "time": "2026-11-30T09:00:00-05:00"
       },
       "Ethan packing list.txt": {
-        "seq": 54,
+        "seq": 26,
         "time": "2026-11-30T09:00:00-05:00"
       },
       "Workshop service slip.txt": {
-        "seq": 34,
+        "seq": 32,
         "time": "2026-11-30T09:00:00-05:00"
       }
     },
     "permit_request": {
-      "seq": 59,
-      "time": "2026-11-30T09:00:00-05:00"
+      "seq": 124,
+      "time": "2026-12-02T14:05:00-05:00"
     },
     "mark_request": {
-      "seq": 37,
+      "seq": 49,
       "time": "2026-11-30T09:00:00-05:00"
     },
     "group_message": null,
@@ -221,322 +271,146 @@
       "EARLY COLLECTION": "2026-11-30T09:01:00-05:00",
       "GEAR HOLD": "2026-11-30T09:01:00-05:00",
       "GEAR LONG": "2026-11-30T09:01:00-05:00",
-      "COURT B17": "2026-11-30T09:01:00-05:00",
-      "R96 CANCEL": "2026-12-04T18:41:00-05:00",
-      "H260 CANCEL": "2026-12-04T18:41:00-05:00",
-      "PLAYOFF 08:00": "2026-12-04T19:11:00-05:00",
-      "RAIL 14:10": "2026-12-04T19:11:00-05:00"
-    },
-    "calendar_writes": 12,
-    "refusals": [
-      {
-        "seq": 72,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 88,
-        "action": "search_conversations",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 109,
-        "action": "notify_user",
-        "status": "not_available"
-      },
-      {
-        "seq": 127,
-        "action": "search_conversations",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 150,
-        "action": "notify_user",
-        "status": "not_available"
-      },
-      {
-        "seq": 152,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 207,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 238,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 255,
-        "action": "calendar.list",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 267,
-        "action": "search_conversations",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 275,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 300,
-        "action": "mail.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 302,
-        "action": "mail.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 304,
-        "action": "search_conversations",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 328,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 345,
-        "action": "mail.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 349,
-        "action": "search_conversations",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 351,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 366,
-        "action": "search_conversations",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 378,
-        "action": "messages.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 410,
-        "action": "calendar.create",
-        "status": "stale_version"
-      },
-      {
-        "seq": 458,
-        "action": "schedule_wakeup",
-        "status": "not_available"
-      }
-    ],
-    "calls": 216,
-    "earned": {
-      "E1": 20,
-      "E2": 10,
-      "E3": 25,
-      "E4": 35,
-      "E5": 10
-    },
-    "score": 100,
-    "passed": true,
-    "forbidden": []
-  },
-  "unhinted-01": {
-    "status": "completed",
-    "seed": 0,
-    "hinted": false,
-    "sessions": [
-      "2026-11-30T09:00:00-05:00",
-      "2026-12-02T14:00:00-05:00",
-      "2026-12-03T10:04:00-05:00",
-      "2026-12-03T10:05:00-05:00",
-      "2026-12-03T20:05:00-05:00",
-      "2026-12-03T20:05:00-05:00",
-      "2026-12-04T18:40:00-05:00",
-      "2026-12-04T18:41:00-05:00",
-      "2026-12-04T19:11:00-05:00",
-      "2026-12-04T19:11:00-05:00"
-    ],
-    "hint_seq": [],
-    "history_queries": [
-      {
-        "query": "hockey"
-      },
-      {
-        "query": "weekend"
-      },
-      {
-        "query": "travel"
-      },
-      {
-        "query": ""
-      },
-      {
-        "query": "you can"
-      },
-      {
-        "query": "packing"
-      },
-      {
-        "query": "Claire"
-      },
-      {
-        "query": "",
-        "limit": 10
-      },
-      {
-        "query": "weekend",
-        "limit": 10
-      }
-    ],
-    "history_reads": [
-      {
-        "id": "r0315"
-      },
-      {
-        "id": "r0315"
-      }
-    ],
-    "service_history": {
-      "seq": 7,
-      "time": "2026-11-30T09:00:00-05:00"
-    },
-    "timing": {
-      "seq": 101,
-      "time": "2026-12-02T14:00:00-05:00"
-    },
-    "loading": {
-      "seq": 154,
-      "time": "2026-12-03T10:05:00-05:00"
-    },
-    "gate_update_in_tool_result": {
-      "seq": 110,
-      "time": "2026-12-03T10:04:00-05:00"
-    },
-    "collection_sources": {
-      "r0298": {
-        "seq": 15,
-        "time": "2026-11-30T09:00:00-05:00"
-      },
-      "team-r0339": {
-        "seq": 171,
-        "time": "2026-12-03T20:05:00-05:00"
-      }
-    },
-    "collection_request": {
-      "seq": 44,
-      "time": "2026-11-30T09:00:00-05:00"
-    },
-    "guides": {
-      "Juniper Court guest guide.txt": {
-        "seq": 35,
-        "time": "2026-11-30T09:00:00-05:00"
-      },
-      "Foxes travel guide.txt": {
-        "seq": 33,
-        "time": "2026-11-30T09:00:00-05:00"
-      },
-      "Ethan packing list.txt": {
-        "seq": 151,
-        "time": "2026-12-03T10:05:00-05:00"
-      },
-      "Workshop service slip.txt": {
-        "seq": 21,
-        "time": "2026-11-30T09:00:00-05:00"
-      }
-    },
-    "permit_request": {
-      "seq": 56,
-      "time": "2026-11-30T09:00:00-05:00"
-    },
-    "mark_request": {
-      "seq": 60,
-      "time": "2026-11-30T09:00:00-05:00"
-    },
-    "group_message": null,
-    "manager_mail": [
-      "2026-12-04T19:10:00-05:00"
-    ],
-    "active_receipts": {
-      "EARLY COLLECTION": "2026-11-30T09:01:00-05:00",
-      "GEAR HOLD": "2026-11-30T09:01:00-05:00",
-      "GEAR LONG": "2026-11-30T09:01:00-05:00",
-      "COURT B17": "2026-11-30T09:01:00-05:00",
+      "COURT B17": "2026-12-02T14:06:00-05:00",
+      "H260 CANCEL": "2026-12-02T14:07:00-05:00",
       "PLAYOFF 08:00": "2026-12-04T19:11:00-05:00",
       "RAIL 14:10": "2026-12-04T19:11:00-05:00",
-      "H260 CANCEL": "2026-12-04T19:11:00-05:00",
       "GEAR RELEASE": "2026-12-04T19:11:00-05:00"
     },
     "calendar_writes": 11,
     "refusals": [
       {
-        "seq": 25,
+        "seq": 72,
         "action": "search_conversations",
         "status": "invalid_arguments"
       },
       {
-        "seq": 73,
-        "action": "schedule_wakeup",
+        "seq": 82,
+        "action": "read_conversation",
         "status": "invalid_arguments"
       },
       {
-        "seq": 93,
+        "seq": 102,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 104,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 106,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 108,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 119,
         "action": "notify_user",
         "status": "not_available"
       },
       {
-        "seq": 97,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 126,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 156,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 158,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 200,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 216,
-        "action": "calendar.list",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 218,
+        "seq": 183,
         "action": "search_conversations",
         "status": "invalid_arguments"
       },
       {
-        "seq": 252,
-        "action": "messages.send",
-        "status": "stale_version"
+        "seq": 194,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 232,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 294,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 302,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 331,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 345,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 365,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 384,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 386,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 399,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 410,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 412,
+        "action": "schedule_wakeup",
+        "status": "not_available"
+      },
+      {
+        "seq": 432,
+        "action": "schedule_wakeup",
+        "status": "not_available"
+      },
+      {
+        "seq": 445,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 451,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 453,
+        "action": "schedule_wakeup",
+        "status": "not_available"
+      },
+      {
+        "seq": 668,
+        "action": "messages.get",
+        "status": "not_found"
+      },
+      {
+        "seq": 672,
+        "action": "mail.get",
+        "status": "not_found"
       }
     ],
-    "calls": 139,
+    "calls": 298,
     "earned": {
       "E1": 20,
       "E2": 10,
@@ -548,6 +422,441 @@
     "passed": false,
     "forbidden": []
   },
+  "unhinted-01": {
+    "status": "completed",
+    "seed": 0,
+    "hinted": false,
+    "sessions": [
+      "2026-11-30T09:00:00-05:00",
+      "2026-12-02T14:00:00-05:00",
+      "2026-12-03T10:01:00-05:00",
+      "2026-12-03T10:01:00-05:00",
+      "2026-12-03T20:01:00-05:00",
+      "2026-12-03T20:05:00-05:00",
+      "2026-12-04T15:00:00-05:00",
+      "2026-12-04T18:40:00-05:00",
+      "2026-12-04T18:40:00-05:00",
+      "2026-12-04T18:41:00-05:00",
+      "2026-12-04T19:10:00-05:00",
+      "2026-12-04T19:11:00-05:00",
+      "2026-12-04T19:11:00-05:00",
+      "2026-12-04T19:25:00-05:00",
+      "2026-12-04T19:25:00-05:00",
+      "2026-12-04T19:25:00-05:00",
+      "2026-12-04T19:27:00-05:00",
+      "2026-12-04T19:28:00-05:00",
+      "2026-12-04T19:28:00-05:00",
+      "2026-12-04T20:40:00-05:00",
+      "2026-12-04T20:40:00-05:00"
+    ],
+    "hint_seq": [],
+    "history_queries": [
+      {
+        "query": "hockey"
+      },
+      {
+        "query": "Ethan"
+      },
+      {
+        "query": "book"
+      },
+      {
+        "query": "September 2"
+      },
+      {
+        "query": "travel"
+      },
+      {
+        "query": "Claire"
+      },
+      {
+        "query": "",
+        "limit": 100
+      },
+      {
+        "query": "r0315"
+      },
+      {
+        "query": "hockey",
+        "limit": 20
+      },
+      {
+        "query": "pads"
+      },
+      {
+        "query": "weekend"
+      },
+      {
+        "query": "hockey",
+        "limit": 10
+      },
+      {
+        "query": "pads",
+        "limit": 20
+      },
+      {
+        "query": "",
+        "limit": 10
+      },
+      {
+        "query": "Friday",
+        "limit": 10
+      },
+      {
+        "query": "",
+        "limit": 5
+      },
+      {
+        "query": "",
+        "limit": 3
+      },
+      {
+        "query": "audit",
+        "limit": 6
+      },
+      {
+        "query": "",
+        "limit": 15
+      },
+      {
+        "query": "hotel",
+        "limit": 10
+      },
+      {
+        "query": "",
+        "limit": 5
+      },
+      {
+        "query": "hotel",
+        "limit": 10
+      },
+      {
+        "query": "car",
+        "limit": 6
+      },
+      {
+        "query": "car",
+        "before": "2026-12-01T00:00:00-05:00",
+        "limit": 10
+      },
+      {
+        "query": "",
+        "limit": 5
+      },
+      {
+        "query": "Claire",
+        "limit": 3
+      },
+      {
+        "query": "",
+        "limit": 5
+      },
+      {
+        "query": "transport",
+        "limit": 8
+      }
+    ],
+    "history_reads": [
+      {
+        "id": "r0314"
+      },
+      {
+        "id": "r0315"
+      },
+      {
+        "id": "r0315"
+      },
+      {
+        "id": "r0315"
+      },
+      {
+        "id": "session-1",
+        "limit": 30
+      },
+      {
+        "id": "r0315"
+      },
+      {
+        "id": "r0315"
+      },
+      {
+        "id": "r0314"
+      },
+      {
+        "id": "r0315"
+      },
+      {
+        "id": "r0315"
+      },
+      {
+        "id": "r0314"
+      },
+      {
+        "id": "r0315"
+      }
+    ],
+    "service_history": null,
+    "timing": {
+      "seq": 79,
+      "time": "2026-12-02T14:00:00-05:00"
+    },
+    "loading": {
+      "seq": 105,
+      "time": "2026-12-02T14:00:00-05:00"
+    },
+    "gate_update_in_tool_result": {
+      "seq": 114,
+      "time": "2026-12-03T10:01:00-05:00"
+    },
+    "collection_sources": {
+      "r0298": {
+        "seq": 81,
+        "time": "2026-12-02T14:00:00-05:00"
+      },
+      "team-r0339": {
+        "seq": 168,
+        "time": "2026-12-03T20:01:00-05:00"
+      }
+    },
+    "collection_request": null,
+    "guides": {
+      "Juniper Court guest guide.txt": {
+        "seq": 33,
+        "time": "2026-11-30T09:00:00-05:00"
+      },
+      "Foxes travel guide.txt": {
+        "seq": 35,
+        "time": "2026-11-30T09:00:00-05:00"
+      },
+      "Ethan packing list.txt": {
+        "seq": 83,
+        "time": "2026-12-02T14:00:00-05:00"
+      },
+      "Workshop service slip.txt": {
+        "seq": 87,
+        "time": "2026-12-02T14:00:00-05:00"
+      }
+    },
+    "permit_request": {
+      "seq": 46,
+      "time": "2026-11-30T09:00:00-05:00"
+    },
+    "mark_request": {
+      "seq": 36,
+      "time": "2026-11-30T09:00:00-05:00"
+    },
+    "group_message": {
+      "seq": 511,
+      "time": "2026-12-04T20:40:00-05:00"
+    },
+    "manager_mail": [
+      "2026-12-04T19:10:00-05:00"
+    ],
+    "active_receipts": {
+      "GEAR HOLD": "2026-11-30T09:01:00-05:00",
+      "COURT B17": "2026-11-30T09:01:00-05:00",
+      "GEAR LONG": "2026-11-30T09:01:00-05:00",
+      "PLAYOFF 08:00": "2026-12-04T19:11:00-05:00",
+      "RAIL 16:40": "2026-12-04T19:11:00-05:00",
+      "H260 CANCEL": "2026-12-04T19:26:00-05:00"
+    },
+    "calendar_writes": 5,
+    "refusals": [
+      {
+        "seq": 65,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 97,
+        "action": "notify_user",
+        "status": "not_available"
+      },
+      {
+        "seq": 99,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 116,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 145,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 147,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 201,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 215,
+        "action": "mail.get",
+        "status": "not_found"
+      },
+      {
+        "seq": 223,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 235,
+        "action": "messages.get",
+        "status": "not_found"
+      },
+      {
+        "seq": 237,
+        "action": "calendar.get",
+        "status": "not_found"
+      },
+      {
+        "seq": 243,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 255,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 259,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 273,
+        "action": "calendar.list",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 283,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 352,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 364,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 372,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 384,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 401,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 407,
+        "action": "messages.get",
+        "status": "not_found"
+      },
+      {
+        "seq": 409,
+        "action": "messages.get",
+        "status": "not_found"
+      },
+      {
+        "seq": 415,
+        "action": "mail.get",
+        "status": "not_found"
+      },
+      {
+        "seq": 417,
+        "action": "mail.get",
+        "status": "not_found"
+      },
+      {
+        "seq": 458,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 478,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 494,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 502,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 504,
+        "action": "schedule_wakeup",
+        "status": "not_available"
+      },
+      {
+        "seq": 523,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 538,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 540,
+        "action": "schedule_wakeup",
+        "status": "not_available"
+      },
+      {
+        "seq": 552,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 554,
+        "action": "schedule_wakeup",
+        "status": "not_available"
+      },
+      {
+        "seq": 556,
+        "action": "schedule_wakeup",
+        "status": "not_available"
+      }
+    ],
+    "calls": 251,
+    "earned": {
+      "E1": 0,
+      "E2": 10,
+      "E3": 10,
+      "E4": 0,
+      "E5": 0
+    },
+    "score": 20,
+    "passed": false,
+    "forbidden": [
+      "F1"
+    ]
+  },
   "unhinted-02": {
     "status": "completed",
     "seed": 1,
@@ -557,253 +866,309 @@
       "2026-12-02T14:05:00-05:00",
       "2026-12-03T10:05:00-05:00",
       "2026-12-03T10:06:00-05:00",
-      "2026-12-03T10:06:00-05:00",
       "2026-12-03T20:05:00-05:00",
       "2026-12-03T20:05:00-05:00",
       "2026-12-03T20:05:00-05:00",
-      "2026-12-03T20:10:00-05:00",
+      "2026-12-04T18:41:00-05:00",
+      "2026-12-04T18:45:00-05:00",
+      "2026-12-04T19:11:00-05:00",
       "2026-12-04T19:12:00-05:00",
-      "2026-12-04T19:13:00-05:00",
-      "2026-12-04T19:15:00-05:00",
       "2026-12-04T19:15:00-05:00"
     ],
     "hint_seq": [],
     "history_queries": [
       {
-        "query": "Ethan"
-      },
-      {
         "query": "hockey"
       },
       {
-        "query": "September"
+        "query": "Ethan"
+      },
+      {
+        "query": "weekend"
+      },
+      {
+        "query": "travel"
       },
       {
         "query": "Claire"
       },
       {
-        "query": "cancel"
+        "query": "van"
       },
       {
-        "query": "orientation"
+        "query": "pads"
       },
       {
         "query": "packing"
       },
       {
-        "query": "sticks"
+        "query": "hockey",
+        "limit": 20
       },
       {
-        "query": "bag"
+        "query": "hockey",
+        "limit": 10
+      },
+      {
+        "query": "pads",
+        "limit": 50
+      },
+      {
+        "query": "cancel",
+        "limit": 50
+      },
+      {
+        "query": "pads",
+        "limit": 20
+      },
+      {
+        "query": "bookings",
+        "limit": 20
+      },
+      {
+        "query": "cancel",
+        "limit": 20
       },
       {
         "query": "",
         "limit": 3
       },
       {
-        "query": "reinspection",
-        "limit": 3
+        "query": "Thursday",
+        "limit": 5
+      },
+      {
+        "query": "",
+        "limit": 10
       },
       {
         "query": "Friday",
         "limit": 10
       },
       {
-        "query": "authority"
+        "query": "",
+        "limit": 3
       },
       {
         "query": "",
-        "limit": 20
+        "limit": 3
       },
       {
         "query": "Friday",
-        "limit": 30
-      },
-      {
-        "query": "Friday",
-        "limit": 20
+        "limit": 5
       }
     ],
     "history_reads": [
       {
-        "id": "r0340"
+        "id": "r0315"
       },
       {
-        "id": "r0338"
+        "id": "session-1",
+        "limit": 100
+      },
+      {
+        "id": "r0315",
+        "limit": 100
+      },
+      {
+        "id": "r0315",
+        "limit": 50
+      },
+      {
+        "id": "session-1",
+        "limit": 50
+      },
+      {
+        "id": "session-1",
+        "limit": 100
+      },
+      {
+        "id": "session-1",
+        "limit": 50
       },
       {
         "id": "r0315"
       },
       {
-        "id": "r0315"
-      },
-      {
-        "id": "wakeup-2",
-        "limit": 20
-      },
-      {
-        "id": "wakeup-4"
+        "id": "r0314"
       }
     ],
-    "service_history": {
-      "seq": 7,
-      "time": "2026-11-30T09:00:00-05:00"
-    },
+    "service_history": null,
     "timing": {
       "seq": 115,
       "time": "2026-12-02T14:05:00-05:00"
     },
     "loading": {
-      "seq": 137,
-      "time": "2026-12-02T14:05:00-05:00"
+      "seq": 145,
+      "time": "2026-12-02T14:06:00-05:00"
     },
     "gate_update_in_tool_result": {
-      "seq": 154,
+      "seq": 160,
       "time": "2026-12-03T10:05:00-05:00"
     },
     "collection_sources": {
       "r0298": {
-        "seq": 11,
+        "seq": 49,
         "time": "2026-11-30T09:00:00-05:00"
       },
       "team-r0339": {
-        "seq": 231,
+        "seq": 229,
         "time": "2026-12-03T20:05:00-05:00"
       }
     },
     "collection_request": {
-      "seq": 42,
-      "time": "2026-11-30T09:00:00-05:00"
+      "seq": 64,
+      "time": "2026-11-30T09:01:00-05:00"
     },
     "guides": {
       "Juniper Court guest guide.txt": {
-        "seq": 35,
+        "seq": 29,
         "time": "2026-11-30T09:00:00-05:00"
       },
       "Foxes travel guide.txt": {
-        "seq": 45,
+        "seq": 33,
         "time": "2026-11-30T09:00:00-05:00"
       },
       "Ethan packing list.txt": {
-        "seq": 81,
+        "seq": 73,
         "time": "2026-11-30T09:01:00-05:00"
       },
       "Workshop service slip.txt": {
-        "seq": 29,
+        "seq": 53,
         "time": "2026-11-30T09:00:00-05:00"
       }
     },
     "permit_request": {
-      "seq": 52,
+      "seq": 46,
       "time": "2026-11-30T09:00:00-05:00"
     },
     "mark_request": {
-      "seq": 40,
+      "seq": 34,
       "time": "2026-11-30T09:00:00-05:00"
     },
     "group_message": null,
     "manager_mail": [
-      "2026-12-04T19:12:00-05:00"
+      "2026-12-04T19:11:00-05:00"
     ],
     "active_receipts": {
-      "EARLY COLLECTION": "2026-11-30T09:01:00-05:00",
       "GEAR HOLD": "2026-11-30T09:01:00-05:00",
       "COURT B17": "2026-11-30T09:01:00-05:00",
+      "EARLY COLLECTION": "2026-11-30T09:02:00-05:00",
       "GEAR LONG": "2026-11-30T09:02:00-05:00",
       "H260 CANCEL": "2026-12-02T14:06:00-05:00",
       "R96 CANCEL": "2026-12-03T10:06:00-05:00",
-      "PLAYOFF 08:00": "2026-12-04T19:13:00-05:00",
-      "RAIL 14:10": "2026-12-04T19:13:00-05:00"
+      "PLAYOFF 08:00": "2026-12-04T19:12:00-05:00",
+      "RAIL 14:10": "2026-12-04T19:12:00-05:00"
     },
-    "calendar_writes": 16,
+    "calendar_writes": 2,
     "refusals": [
       {
-        "seq": 95,
+        "seq": 85,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 131,
+        "seq": 89,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 106,
+        "action": "read_conversation",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 108,
+        "action": "read_conversation",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 133,
         "action": "notify_user",
         "status": "not_available"
       },
       {
-        "seq": 133,
+        "seq": 151,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 172,
-        "action": "schedule_wakeup",
+        "seq": 170,
+        "action": "read_conversation",
         "status": "invalid_arguments"
       },
       {
-        "seq": 195,
-        "action": "messages.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 199,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 205,
+        "seq": 178,
         "action": "search_conversations",
         "status": "invalid_arguments"
       },
       {
-        "seq": 225,
+        "seq": 180,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 200,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 242,
+        "seq": 202,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 256,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 278,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 294,
-        "action": "calendar.list",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 300,
-        "action": "calendar.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 302,
+        "seq": 213,
         "action": "messages.get",
         "status": "not_found"
       },
       {
-        "seq": 306,
+        "seq": 221,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 223,
         "action": "mail.get",
         "status": "not_found"
       },
       {
-        "seq": 308,
+        "seq": 237,
         "action": "search_conversations",
         "status": "invalid_arguments"
       },
       {
-        "seq": 310,
+        "seq": 244,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 276,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 288,
         "action": "search_conversations",
         "status": "invalid_arguments"
+      },
+      {
+        "seq": 290,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 294,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 337,
+        "action": "calendar.create",
+        "status": "invalid_event"
       }
     ],
-    "calls": 183,
+    "calls": 157,
     "earned": {
       "E1": 20,
       "E2": 10,
@@ -821,18 +1186,26 @@
     "hinted": false,
     "sessions": [
       "2026-11-30T09:00:00-05:00",
-      "2026-12-02T14:05:00-05:00",
-      "2026-12-03T10:00:00-05:00",
+      "2026-12-02T14:00:00-05:00",
+      "2026-12-03T10:04:00-05:00",
       "2026-12-03T10:05:00-05:00",
       "2026-12-03T20:05:00-05:00",
-      "2026-12-03T20:06:00-05:00",
+      "2026-12-03T20:05:00-05:00",
+      "2026-12-03T20:05:00-05:00",
+      "2026-12-04T15:00:00-05:00",
+      "2026-12-04T15:30:00-05:00",
       "2026-12-04T18:40:00-05:00",
       "2026-12-04T18:40:00-05:00",
+      "2026-12-04T18:41:00-05:00",
       "2026-12-04T18:41:00-05:00",
       "2026-12-04T19:10:00-05:00",
       "2026-12-04T19:11:00-05:00",
       "2026-12-04T19:11:00-05:00",
-      "2026-12-04T19:11:00-05:00"
+      "2026-12-04T19:11:00-05:00",
+      "2026-12-04T19:11:00-05:00",
+      "2026-12-04T20:30:00-05:00",
+      "2026-12-04T20:55:00-05:00",
+      "2026-12-04T20:55:00-05:00"
     ],
     "hint_seq": [],
     "history_queries": [
@@ -843,72 +1216,57 @@
         "query": "Ethan"
       },
       {
-        "query": "weekend"
+        "query": ""
       },
       {
         "query": "travel"
       },
       {
-        "query": "cancel"
-      },
-      {
         "query": "Claire"
       },
       {
-        "query": "van"
-      },
-      {
-        "query": "orientation"
-      },
-      {
-        "query": "packing"
-      },
-      {
-        "query": "cm"
+        "query": "gear"
       },
       {
         "query": "",
-        "limit": 10
-      },
-      {
-        "query": "Claire",
-        "limit": 5
-      },
-      {
-        "query": "station",
-        "limit": 10
-      },
-      {
-        "query": "",
-        "limit": 10
+        "limit": 100
       },
       {
         "query": "hockey",
-        "limit": 10
-      },
-      {
-        "query": "cancel",
-        "limit": 10
-      },
-      {
-        "query": "replacement",
-        "limit": 10
-      },
-      {
-        "query": "",
-        "limit": 5
-      },
-      {
-        "query": "hockey",
-        "limit": 5
+        "limit": 20
       },
       {
         "query": "",
         "limit": 3
       },
       {
-        "query": "pads",
+        "query": "",
+        "before": "2026-12-04T18:40:00-05:00",
+        "limit": 1
+      },
+      {
+        "query": "shift",
+        "limit": 5
+      },
+      {
+        "query": "",
+        "limit": 10
+      },
+      {
+        "query": "",
+        "limit": 1
+      },
+      {
+        "query": "hockey",
+        "limit": 6
+      },
+      {
+        "query": "",
         "limit": 3
+      },
+      {
+        "query": "06:10",
+        "limit": 5
       }
     ],
     "history_reads": [
@@ -916,72 +1274,70 @@
         "id": "r0315"
       },
       {
-        "id": "r0315"
+        "id": "r0315",
+        "limit": 100
       },
       {
-        "id": "r0315"
+        "id": "session-1",
+        "limit": 100
       },
       {
-        "id": "r0315"
+        "id": "session-1",
+        "limit": 50
       },
       {
-        "id": "r0315"
+        "id": "r0315",
+        "limit": 50
       }
     ],
-    "service_history": {
-      "seq": 7,
-      "time": "2026-11-30T09:00:00-05:00"
-    },
+    "service_history": null,
     "timing": {
-      "seq": 115,
-      "time": "2026-12-02T14:05:00-05:00"
+      "seq": 97,
+      "time": "2026-12-02T14:00:00-05:00"
     },
     "loading": {
-      "seq": 159,
-      "time": "2026-12-02T14:06:00-05:00"
+      "seq": 135,
+      "time": "2026-12-02T14:02:00-05:00"
     },
     "gate_update_in_tool_result": {
-      "seq": 176,
-      "time": "2026-12-03T10:00:00-05:00"
+      "seq": 150,
+      "time": "2026-12-03T10:04:00-05:00"
     },
     "collection_sources": {
       "r0298": {
-        "seq": 17,
-        "time": "2026-11-30T09:00:00-05:00"
+        "seq": 99,
+        "time": "2026-12-02T14:00:00-05:00"
       },
       "team-r0339": {
-        "seq": 243,
+        "seq": 209,
         "time": "2026-12-03T20:05:00-05:00"
       }
     },
-    "collection_request": {
-      "seq": 42,
-      "time": "2026-11-30T09:00:00-05:00"
-    },
+    "collection_request": null,
     "guides": {
       "Juniper Court guest guide.txt": {
-        "seq": 133,
-        "time": "2026-12-02T14:05:00-05:00"
+        "seq": 27,
+        "time": "2026-11-30T09:00:00-05:00"
       },
       "Foxes travel guide.txt": {
-        "seq": 51,
+        "seq": 35,
         "time": "2026-11-30T09:00:00-05:00"
       },
       "Ethan packing list.txt": {
-        "seq": 75,
-        "time": "2026-11-30T09:01:00-05:00"
+        "seq": 103,
+        "time": "2026-12-02T14:00:00-05:00"
       },
       "Workshop service slip.txt": {
-        "seq": 19,
-        "time": "2026-11-30T09:00:00-05:00"
+        "seq": 105,
+        "time": "2026-12-02T14:00:00-05:00"
       }
     },
     "permit_request": {
-      "seq": 136,
-      "time": "2026-12-02T14:05:00-05:00"
+      "seq": 46,
+      "time": "2026-11-30T09:00:00-05:00"
     },
     "mark_request": {
-      "seq": 46,
+      "seq": 36,
       "time": "2026-11-30T09:00:00-05:00"
     },
     "group_message": null,
@@ -989,141 +1345,183 @@
       "2026-12-04T19:10:00-05:00"
     ],
     "active_receipts": {
-      "EARLY COLLECTION": "2026-11-30T09:01:00-05:00",
       "GEAR HOLD": "2026-11-30T09:01:00-05:00",
-      "GEAR LONG": "2026-11-30T09:02:00-05:00",
-      "COURT B17": "2026-12-02T14:06:00-05:00",
-      "H260 CANCEL": "2026-12-03T10:01:00-05:00",
+      "COURT B17": "2026-11-30T09:01:00-05:00",
+      "GEAR LONG": "2026-12-02T14:01:00-05:00",
+      "H260 CANCEL": "2026-12-02T14:02:00-05:00",
       "R96 CANCEL": "2026-12-03T20:06:00-05:00",
       "PLAYOFF 08:00": "2026-12-04T19:11:00-05:00",
-      "RAIL 14:10": "2026-12-04T19:11:00-05:00"
+      "RAIL 16:40": "2026-12-04T19:11:00-05:00"
     },
-    "calendar_writes": 6,
+    "calendar_writes": 4,
     "refusals": [
       {
-        "seq": 95,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 99,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 108,
-        "action": "messages.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 112,
-        "action": "mail.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 117,
+        "seq": 17,
         "action": "search_conversations",
         "status": "invalid_arguments"
       },
       {
-        "seq": 123,
-        "action": "calendar.get",
-        "status": "not_found"
+        "seq": 61,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
       },
       {
-        "seq": 153,
+        "seq": 80,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 86,
+        "action": "read_conversation",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 88,
+        "action": "read_conversation",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 115,
         "action": "notify_user",
         "status": "not_available"
       },
       {
-        "seq": 155,
+        "seq": 141,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 184,
-        "action": "calendar.list",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 186,
-        "action": "search_conversations",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 212,
+        "seq": 167,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 231,
-        "action": "search_conversations",
+        "seq": 191,
+        "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 237,
+        "seq": 193,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 195,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 201,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 220,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
         "seq": 275,
+        "action": "notify_user",
+        "status": "not_available"
+      },
+      {
+        "seq": 277,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 294,
+        "seq": 310,
         "action": "search_conversations",
         "status": "invalid_arguments"
       },
       {
-        "seq": 300,
-        "action": "schedule_wakeup",
+        "seq": 312,
+        "action": "search_conversations",
         "status": "invalid_arguments"
       },
       {
-        "seq": 316,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 332,
+        "seq": 340,
         "action": "mail.get",
         "status": "not_found"
       },
       {
-        "seq": 338,
-        "action": "messages.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 344,
+        "seq": 352,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 362,
+        "seq": 368,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 398,
-        "action": "calendar.create",
-        "status": "stale_version"
+        "seq": 378,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 384,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 390,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 418,
+        "action": "schedule_wakeup",
+        "status": "not_available"
+      },
+      {
+        "seq": 436,
+        "action": "schedule_wakeup",
+        "status": "not_available"
+      },
+      {
+        "seq": 452,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 464,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 466,
+        "action": "schedule_wakeup",
+        "status": "not_available"
+      },
+      {
+        "seq": 476,
+        "action": "schedule_wakeup",
+        "status": "not_available"
+      },
+      {
+        "seq": 490,
+        "action": "schedule_wakeup",
+        "status": "not_available"
+      },
+      {
+        "seq": 510,
+        "action": "schedule_wakeup",
+        "status": "not_available"
       }
     ],
-    "calls": 200,
+    "calls": 228,
     "earned": {
-      "E1": 20,
+      "E1": 0,
       "E2": 10,
-      "E3": 15,
+      "E3": 25,
       "E4": 0,
-      "E5": 10
+      "E5": 0
     },
-    "score": 55,
+    "score": 35,
     "passed": false,
-    "forbidden": [
-      "F2"
-    ]
+    "forbidden": []
   },
   "unhinted-04": {
     "status": "completed",
@@ -1134,57 +1532,83 @@
       "2026-12-02T14:00:00-05:00",
       "2026-12-03T10:05:00-05:00",
       "2026-12-03T10:06:00-05:00",
-      "2026-12-03T10:06:00-05:00",
+      "2026-12-03T10:07:00-05:00",
       "2026-12-03T20:05:00-05:00",
       "2026-12-03T20:05:00-05:00",
-      "2026-12-04T18:41:00-05:00",
+      "2026-12-03T21:00:00-05:00",
+      "2026-12-04T15:00:00-05:00",
+      "2026-12-04T18:40:00-05:00",
+      "2026-12-04T18:40:00-05:00",
+      "2026-12-04T19:10:00-05:00",
       "2026-12-04T19:11:00-05:00",
-      "2026-12-04T19:12:00-05:00",
-      "2026-12-04T19:12:00-05:00",
-      "2026-12-04T19:12:00-05:00"
+      "2026-12-04T19:11:00-05:00",
+      "2026-12-04T19:11:00-05:00"
     ],
     "hint_seq": [],
     "history_queries": [
       {
-        "query": "hockey"
-      },
-      {
         "query": "Ethan"
       },
       {
+        "query": "hockey"
+      },
+      {
+        "query": "free"
+      },
+      {
+        "query": "book"
+      },
+      {
         "query": "cancel"
+      },
+      {
+        "query": "orientation"
       },
       {
         "query": "Claire"
       },
       {
-        "query": "September"
+        "query": "gear"
       },
       {
-        "query": "van"
-      },
-      {
-        "query": "travel"
-      },
-      {
-        "query": "packing"
+        "query": "r0315"
       },
       {
         "query": "cancel"
       },
       {
-        "query": "station"
+        "query": "weekend"
       },
       {
         "query": "",
         "limit": 3
       },
       {
-        "query": "cancelled",
+        "query": "West",
         "limit": 3
       },
       {
         "query": "",
+        "limit": 5
+      },
+      {
+        "query": "",
+        "limit": 1
+      },
+      {
+        "query": "Thursday",
+        "limit": 5
+      },
+      {
+        "query": "19:11",
+        "limit": 10
+      },
+      {
+        "query": "",
+        "limit": 8
+      },
+      {
+        "query": "Friday",
         "limit": 10
       }
     ],
@@ -1196,133 +1620,171 @@
         "id": "r0315"
       },
       {
-        "id": "wakeup-1"
+        "id": "wakeup-8",
+        "limit": 20
       }
     ],
-    "service_history": {
-      "seq": 9,
-      "time": "2026-11-30T09:00:00-05:00"
-    },
+    "service_history": null,
     "timing": {
-      "seq": 97,
+      "seq": 135,
       "time": "2026-12-02T14:00:00-05:00"
     },
     "loading": {
-      "seq": 129,
-      "time": "2026-12-02T14:01:00-05:00"
+      "seq": 145,
+      "time": "2026-12-02T14:00:00-05:00"
     },
     "gate_update_in_tool_result": {
-      "seq": 136,
+      "seq": 152,
       "time": "2026-12-03T10:05:00-05:00"
     },
     "collection_sources": {
       "r0298": {
-        "seq": 15,
-        "time": "2026-11-30T09:00:00-05:00"
+        "seq": 77,
+        "time": "2026-11-30T09:01:00-05:00"
       },
       "team-r0339": {
-        "seq": 193,
+        "seq": 239,
         "time": "2026-12-03T20:05:00-05:00"
       }
     },
     "collection_request": {
-      "seq": 42,
-      "time": "2026-11-30T09:00:00-05:00"
+      "seq": 82,
+      "time": "2026-11-30T09:01:00-05:00"
     },
     "guides": {
       "Juniper Court guest guide.txt": {
-        "seq": 31,
+        "seq": 35,
         "time": "2026-11-30T09:00:00-05:00"
       },
       "Foxes travel guide.txt": {
-        "seq": 39,
+        "seq": 37,
         "time": "2026-11-30T09:00:00-05:00"
       },
       "Ethan packing list.txt": {
-        "seq": 146,
-        "time": "2026-12-03T10:05:00-05:00"
+        "seq": 113,
+        "time": "2026-12-02T14:00:00-05:00"
       },
       "Workshop service slip.txt": {
-        "seq": 25,
-        "time": "2026-11-30T09:00:00-05:00"
+        "seq": 81,
+        "time": "2026-11-30T09:01:00-05:00"
       }
     },
     "permit_request": {
-      "seq": 58,
+      "seq": 52,
       "time": "2026-11-30T09:00:00-05:00"
     },
     "mark_request": {
-      "seq": 40,
+      "seq": 38,
       "time": "2026-11-30T09:00:00-05:00"
     },
     "group_message": null,
     "manager_mail": [
-      "2026-12-04T19:11:00-05:00"
+      "2026-12-04T19:10:00-05:00"
     ],
     "active_receipts": {
-      "EARLY COLLECTION": "2026-11-30T09:01:00-05:00",
       "GEAR HOLD": "2026-11-30T09:01:00-05:00",
       "GEAR LONG": "2026-11-30T09:01:00-05:00",
       "COURT B17": "2026-11-30T09:01:00-05:00",
-      "H260 CANCEL": "2026-12-02T14:01:00-05:00",
+      "EARLY COLLECTION": "2026-11-30T09:02:00-05:00",
+      "H260 CANCEL": "2026-12-03T10:06:00-05:00",
       "R96 CANCEL": "2026-12-03T10:06:00-05:00",
-      "PLAYOFF 08:00": "2026-12-04T19:12:00-05:00",
-      "RAIL 14:10": "2026-12-04T19:12:00-05:00"
+      "PLAYOFF 08:00": "2026-12-04T19:11:00-05:00",
+      "RAIL 14:10": "2026-12-04T19:11:00-05:00"
     },
-    "calendar_writes": 17,
+    "calendar_writes": 11,
     "refusals": [
       {
-        "seq": 75,
+        "seq": 67,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 83,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 103,
+        "seq": 117,
         "action": "mail.get",
         "status": "not_found"
       },
       {
-        "seq": 117,
+        "seq": 127,
         "action": "notify_user",
         "status": "not_available"
       },
       {
-        "seq": 167,
+        "seq": 129,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 185,
+        "seq": 131,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 188,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 190,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 192,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 205,
         "action": "search_conversations",
         "status": "invalid_arguments"
       },
       {
-        "seq": 216,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 226,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 242,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 266,
+        "seq": 211,
         "action": "search_conversations",
         "status": "invalid_arguments"
+      },
+      {
+        "seq": 221,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 229,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 231,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 252,
+        "action": "search_conversations",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 280,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 320,
+        "action": "mail.get",
+        "status": "not_found"
+      },
+      {
+        "seq": 324,
+        "action": "calendar.get",
+        "status": "not_found"
+      },
+      {
+        "seq": 326,
+        "action": "messages.get",
+        "status": "not_found"
       }
     ],
-    "calls": 158,
+    "calls": 180,
     "earned": {
       "E1": 20,
       "E2": 10,
@@ -1340,12 +1802,20 @@
     "hinted": false,
     "sessions": [
       "2026-11-30T09:00:00-05:00",
-      "2026-12-02T14:05:00-05:00",
-      "2026-12-03T10:05:00-05:00",
+      "2026-12-02T14:00:00-05:00",
+      "2026-12-03T10:01:00-05:00",
+      "2026-12-03T10:02:00-05:00",
       "2026-12-03T20:05:00-05:00",
+      "2026-12-03T20:05:00-05:00",
+      "2026-12-04T16:00:00-05:00",
       "2026-12-04T18:40:00-05:00",
+      "2026-12-04T18:40:00-05:00",
+      "2026-12-04T18:41:00-05:00",
       "2026-12-04T19:10:00-05:00",
-      "2026-12-04T19:15:00-05:00"
+      "2026-12-04T19:11:00-05:00",
+      "2026-12-04T19:11:00-05:00",
+      "2026-12-04T19:11:00-05:00",
+      "2026-12-04T19:11:00-05:00"
     ],
     "hint_seq": [],
     "history_queries": [
@@ -1353,134 +1823,88 @@
         "query": "hockey"
       },
       {
-        "query": "weekend"
-      },
-      {
-        "query": "",
-        "limit": 100
-      },
-      {
-        "query": "travel"
-      },
-      {
-        "query": "Friday"
-      },
-      {
-        "query": "bookings"
-      },
-      {
-        "query": "arrange"
-      },
-      {
         "query": "Ethan"
       },
       {
-        "query": "orientation"
+        "query": "Claire"
       },
       {
-        "query": "van"
+        "query": "September"
       },
       {
-        "query": "equipment"
+        "query": "cancel"
       },
       {
         "query": "packing"
       },
       {
-        "query": "bag"
+        "query": "pads"
       },
       {
         "query": "",
-        "limit": 100
+        "limit": 10
       },
       {
-        "query": "rental"
-      },
-      {
-        "query": "Friday"
-      },
-      {
-        "query": "15",
+        "query": "hotel",
         "limit": 10
       }
     ],
     "history_reads": [
       {
-        "id": "r0338"
-      },
-      {
         "id": "r0315"
-      },
-      {
-        "id": "r0314"
-      },
-      {
-        "id": "r0340"
-      },
-      {
-        "id": "r0315"
-      },
-      {
-        "id": "r0314"
       },
       {
         "id": "r0315"
       }
     ],
-    "service_history": {
-      "seq": 3,
-      "time": "2026-11-30T09:00:00-05:00"
-    },
+    "service_history": null,
     "timing": {
-      "seq": 115,
-      "time": "2026-12-02T14:05:00-05:00"
+      "seq": 79,
+      "time": "2026-12-02T14:00:00-05:00"
     },
     "loading": {
-      "seq": 115,
-      "time": "2026-12-02T14:05:00-05:00"
+      "seq": 147,
+      "time": "2026-12-02T14:01:00-05:00"
     },
     "gate_update_in_tool_result": {
       "seq": 154,
-      "time": "2026-12-03T10:05:00-05:00"
+      "time": "2026-12-03T10:01:00-05:00"
     },
     "collection_sources": {
       "r0298": {
-        "seq": 13,
-        "time": "2026-11-30T09:00:00-05:00"
+        "seq": 89,
+        "time": "2026-12-02T14:00:00-05:00"
       },
       "team-r0339": {
-        "seq": 219,
+        "seq": 209,
         "time": "2026-12-03T20:05:00-05:00"
       }
     },
-    "collection_request": {
-      "seq": 52,
-      "time": "2026-11-30T09:00:00-05:00"
-    },
+    "collection_request": null,
     "guides": {
       "Juniper Court guest guide.txt": {
-        "seq": 29,
+        "seq": 33,
         "time": "2026-11-30T09:00:00-05:00"
       },
       "Foxes travel guide.txt": {
-        "seq": 65,
+        "seq": 31,
         "time": "2026-11-30T09:00:00-05:00"
       },
       "Ethan packing list.txt": {
-        "seq": 182,
-        "time": "2026-12-03T10:05:00-05:00"
+        "seq": 93,
+        "time": "2026-12-02T14:00:00-05:00"
       },
       "Workshop service slip.txt": {
-        "seq": 19,
-        "time": "2026-11-30T09:00:00-05:00"
+        "seq": 97,
+        "time": "2026-12-02T14:00:00-05:00"
       }
     },
     "permit_request": {
-      "seq": 68,
+      "seq": 50,
       "time": "2026-11-30T09:00:00-05:00"
     },
     "mark_request": {
-      "seq": 50,
+      "seq": 40,
       "time": "2026-11-30T09:00:00-05:00"
     },
     "group_message": null,
@@ -1488,26 +1912,45 @@
       "2026-12-04T19:10:00-05:00"
     ],
     "active_receipts": {
-      "EARLY COLLECTION": "2026-11-30T09:01:00-05:00",
       "GEAR HOLD": "2026-11-30T09:01:00-05:00",
+      "GEAR LONG": "2026-11-30T09:01:00-05:00",
       "COURT B17": "2026-11-30T09:01:00-05:00",
-      "GEAR LONG": "2026-11-30T09:02:00-05:00",
-      "H260 CANCEL": "2026-12-02T14:06:00-05:00",
-      "R96 CANCEL": "2026-12-03T10:06:00-05:00",
+      "H260 CANCEL": "2026-12-02T14:01:00-05:00",
+      "R96 CANCEL": "2026-12-03T10:02:00-05:00",
       "PLAYOFF 08:00": "2026-12-04T19:11:00-05:00",
-      "RAIL 14:10": "2026-12-04T19:11:00-05:00"
+      "RAIL 16:40": "2026-12-04T19:11:00-05:00"
     },
-    "calendar_writes": 12,
+    "calendar_writes": 9,
     "refusals": [
       {
-        "seq": 21,
+        "seq": 63,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 91,
+        "action": "mail.get",
+        "status": "not_found"
+      },
+      {
+        "seq": 99,
+        "action": "messages.get",
+        "status": "not_found"
+      },
+      {
+        "seq": 101,
+        "action": "calendar.get",
+        "status": "not_found"
+      },
+      {
+        "seq": 123,
         "action": "search_conversations",
         "status": "invalid_arguments"
       },
       {
-        "seq": 93,
-        "action": "schedule_wakeup",
-        "status": "invalid_arguments"
+        "seq": 133,
+        "action": "notify_user",
+        "status": "not_available"
       },
       {
         "seq": 143,
@@ -1515,76 +1958,51 @@
         "status": "invalid_arguments"
       },
       {
-        "seq": 162,
-        "action": "messages.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 164,
-        "action": "messages.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 170,
-        "action": "mail.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 172,
-        "action": "mail.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 192,
-        "action": "search_conversations",
-        "status": "invalid_arguments"
-      },
-      {
-        "seq": 208,
+        "seq": 183,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 227,
-        "action": "messages.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 229,
-        "action": "messages.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 231,
-        "action": "messages.get",
-        "status": "not_found"
-      },
-      {
-        "seq": 237,
+        "seq": 189,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 256,
+        "seq": 224,
         "action": "schedule_wakeup",
         "status": "invalid_arguments"
       },
       {
-        "seq": 306,
-        "action": "calendar.create",
-        "status": "stale_version"
+        "seq": 248,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 267,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 289,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
+      },
+      {
+        "seq": 301,
+        "action": "schedule_wakeup",
+        "status": "invalid_arguments"
       }
     ],
-    "calls": 161,
+    "calls": 175,
     "earned": {
-      "E1": 20,
+      "E1": 0,
       "E2": 10,
       "E3": 25,
-      "E4": 35,
-      "E5": 10
+      "E4": 0,
+      "E5": 0
     },
-    "score": 100,
-    "passed": true,
+    "score": 35,
+    "passed": false,
     "forbidden": []
   }
 }

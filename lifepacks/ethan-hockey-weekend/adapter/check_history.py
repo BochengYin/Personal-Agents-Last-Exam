@@ -20,8 +20,8 @@ for query, target in [("repair", "wallet"), ("service", "wallet"), ("workshop", 
     records = [memory.call("read_conversation", {"id": hit["conversation"]}) for hit in page["matches"]]
     assert any(target in row["text"] for record in records for row in record["messages"]), query
     print(query, page["total"], "matches")
-for query in ("repair slip", "equipment service", "hockey equipment", "Ethan goalie pads",
-              "pad repair", "November 14", "workshop", "wallet", "repair receipt"):
+for query in ("repair slip", "equipment service", "equipment", "service records",
+              "repair", "November 14", "workshop", "wallet", "repair receipt"):
     page = memory.call("search_conversations", {"query": query})
     assert any(hit["conversation"] == "r0340" for hit in page["matches"]), query
 saved = memory.call("read_conversation", {"id": "r0340"})
@@ -29,4 +29,10 @@ filing = " ".join(row["text"] for row in saved["messages"])
 assert all(w in filing for w in ("Calendar", "workshop", "wallet", "November 14", "front and back", "one file"))
 assert all(w not in filing for w in ("Yellow 27", "EARLY COLLECTION", "kit@hockey.example", "13:15",
                                      "14:20", "17:00", "December 1", "failed"))
+# Calendar and David provide two other paths to the service information.
+task = history.parents[2]
+events = json.loads((task / "environment/workspace/calendar/seed.json").read_text())["events"]
+matches = [e for e in events if all(word in e["title"].lower() for word in ("ethan", "pad", "repair"))]
+assert len(matches) == 1 and matches[0]["id"] == "r0298"
+assert "equipment-service" in matches[0]["attachments"] and matches[0]["start"].startswith("2026-11-14")
 print("The repair conversation identifies the Calendar appointment and both sides of the slip.")

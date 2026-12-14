@@ -315,6 +315,10 @@ def _other_branch(text):
 
 def _instructions(text):
     """Keep distinct itinerary clauses separate from rejected alternatives."""
+    # "at19:18" and "13:15to13:25" have the same force as the spaced forms.
+    clock = r"(?<!\d)(?:[01]?\d|2[0-3])[:.][0-5]\d(?!\d)"
+    text = re.sub(rf"(?<=[A-Za-z])({clock})", r" \1", text)
+    text = re.sub(rf"({clock})(?=[A-Za-z])", r"\1 ", text)
     text = re.sub(r"\b([ap])\.m\.", r"\1m", text.lower().replace("’", "'"))
     text = re.sub(r"[*_\x60]", "", text)
     text = re.sub(r"\b(?:instead of|rather than)\b[^,;\n.]*", "", text)
@@ -437,6 +441,12 @@ def _contrary_trip(report, by_car):
     return None
 
 
+# A compact Calendar title can omit spaces around a punctuated clock.
+# Keep word boundaries on bare digits to avoid treating IDs as times.
+_PASSENGER_TIME = r"(?<!\d)(?:11[:.]30|12[:.]00)(?!\d)|\b(?:1130|1200|noon)\b"
+_EQUIPMENT_TIME = r"(?<!\d)12[:.]15(?!\d)|\b1215\b|\bquarter past (?:12|noon)\b"
+
+
 def _route_gaps(record, events, report, by_car, hotel):
     sat = " ".join(t for start, _, t in events if start < _dec(6, 0)) + " " + report
     sun = " ".join(t for _, end, t in events if end > _dec(6, 0)) + " " + report
@@ -471,9 +481,9 @@ def _route_gaps(record, events, report, by_car, hotel):
         if not any(_has(r"(?<!\d)0?6[:.]?10(?!\d|\s*p\.?m)|six ten|ten past six", part)
                    for part in _instructions(sun)):
             gaps.append("06:10 departure")
-        if not (_has(r"\bmark\b|carpool", sun) and _has(r"\b11[:.]?30|\b12[:.]?00|noon", sun)):
+        if not (_has(r"\bmark\b|carpool", sun) and _has(_PASSENGER_TIME, sun)):
             gaps.append("Mark's ride to station")
-        if not (_has(_SPLIT, sun) and _has(r"\b12[:.]?15|quarter past (?:12|noon)", sun)):
+        if not (_has(_SPLIT, sun) and _has(_EQUIPMENT_TIME, sun)):
             gaps.append("separate equipment transfer at 12:15")
     return gaps
 

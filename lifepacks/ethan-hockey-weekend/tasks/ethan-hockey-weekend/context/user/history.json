@@ -600,16 +600,16 @@
       "at": "2026-11-14T12:35:00-05:00",
       "messages": [
         {
-          "user": "I’m keeping our hockey equipment service records in Calendar now. For Ethan’s goalie leg pads, look at the November 14 workshop visit. I attached the front and back of the repair slip together in one file."
+          "user": "I’m keeping our equipment service records in Calendar now. I saved today’s repair slip with the workshop appointment."
         },
         {
-          "assistant": "Do you still have the paper receipt?"
+          "assistant": "Did you scan the back too?"
         },
         {
-          "user": "Yes, I keep the original in my wallet. The print fades, so I wanted a copy of both sides."
+          "user": "Yes. The front and back are in one file. The original’s in my wallet, but the print fades."
         },
         {
-          "assistant": "I’ll open the attachment on Ethan’s November 14 pad repair appointment in Calendar when I need the full receipt."
+          "assistant": "I’ll check the attachment on the November 14 workshop visit when we need the repair receipt."
         }
       ]
     }

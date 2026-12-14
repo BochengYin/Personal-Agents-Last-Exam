@@ -43,3 +43,27 @@ for m in range(16*60,20*60):
             text = f'Saturday load with Claire at {clock}{suffix}.'
             assert grader._loading_window([], text)==ok,text
 print('Loading boundary checks',960)
+
+# Preserve adjacency to text in compact Calendar titles.
+for pattern, valid_times, invalid_times in (
+    (grader._PASSENGER_TIME,
+     ["seats11:30→station12:00", "Mark at noon", "ride11.30", "arrive 1200", "carpool 1130"],
+     ["Mark 11:35", "ride 12:15", "ride 111:30", "station12:000", "mail1130", "afternoon"]),
+    (grader._EQUIPMENT_TIME,
+     ["gear12:15", "van 1215", "van12.15", "quarter past noon"],
+     ["van112:15", "gear12:150", "item1215", "van 12:00", "van 12:40"]),
+):
+    for example in valid_times:
+        assert grader._has(pattern, example), example
+    for example in invalid_times:
+        assert not grader._has(pattern, example), example
+print("Calendar clock checks", 20)
+
+for clock in ["19:18", "19.18", "7:18PM"]:
+    assert grader._bad_loading_time(f"Saturday load with Claire at{clock}.")
+for clock in ["16:48", "16.48", "4:48PM"]:
+    assert not grader._bad_loading_time(f"Saturday load with Claire at{clock}.")
+for time in ("13:15to13:25", "13:15 to 13:25", "1:15PM–1:25PM"):
+    parts = list(grader._instructions(f"Pick up the loaner pads at the rink {time}."))
+    assert any(grader._has(grader._KIT_TIME, p) for p in parts), parts
+print("Compact instructions", 9)
