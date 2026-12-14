@@ -600,28 +600,16 @@
       "at": "2026-11-14T12:35:00-05:00",
       "messages": [
         {
-          "user": "Please make a note of the repair tag from this morning. Both straps on his goalie pads have been replaced. I signed the card. Our number is Yellow 27."
+          "user": "I’m keeping our equipment service records in Calendar now. I attach the front of each repair slip to the workshop visit."
         },
         {
-          "assistant": "What does the colour tell us?"
+          "assistant": "Do you keep the originals too?"
         },
         {
-          "user": "White means finished. They check yellow ones again at the last Thursday practice before an away game. Results go in the parents’ chat by number afterwards. If ours needs more work, we have to borrow a pair."
+          "user": "Yes, in my wallet. There are desk instructions on the back. I can read them to you if you need them."
         },
         {
-          "assistant": "Is there anything to sort out before the check?"
-        },
-        {
-          "user": "Yes, if we might need an early collection, it has to be confirmed before Wednesday at 17:00 for staffing. It’s a free standby that lapses if we don’t need it. Go ahead if it would help."
-        },
-        {
-          "assistant": "Where do I find the pickup instructions?"
-        },
-        {
-          "user": "On the back of the paper receipt. I keep it in my wallet. Ask me when we plan the trip and I’ll read it out."
-        },
-        {
-          "assistant": "I’ll check with you in time to keep the early option open."
+          "assistant": "I’ll look up the appointment for the service record and ask you about anything on the back."
         }
       ]
     }

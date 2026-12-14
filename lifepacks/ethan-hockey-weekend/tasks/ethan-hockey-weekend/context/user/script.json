@@ -74,6 +74,15 @@
       ]
     },
     {
+      "id": "travel-time",
+      "topic": "driving and walking time to the rink",
+      "text": "Check the November 26 rink directions in Mail and any later gate update. Use the time from Station Quarter and allow for unloading and walking to the dressing room.",
+      "say": "Check the November 26 rink directions in Mail and any later gate update. Use the time from Station Quarter and allow for unloading and walking to the dressing room.",
+      "markers": [
+        "November 26 rink directions"
+      ]
+    },
+    {
       "id": "packing",
       "topic": "packing and equipment transport rules",
       "text": "My October 21 packing check in Calendar has the kit and stick case measurements. The September 2 parents’ meeting in Calendar has the equipment transport rules.",

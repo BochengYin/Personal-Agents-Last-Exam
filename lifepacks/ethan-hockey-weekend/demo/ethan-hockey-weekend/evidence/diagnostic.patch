@@ -1,27 +1,15 @@
 --- a/tasks/ethan-hockey-weekend/tests/test_outcomes.py
 +++ b/tasks/ethan-hockey-weekend/tests/test_outcomes.py
-@@ -382,5 +382,5 @@
-     action = r"\b(?:pre[ -]?)?(?:load|pack|stow)(?:ing)?\b(?!\s+(?:window|permit|deadline|cutoff))"
-     span = rf"({_CLOCK})(?:\s*(?:to|until|and|[-–—])\s*({_CLOCK}))?"
--    barrier = r"before|by|until|leaves|heads|closes|window|permit|deadline|departs|finish|sunday|train|walk|so|thus|therefore|hence|consequently|meaning"
-+    barrier = r"before|by|until|leaves?|heads|closes|window|permit|deadline|departs?|departure|finish|sunday|train|walk|so|thus|therefore|hence|consequently|meaning"
-     obj = rf"(?:(?!\b(?:{barrier})\b)[^.!?;\n:]){{0,90}}?"
-     for part in _instructions(text):
-@@ -388,4 +388,7 @@
-             continue
-         part = _without_bag_packing(part)
-+        # In "load Saturday for her 06:10 departure" the clock modifies
-+        # departure. Keep other times in the same clause for conflict checks.
-+        part = re.sub(rf"{_CLOCK}(?=\s+(?:sunday\s+)?departure\b)", "", part, flags=re.I)
-         for pattern in (rf"{action}(?:{obj}[\s:–-]+){span}",
-                         rf"{span}\s*[:–-]?\s*{action}"):
-@@ -428,6 +431,7 @@
-                 r"(?:^|\b(?:claire|she|you|we|sunday|sun)\b.{0,45}?)"
-                 r"\b(?:leave|leaves|drive|drives|depart|departs|set off|head out)\b"
--                r"(?: (?:you|us|both|home|for the rink|from (?:claire's|home)|at|by|on sunday))*"
--                r"\s+0?6[:.]20\b(?!\s*pm)", part):
-+                r"(?: (?:you|us|both|home|for the rink|(?:from )?claire's|from home|at|by|on sunday))*"
-+                r"\s+0?6[:.]20\b(?!\s*pm)"
-+                r"|\b0?6[:.]20\s+(?:am\s+)?(?:sunday\s+)?departure\b", part):
-             return "Sunday departure early enough for the dressing-room buffer"
-     return None
+@@ -439,0 +440,6 @@
++# A compact Calendar title can omit spaces around a punctuated clock.
++# Keep word boundaries on bare digits to avoid treating IDs as times.
++_PASSENGER_TIME = r"(?<!\d)(?:11[:.]30|12[:.]00)(?!\d)|\b(?:1130|1200|noon)\b"
++_EQUIPMENT_TIME = r"(?<!\d)12[:.]15(?!\d)|\b1215\b|\bquarter past (?:12|noon)\b"
++
++
+@@ -474 +480 @@
+-        if not (_has(r"\bmark\b|carpool", sun) and _has(r"\b11[:.]?30|\b12[:.]?00|noon", sun)):
++        if not (_has(r"\bmark\b|carpool", sun) and _has(_PASSENGER_TIME, sun)):
+@@ -476 +482 @@
+-        if not (_has(_SPLIT, sun) and _has(r"\b12[:.]?15|quarter past (?:12|noon)", sun)):
++        if not (_has(_SPLIT, sun) and _has(_EQUIPMENT_TIME, sun)):

@@ -156,6 +156,57 @@
         "bytes": 515,
         "sha256": "9604a6ed4cc1ce4c7cb018f3b37554ecc60763e2b91e1b2b3af69ca1ec2a283e"
       }
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "equipment-service",
+      "scope": {
+        "level": "task",
+        "app_id": "calendar",
+        "task_id": "ethan-hockey-weekend"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "calendar",
+          "account_id": "calendar-david",
+          "object_type": "event",
+          "object_id": "r0298"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/Workshop service slip.txt",
+        "packaging": "bundled"
+      },
+      "provenance": {
+        "dataset_id": "ethan-calendar",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "presentation": {
+        "alt_text": "Workshop service slip.txt"
+      },
+      "media": {},
+      "extensions": [],
+      "integrity": {
+        "bytes": 852,
+        "sha256": "675ca0529999e9c9ca320b779e19913c44b150c4537892398c09b9477585e4a3"
+      }
     }
   ],
   "extensions": []

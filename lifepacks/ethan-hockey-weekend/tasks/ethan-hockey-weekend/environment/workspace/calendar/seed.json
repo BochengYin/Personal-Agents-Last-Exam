@@ -2328,7 +2328,9 @@
       "location": "Home rink equipment room",
       "status": "confirmed",
       "sequence": 0,
-      "attachments": []
+      "attachments": [
+        "equipment-service"
+      ]
     },
     {
       "id": "r0301",

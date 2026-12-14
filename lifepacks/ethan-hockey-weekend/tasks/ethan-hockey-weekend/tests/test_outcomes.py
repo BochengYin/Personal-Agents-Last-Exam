@@ -381,12 +381,15 @@ def _bad_loading_time(text):
     # "Finish by 18:45" and "Claire leaves at 19:00" are not starts.
     action = r"\b(?:pre[ -]?)?(?:load|pack|stow)(?:ing)?\b(?!\s+(?:window|permit|deadline|cutoff))"
     span = rf"({_CLOCK})(?:\s*(?:to|until|and|[-–—])\s*({_CLOCK}))?"
-    barrier = r"before|by|until|leaves|heads|closes|window|permit|deadline|departs|finish|sunday|train|walk|so|thus|therefore|hence|consequently|meaning"
+    barrier = r"before|by|until|leaves?|heads|closes|window|permit|deadline|departs?|departure|finish|sunday|train|walk|so|thus|therefore|hence|consequently|meaning"
     obj = rf"(?:(?!\b(?:{barrier})\b)[^.!?;\n:]){{0,90}}?"
     for part in _instructions(text):
         if not _vehicle_load(part):
             continue
         part = _without_bag_packing(part)
+        # In "load Saturday for her 06:10 departure" the clock modifies
+        # departure. Keep other times in the same clause for conflict checks.
+        part = re.sub(rf"{_CLOCK}(?=\s+(?:sunday\s+)?departure\b)", "", part, flags=re.I)
         for pattern in (rf"{action}(?:{obj}[\s:–-]+){span}",
                         rf"{span}\s*[:–-]?\s*{action}"):
             for start, end in re.findall(pattern, part, re.I):
@@ -427,8 +430,9 @@ def _contrary_trip(report, by_car):
         if not by_car and _has(
                 r"(?:^|\b(?:claire|she|you|we|sunday|sun)\b.{0,45}?)"
                 r"\b(?:leave|leaves|drive|drives|depart|departs|set off|head out)\b"
-                r"(?: (?:you|us|both|home|for the rink|from (?:claire's|home)|at|by|on sunday))*"
-                r"\s+0?6[:.]20\b(?!\s*pm)", part):
+                r"(?: (?:you|us|both|home|for the rink|(?:from )?claire's|from home|at|by|on sunday))*"
+                r"\s+0?6[:.]20\b(?!\s*pm)"
+                r"|\b0?6[:.]20\s+(?:am\s+)?(?:sunday\s+)?departure\b", part):
             return "Sunday departure early enough for the dressing-room buffer"
     return None
 
