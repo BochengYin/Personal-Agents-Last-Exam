@@ -48,7 +48,7 @@
       "unhinted": {
         "counted": 5,
         "passed": 1,
-        "mean_percent": 37.0,
+        "mean_percent": 39.0,
         "without_whole_grade": 0
       },
       "hinted": {
@@ -69,7 +69,7 @@
         {
           "name": "mean score below 50%",
           "state": "met",
-          "found": "37%"
+          "found": "39%"
         },
         {
           "name": "a hinted run reaches 100% and passes",

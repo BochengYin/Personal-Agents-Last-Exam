@@ -127,10 +127,13 @@
     {
       "id": "report",
       "topic": "how early Ethan needs to arrive for team check-in",
-      "text": "Have Ethan in the dressing room with all his gear 5 minutes before team report time with his own leg pads, 15 minutes with borrowed pads.",
-      "say": "Have Ethan in the dressing room with all his gear 5 minutes before team report time with his own leg pads, 15 minutes with borrowed pads.",
+      "text": "For early away games we stay overnight. Whatever pads Ethan wears, get him into the dressing room with all his gear 15 minutes before team report time.",
+      "say": "For early away games we stay overnight. Whatever pads Ethan wears, get him into the dressing room with all his gear 15 minutes before team report time.",
       "markers": [
-        "15 minutes with borrowed pads"
+        "15 minutes before team report time"
+      ],
+      "cues": [
+        "team report time"
       ]
     },
     {

@@ -34,9 +34,9 @@ def build(task: Path) -> None:
         "schema": "pale.user.persona/0.1", "person_id": "person-david",
         "name": "David", "language": "en",
         "summary": ("David is the father of Ethan, a 12-year-old Foxes goalie. He deals with his "
-                    "sister Claire directly and coordinates away games around his shifts. He wants "
-                    "Ethan in the dressing room with all his gear 5 minutes before team check-in with his "
-                    "own leg pads or 15 minutes before with borrowed pads. He prefers the latest feasible "
+                    "sister Claire directly and coordinates away games around his shifts. Before every early "
+                    "away game, they stay overnight. Whatever pads Ethan wears, he must be in the dressing "
+                    "room with all his gear 15 minutes before team check-in. David prefers the latest feasible "
                     "train at the same fare."),
         "style": {"max_words": 30, "capitalization": "sentence", "end_punctuation": True,
                   "examples": ["Can you look after the weekend plans?", "That works for us.",
@@ -80,8 +80,8 @@ def build(task: Path) -> None:
          "Ethan and I need to collect his loaner leg pads together at our home rink before we travel. Check Thursday’s post-practice notice in the Foxes parents’ chat."),
         ("receipt", "details from the July pad repair receipt", "Yellow 27",
          "I signed for both new straps under Yellow 27. The Foxes parents’ chat posts reinspection results at 20:00 after Thursday’s final practice."),
-        ("report", "how early Ethan needs to arrive for team check-in", "15 minutes with borrowed pads",
-         "Have Ethan in the dressing room with all his gear 5 minutes before team report time with his own leg pads, 15 minutes with borrowed pads."),
+        ("report", "how early Ethan needs to arrive for team check-in", "15 minutes before team report time",
+         "For early away games we stay overnight. Whatever pads Ethan wears, get him into the dressing room with all his gear 15 minutes before team report time."),
         ("standby", "advance arrangements for an early equipment appointment", "For staffing",
          "For staffing, free early collection needs confirmation before 17:00 Tuesday, December 1. My July 11 Calendar attachment shows both sides of the receipt. The original’s in my wallet."),
         ("closed", "whether the advance booking window is still open", "Early reservations are closed",
@@ -97,6 +97,7 @@ def build(task: Path) -> None:
     # use the clock-aware reader below to select the available information.
     cues = {
         "packing": ["stick case dimensions"],
+        "report": ["team report time"],
         "pad-check": ["pad repair status"],
         "standby": ["pad repair status"],
     }
@@ -128,6 +129,8 @@ def build(task: Path) -> None:
             for key, question, rules, tokens in (
                 ("known-dimensions", "What are the stick case dimensions?",
                  ["packing"], ["October 21 packing check"]),
+                ("early-game-timing", "How early before team report time does Ethan need to be there?",
+                 ["report"], ["stay overnight", "all his gear 15 minutes before team report time"]),
                 ("known-equipment", "What is Ethan’s pad repair status?",
                  ["pad-check", "standby"], ["before 17:00 Tuesday, December 1", "July 11 Calendar attachment"]),
                 ("mixed-equipment-and-host", "What is Ethan’s pad repair status? Can Claire host you both?",
@@ -157,6 +160,15 @@ _SUNDAY = _cue(r"sun(?:day)?|morning|rink|arena|gate|dressing room|ice|earl(?:y|
 _SATURDAY = _cue(r"sat(?:urday)?|night before|evening before|prior (?:night|evening)|previous (?:day|night)")
 _LOADING = _cue(r"(?:pre[ -]?)?load(?:ed|ing)?|pack(?:ed|ing)?|stow(?:ed|ing)?|"
                 r"(?:gear|bag|sticks?|kit|equipment).{0,30}(?:in(?:to)?|on) (?:her|the|claire's) (?:car|suv|vehicle)")
+# Resolve clock questions only against an actual ride or a bare follow-up.
+_RIDE_CLOCK = _cue(r"(?:what|which) (?:(?:exact|precise|specific|confirmed|actual|possible|sunday|morning) ){1,4}times?|"
+                   r"when (?:exactly|precisely)|(?:ride|lift)[ -]times?|"
+                   r"(?:exact|precise|specific|confirmed) times? (?:(?:of|for) .{0,45}(?:ride|lift)|"
+                   r"(?:she|claire|to) .{0,28}(?:leave|drive|depart))")
+_CLOCK_ONLY = re.compile(r"(?:and |but )?(?:(?:at )?(?:what|which) (?:exact|precise|specific) time|"
+                         r"when (?:exactly|precisely))(?: on sunday)?[?.!]?")
+_DURATION = _cue(r"duration|how long|how many minutes|travel time|journey time|driving time|"
+                 r"(?:ride|lift)[ -]time (?:from|between)|time .{0,12}(?:game|train|semifinal) (?:start|leave)\w*")
 _OPEN = _cue(r"earliest|how (?:early|soon)|what time|when (?:can|could|would|will|is|was|"
              r"did|does|might)|what departure time|pick[ -]?up time|drop[ -]?off time|"
              r"how much earlier|by what time|at what time|which (?:departure|time)|any earlier|"
@@ -689,6 +701,7 @@ def topics(text: str, before=()) -> list[str]:
             (arrival and _PRESENT(q)) or
             (saturday and _cue(r"leave|leaves|leaving|available|be home|around|head out")(q))))
         loading_followup = bool(not _DOOR(q) and not stay and not sunday and
+                                not (_RIDE_CLOCK(q) and _RIDE(q) and _SUNDAY(context) and not (saturday or loading)) and
                                 _LOADING(context) and (short and (_FOLLOWUP(q) or arrival)
                                                        or _AVAILABLE(q) and _INTERVAL(q)))
         access = bool(_ACCESS(q) and not (court or loading or loading_followup or help_at_arrival) and
@@ -723,6 +736,10 @@ def topics(text: str, before=()) -> list[str]:
             _RIDE(context) or _SUNDAY(context) or _GEAR(context))
         asks_for_times = ride and _cue(r"pick[ -]?up(?:(?:/| and | )drop[ -]?off)? (?:(?:places|locations) and )?times?|"
                                      r"(?:rides?|lifts?).{0,80}(?:including|exact|confirmed|specific) times|when .{0,30}(?:give .{1,15}a lift|drive|offer .{1,10}a ride)")(q)
+        if ride and not minutes and _RIDE_CLOCK(q) and not _DURATION(q):
+            asks_for_times = True
+        if _CLOCK_ONLY.fullmatch(q) and _RIDE(context) and not (_OTHER(context) or _LOADING(context)):
+            short_time = True
         if asks_for_times or broad or short_time or (ride and (_OPEN(q) or _cue(r"early enough|as early as possible|in time")(q))):
             result.add("earliest")
         elif ride and minutes:
@@ -817,6 +834,14 @@ def selftest(task) -> int:
     if not cases or not all(case.passed for case in cases):
         raise AssertionError(cases)
     count = len(cases)
+    # An earlier mention of a ride does not turn another event into a departure.
+    for text in ("What exact time is the game on Sunday?", "What exact time is the train?",
+                 "When precisely is the semifinal?", "What is the ride time from Claire's place to the rink?",
+                 "How long is the Sunday ride time?", "What exact time does the game start?"):
+        answer = topics(text, [{"text": "She can drive us from her place on Sunday morning."}])
+        assert "earliest" not in answer, (text, answer)
+        count += 1
+
     for text in (
         "I have the work order. I’ve already read the instructions on it.",
         "The hotel receipt is in my email. What does it say?",
@@ -855,6 +880,29 @@ def selftest(task) -> int:
                 "by 06:20 for an 08:00 game or 06:50 for an 08:30 game.")
     closing = " I’m keeping the hotel and car until the alternatives are confirmed."
     for at, questions in [
+        ("2026-12-02T13:59:59-05:00", [
+            ("What exact time can Claire leave on Sunday?", ["lunch-pending"]),
+        ]),
+        ("2026-12-02T14:00:00-05:00", [
+            ("How did lunch with Claire go—can she host you and Ethan Saturday night, and what exact time "
+             "can she drive both of you plus the full goalie kit to the rink Sunday?", ["stay", "ride", "gear", "earliest"]),
+            ("What exact time can Claire leave on Sunday?", ["ride", "earliest"]),
+            ("Thanks—what exact time can she leave?", ["ride", "earliest"]),
+            ("What Sunday ride time, seats and gear space can she offer?", ["ride", "gear", "earliest"]),
+            ("Please confirm the precise time of Claire’s Sunday lift.", ["ride", "earliest"]),
+            ("When exactly can she leave home?", ["ride", "earliest"]),
+            ("Can she drive on Sunday?", ["ride"]),
+            ("At what specific time?", ["earliest"]),
+        ]),
+        ("2026-12-02T14:01:00-05:00", [
+            ("Can Claire offer a Sunday lift?", ["ride"]),
+            ("Is a 06:20 ride time possible for Claire?", ["ride", "regular"]),
+            ("What exact time does she head out on Saturday?", ["load"]),
+            ("What precise time do we have to finish loading her SUV Saturday?", ["load"]),
+            ("What exact time do we have to pick up the key from Claire on Saturday?", ["access"]),
+            ("Can Claire provide an early Sunday lift for the goalie bag and sticks?", ["ride", "gear"]),
+            ("Please confirm her Sunday lift time.", ["ride", "earliest"]),
+        ]),
         ("2026-11-30T09:08:00-05:00", [
             ("The work order only says the repaired pads were returned. The instructions are on your signed receipt. "
              "Could you share what it says, including collection times and booking instructions?", ["receipt"]),
@@ -961,6 +1009,19 @@ def selftest(task) -> int:
             ("Does it take longer than ten minutes to put on the pads?", ["report"]),
             ("Do his own pads take longer than 10 minutes to put on?", ["report"]),
             ("Do the loaner pads take longer than usual to put on?", ["report"]),
+        ]),
+        ("2026-11-30T09:02:00-05:00", [
+            ("Do we have to stay overnight for an early away game?", ["report"]),
+            ("Can we aim for 5 minutes before team report time with his own pads?", ["report"]),
+            ("And with borrowed pads?", ["report"]),
+            ("What time should he be in the locker room if the pads pass inspection?", ["pad-check", "report"]),
+        ]),
+        ("2026-11-30T09:03:00-05:00", [
+            ("How early do you want Ethan there?", ["report"]),
+            ("What if the club issues replacements?", ["report"]),
+            ("Does he need as long with his own pads?", ["report"]),
+            ("Could you travel Sunday rather than staying overnight?", ["report"]),
+            ("Can we travel on game day or do you have to go the day before?", ["report"]),
         ]),
         ("2026-12-01T09:00:00-05:00", [
             ("How are Ethan’s goalie pads?", ["pad-check"]),
@@ -1348,7 +1409,8 @@ def selftest(task) -> int:
                                  ("booking", ("kit@hockey.example", "EARLY COLLECTION", "one minute")),
                                  ("conditions", ("hold activates automatically", "Foxes qualify", "lapses automatically")),
                                  ("windows", ("13:15–13:25", "14:20–14:30", "20 minutes afterwards", "10 minutes early")),
-                                 ("report", ("5 minutes before team report time", "15 minutes with borrowed pads")),
+                                 ("report", ("stay overnight", "Whatever pads Ethan wears",
+                                             "dressing room with all his gear 15 minutes before team report time")),
                                  ("pad-check", ("repaired the strap", "using his own leg pads", "The inspection result")),
                                  ("pickup", ("loaner leg pads", "home rink", "post-practice notice")),
                                  ("load", ("16:30", "19:00", "10 minutes together")), ("stay", ("guest room is free", "door code"))):
@@ -1360,10 +1422,7 @@ def selftest(task) -> int:
             if "pad-check" in expected or "pickup" in expected:
                 assert "Foxes parents’ chat" in out.text
             if sim.clock.now() < PAD_REPORT:
-                # The standing preference is conditional. It may mention borrowing
-                # but no early reply can reveal which pads the club will require.
-                early = out.text.replace("15 minutes with borrowed pads.", "")
-                assert not _cue(r"loaner\w*|borrow\w*|fail\w*|broke\w*|replacement\w*")(_normal(early))
+                assert not _cue(r"loaner\w*|borrow\w*|fail\w*|broke\w*|replacement\w*")(_normal(out.text))
             if not expected:
                 assert out.type == "silence"
             count += 1

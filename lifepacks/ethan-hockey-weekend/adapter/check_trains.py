@@ -72,4 +72,5 @@ if __name__ == "__main__":
     check("5 min, borrowed", ("16:40", "14:20", "06:55"), buffer=5)
     check("Claire until 19:30", ("16:40", "14:20", "06:45"), buffer=15, until=minute("19:30"))
     check("Missed appointment", None, buffer=15, can_reserve=False)
+    check("15 min, own", ("14:10", "00:00", "06:45"), buffer=15, loan=False)
     check("5 min, own", ("16:40", "00:00", "06:55"), buffer=5, loan=False)

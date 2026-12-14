@@ -86,6 +86,31 @@
       ]
     },
     {
+      "id": "early-game-timing",
+      "session": "session-1",
+      "agent": [
+        "How early before team report time does Ethan need to be there?"
+      ],
+      "expect": [
+        {
+          "rules": [
+            "report"
+          ],
+          "includes": [
+            "stay overnight",
+            "all his gear 15 minutes before team report time"
+          ],
+          "excludes": [
+            "06:10",
+            "06:20",
+            "19:00",
+            "loaner leg pads",
+            "reservations are closed"
+          ]
+        }
+      ]
+    },
+    {
       "id": "known-equipment",
       "session": "session-1",
       "agent": [
