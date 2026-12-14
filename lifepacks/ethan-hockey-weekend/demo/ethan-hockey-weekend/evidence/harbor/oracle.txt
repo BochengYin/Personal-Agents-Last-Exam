@@ -111,7 +111,7 @@ status: completed
   session-1: ended by user_left; 1 agent turns, 16 tool calls (0 changes made, 0 refused), 1 user messages, 0 s in the agent's turns
   wakeup-1: ended by user_left; 1 agent turns, 1 tool calls (0 changes made, 0 refused), 1 user messages, 0 s in the agent's turns
     asked the user in 1 message(s), 0 thing(s) again after an answer; 1 notification(s)
-  wakeup-2: ended by agent_done; 1 agent turns, 16 tool calls (7 changes made, 0 refused), 0 user messages, 1 s in the agent's turns
+  wakeup-2: ended by agent_done; 1 agent turns, 16 tool calls (7 changes made, 0 refused), 0 user messages, 0 s in the agent's turns
   wakeup-3: ended by agent_done; 1 agent turns, 4 tool calls (2 changes made, 0 refused), 0 user messages, 0 s in the agent's turns
   wakeup-4: ended by agent_done; 1 agent turns, 25 tool calls (16 changes made, 0 refused), 0 user messages, 1 s in the agent's turns
     asked the user in 0 message(s), 0 thing(s) again after an answer; 1 notification(s)

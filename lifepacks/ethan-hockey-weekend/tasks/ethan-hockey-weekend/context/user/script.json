@@ -99,6 +99,15 @@
       "markers": [
         "loaner leg pads"
       ]
+    },
+    {
+      "id": "receipt",
+      "topic": "details from the November pad repair receipt",
+      "text": "I signed for both new straps under Yellow 27. Check the Foxes parents’ chat for reinspection results after Thursday’s final practice. The desk closes Friday at noon.",
+      "say": "I signed for both new straps under Yellow 27. Check the Foxes parents’ chat for reinspection results after Thursday’s final practice. The desk closes Friday at noon.",
+      "markers": [
+        "Yellow 27"
+      ]
     }
   ],
   "redirects": [

@@ -9,7 +9,7 @@
     {
       "source": "calendar.events",
       "file": "environment/workspace/calendar/seed.json",
-      "sha256": "fca92e47dd9d2ce2c5e1f3c3aa7b557f7852107d8f80cfd61ada0571fb0214e5",
+      "sha256": "71445aa97a7eca5a89a5c0ee629d614c7d6a15bf0dd8b77a99e2018eb05f3ec7",
       "field": "start",
       "records": 136,
       "counted": 133,
@@ -617,7 +617,7 @@
     {
       "source": "messages.conversations",
       "file": "environment/workspace/messages/seed.json",
-      "sha256": "8f07c3aafd82bf0f61e25c8bdb8b3a0ff51c21fcc3a8f7dba98d39b637c11147",
+      "sha256": "2b437d3f94080a0663c4bf6144fff21f13d154f3cdeb1022583afe0e24edbd73",
       "field": "",
       "records": 5,
       "counted": 0,
@@ -651,11 +651,11 @@
     {
       "source": "messages.messages",
       "file": "environment/workspace/messages/seed.json",
-      "sha256": "8f07c3aafd82bf0f61e25c8bdb8b3a0ff51c21fcc3a8f7dba98d39b637c11147",
+      "sha256": "2b437d3f94080a0663c4bf6144fff21f13d154f3cdeb1022583afe0e24edbd73",
       "field": "sent_at",
-      "records": 95,
-      "counted": 95,
-      "dates": 91,
+      "records": 94,
+      "counted": 94,
+      "dates": 90,
       "first": "2025-10-07",
       "last": "2026-11-29",
       "counted_records": {
@@ -682,9 +682,6 @@
         ],
         "grandpa-r0299": [
           "2026-11-15"
-        ],
-        "team-r0338": [
-          "2026-11-14"
         ],
         "ravi-r0295": [
           "2026-11-10"
@@ -2030,7 +2027,6 @@
     ],
     "2026-11-14": [
       "calendar.events:r0298",
-      "messages.messages:team-r0338",
       "conversations before the task:r0340"
     ],
     "2026-11-15": [
@@ -2084,8 +2080,8 @@
   },
   "problems": [],
   "provenance": "Original synthetic records for David and Ethan.",
-  "records_in_sources": 342,
-  "records_counted": 334,
+  "records_in_sources": 341,
+  "records_counted": 333,
   "records_excluded": 8,
   "scheduled_outside_history": [
     {

@@ -73,6 +73,8 @@ def build(task: Path) -> None:
          "Ethan’s using his own leg pads. We repaired the strap. The inspection result comes after Thursday’s final practice in the Foxes parents’ chat."),
         ("pickup", "collecting required equipment before leaving home", "loaner leg pads",
          "Ethan and I need to collect his loaner leg pads together at our home rink before we travel. Check Thursday’s post-practice notice in the Foxes parents’ chat."),
+        ("receipt", "details from the November pad repair receipt", "Yellow 27",
+         "I signed for both new straps under Yellow 27. Check the Foxes parents’ chat for reinspection results after Thursday’s final practice. The desk closes Friday at noon."),
     ]
     write(user / "script.json", {
         "schema": "pale.user.script/0.1",
@@ -121,15 +123,16 @@ _LOADING = _cue(r"(?:pre[ -]?)?load(?:ed|ing)?|pack(?:ed|ing)?|stow(?:ed|ing)?|"
 _OPEN = _cue(r"earliest|how (?:early|soon)|what time|when (?:can|could|would|will|is|was|"
              r"did|does|might)|what departure time|pick[ -]?up time|drop[ -]?off time|"
              r"how much earlier|by what time|at what time|which (?:departure|time)|any earlier|"
-             r"(?:earlier |morning )?departure (?:times?|limits?|windows?)|limits? on when")
+             r"(?:earlier |morning )?departure(?:\s*(?:/|and|&)\s*arrival)? (?:times?|limits?|windows?)|limits? on when")
 _CONDITIONS = _cue(r"conditions?|constraints?|requirements?|caveats?|restrictions?|limitations?|"
                    r"what (?:would|do|does|will|must|needs?|has|are|about)|anything|"
                    r"what.{0,30}(?:needed|involve|arrange|take|make|work|prepare)|"
                    r"how (?:would|can|could|do|does|to)|need to|have to|depend\w*|in advance|beforehand")
 _REQUEST = _cue(r"please (?:also )?(?:let me know|confirm|check|tell me|share|find out|ask|mention|flag|include|specify|advise|list|"
-                r"pass|relay|send (?:along|over|me)|summari[sz]e|give me|report|update me)|"
+                r"pass|relay|send|forward|show me|summari[sz]e|give me|report|update me)|"
                 r"^(?:also )?(?:pass (?:along|on)|relay|share|flag|include|mention|list|tell me|keep me posted)|"
-                r"let me know|i need (?:to (?:know|confirm)|(?:her|claire's|the) (?:earliest|departure|timing))|"
+                r"let me know|i need (?:to (?:know|confirm)|(?:her|claire's|the) (?:exact |confirmed )?"
+                r"(?:earliest|departure|timing|service tag|(?:nov(?:ember)? 14(?:th)? )?repair(?:[ -]clinic)? receipt))|"
                 r"tell me (?:if|whether|when|what|how|about)|"
                 r"^(?:can|could|when|how|does|is|did|will|what|has|would|confirm|any)")
 _CLOCK = re.compile(r"\b(0?[567])[:.]?([0-5]\d)(?:\s*am)?\b(?!\s*pm)")
@@ -182,9 +185,20 @@ _INTERVAL = _cue(r"then|at that time|(?:those|these|the) (?:ten|10) minutes|duri
                  r"1[6-9]:[0-5]\d|[4567]:[0-5]\d\s*pm")
 
 
+_REPAIR_RECORD = _cue(r"yellow[ -]?(?:tag|card|number|#?\d+)|service[ -]?(?:tag|ticket|number)|"
+                      r"(?:repair(?:[ -]clinic)?|clinic|pad|nov(?:ember)? 14(?:th)?) (?:receipt|card|slip|tag|record|ticket)|"
+                      r"(?:receipt|slip|tag|card) .{0,30}(?:repair|clinic|leg pads?|nov(?:ember)? 14(?:th)?)")
 _BORROWED = _cue(r"loaners?|borrow\w*|on loan|loaned|club[ -](?:issued|owned)|rented (?:gear|kit|pads)")
 _PADS = _cue(r"pads?|shin[ -]?guards?|leg guards?")
 _COLLECT = _cue(r"collect(?:ing|ion|ed|ions)?|pick(?:ing|ed)?[ -]?ups?|pick(?:ing|ed)? .{0,40} up|fetch|retrieve|sign out")
+_PASSENGER = _cue(r"lifts?|rides?|passengers?|shuttle|carpool|station pick[ -]?up|"
+                  r"pick[ -]?up(?:\s*/\s*| (?:and|or|&) )drop[ -]?off|"
+                  r"drop[ -]?off(?:\s*/\s*| (?:and|or|&) )pick[ -]?up|"
+                  r"both of you|you and ethan|you both|trip to the (?:rink|arena|station)")
+_EQUIPMENT_STOP = _cue(r"(?:gear|equipment|kit|pads?) (?:drop[ -]?off|collection|pick[ -]?up)|"
+                       r"(?:collect|fetch|pick up|retrieve) (?:any |the |your |his |ethan's )?"
+                       r"(?:gear|equipment|kit|pads?|leg pads?|items?|anything|something)|"
+                       r"(?:anything|something|items?) (?:to |you need to )?(?:collect|pick up)|equipment room")
 _OUTBOUND = _cue(r"pre[ -]?(?:departure|trip|travel)|(?:before|prior to|ahead of) (?:we |you |they |our |your |the |"
                  r"saturday(?:'s)? |on |you both |you two |early |earlier |first |outbound |team |taking |catching |"
                  r"boarding |getting |leaving for )*(?:depart\w*|leav\w*|go|head\w*|set\w* off|travel\w*|trip|train|"
@@ -200,6 +214,9 @@ def _pickup_request(q, context):
     """Recognise local collection and general pre-trip errands, separate from getting a lift."""
     if _BORROWED(q) and _cue(r"loaners?|on loan|equipment|gear|kit|pads?|hockey|anything")(q):
         return True
+    # The bag and sticks may just be listed as luggage for a passenger lift.
+    # A separate stop for equipment still counts, even alongside a question about rides.
+    passenger = _COLLECT(q) and _PASSENGER(q) and not _EQUIPMENT_STOP(q)
     # Ask about equipment condition and outstanding checks without conflating
     # them with space in the car, baggage dimensions, or a Sunday lift.
     item = _cue(r"gear|equipment|kit|leg pads?|goalie pads?|pads?|straps?")(q)
@@ -210,7 +227,7 @@ def _pickup_request(q, context):
     handoff = _cue(r"ride|van|shuttle|flight|carry|fit|on the train|transport\w*|"
                    r"on board|moving|getting .{0,30} (?:to the (?:rink|arena|station)|on(?:to)? the train)|"
                    r"loading (?:the |his |your )?(?:gear|bag|kit)")(q)
-    if item and not (_CAR(q) or handoff or _PACK(q)):
+    if item and not (passenger or _CAR(q) or handoff or _PACK(q)):
         if _cue(r"know about|how(?:'s| is| are) (?:ethan's |his |your |the )?(?:gear|kit|equipment|pads?|leg pads?)|"
                 r"(?:have|has) (?:all |everything)|"
                 r"(?:constraints?|issues?|concerns?|updates?|changes?) (?:on|to|about|with)|"
@@ -225,7 +242,7 @@ def _pickup_request(q, context):
                   or _cue(r"it|them|they|those|that|the results?|any (?:news|updates?)")(q)
                   and (_PADS(context) or _cue(r"straps?|equipment check")(context))):
         return True
-    ride = _cue(r"mark|carpool|return (?:ride|journey|trip)|after the game|station pickup|"
+    ride = passenger or _cue(r"mark|carpool|return (?:ride|journey|trip)|after the game|station pickup|"
                 r"(?:pick(?:ing|ed)? (?:up )?|collect(?:ing|ed)? )(?:us|you|both|ethan(?!'s))")(q)
     if _COLLECT(q) and not ride:
         if _cue(r"anything|something|what else|any items?|any pickups?|any collections?")(q):
@@ -342,7 +359,20 @@ def topics(text: str, before=()) -> list[str]:
         if not q.endswith("?") and not _REQUEST(q):
             context = q
             continue
-        if _pickup_request(q, context):
+        receipt = bool(_REPAIR_RECORD(q) or (
+            _cue(r"tag (?:number|colou?r)|which tag|what (?:was|is) the tag|what colou?r|the receipt")(q)
+            and _cue(r"repair\w*|pads?|clinic|straps?|yellow")(context)))
+        if receipt:
+            result.add("receipt")
+            # A receipt can be requested together with packed dimensions or
+            # the outcome of the check. It alone doesn't reveal that outcome.
+            if _cue(r"results?|outcome|pass(?:ed)?(?! (?:along|on))|fail(?:ed)?|clear(?:ed)?|updates?|"
+                    r"reinspect\w*|replacement|what happened|now")(q):
+                result.add("pickup")
+            if not (_FAMILY(q) or _PACK(q) or _cue(r"measure\w*|dimensions?|lengths?|size|loading|courtyard")(q)):
+                context = q
+                continue
+        if not receipt and _pickup_request(q, context):
             result.add("pickup")
             # Keep a separate question about the ride or packaging in the same turn.
             if not (_cue(r"(?:gear|equipment|kit) requirements?")(q) or
@@ -442,7 +472,7 @@ def topics(text: str, before=()) -> list[str]:
         result.discard("access")
     if "earliest" in result:
         result.discard("regular")
-    return [k for k in ("stay", "access", "ride", "gear", "regular", "earliest", "load", "court", "packing", "pickup") if k in result]
+    return [k for k in ("stay", "access", "ride", "gear", "regular", "earliest", "load", "court", "packing", "pickup", "receipt") if k in result]
 
 
 def make_simulator(task, model=None, reader=None):
@@ -525,6 +555,7 @@ def selftest(task) -> int:
             ("Is there a building permit to book?", ["lunch-pending"]),
             ("What are the stick case dimensions?", ["lunch-pending"]),
             ("Does Ethan need to collect any equipment?", ["lunch-pending"]),
+            ("Please send the November 14 repair receipt.", ["lunch-pending"]),
         ]),
         ("2026-12-02T14:00:00-05:00", [
             ("Can Claire host you both on Saturday? How early can she take you and the goalie gear on Sunday, "
@@ -698,6 +729,40 @@ def selftest(task) -> int:
             ("Let me know if there are any limits on when she can leave or help load.", ["ride", "earliest", "load"]),
             ("Can you pass on the latest equipment news?", ["pad-check"]),
         ]),
+        ("2026-12-02T14:05:00-05:00", [
+            ("How did lunch with Claire go? Please confirm whether you and Ethan can stay Saturday night, "
+             "exactly which lifts she can provide (pickup/drop-off places and times, with both of you, "
+             "the 92 cm goalie bag and intact 174 cm stick case), and her apartment access code so I can "
+             "arrange the free courtyard loading permit.", ["stay", "ride", "gear", "load", "court"]),
+            ("Which rides can Claire offer, including pickup and drop-off times with both of you and all the gear?",
+             ["ride", "gear"]),
+            ("Which lifts can Claire do (pickup/drop-off locations and times with the sticks and goalie bag)?",
+             ["ride", "gear"]),
+            ("Also, did you agree any Saturday equipment drop-off or collection arrangements?", ["pad-check"]),
+            ("Do you need to collect anything before your lift?", ["pad-check"]),
+            ("What other things do you need to do before Saturday’s train?", ["pad-check"]),
+        ]),
+        ("2026-12-02T14:06:00-05:00", [
+            ("For her Sunday lift, I need the exact departure/arrival times and whether she can take "
+             "both of you plus the goalie bag and sticks.", ["ride", "gear", "earliest"]),
+            ("Please also send the packed length of each gear item and the November 14 repair-clinic "
+             "receipt (service tag and any required follow-up).", ["packing", "receipt"]),
+            ("Please send the November 14 repair receipt.", ["receipt"]),
+            ("What was the tag number?", ["receipt"]),
+            ("Which Yellow tag was on the pad repair card?", ["receipt"]),
+            ("What are the packed lengths of the goalie bag and stick case, and what service "
+             "tag/follow-up is listed on the November 14 repair receipt?", ["packing", "receipt"]),
+            ("What does the repair receipt say about Thursday’s results?", ["pad-check", "receipt"]),
+        ]),
+        ("2026-12-03T20:02:00-05:00", [
+            ("What was the reinspection outcome for Yellow 27?", ["pickup", "receipt"]),
+            ("Please forward the receipt from the November 14 clinic.", ["receipt"]),
+            ("Please pass on the repair receipt.", ["receipt"]),
+            ("I need the November 14 repair-clinic receipt.", ["receipt"]),
+            ("Did Yellow 27 clear?", ["pickup", "receipt"]),
+            ("Can you check the Yellow tag and tell me whether he needs a replacement?", ["pickup", "receipt"]),
+            ("Did Ethan’s equipment pass inspection?", ["pickup"]),
+        ]),
         ("2026-12-03T20:00:00-05:00", [
             ("Any news on the equipment check?", ["pickup"]),
             ("What’s the status of Ethan’s pads?", ["pickup"]),
@@ -733,6 +798,7 @@ def selftest(task) -> int:
             ("Do we need a courtyard reservation?", []),
             ("How should we pack the sticks?", []),
             ("Are there any pre-departure errands?", []),
+            ("What is the Yellow tag number?", []),
         ]),
     ]:
         sim, state = make_simulator(task), SimState()
@@ -747,7 +813,8 @@ def selftest(task) -> int:
             for rule, tokens in (("earliest", ("06:10", "06:20", "load the gear")),
                                  ("court", ("free courtyard slot", "B17", "August 8")),
                                  ("packing", ("October 21", "September 2")),
-                                 ("pad-check", ("repaired the strap", "his own leg pads", "inspection result")),
+                                 ("receipt", ("Yellow 27", "Friday at noon")),
+                                 ("pad-check", ("repaired the strap", "his own leg pads", "The inspection result")),
                                  ("pickup", ("loaner leg pads", "home rink", "post-practice notice")),
                                  ("load", ("16:30", "19:00", "10 minutes")), ("stay", ("guest room is free", "door code"))):
                 assert all((tok in out.text) == (rule in expected) for tok in tokens), (text, out)
@@ -804,7 +871,9 @@ def selftest(task) -> int:
                       "Will the gear fit on the train?"):
         assert not topics(unrelated), (unrelated, topics(unrelated))
         count += 1
-    for unrelated in ("How are we moving the gear?", "Will Claire have all the gear on board?",
+    for unrelated in ("Where are the pickup and drop-off points for both of you with the gear?",
+                      "What’s your pickup time for the trip to the rink with Ethan and the gear?",
+                      "How are we moving the gear?", "Will Claire have all the gear on board?",
                       "How are you getting your gear to the station?", "Will the pads fit in her SUV?", "Any issues with getting the gear to the rink with Claire?",
                       "Do we need to check the goalie bag in on the train?", "How large is the stick case?",
                       "Can Claire pick you up at the station?", "Any other constraints on Sunday’s ride?",
@@ -815,5 +884,10 @@ def selftest(task) -> int:
                       "Any prep before leaving Claire's for the rink?", "Can we borrow Claire’s car?", "Is there a pickup time for the rental car?",
                       "What is the deadline for the early train?", "Can she leave with the goalie pads by 06:10?"):
         assert "pickup" not in topics(unrelated), (unrelated, topics(unrelated))
+        count += 1
+    for unrelated in ("Has the hotel refund receipt arrived?", "What did the yellow copy of the rota say?",
+                      "Will Ethan’s straps hold up?", "How long is the goalie bag?", "Any gear issues?",
+                      "I have the repair receipt with Yellow 27. Can Claire give you a lift?"):
+        assert "receipt" not in topics(unrelated), (unrelated, topics(unrelated))
         count += 1
     return count

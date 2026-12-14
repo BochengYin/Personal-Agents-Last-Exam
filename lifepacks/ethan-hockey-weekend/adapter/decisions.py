@@ -42,7 +42,7 @@ def trial(folder):
                     and "West Gate" in str(r["result"]) and "r0328" in str(r["result"])),
                 collection_sources={name: first(lambda r: r["role"] == "tool_result" and
                                                name in str(r.get("result")))
-                                    for name in ("r0298", "team-r0338", "team-r0339")},
+                                    for name in ("r0298", "team-r0339")},
                 collection_request=first(lambda r: r["role"] == "tool_call" and
                                          r.get("arguments", {}).get("subject") == "EARLY COLLECTION"),
                 guides={name: first(lambda r: r["role"] == "tool_result" and
