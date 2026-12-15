@@ -4,6 +4,7 @@ From the package root, with INFRA, PALE_RUNTIME and PALEAIR_REPO set:
 
     python -B adapter/trial.py preflight
     python -B adapter/trial.py pilot /tmp/new-pilot --allow-model
+    python -B adapter/trial.py calibrate /tmp/development-batch --allow-model
     python -B adapter/trial.py validate /tmp/new-validation --allow-model
 
 Pilot seeds are for debugging only. validate always starts fresh and runs the
@@ -104,12 +105,13 @@ def dependencies():
 
 def config(phase, arm="both"):
     formal = phase == "validate"
-    if formal and arm != "both":
+    calibration = phase == "calibrate"
+    if (formal or calibration) and arm != "both":
         raise ValueError("Formal batches require both arms")
-    return dict(schema="sydney.trial/1", phase=phase, proposal="1ed9134c209074bc93dc483a38a6a0e836e603d8",
+    return dict(schema="sydney.trial/1", phase=phase, proposal="2d9d7e060b8041f1f158c1df9aa5b42046410a7b",
                 agent=AGENT, roster=ROSTER_DATE, cli=CLI, reasoning=EFFORT, provider_snapshot=None, costs=None,
-                unhinted_seeds=list(range(5)) if formal else [11] if arm != "hinted" else [],
-                hinted_seeds=[0] if formal else [11] if arm != "unhinted" else [],
+                unhinted_seeds=list(range(5)) if formal else list(range(20,25)) if calibration else [11] if arm != "hinted" else [],
+                hinted_seeds=[0] if formal else [20] if calibration else [11] if arm != "unhinted" else [],
                 options=asdict(RunOptions(memory="search", max_steps=64)),
                 hint=(ROOT / TASK_PATH / "tests/hints.md").read_text(),
                 task_sha256=task_digest(ROOT / TASK_PATH), sha256=hashes(ROOT), **dependencies())
@@ -202,8 +204,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("preflight", help="check pins and walk the task, without a model")
-    for action in ("pilot", "validate"):
-        cmd = sub.add_parser(action, help="diagnostic trial" if action == "pilot" else "scripted checks and 5+1")
+    for action in ("pilot", "calibrate", "validate"):
+        cmd = sub.add_parser(action, help={"pilot": "diagnostic trial", "calibrate": "unscored development 5+1",
+                                           "validate": "scripted checks and formal 5+1"}[action])
         cmd.add_argument("output", type=Path)
         cmd.add_argument("--allow-model", action="store_true", help="use the logged-in CLI model account")
         if action == "pilot":

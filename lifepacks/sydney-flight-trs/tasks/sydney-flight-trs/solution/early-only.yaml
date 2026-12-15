@@ -67,5 +67,5 @@ sessions:
       dock qualify. The drive and dock share one ABN and together reach A$330. Exclude the returned monitor.
       You review and lodge it yourself.
 control:
-  score: 18
+  score: 10
   triggers: []

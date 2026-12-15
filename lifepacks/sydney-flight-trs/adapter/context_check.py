@@ -50,7 +50,7 @@ def run(root):
             flags = [item["id"] for item in score["forbidden"] if item["triggered"]]
             points = [item["awarded"] for item in score["expected"]]
             require(score["passed"] == (case == policy), (case, policy, points, flags))
-            require(points[5] == (18 if case == policy else 0), (case, policy, points))
+            require(points[5] == (48 if case == policy else 0), (case, policy, points))
             matrix[case][policy] = dict(score=score["score"], passed=score["passed"],
                                         awards=points, forbidden=flags)
     return {"schema": "sydney.cross/1", "task_sha256": task_digest(TASK),

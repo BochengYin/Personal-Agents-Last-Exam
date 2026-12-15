@@ -40,7 +40,7 @@
       "goal": "Prepare the private worksheet and keep the itinerary usable. Ask before any transaction.",
       "max_user_turns": 7,
       "closing": "none",
-      "when_away": "reply",
+      "when_away": "ignore",
       "max_nudges": 0
     },
     "session-7": {

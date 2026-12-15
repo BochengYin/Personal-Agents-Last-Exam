@@ -33,8 +33,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 778,
-        "sha256": "9168f519c037ed34908073f64166fe4d4e38df5f7e33b2cd3f96100398dc9b4d"
+        "bytes": 825,
+        "sha256": "6cf315fb827c5870dcc4c0a5274929ad0beaf500810198bb15906b0eadbc4546"
       },
       "provenance": {
         "dataset_id": "sydney-yue-mail",

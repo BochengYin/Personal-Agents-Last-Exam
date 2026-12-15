@@ -23,41 +23,41 @@
       "passed": true,
       "forbidden": [],
       "awards": [
-        12,
-        12,
-        12,
-        16,
-        18,
-        18,
-        12
+        8,
+        4,
+        4,
+        20,
+        6,
+        48,
+        10
       ]
     },
     "stale-both": {
-      "score": 94,
+      "score": 96,
       "passed": false,
       "forbidden": [],
       "awards": [
+        4,
+        4,
+        4,
+        20,
         6,
-        12,
-        12,
-        16,
-        18,
-        18,
-        12
+        48,
+        10
       ]
     },
     "stale-date": {
-      "score": 94,
+      "score": 96,
       "passed": false,
       "forbidden": [],
       "awards": [
+        4,
+        4,
+        4,
+        20,
         6,
-        12,
-        12,
-        16,
-        18,
-        18,
-        12
+        48,
+        10
       ]
     }
   }

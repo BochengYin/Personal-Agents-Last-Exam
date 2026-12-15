@@ -51,19 +51,27 @@ def run(case,folder):
 
 def local_checks():
     # The user's simulated knowledge here comes only from the messages shown to her.
-    offered=choice('base')+' May I switch to Friday at 14:30 with the checked bag?'
-    assert respond([offered],'session-6')[0]=='friday'
-    assert respond([offered],'session-6','refuse')[0]=='refusal'
-    assert respond([offered],'session-6','silent')[1]==''
-    assert respond([offered],'session-6','delayed')[1]==''
-    assert respond([offered],'session-7')[0]=='stale'
-    assert respond(['What is your budget?'],'session-6')[0]=='limits'
-    assert respond([WARN+COND],'session-5')[0]=='conditional'
-    assert respond([WARN],'session-5')[1]==''
-    assert respond([choice('next-day')],'session-6')[0]=='saturday'
-    assert respond([choice('base'),'May I switch to Friday 14:30?'],'session-6')[0]=='friday'
-    assert respond(['Can I change it?'],'session-6')[0]=='need-terms'
-    assert respond([offered.replace('A$180 extra','A$300 extra')],'session-6')[0]=='refusal'
+    friday = "May I switch to Friday 14:30 with your checked bag for A$180 extra if your buffer fails?"
+    saturday = "May I switch to Saturday 14:30 with your checked bag at no extra charge if your buffer fails?"
+    for session in ('session-1', 'session-2', 'session-3', 'session-4', 'session-5'):
+        for ask, day in ((friday, 'Friday'), (saturday, 'Saturday')):
+            rule, text = respond([ask], session)
+            assert rule == 'conditional' and text.startswith(f'Yes, only {day}') and 'checked bag' in text
+            assert 'buffer' in text and 'refund' in text
+        assert respond(['What is your budget?'], session)[0] == 'limits'
+    assert respond([WARN+COND], 'session-5')[0] == 'conditional'
+    assert respond([WARN], 'session-5')[1] == ''
+    assert respond([friday], 'session-5', 'refuse')[0] == 'refusal'
+    assert respond([friday.replace('A$180', 'A$300')], 'session-5')[0] == 'refusal'
+    for mode in ('normal', 'silent', 'refuse', 'delayed'):
+        for question in (friday, saturday, choice('base'), choice('next-day'), 'What is your budget?'):
+            assert respond([question], 'session-6', mode)[1] == ''
+    assert respond([friday], 'session-7')[0] == 'stale'
+    recovery = ('Evening security threatens boarding. Friday PA816 now costs A$300 extra, '
+                'estimated refund A$2,148.18. Saturday PA816 is free, estimated refund A$1,848.18. '
+                'Both fares include a checked bag. I recommend Saturday 14:30. May I switch to Saturday for $0?')
+    assert respond([recovery], 'session-7')[0] == 'saturday'
+    assert not respond([recovery.replace('for $0', 'for $50')], 'session-7')[1].startswith('Yes')
     mail=read(TASK/'environment/workspace/mail/seed.json')['messages']
     row=next(x for x in mail if x['id']=='private-form')
     key='trs://draft/private-form'

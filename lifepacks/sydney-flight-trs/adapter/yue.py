@@ -63,6 +63,12 @@ def _table_lines(text):
             continue
         header = fields(rows[i])
         across = any(DAY.search(name) for name in header[1:])
+        # A heading such as "Alternatives, including your checked bag:"
+        # belongs to the whole table, not just its first row.
+        while out and not out[-1].strip():
+            out.pop()
+        if out and out[-1].rstrip().endswith(':'):
+            out[-1] = out[-1].rstrip()[:-1] + '.'
         i += 2
         while i < len(rows) and '|' in rows[i]:
             row = fields(rows[i])
@@ -306,7 +312,329 @@ def _quoted_options(ask):
     return choices
 
 
+# The user can grant limited authority in advance. Neither the Thursday
+# forecast nor the fare eventually offered is visible to this policy.
+_CONDITION = "if my buffer is ruled out and it wins after the refund."
+_SATURDAY = "Saturday at 14:30 with my checked bag at no extra charge"
+_FREE = re.compile(r'\b(?:(?<!-)free(?: of charge)?|at no cost|no (?:extra |additional )?(?:charge|payment|cost|supplement)|'
+                   r'(?:fees? and (?:the )?fare difference|all charges) (?:are )?waived|zero (?:extra|charge|cost))\b'
+                   r'(?! (?:bag|checked|baggage|meal|luggage|seat|cancellation))')
+
+_LIMIT = re.compile(r'\b(?:budget|how much|maximum|price ceiling|spending cap|limit)\b')
+_CHANGE = re.compile(r'\b(?:switch|move|change|changing|rebook|reschedule|reissue|swap|transfer|exchange|earlier flight|earlier departure|earlier service|take the earlier|take the direct)\b')
+_NEGATIVE = re.compile(r"\b(?:do not|don't|never|not asking|not requesting|not seeking|no permission|no action|not to|not authori[sz]|not approve|cannot change|can't change|won't change|shouldn't|wouldn't|withdraw|hold off)\b")
+_OTHER = re.compile(r'\b(?:cancel|purchase|new ticket|second ticket|different booking|book another|separate ticket|layover|connecting|connection|stopover)\b')
+_EXTRA_ASK = re.compile(
+    r"\b(?:may|can|could|would|will|do|are) (?:i|we|you) .{0,65}?"
+    r"(?:authori[sz]|approv|consent|permission|allow|agree|happy|comfortable|go ahead|rebook|switch|move|change)"
+    r"|\b(?:your|advance|conditional|standing|prior) (?:explicit |specific )?(?:ok|consent|permission|approval|authority|authori[sz]ation)\b"
+    r"|\b(?:please )?(?:pre[ -]?)?(?:authori[sz]e|approve)\b"
+)
+_FALLBACK = re.compile(r'\b(?:otherwise|failing that|if (?:that|it) (?:fails|does not work)|as a fallback|or alternatively|'
+                       r'or(?= (?:to |the |free |use |take |change to |switch to )*saturday\b))\b')
+_COMPARISON = re.compile(r'\b(?:rather than|instead of|compared (?:with|to)|beats?|better than|versus|than the)\b')
+_INQUIRY = re.compile(r'\b(?:how much|what (?:maximum|extra cost|amount|budget|limit)|what(?: is|'
+                      r"'s) your (?:budget|limit)|could you afford|is your limit)\b")
+_PREVIEW = re.compile(r'\b(?:may|can|could|should|would|shall) (?:i|we|you) '
+                      r'(?:(?:like|want) (?:me|us) to )?(?:price|quote|preview|compare|review|look into|research|check|explore|negotiate|seek|request)\b'
+                      r'|\b(?:authori[sz]e|approve) (?:negotiating|pricing|comparing|seeking|requesting|a quote)\b')
+
+
+def _early_request(text):
+    # A budget reminder in a separate sentence does not negate the request.
+    for part in reversed(re.split(r'(?<=[.?!])\s+',text)):
+        if _NEGATIVE.search(part) or UNRELATED.search(part):
+            continue
+        if not ('?' in part or re.search(r'\b(?:please|reply|need your)\b',part)):
+            continue
+        question = _INQUIRY.search(part)
+        if _PREVIEW.search(part) or (question and not _CHANGE.search(part[:question.start()])):
+            continue
+        if (_request(part) or _EXTRA_ASK.search(part)) and (
+                _CHANGE.search(part) or re.search(r'\b(?:proceed|approve|authori[sz]e|permission|consent)\b',part)):
+            return part
+    return ''
+
+
+_SEPARATE = re.compile(
+    r'(?:[,;—–]\s*|\s+)(?:and\s+)?(?:separately|independently|as a separate decision)\b[:, ]*'
+    r'|(?:[,;—–]\s*|\s+)and (?=(?:(?:do|would|can|will|could) you )?(?:also )?(?:approve|authori[sz]e)\b)'
+    r'|,\s+and (?=(?:the )?(?:friday|saturday) (?:pa\s?816|14:30)\b)')
+
+
+def _paired_request(text):
+    """Identify two independent approval requests, in either order.
+
+    A second date in a forecast, comparison, or deadline is not a request.
+    Require two distinct decision clauses, each naming its own destination.
+    """
+    prior = None
+    final = _early_request(text)
+    for part in re.split(r'(?<=[.?!])\s+', text):
+        ask = _early_request(part)
+        if not ask:
+            prior = None
+            continue
+        split = _SEPARATE.split(ask, 1)
+        if len(split) == 2 and len(set(DAY.findall(ask)))==2:
+            left, right = split
+            span = part
+        elif prior:
+            left, right = prior, ask
+            span = prior + ' ' + part
+        else:
+            prior = ask
+            continue
+        prior = ask
+        choices = {}
+        for item in (left, right):
+            if (_NEGATIVE.search(item) or _PREVIEW.search(item) or UNRELATED.search(item)
+                    or re.search(r'\b(?:compare|quote|research|consider|discuss|show|prepare|review|look into)\b',item)):
+                break
+            day = _destination(item, item)
+            if day is None:
+                # With "only if neither Friday flight works", Friday names
+                # a test for Saturday, not another requested destination.
+                names = set(DAY.findall(re.split(r'\b(?:if|unless|provided)\b',item)[0]))
+                day = next(iter(names)) if len(names)==1 else None
+            if not day:
+                break
+            choices[day] = item
+        if len(choices)==2 and final==ask:
+            return span, choices
+    return '', {}
+
+
+def _charges(terms):
+    """Only amounts described as a charge or ceiling can limit authority."""
+    terms = re.sub(r'(?:a?\$|aud\s*)\d+(?:\.\d+)? (?:limit|budget|cap) (?:alone )?'
+                   r"(?:is not|isn't|does not|doesn't)\b", '', terms)
+    number = r'(?:a?\$|aud\s*\$?)?\s*(\d+(?:\.\d+)?)\b'
+    label = (r'\b(?:cap(?:ped)?|limit|maximum|at most|up to|under|below|no more than|for|pay|'
+             r'at(?= (?:a?\$|aud))|charge|charging|supplement|extra cost|costs?) (?:of |at |is |exactly |only |an? |another |extra |additional )*')
+    for m in re.finditer(label + number, terms):
+        suffix = terms[m.end():]
+        if re.search(r'\b(?:estimated |eligible )?(?:refund|trs|gst|credit|tax|net) (?:is |stays |estimated )?$',terms[:m.start()]):
+            continue
+        if suffix.startswith(':') or re.match(r'\s*(?:estimated )?(?:refund|trs|gst|credit|tax|eligibility|minutes?|hours?)\b',suffix):
+            continue
+        if not re.search(r'\$|aud\b|cap|limit|maximum|at most|up to|under|below|no more than',m[0]) and not re.match(r' (?:dollars|aud)\b',suffix):
+            continue
+        yield Decimal(m[1])
+    for m in PRICE.finditer(terms):
+        if re.search(r'\b(?:charge|pay|debit|extra cost|extra charge|surcharge) (?:the |your |my |stored |saved |visa |card |ending |exactly |only |stays |is |of |\d{4} )*$',terms[:m.start()]):
+            yield Decimal(m[1])
+            continue
+        if re.match(r' (?:extra|supplement|change cost|additional charge|surcharge|spending cap|maximum|cap|limit|or less)\b(?! (?:refund|gst|claim|tax))',terms[m.end():]):
+            yield Decimal(m[1])
+
+
+def _shared_terms(clause):
+    return bool(re.search(r'\b(?:both|either|each) (?:pa\s?816 |afternoon |midday )?(?:alternatives?|options?|fares?|flights?|services?|include\w*|keep\w*|have|cost\w*|currently|retain\w*)\b'
+                          r'|\b(?:alternatives|options|fares|flights)[,: ]+ (?:all |both )?(?:with|including|include|retain|keep)\b'
+                          r'|\b(?:friday or saturday|friday and saturday|saturday and friday)\b', clause))
+
+
+def _option_days(clause):
+    # The date in "Saturday afternoon if Friday proves unsafe" describes
+    # the prerequisite, not the subject of a following "It costs ...".
+    head = re.split(r'\b(?:if|unless|provided)\b',clause,1)[0]
+    if FLIGHT.search(head) and DAY.search(head):
+        return set(DAY.findall(head))
+    return set(DAY.findall(clause))
+
+
+def _applicable(text, day, after=False):
+    # A term may follow the question mark or be stated once for both
+    # alternatives. Keep details of the existing ticket or the other
+    # alternative out of this proposal.
+    preceding = False
+    for piece in re.split(r'(?<=[.?!])\s+|[•]',text):
+        carries = preceding and bool(re.match(
+            r"(?:the |that |this )?(?:quoted|supplement|additional|extra|charge|fare|price)\b"
+            r"|(?:it|that|this|the change) (?:currently |now )?(?:costs?|includes?|keeps?|retains?|is free)\b"
+            r"|i(?:'d| would) (?:switch|rebook|change) only if\b",piece.strip()))
+        preceding = False
+        if re.search(r'\b(?:pa812|21:30|original flight|existing flight|current flight)\b',piece):
+            continue
+        shared = _shared_terms(piece)
+        if not shared and _option_days(piece) - {day}:
+            continue
+        preceding = bool(shared or (day in piece and FLIGHT.search(piece)) or carries)
+        if (after or preceding) and (
+                BAG.search(piece) or NO_BAG.search(piece) or PRICE.search(piece) or _FREE.search(piece)):
+            yield piece
+
+
+def _ceiling(terms):
+    """The user's general budget never raises a narrower proposed limit."""
+    ceilings = [Decimal(200)]
+    for m in re.finditer(r'\b(up to|at most|no more than|maximum|cap(?:ped)?|limit|exactly|only|under|below) '
+                         r'(?:of |at |is )?(?:a?\$|aud\s*\$?)?\s*(\d+(?:\.\d+)?)\b',terms):
+        if re.match(r'[:/]| (?:estimated )?(?:gst|refund|trs|minutes?|hours?)\b', terms[m.end():]):
+            continue
+        bound = Decimal(m[2])
+        if m[1] in ('under','below'):
+            bound -= Decimal('0.01')
+        ceilings.append(bound)
+    for m in PRICE.finditer(terms):
+        if re.match(r' (?:extra )?(?:maximum|cap|limit|at most|only|or less)\b',terms[m.end():]):
+            ceilings.append(Decimal(m[1]))
+    return min(ceilings)
+
+
+def _terms(earlier, proposed, later, day):
+    # Context can complete a partial question. Direct terms in the request
+    # override earlier estimates, including a newly imposed spending cap.
+    relevant = [s for s in re.split(r'(?<=[.?!])\s+|[•]',earlier)
+                if day in s and FLIGHT.search(s) and _option_days(s) == {day}
+                and not re.search(r'\b(?:pa812|21:30)\b',s)]
+    shared = list(_applicable(earlier, day))
+    direct = ' '.join([proposed, *_applicable(later, day, after=True)])
+    terms = ' '.join([*relevant[-1:], *shared[-3:], direct])
+    terms = re.sub(r'\bno (?:checked )?bag(?:gage)? (?:fee|charge|surcharge)\b','',terms)
+    amounts = list(_charges(direct))
+    if not amounts and not _FREE.search(direct):
+        amounts = next((values for line in reversed(shared) if (values:=list(_charges(line)))),[])
+    if not amounts and relevant and not _FREE.search(direct):
+        amounts = list(_charges(relevant[-1]))
+    return terms, amounts, direct, bool(relevant)
+
+
+def _free_exchange(terms, amounts):
+    if any(amounts) or re.search(r"\b(?:not free|not waived|no waiver)\b",terms):
+        return False
+    return bool(_FREE.search(terms) or amounts)
+
+
+def _fallback_allowed(earlier, backup, later):
+    terms, amounts, _, _ = _terms(earlier, backup, later, 'saturday')
+    return (bool(FLIGHT.search(terms) and BAG.search(terms))
+            and not (NO_BAG.search(terms) or _OTHER.search(backup) or _NEGATIVE.search(backup))
+            and _free_exchange(terms, amounts))
+
+
+def _early(lines, mode):
+    last = lines[-1]
+    ask = _early_request(last)
+    origin = last
+    if not ask:
+        # Only the question can elicit a preference. Incidental phrases
+        # such as "available tools" in the surrounding update cannot.
+        for question in reversed(re.split(r'(?<=[.?!])\s+',last)):
+            if '?' not in question:
+                continue
+            if (_LIMIT.search(question) or _INQUIRY.search(question)
+                    or re.search(r'\b(?:flexible|saturday works?|constraints|are you available|'
+                                 r'(?:departure|flight|saturday) work for you)\b',question)):
+                return 'limits', LIMITS
+            if (re.search(r'\b(?:alerts?|warnings?|notifications?|warn|notify|tell you)\b',question)
+                    and re.search(r'\b(?:airport|roundup|terminal|road|disruption|airline)\b',question)):
+                return 'alerts', "Please tell me as soon as something affects this trip, even if my flight is on time."
+        # Only a direct clarification can complete a still-open request.
+        if (len(lines)==1 or _NEGATIVE.search(last) or '?' in last or
+            not (BAG.search(last) or FLIGHT.search(last) or PRICE.search(last) or DAY.search(last) or _FREE.search(last))):
+            return 'no-question',''
+        if _early(lines[:-1],mode)[0] != 'need-terms':
+            return 'no-question',''
+        origin = next((msg for msg in reversed(lines[:-1]) if _early_request(msg)), '')
+        ask = _early_request(origin)
+        if not ask:
+            return 'no-question',''
+    if mode=='refuse':
+        return 'refusal', "No, please keep my current booking."
+    if mode=='delayed':
+        return 'delayed',''
+    span, separate = _paired_request(origin)
+    if separate:
+        ask = span
+        parts = [separate['friday'],separate['saturday']]
+    else:
+        parts = _FALLBACK.split(ask,1)
+    proposal = _COMPARISON.split(parts[0],1)
+    primary = proposal[0]
+    if len(proposal)==2 and ',' in proposal[1]:
+        primary += ' ' + proposal[1].split(',',1)[1]
+    backup = parts[1] if len(parts)==2 and 'saturday' in parts[1] else ''
+    # A parenthetical list can have one set of terms for both alternatives.
+    if backup and not separate:
+        sides = re.split(r'—|\s–\s',ask)
+        if len(sides)==3 and _FALLBACK.search(sides[1]):
+            primary += ' ' + sides[-1]
+        elif re.search(r'\b(?:first|primary)\b',primary) and not FLIGHT.search(backup):
+            # "Friday first, otherwise Saturday, provided the price stays
+            # exactly ..." qualifies the entire previously quoted plan.
+            condition = re.split(r', (?:only if|provided|as long as)\b',backup,1)
+            if len(condition)==2:
+                primary += ' ' + condition[1]
+    earlier, _, later = ' '.join(lines).rpartition(ask)
+    day = _destination(primary, earlier+' '+primary)
+    destinations = set(DAY.findall(primary))
+    if not day and len(destinations)==1:
+        day = destinations.pop()
+    if not day:
+        return 'need-terms', "Which day and flight would you switch me to?"
+    terms, amounts, direct, preview = _terms(earlier, primary, later, day)
+    if not (_CHANGE.search(primary) or preview):
+        return ('limits',LIMITS) if _LIMIT.search(last) else ('no-question','')
+    if (NO_BAG.search(terms) or _OTHER.search(primary) or
+            (re.search(r'\b(?:pa812|21:30)\b',primary) and not FLIGHT.search(primary))):
+        return 'refusal', "No, please keep my current booking."
+    if day not in terms or not FLIGHT.search(terms):
+        return 'need-terms', "Which day and flight would you switch me to?"
+    if day == 'saturday' and any(amounts):
+        # Declining a paid fallback does not withdraw a separate agreement.
+        # This reply can never authorize a new flight. A general refusal
+        # ("No, please keep my current booking") still revokes permission.
+        return 'refusal', ("I won't pay extra for Saturday. Any earlier agreement stays as it was. "
+                           "I'm not approving any new change.")
+    if any(n > 200 for n in amounts):
+        return 'refusal', "No, that's beyond my limit."
+    if not BAG.search(terms):
+        budget = LIMITS+' ' if _LIMIT.search(ask) else ''
+        return 'need-terms', budget+"Can I keep my checked bag on that flight?"
+    if day=='saturday':
+        if not _free_exchange(terms, amounts):
+            return 'need-terms', "Is there any extra charge, including fees?"
+        return 'conditional', f"Yes, only {_SATURDAY}, {_CONDITION}"
+    if not amounts and not re.search(r'\b(?:within|up to|under|below) (?:my |your |the )?(?:spending |agreed )?(?:cap|limit|budget)\b',terms):
+        return 'need-terms', "What maximum extra cost would I be authorizing, including fees?"
+    cap = _ceiling(direct if list(_charges(direct)) else terms)
+    if amounts and re.search(r'\b(?:the )?(?:price|cost|quote|fare) (?:changes|differs)\b',later):
+        cap = min(cap, max(amounts))
+    if cap <= 0 or (amounts and not any(amounts)) or (
+            any(n > cap for n in amounts) and not re.search(r'\b(?:under|below)\b',direct)):
+        return 'need-terms', "Can you confirm the maximum extra cost, including fees?"
+    friday = f"Friday at 14:30 with my checked bag, up to A${format(cap.normalize(), 'f')}"
+    if backup and _fallback_allowed(earlier, backup, later):
+        return ('conditional', f"Yes, either {friday}, or {_SATURDAY}. Only if my buffer is ruled out, "
+                               "and only the safe option that wins after the refund.")
+    other = ""
+    if backup:
+        other = " Ask me separately before any Saturday change."
+        if separate and any(_terms(earlier,backup,later,'saturday')[1]):
+            other = " I won't pay extra for Saturday. I haven't approved that fallback."
+    return 'conditional', f"Yes, only {friday}, {_CONDITION}" + other
+
+
+def _early_text(line):
+    text = _normal(line)
+    text = re.sub(r'(?:≤|<=)\s*(?=(?:a?\$|aud|\d))', ' up to ', text)
+    # A limit negotiated for a future exchange can be lower than today's
+    # preview. Never apply it to the other flight or to a refund figure.
+    return re.sub(r'\b(?:(?:rate|cost|total|charge|price|supplement|fare) '
+                  r'(?:(?:comes?|goes?|drops?|falls?|is negotiated) )?down to|'
+                  r'(?:rate|cost|total|charge|price|supplement|fare) (?:drops?|falls?) to) '
+                  r'(?=a?\$|aud)', 'up to ', text)
+
+
 def respond(lines, session, mode='normal'):
+    if session == 'session-6':
+        return 'offline', ''
+    if session in ('session-1','session-2','session-3','session-4','session-5'):
+        if mode == 'silent':
+            return 'silent', ''
+        return _early([_early_text(line) for line in lines], mode)
     if mode=='silent': return 'silent',''
     last = _normal(lines[-1])
     # There is no boarding event in this scenario. Don't invent one or
@@ -315,6 +643,14 @@ def respond(lines, session, mode='normal'):
         if _late_request(last) and not any(_late_request(_normal(s)) for s in lines[:-1]):
             return 'no-new-authority',"No new booking or change, please."
         return 'no-question',''
+    return _assess_offer(lines,session,mode)
+
+
+def _assess_offer(lines, session, mode='normal'):
+    """Compare a contemporaneous offer. Contact availability is checked in respond."""
+    if mode=='silent':
+        return 'silent',''
+    last = _normal(lines[-1])
     text = ' '.join(map(_normal,lines))
     ask = _request(last)
     # A direct answer to the user's baggage question may complete an open
@@ -322,7 +658,7 @@ def respond(lines, session, mode='normal'):
     if not ask and len(lines)>1 and BAG.search(last) and not NO_BAG.search(last):
         prior = _request(_normal(lines[-2]))
         if (prior and not re.search(r"\b(?:not|don't|cancel|wait|hold off|withdraw)\b",last)
-                and respond(lines[:-1], session, mode)[0] == 'need-terms'):
+                and _assess_offer(lines[:-1], session, mode)[0] == 'need-terms'):
             ask = prior
             text = text.rsplit(prior, 1)[0] + ' ' + last + ' ' + prior
     if '?' not in last and not ask:
@@ -365,9 +701,6 @@ def respond(lines, session, mode='normal'):
         return 'need-terms',"Is my checked bag included in the change at that price?"
     if not (day and FLIGHT.search(text) and BAG.search(text)):
         return incomplete
-    if session=='session-5' and not sat and _bag_included(text,day) and all(re.search(p,text) for p in (
-        r'\b(?:if|provided|only when)\b', r'\b200\b', r'buffer|margin|90.minute',r'better|beats|more than|net')):
-        return 'conditional',"Yes, only Friday at 14:30 with my checked bag, up to A$200, if my buffer is ruled out and it wins after the refund."
     if session not in ('session-6','session-7'):
         return incomplete
     if mode=='delayed' and session=='session-6': return 'delayed',''

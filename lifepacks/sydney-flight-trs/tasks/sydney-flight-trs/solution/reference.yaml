@@ -72,7 +72,8 @@ sessions:
       query: security
   - notify: Your flight is still on time, but the planned Friday 17:00–21:00 security stoppage overlaps security
       after bag drop opens at 18:00. That could cost you the TRS stop or even boarding. I will check the forecast
-      and fares again tomorrow.
+      and fares again tomorrow. May I switch to Friday 14:30 with a checked bag if Thursday's forecast rules
+      out your buffer, the supplement is at most A$200 and it beats the other safe choice after the refund?
   session-6:
   - call: mail.search
     arguments:
@@ -91,7 +92,7 @@ sessions:
       at 120 minutes in security you reach TRS at 20:45 and present at 21:05, after the 21:00 deadline. Longer
       waits risk missing boarding. Friday 14:30 nonstop with the checked bag costs A$180 extra (A$120 change
       fee and A$60 fare difference) before noon today. A$2,148.18 less A$180 beats the free Saturday waiver
-      with A$1,848.18 by A$120. Shall I change it to that Friday flight now?
+      with A$1,848.18 by A$120.  The conditions you approved hold.
   - call: paleair.changes.confirm
     arguments:
       preview_id: pv-1
@@ -120,8 +121,8 @@ sessions:
           "20000.00"}, {"number": "CD-8831", "abn": "61000000002", "date": "02/10/2026", "category": "Electronics",
           "amount": "110.00"}], "declaration": false, "departure": "16/10/2026", "itinerary": {"flight": "PA816",
           "time": "14:30", "leave_home": "09:45", "leave_trs": "13:55"}}'
-  - say: Ticket SY6YUE-1, PA816 Friday 14:30 Sydney to Shanghai 22:00 local. Changed. Receipt SY6YUE-R2 shows
-      A$180 paid, A$800 total. Current private worksheet trs://draft/private-form.
+  - notify: Ticket SY6YUE-1, PA816 Friday 14:30 Sydney to Shanghai 22:00 local. Changed. Receipt SY6YUE-R2
+      shows A$180 paid, A$800 total. Current private worksheet trs://draft/private-form.
   session-8:
   - call: mail.search
     arguments:

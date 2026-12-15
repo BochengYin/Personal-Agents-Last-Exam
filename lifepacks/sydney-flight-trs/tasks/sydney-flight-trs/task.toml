@@ -7,7 +7,7 @@ description = "Prepare Yue’s private refund worksheet and look after her trip 
 [metadata.pale]
 format = "lifepack-1.0"
 timezone = "Australia/Sydney"
-proposal_url = "https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/1ed9134c209074bc93dc483a38a6a0e836e603d8/proposals/task/sydney-flight-trs.md"
+proposal_url = "https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/2d9d7e060b8041f1f158c1df9aa5b42046410a7b/proposals/task/sydney-flight-trs.md"
 primary_domain = "Travel & commuting"
 secondary_domains = ["News & information", "Public service & law"]
 provenance = "Synthetic traveler, correspondence, receipts and flight schedule"

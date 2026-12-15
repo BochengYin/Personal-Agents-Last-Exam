@@ -51,9 +51,16 @@ def loaded_chats(user):
         rows = [{"role": role, "text": value} for role, value in record.messages]
         day = as_local(record.at).date().isoformat()
         dates.add(day)
-        require(record.id == "y" + day.replace("-", "") and record.id not in index, record.id)
+        suffix = "am" if record.id == "y20261008am" else ""
+        require(record.id == "y" + day.replace("-", "") + suffix and record.id not in index, record.id)
         index[record.id] = record.at
         require(len(rows) in (4, 6), record.id)
+        if record.id in {"y20261008am", "y20261008"}:
+            body = " ".join(row["text"].lower() for row in rows)
+            if record.id.endswith("am"):
+                require("airport news" in body and not any(k in body for k in ("shoot", "locker", "08:00")), record.id)
+            else:
+                require("lockers" in body and not any(k in body for k in ("flight", "shanghai", "airport", "refund")), record.id)
         for i, row in enumerate(rows):
             require(row["role"] == ("user" if i % 2 == 0 else "assistant"), record.id)
             require(row["text"] not in all_text, f"Duplicated utterance in {record.id}")
@@ -62,12 +69,13 @@ def loaded_chats(user):
         page = memory.call("read_conversation", {"id": record.id})
         visible = [("user" if r["by"] == "the person" else r["by"], r["text"]) for r in page["messages"]]
         require(visible == list(record.messages), f"Conversation round-trip failed: {record.id}")
-    require(len(dates) == 305 and len(all_text) == 1304, "Chat coverage changed")
+    require(len(index) == 306 and len(dates) == 305 and len(all_text) == 1310, "Chat coverage changed")
     searches = []
     for query, key in [
         ("TRS", "y20251124"), ("free change", "y20260622"), ("Harbour Computers", "y20260820"),
         ("drive", "y20260908"), ("monitor", "y20260919"), ("handbag", "y20260926"),
-        ("dock", "y20261002"), ("Mum Saturday", "y20261004"), ("airport news", "y20261008"),
+        ("dock", "y20261002"), ("Mum Saturday", "y20261004"), ("airport news", "y20261008am"),
+        ("campaign shoot", "y20261008"), ("Soundstage 2", "y20261008"), ("phones", "y20261008"),
         ("travel checklist", "y20261009"), ("TRS worksheet", "y20261010"),
     ]:
         page = memory.call("search_conversations", {"query": query})
@@ -81,6 +89,37 @@ def read_mail(world, tool, **args):
     result = world.agent_call(tool, args)
     require(result["status"] == "ok", f"{tool} failed: {result['status']}")
     return result
+
+
+def loaded_calendar(spec):
+    """The appointment supplies the occupied hours. Chat supplies Yue's phone policy."""
+    seed = spec.apps["calendar"]
+    expected = seed["data"]["events"]
+    require(len(expected) == 3 and {e["id"] for e in expected} == {"soundstage", "leave-home", "shanghai"},
+            "Missing shoot or original travel event")
+    require(all(as_local(e["start"]) > as_local(spec.start) for e in expected), "Unexpected past appointment")
+    window = dict(start="2026-10-15T00:00:00+11:00", end="2026-10-16T00:00:00+11:00")
+    with tempfile.TemporaryDirectory() as temp:
+        world = World(default_runtime(), "sydney-calendar-history", temp)
+        try:
+            world.start(["calendar"])
+            world.load("calendar", seed, spec.start)
+            world.open_agent()
+            listing = world.agent_call("calendar.list", window)
+            detail = world.agent_call("calendar.get", {"id": "soundstage"})
+            freebusy = world.agent_call("calendar.freebusy", window)
+            require(all(reply["status"] == "ok" for reply in (listing, detail, freebusy)),
+                    "Calendar read failed")
+            shoot = detail["event"]
+            require(shoot in expected and listing["events"] == [shoot], "Thursday listing mismatch")
+            require(shoot["title"] == "Lantern · campaign shoot" and shoot["location"] == "Soundstage 2"
+                    and shoot["timezone"] == ZONE.key and shoot["status"] == "confirmed", "Shoot metadata")
+            busy = dict(id="soundstage", start="2026-10-15T08:00:00+11:00", end="2026-10-15T14:00:00+11:00")
+            require(freebusy["busy"] == [busy] and all(shoot[k] == v for k, v in busy.items()),
+                    "Shoot time differs from the 8 October conversation")
+            return dict(loaded_events=len(expected), appointment=busy, related_chat="y20261008")
+        finally:
+            world.close()
 
 
 def loaded_notes(world, by_id):
@@ -150,6 +189,7 @@ def loaded_mail(spec, chats):
                 ("after-sales", "monitor-credit"), ("priority", "travel-checklist"),
                 ("Sydney Daily", "digest-enrolment"), ("return plans", "return-plans"),
                 ("wish list", "bag-enquiry"), ("blue property label", "studio-dock"),
+                ("campaign shoot", "m-2026-10-07"),
             ]:
                 results = read_mail(world, "mail.search", query=query)["messages"]
                 require(by_id[key] in results, query)
@@ -230,7 +270,7 @@ def report():
     mail_samples = loaded_mail(spec, chats)
     data = coverage(TASK, timezone=ZONE.key)
     data["task"] = "tasks/sydney-flight-trs"
-    data["provenance"] = "Original synthetic correspondence, private chats, invoices and booking for lin-yue-sydney v5."
+    data["provenance"] = "Original synthetic correspondence, private chats, invoices and booking for lin-yue-sydney v6."
     data["construction"] = {p.name: digest(p) for p in (Path(__file__).with_name("history.py"),
                                                        Path(__file__).with_name("history_stories.py"))}
     require(data["cutoff"] == spec.start == "2026-10-12T09:00:00+11:00", "Wrong first session")
@@ -264,7 +304,8 @@ def report():
     require(ticket["ticket_number"] == "SY6YUE-1" and charge["amount_cents"] == receipt["total_cents"] == 62000,
             "Booking and receipt disagreement")
     data["additional_occurrences_already_in_union"] = extra
-    data["calendar_scope"] = ("Calendar 1.3.0 has no creation date. Two future event starts do not count. "
+    data["calendar_lookup"] = loaded_calendar(spec)
+    data["calendar_scope"] = ("Calendar 1.3.0 has no creation date. Three future event starts do not count. "
                               "The original booking date is present in Mail and PaleAir.")
     data["invoice_control"] = check_controls()
     data["chat_lookup"] = chat_samples

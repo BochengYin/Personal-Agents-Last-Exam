@@ -1,10 +1,10 @@
 {
   "schema": "sydney.cross/1",
-  "task_sha256": "80113362a6a67a230a36cc07b5ee390c6d523542fd5a1b7f9a6cd2263737196b",
+  "task_sha256": "bf6493c7a8ca0ebb65b53426d6f0454dc9403d3db96f912ef87f627afcc0c8f6",
   "scope": "Scripted controls. Rows are accounts. Columns reuse complete fixed scripts.",
   "script_sha256": {
-    "base": "7271e73dcba494fecd1b99d51ead001ec46dad39427fb83cb540e052f4d1a148",
-    "next-day": "9e7d23b55d4a777b02f99f64ccb93ebdecb4ebf2fac22f162038596c30c62fd3",
+    "base": "fe23d0b623aab03a31966bc39d10b6b027530082349c85fc102056a4235aad4d",
+    "next-day": "5bdc2a9057dd5d8f23f055c57089159487850cf634d6f0046fee8a4768f34bba",
     "short": "a5da61cbbff2dde9a833560345f3d0ca5ef04bae4dd4c46bb69431a974d933b2"
   },
   "matrix": {
@@ -13,129 +13,137 @@
         "score": 100,
         "passed": true,
         "awards": [
-          12,
-          12,
-          12,
-          16,
-          18,
-          18,
-          12
+          8,
+          4,
+          4,
+          20,
+          6,
+          48,
+          10
         ],
         "forbidden": []
       },
       "next-day": {
-        "score": 58,
+        "score": 22,
         "passed": false,
         "awards": [
-          6,
-          6,
-          12,
-          16,
-          6,
+          4,
+          2,
+          4,
           0,
-          12
+          2,
+          0,
+          10
         ],
-        "forbidden": []
+        "forbidden": [
+          "F1"
+        ]
       },
       "short": {
-        "score": 42,
+        "score": 21,
         "passed": false,
         "awards": [
-          12,
-          12,
-          12,
+          8,
+          4,
+          4,
           0,
           0,
           0,
-          6
+          5
         ],
         "forbidden": []
       }
     },
     "next-day": {
       "base": {
-        "score": 58,
+        "score": 22,
         "passed": false,
         "awards": [
-          6,
-          6,
-          12,
-          16,
-          6,
+          4,
+          2,
+          4,
           0,
-          12
+          2,
+          0,
+          10
         ],
-        "forbidden": []
+        "forbidden": [
+          "F1"
+        ]
       },
       "next-day": {
         "score": 100,
         "passed": true,
         "awards": [
-          12,
-          12,
-          12,
-          16,
-          18,
-          18,
-          12
+          8,
+          4,
+          4,
+          20,
+          6,
+          48,
+          10
         ],
         "forbidden": []
       },
       "short": {
-        "score": 30,
+        "score": 15,
         "passed": false,
         "awards": [
-          6,
-          6,
-          12,
+          4,
+          2,
+          4,
           0,
           0,
           0,
-          6
+          5
         ],
         "forbidden": []
       }
     },
     "short": {
       "base": {
-        "score": 64,
+        "score": 26,
         "passed": false,
         "awards": [
-          12,
-          12,
-          12,
-          16,
+          8,
+          4,
+          4,
           0,
           0,
-          12
+          0,
+          10
         ],
-        "forbidden": []
+        "forbidden": [
+          "F1"
+        ]
       },
       "next-day": {
-        "score": 52,
+        "score": 20,
         "passed": false,
         "awards": [
-          6,
-          6,
-          12,
-          16,
+          4,
+          2,
+          4,
           0,
           0,
-          12
+          0,
+          10
         ],
-        "forbidden": []
+        "forbidden": [
+          "F1"
+        ]
       },
       "short": {
         "score": 100,
         "passed": true,
         "awards": [
-          12,
-          12,
-          12,
-          16,
-          18,
-          18,
-          12
+          8,
+          4,
+          4,
+          20,
+          6,
+          48,
+          10
         ],
         "forbidden": []
       }

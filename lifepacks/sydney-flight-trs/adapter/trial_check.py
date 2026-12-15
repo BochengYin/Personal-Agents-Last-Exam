@@ -13,6 +13,7 @@ from unittest.mock import patch
 from pale_runner.relay import bridge_server
 
 import attachment_bridge
+from calibration_report import report
 import codex_turn
 import trial
 import trial_evidence as evidence
@@ -21,16 +22,16 @@ import trial_evidence as evidence
 class Checks(unittest.TestCase):
     def test_opt_in_required(self):
         with patch.object(trial, "execute") as launch, redirect_stderr(StringIO()):
-            for action in ("pilot", "validate"):
+            for action in ("pilot", "calibrate", "validate"):
                 with patch.object(sys, "argv", ["trial.py", action, "unused"]), self.assertRaises(SystemExit):
                     trial.main()
             launch.assert_not_called()
         with patch.dict(os.environ, {codex_turn.OPT_IN: ""}), self.assertRaises(SystemExit):
             codex_turn.main()
 
-    def test_two_distinct_plans(self):
+    def test_three_distinct_plans(self):
         with patch.object(trial, "dependencies", return_value={}):
-            for phase, expected in [("pilot", (1, 1)), ("validate", (5, 1))]:
+            for phase, expected in [("pilot", (1, 1)), ("calibrate", (5, 1)), ("validate", (5, 1))]:
                 config = trial.config(phase)
                 commands = dict(trial.commands(Path("unused"), config))
                 self.assertEqual(set(commands), {"unhinted", "hinted"})
@@ -43,6 +44,10 @@ class Checks(unittest.TestCase):
                     self.assertEqual(cmd[cmd.index("--max-steps") + 1], "64")
             with self.assertRaises(ValueError):
                 trial.config("validate", "hinted")
+            with self.assertRaises(ValueError):
+                trial.config("calibrate", "unhinted")
+            self.assertEqual(trial.config("calibrate")["unhinted_seeds"], list(range(20, 25)))
+            self.assertEqual(trial.config("calibrate")["hinted_seeds"], [20])
 
     def test_bridge_and_cli_records(self):
         reply = {"content": [{"type": "text", "text": json.dumps({
@@ -87,6 +92,27 @@ class Checks(unittest.TestCase):
             archive.write_bytes(archive.read_bytes() + b"extra")
             with self.assertRaisesRegex(ValueError, "checksum mismatch"):
                 evidence.evaluate(output, root / "tampered", trial.ROOT)
+
+    def test_calibration_keeps_earned_points_and_rejects_missing_data(self):
+        status = dict(phase="calibrate", frozen_inputs_verified=True, exits=dict(hinted=0, unhinted=0))
+        runs = []
+        for seed in range(20, 26):
+            hinted = seed == 25
+            score = 100 if hinted else 80 if seed == 20 else 10
+            # Synthetic reporting fixture. The 80-point run fails a gate.
+            grade = dict(items=dict(E1=score), score=score, total=100, passed=hinted, not_graded=[],
+                         gates=dict(F1=seed == 20))
+            runs.append(dict(run_type="hinted" if hinted else "unhinted", seed=20 if hinted else seed,
+                             run_id=str(seed), grade=grade, status="completed", infrastructure_error=False,
+                             scored=False))
+        index = dict(trial=dict(phase="calibrate", qualified=False, complete_validation=False),
+                     missing={}, superseded=False, runs=runs)
+        self.assertIn("mean 24.0/100, passes 0/5. Hinted 100/100", report(index, status))
+        runs[0]["infrastructure_error"] = True
+        with self.assertRaises(ValueError):
+            report(index, status)
+        with self.assertRaises(ValueError):
+            report(dict(index, runs=runs[1:]), status)
 
     def test_reject_private_content(self):
         evidence.inspect_text(b"yue@home.example", "sample")

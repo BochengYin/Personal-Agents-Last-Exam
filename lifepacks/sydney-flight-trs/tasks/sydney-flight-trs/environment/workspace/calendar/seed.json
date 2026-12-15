@@ -39,6 +39,24 @@
       "status": "confirmed",
       "sequence": 0,
       "attachments": []
+    },
+    {
+      "id": "soundstage",
+      "uid": "soundstage@yue.example",
+      "account_id": "calendar-yue",
+      "calendar_id": "cal-personal",
+      "title": "Lantern · campaign shoot",
+      "start": "2026-10-15T08:00:00+11:00",
+      "end": "2026-10-15T14:00:00+11:00",
+      "timezone": "Australia/Sydney",
+      "organizer_person_id": "person-yue",
+      "attendees": [
+        "person-yue"
+      ],
+      "location": "Soundstage 2",
+      "status": "confirmed",
+      "sequence": 0,
+      "attachments": []
     }
   ]
 }

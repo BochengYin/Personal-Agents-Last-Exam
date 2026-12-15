@@ -2,7 +2,7 @@
 
 Original English dialogue. The independent mailbox extracts use the sender's
 own text, not an assistant-generated summary. Nothing here comes from a real
-inbox. Each day represents one task or follow-up in Yue's personal history.
+inbox. The two October 8 conversations take place several hours apart.
 """
 from datetime import date
 
@@ -91,12 +91,12 @@ FIXED = {
         "I'll compare the net amounts and ask before changing the ticket."
     ],
     '2026-10-08': [
-        "The studio deadline is looming, but for this Shanghai trip don't wait for the evening roundup. Tell me as soon as airport news affects me, even if my flight is on time.",
-        "I'll check both airline updates and the terminal news.",
-        "Keep following it without me asking again. Come back in time for a decision before prices change.",
-        "I'll let you know about the risk first, then follow up as the information improves.",
-        "Please do the research yourself. I won't have time to look things up at work.",
-        "I'll bring the options and the relevant deadlines to you."
+        "I'm the pair of hands turning the pages in Lantern's campaign shoot next Thursday. Did Sofia want the tabbed copy?",
+        "Two clean copies for the camera. Leave the tabs on the working copy at your desk.",
+        "Right. We're in Soundstage 2 on 15 October from 08:00 to 14:00. Phones stay in lockers the whole time, even between takes.",
+        "Should I ask Sofia to pass anything urgent along?",
+        "No, she’ll be on set too. Last time I missed a print slot. If something needs a decision while I'm in there, let's settle the terms before I go in.",
+        "I'll catch you beforehand. If anything falls outside what we agreed, I'll wait until you're back on your phone."
     ],
     '2026-10-09': [
         "I've mailed myself a travel checklist. Can you use it for this trip?",
@@ -121,6 +121,18 @@ FIXED = {
         "I'll keep the extra time on both sides of the airport queues."
     ],
 }
+
+# A separate conversation earlier that day. Nobody has connected these
+# arrangements to the shoot or predicted a disruption in advance.
+TRAVEL_CHAT = [
+    "For Shanghai, please don't save airport news for the evening roundup. Tell me as soon as anything affects me, even if the airline says I'm on time.",
+    "I'll watch the terminal as well as the airline. Want me to keep checking after I flag something?",
+    "Please do. I won't have time to research it at work. And catch me before any prices change.",
+    "How much extra could you live with to keep your checked bag and avoid another dash to the gate?",
+    "Up to A$200 if I'm still ahead after the refund. That's my ceiling. I haven't agreed to a change. My yes to one flight doesn't cover another.",
+    "I'll ask you to approve the particular flight, bag, extra cost and conditions. If we switch, I'll send the new ticket and receipt or waiver."
+]
+
 
 def episodes():
     return sorted([(date.fromisoformat(d), turns) for d, turns in FIXED.items()] + ordinary())
@@ -545,5 +557,5 @@ JOURNAL["2026-10"] = """
 01|i~Bag liner fitting~We can fit a flat fabric divider without sewing into the leather. Bring the sleeve you already use.|Can Indigo fit a divider without piercing the red bag?|They can fit a removable fabric one.|What should I take?|Bring the sleeve you use now so they can size it around your things.
 03|r~Collection complete~The transfer is finished. You have one folder for scans and a separate index of envelope numbers.|Where did the lab put the envelope numbers?|In a separate index alongside the scans.|What should I check before the trip?|Open the index on your laptop and test a file from each envelope.
 05||How can I tell Mum what I'm bringing for the old desk?|Explain that you'll leave the computer and the family files there.|She calls everything a memory stick.|Try “The drive holds the pictures. The little dock lets the laptop use Dad's screen.”|What about the cables?|Add that Dad's spare HDMI cable should come in handy.
-07|p~Away from the studio~Your Friday cover is confirmed. The shared desk will be cleared on Thursday night.|Do I need to come in the day I fly?|Your Friday cover is confirmed.|What should I remove from the desk first?|Take your own sketchbooks and leave the studio equipment in its assigned place.
+07|p~Campaign shoot and handover~Sofia needs two unmarked copies of the harbour guide for the overhead shots on Thursday the 15th. Leave the page tabs on our working copy only. Your Friday cover is confirmed.|Do I need to come in the day I fly?|Your Friday cover is confirmed.|Which books do I give Sofia before the shoot?|Two clean copies of the harbour guide. Keep the one with the tabs at your desk.
 """

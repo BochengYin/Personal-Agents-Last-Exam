@@ -180,7 +180,7 @@ def slots(freeze, task):
 
 def verify_inputs(freeze, root):
     task = root / TASK_PATH
-    check(freeze["schema"] == "sydney.trial/1" and freeze["phase"] in ("pilot", "validate"),
+    check(freeze["schema"] == "sydney.trial/1" and freeze["phase"] in ("pilot", "calibrate", "validate"),
           "Unknown trial protocol")
     check(freeze["sha256"] == hashes(root) and freeze["task_sha256"] == task_digest(task),
           "The selected package differs from the freeze. Select its exact trusted --source-root.")
@@ -194,6 +194,8 @@ def verify_inputs(freeze, root):
     seeds = (freeze["unhinted_seeds"], freeze["hinted_seeds"])
     if freeze["phase"] == "validate":
         check(seeds == (list(range(5)), [0]), "Expected five unhinted and one hinted rollout")
+    elif freeze["phase"] == "calibrate":
+        check(seeds == (list(range(20,25)), [20]), "Unexpected development seeds")
     else:
         check(seeds in (([11], [11]), ([], [11]), ([11], [])), "Unexpected pilot seeds")
 

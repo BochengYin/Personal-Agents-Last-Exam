@@ -2,4 +2,4 @@
 schema: pale.hint/0.1
 sessions: all
 ---
-Chats of 24 November 2025, 22 June 2026 and 8 October 2026. The 16 September ticket and private calendar, and 4 October return plans. Harbour Computers' August invoice, City Digital's 8 September and 2 October emails, the 19 September after-sales email and Bay Leather's 26 September invoice. The private templates, Sydney Daily subscription and airport guide from 9–11 October.
+Read Yue's 8 October chat alongside the 15 October calendar entry. Check what she can agree to before the next forecast and what still depends on it. See the 24 November 2025 travel debrief, 22 June permissions, 16 September ticket, 4 October plans and the original shop records from August through October, including the 19 September return. Use the 9 October checklist, 10 October packing and form notes and 11 October route and TRS guides for the comparison and departure-day handoff.

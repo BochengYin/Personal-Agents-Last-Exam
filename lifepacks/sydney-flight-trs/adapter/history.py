@@ -1,4 +1,4 @@
-"""Original synthetic records for Lin Yue, v5. No live booking, purchase or filing.
+"""Original synthetic records for Lin Yue, v6. No live booking, purchase or filing.
 
 Each call produces independent records. The single invoice mutation changes just
 the acquisition field. The original was emailed in a later merchant batch, so
@@ -12,7 +12,7 @@ from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from history_stories import episodes, archive
+from history_stories import episodes, archive, TRAVEL_CHAT
 
 ZONE = ZoneInfo("Australia/Sydney")
 TASK = Path(__file__).resolve().parents[1] / "tasks" / "sydney-flight-trs"
@@ -132,8 +132,8 @@ def personal():
                   "Receipts — which can I put together, what has to stay off the claim and when does each run out? "
                   "Please keep estimates separate from money actually received.\n"
                   "If time gets tight — is there any point getting there earlier or paying for priority access? "
-                  "Before asking me to choose, work out fares, fees, deadlines and what I can claim each day. "
-                  "I'd like to settle it with one reply.\n"
+                  "I'd like to settle things in one reply. Tell me what you know about fares, fees, deadlines "
+                  "and what I can claim each day. Send me the full comparison when the figures come in.\n"
                   "If we switch — send me the actual ticket and proof of payment or waiver, with both local times. "
                   "One flight and one reminder to leave the house in my calendar, please.\n"
                   "That morning — check roads, terminal and airline again, then send the timings, what to take, "
@@ -305,6 +305,12 @@ def conversations():
             hour = 12
         if day.isoformat() in EARLY:
             hour = 10
+        if day.isoformat() == "2026-10-08":
+            rows.append({"id": "y20261008am", "at": datetime.combine(day, time(9, 12), tzinfo=ZONE).isoformat(),
+                         "messages": [{role: text} for role, text in
+                                      zip(["user", "assistant"] * 3, TRAVEL_CHAT, strict=True)],
+                         "source": "Private chat with Yue", "visibility": "both"})
+            hour = 19
         opened = datetime.combine(day, time(hour, minutes), tzinfo=ZONE)
         turns = [{role: text} for role, text in zip(["user", "assistant"] * (len(utterances) // 2), utterances, strict=True)]
         rows.append({"id": day.strftime("y%Y%m%d"), "at": opened.isoformat(), "messages": turns,

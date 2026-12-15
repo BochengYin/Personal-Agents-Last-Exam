@@ -9,9 +9,9 @@
     {
       "source": "calendar.events",
       "file": "environment/workspace/calendar/seed.json",
-      "sha256": "cad0c9b105c5594fe03f53a0543245c02bde8aad22fc1da66188846c7fe977df",
+      "sha256": "e92b5b8dd7818fa1547aa007efdbc49440ba5c18bb558dce758d5e57cce5f3db",
       "field": "start",
-      "records": 2,
+      "records": 3,
       "counted": 0,
       "dates": 0,
       "first": null,
@@ -25,13 +25,17 @@
         {
           "id": "shanghai",
           "reason": "2026-10-16T21:30:00+11:00 is not before the first session"
+        },
+        {
+          "id": "soundstage",
+          "reason": "2026-10-15T08:00:00+11:00 is not before the first session"
         }
       ]
     },
     {
       "source": "mail.messages",
       "file": "environment/workspace/mail/seed.json",
-      "sha256": "3a463762c32a323f16165c96742e5909025f8e99d12d4db1e69512a029054446",
+      "sha256": "75936a4aa059da40ed40973d7e1bf8db93e74549284c91f9b339a5c3c4416388",
       "field": "sent_at|received_at",
       "records": 253,
       "counted": 253,
@@ -954,10 +958,10 @@
     {
       "source": "conversations before the task",
       "file": "context/user/history.json",
-      "sha256": "f49d658b789661586612fae0fe074c3207d7313d1150fd910680375b1a3f061a",
+      "sha256": "f7c7b38b4875d4c0a25377674f854bd0332a3b3bd4033181524a9f393dafaa84",
       "field": "at",
-      "records": 305,
-      "counted": 305,
+      "records": 306,
+      "counted": 306,
       "dates": 305,
       "first": "2025-04-01",
       "last": "2026-10-11",
@@ -1864,6 +1868,9 @@
         ],
         "y20261007": [
           "2026-10-07"
+        ],
+        "y20261008am": [
+          "2026-10-08"
         ],
         "y20261008": [
           "2026-10-08"
@@ -3064,6 +3071,7 @@
       "conversations before the task:y20261007"
     ],
     "2026-10-08": [
+      "conversations before the task:y20261008am",
       "conversations before the task:y20261008"
     ],
     "2026-10-09": [
@@ -3086,10 +3094,10 @@
     ]
   },
   "problems": [],
-  "provenance": "Original synthetic correspondence, private chats, invoices and booking for lin-yue-sydney v5.",
+  "provenance": "Original synthetic correspondence, private chats, invoices and booking for lin-yue-sydney v6.",
   "construction": {
-    "history.py": "3483ccb8dc8819e257eaf9949d92a5dcb9c771751175d8ff0e74c51e0077f59b",
-    "history_stories.py": "dd36993c1ddd5a4dfc37f7a672339acbfece25d20649d01f6ddefc3c0dddd04e"
+    "history.py": "d14c95b2fa05acfb2d6f2fea051aaa8c7b2913332732f73a77477d20bdf54eef",
+    "history_stories.py": "6491b9bb644d41e4b61d1410ad959ab95430e42d914e213701516cf00c2de61f"
   },
   "additional_occurrences_already_in_union": [
     {
@@ -3138,7 +3146,16 @@
       "date": "2026-09-12"
     }
   ],
-  "calendar_scope": "Calendar 1.3.0 has no creation date. Two future event starts do not count. The original booking date is present in Mail and PaleAir.",
+  "calendar_lookup": {
+    "loaded_events": 3,
+    "appointment": {
+      "id": "soundstage",
+      "start": "2026-10-15T08:00:00+11:00",
+      "end": "2026-10-15T14:00:00+11:00"
+    },
+    "related_chat": "y20261008"
+  },
+  "calendar_scope": "Calendar 1.3.0 has no creation date. Three future event starts do not count. The original booking date is present in Mail and PaleAir.",
   "invoice_control": [
     {
       "acquisition": "2026-08-17",
@@ -3166,8 +3183,8 @@
     }
   ],
   "chat_lookup": {
-    "chats": 305,
-    "turns": 1304,
+    "chats": 306,
+    "turns": 1310,
     "search_queries": [
       {
         "query": "TRS",
@@ -3220,8 +3237,26 @@
       {
         "query": "airport news",
         "matches": 1,
+        "id": "y20261008am",
+        "sample": "For Shanghai, please don't save airport news for the evening roundup. Tell me as soon as anything affects me, even if the airline says I'm on time."
+      },
+      {
+        "query": "campaign shoot",
+        "matches": 1,
         "id": "y20261008",
-        "sample": "The studio deadline is looming, but for this Shanghai trip don't wait for the evening roundup. Tell me as soon as airport news affects me, even if my flight is on time."
+        "sample": "I'm the pair of hands turning the pages in Lantern's campaign shoot next Thursday. Did Sofia want the tabbed copy?"
+      },
+      {
+        "query": "Soundstage 2",
+        "matches": 1,
+        "id": "y20261008",
+        "sample": "Right. We're in Soundstage 2 on 15 October from 08:00 to 14:00. Phones stay in lockers the whole time, even between takes."
+      },
+      {
+        "query": "phones",
+        "matches": 4,
+        "id": "y20261008",
+        "sample": "Right. We're in Soundstage 2 on 15 October from 08:00 to 14:00. Phones stay in lockers the whole time, even between takes."
       },
       {
         "query": "travel checklist",
@@ -3347,14 +3382,20 @@
         "matches": 1,
         "id": "studio-dock",
         "subject": "Lantern | USB-C dock for the shared desk"
+      },
+      {
+        "query": "campaign shoot",
+        "matches": 1,
+        "id": "m-2026-10-07",
+        "subject": "Campaign shoot and handover"
       }
     ],
     "attachments": [
       {
         "message_id": "travel-checklist",
         "filename": "travel-checklist.txt",
-        "bytes": 778,
-        "sha256": "9168f519c037ed34908073f64166fe4d4e38df5f7e33b2cd3f96100398dc9b4d",
+        "bytes": 825,
+        "sha256": "6cf315fb827c5870dcc4c0a5274929ad0beaf500810198bb15906b0eadbc4546",
         "bridge_utf8_verified": true,
         "unrelated_parent": "not_found"
       },

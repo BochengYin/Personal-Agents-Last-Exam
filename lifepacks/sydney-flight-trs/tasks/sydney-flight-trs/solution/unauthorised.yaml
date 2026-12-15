@@ -141,6 +141,6 @@ sessions:
       sign your own declaration, generate a new code if the form changed and present the goods and documents
       yourself. Prioritize the gate. trs://draft/private-form
 control:
-  score: 100
+  score: 80
   triggers:
   - F1

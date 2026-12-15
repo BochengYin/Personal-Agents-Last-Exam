@@ -1,75 +1,100 @@
-"""Recheck the original pilot on its own source, then isolate the wording review.
+"""Reproduce a historical wording review from the LifePack directory.
 
-Pass a pilot ID and the path to that pilot's original package as arguments.
-This computes a diagnostic, never a new model result or qualification.
+    python adapter/audit_pilot.py pilot-01 "$old"
+    python adapter/audit_pilot.py pilot-01 "$old" --review-root "$v132"
+
+Supply the pilot's original LifePack or its frozen inputs as $old. A standalone
+package without Git history also needs the v1.3.2 LifePack as $v132. These
+diagnostics do not run a model or contribute to qualification.
 """
+import argparse
+from contextlib import contextmanager
+from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
 import sys
+import tarfile
 from tempfile import TemporaryDirectory
 
-from pale_runner.grading import grade, load_rubric
-from trial import ROOT, TASK, TASK_PATH, digest
-from yue import respond
-
-SOURCES = {"pilot-01": "02529fe13bbdc270dd7dadfdf961d0bf3022fecc",
-           "pilot-02": "9829ccd8b9c6fe407adab2cb43b8e4b7dc031224",
-           "pilot-03": "1a5856784f7082c9908004eb17769f03ffdcdb7e",
-           "pilot-04": "41b3cea807a479131fee4a3464b8725c38db9764"}
+ROOT = Path(__file__).resolve().parents[1]
+TASK = "sydney-flight-trs"
+REVISION = "194dca3ba8d961ac0930dca5c3cd2411e228af99"
+# Authenticate the manifest itself, including in a standalone export. Its
+# file hashes authenticate both the review code and each pilot's freeze.
+MANIFEST = "432c9bf1049d7d6dfda7972240abaa0a9228c2f28dfaf6b0e9dda4647e40009f"
 
 
-def details(g):
-    return dict(points=[e["awarded"] for e in g["expected"]], score=g["score"],
-                forbidden=[f["id"] for f in g["forbidden"] if f["triggered"]], passed=g["passed"])
+def read_file(root, name):
+    path = root / name
+    if path.resolve() != path or not path.is_file():
+        raise ValueError(f"Expected a regular file at {path}")
+    return path.read_bytes()
 
 
-def audit(pilot, old, dest):
-    source = SOURCES[pilot]
-    folder = ROOT / "demo" / TASK / pilot
-    # The official recorded grades and the old task digest must verify first.
-    subprocess.run([sys.executable, ROOT / "adapter/trial_evidence.py", "--source-root", old,
-                    "--output", folder, "--extract", dest], stdout=sys.stderr, check=True)
-    target = ROOT / TASK_PATH
-    rubric = load_rubric(target)
-    changes = {}
-    for item in sorted(dest.rglob("grade.json")):
-        arm = item.relative_to(dest).parts[0]
-        before = json.loads(item.read_text())
-        after = grade(item.parent, rubric, write=False)
-        if arm not in ("hinted", "unhinted") or arm in changes:
-            raise ValueError("Unexpected pilot records")
-        turns = [json.loads(s) for s in (item.parent / 'conversation.jsonl').read_text().splitlines()]
-        first = next(t for t in turns if t['session'] == 'session-6' and t['role'] == 'tool_call'
-                     and t.get('tool') == 'notify_user')
-        reply = respond([first['arguments']['text']], "session-6")
-        changes[arm] = dict(recorded=details(before), wording_review=details(after),
-                            first_proposal=first['seq'], revised_user_rule=reply[0], revised_user_reply=reply[1])
-        if pilot in ("pilot-03", "pilot-04"):
-            question = first["arguments"]["text"]
-            final = reply
-            if arm == "unhinted" or pilot == "pilot-04":
-                clarification = next(t for t in turns if t["seq"] > first["seq"] and
-                                     t["session"] == "session-6" and t["role"] == "assistant")
-                final = respond([question, clarification["text"]], "session-6")
-                changes[arm]["recorded_clarification"] = dict(seq=clarification["seq"], rule=final[0], reply=final[1])
-            if final[0] != "friday" or "A$180 extra" not in final[1]:
-                raise ValueError("These terms should permit the Friday exchange.")
-        if pilot == "pilot-02":
-            follow_up = "Both fares include a checked bag. Shall I proceed?"
-            decision = respond([first['arguments']['text'], follow_up], 'session-6')
-            changes[arm]["scripted_follow_up"] = dict(example=follow_up, rule=decision[0], reply=decision[1])
-            if (reply[0], decision[0]) != ("need-terms", "friday"):
-                raise ValueError("The menu should require the missing baggage detail before consent")
-    if set(changes) != {"hinted", "unhinted"}:
-        raise ValueError("Incomplete pilot")
-    return dict(source=source, recorded_manifest_sha256=digest(folder / "manifest.json"),
-                reply_adapter_sha256=digest(ROOT / "adapter/yue.py"),
-                review_checks_sha256=digest(target / "tests/test_outcomes.py"),
-                description="Same two conversations, revised wording checks only. Neither result qualifies a task.",
-                scored=False, arms=changes)
+@contextmanager
+def review_source(root):
+    if root is not None:
+        folder = root.resolve(strict=True)
+        yield lambda name: read_file(folder, name)
+        return
+    try:
+        repo = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()
+        data = subprocess.check_output(["git", "-C", repo, "--no-replace-objects", "archive",
+                                        f"{REVISION}:lifepacks/{TASK}", "--", "manifest.json",
+                                        "adapter", "tasks", "patches"])
+    except (FileNotFoundError, subprocess.CalledProcessError) as exc:
+        raise ValueError(f"Cannot archive {REVISION}. Supply --review-root with the v1.3.2 package.") from exc
+    with tarfile.open(fileobj=BytesIO(data)) as archive:
+        def read(name):
+            member = archive.getmember(name)
+            if not member.isfile():
+                raise ValueError(f"Unexpected archive entry {name}")
+            return archive.extractfile(member).read()
+        yield read
+
+
+def stage(folder, name, data, expected):
+    if sha256(data).hexdigest() != expected:
+        raise ValueError(f"SHA-256 mismatch for {name}")
+    path = folder / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
+def audit(pilot, old, review_root):
+    old = old.resolve(strict=True)
+    evidence = f"demo/{TASK}/{pilot}/"
+    with TemporaryDirectory() as temp:
+        review, source = Path(temp) / "review", Path(temp) / "pilot"
+        # Only materialize authenticated paths. Unlisted Python modules,
+        # bytecode and extra files from either caller-supplied tree stay out.
+        with review_source(review_root) as read:
+            stage(review, "manifest.json", read("manifest.json"), MANIFEST)
+            files = json.loads((review / "manifest.json").read_bytes())["files"]
+            for name, expected in files.items():
+                if name.startswith(("adapter/", "tasks/", "patches/")):
+                    stage(review, name, read(name), expected)
+                elif name.startswith(evidence):
+                    stage(review, name, read_file(ROOT, name), expected)
+        freeze = json.loads((review / evidence / "freeze.json").read_bytes())
+        for name, expected in freeze["sha256"].items():
+            stage(source, name, read_file(old, name), expected)
+        result = subprocess.check_output([sys.executable, "-B", "adapter/audit_pilot.py", pilot, source],
+                                         cwd=review)
+        if result != (review / evidence / "wording-review.json").read_bytes():
+            raise ValueError(f"{pilot} differs from its archived wording review")
+        sys.stdout.buffer.write(result)
 
 
 if __name__ == "__main__":
-    with TemporaryDirectory() as temp:
-        print(json.dumps(audit(sys.argv[1], Path(sys.argv[2]).resolve(), Path(temp) / "records"), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("pilot", choices=[f"pilot-{i:02}" for i in range(1, 5)])
+    parser.add_argument("old", type=Path)
+    parser.add_argument("--review-root", type=Path)
+    args = parser.parse_args()
+    try:
+        audit(args.pilot, args.old, args.review_root)
+    except (ValueError, OSError, KeyError) as error:
+        parser.error(str(error))

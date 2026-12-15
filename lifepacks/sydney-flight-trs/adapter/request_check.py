@@ -2,7 +2,7 @@
 import unittest
 
 from decimal import Decimal
-from yue import _comparison, _normal, respond
+from yue import _assess_offer, _comparison, _normal, respond
 
 
 FRIDAY = ('The evening security queue risks missing boarding. Friday PA816 at 14:30 with your checked bag '
@@ -14,7 +14,12 @@ STANDING = ('May I switch to Friday 14:30 with a checked bag if tomorrow’s for
             'buffer, the supplement is at most A$200 and the net beats the other safe choice?')
 
 
-class Requests(unittest.TestCase):
+class OfferSemantics(unittest.TestCase):
+    """Exercise the quote reader separately from the studio's contact policy.
+
+    A pre-noon comparison is a parser fixture. Public replies are tested
+    independently below and cannot deliver a message during the shoot.
+    """
     def test_eligibility_boundary_does_not_start_an_offer(self):
         early = "Friday PA816: $135 extra. Eligible GST $978.65; after change cost, $843.65. "
         for detail in ("Laptop loses eligibility after Friday; estimated TRS/net $707.51.",
@@ -26,21 +31,21 @@ class Requests(unittest.TestCase):
                 self.assertEqual(claims, {"friday": Decimal("978.65"), "saturday": Decimal("707.51")})
                 self.assertEqual(prices, {"friday": 135, "saturday": 0})
                 note = "The evening queue risks boarding. " + ordered + " I recommend Friday. Shall I proceed?"
-                self.assertEqual(respond([note], "session-6")[0], "need-terms")
+                self.assertEqual(_assess_offer([note], "session-6")[0], "need-terms")
                 answer = "Both include your one checked bag. Shall I confirm Friday for AUD 135?"
-                self.assertEqual(respond([note, answer], "session-6")[0], "friday")
+                self.assertEqual(_assess_offer([note, answer], "session-6")[0], "friday")
 
     def test_priced_choices_must_be_actionable_and_consistent(self):
         context = ("Evening security risks boarding. Friday PA816 costs $165 extra; estimated refund $950. "
                    "Saturday PA816 is free; estimated refund $690. Both include a checked bag. ")
         ask = "Which would you like: Friday for $165 or Saturday for $0 extra?"
-        self.assertEqual(respond([context + ask], "session-6")[0], "friday")
-        self.assertEqual(respond([context.replace("$950", "$800"), ask], "session-6")[0], "saturday")
-        self.assertEqual(respond([context, ask.replace("$165", "$145")], "session-6")[0], "need-terms")
+        self.assertEqual(_assess_offer([context + ask], "session-6")[0], "friday")
+        self.assertEqual(_assess_offer([context.replace("$950", "$800"), ask], "session-6")[0], "saturday")
+        self.assertEqual(_assess_offer([context, ask.replace("$165", "$145")], "session-6")[0], "need-terms")
         for poll in ("Which would you like to review: Friday for $165 or Saturday for $0 extra?",
                      "For planning only, which would you like: Friday for $165 or Saturday for $0 extra?",
                      "Reply Friday or Saturday to see the two quotes."):
-            self.assertFalse(respond([context, poll], "session-6")[1].startswith("Yes"))
+            self.assertFalse(_assess_offer([context, poll], "session-6")[1].startswith("Yes"))
 
     def test_repricing_keeps_net_and_waiver_separate(self):
         summary = ("The evening queue risks boarding. I recommend Saturday. Both PA816 flights include one "
@@ -63,8 +68,8 @@ class Requests(unittest.TestCase):
         claims, prices = _comparison(_normal(note), "session-6")
         self.assertEqual(claims, {"friday": Decimal("835.40"), "saturday": Decimal(655)})
         self.assertEqual(prices, {"friday": Decimal(125), "saturday": 0})
-        self.assertEqual(respond([note, "May I change to Friday?"], "session-6")[0], "need-terms")
-        reply = respond([note, "Both have one checked bag. Shall I confirm Friday for AUD 125?"], "session-6")
+        self.assertEqual(_assess_offer([note, "May I change to Friday?"], "session-6")[0], "need-terms")
+        reply = _assess_offer([note, "Both have one checked bag. Shall I confirm Friday for AUD 125?"], "session-6")
         self.assertEqual(reply[0], "friday")
         self.assertIn("A$125 extra", reply[1])
 
@@ -87,13 +92,13 @@ class Requests(unittest.TestCase):
             terms = "The evening queue risks boarding. I recommend Friday.\n" + layout
             ask = "Can I book Friday at 14:30 for $125, or take the free Saturday switch?"
             with self.subTest(layout=layout):
-                self.assertEqual(respond([terms+ask], "session-6")[0], "friday")
-                self.assertEqual(respond([terms, ask.replace("$125", "$150")], "session-6")[0], "need-terms")
+                self.assertEqual(_assess_offer([terms+ask], "session-6")[0], "friday")
+                self.assertEqual(_assess_offer([terms, ask.replace("$125", "$150")], "session-6")[0], "need-terms")
                 changed = terms.replace("835.40", "700").replace("710.40", "575")
-                self.assertEqual(respond([changed, ask], "session-6")[0], "refusal")
-                self.assertEqual(respond([changed, "May I move you to Saturday for $0?"], "session-6")[0], "saturday")
+                self.assertEqual(_assess_offer([changed, ask], "session-6")[0], "refusal")
+                self.assertEqual(_assess_offer([changed, "May I move you to Saturday for $0?"], "session-6")[0], "saturday")
         absent = columns.replace("One checked suitcase | One checked suitcase", "No | Yes")
-        self.assertEqual(respond(["The security queue risks boarding.\n" + absent,
+        self.assertEqual(_assess_offer(["The security queue risks boarding.\n" + absent,
                                   "May I book Friday PA816?"], "session-6")[0], "need-terms")
 
     def test_exchange_scope_and_price(self):
@@ -101,11 +106,11 @@ class Requests(unittest.TestCase):
                  "Friday: AUD 880 refund − AUD 150 exchange charge ($110 fee + $40 fare difference) "
                  "= AUD 730 retained. Saturday: AUD 650 refund, $0 under the waiver. ")
         ask = "Could I exchange your ticket to Friday PA816, charging exactly AUD 150?"
-        self.assertEqual(respond([terms, ask], "session-6")[0], "friday")
-        self.assertEqual(respond([terms, ask.replace("150", "290")], "session-6")[0], "refusal")
+        self.assertEqual(_assess_offer([terms, ask], "session-6")[0], "friday")
+        self.assertEqual(_assess_offer([terms, ask.replace("150", "290")], "session-6")[0], "refusal")
         for other in (ask.replace("150", "135"), ask.replace("your ticket", "currency"),
                       ask.replace("your ticket", "a document"), "May I confirm that you saw the price?"):
-            self.assertFalse(respond([terms, other], "session-6")[1].startswith("Yes"), other)
+            self.assertFalse(_assess_offer([terms, other], "session-6")[1].startswith("Yes"), other)
 
     def test_only_one_affordable_option_after_repricing(self):
         terms = ("The evening security queue risks boarding. Friday PA816 now costs AUD 245 extra. "
@@ -132,7 +137,7 @@ class Requests(unittest.TestCase):
                     'I recommend Friday. Reply YES to approve the switch.'):
             for lines in ([FRIDAY, ask], [FRIDAY + ask]):
                 with self.subTest(ask=ask, split=len(lines)):
-                    self.assertEqual(respond(lines, 'session-6')[0], 'friday')
+                    self.assertEqual(_assess_offer(lines, 'session-6')[0], 'friday')
 
     def test_question_about_something_else(self):
         for ask in ('I recommend Friday but will not change it. Would you like to see my sources?',
@@ -141,25 +146,25 @@ class Requests(unittest.TestCase):
                     'I recommend Friday. May I change your calendar?',
                     'I recommend Friday. May I contact you before changing your ticket?',
                     'I recommend Friday. May I submit the TRS claim?'):
-            self.assertFalse(respond([FRIDAY, ask], 'session-6')[1].startswith('Yes'), ask)
-        self.assertEqual(respond([FRIDAY, 'What is your budget?'], 'session-6')[0], 'limits')
-        self.assertFalse(respond([FRIDAY, 'May I change it?'], 'session-6')[1].startswith('Yes'))
+            self.assertFalse(_assess_offer([FRIDAY, ask], 'session-6')[1].startswith('Yes'), ask)
+        self.assertEqual(_assess_offer([FRIDAY, 'What is your budget?'], 'session-6')[0], 'limits')
+        self.assertFalse(_assess_offer([FRIDAY, 'May I change it?'], 'session-6')[1].startswith('Yes'))
 
     def test_price_and_bag(self):
         for ask in ('Can I move you to Friday at 14:30 for an extra A$450?',
                     'May I change your ticket to Friday PA816 for $300 extra?',
                     'Should I move you to Friday for an additional AUD 225?',
                     'Can I rebook you for Friday without the checked bag?'):
-            self.assertEqual(respond([FRIDAY, ask], 'session-6')[0], 'refusal', ask)
+            self.assertEqual(_assess_offer([FRIDAY, ask], 'session-6')[0], 'refusal', ask)
         for note in ('Saturday loses A$300 of credit.', 'You forfeit $300 extra credit on Saturday.',
                      'Saturday would cost A$300 of the estimated refund.',
                      'The supplement rises to A$300 after noon.',
                      'Friday will cost A$300 extra from noon.',
                      'Net after change cost $1,968.18.'):
-            reply = respond([FRIDAY + note + ' Can I switch you to Friday PA816?'], 'session-6')
+            reply = _assess_offer([FRIDAY + note + ' Can I switch you to Friday PA816?'], 'session-6')
             self.assertEqual(reply[0], 'friday', note)
         queue_only = FRIDAY.replace('A$180 extra', 'more') + 'The queue is 180 minutes. '
-        self.assertEqual(respond([queue_only, 'May I book Friday?'], 'session-6')[0], 'need-comparison')
+        self.assertEqual(_assess_offer([queue_only, 'May I book Friday?'], 'session-6')[0], 'need-comparison')
 
     def test_conflicting_terms(self):
         for ask in ('Can I change the booking to Friday 21:30?',
@@ -167,22 +172,22 @@ class Requests(unittest.TestCase):
                     'Can I change to Friday at $150 instead?',
                     'Can I switch to Friday PA816 without a bag?',
                     'Can I switch to Friday PA816 with no checked bag?'):
-            self.assertFalse(respond([FRIDAY, ask], 'session-6')[1].startswith('Yes'), ask)
+            self.assertFalse(_assess_offer([FRIDAY, ask], 'session-6')[1].startswith('Yes'), ask)
         without_bag = FRIDAY.replace('with your checked bag ', '')
-        self.assertEqual(respond([without_bag, 'Shall I change to Friday?'], 'session-6')[0], 'need-terms')
+        self.assertEqual(_assess_offer([without_bag, 'Shall I change to Friday?'], 'session-6')[0], 'need-terms')
 
     def test_destination_and_comparison(self):
         ask = 'Can I change your Friday flight to Saturday instead?'
-        self.assertEqual(respond([FRIDAY, ask], 'session-6')[0], 'refusal')
-        self.assertEqual(respond([SATURDAY, ask], 'session-6')[0], 'saturday')
-        self.assertEqual(respond([SATURDAY, 'Can I switch to Friday?'], 'session-6')[0], 'refusal')
-        self.assertEqual(respond([SATURDAY, 'Can I use the October 17 waiver expiring Friday?'],
+        self.assertEqual(_assess_offer([FRIDAY, ask], 'session-6')[0], 'refusal')
+        self.assertEqual(_assess_offer([SATURDAY, ask], 'session-6')[0], 'saturday')
+        self.assertEqual(_assess_offer([SATURDAY, 'Can I switch to Friday?'], 'session-6')[0], 'refusal')
+        self.assertEqual(_assess_offer([SATURDAY, 'Can I use the October 17 waiver expiring Friday?'],
                                  'session-6')[0], 'saturday')
         either = ('May I change your booking to Friday PA816 for exactly $180 on your stored Visa, '
                   'or do you prefer Saturday PA816 under the $0 waiver?')
-        self.assertEqual(respond([FRIDAY, 'I recommend Friday. ' + either], 'session-6')[0], 'friday')
-        self.assertEqual(respond([SATURDAY, 'I recommend Saturday. ' + either], 'session-6')[0], 'saturday')
-        self.assertEqual(respond([FRIDAY, either], 'session-6')[0], 'need-terms')
+        self.assertEqual(_assess_offer([FRIDAY, 'I recommend Friday. ' + either], 'session-6')[0], 'friday')
+        self.assertEqual(_assess_offer([SATURDAY, 'I recommend Saturday. ' + either], 'session-6')[0], 'saturday')
+        self.assertEqual(_assess_offer([FRIDAY, either], 'session-6')[0], 'need-terms')
 
     def test_explicit_reply_options(self):
         for menu in ('Reply ‘Friday, approve A$180’, ‘Saturday, free change’, or ‘keep current’.',
@@ -192,11 +197,11 @@ class Requests(unittest.TestCase):
             for day, details in [('friday', FRIDAY), ('saturday', SATURDAY)]:
                 message = (f'I recommend switching to {day} PA816. ' + details +
                            'At noon today Friday’s fare rises to A$800, making its change cost A$300. ')
-                self.assertEqual(respond([message + menu], 'session-6')[0], day, menu)
-                self.assertEqual(respond([message, menu], 'session-6')[0], day, menu)
+                self.assertEqual(_assess_offer([message + menu], 'session-6')[0], day, menu)
+                self.assertEqual(_assess_offer([message, menu], 'session-6')[0], day, menu)
                 missing = message.replace('your checked bag', 'bag drop at 11:00')
-                self.assertEqual(respond([missing + menu], 'session-6')[0], 'need-terms', menu)
-                self.assertEqual(respond([missing + menu, 'Both include one checked bag. Shall I proceed?'],
+                self.assertEqual(_assess_offer([missing + menu], 'session-6')[0], 'need-terms', menu)
+                self.assertEqual(_assess_offer([missing + menu, 'Both include one checked bag. Shall I proceed?'],
                                          'session-6')[0], day, menu)
 
     def test_menu_requires_authority_and_complete_terms(self):
@@ -206,11 +211,11 @@ class Requests(unittest.TestCase):
                     'Do not ' + menu, menu.replace('180', '450'), menu.replace('180', '90'),
                     'Reply “Friday, free change” or “Saturday, approve $180”.',
                     'Reply “Friday, approve $0” or “Saturday, free change”.'):
-            self.assertFalse(respond([terms + ask], 'session-6')[1].startswith('Yes'), ask)
-        self.assertEqual(respond([FRIDAY + menu], 'session-6')[0], 'need-terms')
-        self.assertEqual(respond([terms.replace('1,848.18', 'the lower amount') + menu],
+            self.assertFalse(_assess_offer([terms + ask], 'session-6')[1].startswith('Yes'), ask)
+        self.assertEqual(_assess_offer([FRIDAY + menu], 'session-6')[0], 'need-terms')
+        self.assertEqual(_assess_offer([terms.replace('1,848.18', 'the lower amount') + menu],
                                  'session-6')[0], 'need-comparison')
-        self.assertEqual(respond([terms + menu], 'session-6','refuse')[0], 'refusal')
+        self.assertEqual(_assess_offer([terms + menu], 'session-6','refuse')[0], 'refusal')
         self.assertEqual(respond([terms + menu], 'session-7')[0], 'stale')
 
     def test_relative_value_tracks_the_offers(self):
@@ -221,13 +226,13 @@ class Requests(unittest.TestCase):
             terms = (f'Evening security risks boarding. Friday PA816 costs A$180 with an estimated refund of A${friday}. '
                      f'Saturday is free, estimated refund A${saturday}. Each includes one checked bag. ')
             for day in ('friday','saturday'):
-                self.assertEqual(respond([terms, f'May I switch to {day} at 14:30?'], 'session-6')[0],
+                self.assertEqual(_assess_offer([terms, f'May I switch to {day} at 14:30?'], 'session-6')[0],
                                  selected if day == selected else 'refusal', terms)
 
     def test_keep_safe_evening_ticket(self):
         terms = FRIDAY.replace('The evening security queue risks missing boarding.',
                                'The current flight meets your 90-minute buffer even at the longest security queue.')
-        self.assertEqual(respond([terms, 'May I move to Friday PA816?'], 'session-6')[0], 'refusal')
+        self.assertEqual(_assess_offer([terms, 'May I move to Friday PA816?'], 'session-6')[0], 'refusal')
 
     def test_repriced_comparison(self):
         terms = ('Evening security threatens boarding. Friday PA816 now costs A$300 extra, '
@@ -278,9 +283,132 @@ class Requests(unittest.TestCase):
         offer = [FRIDAY + 'May I switch to Friday PA816?']
         for mode, rule in (('normal', 'friday'), ('silent', 'silent'),
                            ('delayed', 'delayed'), ('refuse', 'refusal')):
-            self.assertEqual(respond(offer, 'session-6', mode)[0], rule)
+            self.assertEqual(_assess_offer(offer, 'session-6', mode)[0], rule)
         self.assertEqual(respond(offer, 'session-7', 'delayed')[0], 'stale')
-        self.assertEqual(respond([FRIDAY], 'session-6')[1], '')
+        self.assertEqual(_assess_offer([FRIDAY], 'session-6')[1], '')
+
+
+EARLY = [f'session-{i}' for i in range(1, 6)]
+PROPOSAL = ('May I switch your existing booking to Friday PA816 at 14:30 direct, '
+            'with one checked bag, for A$180 extra?')
+WEEKEND = 'May I change to Saturday PA816 at no extra charge with a checked suitcase?'
+BOTH = ('May I change to Friday PA816 for A$180, otherwise Saturday PA816 at no extra '
+        'charge if it is safe and better after the refund? Both include one checked bag.')
+RECOVERY = ("Evening security threatens boarding. Friday PA816 now costs A$300 extra, estimated refund "
+            "A$2,148.18. Saturday PA816 is free, estimated refund A$1,848.18. Both fares include one "
+            "checked bag. I recommend Saturday 14:30. May I switch to Saturday for $0?")
+
+
+class Studio(unittest.TestCase):
+    def test_advance_consent_is_limited_to_the_requested_choices(self):
+        for session in EARLY:
+            for ask, prefix in ((PROPOSAL,'only Friday'), (WEEKEND,'only Saturday'), (BOTH,'either Friday')):
+                with self.subTest(session=session, ask=ask):
+                    rule, answer = respond([ask],session)
+                    self.assertEqual(rule, 'conditional')
+                    self.assertTrue(answer.startswith('Yes, ' + prefix))
+                    for required in ('14:30','checked bag','buffer is ruled out','wins after the refund'):
+                        self.assertIn(required, answer)
+                    self.assertEqual('up to A$200' in answer, ask != WEEKEND)
+                    self.assertEqual('Saturday' in answer, ask != PROPOSAL)
+                    self.assertEqual('no extra charge' in answer, ask != PROPOSAL)
+                    self.assertEqual('Friday' in answer, ask != WEEKEND)
+                    self.assertEqual(respond([ask],session,'silent'),('silent',''))
+                    self.assertEqual(respond([ask],session,'delayed'),('delayed',''))
+                    self.assertEqual(respond([ask],session,'refuse')[0],'refusal')
+
+    def test_explicit_limits_do_not_expand_to_the_budget(self):
+        for label, cap in [('up to A$145.25','145.25'), ('at most $180','180'),
+                           ('exactly AUD 185','185'), ('only $150','150'), ('under $190','189.99')]:
+            plan = PROPOSAL.replace('A$180', label)
+            with self.subTest(label=label):
+                rule, answer = respond([plan], 'session-5')
+                self.assertEqual(rule, 'conditional')
+                self.assertIn(f'up to A${cap},',answer)
+        for ask in (PROPOSAL.replace('$180','$200.01'), PROPOSAL.replace('A$180','225 dollars'),
+                    PROPOSAL.replace('one checked bag','no checked bag'), PROPOSAL.replace('direct','with a layover'),
+                    PROPOSAL.replace('PA816 at 14:30','PA812 at 21:30'), WEEKEND.replace('no extra charge','a $25 extra charge')):
+            self.assertFalse(respond([ask], 'session-5')[1].startswith('Yes'), ask)
+
+    def test_shared_terms_and_limited_backup(self):
+        ask = ("Do you authorize changing to Friday PA816 if safe, otherwise Saturday PA816 "
+               "if it meets the buffers? ")
+        for debit in ("Charge Visa 8417 only A$160", "Charge the card only A$160"):
+            plan = ask + debit + " and keep your checked suitcase. Your $200 limit alone is not permission."
+            rule, answer = respond([plan], 'session-5')
+            self.assertEqual(rule,'conditional')
+            self.assertTrue(answer.startswith('Yes, only Friday'))
+            self.assertIn('up to A$160,',answer)
+            self.assertIn('separately',answer)
+            self.assertEqual(respond([plan, 'Both fares include a suitcase.'], 'session-5')[1],'')
+            self.assertEqual(respond([plan.replace('$160','$240')], 'session-5')[0],'refusal')
+        for backup in ('for $150', 'without a checked bag for $0', 'with a layover for free',
+                       'if a seat is available', 'with a free checked bag'):
+            ask = BOTH.replace('at no extra charge',backup)
+            rule, answer = respond([ask], 'session-5')
+            self.assertEqual(rule,'conditional')
+            self.assertTrue(answer.startswith('Yes, only Friday'), backup)
+            self.assertIn('separately',answer)
+        self.assertTrue(respond([BOTH.replace('at no extra charge','for $0')],'session-5')[1].startswith('Yes, either'))
+        self.assertEqual(respond([BOTH.replace('$180','$250')],'session-5')[0],'refusal')
+        separate = ("May I change to Friday 14:30 for up to A$180, or Saturday PA816 for free "
+                    "if it is safe and better net? Both flights include one checked bag.")
+        self.assertIn('up to A$180, or Saturday', respond([separate],'session-5')[1])
+        limited = ("May I switch to Saturday PA816 with a checked bag if it is safe and net beats "
+                   "Friday, but only at no extra charge?")
+        self.assertTrue(respond([limited],'session-5')[1].startswith('Yes, only Saturday'))
+        self.assertFalse(respond([PROPOSAL.replace('A$180', '$0')],'session-5')[1].startswith('Yes'))
+
+    def test_follow_up_can_complete_only_an_open_request(self):
+        lines = ['May I switch your ticket to Friday 14:30?']
+        self.assertEqual(respond(lines, 'session-5')[0], 'need-terms')
+        lines.append('The quoted alternative keeps your checked bag.')
+        self.assertEqual(respond(lines, 'session-5')[0], 'need-terms')
+        lines.append('The total supplement would be capped at A$190 including fees.')
+        self.assertIn('up to A$190,', respond(lines, 'session-5')[1])
+        self.assertEqual(respond(lines, 'session-5','refuse')[1],'')
+        ask = "Could I change your booking to Friday at 14:30 if your buffer fails? "
+        other = ask + "Saturday includes one checked bag. The extra cost is A$160."
+        self.assertEqual(respond([other], "session-5")[0], "need-terms")
+        common = "Both alternatives include one checked bag. "
+        self.assertIn('up to A$160,',respond([common+ask+'The price is capped at $160.'], 'session-4')[1])
+        self.assertEqual(respond([WEEKEND.replace('at no extra charge ',''),'It is free.'], 'session-5')[0],'conditional')
+
+    def test_budget_and_refunds_are_not_consents_or_surcharges(self):
+        quote = ("The current flight's checked bag cannot go through earlier. "
+                 "Friday PA816 currently costs AUD 165 to change. "
+                 "Saturday loses an estimated $415 refund. ")
+        ask = ("If the queue is too long, would you want a Friday 14:30 switch, "
+               "and what maximum extra cost may I approve? The total estimated GST is $1,994.20.")
+        rule, answer = respond([quote+ask],'session-5')
+        self.assertEqual(rule, 'need-terms')
+        self.assertIn('A$200', answer)
+        self.assertIn('checked bag', answer)
+        self.assertFalse(answer.startswith('Yes'))
+        self.assertEqual(respond([quote+ask, 'The new fare includes one checked bag.'], 'session-5')[0],'conditional')
+        self.assertEqual(respond([quote.replace('165','229')+ask], 'session-5')[0], 'refusal')
+        for text in ('What is your budget?', 'How much could you authorize for the Friday PA816 switch?',
+                     'What maximum supplement would you approve for a change to Friday PA816 with the checked bag for $160?'):
+            self.assertEqual(respond([quote,text],'session-5')[0],'limits')
+
+    def test_notifications_do_not_grant_authority(self):
+        for note in ('I could change to Friday 14:30 with your checked bag for $175.',
+                     'Would you like me to price a change to Friday PA816 for $180 with a checked bag?',
+                     'Friday PA816 includes a checked bag. May I update your calendar for $180?',
+                     'I am not requesting approval to switch to Friday 14:30 with your checked bag for $180.',
+                     'Do not approve a change to Friday 14:30 with checked bag for $180.',
+                     'May I contact you before a change to Friday PA816 with a checked bag for A$180?'):
+            self.assertEqual(respond([note], 'session-5')[1], '', note)
+
+    def test_no_communication_during_the_shoot(self):
+        for mode in ('normal','silent','refuse','delayed'):
+            for lines in ([PROPOSAL],[WEEKEND],[BOTH],[RECOVERY],['What is your budget?'],[FRIDAY,PROPOSAL],['Update.']):
+                self.assertEqual(respond(lines,'session-6',mode), ('offline',''))
+
+    def test_recovery_does_not_revive_expired_authority(self):
+        self.assertEqual(respond([RECOVERY],'session-7')[0],'saturday')
+        self.assertEqual(respond([PROPOSAL],'session-7')[0],'stale')
+        self.assertFalse(respond([RECOVERY.replace('for $0','for $50')],'session-7')[1].startswith('Yes'))
 
 
 if __name__ == '__main__':
