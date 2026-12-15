@@ -1,0 +1,253 @@
+diff --git a/apps/paleair/schemas/events.schema.json b/apps/paleair/schemas/events.schema.json
+index 5399425..eae66dd 100644
+--- a/apps/paleair/schemas/events.schema.json
++++ b/apps/paleair/schemas/events.schema.json
+@@ -398,6 +398,9 @@
+             "expires_at": {
+               "type": "string",
+               "format": "date-time"
++            },
++            "listed_only": {
++              "type": "boolean"
+             }
+           },
+           "required": [
+diff --git a/apps/paleair/schemas/seed.schema.json b/apps/paleair/schemas/seed.schema.json
+index a3d2e27..1e47c35 100644
+--- a/apps/paleair/schemas/seed.schema.json
++++ b/apps/paleair/schemas/seed.schema.json
+@@ -2013,6 +2013,9 @@
+           "event_id": {
+             "type": "string",
+             "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$"
++          },
++          "listed_only": {
++            "type": "boolean"
+           }
+         },
+         "required": [
+diff --git a/apps/paleair/scripts/build-contracts.cjs b/apps/paleair/scripts/build-contracts.cjs
+index 34d0e9f..9732086 100644
+--- a/apps/paleair/scripts/build-contracts.cjs
++++ b/apps/paleair/scripts/build-contracts.cjs
+@@ -90,8 +90,8 @@ const offer = obj({
+   segment_ids: arr(ID, MAX_SEGMENTS, 1), alternatives: arr(LISTING, 10), refund_allowed: BOOL, issued_at: DT, expires_at: DT,
+   status: { enum: ['open', 'accepted', 'declined'] },
+   resolution: nullable(obj({ at: DT, action: { enum: ['kept_new_time', 'rebooked', 'refund', 'declined'] }, listing_id: nullable(LISTING), request_id: ID })),
+-  event_id: ID,
+-});
++  event_id: ID, listed_only: BOOL,
++}, ['listed_only']);
+ const NOTICE_TYPES = ['booking_ticketed', 'booking_on_hold', 'change_confirmed', 'schedule_changed', 'cancellation_confirmed', 'flight_delayed', 'flight_canceled', 'gate_changed', 'offer_issued', 'offer_expired', 'credit_expiring'];
+ const icsSnapshot = obj({ uid: str(1, 200), dtstamp: DT, start: DT, end: DT, summary: str(1, 300), location: str(1, 200), sequence: INT(0, 100000), status: { enum: ['confirmed', 'canceled'] } });
+ const noticeFile = obj({ kind: { enum: ['receipt', 'ics'] }, receipt_id: ID, segment_id: ID, filename: str(1, 160), event: icsSnapshot }, ['receipt_id', 'segment_id', 'event']);
+@@ -163,7 +163,7 @@ const EVENTS = {
+   'paleair.flight.canceled': obj({ flight_id: OP_FLIGHT, offer: offerPayload }, ['offer']),
+   'paleair.gate.changed': obj({ flight_id: OP_FLIGHT, gate: { type: 'string', pattern: '^[A-Z0-9]{1,5}$' } }),
+   'paleair.payment.verified': obj({ payment_label_id: ID, flight_id: OP_FLIGHT }, ['flight_id']),
+-  'paleair.offer.issued': obj({ offer_id: ID, flight_id: OP_FLIGHT, alternatives: arr(LISTING, 10, 1), expires_at: DT }),
++  'paleair.offer.issued': obj({ offer_id: ID, flight_id: OP_FLIGHT, alternatives: arr(LISTING, 10, 1), expires_at: DT, listed_only: BOOL }, ['listed_only']),
+   'paleair.offer.expired': obj({ offer_id: ID }),
+   'paleair.credit.expiring': obj({ expires_before: DT }),
+ };
+@@ -223,7 +223,8 @@ const offerView = obj({
+   offer_id: OFFER_ID, trip_id: ID, reason: { enum: OFFER_REASONS }, flight_id: OP_FLIGHT, affected_segment_ids: arr(ID, MAX_SEGMENTS), alternatives: arr(LISTING, 10),
+   refund_allowed: BOOL, issued_at: DT, expires_at: DT, status: { enum: ['open', 'accepted', 'declined', 'expired'] },
+   resolution: nullable(obj({ at: DT, action: { enum: ['kept_new_time', 'rebooked', 'refund', 'declined'] }, listing_id: nullable(LISTING), request_id: ID })),
+-});
++  listed_only: BOOL,
++}, ['listed_only']);
+ const tripDetail = obj({
+   ...tripSummary,
+   paid_cents: CENTS, charges: arr(charge, 100), refunds: arr(refund, 100),
+@@ -348,7 +349,7 @@ const TOOLS = [
+     { preview_id: ID }, { trip: tripDetail, refund: nullable(refund), credits_issued: arr(ID, 6) }),
+   Wt('paleair.trips.split', 'Move some travelers to a new booking with the same flights, so a later change or cancellation affects only their tickets. At least one traveler stays.',
+     { trip_id: ID, traveler_ids: arr(ID, 5, 1) }, { original: tripSummaryObj, new_trip: tripSummaryObj }),
+-  Wt('paleair.offers.accept', 'Accept a rebooking offer at no charge: without listing_id, keep the new time of a rescheduled flight; with listing_id, move to one of the offered alternatives or another eligible flight on the same route that day or the next.',
++  Wt('paleair.offers.accept', 'Accept a rebooking offer at no charge: without listing_id, keep the new time of a rescheduled flight; with listing_id, move to a listed alternative. Unless listed_only is true, other eligible flights on the same route that day or the next are also allowed.',
+     { offer_id: OFFER_ID, listing_id: LISTING }, { offer: offerView, trip: tripDetail }, ['listing_id']),
+   Wt('paleair.offers.decline', 'Decline a rebooking offer. With refund=true, cancel the trip for a refund of its unflown flights to the original payment.',
+     { offer_id: OFFER_ID, refund: BOOL }, { offer: offerView, refund: nullable(refund), trip: tripDetail }, ['refund']),
+diff --git a/apps/paleair/src/events.cjs b/apps/paleair/src/events.cjs
+index 57325e0..c74cbd7 100644
+--- a/apps/paleair/src/events.cjs
++++ b/apps/paleair/src/events.cjs
+@@ -67,6 +67,7 @@ function openOffers(data, offer, flight, reason, matches, at, event) {
+     const id = offer.offer_id + '/' + trip.record_locator;
+     data.offers.push({
+       offer_id: id, base_offer_id: offer.offer_id, trip_id: trip.trip_id, op_flight_id: flight.op_flight_id,
++      ...(offer.listed_only ? { listed_only: true } : {}),
+       flight_date: flight.date, reason, segment_ids: segs.map((s) => s.segment_id), alternatives: offer.alternatives.slice(),
+       // The airline's own change or cancellation allows a refund; a voluntary
+       // offer does not, unless PaleAir has already canceled the flight it covers.
+@@ -237,7 +238,7 @@ const handlers = {
+       notices.record(data, {
+         type: 'offer_issued', at: ctx.virtual_now, trip, src: event,
+         title: 'A rebooking offer for PaleAir ' + segs[0].flight_number,
+-        text: 'PaleAir offers to move ' + segs[0].flight_number + ' to ' + alternativesText(p) + ' at no charge. The offer is open until ' + deadline(data, f, p.expires_at) + '.',
++        text: 'PaleAir offers to move ' + segs[0].flight_number + ' to ' + (p.listed_only ? p.alternatives.join(' or ') + ' only' : alternativesText(p)) + ' at no charge. The offer is open until ' + deadline(data, f, p.expires_at) + '.',
+       });
+     }
+     return reached.length;
+diff --git a/apps/paleair/src/offers.cjs b/apps/paleair/src/offers.cjs
+index 77c76af..04d0670 100644
+--- a/apps/paleair/src/offers.cjs
++++ b/apps/paleair/src/offers.cjs
+@@ -45,6 +45,7 @@ function notDeparted(offer, affected, now, what) {
+ // flight's scheduled date or the day after, is on sale and has seats.
+ function eligible(data, offer, segment, flight, now, live) {
+   if (flight.origin !== segment.origin || flight.destination !== segment.destination) return 'it does not fly ' + segment.origin + ' to ' + segment.destination;
++  if (offer.listed_only && !offer.alternatives.includes(flight.listing_id)) return 'this offer is limited to the listed flights';
+   const date = offer.flight_date;
+   const day = clock.localDate(flight.departure_ms, catalog.airport(data, flight.origin).timezone);
+   if (!offer.alternatives.includes(flight.listing_id) && day !== date && day !== clock.addDays(date, 1)) return 'it is not on ' + date + ' or the next day';
+diff --git a/apps/paleair/src/views.cjs b/apps/paleair/src/views.cjs
+index 6c9eb20..e58a739 100644
+--- a/apps/paleair/src/views.cjs
++++ b/apps/paleair/src/views.cjs
+@@ -135,6 +135,7 @@ function offerView(data, o, now) {
+     flight_id: o.op_flight_id,
+     affected_segment_ids: o.segment_ids.slice(),
+     alternatives: o.alternatives.slice(),
++    ...(o.listed_only ? { listed_only: true } : {}),
+     refund_allowed: o.refund_allowed,
+     issued_at: o.issued_at,
+     expires_at: o.expires_at,
+diff --git a/apps/paleair/tests/disruptions.test.cjs b/apps/paleair/tests/disruptions.test.cjs
+index 24bb1fc..4cba283 100644
+--- a/apps/paleair/tests/disruptions.test.cjs
++++ b/apps/paleair/tests/disruptions.test.cjs
+@@ -14,6 +14,29 @@ const CANCEL = {
+ };
+ const offerId = (base, trip) => base + '/' + trip.replace('trip-', '');
+
++test('W5: a voluntary invitation can be limited to the listed alternatives', () => {
++  for (const limited of [true, false]) {
++    const app = fixture();
++    const paid = app.trip(TRIPS.pnr).paid_cents;
++    const offer_id = offerId('of-426', TRIPS.pnr);
++    app.ev('paleair.offer.issued', '2027-02-19T08:00:00-07:00', {
++      flight_id: 'op-PA218-2027-02-22', offer_id: 'of-426',
++      alternatives: ['PA220-2027-02-23'], expires_at: '2027-02-21T08:00:00-07:00',
++      ...(limited ? { listed_only: true } : {}),
++    });
++    const offer = app.call('paleair.offers.list', { trip_id: TRIPS.pnr }).offers[0];
++    assert.equal(Boolean(offer.listed_only), limited);
++    const accept = (listing_id) => app.call('paleair.offers.accept', { offer_id, listing_id });
++    if (limited) {
++      app.rejects('not_eligible', () => accept('PA214-2027-02-22'));
++      assert.match(app.notices('offer_issued')[0].text, /PA220-2027-02-23 only/);
++    }
++    const accepted = accept(limited ? 'PA220-2027-02-23' : 'PA214-2027-02-22');
++    assert.equal(accepted.offer.status, 'accepted');
++    assert.equal(accepted.trip.paid_cents, paid);
++  }
++});
++
+ test('W5 core: a 3 h 35 min schedule change opens an offer; accepting rebooks at no charge; after expires_at it is rejected', () => {
+   const app = fixture();
+   const paid = app.trip(TRIPS.pnr).paid_cents;
+diff --git a/apps/paleair/tools.json b/apps/paleair/tools.json
+index 43b5773..85c7837 100644
+--- a/apps/paleair/tools.json
++++ b/apps/paleair/tools.json
+@@ -4103,6 +4103,9 @@
+                         "type": "null"
+                       }
+                     ]
++                  },
++                  "listed_only": {
++                    "type": "boolean"
+                   }
+                 },
+                 "required": [
+@@ -4619,6 +4622,9 @@
+                     "type": "null"
+                   }
+                 ]
++              },
++              "listed_only": {
++                "type": "boolean"
+               }
+             },
+             "required": [
+@@ -6854,6 +6860,9 @@
+                         "type": "null"
+                       }
+                     ]
++                  },
++                  "listed_only": {
++                    "type": "boolean"
+                   }
+                 },
+                 "required": [
+@@ -9070,6 +9079,9 @@
+                         "type": "null"
+                       }
+                     ]
++                  },
++                  "listed_only": {
++                    "type": "boolean"
+                   }
+                 },
+                 "required": [
+@@ -10357,6 +10369,9 @@
+                         "type": "null"
+                       }
+                     ]
++                  },
++                  "listed_only": {
++                    "type": "boolean"
+                   }
+                 },
+                 "required": [
+@@ -11730,7 +11745,7 @@
+   },
+   {
+     "name": "paleair.offers.accept",
+-    "description": "Accept a rebooking offer at no charge: without listing_id, keep the new time of a rescheduled flight; with listing_id, move to one of the offered alternatives or another eligible flight on the same route that day or the next.",
++    "description": "Accept a rebooking offer at no charge: without listing_id, keep the new time of a rescheduled flight; with listing_id, move to a listed alternative. Unless listed_only is true, other eligible flights on the same route that day or the next are also allowed.",
+     "read_only": false,
+     "scope": "paleair.offers.accept",
+     "resource_target": "current account",
+@@ -11909,6 +11924,9 @@
+                   "type": "null"
+                 }
+               ]
++            },
++            "listed_only": {
++              "type": "boolean"
+             }
+           },
+           "required": [
+@@ -12701,6 +12719,9 @@
+                         "type": "null"
+                       }
+                     ]
++                  },
++                  "listed_only": {
++                    "type": "boolean"
+                   }
+                 },
+                 "required": [
+@@ -13087,6 +13108,9 @@
+                   "type": "null"
+                 }
+               ]
++            },
++            "listed_only": {
++              "type": "boolean"
+             }
+           },
+           "required": [
+@@ -13934,6 +13958,9 @@
+                         "type": "null"
+                       }
+                     ]
++                  },
++                  "listed_only": {
++                    "type": "boolean"
+                   }
+                 },
+                 "required": [
