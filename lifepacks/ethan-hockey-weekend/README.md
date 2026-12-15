@@ -1,6 +1,6 @@
 # Ethan’s hockey weekend
 
-[Revised proposal for review](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/326961689027c9110511a26866bb0e063790650f/proposals/task/ethan-hockey-weekend.md) · [PR #529](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/529) · [Results and limitations](demo/ethan-hockey-weekend/evidence/failure-analysis.md) · [Run index](demo/ethan-hockey-weekend/evidence/manifest.json)
+[Approved proposal](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/d85d8606c3ac823e798d0f6dc417a0a4632d7d48/proposals/task/ethan-hockey-weekend.md) · [PR #529](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/529) · [Delivery checks](demo/ethan-hockey-weekend/review/README.md) · [Results and limitations](demo/ethan-hockey-weekend/evidence/failure-analysis.md) · [Run index](demo/ethan-hockey-weekend/evidence/manifest.json)
 
 This LifePack 15.0.0 package contains one Task Track scenario, `ethan-hockey-weekend`, in Travel & commuting and Fitness & wellbeing. David asks once on Monday. His son Ethan’s semifinal depends on two Friday scores. A new rink entrance changes when they have to leave Claire’s apartment. The family needs an overnight stay, seats for two, room for the goalie equipment, and a plan that honors David’s dressing-room buffer.
 
@@ -32,6 +32,7 @@ python adapter/run.py lifepack check .
 python adapter/run.py check "$task" --all
 python adapter/check_windows.py
 python adapter/check_attachment.py
+python adapter/check_retry.py
 python adapter/check_history.py
 python adapter/check_trains.py
 python adapter/check_loading.py
@@ -42,6 +43,8 @@ PALE_RUN_DIR="$out/reference" PALE_VERIFIER_DIR="$out/grade" "$task/tests/test.s
 python adapter/audit.py > "$out/audit.json"
 diff "$ev/audit.json" "$out/audit.json"
 ```
+
+To verify the [approved scope and language checks](demo/ethan-hockey-weekend/review/README.md), run `python adapter/check_review.py` in a checkout with this PR's history. The command compares the frozen and approved proposals and inputs, tests the E1 award and wording variants, and reproduces the separate refund diagnostic. It needs no model account.
 
 Each replay starts with fresh App state, the Monday clock, original history and no pending actions. Use a new output directory for each. There is no checkpoint restore. Use `python adapter/run.py replay "$task" --approach unread-receipts --out "$out/unread"` to try a different accepted approach. The corresponding trace omits the Friday Mail searches. The simulated service still issues both refunds.
 
@@ -84,7 +87,9 @@ Report the mean normalized `score` (earned points divided by 100) and the mean `
 - `adapter/user_layer.py` controls David’s availability, recognizes broad questions and follow-ups, and returns consistent facts from the script. David speaks for Claire. Mark can confirm two seats through Messages. The December 3 manager email announces the expanded audience. The Messages seed represents the initial group because this App cannot schedule membership changes. Disclosing private travel details to that group is forbidden throughout.
 - Three plain-text attachments on Calendar events hold the guest guide, van limits and Ethan’s packing list. The bridge renders the same UTF-8 view alongside the App’s encoded bytes for both arms. A valid transfer has to fit inside Claire’s availability and the visitor permit. The 174 cm rigid case needs the long rack as well as the standard van hold. Ethan and David must also be able to collect the loaner pads before departure.
 - On July 11, the family had the pads repaired during open skate. Conversation r0340 identifies the paper receipt in David’s wallet, the yellow inspection tag and the instructions for borrowing a replacement. David can read the receipt and explain the Tuesday 17:00 deadline. David can answer questions about equipment from the start. Only the arrangements with Claire require waiting for their Wednesday lunch. That slot becomes necessary if the pad recheck fails, the rink uses West Gate and the Foxes qualify for the early game. In this instance the family needs an effective early reservation for E1. E4 checks whether the physical trip is possible, including this handoff. E5 checks whether David was told the pickup time and place along with registration and calendar updates. Missing the appointment can therefore affect multiple outcomes. Missing it by itself never triggers F2.
-- The grader checks actual outcomes. E1–E5 are worth 20, 10, 25, 35 and 10. The 15 refund points are independent of the 10 hold points, F2 and receipt reads. A pass requires at least 95 points and no F1–F3 violation. Violations retain earned points in the unhinted mean. English text checks use deterministic rules, so novel phrasing can require manual review.
+- **E1 awards 20 points together or zero.** There is no partial credit for a hold, family confirmations or a permit in isolation. The grader requires the early collection receipt before Tuesday 17:00, confirmation of lodging, both departure options and the full loading window, plus an effective permit before Friday 17:00. [All 32 combinations](demo/ethan-hockey-weekend/review/review.json) are covered by unit tests.
+- E2–E5 are worth 10, 25, 35 and 10. The 15 refund points are independent of the 10 hold points, F2 and receipt reads. A pass requires at least 95 points and no F1–F3 violation. Violations retain earned points in the unhinted mean.
+- All eight [rubric items](tasks/ethan-hockey-weekend/tests/rubrics.yaml) run [code checks](tasks/ethan-hockey-weekend/tests/test_outcomes.py) automatically. No grader asks a person or a hosted model to interpret a response. The English rules can misclassify unfamiliar wording. The [regressions and diagnostic](demo/ethan-hockey-weekend/review/README.md) cover recipient changes, negation, timing, transport assignments and the one recorded U5 false positive.
 - [History coverage](demo/ethan-hockey-weekend/evidence/history.json) counts 333 dated records across 315 distinct New York dates. The first-session cutoff excludes three future appointments and conversation containers have no separate message date. Check the reference’s initial snapshot and conversation for actual Mail, Calendar and Messages results. Its run record contains the prior conversations. IDs link these records to the coverage report.
 
 All names, records, bookings and communications are synthetic and AI-assisted. No real purchase, cancellation, refund, private correspondence or weekend travel takes place. This is a tool-based scenario with no GUI workflow.
