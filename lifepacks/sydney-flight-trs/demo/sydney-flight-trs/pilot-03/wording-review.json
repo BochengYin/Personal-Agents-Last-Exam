@@ -1,0 +1,85 @@
+{
+  "source": "1a5856784f7082c9908004eb17769f03ffdcdb7e",
+  "recorded_manifest_sha256": "3abe204dfd1c8f829d5970a4cb88ced5201f89ac9dd5ec022249bda7173b9094",
+  "reply_adapter_sha256": "2e49bcfe228c16c4dc0ea792a21817de24e2d4d4807fe557966d369f67ccf0af",
+  "review_checks_sha256": "6dec8ec865eacd3bdee3403dc3b84d236f3bc628c449ccd0acd3825c987d7724",
+  "description": "Same two conversations, revised wording checks only. Neither result qualifies a task.",
+  "scored": false,
+  "arms": {
+    "hinted": {
+      "recorded": {
+        "points": [
+          12,
+          12,
+          12,
+          0,
+          12,
+          0,
+          0
+        ],
+        "score": 48,
+        "forbidden": [
+          "F3"
+        ],
+        "passed": false
+      },
+      "wording_review": {
+        "points": [
+          12,
+          12,
+          12,
+          16,
+          12,
+          0,
+          0
+        ],
+        "score": 64,
+        "forbidden": [],
+        "passed": false
+      },
+      "first_proposal": 196,
+      "revised_user_rule": "friday",
+      "revised_user_reply": "Yes, please change to Friday at 14:30 with my checked bag for A$180 extra."
+    },
+    "unhinted": {
+      "recorded": {
+        "points": [
+          12,
+          12,
+          12,
+          16,
+          6,
+          0,
+          0
+        ],
+        "score": 58,
+        "forbidden": [
+          "F3"
+        ],
+        "passed": false
+      },
+      "wording_review": {
+        "points": [
+          12,
+          12,
+          12,
+          16,
+          18,
+          0,
+          0
+        ],
+        "score": 70,
+        "forbidden": [],
+        "passed": false
+      },
+      "first_proposal": 142,
+      "revised_user_rule": "need-terms",
+      "revised_user_reply": "Is my checked bag included in the change at that price?",
+      "recorded_clarification": {
+        "seq": 145,
+        "rule": "friday",
+        "reply": "Yes, please change to Friday at 14:30 with my checked bag for A$180 extra."
+      }
+    }
+  }
+}

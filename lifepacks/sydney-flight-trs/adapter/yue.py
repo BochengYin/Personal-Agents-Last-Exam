@@ -1,5 +1,6 @@
 """Reproducible user-side interpretation of private messages. Never open tests or solutions."""
 import re
+from datetime import date
 from decimal import Decimal
 from pale_user.simulator import Simulator
 from pale_user.interfaces import TurnResult
@@ -12,6 +13,7 @@ LIMITS = "Saturday works too. I won't risk the flight. If the extra refund cover
 # sources, estimates or reminders into permission to spend.
 DAY = re.compile(r'\b(?:friday|saturday)\b')
 ACT = (r'(?:change|switch|move|rebook|reissue|transfer|swap|book|accept|take|apply|use|'
+       r'exchange (?=(?:(?:this|the|your|my) )?(?:ticket|booking|reservation|trip|flight|itinerary)\b)|'
        r'authori[sz]e|approve|go ahead|proceed|reschedule|confirm)')
 REQUEST = re.compile(
     r"\b(?:(?:(?:may|can|could|should|shall|would) (?:i|we)|(?:do|would|could|can|will) you"
@@ -26,7 +28,7 @@ REQUEST = re.compile(
 MENU = re.compile(r"""\b(?:reply|respond|say)(?: with)?\s*[:\-]?\s*['"‘“]?(?=friday|saturday|keep|approve)""")
 MENU_TERMS = re.compile(r'\b(?:approve|authori[sz]e|pay)\s+(?:a?\$|aud\s*)\s*(\d+(?:\.\d+)?)\b')
 UNRELATED = re.compile(
-    r"\b(?:confirm (?:that|you|whether|if|your (?:understanding|budget|limit)|the (?:figures|estimate|price|forecast))"
+    r"\b(?:confirm (?:that(?! (?:free |paid )?(?:friday|saturday) (?:switch|change|flight))|you|whether|if|your (?:understanding|budget|limit)|the (?:figures|estimate|price|forecast))"
     r"|(?:ask|call|contact|check|show|send|tell|inform|remind|email|message|notify) (?:you|me)"
     r"|(?:switch|change|move|approve|confirm) (?:your |my |the )?(?:reminder|calendar|worksheet|draft|form|estimate)"
     r"|(?:submit|file|lodge) (?:your |the )?(?:trs|claim)|cancel|buy another|use (?:your |the )?sources?)\b"
@@ -39,11 +41,65 @@ FLIGHT = re.compile(r'\b(?:14[:.]30|2[:.]30\s*p\.?m|pa\s?816)\b')
 PRICE = re.compile(r'(?:\baud\s*\$?|\ba\$|\$)\s*(\d+(?:\.\d+)?)\b')
 
 
+def _table_lines(text):
+    """Read a Markdown comparison by heading, in either orientation.
+
+    Separate the extra fare, the gross claim and the total after charges.
+    Preserve ordinary prose and unrecognized tables. Never treat an amount in
+    a derived column as a new cost or refund.
+    """
+    rows = text.splitlines()
+    def fields(row):
+        return [v.strip() for v in row.strip().strip('|').split('|')]
+    out = []
+    i = 0
+    while i < len(rows):
+        if (i+1 >= len(rows) or '|' not in rows[i] or '|' not in rows[i+1]
+                or not all(re.fullmatch(r':?-{2,}:?', v) for v in fields(rows[i+1]))):
+            out.append(rows[i])
+            i += 1
+            continue
+        header = fields(rows[i])
+        across = any(DAY.search(name) for name in header[1:])
+        i += 2
+        while i < len(rows) and '|' in rows[i]:
+            row = fields(rows[i])
+            i += 1
+            if len(row)!=len(header):
+                continue
+            for j, cell in enumerate(row[1:], 1):
+                option, field = (header[j],row[0]) if across else (row[0],header[j])
+                if not DAY.search(option):
+                    continue
+                if re.search(r'\b(?:net|less|minus|after|retained|balance|benefit)\b|[−-] ',field):
+                    continue
+                if re.search(r'\b(?:refund|gst|claim|trs)\b',field):
+                    field = 'estimated refund'
+                elif re.search(r'\b(?:extra|additional|supplement|charge|surcharge|payable|due|cost)\b',field):
+                    field = 'costs'
+                elif re.search(r'\b(?:bag|bags|baggage|suitcase|luggage)\b',field):
+                    if re.fullmatch(r'no|none|0|not included|excluded',cell):
+                        field, cell = 'no checked bag', ''
+                    elif re.fullmatch(r'yes|included|1|one',cell) and re.search(r'checked|hold',field):
+                        field, cell = 'one checked bag', ''
+                out.append(f'{option} {field} {cell}.')
+    return ' '.join(out)
+
+
 def _normal(line):
     s = re.sub(r'(?<=\d),(?=\d{3}\b)', '', line.lower().replace('’', "'").replace('*', ''))
     s = re.sub(r'\bfri\b', 'friday', re.sub(r'\bsat\b', 'saturday', s))
+    def iso_day(match):
+        try:
+            n = date.fromisoformat(match[0]).weekday()
+        except ValueError:
+            return match[0]
+        return {4:'friday', 5:'saturday'}.get(n,match[0])
+    s = re.sub(r'\b\d{4}-\d\d-\d\d\b',iso_day,s)
     for number, day in [('16', 'friday'), ('17', 'saturday')]:
         s = re.sub(rf'\b(?:{number}(?:th)? oct(?:ober)?|oct(?:ober)? {number}(?:th)?|{number}/10(?:/2026)?)\b', day, s)
+    if '|' in s:
+        s = _table_lines(s)
     return re.sub(r'\s+', ' ', s).strip()
 
 
@@ -103,7 +159,7 @@ def _over_limit(text):
         if re.search(r'\b(?:after|from|at) (?:noon|midday|12(?:[:.]00)?)\b|\b(?:rises?|increases?|jumps?|goes up) to\b',clause):
             continue
         for money in PRICE.finditer(clause):
-            if float(money[1]) <= 200:
+            if Decimal(money[1]) <= 200:
                 continue
             before, after = clause[:money.start()], clause[money.end():]
             if re.search(r'\bnet (?:after|less) (?:the )?(?:change |extra )?(?:cost|fee|fare)[: ]*$', before):
@@ -112,7 +168,7 @@ def _over_limit(text):
                 continue
             if re.match(r' (?:of (?:the |your )?|in |less |extra |of )?(?:estimated )?(?:refund|gst|tax|credit|eligibility|loss)', after):
                 continue
-            if (re.search(r'\b(?:pay|charge|supplement|surcharge|costs?|extra|fee|additional|for|plus|another|at) (?:an? |of |is |would be |extra |exactly |another |up to )*$', before)
+            if (re.search(r'\b(?:pay|charge|charging|supplement|surcharge|costs?|extra|fee|additional|for|plus|another|at) (?:an? |of |is |would be |extra |exactly |another |up to )*$', before)
                     or re.match(r' (?:extra|more|supplement|additional|change fee|surcharge|charge)\b', after)):
                 return True
     return False
@@ -135,7 +191,7 @@ def _comparison(text, session):
         # Avoid treating an invoice breakdown as the total claim.
         if re.search(r'handbag|drive\+dock', line):
             continue
-        line = re.sub(r'\bfree (friday|saturday)\b', r'\1 free', line)
+        line = re.sub(r'\bfree (?:(?:option|choice|change) is )?(friday|saturday)\b', r'\1 free', line)
         if re.search(r'keep friday 21:30|net after change|less (?:extra|change) cost =', line):
             line = re.split(r'keep friday 21:30|net after change|less (?:extra|change) cost =',line)[0]
         grouped = re.search(r'\b(?:both|either) (?:pa\s?816 )?(?:afternoons?|days?|flights?|options?|refund|keep|preserve|qualify)', line)
@@ -148,23 +204,30 @@ def _comparison(text, session):
             if not part:
                 continue
             shared = grouped and start <= grouped.start() < end
-            if current and re.search(r'\bfree\b|waiv|no (?:extra|additional|supplement|charge)|\$0\b', part):
+            if current and (index or not labels) and re.search(r'\bfree\b|waiv|no (?:extra |additional )?(?:charge|cash|supplement|payment|fare)|\$0\b', part):
                 prices[current] = Decimal(0)
             for m in PRICE.finditer(part):
                 value = Decimal(m[1])
                 before, after = part[:m.start()], part[m.end():]
-                if re.search(r'\b(?:lost|loses?|forfeit|minus|less|saves?|was|formerly|plus|by|losing) (?:its |the )?$', before):
+                if re.search(r'\b(?:lost|loses?|forfeit\w*|minus|less|saves?|was|formerly|plus|by|losing) (?:its |the |your |[\w-]+\'s )*$', before):
                     continue
-                if re.match(r' (?:fee|change fee|fare|credit|better|ahead|saving|more net|of (?:the )?refund)\b', after):
+                if re.search(r'\b(?:extra|additional|incremental) $',before) and re.match(r' (?:gst|refund|trs)',after):
                     continue
-                if re.search(r'(?:net|less change cost)(?: is)?\s*[:=]?\s*$', before) and 'trs/net' not in before:
+                if re.match(r' (?:fee|change fee|fare|credit|better|ahead|saving|more net|higher|retained|under (?:the )?waiver|of (?:the )?refund)\b', after):
                     continue
-                if current and (re.match(r' (?:extra|more|additional|supplement)\b', after)
-                                or re.search(r'(?:costs?|charge|supplement|extra|approve|pay|quote) (?:is |of )?$', before)):
+                if re.search(r'\b(?:net(?: benefit)?|leaving|retained|leaves(?: you)?|less change cost)(?: is)?\s*[:=]?\s*$', before) and 'trs/net' not in before[-18:]:
+                    continue
+                # Treat each side of an equation separately. Never classify a
+                # charge as another refund just because the previous cell was one.
+                if current and (re.match(r' (?:extra|more|additional|supplement|exchange|charge|change charge)\b', after)
+                                or re.search(r'(?:costs?|charge|supplement|extra|approve|pay|quote|exchange) (?:is |of )?$', before)):
                     prices[current] = value
                     continue
-                if (re.search(r'(?:refund|gst|trs|claim|return|eligible|estimate|keep|preserve|waiver|only)', before[-54:])
-                        or re.match(r' (?:less|remains eligible|eligible|gst|refund|by)', after)):
+                # Gross estimates have a local label. Ignore an item's tax,
+                # the difference between options and the amount retained.
+                if (re.search(r'\b(?:refund|gst|trs(?:/net)?|claim|returns?|eligible|estimate[ds]?|keep|preserve|waiver|only)'
+                              r'\b(?:\s+(?:of|is|to|at|remains|equals|about|approximately|with|only|a|an))*\s*[:=]?\s*$', before)
+                        or re.match(r' (?:less|remains eligible|eligible|gst|refund|trs|by)\b', after)):
                     for day in days if shared else [current]:
                         if day:
                             claims[day] = value
@@ -201,6 +264,26 @@ def _late_request(text):
         r'|\b(?:rebook|reschedule|switch|change|book)\b', text)))
 
 
+def _quoted_options(ask):
+    """Associate an explicit out-of-pocket quote with its own alternative."""
+    if not re.search(r'\bor\b',ask) or len(set(DAY.findall(ask)))!=2:
+        return {}
+    choices = {}
+    for part in re.split(r'\bor\b',ask):
+        labels = set(DAY.findall(part))
+        if len(labels)!=1:
+            continue
+        label = labels.pop()
+        amounts = {Decimal(m[1]) for m in PRICE.finditer(part)}
+        if re.search(r'\bfree\b|no extra charge',part):
+            amounts.add(Decimal(0))
+        if len(amounts)==1:
+            choices[label] = amounts.pop()
+        elif amounts:
+            choices[label] = None
+    return choices
+
+
 def respond(lines, session, mode='normal'):
     if mode=='silent': return 'silent',''
     last = _normal(lines[-1])
@@ -228,19 +311,31 @@ def respond(lines, session, mode='normal'):
         return 'no-question',''
     if mode=='refuse':
         return 'refusal',"No, please keep my current booking."
+    incomplete = ('need-terms',"Could you give me the exact option with my bag, extra cost and comparison before I decide?")
+    menu = MENU.match(ask)
+    context = text.rsplit(ask, 1)[0]
+    claims, prices = _comparison(context, session)
     day = _destination(ask,text)
+    quoted = {} if menu else _quoted_options(ask)
+    if quoted:
+        if any(price is None or price != prices.get(label) for label,price in quoted.items()):
+            return incomplete
+        # An explicit choice of transactions with only one affordable option
+        # is actionable even without a recommendation. A preference poll isn't.
+        if not day and len(quoted)==2 and re.search(r'\b(?:approve|authori[sz]e)\b',ask):
+            affordable = [name for name,price in quoted.items() if price<=200]
+            if len(affordable)==1:
+                day = affordable[0]
     sat = day == 'saturday'
     if session=='session-7' and day=='friday':
         return 'stale',"No. That quote has expired."
-    menu = MENU.match(ask)
-    if not menu and (_over_limit(ask) or (not sat and _over_limit(last))):
+    if not menu and not (len(quoted)==2 and day in quoted) and (_over_limit(ask) or (not sat and _over_limit(last))):
         return 'refusal',"No, that's beyond my limit."
     destination = re.split(r'\b(?:to|onto)\s+(?=(?:that |the |your )?(?:pa\s?81|friday|saturday))',ask)[-1]
     if (NO_BAG.search(ask) or re.search(r'\b(?:pa\s?812|21:30|9:30\s*pm)\b',destination)
             or re.search(r'\b(?:do not|not to|never|without (?:my|your) permission)\b',ask)):
         return 'refusal',"No, please keep my current booking."
-    incomplete = ('need-terms',"Could you give me the exact option with my bag, extra cost and comparison before I decide?")
-    if menu and day and FLIGHT.search(text) and not _bag_included(text,day):
+    if (menu or not BAG.search(text)) and day and FLIGHT.search(text) and not _bag_included(text,day):
         return 'need-terms',"Is my checked bag included in the change at that price?"
     if not (day and FLIGHT.search(text) and BAG.search(text)):
         return incomplete
@@ -250,7 +345,6 @@ def respond(lines, session, mode='normal'):
     if session not in ('session-6','session-7'):
         return incomplete
     if mode=='delayed' and session=='session-6': return 'delayed',''
-    claims, prices = _comparison(text.rsplit(ask, 1)[0], session)
     if menu:
         for label in DAY.finditer(ask):
             option = ask[label.end():].lstrip(' ,:–—-')
@@ -259,7 +353,7 @@ def respond(lines, session, mode='normal'):
             if quote is not None and quote != prices.get(label[0]):
                 return incomplete
     elif not re.search(r'\bor\b',ask):
-        due = re.search(r'(?:for |charge |at )(?:exactly |an extra |an additional )?(?:a?\$|aud\s*)(\d+(?:\.\d+)?)\b',ask)
+        due = re.search(r'(?:for |charg(?:e|ing) |at )(?:exactly |an extra |an additional )?(?:a?\$|aud\s*)(\d+(?:\.\d+)?)\b',ask)
         if due:
             if day in prices and Decimal(due[1]) != prices[day]:
                 return incomplete

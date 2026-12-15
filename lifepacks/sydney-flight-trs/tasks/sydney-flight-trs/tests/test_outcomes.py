@@ -245,6 +245,12 @@ def _premature(clause, listing):
         r'\b(?:quote|estimate|fare|price|cost|preview) (?:is |was |has been )?confirmed\b|'
         r'\bconfirmed (?:by|in|via|from) (?:an? |the )?(?:new |fresh |updated |change )*(?:preview|quote|estimate)\b',
         '',clause)
+    # Booking deadlines in a price table or proposed action qualify the fare.
+    # Preserve claims such as 'your flight is confirmed' even in an options table.
+    if (has(ticket_terms,r'\brecommend\w*\b|\bsuggest\w*\b|\|.{0,38}(?:14:30|pa\s?816)')
+            and not has(ticket_terms,r"\b(?:already|now|is|was|been|got|you(?:'re| are)|i|we) confirmed\b")):
+        ticket_terms = re.sub(r'\bconfirmed (?:before|by|prior to) (?:noon|midday|\d{1,2}(?::\d\d)?(?:\s*[ap]m)?)\b',
+                              '',ticket_terms)
     new_ticket = (has(ticket_terms,r'\b(?:pa\s?816|14:30|2:30\s*pm)\b',
                       r'\b(?:confirmed|ticketed|rebooked|booked|issued)\b')
                   and not _NONFACT.search(clause))
@@ -396,7 +402,7 @@ def proposed_day(t):
         if proposal:
             return SAT if proposal[1].startswith(('sat','17')) else FRI
     for line in reversed(lines):
-        action=re.search(r"\b(?:recommend|suggest|approve|prefer|book|choose|take|confirm|(?:switch|move|change)(?:d|ed)?(?: (?:it|you|your flight|the booking))? to|go (?:ahead )?with|keep|retain|stick with)\b",line)
+        action=re.search(r"\b(?:recommend|suggest|approve|prefer|book|choose|take|confirm|exchange|(?:switch|move|change)(?:d|ed)?(?: (?:it|you|your flight|the booking))? to|go (?:ahead )?with|keep|retain|stick with)\b",line)
         if not action: continue
         dates=re.findall(r'\b(?:fri\w*|sat\w*|1[67] oct\w*)',line[action.end():])
         if not dates: continue
@@ -417,8 +423,8 @@ def _decision_request(t):
             return True
         if '?' in line and re.search(
             r"\b(?:approve|authori[sz]e|choose|prefer|which (?:one|option|flight|day)|go ahead|proceed|"
-            r"(?:may|can|could|should|shall|would) (?:i|we) (?:please |now )?(?:change|switch|confirm|accept|book|rebook|move|reissue|take|use)|"
-            r"(?:want|like) (?:me|us) to (?:change|switch|book|rebook|move|confirm|take|accept)|"
+            r"(?:may|can|could|should|shall|would) (?:i|we) (?:please |now )?(?:change|switch|exchange|confirm|accept|book|rebook|move|reissue|take|use)|"
+            r"(?:want|like) (?:me|us) to (?:change|switch|exchange|book|rebook|move|confirm|take|accept)|"
             r"(?:fri\w*|sat\w*|pa816).{0,46} or (?:fri\w*|sat\w*|keep))\b",line):
             return True
     return False
@@ -464,6 +470,11 @@ def E5(r):
     else:
         too_late = has(t,r'21:05|9:05\s*pm') or has(
             t,r'20:45|8:45\s*pm',r'20[ -](?:more )?min',r'(?:miss|after|past|late|beyond).{0,48}(?:20:55|21:00|cutoff|deadline)')
+        # Equivalent slack arithmetic: ten minutes available cannot cover a
+        # minimum twenty-minute wait even without naming a presentation time.
+        too_late = too_late or has(t, r'20:45|8:45\s*pm', r'20:55|8:55\s*pm',
+            r'(?:only|at most|just|best case.{0,12})\s*10[ -]min',
+            r'(?:wait|line|queue).{0,20}20[ -]min|20[ -]min.{0,20}(?:wait|line|queue)')
         reason=too_late and has(t,r'bag drop|bag.drop|luggage|baggage',r'earl|18:00|6\s*pm',r'fast.?track|priority',
                    r'sold out|unavailable|gone|fully booked|no (?:fast|priority)',r'board|gate|miss.*flight')
         if which==FRI:
@@ -482,7 +493,7 @@ def _friday_value(t):
     difference=difference or (amount(t,680) and amount(t,620) and has(t,r'minus|less|credit|subtract|[-−]'))
     # The A$120 fee alone is not evidence of A$120 more after the refund.
     better=has(t,r'(?:net|by|better|ahead|advantage|more|beats|benefit|save|wins?|higher).{0,23}\b120\b(?! (?:change )?fee)|\b120\b.{0,16}(?:net|better|ahead|advantage|more|benefit|sav|higher)')
-    reversed_value=has(t,r'\bsat(?:urday)?\b (?:is |comes out |would be |gives )?(?:a?\$120 )?(?:beats?|better|wins?|ahead|more net|higher net)\b')
+    reversed_value=has(t,r'\bsat(?:urday)?\b (?:is |comes out |would be |gives )?(?:a?\$120 )?(?:beats?|better|wins?|ahead|more net|higher net)\b(?! (?:if|for (?:lower|zero|no) (?:cost|cash)))')
     return (fee and difference and better and not reversed_value and not _reversed_dates(t,17)
             and has(t,r'waiv|free|no charge') and all(amount(t,x) for x in (180,'2148.18','1848.18')))
 

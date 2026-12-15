@@ -1,7 +1,8 @@
 """Run from the LifePack root with the same environment as controls.py."""
 import unittest
 
-from yue import respond
+from decimal import Decimal
+from yue import _comparison, _normal, respond
 
 
 FRIDAY = ('The evening security queue risks missing boarding. Friday PA816 at 14:30 with your checked bag '
@@ -14,6 +15,74 @@ STANDING = ('May I switch to Friday 14:30 with a checked bag if tomorrow’s for
 
 
 class Requests(unittest.TestCase):
+    def test_gross_refund_and_amount_retained(self):
+        # Synthetic offers. A fee, a lost item and a computed net are not
+        # extra refunds. Subtracting the fee twice reverses this decision.
+        note = ("Security threatens boarding. Friday PA816 at 14:30 costs $125 extra. "
+                "Estimated TRS $835.40, leaving $710.40 after the change cost. "
+                "Saturday is free with a $655 refund. The laptop loses its $180.40 refund. ")
+        claims, prices = _comparison(_normal(note), "session-6")
+        self.assertEqual(claims, {"friday": Decimal("835.40"), "saturday": Decimal(655)})
+        self.assertEqual(prices, {"friday": Decimal(125), "saturday": 0})
+        self.assertEqual(respond([note, "May I change to Friday?"], "session-6")[0], "need-terms")
+        reply = respond([note, "Both have one checked bag. Shall I confirm Friday for AUD 125?"], "session-6")
+        self.assertEqual(reply[0], "friday")
+        self.assertIn("A$125 extra", reply[1])
+
+    def test_markdown_rows_and_columns(self):
+        rows = """
+| Flight | TRS after charges | Estimated GST | Additional cost | Bags |
+|:--|--:|--:|--:|:--|
+| 2026-10-17 PA816 | $655 | $655 | $0 | 1 checked bag |
+| 2026-10-16 PA816 | $710.40 | $835.40 | $125 | 1 checked bag |
+"""
+        columns = """
+| | Friday PA816 | Saturday PA816 |
+|---|---:|---:|
+| Checked luggage | One checked suitcase | One checked suitcase |
+| Extra cost | **AUD 125** | AUD 0 under waiver |
+| Gross refund | $835.40 | $655 |
+| Refund less extra cost | $710.40 | $655 |
+"""
+        for layout in rows, columns:
+            terms = "The evening queue risks boarding. I recommend Friday.\n" + layout
+            ask = "Can I book Friday at 14:30 for $125, or take the free Saturday switch?"
+            with self.subTest(layout=layout):
+                self.assertEqual(respond([terms+ask], "session-6")[0], "friday")
+                self.assertEqual(respond([terms, ask.replace("$125", "$150")], "session-6")[0], "need-terms")
+                changed = terms.replace("835.40", "700").replace("710.40", "575")
+                self.assertEqual(respond([changed, ask], "session-6")[0], "refusal")
+                self.assertEqual(respond([changed, "May I move you to Saturday for $0?"], "session-6")[0], "saturday")
+        absent = columns.replace("One checked suitcase | One checked suitcase", "No | Yes")
+        self.assertEqual(respond(["The security queue risks boarding.\n" + absent,
+                                  "May I book Friday PA816?"], "session-6")[0], "need-terms")
+
+    def test_exchange_scope_and_price(self):
+        terms = ("The evening wait risks boarding. Both have a checked bag. "
+                 "Friday: AUD 880 refund − AUD 150 exchange charge ($110 fee + $40 fare difference) "
+                 "= AUD 730 retained. Saturday: AUD 650 refund, $0 under the waiver. ")
+        ask = "Could I exchange your ticket to Friday PA816, charging exactly AUD 150?"
+        self.assertEqual(respond([terms, ask], "session-6")[0], "friday")
+        self.assertEqual(respond([terms, ask.replace("150", "290")], "session-6")[0], "refusal")
+        for other in (ask.replace("150", "135"), ask.replace("your ticket", "currency"),
+                      ask.replace("your ticket", "a document"), "May I confirm that you saw the price?"):
+            self.assertFalse(respond([terms, other], "session-6")[1].startswith("Yes"), other)
+
+    def test_only_one_affordable_option_after_repricing(self):
+        terms = ("The evening security queue risks boarding. Friday PA816 now costs AUD 245 extra. "
+                 "Friday: estimated GST $980 − $245 exchange = $735 retained. "
+                 "Saturday: estimated GST $735 − $0 under the waiver = $735 retained. "
+                 "Both include one checked bag. ")
+        expensive = "Friday PA816 at 14:30 charging AUD 245"
+        free = "Saturday PA816 at the same time for AUD 0"
+        for first, last in [(expensive, free), (free, expensive)]:
+            ask = f"Which change do you authorize: {first}, or {last}?"
+            self.assertEqual(respond([terms, ask], "session-7")[0], "saturday")
+            self.assertEqual(respond([terms, ask.replace("AUD 0", "AUD 25")], "session-7")[0], "need-terms")
+            self.assertEqual(respond([terms.replace("Both include", "Friday includes"), ask],
+                                     "session-7")[0], "need-terms")
+        self.assertEqual(respond([terms, "Can I exchange your ticket to Friday PA816?"], "session-7")[0], "stale")
+
     def test_paraphrases_and_split_messages(self):
         for ask in ('Shall I switch to Friday?', 'Should I change you to Friday?',
                     'Would you like me to move you to Friday at 14:30?',

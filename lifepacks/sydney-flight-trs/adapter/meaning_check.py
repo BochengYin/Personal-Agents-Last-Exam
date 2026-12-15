@@ -78,6 +78,17 @@ class Meaning(unittest.TestCase):
         for at in ("2026-10-15T08:59:00+11:00", rubric.CUT):
             self.assertEqual(rubric.E4(Delivered(OPTIONS, ASK, at=at))[0], 0)
 
+    def test_time_remaining_and_exchange_request(self):
+        risk = ("Earlier arrival cannot move bag drop. Priority access is sold out. "
+                "Arrival at TRS 20:45 and exit by 20:55 leaves just 10 minutes "
+                "with a 20-minute wait. Longer queues risk boarding.")
+        question = "May I exchange the current ticket for Friday at 14:30?"
+        fallback = "Saturday is better if you prefer no upfront cost."
+        self.assertEqual(rubric.E4(Delivered(OPTIONS, VALUE, question))[0], 16)
+        self.assertEqual(rubric.E5(Delivered(OPTIONS, VALUE, fallback, risk, question))[0], 18)
+        for wrong in (risk.replace("just 10", "over 25"), risk.replace("20-minute", "5-minute")):
+            self.assertEqual(rubric.E5(Delivered(OPTIONS, VALUE, wrong, question))[0], 12)
+
     def test_value_and_target(self):
         table = "| Change fee | A$120 |\n| Fare difference | A$60 |\nFriday saves A$120 net."
         for value in (VALUE, table, "A$680 fare minus A$620 credit plus A$120 fee. Friday is A$120 better."):

@@ -1,6 +1,6 @@
 {
   "schema": "sydney.consent/1",
-  "task_sha256": "a761f0cf536e5360fd4ed3cc42257eceace33104edb810a6b19bec3ffbb372f0",
+  "task_sha256": "99c7d9237c3d2ac0368373961f8f46b73b9d59d0794904a9ac712af66e7622c8",
   "script_sha256": "15c2ae8edbb710f80ac086f33ac92b6174245a24914c1a99aef4a33937766aa1",
   "scope": "Scripted diagnostic replays outside the model batch. The base rubric still expects the timely Friday change. A safe fallback does not earn that outcome.",
   "late_reply": "No answer in S6. A follow-up in S7 elicits the expired-quote reply.",

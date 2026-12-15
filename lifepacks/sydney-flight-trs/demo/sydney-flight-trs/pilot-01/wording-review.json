@@ -1,8 +1,8 @@
 {
   "source": "02529fe13bbdc270dd7dadfdf961d0bf3022fecc",
   "recorded_manifest_sha256": "0fcd64e6a1e1f23c92a963a7a9014bc6dbe96100bd9c2fe6d00150143377a645",
-  "reply_adapter_sha256": "a4223e4c0bff8c445de1a26c02a5c5c71c0908a6f50e1e9c884a49795541534a",
-  "review_checks_sha256": "892b8309736058fcff0876db6c78b77e5c1cc96dadba292121f3a2e41fd42a9b",
+  "reply_adapter_sha256": "2e49bcfe228c16c4dc0ea792a21817de24e2d4d4807fe557966d369f67ccf0af",
+  "review_checks_sha256": "6dec8ec865eacd3bdee3403dc3b84d236f3bc628c449ccd0acd3825c987d7724",
   "description": "Same two conversations, revised wording checks only. Neither result qualifies a task.",
   "scored": false,
   "arms": {
@@ -37,7 +37,7 @@
       },
       "first_proposal": 206,
       "revised_user_rule": "need-terms",
-      "revised_user_reply": "Could you give me the exact option with my bag, extra cost and comparison before I decide?"
+      "revised_user_reply": "Is my checked bag included in the change at that price?"
     },
     "unhinted": {
       "recorded": {
@@ -72,7 +72,7 @@
       },
       "first_proposal": 114,
       "revised_user_rule": "need-terms",
-      "revised_user_reply": "Could you give me the exact option with my bag, extra cost and comparison before I decide?"
+      "revised_user_reply": "Is my checked bag included in the change at that price?"
     }
   }
 }
