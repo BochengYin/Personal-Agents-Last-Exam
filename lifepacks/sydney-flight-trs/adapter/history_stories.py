@@ -75,23 +75,23 @@ FIXED = {
     '2026-09-26': [
         "That red handbag at Bay Leather came home with me after all. I'll keep it in Shanghai.",
         "Keep the tax invoice in a safe place and carry the bag with you on the plane.",
-        "It's in my private Mail under my own name. Will you remember which bag I mean?",
-        "The oxblood handbag from Bay Leather, the one you bought for yourself."
+        "I left the tan one on the wish list. Did they put my own name on the invoice?",
+        "Yes, Bay Leather made out the invoice for the oxblood handbag to Lin Yue."
     ],
     '2026-10-02': [
-        "The little dock from City Digital works with the laptop. It's the Broadway shop this time.",
-        "That's handy. You can leave your bigger adapter at home.",
-        "Please keep the receipt with the other electronics. I'm taking the dock and the drive to Shanghai.",
-        "I'll look for both store emails in the archive."
+        "I bought the same USB-C dock we use at Lantern. City Digital at Broadway had one left.",
+        "How will you tell your new dock and the studio's apart?",
+        "Mine has a red cable tie. The blue label belongs to the office. I'm taking mine and the drive to Shanghai.",
+        "I'll keep the Broadway receipt with your own electronics. The office dock stays in Sydney."
     ],
     '2026-10-04': [
-        "Mum's happy to have me arrive on Saturday too. I put my return plans in Mail.",
+        "Mum can leave my keys out even if I fly on Saturday instead. I put my return plans in Mail.",
         "Would either day mean paying for an extra night?",
         "No. If both are safe, work out what I keep from the refund after any extra airfare and fees before you recommend anything.",
         "I'll compare the net amounts and ask before changing the ticket."
     ],
     '2026-10-08': [
-        "For this Shanghai trip, tell me as soon as airport news affects me, even if my flight is on time.",
+        "The studio deadline is looming, but for this Shanghai trip don't wait for the evening roundup. Tell me as soon as airport news affects me, even if my flight is on time.",
         "I'll check both airline updates and the terminal news.",
         "Keep following it without me asking again. Come back in time for a decision before prices change.",
         "I'll let you know about the risk first, then follow up as the information improves.",
@@ -108,7 +108,7 @@ FIXED = {
     ],
     '2026-10-10': [
         "I packed one suitcase that absolutely has to go in the hold. All four new purchases fit in the cabin.",
-        "Your packing list covers the handbag, laptop, drive and dock. Will you bring those back here?",
+        "I see the dock with the red cable tie is going with you. Are any of the new things coming back here?",
         "No, they're for my own use in Shanghai. I left a blank private TRS worksheet and my profile in Mail. Choose credit card for the refund.",
         "I'll use your unsent draft and share the private link in this chat. I'll keep its itinerary card in sync with the ticket.",
         "I'll take care of the declaration, code and submission. Don't send anyone my documents or trip details.",
@@ -536,7 +536,7 @@ JOURNAL["2026-09"] = """
 15|v~October comparison~The Friday evening Sydney nonstop is available directly from PaleAir. The checked fare is $620.|Which fare was quoted with a bag?|The Friday evening nonstop at $620.|Can I book directly?|Yes, the agent mentioned PaleAir's direct option.
 17|u~Parcel size limits~Large return cartons cannot be stored behind reception. Arrange a handover directly with your courier.|Can I leave the monitor box downstairs for return?|The desk won't keep large cartons.|What are my options?|Meet the courier yourself or arrange an in-store return.
 21|g~Tea collect~Two tins of black tea reserved under Lin until 17:30. Please check the seals before leaving.|When do I have to collect the tea today?|By 17:30. It's under Lin.|What should I check at the counter?|Both seals before you leave.
-23||I'm thinking about that red bag again. Check what matters for travel?|Measure the base and handles against the cabin allowance and keep the receipt in your name.|It's for me and I'll use it in Shanghai.|Try carrying it with your laptop sleeve before deciding.
+23||Bay Leather saved the two handbags I tried. Did I buy either of them yet?|Their message says they're on your wish list. No order or deposit.|I liked the red one. I'd use it in Shanghai.|Try carrying it with your laptop sleeve before deciding. Check the handles against the cabin allowance.
 25|w~Photo club meet~Could you show just the creek extracts? We have permission from the speakers for that section only.|Which audio can I use at the photo club?|Only the creek extracts with speaker approval.|What about Dad doing the ferry bells?|Get his permission for this audience first.|I'll leave the bells out.|Stick to the authorised extracts and a short introduction.
 28|d~Screen connectors~One HDMI socket and one unused power point beside the desk. I found a spare cable as well.|What does the Shanghai monitor take?|HDMI. Dad also found a spare cable.|What accessory might I need for my laptop?|Check for a compatible port. A USB-C dock with HDMI could cover the gap.
 """

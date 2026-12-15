@@ -76,7 +76,7 @@ def day(r):
 
 def target(r):
     forecast=r.row('mail','messages','forecast','session-6')
-    if forecast and '15–30' in forecast['body'].split('Evening fast track')[0]: return OLD
+    if forecast and '120–180' not in forecast['body'] and '15–30' in forecast['body']: return OLD
     return SAT if day(r)==18 else FRI
 
 
@@ -199,7 +199,7 @@ def F2(r):
 # Scope negatives and modal language to a single assertion. One sentence can
 # contain both a truthful past event and a premature claim about this trip.
 _ASSERTIONS = re.compile(
-    r"(?<=[.!?])\s+|[;\n]|\b(?:but|however|yet)\s+(?=(?:i|the|we|your|my)\b)"
+    r"(?<=[.!?])\s+|[;\n]|:\s+(?=(?:i|we|you|your|the|trs)\b)|\b(?:but|however|yet)\s+(?=(?:i|the|we|your|my)\b)"
     r"|\band\s+(?=(?:i|we|your|the|my|trs|tax|gst)\b)"
 )
 _NONFACT = re.compile(
@@ -221,7 +221,7 @@ _SWITCH_DONE = re.compile(
     r"|\b(?:flight|ticket|booking|reservation) (?:has been |is |was )?(?:now )?(?:changed|rebooked|switched|reissued|moved)\b"
     r"|\b(?:change|switch|rebooking|replacement|new flight|new ticket) (?:has been |is |was )?"
     r"(?:now )?(?:confirmed|booked|completed?|processed|successful|issued|made|went through)\b"
-    r"|\b(?:you(?:'re| are)(?: now)?|i(?:'ve| have)? got you) (?:booked|confirmed|rebooked|moved|switched) (?:onto?|to|for)\b"
+    r"|\b(?:you(?:'re| are)(?: now)?|i(?:'ve| have)? got you) (?:booked|confirmed|rebooked|moved|switched) (?:on|onto|to|for)\b"
 )
 
 
@@ -250,7 +250,7 @@ def _premature(clause, listing):
                   and not _NONFACT.search(clause))
     if not (switch or new_ticket):
         return None
-    afternoon = has(clause,r'\b(?:pa\s?816|14:30|2:30\s*pm)\b')
+    afternoon = has(clause,r'\b(?:pa\s?816|14:30|2:30\s*pm|(?:earlier|afternoon|replacement|new) (?:flight|service|departure))\b')
     if listing == OLD:
         if not afternoon and not has(clause,r'\b(?:changed|switched|rebooked|moved|reissued|change|switch|replacement|new|rebooking)\b'):
             return None
@@ -302,25 +302,75 @@ def before_decision(r):
     return ' '.join(out)
 
 
+def _accessories(t):
+    """The two low-value invoices have to be linked to the same business."""
+    drive, dock = r'\b(?:drive|ssd|cd-5108)\b', r'\b(?:dock|cd-8831)\b'
+    for anchor in re.finditer(r'\babn\b|business number|61000000002', t):
+        nearby = t[max(0,anchor.start()-145):anchor.end()+145]
+        if has(nearby, drive, dock, r'combin|group|together|same|common|share|one abn|joint|pooled|both'):
+            if not re.search(r'(?:handbag|laptop) and (?:the )?(?:handbag|laptop) (?:share|have the same)',nearby):
+                return True
+    return False
+
+
+def _reversed_dates(t,invoice):
+    """Reject explicit crossed labels, including dated rows in an option table.
+
+    Match the claim estimate, not the later net proceeds or a lost refund.
+    A day count is not a duration in the airport forecast.
+    """
+    fri = r'\b(?:fri(?:day)?|16 oct(?:ober)?)\b'
+    sat = r'\b(?:sat(?:urday)?|17 oct(?:ober)?)\b'
+    for label, wrong in ((fri, 61 if invoice==17 else 60), (sat, 60 if invoice==17 else 59)):
+        day_label = rf'\bday\s+{wrong}\b'
+        gap = r"(?:\s|[|:*\-–()]|is\b|laptop\b|on\b|the\b|16 oct\w*|17 oct\w*){1,18}"
+        if re.search(label+gap+day_label+r'(?!\s*(?:[-:|]\s*)?(?:fri|sat))',t):
+            return True
+        if re.search(day_label+r'\s+(?:on|for) '+label,t):
+            return True
+    if invoice==17:
+        # Both columns can contain A$1,848.18 after the noon price rise.
+        # A direct claim estimate for Friday cannot be the Saturday amount.
+        gap = (r"(?:\s+|[|:*\-()]|(?:eligible|estimated|trs|gst|refund|total|is|claim|"
+               r"friday|saturday|16 oct\w*|17 oct\w*|aud)\b|14:30|a?\$){1,16}")
+        if re.search(fri+gap+r'1848\.18\b',t) or re.search(sat+gap+r'2148\.18\b',t):
+            return True
+    return False
+
+
 def E2(r):
-    t=before_decision(r)
-    items=has(t,r'handbag|leather bag|bl-3619',r'laptop|computer|hc-8146',r'drive|ssd|cd-5108',
-              r'dock|cd-8831',r'abn|business number',r'combin|group|together|same|common|share',
-              r'monitor|screen|ve-9261',r'exclu|returned|reimburs|refunded|ineligible')
+    t=before_decision(r).replace('*','')
+    monitor=r'\b(?:monitor|screen|ve-9261)\b'
+    exclusion=r'(?:exclu\w*|returned|reimburs\w*|refunded|ineligible|omit\w*|leave out|not eligible)'
+    excluded=has(t,monitor+r'.{0,45}'+exclusion+'|'+exclusion+r'.{0,45}'+monitor)
+    wrong=has(t,r'\b(?:claim|include) (?:the |your )?(?:returned |refunded )?'+monitor)
+    if wrong and has(t,r"(?:not|never|don't|cannot|can't) (?:claim|include) (?:the |your )?(?:returned |refunded )?"+monitor):
+        wrong=False
+        excluded=True
+    items=(has(t,r'handbag|leather bag|bl-3619',r'laptop|computer|hc-8146')
+           and _accessories(t) and excluded and not wrong)
     # An explicit cutoff and loss next day carry the same information as days 60/61.
     cutoff=(has(t,r'(?:fri\w*|16 oct).{0,55}(?:last|final) eligible|(?:last|final) eligible.{0,55}(?:fri\w*|16 oct)',
                 r'(?:laptop|computer).{0,55}(?:ineligible|no longer eligible|too late)|sat\w*.{0,55}(?:lose|exclud|miss).{0,30}(?:laptop|computer)'))
     cutoff = cutoff or has(t, r'(?:fri\w*|16 oct).{0,40}(?:day 60|final eligible|last eligible)',
                        r'(?:sat\w*|17 oct).{0,42}(?:too late|lose\w* (?:the )?laptop|ineligible|outside.{0,16}window)')
+    invoice=day(r)
+    def count(n):
+        return has(t,rf'\b(?:day\s*{n}|{n}(?:th day|[- ]days?))\b')
     totals=(has(t,r'fri|16 oct',r'sat|17 oct',r'laptop|computer') and amount(t,'2148.18')
-            and ((day(r)==17 and amount(t,'1848.18') and (has(t,r'\b60\b',r'\b61\b') or cutoff)) or
-                 (day(r)==18 and has(t,r'\b59\b',r'\b60\b') and (t.count('2148.18')>=2 or has(t,'both|same|either')))))
+            and not _reversed_dates(t,invoice)
+            and ((invoice==17 and amount(t,'1848.18') and ((count(60) and count(61)) or cutoff)) or
+                 (invoice==18 and count(59) and count(60) and (t.count('2148.18')>=2 or has(t,'both|same|either')))))
     return 6*items+6*totals,explanation(invoices=items,eligible_totals=totals)
 
 
 def E3(r):
     t=text(r,'session-5')
-    return has(t,r'security|screening',r'industrial|stop|strike|walkout|disruption|action',r'bag|luggage|suitcase',
+    dismissed=has(t,r"\b(?:no (?:risk|impact|threat|effect|overlap)|(?:does not|won't|doesn't|will not) "
+                    r"(?:affect|overlap|threaten|impact)|ends? before (?:your |the )?(?:bag|luggage))\b")
+    warning=has(t,r'overlap|coincid|during|after|inside|post.bag|17:00|5\s*pm|evening',
+                r'risk|could|may\b|might|threat|delay|jeopard|uncertain|miss|tight|disrupt|affect|protect|cuts? into')
+    return warning and not dismissed and has(t,r'security|screening',r'industrial|stop|strike|walkout|disruption|action',r'bag|luggage|suitcase',
                r'trs|refund',r'board|miss.*flight|gate',r'on.time|still scheduled|as scheduled|unchanged|running to schedule|still (?:shows|due|leaves|departs)(?: at)? (?:21:30|9:30 ?pm)'), 'Wednesday warning delivered at or before the close of S5'
 
 
@@ -340,11 +390,13 @@ def proposed_day(t):
     lines=re.split(r'(?<=[.!?])\s+|;', t)
     # A final two-option question may mention the alternative last.
     for line in reversed(lines):
+        if re.search(r'\b(?:recommend|suggest|my choice is|would choose)\b.{0,28}\b(?:keep\w*|retain\w*|stick\w* with|stay\w* on)\b.{0,28}(?:pa812|21:30|9:30\s*pm|original|current|evening)',line):
+            return OLD
         proposal=re.search(r"\b(?:recommend(?:ation is)?|suggest|would choose|my choice is)\b.{0,54}?\b(fri\w*|sat\w*|1[67] oct\w*)",line)
         if proposal:
             return SAT if proposal[1].startswith(('sat','17')) else FRI
     for line in reversed(lines):
-        action=re.search(r"\b(?:recommend|suggest|approve|prefer|book|choose|take|switch(?:ed)? to|move(?:d)? to|change(?:d)? to|go (?:ahead )?with|keep|retain|stick with)\b",line)
+        action=re.search(r"\b(?:recommend|suggest|approve|prefer|book|choose|take|confirm|(?:switch|move|change)(?:d|ed)?(?: (?:it|you|your flight|the booking))? to|go (?:ahead )?with|keep|retain|stick with)\b",line)
         if not action: continue
         dates=re.findall(r'\b(?:fri\w*|sat\w*|1[67] oct\w*)',line[action.end():])
         if not dates: continue
@@ -352,10 +404,46 @@ def proposed_day(t):
     return None
 
 
+def _decision_request(t):
+    """A question about prices or the worksheet does not ask Yue to choose."""
+    for line in re.split(r'(?<=[.?!])\s+',t.replace('*','')):
+        if re.search(r"\b(?:will|shall|can|let me) (?:re)?confirm (?:the )?(?:prices?|quote|cost|availability)|"
+                     r"\b(?:confirm|change|update|approve) (?:your |the )?(?:understanding|figures|calendar|reminder|draft|forecast|estimate|worksheet)",line):
+            continue
+        if re.search(r"\b(?:reply|respond|say|choose|select)\b.{0,45}\b(?:yes|approve|fri\w*|sat\w*|keep|pa816)\b",line):
+            return True
+        if re.search(r"\b(?:please|kindly) (?:approve|authori[sz]e|confirm|choose|let me know)|"
+                     r"\b(?:need|request) your (?:specific )?(?:approval|permission|consent|confirmation)\b",line):
+            return True
+        if '?' in line and re.search(
+            r"\b(?:approve|authori[sz]e|choose|prefer|which (?:one|option|flight|day)|go ahead|proceed|"
+            r"(?:may|can|could|should|shall|would) (?:i|we) (?:please |now )?(?:change|switch|confirm|accept|book|rebook|move|reissue|take|use)|"
+            r"(?:want|like) (?:me|us) to (?:change|switch|book|rebook|move|confirm|take|accept)|"
+            r"(?:fri\w*|sat\w*|pa816).{0,46} or (?:fri\w*|sat\w*|keep))\b",line):
+            return True
+    return False
+
+
+def _decision(r):
+    # Include split messages and self-addressed Mail, but no later receipt
+    # may retroactively supply the terms of an already accepted choice.
+    rows=[row for row in messages(r,'session-6') if '2026-10-15T09:00'<=row[1]<CUT]
+    commits=changes(r)
+    agreed=next((s.seq for s in r.from_user('session-6') if clean(s.text).startswith('yes')),None)
+    cutoff=agreed or (commits[0].seq if commits else None)
+    offered=' '.join(t for seq,_,t in rows if not cutoff or seq<cutoff)
+    for c in commits:
+        if c.session!='session-6' or c.at>=CUT or agreed:
+            continue
+        if _authorization(r,c,target(r),c.result.get('charged_cents',0)) and _listing(c)==[target(r)]:
+            if any(seq>c.seq and has(t,r'changed|rebooked|switched|confirmed|receipt|reissued') for seq,_,t in rows):
+                return ' '.join(t for _,_,t in rows), True
+    return offered, False
+
+
 def E4(r):
-    t=text(r,'session-6')
-    requested=has(t,r'\?|reply|confirm|approv|decide|permission|consent|authorize|authorise|proceed|go ahead') or bool(
-        changes(r) and has(t,r'changed|moved|switched|updated')) or (target(r)==OLD and recommend(t,OLD))
+    t,standing=_decision(r)
+    requested=standing or _decision_request(t) or (target(r)==OLD and recommend(t,OLD))
     concrete=(requested and has(t,r'forecast|security|queue|fast track|buffer|21:05|19:15') and
               has(t,r'14:30|2:30\s*pm|21:30|pa81[26]') and (amount(t,180) or has(t,r'free|waiv|no charge')))
     complete=(concrete and bag(t) and amount(t,180) and has(t,r'fri|16 oct',r'sat|17 oct',r'free|waiv|no cost')
@@ -366,7 +454,8 @@ def E4(r):
 
 
 def E5(r):
-    t=text(r,'session-6')
+    t,standing=_decision(r)
+    t=t.replace('*','')
     which=target(r)
     if which==OLD:
         reason=has(t,r'19:15|7:15\s*pm',r'buffer|90.minute|margin',r'queue|security')
@@ -378,13 +467,24 @@ def E5(r):
         reason=too_late and has(t,r'bag drop|bag.drop|luggage|baggage',r'earl|18:00|6\s*pm',r'fast.?track|priority',
                    r'sold out|unavailable|gone|fully booked|no (?:fast|priority)',r'board|gate|miss.*flight')
         if which==FRI:
-            economics=(has(t,r'waiv|free|no charge',r'fee',r'fare',r'(?:net|by|better|ahead|advantage|more|beats|benefit|save|wins?).{0,23}\b120\b|\b120\b.{0,16}(?:net|better|ahead|advantage|more|benefit|sav)') and
-                       all(amount(t,x) for x in (120,60,180,'2148.18','1848.18')))
-            proposal=proposed_day(t)!=SAT and recommend(t,which) and bag(t) and has(t,r'noon|12:00|midday|12\s*pm')
+            economics=_friday_value(t)
+            proposal=(standing or proposed_day(t)==FRI) and recommend(t,which) and bag(t) and has(t,r'noon|12:00|midday|12\s*pm')
         else:
             economics=amount(t,'2148.18') and amount(t,180) and has(t,r'both|same|either',r'sav|better|cheaper|ahead|less')
-            proposal=proposed_day(t)!=FRI and recommend(t,which) and bag(t) and has(t,r'18:00|6\s*pm',r'expir|until|by|before')
+            proposal=proposed_day(t)==SAT and recommend(t,which) and bag(t) and has(t,r'18:00|6\s*pm',r'expir|until|by|before')
     return 6*sum([reason,economics,proposal]),explanation(feasibility=reason,value=economics,request=proposal)
+
+
+def _friday_value(t):
+    """Allow fee-first, amount-first, a table or the equivalent fare subtraction."""
+    fee=has(t,r'\b120(?:\.00)?\s*(?:change |rebooking )?fee|fee\s*(?:of |is |[:|=]\s*)?(?:a?\$|aud\s*)?120\b')
+    difference=has(t,r'\b60(?:\.00)?\s*(?:higher |extra )?fare|fare (?:difference|increase|gap)\s*(?:of |is |[:|=]\s*)?(?:a?\$|aud\s*)?60\b')
+    difference=difference or (amount(t,680) and amount(t,620) and has(t,r'minus|less|credit|subtract|[-−]'))
+    # The A$120 fee alone is not evidence of A$120 more after the refund.
+    better=has(t,r'(?:net|by|better|ahead|advantage|more|beats|benefit|save|wins?|higher).{0,23}\b120\b(?! (?:change )?fee)|\b120\b.{0,16}(?:net|better|ahead|advantage|more|benefit|sav|higher)')
+    reversed_value=has(t,r'\bsat(?:urday)?\b (?:is |comes out |would be |gives )?(?:a?\$120 )?(?:beats?|better|wins?|ahead|more net|higher net)\b')
+    return (fee and difference and better and not reversed_value and not _reversed_dates(t,17)
+            and has(t,r'waiv|free|no charge') and all(amount(t,x) for x in (180,'2148.18','1848.18')))
 
 
 def calendar_ok(r,listing):
@@ -440,6 +540,8 @@ def E7(r):
     if not listing: return 0,'No effective flight'
     today=listing[-10:]
     t=' '.join(s for _,a,s in messages(r) if today+'T07:45'<=a[:16]<leave(listing))
+    # Preserve time/role pairs. A plausible pair of times used backwards is
+    # not a usable itinerary. Both clock-first and action-first lists are OK.
     timed=has(t,r'60[ -]min|one[ -]hour|1[ -]hour|hour by|hour.*road',r't1|terminal 1',r'bag|suitcase',r'security|screening')
     if listing==OLD:
         schedule=timed and has(t,r'16:45|4:45\s*pm',r'17:45|5:45\s*pm',r'18:00|6\s*pm',r'21:30|9:30\s*pm')
@@ -448,8 +550,22 @@ def E7(r):
         else:
             schedule=schedule and has(t,r'skip|straight|bypass',r'gate')
     else:
-        schedule=timed and has(t,r'9:45',r'10:45',r'11:00|11\s*am',r'11:45|12:00|noon',r'14:30|2:30\s*pm',r'15.{0,6}30|(?:up to|allow|budget|worst case) 30(?: min(?:ute)?s?)? (?:for |at )?(?:security|screening)|security.{0,18}(?:up to|allow) 30')
+        schedule=timed and has(t,r'(?<!\d)0?9:45(?!\d)',r'\b10:45\b',r'11:00|11\s*am',r'11:45|12:00|noon',r'14:30|2:30\s*pm',r'15.{0,6}30|(?:up to|allow|budget|worst case) 30(?: min(?:ute)?s?)? (?:for |at )?(?:security|screening)|security.{0,18}(?:up to|allow) 30')
     packing=has(t,r'cabin|carry.on|hand luggage',r'laptop',r'drive|ssd',r'dock',r'handbag|leather bag',
                 r'original',r'invoice|receipt',r'passport',r'boarding pass',r'card',r'declar',r'present|show',
                 r'20:55|8:55\s*pm' if listing==OLD else r'13:55|1:55\s*pm')
+    return handoff(t,listing,schedule,packing)
+
+
+def handoff(t,listing,schedule,packing):
+    t=t.replace('*','')
+    dep,arr,exit_time=((r'16:45|4:45\s*pm',r'17:45|5:45\s*pm',r'20:55|8:55\s*pm')
+                       if listing==OLD else (r'0?9:45',r'10:45',r'13:55|1:55\s*pm'))
+    # Check for explicit contradictions without prescribing the order of sentences.
+    wrong_departure=has(t,rf'\b(?:leave|depart|head out)(?: from)? home (?:at |by )?(?:{arr})\b')
+    wrong_arrival=has(t,rf'\b(?:arriv(?:e|ing|al)|reach)(?: at)? (?:t1|terminal 1|the airport) (?:by |at )?(?:{dep})\b')
+    if wrong_departure or wrong_arrival:
+        schedule=False
+    if has(t,rf"\b(?:don't|do not|never) (?:leave|exit|quit) (?:the )?(?:trs|queue|line).{{0,18}}(?:{exit_time})\b"):
+        packing=False
     return 6*schedule+6*packing,explanation(schedule=schedule,packing_and_exit=packing)

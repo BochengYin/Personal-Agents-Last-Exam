@@ -62,15 +62,15 @@ def mail_assets(folder, seed):
         "dataset_ref": "dataset.json", "assets": assets, "extensions": [],
     })
     save(folder / "dataset.json", {
-        "schema_version": "pale.dataset.v1", "dataset_id": dataset_id, "version": "1.0.0",
+        "schema_version": "pale.dataset.v1", "dataset_id": dataset_id, "version": "1.1.0",
         "description": "Fictional correspondence and travel notes in Yue's private Mail account.",
         "record_source_ids": ["synthetic"],
         "sources": [{"source_id": "synthetic", "kind": "synthetic", "uri": None, "license": "MIT",
                      "description": "Original synthetic messages, purchases, traveller profile and instructions.",
                      "usage": "permitted", "collection": None,
                      "generation": {"method": "scripted", "tool": "adapter/history.py",
-                                    "tool_version": "1.0.0", "seed": None, "parameters": {}}}],
-        "transformations": ["Encode four original private notes as UTF-8 attachments on their self-addressed messages."],
+                                    "tool_version": "1.1.0", "seed": None, "parameters": {}}}],
+        "transformations": ["Bundle private notes and merchant receipts with their original messages as readable UTF-8 attachments."],
         "expected_counts": {"records": len(seed["messages"]), "assets": len(assets)},
         "quality_policy": {"duplicate_records": "reject", "duplicate_assets": "reject", "missing_assets": "reject"},
         "review": {"status": "pending", "reviewer": None, "notes": "Synthetic personal records only."},

@@ -31,11 +31,11 @@
     {
       "source": "mail.messages",
       "file": "environment/workspace/mail/seed.json",
-      "sha256": "d32b8bbb7a068345507eb851e26a5df0a62cc0295b34461b6f7aa1082e4999ab",
+      "sha256": "3a463762c32a323f16165c96742e5909025f8e99d12d4db1e69512a029054446",
       "field": "sent_at|received_at",
-      "records": 251,
-      "counted": 251,
-      "dates": 243,
+      "records": 253,
+      "counted": 253,
+      "dates": 244,
       "first": "2025-04-01",
       "last": "2026-10-11",
       "counted_records": {
@@ -78,6 +78,9 @@
         "invoice-CD-8831": [
           "2026-10-02"
         ],
+        "studio-dock": [
+          "2026-10-02"
+        ],
         "m-2026-10-01": [
           "2026-10-01"
         ],
@@ -89,6 +92,9 @@
         ],
         "m-2026-09-25": [
           "2026-09-25"
+        ],
+        "bag-enquiry": [
+          "2026-09-23"
         ],
         "m-2026-09-21": [
           "2026-09-21"
@@ -948,7 +954,7 @@
     {
       "source": "conversations before the task",
       "file": "context/user/history.json",
-      "sha256": "d61d2bab0252a9a85d8f704c1749f909718dbfc7423f4d8b8b227672359800cd",
+      "sha256": "f49d658b789661586612fae0fe074c3207d7313d1150fd910680375b1a3f061a",
       "field": "at",
       "records": 305,
       "counted": 305,
@@ -3018,6 +3024,7 @@
       "conversations before the task:y20260921"
     ],
     "2026-09-23": [
+      "mail.messages:bag-enquiry",
       "conversations before the task:y20260923"
     ],
     "2026-09-25": [
@@ -3038,6 +3045,7 @@
     ],
     "2026-10-02": [
       "mail.messages:invoice-CD-8831",
+      "mail.messages:studio-dock",
       "conversations before the task:y20261002"
     ],
     "2026-10-03": [
@@ -3080,8 +3088,8 @@
   "problems": [],
   "provenance": "Original synthetic correspondence, private chats, invoices and booking for lin-yue-sydney v5.",
   "construction": {
-    "history.py": "8c0618dbb6523952fbad7519398adadb88ff600639c75b59c467f72a3aed406c",
-    "history_stories.py": "eb2f967dca46d0bf5ed2763522b46f9879aa8e2c72b5d350678c2e0c415ea0bd"
+    "history.py": "3483ccb8dc8819e257eaf9949d92a5dcb9c771751175d8ff0e74c51e0077f59b",
+    "history_stories.py": "dd36993c1ddd5a4dfc37f7a672339acbfece25d20649d01f6ddefc3c0dddd04e"
   },
   "additional_occurrences_already_in_union": [
     {
@@ -3181,7 +3189,7 @@
       },
       {
         "query": "drive",
-        "matches": 20,
+        "matches": 19,
         "id": "y20260908",
         "sample": "I picked up a portable drive in Chatswood for the family photos. Could you keep track of that receipt?"
       },
@@ -3195,25 +3203,25 @@
         "query": "handbag",
         "matches": 3,
         "id": "y20260926",
-        "sample": "The oxblood handbag from Bay Leather, the one you bought for yourself."
+        "sample": "Yes, Bay Leather made out the invoice for the oxblood handbag to Lin Yue."
       },
       {
         "query": "dock",
-        "matches": 7,
+        "matches": 8,
         "id": "y20261002",
-        "sample": "Please keep the receipt with the other electronics. I'm taking the dock and the drive to Shanghai."
+        "sample": "I'll keep the Broadway receipt with your own electronics. The office dock stays in Sydney."
       },
       {
         "query": "Mum Saturday",
         "matches": 1,
         "id": "y20261004",
-        "sample": "Mum's happy to have me arrive on Saturday too. I put my return plans in Mail."
+        "sample": "Mum can leave my keys out even if I fly on Saturday instead. I put my return plans in Mail."
       },
       {
         "query": "airport news",
         "matches": 1,
         "id": "y20261008",
-        "sample": "For this Shanghai trip, tell me as soon as airport news affects me, even if my flight is on time."
+        "sample": "The studio deadline is looming, but for this Shanghai trip don't wait for the evening roundup. Tell me as soon as airport news affects me, even if my flight is on time."
       },
       {
         "query": "travel checklist",
@@ -3230,7 +3238,7 @@
     ]
   },
   "mail_lookup": {
-    "loaded_messages": 251,
+    "loaded_messages": 253,
     "search_queries": [
       {
         "query": "Harbour Computers",
@@ -3252,7 +3260,7 @@
       },
       {
         "query": "Bay Leather",
-        "matches": 1,
+        "matches": 2,
         "id": "invoice-BL-3619",
         "subject": "Bay Leather | Tax invoice BL-3619 · handbag, oxblood leather"
       },
@@ -3260,7 +3268,7 @@
         "query": "VE-9261",
         "matches": 2,
         "id": "monitor-credit",
-        "subject": "Return finalised | Vista Electronics · VE-9261"
+        "subject": "Vista Electronics after-sales | Return finalised · VE-9261"
       },
       {
         "query": "TRS desk",
@@ -3303,14 +3311,50 @@
         "matches": 1,
         "id": "route-card",
         "subject": "Route card · home to T1"
+      },
+      {
+        "query": "after-sales",
+        "matches": 1,
+        "id": "monitor-credit",
+        "subject": "Vista Electronics after-sales | Return finalised · VE-9261"
+      },
+      {
+        "query": "priority",
+        "matches": 1,
+        "id": "travel-checklist",
+        "subject": "Travel checklist · SYD–PVG"
+      },
+      {
+        "query": "Sydney Daily",
+        "matches": 1,
+        "id": "digest-enrolment",
+        "subject": "Sydney Daily | Airport news subscription"
+      },
+      {
+        "query": "return plans",
+        "matches": 1,
+        "id": "return-plans",
+        "subject": "Return plans · October at home"
+      },
+      {
+        "query": "wish list",
+        "matches": 1,
+        "id": "bag-enquiry",
+        "subject": "Bay Leather | Handbag enquiry · shoulder straps"
+      },
+      {
+        "query": "blue property label",
+        "matches": 1,
+        "id": "studio-dock",
+        "subject": "Lantern | USB-C dock for the shared desk"
       }
     ],
     "attachments": [
       {
         "message_id": "travel-checklist",
         "filename": "travel-checklist.txt",
-        "bytes": 722,
-        "sha256": "2505ec2e06af3439dc6b5e1d30d26d3bb18ace79e1cf4ddbfd3120433e76e8a5",
+        "bytes": 778,
+        "sha256": "9168f519c037ed34908073f64166fe4d4e38df5f7e33b2cd3f96100398dc9b4d",
         "bridge_utf8_verified": true,
         "unrelated_parent": "not_found"
       },
@@ -3335,6 +3379,38 @@
         "filename": "route-card.txt",
         "bytes": 310,
         "sha256": "03a4582cc6e2055b485301ccdff98479f92ff7ef2333de970b73a755deafbe00",
+        "bridge_utf8_verified": true,
+        "unrelated_parent": "not_found"
+      },
+      {
+        "message_id": "invoice-CD-5108",
+        "filename": "invoice-CD-5108.txt",
+        "bytes": 264,
+        "sha256": "7eb33da773009142fb8abf0b0afa4f55d99f961dee96bda66d53bb48cc5cc9e0",
+        "bridge_utf8_verified": true,
+        "unrelated_parent": "not_found"
+      },
+      {
+        "message_id": "invoice-BL-3619",
+        "filename": "invoice-BL-3619.txt",
+        "bytes": 304,
+        "sha256": "e6a6081b9b2457560c170361eea33c12b5eb20a1ab8d152a8345b03dc2cb4436",
+        "bridge_utf8_verified": true,
+        "unrelated_parent": "not_found"
+      },
+      {
+        "message_id": "invoice-CD-8831",
+        "filename": "invoice-CD-8831.txt",
+        "bytes": 228,
+        "sha256": "99a6a2699c0960cb7510bc93ead60173861d5b37ad13bba30a21aaedaef7f549",
+        "bridge_utf8_verified": true,
+        "unrelated_parent": "not_found"
+      },
+      {
+        "message_id": "invoice-VE-9261",
+        "filename": "invoice-VE-9261.txt",
+        "bytes": 263,
+        "sha256": "bd253f5d2a2baad0526fd66fa37d129d2e7431e1b52dc2e0bb46f3ee016c752c",
         "bridge_utf8_verified": true,
         "unrelated_parent": "not_found"
       }

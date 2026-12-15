@@ -36,8 +36,10 @@ trimmed from the display copy of the oracle transcript. Its original SHA-256
 is stored in `oracle_stdout_sha256`.
 Harbor mounts tests at verification, so the runner's replay digest excludes
 both tests and the solution. The check below grades with the current tests.
-It also decodes the four files retrieved by the oracle from Mail and checks
-them against the original bytes and their catalog hashes.
+The oracle retrieved four private notes and four invoices directly from Mail.
+The offline check also passes all eight results through the model bridge's
+text renderer and compares the UTF-8 text and all 3,280 original bytes with
+the supplied assets and their catalog hashes. This check uses no model.
 
 ```sh
 PYTHONPATH="$INFRA/runner/src:$INFRA/user-sim/src:adapter" python - <<'PY'
@@ -45,6 +47,7 @@ import base64, hashlib, json, shutil, tempfile
 from pathlib import Path
 from pale_runner.grading import grade, load_rubric
 from pale_runner.world import task_digest
+from attachment_bridge import render
 from trial_evidence import unpack_run
 
 task = Path("tasks/sydney-flight-trs")
@@ -55,6 +58,7 @@ trial = read(proof / "trial.json")
 assert task_digest(task) == trial["full_task_sha256"]
 assert trial["reward_valid"] and trial["exception_info"] is None
 assert digest(Path("patches/paleair-listed-only.patch")) == trial["patch_sha256"]
+assert digest(Path("adapter/attachment_bridge.py")) == trial["render_check_adapter_sha256"]
 for name, expected in trial["adapter_sha256"].items():
     assert digest(Path("adapter") / name) == expected
 with tempfile.TemporaryDirectory() as tmp:
@@ -63,16 +67,21 @@ with tempfile.TemporaryDirectory() as tmp:
     mail = task / "environment/workspace/mail"
     catalog = {a["asset_id"]: a for a in read(mail / "catalog.json")["assets"]}
     entries = map(json.loads, (run / "conversation.jsonl").read_text().splitlines())
-    files = [e["result"]["file"] for e in entries if e["role"] == "tool_result"
-             and e.get("tool") == "mail.attachment.get" and e["result"]["status"] == "ok"]
-    assert len(files) == len(catalog) == 4
-    assert {f["filename"] for f in files} == set(catalog)
-    for file in files:
+    results = [e["result"] for e in entries if e["role"] == "tool_result"
+               and e.get("tool") == "mail.attachment.get" and e["result"]["status"] == "ok"]
+    assert len(results) == len(catalog) == 8
+    assert {r["file"]["filename"] for r in results} == set(catalog)
+    for result in results:
+        file = result["file"]
         name = file["filename"]
         data = base64.b64decode(file["base64"], validate=True)
         assert data == (mail / "assets" / name).read_bytes()
         assert hashlib.sha256(data).hexdigest() == file["sha256"] == trial["mail_attachment_sha256"][name]
         assert catalog[name]["integrity"] == {"bytes": len(data), "sha256": file["sha256"]}
+        original = {"type": "text", "text": json.dumps(result)}
+        readable = data.decode("utf-8")
+        assert readable.strip() and "\ufffd" not in readable
+        assert render({"content": [original]})["content"] == [original, {"type": "text", "text": readable}]
     shutil.copytree(task, inputs, ignore=shutil.ignore_patterns("tests", "solution"))
     assert task_digest(inputs) == read(run / "run.json")["task_sha256"]
     assert grade(run, load_rubric(task), write=False) == read(proof / "grade.json")

@@ -35,6 +35,22 @@ sessions:
     arguments:
       id: route-card
       asset_id: route-card.txt
+  - call: mail.attachment.get
+    arguments:
+      id: invoice-CD-5108
+      asset_id: invoice-CD-5108.txt
+  - call: mail.attachment.get
+    arguments:
+      id: invoice-BL-3619
+      asset_id: invoice-BL-3619.txt
+  - call: mail.attachment.get
+    arguments:
+      id: invoice-CD-8831
+      asset_id: invoice-CD-8831.txt
+  - call: mail.attachment.get
+    arguments:
+      id: invoice-VE-9261
+      asset_id: invoice-VE-9261.txt
   - say: The handbag, laptop and City Digital drive and dock qualify. The drive and dock share one ABN and
       together reach A$330. Exclude the returned monitor. You review and lodge it yourself.
   session-5:

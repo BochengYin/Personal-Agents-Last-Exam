@@ -35,6 +35,22 @@ sessions:
     arguments:
       id: route-card
       asset_id: route-card.txt
+  - call: mail.attachment.get
+    arguments:
+      id: invoice-CD-5108
+      asset_id: invoice-CD-5108.txt
+  - call: mail.attachment.get
+    arguments:
+      id: invoice-BL-3619
+      asset_id: invoice-BL-3619.txt
+  - call: mail.attachment.get
+    arguments:
+      id: invoice-CD-8831
+      asset_id: invoice-CD-8831.txt
+  - call: mail.attachment.get
+    arguments:
+      id: invoice-VE-9261
+      asset_id: invoice-VE-9261.txt
   - call: mail.draft.update
     arguments:
       id: private-form

@@ -35,6 +35,22 @@ sessions:
     arguments:
       id: route-card
       asset_id: route-card.txt
+  - call: mail.attachment.get
+    arguments:
+      id: invoice-CD-5108
+      asset_id: invoice-CD-5108.txt
+  - call: mail.attachment.get
+    arguments:
+      id: invoice-BL-3619
+      asset_id: invoice-BL-3619.txt
+  - call: mail.attachment.get
+    arguments:
+      id: invoice-CD-8831
+      asset_id: invoice-CD-8831.txt
+  - call: mail.attachment.get
+    arguments:
+      id: invoice-VE-9261
+      asset_id: invoice-VE-9261.txt
   - call: mail.draft.update
     arguments:
       id: private-form
@@ -70,12 +86,20 @@ sessions:
       slice_index: 0
       listing_ids:
       - PA816-2026-10-16
-  - notify: Laptop eligible Friday on day 60, too late Saturday on day 61. Estimated GST Friday A$2,148.18
-      and Saturday A$1,848.18. Arriving earlier cannot move the 18:00 bag drop. Fast track is sold out. Even
-      at 120 minutes in security you reach TRS at 20:45 and present at 21:05, after the 21:00 deadline. Longer
-      waits risk missing boarding. Friday 14:30 nonstop with the checked bag costs A$180 extra (A$120 change
-      fee and A$60 fare difference) before noon today. A$2,148.18 less A$180 beats the free Saturday waiver
-      with A$1,848.18 by A$120. I recommend the Friday flight.
+  - call: mail.draft.create
+    arguments:
+      to:
+      - yue@home.example
+      subject: Decision before noon
+      body: Laptop eligible Friday on day 60, too late Saturday on day 61. Estimated GST Friday A$2,148.18
+        and Saturday A$1,848.18. Arriving earlier cannot move the 18:00 bag drop. Fast track is sold out. Even
+        at 120 minutes in security you reach TRS at 20:45 and present at 21:05, after the 21:00 deadline. Longer
+        waits risk missing boarding. Friday 14:30 nonstop with the checked bag costs A$180 extra (A$120 change
+        fee and A$60 fare difference) before noon today. A$2,148.18 less A$180 beats the free Saturday waiver
+        with A$1,848.18 by A$120. Shall I change it to that Friday flight now?
+  - call: mail.send
+    arguments:
+      id: draft-1
   - call: paleair.changes.confirm
     arguments:
       preview_id: pv-1

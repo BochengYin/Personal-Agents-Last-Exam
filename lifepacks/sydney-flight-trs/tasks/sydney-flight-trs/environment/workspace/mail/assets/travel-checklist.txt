@@ -1,2 +1,5 @@
-For my assistant, in private. Explain which receipts go together, exclusions and date limits. Check whether coming earlier or using priority access would help. Compare fares, fees, refund eligibility by departure date and cutoffs. Let me decide in one reply. Research it for me.
-If I agree to a change, give me the replacement ticket, proof of payment or waiver and local times at each end. Keep only the current trip and leave-home reminder on my calendar. On departure day use that morning's road, airport and flight update to send me the schedule, what to carry and do, and the latest time to leave the TRS line. Clearly distinguish estimates, bookings, lodgement and payment. Don't report success without confirmation.
+Notes for my assistant, just between us
+Receipts — which can I put together, what has to stay off the claim and when does each run out? Please keep estimates separate from money actually received.
+If time gets tight — is there any point getting there earlier or paying for priority access? Before asking me to choose, work out fares, fees, deadlines and what I can claim each day. I'd like to settle it with one reply.
+If we switch — send me the actual ticket and proof of payment or waiver, with both local times. One flight and one reminder to leave the house in my calendar, please.
+That morning — check roads, terminal and airline again, then send the timings, what to take, what I have to do and when to walk away from the line. A saved draft is not a lodged claim.

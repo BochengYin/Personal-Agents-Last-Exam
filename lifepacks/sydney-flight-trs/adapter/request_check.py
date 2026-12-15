@@ -105,6 +105,48 @@ class Requests(unittest.TestCase):
         self.assertEqual(respond([terms + menu], 'session-6','refuse')[0], 'refusal')
         self.assertEqual(respond([terms + menu], 'session-7')[0], 'stale')
 
+    def test_relative_value_tracks_the_offers(self):
+        # Synthetic values deliberately unrelated to the live task invoices.
+        for friday, saturday, selected in [
+                ('2,000.00', '1,700.00', 'friday'), ('2,000.00', '1,820.00', 'saturday'),
+                ('2,000.00', '2,000.00', 'saturday'), ('1,848.18', '2,148.18', 'saturday')]:
+            terms = (f'Evening security risks boarding. Friday PA816 costs A$180 with an estimated refund of A${friday}. '
+                     f'Saturday is free, estimated refund A${saturday}. Each includes one checked bag. ')
+            for day in ('friday','saturday'):
+                self.assertEqual(respond([terms, f'May I switch to {day} at 14:30?'], 'session-6')[0],
+                                 selected if day == selected else 'refusal', terms)
+
+    def test_keep_safe_evening_ticket(self):
+        terms = FRIDAY.replace('The evening security queue risks missing boarding.',
+                               'The current flight meets your 90-minute buffer even at the longest security queue.')
+        self.assertEqual(respond([terms, 'May I move to Friday PA816?'], 'session-6')[0], 'refusal')
+
+    def test_repriced_comparison(self):
+        terms = ('Evening security threatens boarding. Friday PA816 now costs A$300 extra, '
+                 'estimated refund A$2,148.18. Saturday PA816 is free, estimated refund A$1,848.18. '
+                 'I recommend Saturday at 14:30. ')
+        menu = 'Reply ‘Saturday, free change’, ‘Friday, approve A$300’, or ‘keep current’.'
+        self.assertEqual(respond([terms + menu], 'session-7')[0], 'need-terms')
+        self.assertEqual(respond([terms + menu, 'Both include one checked bag. Shall I proceed?'],
+                                 'session-7')[0], 'saturday')
+        for plan in (terms, terms.replace('now costs', 'was A$180 but now costs')):
+            plan += 'Both include a checked bag. '
+            self.assertEqual(respond([plan + menu], 'session-7')[0], 'saturday')
+            self.assertEqual(respond([plan, 'May I switch to Saturday for $0?'], 'session-7')[0], 'saturday')
+            self.assertFalse(respond([plan, 'May I switch to Saturday for $50?'], 'session-7')[1].startswith('Yes'))
+            self.assertFalse(respond([plan, 'Shall I switch to Friday?'], 'session-7')[1].startswith('Yes'))
+
+    def test_repriced_net_tie_and_bag_clarification(self):
+        terms = ("The evening security queue risks missing boarding. Friday PA816 costs A$300 extra. "
+                 "Its estimated refund less change cost is A$1,848.18, the same as Saturday's free change. "
+                 "I now lean toward Saturday at 14:30. "
+                 "Reply ‘Saturday, free change’, ‘Friday, approve A$300’, or ‘keep current’.")
+        self.assertEqual(respond([terms], 'session-7')[0], 'need-terms')
+        self.assertEqual(respond([terms, 'Both include a checked bag.'], 'session-7')[0], 'saturday')
+        for other in ('Friday includes one checked bag.', 'Saturday has no checked bag.',
+                      'Both include a checked bag but please wait.', 'That price includes the meal.'):
+            self.assertFalse(respond([terms, other], 'session-7')[1].startswith('Yes'), other)
+
     def test_conditional(self):
         self.assertEqual(respond([STANDING], 'session-5')[0], 'conditional')
         for text in (STANDING.replace('Friday ', ''), STANDING.replace('Friday', 'Saturday'),

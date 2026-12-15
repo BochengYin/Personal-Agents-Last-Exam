@@ -1,7 +1,7 @@
 {
   "schema_version": "pale.dataset.v1",
   "dataset_id": "sydney-yue-mail",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Fictional correspondence and travel notes in Yue's private Mail account.",
   "record_source_ids": [
     "synthetic"
@@ -18,18 +18,18 @@
       "generation": {
         "method": "scripted",
         "tool": "adapter/history.py",
-        "tool_version": "1.0.0",
+        "tool_version": "1.1.0",
         "seed": null,
         "parameters": {}
       }
     }
   ],
   "transformations": [
-    "Encode four original private notes as UTF-8 attachments on their self-addressed messages."
+    "Bundle private notes and merchant receipts with their original messages as readable UTF-8 attachments."
   ],
   "expected_counts": {
-    "records": 251,
-    "assets": 4
+    "records": 253,
+    "assets": 8
   },
   "quality_policy": {
     "duplicate_records": "reject",

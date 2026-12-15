@@ -86,13 +86,17 @@ def read_mail(world, tool, **args):
 def loaded_notes(world, by_id):
     """Check authorized MCP reads and the same envelope as pale_runner.bridge.handle."""
     notes = mail_notes()
-    require(set(notes) == {"travel-profile", "form-notes", "travel-checklist", "route-card"},
-            "Wrong private document set")
+    private = {"travel-profile", "form-notes", "travel-checklist", "route-card"}
+    invoices = {"invoice-CD-5108", "invoice-CD-8831", "invoice-BL-3619", "invoice-VE-9261"}
+    require(set(notes) == private | invoices, "Wrong attachment set")
     result = []
     for key, content in notes.items():
         owner = by_id[key]
         name = key + ".txt"
-        require(owner["attachments"] == [name] and owner["to"] == [owner["from"]], key)
+        require(owner["attachments"] == [name] and (owner["to"] == [owner["from"]]) == (key in private), key)
+        require(read_mail(world, "mail.search", query=name)["messages"] == [owner], name)
+        if key in invoices:
+            require(owner in read_mail(world, "mail.search", query=key[8:])["messages"], key)
         reply = read_mail(world, "mail.attachment.get", id=key, asset_id=name)
         file = reply["file"]
         data = base64.b64decode(file["base64"], validate=True)
@@ -114,7 +118,7 @@ def loaded_mail(spec, chats):
     seed = spec.apps["mail"]
     records = seed["data"]["messages"]
     by_id = {r["id"]: r for r in records}
-    require(len(records) == len(by_id) == 251, "Missing or duplicate mail")
+    require(len(records) == len(by_id) == 253, "Missing or duplicate mail")
     require(seed["data"] == initial_mail(), "Checked-in Mail differs from the generator")
     for key, message in by_id.items():
         received = as_local(message["received_at"])
@@ -143,6 +147,9 @@ def loaded_mail(spec, chats):
                 ("traveller profile", "travel-profile"), ("worksheet", "private-form"),
                 ("TRS worksheet", "form-notes"), ("travel checklist", "travel-checklist"),
                 ("route card", "route-card"),
+                ("after-sales", "monitor-credit"), ("priority", "travel-checklist"),
+                ("Sydney Daily", "digest-enrolment"), ("return plans", "return-plans"),
+                ("wish list", "bag-enquiry"), ("blue property label", "studio-dock"),
             ]:
                 results = read_mail(world, "mail.search", query=query)["messages"]
                 require(by_id[key] in results, query)
@@ -192,7 +199,8 @@ def check_controls():
             if item["number"] == "HC-8146":
                 item["date"] = f"{invoice_day}/08/2026"
             gst = (Decimal(item["amount"]) / 11).quantize(Decimal("0.01"))
-            invoice = messages["invoice-" + item["number"]]["body"]
+            source = messages["invoice-" + item["number"]]
+            invoice = mail_notes()[source["id"]].decode("utf-8") if source["attachments"] else source["body"]
             require(all(x in invoice for x in [*item.values(), "Lin Yue", "GST AUD " + str(gst)]), invoice)
             if item["number"] != "VE-9261":
                 goods.append((datetime.strptime(item["date"], "%d/%m/%Y").date(),

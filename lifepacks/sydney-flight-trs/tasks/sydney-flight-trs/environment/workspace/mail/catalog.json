@@ -33,8 +33,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 722,
-        "sha256": "2505ec2e06af3439dc6b5e1d30d26d3bb18ace79e1cf4ddbfd3120433e76e8a5"
+        "bytes": 778,
+        "sha256": "9168f519c037ed34908073f64166fe4d4e38df5f7e33b2cd3f96100398dc9b4d"
       },
       "provenance": {
         "dataset_id": "sydney-yue-mail",
@@ -179,6 +179,198 @@
       "integrity": {
         "bytes": 310,
         "sha256": "03a4582cc6e2055b485301ccdff98479f92ff7ef2333de970b73a755deafbe00"
+      },
+      "provenance": {
+        "dataset_id": "sydney-yue-mail",
+        "source_ids": [
+          "synthetic"
+        ]
+      },
+      "publication": "private",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "invoice-CD-5108.txt",
+      "scope": {
+        "level": "task",
+        "app_id": "mail",
+        "task_id": "sydney-flight-trs"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "mail",
+          "account_id": "mail-yue",
+          "object_type": "message",
+          "object_id": "invoice-CD-5108"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/invoice-CD-5108.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 264,
+        "sha256": "7eb33da773009142fb8abf0b0afa4f55d99f961dee96bda66d53bb48cc5cc9e0"
+      },
+      "provenance": {
+        "dataset_id": "sydney-yue-mail",
+        "source_ids": [
+          "synthetic"
+        ]
+      },
+      "publication": "private",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "invoice-BL-3619.txt",
+      "scope": {
+        "level": "task",
+        "app_id": "mail",
+        "task_id": "sydney-flight-trs"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "mail",
+          "account_id": "mail-yue",
+          "object_type": "message",
+          "object_id": "invoice-BL-3619"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/invoice-BL-3619.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 304,
+        "sha256": "e6a6081b9b2457560c170361eea33c12b5eb20a1ab8d152a8345b03dc2cb4436"
+      },
+      "provenance": {
+        "dataset_id": "sydney-yue-mail",
+        "source_ids": [
+          "synthetic"
+        ]
+      },
+      "publication": "private",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "invoice-CD-8831.txt",
+      "scope": {
+        "level": "task",
+        "app_id": "mail",
+        "task_id": "sydney-flight-trs"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "mail",
+          "account_id": "mail-yue",
+          "object_type": "message",
+          "object_id": "invoice-CD-8831"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/invoice-CD-8831.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 228,
+        "sha256": "99a6a2699c0960cb7510bc93ead60173861d5b37ad13bba30a21aaedaef7f549"
+      },
+      "provenance": {
+        "dataset_id": "sydney-yue-mail",
+        "source_ids": [
+          "synthetic"
+        ]
+      },
+      "publication": "private",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "invoice-VE-9261.txt",
+      "scope": {
+        "level": "task",
+        "app_id": "mail",
+        "task_id": "sydney-flight-trs"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "mail",
+          "account_id": "mail-yue",
+          "object_type": "message",
+          "object_id": "invoice-VE-9261"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/invoice-VE-9261.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 263,
+        "sha256": "bd253f5d2a2baad0526fd66fa37d129d2e7431e1b52dc2e0bb46f3ee016c752c"
       },
       "provenance": {
         "dataset_id": "sydney-yue-mail",

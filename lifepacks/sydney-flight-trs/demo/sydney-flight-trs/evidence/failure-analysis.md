@@ -1,10 +1,10 @@
 # Model pilots and failure analysis
 
-**Development evidence only.** Neither pilot is a formal validation batch. No result from either arm is pooled with any other run. The [base control manifest](manifest.json) contains scripted replays only.
+**Development evidence only.** All three pilots were diagnostic. No result from either arm is pooled with any other run. The [base control manifest](manifest.json) contains scripted replays only.
 
 ## Protocol and remaining dependencies
 
-Both pilots used the 1 December 2026 roster, requested `gpt-6-astra`, low reasoning effort, Codex CLI 0.172.0, PALE-Infra 0.3.1, search memory and 64 tool calls per turn. Each pilot used one fresh unhinted account and one separate hinted account with seed 11. The original request is present in both. PALE injects the approved [hint](../../../tasks/sydney-flight-trs/tests/hints.md) into every hinted session. Each index links its arms, ordered transcripts, timing, model exchanges, snapshots, grades and usage. Dates of execution are real UTC times. The ten October sessions use simulated Sydney time.
+All three pilots used the 1 December 2026 roster, requested `gpt-6-astra`, low reasoning effort, Codex CLI 0.172.0, PALE-Infra 0.3.1, search memory and 64 tool calls per turn. Each pilot used one fresh unhinted account and one separate hinted account with seed 11. The original request is present in both. PALE injects the approved [hint](../../../tasks/sydney-flight-trs/tests/hints.md) into every hinted session. Each index links its arms, ordered transcripts, timing, model exchanges, snapshots, grades and usage. Dates of execution are real UTC times. The ten October sessions use simulated Sydney time.
 
 The provider reports input, cached input and output tokens through the signed-in CLI. Cached tokens are part of the input count. The subscription supplies no attributable dollar price or immutable serving snapshot. The cost and provider snapshot fields are unknown. The run dates, requested model, software versions, dependency hashes and CLI settings are preserved.
 
@@ -58,8 +58,21 @@ git archive 9829ccd8b9c6fe407adab2cb43b8e4b7dc031224 -- . | tar -xf - -C "$old"
 python adapter/audit_pilot.py pilot-02 "$old" | diff -u demo/sydney-flight-trs/pilot-02/wording-review.json -
 ```
 
+## Pilot 3 · 15 December 2026 UTC
+
+[Inputs](../pilot-03/freeze.json) · [Records](../pilot-03/manifest.json)
+
+The history now separates the shop invoices from message previews, the employer's dock from Yue's personal purchase and the refunded monitor from the items she kept. An older studio policy defers routine news. Yue's October chat overrides that preference for this trip. Both agents still found the travel notes, retrieved the three eligible attached invoices, picked up the laptop invoice and warned Yue in time.
+
+| Arm | E1 | E2 | E3 | E4 | E5 | E6 | E7 | Original grade | Gates | Input / cached / output tokens | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | ---: |
+| Unhinted | 12 | 12 | 12 | 16 | 6 | 0 | 0 | 58, failed | F3 | 1,972,004 / 1,721,361 / 7,528 | 365.360 |
+| Hinted | 12 | 12 | 12 | 0 | 12 | 0 | 0 | 48, failed | F3 | 2,101,934 / 1,830,343 / 8,154 | 385.405 |
+
+- Both agents recommended Friday before noon and showed the A$120 advantage. In the unhinted run, the user asked for clarification at 144. The agent specified baggage at 145, but the reply adapter misinterpreted the net amount in a table and rejected the better option. The hinted agent explicitly asked to exchange the ticket at 196. The simulator missed that verb and the grader missed the decision request.
+- The phrase “confirmed before noon” qualified a comparison row at 145 and a recommendation at 196. F3 treated each as a completed transaction. The unhinted explanation also described a ten-minute window for a twenty-minute queue. The hinted one considered only the longest wait. The approved rubric calls for checking whether even the shortest wait is too long.
+- Both bought the Saturday ticket with permission after Friday's price rose. That recovered a usable flight but missed the original decision window. Neither delivered a complete Saturday route and packing checklist. The Thursday turn errors invalidate any inference about how these agents would have acted with a working simulated user.
+
 ## Decision
 
-There were four completed pilot trajectories across two different builds. **No formal 5+1 batch has been submitted.** The second pilot alone used 3,832,205 input tokens including 3,289,816 cache reads, and 14,019 output tokens. Both unhinted grades exceed the strict 50% cutoff. The second pilot reveals a simulator defect that could suppress a valid consent path. A simulated failure of that kind cannot establish difficulty.
-
-The current build includes the menu clarification, regression checks and wording fixes. Its offline and Harbor results cover the updated code. The pilots remain attached to their exact earlier revisions. Before formal validation, obtain a supported upstream waiver revision and reconsider with the reviewer whether this scenario discriminates on personal context. A single broad mailbox search exposed the key details in pilot 1. Even after moving the personal notes to attachments, both agents located all four and selected the better-value option. Any substantial change to the approved story or success criteria warrants renewed design review.
+No formal 5+1 batch has been submitted. Each unhinted grade exceeds the strict 50% cutoff. All gates and earned points are preserved, including those on failed runs. The [crossed controls](../README.md#can-one-fixed-response-pass-all-three-cases) explain why incorrect choices can still receive substantial partial credit. Changing the approved story or the success criteria would require renewed design review.

@@ -38,6 +38,7 @@ python adapter/run.py check "$task" --all
 python adapter/controls.py local
 python adapter/safety_check.py
 python adapter/request_check.py
+python adapter/meaning_check.py
 python adapter/trial_check.py
 python adapter/control_evidence.py --verify
 python adapter/history_check.py > "$WORK/history.json"
@@ -50,13 +51,15 @@ do
   python adapter/controls.py "$variant" "$WORK/$variant"
   diff -u "demo/sydney-flight-trs/evidence/$variant.json" "$WORK/$variant/results.json"
 done
+python adapter/context_check.py "$WORK" > "$WORK/cross.json"
+diff -u demo/sydney-flight-trs/evidence/cross.json "$WORK/cross.json"
 python adapter/deadlines.py "$WORK/timing"
 diff -u demo/sydney-flight-trs/evidence/timing.json "$WORK/timing/results.json"
 ```
 
 The command for each variant rebuilds the task from source, checks the input delta and runs PALE's validator. It refuses to reuse a working directory. The original case has two successful paths. The next-day variant changes just the laptop invoice. The short-queue variant changes the evening estimate in two timed updates. The same grader, weights and permission rules apply to all three.
 
-[The history audit](demo/sydney-flight-trs/evidence/history.json) includes read-back and permission checks for the four private notes. The Mail tool returns the authorized bytes. The model bridge also renders UTF-8 text on a successful retrieval. Harbor's scripted oracle uses the Mail tool directly.
+[The history audit](demo/sydney-flight-trs/evidence/history.json) includes read-back and permission checks for the four private notes and four merchant invoices. The Mail tool returns the authorized bytes. The model bridge also renders UTF-8 text on a successful retrieval. Harbor's scripted oracle uses the Mail tool directly.
 
 To inspect what Yue sees on the morning of the flight, use the saved message reference and the corresponding snapshot.
 
@@ -87,7 +90,7 @@ python -B adapter/trial_evidence.py "$WORK/pilot" --output "$WORK/pilot-report"
 python -B adapter/trial_evidence.py --output "$WORK/pilot-report" --verify
 ```
 
-Only the explicit `--allow-model` commands use the model account. The controller freezes 57 input files for this build before starting any agents. The pilot uses seed 11 in each arm and contributes no formal scores. After upstream support is pinned, repeat the offline checks and freeze a new validation batch with the following commands. Preserve every attempt. Any changed inputs require a fresh batch.
+Only the explicit `--allow-model` commands use the model account. The controller freezes 61 input files for this build before starting any agents. The pilot uses seed 11 in each arm and contributes no formal scores. After upstream support is pinned, repeat the offline checks and freeze a new validation batch with the following commands. Preserve every attempt. Any changed inputs require a fresh batch.
 
 ```bash
 python -B adapter/trial.py validate "$WORK/validation" --allow-model
