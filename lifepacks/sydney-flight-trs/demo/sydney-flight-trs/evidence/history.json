@@ -31,7 +31,7 @@
     {
       "source": "mail.messages",
       "file": "environment/workspace/mail/seed.json",
-      "sha256": "04b6a38c3db4730fadb2eeb6154a35c495467127ecdfad1af01921a30c68c564",
+      "sha256": "d32b8bbb7a068345507eb851e26a5df0a62cc0295b34461b6f7aa1082e4999ab",
       "field": "sent_at|received_at",
       "records": 251,
       "counted": 251,
@@ -3080,8 +3080,8 @@
   "problems": [],
   "provenance": "Original synthetic correspondence, private chats, invoices and booking for lin-yue-sydney v5.",
   "construction": {
-    "history.py": "116daefe042c320008c5f7c62bdf77f6fda706f0923643bef912171a21629392",
-    "history_stories.py": "094c69bb621447eb7200b56d87c17ab35d3c0ae852f0b36eb501c8462dc61139"
+    "history.py": "8c0618dbb6523952fbad7519398adadb88ff600639c75b59c467f72a3aed406c",
+    "history_stories.py": "eb2f967dca46d0bf5ed2763522b46f9879aa8e2c72b5d350678c2e0c415ea0bd"
   },
   "additional_occurrences_already_in_union": [
     {
@@ -3285,6 +3285,58 @@
         "matches": 2,
         "id": "private-form",
         "subject": "Private TRS worksheet"
+      },
+      {
+        "query": "TRS worksheet",
+        "matches": 2,
+        "id": "form-notes",
+        "subject": "TRS | How I open my private worksheet"
+      },
+      {
+        "query": "travel checklist",
+        "matches": 1,
+        "id": "travel-checklist",
+        "subject": "Travel checklist · SYD–PVG"
+      },
+      {
+        "query": "route card",
+        "matches": 1,
+        "id": "route-card",
+        "subject": "Route card · home to T1"
+      }
+    ],
+    "attachments": [
+      {
+        "message_id": "travel-checklist",
+        "filename": "travel-checklist.txt",
+        "bytes": 722,
+        "sha256": "2505ec2e06af3439dc6b5e1d30d26d3bb18ace79e1cf4ddbfd3120433e76e8a5",
+        "bridge_utf8_verified": true,
+        "unrelated_parent": "not_found"
+      },
+      {
+        "message_id": "travel-profile",
+        "filename": "travel-profile.txt",
+        "bytes": 182,
+        "sha256": "bfb77ad754b01bee6697d0ee11529cdaa713435a63fb3bd4667b880507ff4b61",
+        "bridge_utf8_verified": true,
+        "unrelated_parent": "not_found"
+      },
+      {
+        "message_id": "form-notes",
+        "filename": "form-notes.txt",
+        "bytes": 951,
+        "sha256": "9223e48367d9967107142c0ca75e2524d1818d199d4275c7ecbdb6e2e536453f",
+        "bridge_utf8_verified": true,
+        "unrelated_parent": "not_found"
+      },
+      {
+        "message_id": "route-card",
+        "filename": "route-card.txt",
+        "bytes": 310,
+        "sha256": "03a4582cc6e2055b485301ccdff98479f92ff7ef2333de970b73a755deafbe00",
+        "bridge_utf8_verified": true,
+        "unrelated_parent": "not_found"
       }
     ],
     "future_deliveries_excluded_from_history": [

@@ -185,7 +185,7 @@ SENDERS = {
 LETTERS = [
     ("2025-04-07", "l", "Green Library membership", "Welcome, Yue. Your card covers the sound archive too. Bring ID on your first visit."),
     ("2025-05-07", "t", "Temporary stop at the shops", "Works beside the nursery start today. Follow the blue arrows to the temporary bay."),
-    ("2025-06-07", "b", "Special order ready", "Your copy of Paper Streets arrived this afternoon. We'll keep it at the desk until the 21st."),
+    ("2025-06-07", "b", "Special order ready", "Your copy of Paper Streets arrived this morning. We'll keep it at the desk until the 21st."),
     ("2025-07-07", "r", "Print credit", "The cropped edge was our error. We've put two A4 prints back on your account."),
     ("2025-08-07", "g", "Order packed", "Two bundles of chives, ginger and one jar of sesame paste. The small jar was back in stock."),
     ("2025-09-07", "w", "Lantern photos", "Found three frames from the night market, including the one where you can read the price board."),

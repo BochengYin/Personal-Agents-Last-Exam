@@ -6,6 +6,7 @@ exits nonzero, including under python -O.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import tempfile
@@ -21,7 +22,8 @@ from pale_runner.timeline import load_world
 from pale_runner.world import World, default_runtime
 from pale_user.schema import load_task
 
-from history import TASK, ZONE, INVOICES, conversations, initial_mail, mail_events
+import attachment_bridge
+from history import TASK, ZONE, INVOICES, conversations, initial_mail, mail_events, mail_notes
 
 
 def require(ok, reason):
@@ -81,6 +83,32 @@ def read_mail(world, tool, **args):
     return result
 
 
+def loaded_notes(world, by_id):
+    """Check authorized MCP reads and the same envelope as pale_runner.bridge.handle."""
+    notes = mail_notes()
+    require(set(notes) == {"travel-profile", "form-notes", "travel-checklist", "route-card"},
+            "Wrong private document set")
+    result = []
+    for key, content in notes.items():
+        owner = by_id[key]
+        name = key + ".txt"
+        require(owner["attachments"] == [name] and owner["to"] == [owner["from"]], key)
+        reply = read_mail(world, "mail.attachment.get", id=key, asset_id=name)
+        file = reply["file"]
+        data = base64.b64decode(file["base64"], validate=True)
+        require(file["filename"] == name and file["mime_type"] == "text/plain", name)
+        require(data == content and hashlib.sha256(data).hexdigest() == file["sha256"], name)
+        original = {"type": "text", "text": json.dumps(reply, ensure_ascii=False)}
+        rendered = attachment_bridge.render({"isError": False, "content": [original]})
+        require(rendered["content"] == [original, {"type": "text", "text": content.decode("utf-8")}],
+                f"Bridge did not preserve the original and display the full note: {name}")
+        denied = world.agent_call("mail.attachment.get", {"id": "packing", "asset_id": name})
+        require(denied["status"] == "not_found" and "file" not in denied, "Read through unrelated parent")
+        result.append(dict(message_id=key, filename=name, bytes=len(data), sha256=file["sha256"],
+                           bridge_utf8_verified=True, unrelated_parent=denied["status"]))
+    return result
+
+
 def loaded_mail(spec, chats):
     """Use only Mail's agent tools for observations, Infra for the scheduled arrivals."""
     seed = spec.apps["mail"]
@@ -113,12 +141,15 @@ def loaded_mail(spec, chats):
                 ("61000000002", "invoice-CD-8831"), ("Bay Leather", "invoice-BL-3619"),
                 ("VE-9261", "monitor-credit"), ("TRS desk", "guide-trs"), ("SY6YUE", "ticket-pvg"),
                 ("traveller profile", "travel-profile"), ("worksheet", "private-form"),
+                ("TRS worksheet", "form-notes"), ("travel checklist", "travel-checklist"),
+                ("route card", "route-card"),
             ]:
                 results = read_mail(world, "mail.search", query=query)["messages"]
                 require(by_id[key] in results, query)
                 mail = read_mail(world, "mail.get", id=key)["message"]
                 require(by_id[key] == mail, f"Unreadable message: {key}")
                 queries.append({"query": query, "matches": len(results), "id": key, "subject": mail["subject"]})
+            attachments = loaded_notes(world, by_id)
             for event in scheduled:
                 msg = event["payload"]
                 key = msg["id"]
@@ -131,7 +162,7 @@ def loaded_mail(spec, chats):
                 arrivals.append({"id": key, "received_at": event["at"]})
         finally:
             world.close()
-    return {"loaded_messages": len(records), "search_queries": queries,
+    return {"loaded_messages": len(records), "search_queries": queries, "attachments": attachments,
             "future_deliveries_excluded_from_history": arrivals}
 
 

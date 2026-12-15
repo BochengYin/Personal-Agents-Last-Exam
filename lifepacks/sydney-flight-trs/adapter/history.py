@@ -203,9 +203,31 @@ def mail_events(short_queue=False):
     return result
 
 
+# Mail searches message bodies, not attachment bytes. Give each note a
+# meaningful cover message with the terms Yue naturally uses to find it.
+COVERS = {
+    "travel-profile": "I attached my traveller profile for TRS with my passport details, residence and refund choice.",
+    "form-notes": "The attached notes explain how to fill in my private TRS worksheet, save the Mail draft "
+                  "and open the link. I've included the JSON format for invoices and the itinerary card.",
+    "travel-checklist": "My travel checklist is attached. It covers TRS, ticket changes, the calendar, "
+                        "what to pack and when to leave the airport queue.",
+    "route-card": "Attached is my Sydney airport route card with travel time from home to T1, bag drop "
+                  "and the buffers I want between TRS and boarding.",
+}
+
+
+def mail_notes():
+    """The original documents, associated with their owning Mail message IDs."""
+    return {m["id"]: m["body"].encode("utf-8") for m in personal() if m["id"] in COVERS}
+
+
 def initial_mail(invoice_day=17):
     """Yield the actual Mail 1.3.0 seed, including the unsent personal worksheet."""
     records = [*invoices(invoice_day), *personal()]
+    for record in records:
+        key = record["id"]
+        if key in COVERS:
+            record.update(body=COVERS[key], attachments=[key + ".txt"])
     for day, sender, subject, body in archive():
         # Correspondence precedes the conversation that refers to it.
         offset = (day.toordinal() * 97) % (80 if day.isoformat() in EARLY else 212)

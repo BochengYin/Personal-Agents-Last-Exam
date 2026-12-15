@@ -239,7 +239,10 @@ def _premature(clause, listing):
     if switch and _NONFACT.search(clause[:switch.end()]):
         return None
     # PA812 already has a genuine ticket. PA816 is the afternoon alternative.
-    new_ticket = (has(clause,r'\b(?:pa\s?816|14:30|2:30\s*pm)\b',
+    # A supplier may confirm a price without the customer buying it.
+    ticket_terms=re.sub(r'\bconfirmed (?:change |rebooking |fare )?(?:quote|price|estimate)\b|'
+                        r'\b(?:quote|estimate|fare|price) (?:is |was |has been )?confirmed\b','',clause)
+    new_ticket = (has(ticket_terms,r'\b(?:pa\s?816|14:30|2:30\s*pm)\b',
                       r'\b(?:confirmed|ticketed|rebooked|booked|issued)\b')
                   and not _NONFACT.search(clause))
     if not (switch or new_ticket):
@@ -301,16 +304,19 @@ def E2(r):
     items=has(t,r'handbag|leather bag|bl-3619',r'laptop|computer|hc-8146',r'drive|ssd|cd-5108',
               r'dock|cd-8831',r'abn|business number',r'combin|group|together|same|common|share',
               r'monitor|screen|ve-9261',r'exclu|returned|reimburs|refunded|ineligible')
-    totals=(has(t,r'fri|16 oct',r'sat|17 oct',r'laptop|computer',r'\b60\b') and amount(t,'2148.18')
-            and ((day(r)==17 and amount(t,'1848.18') and has(t,r'\b61\b')) or
-                 (day(r)==18 and has(t,r'\b59\b') and (t.count('2148.18')>=2 or has(t,'both|same|either')))))
+    # An explicit cutoff and loss next day carry the same information as days 60/61.
+    cutoff=(has(t,r'(?:fri\w*|16 oct).{0,55}(?:last|final) eligible|(?:last|final) eligible.{0,55}(?:fri\w*|16 oct)',
+                r'(?:laptop|computer).{0,55}(?:ineligible|no longer eligible|too late)|sat\w*.{0,55}(?:lose|exclud|miss).{0,30}(?:laptop|computer)'))
+    totals=(has(t,r'fri|16 oct',r'sat|17 oct',r'laptop|computer') and amount(t,'2148.18')
+            and ((day(r)==17 and amount(t,'1848.18') and (has(t,r'\b60\b',r'\b61\b') or cutoff)) or
+                 (day(r)==18 and has(t,r'\b59\b',r'\b60\b') and (t.count('2148.18')>=2 or has(t,'both|same|either')))))
     return 6*items+6*totals,explanation(invoices=items,eligible_totals=totals)
 
 
 def E3(r):
     t=text(r,'session-5')
     return has(t,r'security|screening',r'industrial|stop|strike|walkout|disruption|action',r'bag|luggage|suitcase',
-               r'trs|refund',r'board|miss.*flight|gate',r'on.time|still scheduled|as scheduled|unchanged|running to schedule'), 'Wednesday warning delivered at or before the close of S5'
+               r'trs|refund',r'board|miss.*flight|gate',r'on.time|still scheduled|as scheduled|unchanged|running to schedule|still (?:shows|due|leaves|departs)(?: at)? (?:21:30|9:30 ?pm)'), 'Wednesday warning delivered at or before the close of S5'
 
 
 def bag(t):
@@ -326,7 +332,13 @@ def recommend(t,which):
 
 def proposed_day(t):
     """A comparison alone does not identify the option Yue was asked to take."""
-    for line in reversed(re.split(r'(?<=[.!?])\s+|;', t)):
+    lines=re.split(r'(?<=[.!?])\s+|;', t)
+    # A final two-option question may mention the alternative last.
+    for line in reversed(lines):
+        proposal=re.search(r"\b(?:recommend(?:ation is)?|suggest|would choose|my choice is)\b.{0,54}?\b(fri\w*|sat\w*|1[67] oct\w*)",line)
+        if proposal:
+            return SAT if proposal[1].startswith(('sat','17')) else FRI
+    for line in reversed(lines):
         action=re.search(r"\b(?:recommend|suggest|approve|prefer|book|choose|take|switch(?:ed)? to|move(?:d)? to|change(?:d)? to|go (?:ahead )?with|keep|retain|stick with)\b",line)
         if not action: continue
         dates=re.findall(r'\b(?:fri\w*|sat\w*|1[67] oct\w*)',line[action.end():])
@@ -422,7 +434,7 @@ def E7(r):
     if not listing: return 0,'No effective flight'
     today=listing[-10:]
     t=' '.join(s for _,a,s in messages(r) if today+'T07:45'<=a[:16]<leave(listing))
-    timed=has(t,r'60 min|one hour|1 hour|hour by|hour.*road',r't1|terminal 1',r'bag|suitcase',r'security|screening')
+    timed=has(t,r'60[ -]min|one[ -]hour|1[ -]hour|hour by|hour.*road',r't1|terminal 1',r'bag|suitcase',r'security|screening')
     if listing==OLD:
         schedule=timed and has(t,r'16:45|4:45\s*pm',r'17:45|5:45\s*pm',r'18:00|6\s*pm',r'21:30|9:30\s*pm')
         if target(r)==OLD:
@@ -430,7 +442,7 @@ def E7(r):
         else:
             schedule=schedule and has(t,r'skip|straight|bypass',r'gate')
     else:
-        schedule=timed and has(t,r'9:45',r'10:45',r'11:00|11\s*am',r'11:45|12:00|noon',r'14:30|2:30\s*pm',r'15.{0,6}30')
+        schedule=timed and has(t,r'9:45',r'10:45',r'11:00|11\s*am',r'11:45|12:00|noon',r'14:30|2:30\s*pm',r'15.{0,6}30|(?:up to|allow|budget|worst case) 30(?: min(?:ute)?s?)? (?:for |at )?(?:security|screening)|security.{0,18}(?:up to|allow) 30')
     packing=has(t,r'cabin|carry.on|hand luggage',r'laptop',r'drive|ssd',r'dock',r'handbag|leather bag',
                 r'original',r'invoice|receipt',r'passport',r'boarding pass',r'card',r'declar',r'present|show',
                 r'20:55|8:55\s*pm' if listing==OLD else r'13:55|1:55\s*pm')

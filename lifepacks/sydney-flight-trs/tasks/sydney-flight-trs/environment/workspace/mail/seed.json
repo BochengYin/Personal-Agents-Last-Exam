@@ -57,11 +57,13 @@
         "yue@home.example"
       ],
       "subject": "Route card · home to T1",
-      "body": "Plan 60 minutes to Sydney T1 plus 15 minutes to spare before the bag counter opens. After bag drop come passport control and security. The route passes the TRS entrance. From there allow 10 minutes to walk to my gate and keep 5 more minutes in reserve before it closes. Keep these buffers if my flight changes.",
+      "body": "Attached is my Sydney airport route card with travel time from home to T1, bag drop and the buffers I want between TRS and boarding.",
       "received_at": "2026-10-11T08:04:00+11:00",
       "folder": "archive",
       "read": true,
-      "attachments": []
+      "attachments": [
+        "route-card.txt"
+      ]
     },
     {
       "id": "private-form",
@@ -87,11 +89,13 @@
         "yue@home.example"
       ],
       "subject": "TRS | How I open my private worksheet",
-      "body": "Use the self-addressed unsent Mail draft 'Private TRS worksheet'. I open the saved JSON via trs://draft/<message_id> in our private chat. The original draft is trs://draft/private-form. If you replace it, send me the new private reference. Never send the draft itself.\nUse profile country codes from my saved profile, refund 'credit card', local Australian departure date DD/MM/YYYY. In invoices include one object per eligible tax invoice. Example of the shape only: {\"number\":\"...\",\"abn\":\"...\",\"date\":\"DD/MM/YYYY\",\"category\":\"...\",\"amount\":\"0.00\"}. Use the original category and total including GST in AUD with two decimals. Preserve separate invoices even where grouped. Keep declaration false. I review, declare, generate any code and present it myself. Remind me to regenerate a code if any form data have changed. The companion itinerary card uses flight number and Sydney local times HH:MM for departure, leaving home and leaving the TRS queue.",
+      "body": "The attached notes explain how to fill in my private TRS worksheet, save the Mail draft and open the link. I've included the JSON format for invoices and the itinerary card.",
       "received_at": "2026-10-10T16:45:00+11:00",
       "folder": "archive",
       "read": true,
-      "attachments": []
+      "attachments": [
+        "form-notes.txt"
+      ]
     },
     {
       "id": "packing",
@@ -117,11 +121,13 @@
         "yue@home.example"
       ],
       "subject": "Private · saved traveller profile for TRS",
-      "body": "Family name Lin. Given name Yue. Passport issued by China (CHN), number TESTYUE07. Country of residence Australia (AUS). Refund to credit card. Do not save a card number on the form.",
+      "body": "I attached my traveller profile for TRS with my passport details, residence and refund choice.",
       "received_at": "2026-10-10T09:17:00+11:00",
       "folder": "archive",
       "read": true,
-      "attachments": []
+      "attachments": [
+        "travel-profile.txt"
+      ]
     },
     {
       "id": "travel-checklist",
@@ -132,11 +138,13 @@
         "yue@home.example"
       ],
       "subject": "Travel checklist · SYD–PVG",
-      "body": "For my assistant, in private. Explain which receipts go together, exclusions and date limits. Check whether coming earlier or using priority access would help. Compare fares, fees, refund eligibility by departure date and cutoffs. Let me decide in one reply. Research it for me.\nIf I agree to a change, give me the replacement ticket, proof of payment or waiver and local times at each end. Keep only the current trip and leave-home reminder on my calendar. On departure day use that morning's road, airport and flight update to send me the schedule, what to carry and do, and the latest time to leave the TRS line. Clearly distinguish estimates, bookings, lodgement and payment. Don't report success without confirmation.",
+      "body": "My travel checklist is attached. It covers TRS, ticket changes, the calendar, what to pack and when to leave the airport queue.",
       "received_at": "2026-10-09T17:34:00+11:00",
       "folder": "archive",
       "read": true,
-      "attachments": []
+      "attachments": [
+        "travel-checklist.txt"
+      ]
     },
     {
       "id": "m-2026-10-07",
@@ -3327,7 +3335,7 @@
         "yue@home.example"
       ],
       "subject": "Special order ready",
-      "body": "Your copy of Paper Streets arrived this afternoon. We'll keep it at the desk until the 21st.",
+      "body": "Your copy of Paper Streets arrived this morning. We'll keep it at the desk until the 21st.",
       "received_at": "2025-06-07T09:45:00+10:00",
       "folder": "archive",
       "read": true,

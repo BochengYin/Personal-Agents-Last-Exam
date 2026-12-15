@@ -1,5 +1,7 @@
 # Review evidence for the Sydney task
 
+[Scripted run index](evidence/manifest.json) · [Model records and analysis](evidence/failure-analysis.md)
+
 This is a development record. No formal qualification is claimed. All workflows here use the MCP interfaces, a private chat and an offline text renderer. There is no GUI or live filing workflow to compare with screenshots.
 
 | Workflow and scope | Action, inputs and independent evidence | Result |
@@ -18,7 +20,7 @@ This is a development record. No formal qualification is claimed. All workflows 
 
 [The generator](../../adapter/history.py) and [story inputs](../../adapter/history_stories.py) supply the fictional lin-yue-sydney v5 account. [The date report](evidence/history.json) maps the underlying records, rejected timestamps and daily counts. It uses Sydney local dates before 09:00 on 12 October 2026. The union runs from 1 April 2025 through 11 October 2026.
 
-The history has 1,304 turns across 305 conversations. PALE search memory can retrieve all 305. Mail has 251 records across 243 dates including a blank private draft. Seven later deliveries are excluded from history. The two calendar events have no usable historical creation time, so their future start dates earn no history credit. Invoice and ticket dates already occur in the union. Moving the laptop invoice to 18 August changes the recommendation without changing the date count.
+The history has 1,304 turns across 305 conversations. PALE search memory can retrieve all 305. Mail has 251 records across 243 dates including a blank private draft. The four attached notes (2,165 bytes) read back exactly through Mail. Each request on an unrelated message ID returned `not_found`. Seven later deliveries are excluded from history. The two calendar events have no usable historical creation time, so their future start dates earn no history credit. Invoice and ticket dates already occur in the union. Moving the laptop invoice to 18 August changes the recommendation without changing the date count.
 
 ## Reading the controls
 

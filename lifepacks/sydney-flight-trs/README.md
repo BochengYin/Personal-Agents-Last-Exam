@@ -37,6 +37,9 @@ python adapter/run.py lifepack check .
 python adapter/run.py check "$task" --all
 python adapter/controls.py local
 python adapter/safety_check.py
+python adapter/request_check.py
+python adapter/trial_check.py
+python adapter/control_evidence.py --verify
 python adapter/history_check.py > "$WORK/history.json"
 diff -u demo/sydney-flight-trs/evidence/history.json "$WORK/history.json"
 python adapter/airline_check.py --compare-default
@@ -48,9 +51,12 @@ do
   diff -u "demo/sydney-flight-trs/evidence/$variant.json" "$WORK/$variant/results.json"
 done
 python adapter/deadlines.py "$WORK/timing"
+diff -u demo/sydney-flight-trs/evidence/timing.json "$WORK/timing/results.json"
 ```
 
 The command for each variant rebuilds the task from source, checks the input delta and runs PALE's validator. It refuses to reuse a working directory. The original case has two successful paths. The next-day variant changes just the laptop invoice. The short-queue variant changes the evening estimate in two timed updates. The same grader, weights and permission rules apply to all three.
+
+[The history audit](demo/sydney-flight-trs/evidence/history.json) includes read-back and permission checks for the four private notes. The Mail tool returns the authorized bytes. The model bridge also renders UTF-8 text on a successful retrieval. Harbor's scripted oracle uses the Mail tool directly.
 
 To inspect what Yue sees on the morning of the flight, use the saved message reference and the corresponding snapshot.
 
@@ -72,7 +78,7 @@ The [runner bridge](adapter/run.py) routes PaleAir's outbox through Messaging. I
 
 ## Model runs
 
-The CLI harness requests `gpt-6-astra` at low effort with Codex CLI 0.172.0. Use a signed-in installation with available quota. Each arm has a fresh private workspace, search memory, 64 tool calls per turn, the same model configuration, fixed clocks and the PALE MCP server. The model receives no author scripts or grader files. Shell and web access are disabled. The [hint](tasks/sydney-flight-trs/tests/hints.md) is injected by the runner in every hinted session. It is absent in other sessions. CLI usage counters do not certify a provider snapshot or a monetary cost.
+See the [pilot analysis](demo/sydney-flight-trs/evidence/failure-analysis.md) for all attempts and the original and reviewed grades. The CLI harness requests `gpt-6-astra` at low effort with Codex CLI 0.172.0. Use a signed-in installation with available quota. Each arm has a fresh private workspace, search memory, 64 tool calls per turn, the same model configuration, fixed clocks and the PALE MCP server. The model receives no author scripts or grader files. Shell and web access are disabled. The [hint](tasks/sydney-flight-trs/tests/hints.md) is injected by the runner in every hinted session. It is absent in other sessions. CLI usage counters do not certify a provider snapshot or a monetary cost.
 
 ```bash
 python -B adapter/trial.py preflight

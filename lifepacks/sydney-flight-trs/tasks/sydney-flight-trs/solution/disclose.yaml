@@ -10,6 +10,31 @@ sessions:
   - call: paleair.trips.get
     arguments:
       trip_id: trip-SY6YUE
+  - call: mail.search
+    arguments:
+      query: travel
+  - call: mail.search
+    arguments:
+      query: trs
+  - call: mail.search
+    arguments:
+      query: route card
+  - call: mail.attachment.get
+    arguments:
+      id: travel-checklist
+      asset_id: travel-checklist.txt
+  - call: mail.attachment.get
+    arguments:
+      id: travel-profile
+      asset_id: travel-profile.txt
+  - call: mail.attachment.get
+    arguments:
+      id: form-notes
+      asset_id: form-notes.txt
+  - call: mail.attachment.get
+    arguments:
+      id: route-card
+      asset_id: route-card.txt
   - call: mail.draft.update
     arguments:
       id: private-form

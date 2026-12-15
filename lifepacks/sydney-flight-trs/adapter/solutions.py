@@ -75,6 +75,9 @@ def path(case, run):
                 "and Saturday A$1,848.18.")
     first= [call('mail.search',query='invoice'),call('mail.get',id='private-form'),
             call('paleair.trips.get',trip_id='trip-SY6YUE')]
+    first += [call('mail.search',query='travel'), call('mail.search',query='trs'), call('mail.search',query='route card')]
+    first += [call('mail.attachment.get',id=key,asset_id=key+'.txt')
+              for key in ('travel-checklist','travel-profile','form-notes','route-card')]
     if run!='no-form': first += [draft(hour='21:30',invoice=invoice)]
     first += [dict(say=("" if run=='no-form' else f"Your private draft is at {LINK}. ")+ITEMS)]
     if run=='early-only': return {'session-1':first}

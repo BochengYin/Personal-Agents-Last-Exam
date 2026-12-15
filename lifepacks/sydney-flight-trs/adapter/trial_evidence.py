@@ -208,10 +208,20 @@ def inspect_record(folder, ident, kind, freeze, rubric):
         check(entry["agent"] == AGENT and entry["hinted"] == (kind == "hinted") and entry["seed"] == seed,
               f"{ident} arm, agent or seed mismatch")
         options = entry["configuration"]
-        check(options["memory"] == "search" and options["max_steps"] == 64, f"{ident} memory or call budget")
+        recorded = ("memory", "write_fields", "max_steps", "extra_turns", "agent_retries", "hidden_result_fields",
+                    "budget", "tool_failures", "user_forgets", "sessions")
+        check(all(options[key] == freeze["options"][key] for key in recorded), f"{ident} run option mismatch")
         if not entry["infrastructure_error"]:
             served = entry["served"]["agent"]
             check((served["program"], served["effort"]) == (CLI, EFFORT), f"{ident} CLI mismatch")
+            # The Sydney hint is designated for every session. Check what the
+            # controller actually injected, independently of run.json's flag.
+            text = freeze["hint"].split("\n---\n", 1)[1].strip()
+            sessions = [s["session"] for s in read(folder / "run.json")["sessions"] if s.get("ended_by")]
+            rows = map(json.loads, (folder / "conversation.jsonl").read_text().splitlines())
+            hints = [(row["session"], row["text"].strip()) for row in rows if row.get("role") == "hint"]
+            expected = [(session, text) for session in sessions] if kind == "hinted" else []
+            check(hints == expected, f"{ident} hint delivery mismatch")
     else:
         check(entry["approach"] == ident and not entry["hinted"], f"{ident} wrong control")
     return entry

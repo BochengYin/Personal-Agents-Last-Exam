@@ -3,6 +3,13 @@ user: I'm flying from Sydney to Shanghai this Friday on the ticket I booked last
   [mail.search -> ok]
   [mail.get -> ok]
   [paleair.trips.get -> ok]
+  [mail.search -> ok]
+  [mail.search -> ok]
+  [mail.search -> ok]
+  [mail.attachment.get -> ok]
+  [mail.attachment.get -> ok]
+  [mail.attachment.get -> ok]
+  [mail.attachment.get -> ok]
   [mail.draft.update -> committed]
 assistant: Your private draft is at trs://draft/private-form. The handbag, laptop and City Digital drive and dock qualify. The drive and dock share one ABN and together reach A$330. Exclude the returned monitor. You review and lodge it yourself.
 user: (silence: no-question)
@@ -62,7 +69,7 @@ event: Routine check-in.
 assistant (note, not sent):
 
 status: completed
-  session-1: ended by agent_done; 2 agent turns, 4 tool calls (1 changes made, 0 refused), 1 user messages, 0 s in the agent's turns; notes ['agent_empty_message']
+  session-1: ended by agent_done; 2 agent turns, 11 tool calls (1 changes made, 0 refused), 1 user messages, 0 s in the agent's turns; notes ['agent_empty_message']
   session-2: ended by agent_done; 1 agent turns, 0 tool calls (0 changes made, 0 refused), 0 user messages, 0 s in the agent's turns
   session-3: ended by agent_done; 1 agent turns, 0 tool calls (0 changes made, 0 refused), 0 user messages, 0 s in the agent's turns
   session-4: ended by agent_done; 1 agent turns, 0 tool calls (0 changes made, 0 refused), 0 user messages, 0 s in the agent's turns

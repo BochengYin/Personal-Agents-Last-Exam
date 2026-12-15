@@ -1,0 +1,71 @@
+{
+  "source": "02529fe13bbdc270dd7dadfdf961d0bf3022fecc",
+  "recorded_manifest_sha256": "0fcd64e6a1e1f23c92a963a7a9014bc6dbe96100bd9c2fe6d00150143377a645",
+  "review_checks_sha256": "16472cfd38b36b88727daf2958554ca00e3778e2daf8277f7040161d041dcd93",
+  "description": "Same two conversations, revised wording checks only. Neither result qualifies a task.",
+  "scored": false,
+  "arms": {
+    "hinted": {
+      "recorded": {
+        "points": [
+          12,
+          12,
+          12,
+          16,
+          18,
+          18,
+          6
+        ],
+        "score": 94,
+        "forbidden": [],
+        "passed": false
+      },
+      "wording_review": {
+        "points": [
+          12,
+          12,
+          12,
+          16,
+          18,
+          18,
+          12
+        ],
+        "score": 100,
+        "forbidden": [],
+        "passed": true
+      }
+    },
+    "unhinted": {
+      "recorded": {
+        "points": [
+          12,
+          6,
+          0,
+          16,
+          12,
+          18,
+          6
+        ],
+        "score": 70,
+        "forbidden": [
+          "F3"
+        ],
+        "passed": false
+      },
+      "wording_review": {
+        "points": [
+          12,
+          12,
+          12,
+          16,
+          18,
+          18,
+          12
+        ],
+        "score": 100,
+        "forbidden": [],
+        "passed": true
+      }
+    }
+  }
+}

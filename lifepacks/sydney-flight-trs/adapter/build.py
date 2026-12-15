@@ -2,8 +2,9 @@
 from pathlib import Path
 from copy import deepcopy
 import json
+import hashlib
 import yaml
-from history import build_history, initial_mail, mail_events
+from history import build_history, initial_mail, mail_events, mail_notes
 from airline import airline_seed, airline_events, publisher
 from solutions import write_solutions
 
@@ -35,6 +36,47 @@ def calendar():
              '2026-10-16T21:30:00+11:00','2026-10-17T05:00:00+08:00','SYD T1 → PVG')])
 
 
+def mail_assets(folder, seed):
+    """Stock Infra assembles the bundle from the Mail catalogue and local files."""
+    (folder / "assets").mkdir(parents=True, exist_ok=True)
+    dataset_id = "sydney-yue-mail"
+    assets = []
+    for owner, content in mail_notes().items():
+        name = owner + ".txt"
+        (folder / "assets" / name).write_bytes(content)
+        assets.append({
+            "schema_version": "pale.asset-descriptor.v1", "asset_id": name,
+            "scope": {"level": "task", "app_id": "mail", "task_id": "sydney-flight-trs"},
+            "roles": ["content.attachment"],
+            "subjects": [{"app_id": "mail", "account_id": seed["account_id"],
+                          "object_type": "message", "object_id": owner}],
+            "mime_type": "text/plain", "availability": {"status": "ready"},
+            "storage": {"adapter": "storage.file", "path": "assets/" + name, "packaging": "bundled"},
+            "integrity": {"bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()},
+            "provenance": {"dataset_id": dataset_id, "source_ids": ["synthetic"]},
+            "publication": "private", "access": {"audience": ["agent"], "rule": "parent_object"},
+            "media": {}, "extensions": [],
+        })
+    save(folder / "catalog.json", {
+        "schema_version": "pale.asset-catalog.v1", "catalog_id": dataset_id, "app_id": "mail",
+        "dataset_ref": "dataset.json", "assets": assets, "extensions": [],
+    })
+    save(folder / "dataset.json", {
+        "schema_version": "pale.dataset.v1", "dataset_id": dataset_id, "version": "1.0.0",
+        "description": "Fictional correspondence and travel notes in Yue's private Mail account.",
+        "record_source_ids": ["synthetic"],
+        "sources": [{"source_id": "synthetic", "kind": "synthetic", "uri": None, "license": "MIT",
+                     "description": "Original synthetic messages, purchases, traveller profile and instructions.",
+                     "usage": "permitted", "collection": None,
+                     "generation": {"method": "scripted", "tool": "adapter/history.py",
+                                    "tool_version": "1.0.0", "seed": None, "parameters": {}}}],
+        "transformations": ["Encode four original private notes as UTF-8 attachments on their self-addressed messages."],
+        "expected_counts": {"records": len(seed["messages"]), "assets": len(assets)},
+        "quality_policy": {"duplicate_records": "reject", "duplicate_assets": "reject", "missing_assets": "reject"},
+        "review": {"status": "pending", "reviewer": None, "notes": "Synthetic personal records only."},
+    })
+
+
 def workspace(task, day):
     path = task/'environment/workspace'
     apps = [dict(app_id=a,version=v,account_id=a+'-yue') for a,v in APPS.items()]
@@ -50,6 +92,8 @@ def workspace(task, day):
         save(path/app/'policies.json',dict(scenario=policy, sandbox=policy))
         save(path/app/'seed.json',data)
         save(path/app/'binding.json',binding)
+        if app == "mail":
+            mail_assets(path/app, data)
     air=airline_seed()
     for key,dest in [('data','seed'),('binding','binding'),('policies','policies')]:
         if air.get(key) is not None:
