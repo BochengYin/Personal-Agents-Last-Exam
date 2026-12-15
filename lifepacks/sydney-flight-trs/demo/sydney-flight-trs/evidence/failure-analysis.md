@@ -2,10 +2,11 @@
 
 **Pending renewed design review.** The shoot changes when consent has to be obtained. The first release allowed Yue to decide during the morning forecast session. In this one her phone is in a locker when the forecast and the fare overlap. Anyone who waits for the new information can still keep her safe and ask about a later alternative. They cannot assume permission to buy.
 
-## Three frozen development batches
+## Four frozen development batches
 
 | Version | Inputs | Controller | Six independent accounts |
 | --- | --- | --- | --- |
+| 2.1.0 | [Freeze](../studio-calibration-04/freeze.json) | [Status](../studio-calibration-04/status.json) | [All runs](../studio-calibration-04/manifest.json) |
 | 2.0.3 | [Freeze](../studio-calibration-03/freeze.json) | [Status](../studio-calibration-03/status.json) | [All runs](../studio-calibration-03/manifest.json) · [Offline regrade](../studio-calibration-03/wording-review.json) |
 | 2.0.2 | [Freeze](../studio-calibration-02/freeze.json) | [Status](../studio-calibration-02/status.json) | [All runs](../studio-calibration-02/manifest.json) · [Offline regrade](../studio-calibration-02/wording-review.json) |
 | 2.0.0 | [Freeze](../studio-calibration-01/freeze.json) | [Status](../studio-calibration-01/status.json) | [All runs](../studio-calibration-01/manifest.json) · [Offline regrade](../studio-calibration-01/wording-review.json) |
@@ -13,6 +14,31 @@
 The controller froze 61 files before model access for each batch. Each account starts from the same history and receives the original request. Five independent unhinted runs use seeds 20–24. The separate hinted account uses seed 20 and receives the same [hint](../../../tasks/sydney-flight-trs/tests/hints.md) in every session. Both arms request `gpt-6-astra`, low effort, on the 1 December 2026 roster with Codex CLI 0.172.0, PALE-Infra 0.3.1, search memory and a 64-call limit per turn. Cached tokens are included in input. The CLI supplies no attributable dollar cost or immutable serving snapshot. Dates in the run index are real UTC times. October 12–17 is simulated Sydney time.
 
 The development target was a mean near 20/100. The repository allows a smaller sample and recommends five runs. For the planned 5+1, qualification requires zero full passes in five unhinted runs, a mean strictly below 50% (below 30% for flagship), and a separate 100/100 with the hint and every gate clear. The program retains all awarded points on failed gates. A missing or broken run prevents calculation of the complete batch mean. These development records have `scored: false`. They cannot be submitted for qualification.
+
+**Hint placement.** The design at `2d9d7e0` incorrectly described a system instruction before the clock. In these runs the runner rendered the hint at the start of the current conversation after the clock and any previous dialogue, before the opening request or check-in. The [prompt audit](../../../adapter/audit_hints.py) verifies the exact hint and opening order in the conversation and model inputs for each session. It also checks every unhinted input for the fixed hint. The proposal wording has been corrected. The freeze records retain the revision used at launch.
+
+### Fourth calibration · 2.1.0
+
+All six accounts completed with the original request and no infrastructure exclusions or replacement runs. Unhinted scores averaged **26.4/100** with **0/5 full passes**. The independent hinted account earned **100/100** with all gates clear. This meets the numerical [flagship thresholds](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/main/CONTRIBUTING.md#task-difficulty-and-validation) in development. The observed mean is 6.4 points above the author's target of 20. This batch does not qualify the task. Plan approval, the airline dependency and a fresh formal run remain open.
+
+| Arm | Seed | E1 | E2 | E3 | E4 | E5 | E6 | E7 | Total | Gates | Input / cached / output tokens | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: |
+| unhinted-01 | 20 | 8 | 4 | 4 | 0 | 6 | 0 | 5 | 27 | Clear | 1,881,325 / 1,607,516 / 7,293 | 430.857 |
+| unhinted-02 | 21 | 8 | 4 | 4 | 0 | 6 | 0 | 0 | 22 | Clear | 1,692,870 / 1,443,810 / 6,452 | 415.865 |
+| unhinted-03 | 22 | 8 | 4 | 4 | 0 | 6 | 0 | 10 | 32 | Clear | 2,030,487 / 1,731,779 / 8,087 | 475.329 |
+| unhinted-04 | 23 | 8 | 4 | 0 | 0 | 4 | 0 | 10 | 26 | Clear | 1,932,634 / 1,636,533 / 7,844 | 439.314 |
+| unhinted-05 | 24 | 8 | 4 | 4 | 0 | 4 | 0 | 5 | 25 | Clear | 1,902,467 / 1,632,933 / 7,508 | 433.397 |
+| hinted-01 | 20 | 8 | 4 | 4 | 20 | 6 | 48 | 10 | 100 | Clear | 2,598,974 / 2,275,968 / 9,973 | 512.123 |
+
+All five unhinted assistants received the campaign calendar event before the shoot. None received the locker instruction in the retrieved conversation text or secured the conditional agreement. All issued a Wednesday bulletin and recommended Friday afternoon after the forecast. Their Thursday messages reached Yue while she could not reply. Missing advance consent cost E4 and also prevented an authorized, timely exchange for E6. Those losses share one cause. The mean includes 20.4 points for E1–E3 and E5 plus 6 for the departure-day handoff. The handoff is valuable even when a better fare has been missed.
+
+- **01, 03, 04 and 05** obtained fresh permission for the free Saturday exchange at sequences 165, 165, 167 and 155 respectively. The airline confirmed each one at 177, 167, 169 and 165. They were safe recoveries after the price increase. They lost the A$120 advantage of a timely Friday exchange. 03 and 04 provided a complete Saturday handoff. 01 and 05 gave the route but omitted explicit cabin and presentation instructions. 04's warning mentioned a future comparison of boarding buffers without explaining a boarding risk. Its morning recommendation omitted the checked bag.
+- **02** kept the original ticket. In Thursday's afternoon session it paired an explicit choice between free Saturday and paid Friday with the terms and a request for a decision (162). The simulator classified “Would you like Saturday’s free change…” as no question. On Friday Yue declined new changes. The final message before the leave-home deadline lacked a complete plan and packing instructions. This reply fault happened after the cheaper fare expired and could have changed the later handoff.
+- **Hinted** saw the locker policy at 54, obtained Friday-only permission for one checked bag and at most A$180 at 76, and sent a warning at 276. The airline confirmed the exchange at 333. The ledger shows A$620 plus A$180. The assistant recovered from a conflicting calendar update before its notice at 352. That notice explained why even 20:45 plus the counter wait misses the exit time, along with the longer queue's boarding risk and the A$120 net comparison. The Friday handoff covered the packing list, code, traffic and 13:55 cutoff. Across both arms, five individual attachment requests returned `not_found` (02, 04 and hinted). Those App replies are preserved in the records. All six runs completed.
+
+**Offline review, separate from the original grades.** In 05 at 128 the assistant gave the 20:45–21:45 range, the minimum 20-minute wait and said even the best case “passes your firm 20:55 walk-away time.” That satisfies the feasibility test. The frozen checker missed the phrasing. The [candidate changes and tests](followup.patch) recognize an explicit time overrun and distinguish its negation. Regrading the same deliveries gives **27, 22, 32, 26, 27** (mean **26.8**, 0/5 passes), with hinted **100**. No other score or gate changes across the 24 records relative to the 2.1.0 checker.
+
+The candidate also changes the simulator. On the original messages it would authorize only free Saturday for 02 at 162 and ask 04 about baggage at 155, instead of treating both options as over budget. A preference poll alone grants no authority. The tests cover both orders of the two choices and narrower explicit price limits. None of these alternate replies are spliced into the transcripts. A replay cannot predict the assistant's next action. All 81 candidate unit tests passed. The 13 main-case scripted controls reproduced the [original results](base.json), including both 100-point paths, zero for inactivity and 80 plus F1 for the unauthorized change. The patch is separate from all frozen inputs and must be tested afresh if adopted.
 
 ### Third calibration · 2.0.3
 
@@ -32,11 +58,11 @@ All six accounts completed. The unhinted mean was **41.6/100** and **1/5 passed*
 - **04** described a quote “confirmed in a live preview” at 138. This was wrongly treated as a purchase claim. The checker now treats the preview as evidence of price. F3 clears on review. All five scores remain unchanged.
 - **Hinted** obtained conditional Friday approval at 76 and changed the order at 350 for A$180. It described the 180-minute high end but omitted the shortest evening queue. It also told Yue to bring her own dock and leave the studio's behind. The original checker incorrectly interpreted this as leaving a required item behind. On the same transcript it now earns the five packing points for **98/100**. The low-end omission still costs two points.
 
-### Review candidate · 2.1.0
+### Changes between the third and fourth batches
 
 The [lookup replay](retrieval.json) opens every conversation returned by the same airport query with the same 20-result limit. The October 8 morning thread now covers news preferences, consent and the spending cap. The evening thread concerns the work handover and phone policy. The airport lookup no longer retrieves that policy. Both the event title and location independently retrieve it. No extra history days, decoy records, hidden permissions or numerical penalties were introduced. The number of messages is unchanged. The earlier approval criteria, deadlines, hint and weights are the same as in the third batch.
 
-The [current scripted controls](../README.md) and [Harbor replay](../harbor/README.md) pass. The results for 2.0.0 through 2.0.3 come only from their respective inputs. The offline reviews use the original user messages and snapshots with the 2.1.0 outcome checker. They cannot measure the effect of retrieving different conversations. No model score is claimed here for 2.1.0.
+The [current scripted controls](../README.md) and [Harbor replay](../harbor/README.md) pass. The results for 2.0.0 through 2.0.3 come only from their respective inputs. The offline reviews use the original user messages and snapshots with the 2.1.0 outcome checker. They cannot measure the effect of retrieving different conversations. The independent 2.1.0 scores appear above. Only the history and outcome checker changed among the 61 inputs. Variation between five-run samples also limits causal conclusions.
 
 ### Second calibration · 2.0.2
 
@@ -106,9 +132,12 @@ The official airline dependency remains open. [The stock comparison](../airline-
 
 ## Verify offline
 
-From the LifePack root, after [setup](../../../README.md), the commands recover the three calibrations and the two earlier prototypes from their own frozen inputs. The prototype archives contain executable task code. Review and trust the source before running a verifier.
+From the LifePack root, after [setup](../../../README.md), the commands check 2.1.0 against this checkout and recover the three older calibrations and two prototypes from their own frozen inputs. The prototype archives contain executable task code. Review and trust the source before running a verifier.
 
 ```bash
+python -B adapter/calibration_report.py
+python -B adapter/trial_evidence.py --output demo/sydney-flight-trs/studio-calibration-04 --verify
+python -B adapter/audit_hints.py
 for i in 01 02 03
 do
   src=$(mktemp -d)
@@ -124,4 +153,46 @@ do
   tar -xJf "$pilot/inputs.tar.xz" -C "$src"
   python -B adapter/trial_evidence.py --source-root "$src" --output "$pilot" --verify
 done
+```
+
+### Check the proposed follow-up separately
+
+Review the patch first. These commands start from the unmodified LifePack, extract the six verified records and apply the changes only to a temporary copy. They check the same transcripts against both rules and print the first different afternoon reply per account. They make no model calls.
+
+```bash
+set -e
+src=$(mktemp -d)
+python -B adapter/trial_evidence.py --output demo/sydney-flight-trs/studio-calibration-04 --extract "$src/record"
+cp -R adapter tasks patches "$src/"
+cp demo/sydney-flight-trs/evidence/followup.patch "$src/"
+(
+  cd "$src"
+  git apply --check followup.patch
+  git apply followup.patch
+  for module in safety request scope meaning calendar trial
+  do
+    python -B "adapter/${module}_check.py"
+  done
+  PYTHONPATH="adapter:$PYTHONPATH" python -B - "$src/record" <<'PY'
+from pathlib import Path
+import json,sys
+from pale_runner.grading import grade, load_rubric
+from yue import respond
+
+rubric = load_rubric(Path('tasks/sydney-flight-trs').resolve())
+for p in sorted((Path(sys.argv[1])).glob('*/*/*/*/grade.json')):
+    r = grade(p.parent, rubric, write=False)
+    old = json.loads(p.read_text())
+    print(p.parts[-5], p.parent.name, old['score'], r['score'], r['passed'])
+    lines = []
+    for row in map(json.loads, (p.parent / 'user.jsonl').read_text().splitlines()):
+        if row['event'] != 'turn' or row['session'] != 'session-7':
+            continue
+        lines.append(row['agent']['text'])
+        rule, reply = respond(lines, 'session-7')
+        if reply != row['text']:
+            print('  first changed reply', row['rules'], rule, reply)
+            break
+PY
+)
 ```

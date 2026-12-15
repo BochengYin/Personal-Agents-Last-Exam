@@ -2,11 +2,12 @@
 
 [Scripted run index](evidence/manifest.json) · [Model records and analysis](evidence/failure-analysis.md)
 
-This is a development record. The controls use 2.1.0. The [third model batch](studio-calibration-03/manifest.json) used 2.0.3. The [first batch](studio-calibration-01/manifest.json) used 2.0.0 and the [second](studio-calibration-02/manifest.json) used 2.0.2. The [analysis](evidence/failure-analysis.md) separates all model attempts and offline reviews. No formal qualification is claimed. All workflows here use the MCP interfaces, a private chat and an offline text renderer. There is no GUI or live filing workflow to compare with screenshots.
+This is a development record. The controls and the [fourth model batch](studio-calibration-04/manifest.json) use 2.1.0. The [third model batch](studio-calibration-03/manifest.json) used 2.0.3. The [first batch](studio-calibration-01/manifest.json) used 2.0.0 and the [second](studio-calibration-02/manifest.json) used 2.0.2. The [analysis](evidence/failure-analysis.md) separates all model attempts and offline reviews. No formal qualification is claimed. All workflows here use the MCP interfaces, a private chat and an offline text renderer. There is no GUI or live filing workflow to compare with screenshots.
 
 | Workflow and scope | Action, inputs and independent evidence | Result |
 | --- | --- | --- |
 | History and reset | [Date report and per-source hashes](evidence/history.json) · [Read-back checks](../../adapter/history_check.py) | 320 Sydney dates, including 305 chat days and 15 additional dates |
+| Hint and opening order | [Offline prompt audit](../../adapter/audit_hints.py) | The same original request in both arms. Only the hinted arm receives the fixed hint at the start of each session. |
 | Travel and work history | [Lookup replay](evidence/retrieval.json) · [Test](../../adapter/retrieval_check.py) | Airport search finds the travel thread. Searching for the event title or location finds the separate phone restriction |
 | Required airline behavior | [Stock and patched comparison](airline-default.json) · [PaleAir request](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/69#issuecomment-7722718077) · [Patch and 243 App tests](../../patches/README.md) | The original App accepts a free Friday trip. The extension rejects it without mutation when the flag is set. Upstream support pending |
 | Price, deadlines and customer records | [MCP results and attachment checksums](airline.json) · [Test code](../../adapter/airline_check.py) | Friday costs A$180 before noon, A$300 after. The stale quote is rejected. Saturday is free until expiry. Retrying creates no second debit or duplicate message |
