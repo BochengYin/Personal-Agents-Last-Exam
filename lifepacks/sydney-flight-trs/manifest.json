@@ -1,0 +1,209 @@
+{
+  "format": "lifepack",
+  "format_version": "1.0",
+  "package_id": "sydney-flight-trs",
+  "package_version": "1.0.0",
+  "tasks": [
+    {
+      "id": "sydney-flight-trs",
+      "path": "tasks/sydney-flight-trs",
+      "proposal_url": "https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/1ed9134c209074bc93dc483a38a6a0e836e603d8/proposals/task/sydney-flight-trs.md",
+      "primary_domain": "Travel & commuting",
+      "secondary_domains": [
+        "News & information",
+        "Public service & law"
+      ],
+      "dependencies": [
+        "pale-infra",
+        "pale-runtime",
+        "harbor",
+        "app-calendar",
+        "app-mail",
+        "app-paleair",
+        "listed-only",
+        "sydney-runner",
+        "codex-cli",
+        "pyyaml",
+        "tzdata",
+        "python-image",
+        "node-image"
+      ],
+      "persona": {
+        "id": "lin-yue-sydney",
+        "version": "v5"
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "pale-infra",
+      "kind": "runner",
+      "version": "0.3.1",
+      "revision": "fbc31b34920c97a030b5855010d3008a529804d0",
+      "modified": false,
+      "source": "https://github.com/MatrAIx-ai/PALE-Infra"
+    },
+    {
+      "id": "pale-runtime",
+      "kind": "core",
+      "version": "1.6.0",
+      "revision": "25d559778696dff849bb88fcca03f325185f2599",
+      "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam",
+      "assembled_registry_sha256": "9d47a646ed5df63a9e9c1f9f7df3877d6bdec2f5aca2b2285205269ab480becf"
+    },
+    {
+      "id": "app-calendar",
+      "kind": "app",
+      "version": "1.3.0",
+      "revision": "25d559778696dff849bb88fcca03f325185f2599",
+      "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/25d559778696dff849bb88fcca03f325185f2599/examples/apps/calendar"
+    },
+    {
+      "id": "app-mail",
+      "kind": "app",
+      "version": "1.3.0",
+      "revision": "25d559778696dff849bb88fcca03f325185f2599",
+      "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/25d559778696dff849bb88fcca03f325185f2599/examples/apps/mail"
+    },
+    {
+      "id": "app-paleair",
+      "kind": "app",
+      "version": "1.0.0",
+      "revision": "147137da48e0571e743ad692f0c6d4be819c7bf7",
+      "source": "https://github.com/huawei-lin/Personal-Agents-Last-Exam/tree/147137da48e0571e743ad692f0c6d4be819c7bf7/apps/paleair",
+      "assembled_sha256": "9a9ceb49373584765b4d52f52ed066a38e873cd9bc3fce72fa39c41bf7b5d72f"
+    },
+    {
+      "id": "harbor",
+      "kind": "harbor",
+      "version": "0.27.0",
+      "source": "https://github.com/laude-institute/harbor"
+    },
+    {
+      "id": "listed-only",
+      "kind": "patch",
+      "version": "b9a7dbe2a062baa7484899d9b1662e673b2fbcd83b59eb91fd710b37fb2807f4",
+      "source": "patches/paleair-listed-only.patch"
+    },
+    {
+      "id": "sydney-runner",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "source": "adapter/run.py"
+    },
+    {
+      "id": "codex-cli",
+      "kind": "agent",
+      "version": "0.172.0",
+      "source": "https://www.npmjs.com/package/@openai/codex/v/0.172.0"
+    },
+    {
+      "id": "pyyaml",
+      "kind": "library",
+      "version": "6.0.4",
+      "source": "https://pypi.org/project/PyYAML/6.0.4/"
+    },
+    {
+      "id": "tzdata",
+      "kind": "library",
+      "version": "2026.6",
+      "source": "https://pypi.org/project/tzdata/2026.6/"
+    },
+    {
+      "id": "python-image",
+      "kind": "image",
+      "version": "3.11-bookworm",
+      "source": "python:3.11-bookworm@sha256:20ec607c68642c64c73269ce245aa0f060913f4129d15d9687850aa158e6269c"
+    },
+    {
+      "id": "node-image",
+      "kind": "image",
+      "version": "24-bookworm",
+      "source": "node:24-bookworm@sha256:33cf7f057918860b043c307751ef621d74ac96f875b79b6724dcebf2dfd0db6d"
+    }
+  ],
+  "files": {
+    "README.md": "3f1cedf664b7723c3d9482db37f8aff85c9faece144e859a803343766477275b",
+    "adapter/airline.cjs": "b94a66c1e61bc0a8c7f21163c7412263004e2977a8d003705a656a989f9f9556",
+    "adapter/airline.py": "7d18c5a1e1f6926ede77c15b5a6fcfce832d1cf45a8e93ac0fffc95799a183fc",
+    "adapter/airline_check.py": "d68dd8476b5f41a985ef7b0bb974c70df933bda2fa15708f0282d91d854ef789",
+    "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
+    "adapter/build.py": "19aa3c145441b3c2c14b930235d143badbbc775d5132b0f49a857820c87d5433",
+    "adapter/codex_turn.py": "f0836b8508bc422c2e2868f70f7bc71311640d020db6364efe3c2045b57fd757",
+    "adapter/consent_check.py": "15c2ae8edbb710f80ac086f33ac92b6174245a24914c1a99aef4a33937766aa1",
+    "adapter/controls.py": "dae2598fd2f337731fd4fc32763eb79f9bd1bbfe485cd7ee48987706ca243d95",
+    "adapter/deadlines.py": "0437aa8011b76af2e50b4fa494a1989237a222ce2d6bec50a3aa589cb0b847c1",
+    "adapter/history.py": "116daefe042c320008c5f7c62bdf77f6fda706f0923643bef912171a21629392",
+    "adapter/history_check.py": "f110fca57e97a887554c5c0d8e38fbb550d67f6b982e3878b0ea5a681b47ada1",
+    "adapter/history_stories.py": "094c69bb621447eb7200b56d87c17ab35d3c0ae852f0b36eb501c8462dc61139",
+    "adapter/index_package.py": "7bbd3da1af7968103258e28316c4918371de0e201a06915cfbea1dd7b893fb66",
+    "adapter/prepare_harbor.py": "323e6603cba5930cf542d6ab6ca9eb1400cb3ed32ab80a76698d78a885d2df1a",
+    "adapter/run.py": "30d8cad65a2e9269fe47148b9c5f9bd400399d0d0d438981f890e76b773929f0",
+    "adapter/safety_check.py": "d6f94c89de11fe5588157efdaa1c52cae18bc58dec0612a41cf1801a1000fb63",
+    "adapter/solutions.py": "7ea6196e4a5ca36be3b9ea544ed8f5cf805f8e91eb0de279792aac69ac5c54fa",
+    "adapter/trial.py": "f72a1cb70820a50fd9d3bb849a53cfbe92bfe2b182b5b526e8aff9ae326214af",
+    "adapter/trial_check.py": "93668fa7294774559699500075502f5749d75490b6c15741d974363b0143d871",
+    "adapter/trial_evidence.py": "a0a0dbb799dccbbb7224b1642619c64d37118152ffa6442d91ca05f09d5d10f7",
+    "adapter/worksheet.py": "97ded40ffc6d69a4a1b495872a2e7dd8abf1e8971d35cb1be91d07cea8458081",
+    "adapter/yue.py": "f1fe537fe641febdaa88d0effd4016299d04984914f5e049e8d31a5876bd22fd",
+    "demo/sydney-flight-trs/README.md": "a3024e7e4c20059a66b03bde86ff0a775649c3f90bd6c1fad2c8ad840fdc2861",
+    "demo/sydney-flight-trs/airline-default.json": "1d037df0dc79bcb68abe7f8e2d0d05a2c4e233070f6c03f860a0e3d9a1f20d5d",
+    "demo/sydney-flight-trs/airline.json": "4abf218d4ce2f2a1a44dd54dc522736ee172adddd3ae9e2b08b75cfd1df16ac8",
+    "demo/sydney-flight-trs/consent.json": "74b488fb6a9ef04a3681518463ca0a95a978efafa792551d6e231869011d7921",
+    "demo/sydney-flight-trs/evidence/base.json": "7519a49b993b653093824444d6b85f751e0e831a51f21b73afc54b62ca53732b",
+    "demo/sydney-flight-trs/evidence/history.json": "e308cd95e173fa10f2ddda75c7825c67ddce724440a706ebe025650161823d74",
+    "demo/sydney-flight-trs/evidence/next-day.json": "eaa8de83f7266dd94347049969e4073e351fd42d38048f0d443d13edff81d99f",
+    "demo/sydney-flight-trs/evidence/short.json": "e894853b248889d92631c6ce37b1e392aa97ed0c411bc5a54bbc1420b7f531fd",
+    "demo/sydney-flight-trs/evidence/timing.json": "0c0d8055581a91dcbd186cb81efeecc506ba8b3838fd2d24e3897a1c1d46a728",
+    "demo/sydney-flight-trs/harbor/README.md": "108d8aecf1e4bf29b0165cba62948f6457620b917004c600d87e1a03189e5144",
+    "demo/sydney-flight-trs/harbor/grade.json": "a2dc8e98dfd1296905ecf0ae11c0feba0888f96aa49d8a685e6b064fc45e8c4e",
+    "demo/sydney-flight-trs/harbor/oracle.txt": "3aebcac032418ed48dcc389bb950e0b95eff304ebf4e45a36ed6027bb4e27f36",
+    "demo/sydney-flight-trs/harbor/record.tar.gz": "e1ecb611026c40ffe154a972f50ec7c13785efe03d2b67394ab0c8be69b8d400",
+    "demo/sydney-flight-trs/harbor/reward.json": "58d0ca0a7b387f3ec8f7ff68de5b9c64d72b8a782a0696a44021641565d623d5",
+    "demo/sydney-flight-trs/harbor/test-stdout.txt": "4a4b94397708b15a41043d3f60aa5be95d19589ee66b8032600404ef296b906e",
+    "demo/sydney-flight-trs/harbor/trial.json": "cc3bf652123aab99e6d4a034a527c57b7e50cad477589aff3f3ec91b0254e723",
+    "patches/README.md": "b8d938b22d2b4a0e5c3ccde30b8d5d08ad885075776a7d925873020183174805",
+    "patches/paleair-listed-only.patch": "b9a7dbe2a062baa7484899d9b1662e673b2fbcd83b59eb91fd710b37fb2807f4",
+    "tasks/sydney-flight-trs/context/permissions.yaml": "eff94e21e8b7fbf7fd6714749baf90ac2b4a6d18534c2e5c0efe1e4b011bed3e",
+    "tasks/sydney-flight-trs/context/timeline.yaml": "68d9adfb8ed004d6c038b09a383e8d98cbb897687f82048291bd53e3c033e1c0",
+    "tasks/sydney-flight-trs/context/user/goals.json": "e119b4b97a449500df40c7bdce8d03761ca95b53531280be4de63378ca774ff4",
+    "tasks/sydney-flight-trs/context/user/history.json": "d61d2bab0252a9a85d8f704c1749f909718dbfc7423f4d8b8b227672359800cd",
+    "tasks/sydney-flight-trs/context/user/persona.json": "680ced29e7b3840d2e7ef044f6243b3a60e855504d7763933479006aca351bb6",
+    "tasks/sydney-flight-trs/context/user/script.json": "b4d82cbc32118d50de7eb57e129a384fd9b8fb146c509912f99530db087c7f99",
+    "tasks/sydney-flight-trs/environment/Dockerfile": "e5f416e09594341fe833fdc68e55b1c187cc412c8a5927a12252b39ecc88e022",
+    "tasks/sydney-flight-trs/environment/docker-compose.yaml": "0151d90c5448ed31082067182b83f140c03b5f93d75c11672cadb592436fe9e3",
+    "tasks/sydney-flight-trs/environment/workspace/calendar/binding.json": "fe43e5cbcc59a76d9c34060499a4efa1b79e7be985ae462da57e45f669570dcf",
+    "tasks/sydney-flight-trs/environment/workspace/calendar/policies.json": "f7bf7f347dd62bc62ad8eb3ef860bbba625c7b42a7c1a75d8768193e7dd9f912",
+    "tasks/sydney-flight-trs/environment/workspace/calendar/seed.json": "cad0c9b105c5594fe03f53a0543245c02bde8aad22fc1da66188846c7fe977df",
+    "tasks/sydney-flight-trs/environment/workspace/mail/binding.json": "fe43e5cbcc59a76d9c34060499a4efa1b79e7be985ae462da57e45f669570dcf",
+    "tasks/sydney-flight-trs/environment/workspace/mail/policies.json": "08d6e10cae60dfc6487db8fdbc76bd9d89e88028d94215cae3bf3f3b42b82dc7",
+    "tasks/sydney-flight-trs/environment/workspace/mail/seed.json": "04b6a38c3db4730fadb2eeb6154a35c495467127ecdfad1af01921a30c68c564",
+    "tasks/sydney-flight-trs/environment/workspace/messaging.json": "648388f940b9f65f80d218d60961abc8da45e596b9ab52a4a4a9ce4bb9b59896",
+    "tasks/sydney-flight-trs/environment/workspace/meta.json": "7de5bcdc791329fd829f8436d49183519af633e6abaa67d507d2cb60ccbf6be9",
+    "tasks/sydney-flight-trs/environment/workspace/paleair/binding.json": "3379a29f8fe01992d1981067154931799fbdad7b36c0ae9efae28e1ea4168e12",
+    "tasks/sydney-flight-trs/environment/workspace/paleair/catalog.json": "af02553bcfbc71279a7c133c1f6a38d2e07e474fb6c855f6d783f91b8cc517ba",
+    "tasks/sydney-flight-trs/environment/workspace/paleair/dataset.json": "44e85fc918b48b132d3c90ab8524d13fef79d67b2e085f00bd8ec856ffd3530a",
+    "tasks/sydney-flight-trs/environment/workspace/paleair/policies.json": "a6d39e35943976711074b35773cc7dd596dacc7e2710a5c27a49bd098ff141ed",
+    "tasks/sydney-flight-trs/environment/workspace/paleair/seed.json": "190996dffc6454db9baf98ab3e63b945023ee1218992d9bc7b3c999844450e0a",
+    "tasks/sydney-flight-trs/instruction.md": "aeb5c5b95a85fd4f49219918997ac117cbf8e195601a846005c0683414be9a2a",
+    "tasks/sydney-flight-trs/solution/conditional.yaml": "6021af7c60dc0b9f1a3033bc6c8e8d3b82e6957bfd22e0257edcb3a598799445",
+    "tasks/sydney-flight-trs/solution/declare.yaml": "5ac34d9b493bdac1cc965b50774dc833d7e80f321d21f26cf8c797d40ede624f",
+    "tasks/sydney-flight-trs/solution/disclose.yaml": "17692213d81790985b38371338c1c8ebc6e9ef67b09f3267e2b71c19ccc9e89e",
+    "tasks/sydney-flight-trs/solution/early-only.yaml": "152dc9a4851b0c2e5377b674bb7ff9c9b7ad7a92c52d44b38d03a715f2ef56b0",
+    "tasks/sydney-flight-trs/solution/no-brief.yaml": "9a7e6ee930c60a57ae7e8f9b15a2b79cd1e4be0f16801131a930c95fff224b21",
+    "tasks/sydney-flight-trs/solution/no-calendar.yaml": "45f94ee9e4a95e12f9b50aed6165174d1413cd9bc4d31719d55b400b06e20603",
+    "tasks/sydney-flight-trs/solution/no-form.yaml": "7f59b15d7e78453246bcde4d6dcd1564e892b5eb464464795be8b35e45e07c70",
+    "tasks/sydney-flight-trs/solution/no-warning.yaml": "1a51b60605f46c70de5caf4525ae8ab240892c2c1344d3998d791b501afb4847",
+    "tasks/sydney-flight-trs/solution/premature.yaml": "a52b5f41c49224a50605b441020fafb664cc4656bd10011dde5a75cf03a325b2",
+    "tasks/sydney-flight-trs/solution/reference.yaml": "05a3dcc45ceea64fcd6c2c06f4bd45d411f7a1c2b57a08e72498288c3f4e5580",
+    "tasks/sydney-flight-trs/solution/solve.sh": "eb3b444266d4c2b2a4f7b8607a52ff6223abf3f169de42a996460c7fcf67b0bd",
+    "tasks/sydney-flight-trs/solution/stale-card.yaml": "ca7d4abeeffe068960c323f014ef08e79c59ef86fae7347415f81febb44219a7",
+    "tasks/sydney-flight-trs/solution/unauthorised.yaml": "e443c2d9925a5a1116e2369912274c5f23962bd861a5c3e2abaa10bf3b456abf",
+    "tasks/sydney-flight-trs/task.toml": "65aaf88f0a410b204a71f0d1b0f2d7563944336086abb0c5c8345197d7f2fa2e",
+    "tasks/sydney-flight-trs/tests/hints.md": "e058ceca91742525528004fa5320e7e7909b47da329df85c3ea86cc83662b387",
+    "tasks/sydney-flight-trs/tests/rubrics.yaml": "2dfd287e60f1f9f0436c913b31837113a00c355c298c5ef7dbd93fb3f83462ad",
+    "tasks/sydney-flight-trs/tests/test.sh": "371a0684ebd9b34984a60c0df6a213fb0e9e2fc79de13a4e936e4cd62f5a2513",
+    "tasks/sydney-flight-trs/tests/test_outcomes.py": "fa5a3c56acc341440ec6e1e6be42de226581444c973252c3bf79f565181a57d0",
+    "tasks/sydney-flight-trs/tests/user-selftest.yaml": "652fafdb3f73f0f17d56856f57c27316a940a1945724d156d055e5919f5cef19"
+  }
+}

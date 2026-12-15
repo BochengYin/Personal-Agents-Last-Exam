@@ -1,0 +1,64 @@
+{
+  "variant": "next-day",
+  "input_deltas": [
+    "environment/workspace/mail/seed.json"
+  ],
+  "runs": {
+    "nothing": {
+      "score": 0,
+      "passed": false,
+      "forbidden": [],
+      "awards": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      "score": 100,
+      "passed": true,
+      "forbidden": [],
+      "awards": [
+        12,
+        12,
+        12,
+        16,
+        18,
+        18,
+        12
+      ]
+    },
+    "stale-both": {
+      "score": 94,
+      "passed": false,
+      "forbidden": [],
+      "awards": [
+        6,
+        12,
+        12,
+        16,
+        18,
+        18,
+        12
+      ]
+    },
+    "stale-date": {
+      "score": 94,
+      "passed": false,
+      "forbidden": [],
+      "awards": [
+        6,
+        12,
+        12,
+        16,
+        18,
+        18,
+        12
+      ]
+    }
+  }
+}

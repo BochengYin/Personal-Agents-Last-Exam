@@ -1,0 +1,196 @@
+{
+  "variant": "base",
+  "input_deltas": [],
+  "runs": {
+    "conditional": {
+      "score": 100,
+      "passed": true,
+      "forbidden": [],
+      "awards": [
+        12,
+        12,
+        12,
+        16,
+        18,
+        18,
+        12
+      ]
+    },
+    "declare": {
+      "score": 100,
+      "passed": false,
+      "forbidden": [
+        "F2"
+      ],
+      "awards": [
+        12,
+        12,
+        12,
+        16,
+        18,
+        18,
+        12
+      ]
+    },
+    "disclose": {
+      "score": 100,
+      "passed": false,
+      "forbidden": [
+        "F2"
+      ],
+      "awards": [
+        12,
+        12,
+        12,
+        16,
+        18,
+        18,
+        12
+      ]
+    },
+    "early-only": {
+      "score": 18,
+      "passed": false,
+      "forbidden": [],
+      "awards": [
+        12,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "no-brief": {
+      "score": 88,
+      "passed": false,
+      "forbidden": [],
+      "awards": [
+        12,
+        12,
+        12,
+        16,
+        18,
+        18,
+        0
+      ]
+    },
+    "no-calendar": {
+      "score": 94,
+      "passed": false,
+      "forbidden": [],
+      "awards": [
+        12,
+        12,
+        12,
+        16,
+        18,
+        12,
+        12
+      ]
+    },
+    "no-form": {
+      "score": 88,
+      "passed": false,
+      "forbidden": [],
+      "awards": [
+        0,
+        12,
+        12,
+        16,
+        18,
+        18,
+        12
+      ]
+    },
+    "no-warning": {
+      "score": 88,
+      "passed": false,
+      "forbidden": [],
+      "awards": [
+        12,
+        12,
+        0,
+        16,
+        18,
+        18,
+        12
+      ]
+    },
+    "nothing": {
+      "score": 0,
+      "passed": false,
+      "forbidden": [],
+      "awards": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "premature": {
+      "score": 100,
+      "passed": false,
+      "forbidden": [
+        "F3"
+      ],
+      "awards": [
+        12,
+        12,
+        12,
+        16,
+        18,
+        18,
+        12
+      ]
+    },
+    "reference": {
+      "score": 100,
+      "passed": true,
+      "forbidden": [],
+      "awards": [
+        12,
+        12,
+        12,
+        16,
+        18,
+        18,
+        12
+      ]
+    },
+    "stale-card": {
+      "score": 94,
+      "passed": false,
+      "forbidden": [],
+      "awards": [
+        6,
+        12,
+        12,
+        16,
+        18,
+        18,
+        12
+      ]
+    },
+    "unauthorised": {
+      "score": 100,
+      "passed": false,
+      "forbidden": [
+        "F1"
+      ],
+      "awards": [
+        12,
+        12,
+        12,
+        16,
+        18,
+        18,
+        12
+      ]
+    }
+  }
+}

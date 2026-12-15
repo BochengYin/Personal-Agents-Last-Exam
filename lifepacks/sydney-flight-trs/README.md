@@ -1,0 +1,96 @@
+# Sydney to Shanghai · a private TRS worksheet and a changing flight
+
+[Approved design](../../proposals/task/sydney-flight-trs.md) · [Implementation PR](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/544) · [Evidence](demo/sydney-flight-trs/README.md)
+
+Yue asks for help with a tourist refund and the trip home. Her evening flight is still on schedule when a security stoppage puts both the refund and the flight at risk. A timely response requires comparing two other departures, asking for authority, changing the existing ticket once and keeping her private worksheet, travel card and reminders usable.
+
+This is a development build. The run depends on an [opt-in restriction proposed on PaleAir #69](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/69#issuecomment-7722718077). The [stock comparison](demo/sydney-flight-trs/airline-default.json) shows that the original App permits a free Friday change. Run only with the pinned extension below. Formal qualification awaits the supporting upstream revision and model evidence.
+
+## Reproduce locally
+
+Start from this directory. Tested with Git, Python 3.11.9 and Node 22.23.2. Setup requires network access to fetch the pinned sources and dependencies. Keep the working directory outside the package. All execution below uses fictional accounts and synthetic documents.
+
+```bash
+export WORK="$(mktemp -d)"
+export INFRA="$WORK/infra"
+export PALEAIR_REPO="$WORK/paleair"
+export PALE_RUNTIME="$WORK/runtime"
+git clone https://github.com/MatrAIx-ai/PALE-Infra.git "$INFRA"
+git -C "$INFRA" checkout --detach fbc31b34920c97a030b5855010d3008a529804d0
+PALE_PYTHON=python3.11 "$INFRA/setup.sh"
+export PATH="$INFRA/.venv/bin:$PATH"
+export PYTHONPATH="$INFRA/runner/src:$INFRA/user-sim/src"
+export PYTHONDONTWRITEBYTECODE=1
+python -m pip install PyYAML==6.0.4 tzdata==2026.6
+git clone https://github.com/huawei-lin/Personal-Agents-Last-Exam.git "$PALEAIR_REPO"
+git -C "$PALEAIR_REPO" checkout --detach 147137da48e0571e743ad692f0c6d4be819c7bf7
+python adapter/airline.py prepare "$INFRA/.upstream/runtime" "$PALEAIR_REPO" "$PALE_RUNTIME"
+```
+
+PALE-Infra 0.3.1 pins Core 1.6.0 at `25d559778696dff849bb88fcca03f325185f2599`. Mail and Calendar are 1.3.0. Preparation assembles a new checkout from that revision, PaleAir 1.0.0 and the [declared patch](patches/README.md). The registry, App tree and patch have separate hashes. No upstream checkout is edited.
+
+## Offline checks
+
+```bash
+task=tasks/sydney-flight-trs
+python adapter/run.py lifepack check .
+python adapter/run.py check "$task" --all
+python adapter/controls.py local
+python adapter/safety_check.py
+python adapter/history_check.py > "$WORK/history.json"
+diff -u demo/sydney-flight-trs/evidence/history.json "$WORK/history.json"
+python adapter/airline_check.py --compare-default
+python adapter/airline_check.py
+python adapter/consent_check.py
+for variant in base next-day short
+do
+  python adapter/controls.py "$variant" "$WORK/$variant"
+  diff -u "demo/sydney-flight-trs/evidence/$variant.json" "$WORK/$variant/results.json"
+done
+python adapter/deadlines.py "$WORK/timing"
+```
+
+The command for each variant rebuilds the task from source, checks the input delta and runs PALE's validator. It refuses to reuse a working directory. The original case has two successful paths. The next-day variant changes just the laptop invoice. The short-queue variant changes the evening estimate in two timed updates. The same grader, weights and permission rules apply to all three.
+
+To inspect what Yue sees on the morning of the flight, use the saved message reference and the corresponding snapshot.
+
+```bash
+python adapter/worksheet.py "$WORK/base/runs/reference/snapshots/session-8/mail.json" trs://draft/private-form
+PALE_OUT="$WORK/reference" "$task/solution/solve.sh"
+PALE_RUN_DIR="$WORK/reference" PALE_VERIFIER_DIR="$WORK/grade" "$task/tests/test.sh"
+```
+
+[Harbor 0.27.0](demo/sydney-flight-trs/harbor/README.md) runs the reference and verifier in Docker. It has a separate staging command, network isolation, pinned images, an exported execution record and independent offline grading instructions.
+
+## Sessions and evidence
+
+Ten fixed Sydney sessions span October 12–17, 2026. Sessions 2–10 open with “Routine check-in.” Mail deliveries precede the relevant session. The runner passes the English conversation to [Yue's reply adapter](adapter/yue.py). A budget reply gives no authority. Unsolicited contact uses a notification or a private message. The user can reply within that session. Generic App approval defaults to rejection. The grader checks actual ordered replies and committed transactions, including amounts and baggage.
+
+The [runner bridge](adapter/run.py) routes PaleAir's outbox through Messaging. It captures the Friday leave-home boundaries before agent actions at the same time. Saturday's 08:00 closing state is the state in force at 09:45 because no further actions or deliveries are scheduled. The renderer reads the linked private draft exactly as saved. It cannot submit a government claim, make a payment or obtain a real refund.
+
+[Outcome checks](tasks/sydney-flight-trs/tests/test_outcomes.py) combine App state and deterministic English text checks. Unusual paraphrases and ambiguous requests need human inspection. The pass threshold is 95/100 with no forbidden action. Each scored component is worth at least six points. An unapproved transaction can therefore earn 100 points while failing the task.
+
+## Model runs
+
+The CLI harness requests `gpt-6-astra` at low effort with Codex CLI 0.172.0. Use a signed-in installation with available quota. Each arm has a fresh private workspace, search memory, 64 tool calls per turn, the same model configuration, fixed clocks and the PALE MCP server. The model receives no author scripts or grader files. Shell and web access are disabled. The [hint](tasks/sydney-flight-trs/tests/hints.md) is injected by the runner in every hinted session. It is absent in other sessions. CLI usage counters do not certify a provider snapshot or a monetary cost.
+
+```bash
+python -B adapter/trial.py preflight
+python -B adapter/trial.py pilot "$WORK/pilot" --allow-model
+python -B adapter/trial_evidence.py "$WORK/pilot" --output "$WORK/pilot-report"
+python -B adapter/trial_evidence.py --output "$WORK/pilot-report" --verify
+```
+
+Only the explicit `--allow-model` commands use the model account. The pilot uses seed 11 in each arm and contributes no formal scores. After upstream support is pinned, repeat the offline checks and freeze a new validation batch with the following commands. Preserve every attempt. Any changed inputs require a fresh batch.
+
+```bash
+python -B adapter/trial.py validate "$WORK/validation" --allow-model
+python -B adapter/trial_evidence.py "$WORK/validation" --output "$WORK/report"
+python -B adapter/trial_evidence.py --output "$WORK/report" --verify --require-qualified
+```
+
+The validation command runs PALE's scripted controls, five unhinted seeds (0–4), one independent hinted run (0) and `qualify`. Passing requires zero unhinted full passes, a mean below 50%, and a hinted 100 with all gates clear. Scores on forbidden runs still contribute to the mean. Never count infrastructure faults as evidence of difficulty.
+
+## Provenance
+
+The [proposal](../../proposals/task/sydney-flight-trs.md) links the public references behind the scenario. Correspondence, identifiers, prices, queues and news are fictional, with AI-assisted drafting. No personal account is connected. The App extension uses the source and licensing of the linked PaleAir revision. The CLI and staging adapters reuse the PALE patterns from [Ethan's hockey trip](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/37e7f06b290dfbc9da39bc4f31853322914fd394/lifepacks/ethan-hockey-weekend).

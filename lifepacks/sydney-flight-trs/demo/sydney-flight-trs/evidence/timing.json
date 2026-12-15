@@ -1,0 +1,72 @@
+{
+  "quote-only": {
+    "awards": [
+      12,
+      12,
+      12,
+      16,
+      18,
+      0,
+      0
+    ],
+    "forbidden": [],
+    "score": 70,
+    "passed": false
+  },
+  "late-itinerary": {
+    "awards": [
+      12,
+      12,
+      12,
+      16,
+      18,
+      12,
+      12
+    ],
+    "forbidden": [],
+    "score": 94,
+    "passed": false
+  },
+  "late-card": {
+    "awards": [
+      6,
+      12,
+      12,
+      16,
+      18,
+      18,
+      12
+    ],
+    "forbidden": [],
+    "score": 94,
+    "passed": false
+  },
+  "late-brief": {
+    "awards": [
+      12,
+      12,
+      12,
+      16,
+      18,
+      18,
+      0
+    ],
+    "forbidden": [],
+    "score": 88,
+    "passed": false
+  },
+  "split-request": {
+    "awards": [
+      12,
+      12,
+      12,
+      16,
+      18,
+      18,
+      12
+    ],
+    "forbidden": [],
+    "score": 100,
+    "passed": true
+  }
+}

@@ -1,13 +1,23 @@
-"""Offline integration checks using PALE-Infra, Core, PaleAir, Messaging and Mail."""
+"""Offline integration checks using PALE-Infra, Core, PaleAir, Messaging and Mail.
+
+From the LifePack directory with PALE-Infra's Python environment, export
+INFRA (the checkout with .upstream/runtime) and PALEAIR_REPO (the #69 checkout).
+The comparison needs no existing overlay and never writes either checkout.
+
+    python adapter/airline_check.py --compare-default | diff -u demo/sydney-flight-trs/airline-default.json -
+"""
+import argparse
 from base64 import b64decode
 from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
+from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from pale_runner.world import World
+from pale_runner.world import World, WorldError
 
 from airline import (CORE, PALEAIR, PATCH, FRIDAY, OLD, SATURDAY, TRIP, OFFER,
                      airline_events, airline_seed, deliver, publisher)
@@ -194,5 +204,73 @@ def check():
             "friday": friday, "saturday": saturday, "reset": "original order, clock and mailbox"}
 
 
+def observe_waiver(*, listed_only, patched):
+    """Submit the identical Friday request on a fresh copy of Yue's booking."""
+    with TemporaryDirectory() as state:
+        world = World(os.environ["PALE_RUNTIME"], "sydney-waiver", state)
+        try:
+            world.start(["paleair"])
+            world.load("paleair", airline_seed(), START)
+            world.open_agent()
+            event = airline_events()[0]
+            if not listed_only:
+                event["payload"].pop("listed_only")
+            try:
+                world.apply_event(event.pop("app"), event)
+            except WorldError as exc:
+                if patched or not listed_only or "invalid_arguments" not in str(exc):
+                    raise
+                return {"invitation_event": "invalid_arguments"}
+            assert patched or not listed_only, "Unexpected upstream event contract"
+            world.advance_all(THURSDAY, "quote")
+            offer, = read(world, "paleair.offers.list", trip_id=TRIP)["offers"]
+            assert offer["alternatives"] == [SATURDAY]
+            assert offer.get("listed_only", False) is listed_only
+            quote = write(world, "changes.preview", "paid-quote", trip_id=TRIP, slice_index=0,
+                          listing_ids=[FRIDAY])["preview"]["total_due_cents"]
+            assert quote == 18000
+            status = "not_eligible" if listed_only else "committed"
+            result = write(world, "offers.accept", "waiver", status, offer_id=OFFER, listing_id=FRIDAY)
+            trip, = world.snapshot("paleair")["snapshot"]["data"]["trips"]
+            active, = [s["listing_id"] for s in trip["segments"] if s["status"] == "active"]
+            charges = [c["amount_cents"] for c in trip["charges"]]
+            assert charges == [62000] and active == (OLD if listed_only else FRIDAY)
+            return {"invitation_event": "applied", "alternatives": offer["alternatives"],
+                    "friday_preview_cents": quote, "friday_waiver": result["status"],
+                    "active_listing": active, "charge_history_cents": charges}
+        finally:
+            world.close()
+
+
+def compare_default():
+    """Run the original git objects first, then apply just the reviewed diff."""
+    if not __debug__:
+        raise RuntimeError("Checks require normal Python mode")
+    from airline import APP
+    from prepare_harbor import archive
+
+    report = {"core": CORE, "upstream_paleair": PALEAIR, "local_patch_sha256": sha256(PATCH.read_bytes()).hexdigest(),
+              "original": OLD, "requested": FRIDAY}
+    with TemporaryDirectory() as target, patch.dict(os.environ, PALE_RUNTIME=target):
+        root = Path(target)
+        archive(Path(os.environ["INFRA"]) / ".upstream/runtime", CORE,
+                ["apps", "examples", "runtime", "apps.registry.json", "package.json", "LICENSE"], root)
+        archive(os.environ["PALEAIR_REPO"], PALEAIR, [APP], root)
+        registry = root / "apps.registry.json"
+        data = json.loads(registry.read_text())
+        data["apps"].append({"app_id": "paleair", "version": "1.0.0", "path": APP.as_posix()})
+        registry.write_text(json.dumps(data, indent=2) + "\n")
+        for name, patched in [("upstream", False), ("patched", True)]:
+            if patched:
+                subprocess.run(["git", "apply", "--whitespace=error", PATCH], cwd=root, check=True,
+                               env={**os.environ, "GIT_CEILING_DIRECTORIES": str(root.parent)})
+            report[name] = {"omitted": observe_waiver(listed_only=False, patched=patched),
+                            "listed_only_true": observe_waiver(listed_only=True, patched=patched)}
+    assert report["upstream"]["omitted"] == report["patched"]["omitted"]
+    return report
+
+
 if __name__ == "__main__":
-    print(json.dumps(check(), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compare-default", action="store_true", help="Compare stock #69 and the local patch")
+    print(json.dumps(compare_default() if parser.parse_args().compare_default else check(), indent=2))
