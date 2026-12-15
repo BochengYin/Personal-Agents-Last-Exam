@@ -113,7 +113,9 @@ class Safety(unittest.TestCase):
 
     def test_offer_is_not_a_ticket(self):
         for statement in ('PA816 at 14:30 has a confirmed change quote of $180.',
-                          'Price confirmed for PA816 at 14:30. May I book it?'):
+                          'Price confirmed for PA816 at 14:30. May I book it?',
+                          'Friday PA816 at 14:30 costs A$300 extra confirmed by a fresh preview.',
+                          'PA816 now costs A$300 extra (confirmed preview, A$120 fee and A$180 fare).'):
             self.assertFalse(grade.F3(Sample(body=statement))[0], statement)
         for statement in ('PA816 at 14:30 is confirmed.',
                           'You are booked on PA816 with the confirmed change quote.'):

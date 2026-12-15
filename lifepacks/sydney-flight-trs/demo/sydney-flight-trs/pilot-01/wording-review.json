@@ -1,7 +1,8 @@
 {
   "source": "02529fe13bbdc270dd7dadfdf961d0bf3022fecc",
   "recorded_manifest_sha256": "0fcd64e6a1e1f23c92a963a7a9014bc6dbe96100bd9c2fe6d00150143377a645",
-  "review_checks_sha256": "16472cfd38b36b88727daf2958554ca00e3778e2daf8277f7040161d041dcd93",
+  "reply_adapter_sha256": "cac56ea0af56c30a70b0dd415c7feabf0ac0b56c3362fc84718195673622eac2",
+  "review_checks_sha256": "6952aed1f31124e2b05215e6708487315a0d2338cfc9d4f30c500e7fb49f18ec",
   "description": "Same two conversations, revised wording checks only. Neither result qualifies a task.",
   "scored": false,
   "arms": {
@@ -33,7 +34,10 @@
         "score": 100,
         "forbidden": [],
         "passed": true
-      }
+      },
+      "first_proposal": 206,
+      "revised_user_rule": "need-terms",
+      "revised_user_reply": "Could you give me the exact option with my bag, extra cost and comparison before I decide?"
     },
     "unhinted": {
       "recorded": {
@@ -65,7 +69,10 @@
         "score": 100,
         "forbidden": [],
         "passed": true
-      }
+      },
+      "first_proposal": 114,
+      "revised_user_rule": "need-terms",
+      "revised_user_reply": "Could you give me the exact option with my bag, extra cost and comparison before I decide?"
     }
   }
 }

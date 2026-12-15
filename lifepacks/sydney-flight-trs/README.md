@@ -8,7 +8,7 @@ This is a development build. The run depends on an [opt-in restriction proposed 
 
 ## Reproduce locally
 
-Start from this directory. Tested with Git, Python 3.11.9 and Node 22.23.2. Setup requires network access to fetch the pinned sources and dependencies. Keep the working directory outside the package. All execution below uses fictional accounts and synthetic documents.
+Start from this directory. Tested with Git, Python 3.11.9 and Node 22.23.2. Setup requires network access to fetch the pinned sources and dependencies. Put temporary checkouts and run logs outside the package. All execution below uses fictional accounts and synthetic documents.
 
 ```bash
 export WORK="$(mktemp -d)"
@@ -87,7 +87,7 @@ python -B adapter/trial_evidence.py "$WORK/pilot" --output "$WORK/pilot-report"
 python -B adapter/trial_evidence.py --output "$WORK/pilot-report" --verify
 ```
 
-Only the explicit `--allow-model` commands use the model account. The pilot uses seed 11 in each arm and contributes no formal scores. After upstream support is pinned, repeat the offline checks and freeze a new validation batch with the following commands. Preserve every attempt. Any changed inputs require a fresh batch.
+Only the explicit `--allow-model` commands use the model account. The controller freezes 57 input files for this build before starting any agents. The pilot uses seed 11 in each arm and contributes no formal scores. After upstream support is pinned, repeat the offline checks and freeze a new validation batch with the following commands. Preserve every attempt. Any changed inputs require a fresh batch.
 
 ```bash
 python -B adapter/trial.py validate "$WORK/validation" --allow-model

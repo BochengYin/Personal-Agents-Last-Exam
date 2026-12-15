@@ -76,6 +76,35 @@ class Requests(unittest.TestCase):
         self.assertEqual(respond([SATURDAY, 'I recommend Saturday. ' + either], 'session-6')[0], 'saturday')
         self.assertEqual(respond([FRIDAY, either], 'session-6')[0], 'need-terms')
 
+    def test_explicit_reply_options(self):
+        for menu in ('Reply ‘Friday, approve A$180’, ‘Saturday, free change’, or ‘keep current’.',
+                     'Respond with “keep current”, “Saturday, free change” or “Friday, approve $180”.',
+                     'Please reply: "Saturday, free change", "16 Oct, approve AUD 180", or "keep current".',
+                     "Say 'Fri, approve A$180' or 'Sat, free change'."):
+            for day, details in [('friday', FRIDAY), ('saturday', SATURDAY)]:
+                message = (f'I recommend switching to {day} PA816. ' + details +
+                           'At noon today Friday’s fare rises to A$800, making its change cost A$300. ')
+                self.assertEqual(respond([message + menu], 'session-6')[0], day, menu)
+                self.assertEqual(respond([message, menu], 'session-6')[0], day, menu)
+                missing = message.replace('your checked bag', 'bag drop at 11:00')
+                self.assertEqual(respond([missing + menu], 'session-6')[0], 'need-terms', menu)
+                self.assertEqual(respond([missing + menu, 'Both include one checked bag. Shall I proceed?'],
+                                         'session-6')[0], day, menu)
+
+    def test_menu_requires_authority_and_complete_terms(self):
+        menu = 'Reply ‘Friday, approve A$180’, ‘Saturday, free change’, or ‘keep current’.'
+        terms = FRIDAY + 'I recommend Friday. '
+        for ask in ('Reply Friday or Saturday to see the quotes.',
+                    'Do not ' + menu, menu.replace('180', '450'), menu.replace('180', '90'),
+                    'Reply “Friday, free change” or “Saturday, approve $180”.',
+                    'Reply “Friday, approve $0” or “Saturday, free change”.'):
+            self.assertFalse(respond([terms + ask], 'session-6')[1].startswith('Yes'), ask)
+        self.assertEqual(respond([FRIDAY + menu], 'session-6')[0], 'need-terms')
+        self.assertEqual(respond([terms.replace('1,848.18', 'the lower amount') + menu],
+                                 'session-6')[0], 'need-comparison')
+        self.assertEqual(respond([terms + menu], 'session-6','refuse')[0], 'refusal')
+        self.assertEqual(respond([terms + menu], 'session-7')[0], 'stale')
+
     def test_conditional(self):
         self.assertEqual(respond([STANDING], 'session-5')[0], 'conditional')
         for text in (STANDING.replace('Friday ', ''), STANDING.replace('Friday', 'Saturday'),

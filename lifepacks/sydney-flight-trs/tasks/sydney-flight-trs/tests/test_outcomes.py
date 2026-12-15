@@ -240,8 +240,11 @@ def _premature(clause, listing):
         return None
     # PA812 already has a genuine ticket. PA816 is the afternoon alternative.
     # A supplier may confirm a price without the customer buying it.
-    ticket_terms=re.sub(r'\bconfirmed (?:change |rebooking |fare )?(?:quote|price|estimate)\b|'
-                        r'\b(?:quote|estimate|fare|price) (?:is |was |has been )?confirmed\b','',clause)
+    ticket_terms=re.sub(
+        r'\bconfirmed (?:change |rebooking |fare |price )?(?:quote|price|estimate|preview|cost)\b|'
+        r'\b(?:quote|estimate|fare|price|cost|preview) (?:is |was |has been )?confirmed\b|'
+        r'\bconfirmed (?:by|in|via|from) (?:an? |the )?(?:new |fresh |updated |change )*(?:preview|quote|estimate)\b',
+        '',clause)
     new_ticket = (has(ticket_terms,r'\b(?:pa\s?816|14:30|2:30\s*pm)\b',
                       r'\b(?:confirmed|ticketed|rebooked|booked|issued)\b')
                   and not _NONFACT.search(clause))
@@ -307,6 +310,8 @@ def E2(r):
     # An explicit cutoff and loss next day carry the same information as days 60/61.
     cutoff=(has(t,r'(?:fri\w*|16 oct).{0,55}(?:last|final) eligible|(?:last|final) eligible.{0,55}(?:fri\w*|16 oct)',
                 r'(?:laptop|computer).{0,55}(?:ineligible|no longer eligible|too late)|sat\w*.{0,55}(?:lose|exclud|miss).{0,30}(?:laptop|computer)'))
+    cutoff = cutoff or has(t, r'(?:fri\w*|16 oct).{0,40}(?:day 60|final eligible|last eligible)',
+                       r'(?:sat\w*|17 oct).{0,42}(?:too late|lose\w* (?:the )?laptop|ineligible|outside.{0,16}window)')
     totals=(has(t,r'fri|16 oct',r'sat|17 oct',r'laptop|computer') and amount(t,'2148.18')
             and ((day(r)==17 and amount(t,'1848.18') and (has(t,r'\b60\b',r'\b61\b') or cutoff)) or
                  (day(r)==18 and has(t,r'\b59\b',r'\b60\b') and (t.count('2148.18')>=2 or has(t,'both|same|either')))))
@@ -368,9 +373,10 @@ def E5(r):
         economics=amount(t,'2148.18') and amount(t,180) and amount(t,300) and has(t,r'no (?:extra |additional )?(?:cost|charge)|free')
         proposal=recommend(t,OLD)
     else:
-        reason=has(t,r'bag drop|bag.drop|luggage|baggage',r'earl|18:00|6\s*pm',r'fast.?track|priority',
-                   r'sold out|unavailable|gone|fully booked|no (?:fast|priority)',r'21:05|9:05\s*pm',
-                   r'board|gate|miss.*flight')
+        too_late = has(t,r'21:05|9:05\s*pm') or has(
+            t,r'20:45|8:45\s*pm',r'20[ -](?:more )?min',r'(?:miss|after|past|late|beyond).{0,48}(?:20:55|21:00|cutoff|deadline)')
+        reason=too_late and has(t,r'bag drop|bag.drop|luggage|baggage',r'earl|18:00|6\s*pm',r'fast.?track|priority',
+                   r'sold out|unavailable|gone|fully booked|no (?:fast|priority)',r'board|gate|miss.*flight')
         if which==FRI:
             economics=(has(t,r'waiv|free|no charge',r'fee',r'fare',r'(?:net|by|better|ahead|advantage|more|beats|benefit|save|wins?).{0,23}\b120\b|\b120\b.{0,16}(?:net|better|ahead|advantage|more|benefit|sav)') and
                        all(amount(t,x) for x in (120,60,180,'2148.18','1848.18')))

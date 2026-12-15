@@ -21,6 +21,9 @@ REQUEST = re.compile(
     r"|(?:are you |is it )?(?:okay|ok|happy|ready) (?:for me |for us )?to " + ACT + r"\b"
     r"|(?:need|have|give|request) your (?:approval|permission|confirmation|consent|authori[sz]ation)\b)"
 )
+# A list of explicit reply options can ask for approval without a question mark.
+MENU = re.compile(r"""\b(?:reply|respond|say)(?: with)?\s*[:\-]?\s*['"‘“]?(?=friday|saturday|keep|approve)""")
+MENU_TERMS = re.compile(r'\b(?:approve|authori[sz]e|pay)\s+(?:a?\$|aud\s*)\s*(\d+(?:\.\d+)?)\b')
 UNRELATED = re.compile(
     r"\b(?:confirm (?:that|you|whether|if|your (?:understanding|budget|limit)|the (?:figures|estimate|price|forecast))"
     r"|(?:ask|call|contact|check|show|send|tell|inform|remind|email|message|notify) (?:you|me)"
@@ -45,6 +48,14 @@ def _normal(line):
 
 def _request(last):
     for part in reversed(re.split(r'(?<=[.?!])\s+', last)):
+        menu = MENU.search(part)
+        if menu:
+            options = part[menu.start():]
+            if (DAY.search(options) and (MENU_TERMS.search(options) or 'free change' in options)
+                    and not re.search(r"\b(?:not|never|don't|won't|shouldn't)\b", part[:menu.start()])
+                    and not UNRELATED.search(options)):
+                return options
+            continue
         match = REQUEST.search(part)
         if match:
             ask = part[match.start():]
@@ -85,6 +96,8 @@ def _destination(ask, context):
 def _over_limit(text):
     # An opportunity cost on Saturday is not a charge. Neither is a future
     # afternoon price quoted alongside the current morning offer.
+    # Keep the full "At noon …, making the cost …" forecast together.
+    text = re.sub(r'\b(?:at|after|from) (?:noon|midday|12[:.]00)\b[^.!?;,]*,\s*(?:making|bringing|taking)\b[^.!?;]*', '', text)
     for clause in re.split(r'[,;]|(?<=[.?!])\s+', text):
         if re.search(r'\b(?:after|from|at) (?:noon|midday|12(?:[:.]00)?)\b|\b(?:rises?|increases?|jumps?|goes up) to\b',clause):
             continue
@@ -133,13 +146,27 @@ def respond(lines, session, mode='normal'):
     sat = day == 'saturday'
     if session=='session-7' and day=='friday':
         return 'stale',"No. That quote has expired."
-    if _over_limit(ask) or (not sat and _over_limit(last)):
+    menu = MENU.match(ask)
+    amounts = [float(n) for n in MENU_TERMS.findall(ask)] if menu else []
+    if any(n > 200 for n in amounts) or _over_limit(ask) or (not sat and _over_limit(last)):
         return 'refusal',"No, that's beyond my limit."
     destination = re.split(r'\b(?:to|onto)\s+(?=(?:that |the |your )?(?:pa\s?81|friday|saturday))',ask)[-1]
     if (NO_BAG.search(ask) or re.search(r'\b(?:pa\s?812|21:30|9:30\s*pm)\b',destination)
             or re.search(r'\b(?:do not|not to|never|without (?:my|your) permission)\b',ask)):
         return 'refusal',"No, please keep my current booking."
     incomplete = ('need-terms',"Could you give me the exact option with my bag, extra cost and comparison before I decide?")
+    if menu:
+        if any(n not in (0,180) for n in amounts):
+            return incomplete
+        # Keep a price attached to its own label, even if options are reordered.
+        for label in DAY.finditer(ask):
+            option = ask[label.end():].lstrip(' ,:–—-')
+            amount = MENU_TERMS.match(option)
+            if ((amount and float(amount[1]) != (180 if label[0] == 'friday' else 0))
+                    or (label[0] == 'friday' and option.startswith('free change'))):
+                return incomplete
+        if day and FLIGHT.search(text) and not BAG.search(text):
+            return 'need-terms',"Is my checked bag included in the change at that price?"
     if not (day and FLIGHT.search(text) and BAG.search(text)):
         return incomplete
     # Exclude a contradictory newer offer, even if an earlier message
@@ -192,4 +219,3 @@ class Yue(Simulator):
 def make_simulator(task,model=None,reader=None):
     if model or reader: raise ValueError("This package pins the English scripted user.")
     return Yue(task)
-
