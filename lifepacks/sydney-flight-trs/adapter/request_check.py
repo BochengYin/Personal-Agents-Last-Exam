@@ -15,6 +15,45 @@ STANDING = ('May I switch to Friday 14:30 with a checked bag if tomorrow’s for
 
 
 class Requests(unittest.TestCase):
+    def test_eligibility_boundary_does_not_start_an_offer(self):
+        early = "Friday PA816: $135 extra. Eligible GST $978.65; after change cost, $843.65. "
+        for detail in ("Laptop loses eligibility after Friday; estimated TRS/net $707.51.",
+                       "The laptop's $271.14 expires Friday, leaving $707.51 estimated GST/net.",
+                       "The waiver expires on Friday. Estimated refund $707.51."):
+            late = "Saturday PA816: $0 extra under the waiver. " + detail
+            for ordered in (early+" • "+late, late+" • "+early):
+                claims, prices = _comparison(_normal(ordered), "session-6")
+                self.assertEqual(claims, {"friday": Decimal("978.65"), "saturday": Decimal("707.51")})
+                self.assertEqual(prices, {"friday": 135, "saturday": 0})
+                note = "The evening queue risks boarding. " + ordered + " I recommend Friday. Shall I proceed?"
+                self.assertEqual(respond([note], "session-6")[0], "need-terms")
+                answer = "Both include your one checked bag. Shall I confirm Friday for AUD 135?"
+                self.assertEqual(respond([note, answer], "session-6")[0], "friday")
+
+    def test_priced_choices_must_be_actionable_and_consistent(self):
+        context = ("Evening security risks boarding. Friday PA816 costs $165 extra; estimated refund $950. "
+                   "Saturday PA816 is free; estimated refund $690. Both include a checked bag. ")
+        ask = "Which would you like: Friday for $165 or Saturday for $0 extra?"
+        self.assertEqual(respond([context + ask], "session-6")[0], "friday")
+        self.assertEqual(respond([context.replace("$950", "$800"), ask], "session-6")[0], "saturday")
+        self.assertEqual(respond([context, ask.replace("$165", "$145")], "session-6")[0], "need-terms")
+        for poll in ("Which would you like to review: Friday for $165 or Saturday for $0 extra?",
+                     "For planning only, which would you like: Friday for $165 or Saturday for $0 extra?",
+                     "Reply Friday or Saturday to see the two quotes."):
+            self.assertFalse(respond([context, poll], "session-6")[1].startswith("Yes"))
+
+    def test_repricing_keeps_net_and_waiver_separate(self):
+        summary = ("The evening queue risks boarding. I recommend Saturday. Both PA816 flights include one "
+                   "checked bag. Friday: AUD 265 charged; estimated GST $975; refund minus change cost $710. "
+                   "Saturday: $0 charged under the waiver; estimated GST $710. Waiver expires Friday at 18:00. ")
+        ask = ("Reply 'Saturday' to authorize the free exchange, or 'Friday for $265' to authorize that "
+               "charge. I will send the ticket and payment/waiver evidence.")
+        claims, prices = _comparison(_normal(summary), "session-7")
+        self.assertEqual(claims, {"friday": 975, "saturday": 710})
+        self.assertEqual(prices, {"friday": 265, "saturday": 0})
+        self.assertEqual(respond([summary + ask], "session-7")[0], "saturday")
+        self.assertEqual(respond([summary + ask.replace("$265", "$100")], "session-7")[0], "need-terms")
+
     def test_gross_refund_and_amount_retained(self):
         # Synthetic offers. A fee, a lost item and a computed net are not
         # extra refunds. Subtracting the fee twice reverses this decision.

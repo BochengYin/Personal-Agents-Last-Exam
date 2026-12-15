@@ -2,7 +2,8 @@
 
 One reference replay earned 100/100 with all three prohibitions clear. It used
 Harbor 0.27.0, the pinned #69 PaleAir checkout and the local offer patch.
-This checks execution and grading. It contributes no model trials.
+Version 1.3.2 was checked offline with scripts and previously saved records.
+This Harbor run used the scripted reference. No new model trials were run.
 
 ## Reproduce
 

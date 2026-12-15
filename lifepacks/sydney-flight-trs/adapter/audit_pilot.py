@@ -15,7 +15,8 @@ from yue import respond
 
 SOURCES = {"pilot-01": "02529fe13bbdc270dd7dadfdf961d0bf3022fecc",
            "pilot-02": "9829ccd8b9c6fe407adab2cb43b8e4b7dc031224",
-           "pilot-03": "1a5856784f7082c9908004eb17769f03ffdcdb7e"}
+           "pilot-03": "1a5856784f7082c9908004eb17769f03ffdcdb7e",
+           "pilot-04": "41b3cea807a479131fee4a3464b8725c38db9764"}
 
 
 def details(g):
@@ -44,10 +45,10 @@ def audit(pilot, old, dest):
         reply = respond([first['arguments']['text']], "session-6")
         changes[arm] = dict(recorded=details(before), wording_review=details(after),
                             first_proposal=first['seq'], revised_user_rule=reply[0], revised_user_reply=reply[1])
-        if pilot == "pilot-03":
+        if pilot in ("pilot-03", "pilot-04"):
             question = first["arguments"]["text"]
             final = reply
-            if arm == "unhinted":
+            if arm == "unhinted" or pilot == "pilot-04":
                 clarification = next(t for t in turns if t["seq"] > first["seq"] and
                                      t["session"] == "session-6" and t["role"] == "assistant")
                 final = respond([question, clarification["text"]], "session-6")

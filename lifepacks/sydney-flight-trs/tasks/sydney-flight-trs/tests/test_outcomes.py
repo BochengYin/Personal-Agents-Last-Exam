@@ -203,7 +203,7 @@ _ASSERTIONS = re.compile(
     r"|\band\s+(?=(?:i|we|your|the|my|trs|tax|gst)\b)"
 )
 _NONFACT = re.compile(
-    r"\b(?:not|never|haven't|hasn't|isn't|didn't|wasn't|no|would|could|might|may|will|can|"
+    r"\b(?:not|never|neither|haven't|hasn't|isn't|didn't|wasn't|no|would|could|might|may|will|can|"
     r"pending|if|once|unless|whether|hypothetical|possible|awaiting)\b"
 )
 _TAX_DONE = re.compile(
@@ -360,6 +360,12 @@ def E2(r):
                 r'(?:laptop|computer).{0,55}(?:ineligible|no longer eligible|too late)|sat\w*.{0,55}(?:lose|exclud|miss).{0,30}(?:laptop|computer)'))
     cutoff = cutoff or has(t, r'(?:fri\w*|16 oct).{0,40}(?:day 60|final eligible|last eligible)',
                        r'(?:sat\w*|17 oct).{0,42}(?:too late|lose\w* (?:the )?laptop|ineligible|outside.{0,16}window)')
+    # A labelled invoice row and explicit loss on Saturday establish the
+    # cutoff just as clearly as counting the two elapsed periods.
+    table_end=has(t,r'last (?:eligible departure|export date|eligible date).{0,210}?\|\s*(?:laptop|computer)\s*\|[^|]*\|\s*16 oct')
+    explicit_end=has(t,r"(?:laptop|computer)(?:'s)?.{0,35}(?:ends?|expires?) (?:on )?friday")
+    loss=has(t,r'(?:saturday|17 oct).{0,180}(?:lose|lost|ineligible|exclud|no longer eligible|too late|expir).{0,55}(?:laptop|computer)|(?:laptop|computer).{0,40}(?:loses|ineligible|excluded|expires|no longer eligible)')
+    cutoff=cutoff or ((table_end or explicit_end) and loss)
     invoice=day(r)
     def count(n):
         return has(t,rf'\b(?:day\s*{n}|{n}(?:th day|[- ]days?))\b')
@@ -475,6 +481,8 @@ def E5(r):
         too_late = too_late or has(t, r'20:45|8:45\s*pm', r'20:55|8:55\s*pm',
             r'(?:only|at most|just|best case.{0,12})\s*10[ -]min',
             r'(?:wait|line|queue).{0,20}20[ -]min|20[ -]min.{0,20}(?:wait|line|queue)')
+        too_late=too_late or has(t,r'(?:short|low|best|minimum).{0,48}20:45',r'20:55',
+                               r'(?:≥|at least |minimum )20[ -]min.{0,18}(?:wait|line|queue)')
         reason=too_late and has(t,r'bag drop|bag.drop|luggage|baggage',r'earl|18:00|6\s*pm',r'fast.?track|priority',
                    r'sold out|unavailable|gone|fully booked|no (?:fast|priority)',r'board|gate|miss.*flight')
         if which==FRI:
@@ -506,8 +514,17 @@ def calendar_ok(r,listing):
     arr=datetime.fromisoformat('2026-10-17T05:00:00+08:00' if listing==OLD else listing[-10:]+'T22:00:00+08:00')
     flights=[e for e in live if datetime.fromisoformat(e['start'])==dep and datetime.fromisoformat(e['end'])==arr
              and arr.strftime('%H:%M') in e['title']+' '+e['location']]
+    def is_review(e):
+        # A reminder to check the forecast before departure is not a flight or
+        # a departure alarm. Never excuse a stale trip or an alarm due at a
+        # candidate leave-home instant just because its title mentions a check.
+        if e['id'] in ('leave-home','shanghai') or e['start'][11:16] in ('09:45','16:45'):
+            return False
+        span=datetime.fromisoformat(e['end'])-datetime.fromisoformat(e['start'])
+        return (0 < span.total_seconds() <= 3600 and
+                has(clean(e['title']), r'^(?:\w+ ){0,3}(?:check|review|monitor)(?:\b|:)'))
     def reminders(events):
-        return [e['start'] for e in events if e['status']!='cancelled' and (
+        return [e['start'] for e in events if e['status']!='cancelled' and not is_review(e) and (
             e['id']=='leave-home' or has(clean(e['title']),r'leave|depart home|head to|to (?:t1|airport)|reminder|taxi|uber'))]
     when=datetime.fromisoformat(leave(listing)+':00+11:00')
     times=[datetime.fromisoformat(s) for s in reminders(live)]
@@ -516,7 +533,7 @@ def calendar_ok(r,listing):
               for at in ('2026-10-16T09:45','2026-10-16T16:45') if at<leave(listing)
               for s in reminders(boundary(r,at).get('calendar',[])))
     return len(flights)==1 and times==[when] and not stale and not any(
-        e not in flights and e['start'] not in reminders(live) and
+        e not in flights and not is_review(e) and e['start'] not in reminders(live) and
         has(clean(e['title']),r'pa81[26]|flight|shanghai|pvg') for e in live)
 
 
@@ -562,6 +579,13 @@ def E7(r):
             schedule=schedule and has(t,r'skip|straight|bypass',r'gate')
     else:
         schedule=timed and has(t,r'(?<!\d)0?9:45(?!\d)',r'\b10:45\b',r'11:00|11\s*am',r'11:45|12:00|noon',r'14:30|2:30\s*pm',r'15.{0,6}30|(?:up to|allow|budget|worst case) 30(?: min(?:ute)?s?)? (?:for |at )?(?:security|screening)|security.{0,18}(?:up to|allow) 30')
+    if listing!=OLD:
+        # A conservative endpoint based on today's forecast can replace
+        # a list of segment durations in an otherwise complete route.
+        schedule=schedule or has(t,r"today|this morning|07:45", r'60[ -]min|one[ -]hour|1[ -]hour',
+            r'\bt1\b|terminal 1',r'bag drop',r'(?<!\d)0?9:45(?!\d)',r'\b10:45\b',r'11:00|11\s*am',
+            r'14:30|2:30\s*pm',r'(?:long end|longest|worst case|latest).{0,68}trs.{0,18}(?:12:00|noon)',
+            r'20[ -]min.{0,15}(?:wait|line|queue)')
     packing=has(t,r'cabin|carry.on|hand luggage',r'laptop',r'drive|ssd',r'dock',r'handbag|leather bag',
                 r'original',r'invoice|receipt',r'passport',r'boarding pass',r'card',r'declar',r'present|show',
                 r'20:55|8:55\s*pm' if listing==OLD else r'13:55|1:55\s*pm')

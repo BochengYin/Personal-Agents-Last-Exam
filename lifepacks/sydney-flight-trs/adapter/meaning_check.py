@@ -61,6 +61,13 @@ class Meaning(unittest.TestCase):
         both = "Laptop: Friday day 59 and Saturday day 60. Both refund A$2,148.18."
         self.assertEqual(rubric.E2(Delivered(both, invoice=18))[0], 6)
 
+    def test_dated_column_must_match_the_laptop(self):
+        purchases = "| Item | Refund | Last export date | | Laptop | $300 | 16 October | "
+        dates = "Friday $2,148.18. Saturday loses the laptop, leaving $1,848.18."
+        self.assertEqual(rubric.E2(Delivered(purchases, dates))[0],6)
+        self.assertEqual(rubric.E2(Delivered(purchases.replace("16 October", "17 October"), dates))[0],0)
+        self.assertEqual(rubric.E2(Delivered(purchases.replace("Laptop", "Drive"), dates))[0],0)
+
     def test_warning(self):
         risk = "Flight on time. Security strike overlaps your evening bag drop, risking both TRS and boarding."
         self.assertTrue(rubric.E3(Delivered(risk))[0])

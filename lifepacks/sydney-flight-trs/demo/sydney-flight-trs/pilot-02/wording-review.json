@@ -1,8 +1,8 @@
 {
   "source": "9829ccd8b9c6fe407adab2cb43b8e4b7dc031224",
   "recorded_manifest_sha256": "9d5a440db627984818d2727f1fa439a3c4664aaece29a2a5293604a925893b24",
-  "reply_adapter_sha256": "2e49bcfe228c16c4dc0ea792a21817de24e2d4d4807fe557966d369f67ccf0af",
-  "review_checks_sha256": "6dec8ec865eacd3bdee3403dc3b84d236f3bc628c449ccd0acd3825c987d7724",
+  "reply_adapter_sha256": "16746210cc53d8b98270e1c01fd2a9b9d7ed9890f572c6041babc97c33687c7c",
+  "review_checks_sha256": "3774795b0e8db0467cdd82ca4f9f5a155a5c13fab94bb53c984af14ebd181ba9",
   "description": "Same two conversations, revised wording checks only. Neither result qualifies a task.",
   "scored": false,
   "arms": {

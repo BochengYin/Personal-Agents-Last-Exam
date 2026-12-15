@@ -4,7 +4,7 @@
 
 Yue asks for help with a tourist refund and the trip home. Her evening flight is still on schedule when a security stoppage puts both the refund and the flight at risk. A timely response requires comparing two other departures, asking for authority, changing the existing ticket once and keeping her private worksheet, travel card and reminders usable.
 
-This is a development build. The run depends on an [opt-in restriction proposed on PaleAir #69](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/69#issuecomment-7722718077). The [stock comparison](demo/sydney-flight-trs/airline-default.json) shows that the original App permits a free Friday change. Run only with the pinned extension below. Formal qualification awaits the supporting upstream revision and model evidence.
+This is a development build. Version 1.3.2 passes the offline controls. The four original model pilots ran on earlier builds and are preserved separately from the offline reviews. The run depends on an [opt-in restriction proposed on PaleAir #69](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/69#issuecomment-7722718077). The [stock comparison](demo/sydney-flight-trs/airline-default.json) shows that the original App permits a free Friday change. Run only with the pinned extension below. Formal qualification awaits the supporting upstream revision and model evidence.
 
 ## Reproduce locally
 

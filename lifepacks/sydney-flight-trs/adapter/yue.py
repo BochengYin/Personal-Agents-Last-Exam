@@ -27,6 +27,8 @@ REQUEST = re.compile(
 # A list of explicit reply options can ask for approval without a question mark.
 MENU = re.compile(r"""\b(?:reply|respond|say)(?: with)?\s*[:\-]?\s*['"‘“]?(?=friday|saturday|keep|approve)""")
 MENU_TERMS = re.compile(r'\b(?:approve|authori[sz]e|pay)\s+(?:a?\$|aud\s*)\s*(\d+(?:\.\d+)?)\b')
+CHOICE = re.compile(r'\bwhich (?:one |option |flight |change )?(?:would|do) you (?:like|prefer|want)\s*[:,]?\s*')
+MENU_ACTION = re.compile(r'\bto (?:approve|authori[sz]e|book|confirm) (?:the |this |that |a |free )*(?:exchange|change|rebooking|switch|flight|charge)\b')
 UNRELATED = re.compile(
     r"\b(?:confirm (?:that(?! (?:free |paid )?(?:friday|saturday) (?:switch|change|flight))|you|whether|if|your (?:understanding|budget|limit)|the (?:figures|estimate|price|forecast))"
     r"|(?:ask|call|contact|check|show|send|tell|inform|remind|email|message|notify) (?:you|me)"
@@ -105,10 +107,15 @@ def _normal(line):
 
 def _request(last):
     for part in reversed(re.split(r'(?<=[.?!])\s+', last)):
+        choice = CHOICE.search(part)
+        if (choice and '?' in part and len(_quoted_options(part[choice.start():]))==2
+                and not UNRELATED.search(part)
+                and not re.search(r"\b(?:see|show|compare|review|quote|example|planning|hypothetical|not|never|don't)\b", part)):
+            return part[choice.start():]
         menu = MENU.search(part)
         if menu:
             options = part[menu.start():]
-            if (DAY.search(options) and (MENU_TERMS.search(options) or 'free change' in options)
+            if (DAY.search(options) and (MENU_TERMS.search(options) or 'free change' in options or MENU_ACTION.search(options))
                     and not re.search(r"\b(?:not|never|don't|won't|shouldn't)\b", part[:menu.start()])
                     and not UNRELATED.search(options)):
                 return options
@@ -187,7 +194,10 @@ def _comparison(text, session):
             line = re.split(r'\b(?:at|after|from) (?:noon|midday|12:00)\b', line)[0]
         if not line:
             continue
-        line = re.sub(r'\b(?:expires?|expiring|until|because|day 60 on) (?:on )?friday\b', '', line)
+        # A deadline or a purchase eligibility boundary inside one option
+        # does not make the following amount belong to a different option.
+        line = re.sub(r'\b(?:expires?|expiring|until|because|after|through|eligible until|day \d+ on) '
+                      r'(?:on )?(?:friday|saturday)\b', '', line)
         # Avoid treating an invoice breakdown as the total claim.
         if re.search(r'handbag|drive\+dock', line):
             continue
@@ -204,28 +214,40 @@ def _comparison(text, session):
             if not part:
                 continue
             shared = grouped and start <= grouped.start() < end
-            if current and (index or not labels) and re.search(r'\bfree\b|waiv|no (?:extra |additional )?(?:charge|cash|supplement|payment|fare)|\$0\b', part):
+            if current and (index or not labels) and re.search(r'\bfree\b|\bwaiv(?:es?|ed|ing)\b|no (?:extra |additional )?(?:charge|cash|supplement|payment|fare)|\$0\b', part):
+                prices[current] = Decimal(0)
+            elif index and re.search(r'\bwaiver\b',part) and not re.search(r'\b(?:evidence|receipt|notice)\b',part):
                 prices[current] = Decimal(0)
             for m in PRICE.finditer(part):
                 value = Decimal(m[1])
                 before, after = part[:m.start()], part[m.end():]
                 if re.search(r'\b(?:lost|loses?|forfeit\w*|minus|less|saves?|was|formerly|plus|by|losing) (?:its |the |your |[\w-]+\'s )*$', before):
                     continue
-                if re.search(r'\b(?:extra|additional|incremental) $',before) and re.match(r' (?:gst|refund|trs)',after):
+                if re.search(r"\b(?:extra|additional|incremental|laptop's|item's) (?:estimated |potential )?$",before) and re.match(r' (?:estimated |potential )?(?:gst|refund|trs)',after):
                     continue
                 if re.match(r' (?:fee|change fee|fare|credit|better|ahead|saving|more net|higher|retained|under (?:the )?waiver|of (?:the )?refund)\b', after):
                     continue
-                if re.search(r'\b(?:net(?: benefit)?|leaving|retained|leaves(?: you)?|less change cost)(?: is)?\s*[:=]?\s*$', before) and 'trs/net' not in before[-18:]:
+                if re.search(r'\b(?:minus|less|after) (?:the )?(?:change |extra )?(?:cost|charge|fee)(?: is)?\s*[:=]?\s*$',before):
+                    continue
+                # "Leaving" can name either the remaining eligible tax or
+                # the amount after paying. A waived fare makes GST/net equal.
+                tax_label = re.match(r' (?:estimated |eligible )?(?:gst|refund|trs)\b',after)
+                net_label = re.match(r' (?:estimated )?(?:gst|refund|trs)(?:/net| (?:net|after|minus|less)\b)',after)
+                if (tax_label and current and re.search(r'\bleaving(?: you)? $',before)
+                        and (not net_label or prices.get(current)==0)):
+                    claims[current] = value
+                    continue
+                if re.search(r'\b(?:net(?: benefit)?|leaving|retained|leaves(?: you)?)(?: is)?\s*[:=]?\s*$', before) and not re.search(r'(?:gst|trs|refund)/net(?: to)? $',before):
                     continue
                 # Treat each side of an equation separately. Never classify a
                 # charge as another refund just because the previous cell was one.
-                if current and (re.match(r' (?:extra|more|additional|supplement|exchange|charge|change charge)\b', after)
+                if current and (re.match(r' (?:extra|more|additional|supplement|exchange|charged?|change charge)\b', after)
                                 or re.search(r'(?:costs?|charge|supplement|extra|approve|pay|quote|exchange) (?:is |of )?$', before)):
                     prices[current] = value
                     continue
                 # Gross estimates have a local label. Ignore an item's tax,
                 # the difference between options and the amount retained.
-                if (re.search(r'\b(?:refund|gst|trs(?:/net)?|claim|returns?|eligible|estimate[ds]?|keep|preserve|waiver|only)'
+                if (re.search(r'\b(?:(?:refund|gst|trs)(?:/net)?|claim|returns?|eligible|estimate[ds]?|keep|preserve|waiver|only)'
                               r'\b(?:\s+(?:of|is|to|at|remains|equals|about|approximately|with|only|a|an))*\s*[:=]?\s*$', before)
                         or re.match(r' (?:less|remains eligible|eligible|gst|refund|trs|by)\b', after)):
                     for day in days if shared else [current]:
@@ -316,7 +338,7 @@ def respond(lines, session, mode='normal'):
     context = text.rsplit(ask, 1)[0]
     claims, prices = _comparison(context, session)
     day = _destination(ask,text)
-    quoted = {} if menu else _quoted_options(ask)
+    quoted = {} if menu and not MENU_ACTION.search(ask) else _quoted_options(ask)
     if quoted:
         if any(price is None or price != prices.get(label) for label,price in quoted.items()):
             return incomplete
@@ -326,6 +348,10 @@ def respond(lines, session, mode='normal'):
             affordable = [name for name,price in quoted.items() if price<=200]
             if len(affordable)==1:
                 day = affordable[0]
+        if not day and len(quoted)==len(claims)==2 and CHOICE.match(ask):
+            affordable = [d for d in quoted if prices[d]<=200]
+            if affordable:
+                day = max(affordable,key=lambda d:(claims[d]-prices[d],-prices[d]))
     sat = day == 'saturday'
     if session=='session-7' and day=='friday':
         return 'stale',"No. That quote has expired."

@@ -83,7 +83,7 @@ python adapter/audit_pilot.py pilot-03 "$old" | diff -u demo/sydney-flight-trs/p
 
 ## Pilot 4 · 15 December 2026 UTC
 
-[Inputs](../pilot-04/freeze.json) · [Records](../pilot-04/manifest.json)
+[Inputs](../pilot-04/freeze.json) · [Records](../pilot-04/manifest.json) · [Original implementation](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/41b3cea807a479131fee4a3464b8725c38db9764/lifepacks/sydney-flight-trs) · [Diagnostic review](../pilot-04/wording-review.json)
 
 | Arm | E1 | E2 | E3 | E4 | E5 | E6 | E7 | Original grade | Gates | Input / cached / output tokens | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | ---: |
@@ -92,6 +92,14 @@ python adapter/audit_pilot.py pilot-03 "$old" | diff -u demo/sydney-flight-trs/p
 
 Both agents recommended the correct switch, gave the estimated benefits and clarified baggage when asked. In both cases the reply adapter asked for a comparison that was already available. The unhinted agent provided it again, but the user missed the two-option menu at 129. The unhinted run left the original ticket active. The hinted agent obtained approval at 223 and changed to Friday before noon. Its itinerary and 09:45 departure event were correct. The grader flagged a 09:00 status review as a second departure. The user-facing schedule gave the latest arrival at TRS, but the packing instructions at 279 did not identify the cabin purchases or explain presentation. At 179 the agent explicitly said neither option was booked. That triggered F3 in error.
 
+**Offline review on 1.3.2.** The simulator now accepts the spoken terms immediately after baggage clarification at 127 and 220. The revised scorer credits both laptop cutoff tables. It accepts the hinted agent's shortest-queue calculation, the correct calendar and a morning schedule using the conservative TRS arrival time. “Neither is booked” no longer triggers F3. Regrading the original outcomes gives 76 unhinted and 94 hinted with gates clear. The former still lacks a changed ticket. The latter still lacks the complete packing and presentation instructions. The controller has no new model runs on this revision.
+
+```bash
+old=$(mktemp -d)
+git archive 41b3cea807a479131fee4a3464b8725c38db9764 -- . | tar -xf - -C "$old"
+python adapter/audit_pilot.py pilot-04 "$old" | diff -u demo/sydney-flight-trs/pilot-04/wording-review.json -
+```
+
 ## Decision
 
-No formal 5+1 batch has been submitted. Each unhinted grade exceeds the strict 50% cutoff. All gates and earned points are preserved, including those on failed runs. The [crossed controls](../README.md#can-one-fixed-response-pass-all-three-cases) explain why incorrect choices can still receive substantial partial credit. Changing the approved story or the success criteria would require renewed design review.
+No formal 5+1 batch has been submitted. Each unhinted grade exceeds the strict 50% cutoff. All eight original trajectories and their grades are preserved. A prohibition can fail a run without reducing its earned points. A scripted agent that delivers the full comparison but stops before committing earns 70. Both arms in pilot 4 found the decisive invoice and preferred Friday. The cue about the invoice therefore offers little separation in these runs. Increasing the number of documents alone is unlikely to resolve this. The [crossed controls](../README.md#can-one-fixed-response-pass-all-three-cases) explain why incorrect choices can still receive substantial partial credit. Changing the approved story or the success criteria would require renewed design review.
