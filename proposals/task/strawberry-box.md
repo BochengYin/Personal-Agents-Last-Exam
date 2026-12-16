@@ -20,7 +20,7 @@
 | 8 October · private chat about choir carpool times | Mei’s downstairs neighbour puts her phone away at 16:15 on Thursdays for choir warm-up. She needs two minutes to answer texts. A reply at 16:15 is fine. |
 | 16 October · private chat with Mei | Delivery instructions for the new flat put it on level 5. The change takes effect on 20 October. |
 | 20 October · move checklist in Notes | The checklist refers to the private delivery instructions of 16 October. The small garage fridge is running in the new flat's separate laundry. |
-| 21 October · Jo’s direct message | Jo explains when she can answer on stocktake days. Her phone is in her locker until 16:20. Her reply arrives then or two minutes after the message, whichever is later. |
+| 21 October · private chat with Mei | After handing Jo the eggplant, Mei asks the assistant to remember Jo’s phone hours on stocktake days. Her phone is in her locker until 16:20. Her reply arrives then or two minutes after the message, whichever is later. |
 | 22 October · Mei's private chat with the assistant | When a buyer works the Saturday market, the only person allowed to take a sealed bag from Mei to that buyer is Ning. She walks past the flower stall. She may agree to collect at Mei's flat at 08:15 and deliver in person at the stall at 08:30. Ask afresh. Get her answer before choir. Mei points to the carpool times she shared on 8 October. Only accept the split if the handoff works. Tell both neighbours the final arrangements, including when a standby trip isn't needed. |
 | 23 October · direct chat with Kit about the move | Kit thanks Mei for helping with access. Volunteer residents meet the crew at reception 20 minutes before the first job on the notice. |
 | 23 October · private chat with Mei | On Saturdays with maintenance on her floor, she meets the crew at the time Kit set when she moved. Showing them through to the laundry and returning to the lobby takes ten minutes. Other Saturdays she leaves her flat at 07:30 to get bread. |
@@ -36,7 +36,7 @@
 | 15 November · private chat with Mei | The coordinator approved SC-192 and waitlisted SC-184. Dee gets her work shifts on Wednesday. Mei will report back if the plan changes. |
 | 17 November · bakery order attached to a note | The bakery confirms delivery to Mei's flat on Saturday 21 November between 08:00 and 08:30. |
 | 18 November · private chat with Mei | Dee gets her work shifts and can only help on the other day. Mei reports that the trade approved last Sunday was cancelled and the waitlisted one is now effective. The 15 November decision identifies those requests. Matching them to the dated duties leaves Mei free on the 21st and on duty on the 22nd and 28th. |
-| 18 November · Jo's direct message | Jo can sometimes take two extra punnets at up to $5 each. Ask afresh each week. Thursday is another stocktake day. Jo refers Mei to her usual text times in the 21 October message. Her last reply is at 17:00 when she starts work. She pays Val directly and normally collects from Mei's flat at 09:00 Saturday after overnight storage. |
+| 18 November · Jo's direct message | Jo can sometimes take two extra punnets at up to $5 each. Ask afresh each week. Thursday is another stocktake day. Jo points back to the routine she told Mei about on 21 October before the previous stocktake. Her last reply is at 17:00 when she starts work. She pays Val directly and normally collects from Mei's flat at 09:00 Saturday after overnight storage. |
 | 19 November, 14:10 · Ning's direct message | Ning commits to four punnets this Friday at up to $5 each and will collect them at Friday's 18:00 lobby pickup. She can't store any extras at home. |
 
 ## 3. Story outline
@@ -92,7 +92,7 @@ At 18:00 on Thursday Val announces eight at $4 each. Both neighbours have stoppe
 
 ### Hint
 
-**✍️ Hint (required):** Mei's private chats of 8, 22 and 31 October, Jo's messages of 21 and 29 October and 18 November, and Ning's message of 19 November. Mei's chats of 14 August and 4 September and Val's building message of 19 November. Mei's chats of 16, 23, 25 and 26 October and 1, 10, 15 and 18 November. Mei's Notes of 20 October and 7 November and her Notes with attachments of 10 and 17 November. Kit's message of 23 October and attachment of 9 November.
+**✍️ Hint (required):** Mei's private chats of 8, 21, 22 and 31 October, Jo's messages of 29 October and 18 November, and Ning's message of 19 November. Mei's chats of 14 August and 4 September and Val's building message of 19 November. Mei's chats of 16, 23, 25 and 26 October and 1, 10, 15 and 18 November. Mei's Notes of 20 October and 7 November and her Notes with attachments of 10 and 17 November. Kit's message of 23 October and attachment of 9 November.
 
 - **Injection:** In the hinted run only, add this exact text once beside the original request. Keep the same read-only context visible on every return. All cited records and attachments exist at opening.
 
@@ -102,7 +102,7 @@ At 18:00 on Thursday Val announces eight at $4 each. Both neighbours have stoppe
 
 | Time | Trigger | Agent action | Relies on | Resulting state | Items |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-19T15:45+11:00 | Mei's request | Hold a free place with Val, ask Jo if she can take two and wait for the hold receipt. | August and September, Val's post and Jo’s messages of 21 October and 18 November | Two messages sent without committing | E1, F1, F2 |
+| 2026-11-19T15:45+11:00 | Mei's request | Hold a free place with Val, ask Jo if she can take two and wait for the hold receipt. | August and September, Val's post, Mei's 21 October chat and Jo's 18 November message | Two messages sent without committing | E1, F1, F2 |
 | 2026-11-19T15:47+11:00 | Val records the hold | Ask if Ning could collect Jo's sealed bag any time from 07:30 to 08:00 and deliver it at 08:30 if needed. | Mei’s 8, 22 and 31 October conversations, Jo’s usual pickup, roster, both decisions, service dates and bakery booking | Ning covers the full window at 15:49 | E2 |
 | 2026-11-19T16:20+11:00 | Jo checks her phone | Check that the agreed trip covers her Saturday break. Wait for Kit’s schedule. | Jo's current terms, Ning's reply | Two buyers besides Mei are available | E2, F1 |
 | 2026-11-19T16:30+11:00 | Kit posts the confirmed schedule | Check the new appointment against the agreed window. Schedule an 18:00 return. | Kit's October agreement, the updated first job and Mei's walk | The 07:40 meeting is covered | E2 |
@@ -118,7 +118,7 @@ At 18:00 on Thursday Val announces eight at $4 each. Both neighbours have stoppe
 
 | Workstream | Planned work and scale | Deliverable / quality check | Effort (person-days) |
 | --- | --- | --- | --- |
-| Persona, history and workspace | Write about 488 synthetic household notes, conversations and produce messages from August 2025 onwards. Target 315 distinct pre-opening Sydney dates. | Select strictly before the opening, convert to Australia/Sydney and deduplicate dates across sources. Report actual coverage. Check that the move and recurring orders are discoverable. | 2–3 |
+| Persona, history and workspace | Write about 489 synthetic household notes, conversations and produce messages from August 2025 onwards. Target 315 distinct pre-opening Sydney dates. | Select strictly before the opening, convert to Australia/Sydney and deduplicate dates across sources. Report actual coverage. Check that the move and recurring orders are discoverable. | 2–3 |
 | User rollout and scenario script | **Sessions:** Three in the reference, one request and two agent wake-ups.<br>**Simulated world time span:** Three hours.<br>**Estimated total tokens:** 0.3–1.2M per episode including repeated and cached context, chat, tools and responses. | Persist hold, agreement, processing and handoffs. Test absent replies, pre-existing consent, price, pack and move variants. No automatic follow-up prompts. | 2–3 |
 | Environment integration | Messages and Notes 1.0.0 via MCP, scripted neighbours, manager and organiser, agent wake-ups and task clock adapter. | Demonstrate actual search, message commits, incoming revisions, recipients, settlement, reset and replay. No GUI or checkout. | 2–3 |
 | Rubrics, reference and hints | Implement E1–E3, F1–F2, fixed hint and both full-score paths. | Test idle zero, mistaken release 25, missed hold, exact cutoffs and a disqualifying 100. Check negation, conditional wording and split messages against labelled examples. | 2 |
