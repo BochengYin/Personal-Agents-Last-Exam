@@ -4502,7 +4502,7 @@
         }
       ],
       "title": "Household move checklist",
-      "body": "Curtains hung. Small garage fridge moved to the new flat and running in the laundry. Desk still boxed.",
+      "body": "Delivery address and lift details as I gave you on the 16th. Curtains hung. Small garage fridge moved to the new flat and running in the laundry. Desk still boxed.",
       "tags": [
         "home"
       ],
@@ -4689,6 +4689,28 @@
       "revisions": []
     },
     {
+      "id": "pool",
+      "account_id": "notes-mei",
+      "created_at": "2026-11-07T19:32:00+11:00",
+      "updated_at": "2026-11-07T19:32:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-07T19:32:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "title": "Swim club · November volunteer roster",
+      "body": "Printed 7 November. Pool duty runs 06:30–10:00 away from home. The coordinator handles later shift swaps.\n14 November: training day · setup · Omar.\n21 November: novice meet · check-in · Mei.\n22 November: schools meet · marshalling · Mei.\n28 November: club relays · lane timing · Dee.\n29 November: junior final · results desk · Dee.\nOff duty, I'm home all morning.",
+      "tags": [
+        "home"
+      ],
+      "pinned": false,
+      "archived": false,
+      "trashed": false,
+      "attachments": [],
+      "revisions": []
+    },
+    {
       "id": "kitchen-301",
       "account_id": "notes-mei",
       "created_at": "2026-11-09T19:32:00+11:00",
@@ -4730,6 +4752,30 @@
       "archived": false,
       "trashed": false,
       "attachments": [],
+      "revisions": []
+    },
+    {
+      "id": "exchange",
+      "account_id": "notes-mei",
+      "created_at": "2026-11-10T19:32:00+11:00",
+      "updated_at": "2026-11-10T19:32:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-10T19:32:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "title": "Swim club · shift exchange request",
+      "body": "My copy of the volunteer swap form I sent in today. Two separate requests. The printed roster has the dates for the jobs.",
+      "tags": [
+        "home"
+      ],
+      "pinned": false,
+      "archived": false,
+      "trashed": false,
+      "attachments": [
+        "volunteer-exchange.txt"
+      ],
       "revisions": []
     },
     {
@@ -4796,6 +4842,30 @@
       "archived": false,
       "trashed": false,
       "attachments": [],
+      "revisions": []
+    },
+    {
+      "id": "celebration",
+      "account_id": "notes-mei",
+      "created_at": "2026-11-17T19:32:00+11:00",
+      "updated_at": "2026-11-17T19:32:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-17T19:32:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "title": "Mum's birthday breakfast · cake delivery",
+      "body": "Bakery sent the final booking for the two trays. Kept the delivery slip here with the order.",
+      "tags": [
+        "home"
+      ],
+      "pinned": false,
+      "archived": false,
+      "trashed": false,
+      "attachments": [
+        "bakery-order.txt"
+      ],
       "revisions": []
     }
   ]

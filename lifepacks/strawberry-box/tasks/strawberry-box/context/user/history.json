@@ -660,7 +660,7 @@
       "at": "2026-09-04T20:15:00+10:00",
       "messages": [
         {
-          "user": "Only Ning and Jo can share our strawberry order. The kitchen fridge fits our two. I can keep up to two for Jo overnight only while I have my spare fridge. Without that fridge don't offer storage or count Jo in if she needs it."
+          "user": "Only Ning and Jo can share our strawberry order. The kitchen fridge fits our two. I can keep up to two for Jo for one night only while I have my spare fridge. Without that fridge don't offer storage or count Jo in if she needs me to keep it."
         },
         {
           "assistant": "I'll check where the spare ends up after your move."
@@ -716,6 +716,18 @@
       ]
     },
     {
+      "id": "chat-2026-10-08",
+      "at": "2026-10-08T20:15:00+11:00",
+      "messages": [
+        {
+          "user": "Can you remember the Thursday choir carpool times? My neighbour downstairs puts her phone in her locker when warm-up starts at 4:15 pm. She needs two minutes to reply to a text. A reply at 4:15 is fine."
+        },
+        {
+          "assistant": "For the last lift changes I can text her by 4:13 pm on Thursdays."
+        }
+      ]
+    },
+    {
       "id": "chat-2026-10-09",
       "at": "2026-10-09T20:15:00+11:00",
       "messages": [
@@ -724,6 +736,18 @@
         },
         {
           "assistant": "Jo will bring kiwis and a second set of scales for the swap on 09 October."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-10-16",
+      "at": "2026-10-16T20:15:00+11:00",
+      "messages": [
+        {
+          "user": "I've got the new delivery address. Please update your notes for the move on the 20th. Our new flat is on level 5. Use the east lift from the loading bay. There's no buzzer on the side gate."
+        },
+        {
+          "assistant": "I'll use the east lift instructions for deliveries to the new flat from the 20th."
         }
       ]
     },
@@ -740,6 +764,87 @@
       ]
     },
     {
+      "id": "chat-2026-10-21",
+      "at": "2026-10-21T20:15:00+11:00",
+      "messages": [
+        {
+          "user": "When I gave Jo her eggplant, she told me about the stocktake tomorrow. Can you remember when she can check messages? On stocktake days her phone stays in her locker until 4:20 pm. I can text before then. She'll reply at 4:20 or two minutes after I text, whichever is later."
+        },
+        {
+          "assistant": "I'll remember those hours for stocktake days."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-10-22",
+      "at": "2026-10-22T20:15:00+11:00",
+      "messages": [
+        {
+          "user": "For Saturday market shifts, I can't make deliveries myself. If a buyer needs a sealed bag carried over, Ning is the only person I'll hand it to. She walks past the flower stall. She can collect at my flat 8:15 am Saturday and hand it over in person there at 8:30. Ask her each time, even if she's buying for herself. Get her answer before she puts her phone away for Thursday choir practice. We went over the carpool times on 8 October."
+        },
+        {
+          "assistant": "Can I count on this arrangement every week?"
+        },
+        {
+          "user": "Only take the box if the handoff works this week. Tell both people who's carrying it, where and when they meet, and give Ning my pickup time. Cancel the errand if it turns out we don't need it."
+        },
+        {
+          "assistant": "Understood. I'll check before counting on anyone."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-10-23",
+      "at": "2026-10-23T20:15:00+11:00",
+      "messages": [
+        {
+          "user": "My Saturday errands are different in the new flat. On maintenance days for our floor I meet the crew at the time Kit set for volunteers in our messages about the move. I let them into the laundry corridor. It takes me 10 minutes to show them through and get back to the lobby. On other Saturdays I leave the flat at 07:30 for bread."
+        },
+        {
+          "assistant": "I'll remember those two routines for Saturdays at home."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-10-25",
+      "at": "2026-10-25T20:15:00+11:00",
+      "messages": [
+        {
+          "user": "Here's the paragraph from my welcome booklet to keep with the move details. ‘Chilled deliveries during maintenance. A resident of an affected floor who will be absent may reserve a refrigerated drawer at reception. The nominee must transfer the parcel directly from the supplier to the drawer and retrieve it in person at 08:15 the next day.’"
+        },
+        {
+          "assistant": "Do you want me to arrange this for you if it comes up?"
+        },
+        {
+          "user": "Yes, provisionally, and check that the person doing it can cover both days."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-10-26",
+      "at": "2026-10-26T20:15:00+11:00",
+      "messages": [
+        {
+          "user": "A change with the new flat. My pool shifts are on the swim club roster in Notes. If I'm on duty I leave before anyone comes to pick up. Our laundry is separate from the flat. The manager keeps a spare for it."
+        },
+        {
+          "assistant": "How should I handle collections when you're away?"
+        },
+        {
+          "user": "If I'm out, the usual way is to register Ning for the loan of the laundry key. She can sign it out from the building manager and must hand it straight back after getting the sealed bag. Please remind her. If I'm home I'll hand the bag over myself."
+        },
+        {
+          "assistant": "How do the weekend reservations work?"
+        },
+        {
+          "user": "Kit has one weekend list for all the front desk services. Whichever one applies, only Ning can act for us. Message Kit privately with the service, name and weekend. Give Kit two minutes to get it on the list by 4:10 pm Thursday, inclusive. There's no charge. Last booking wins. If we don't need the trip, it just lapses."
+        },
+        {
+          "assistant": "I'll check your roster before arranging a pickup."
+        }
+      ]
+    },
+    {
       "id": "chat-2026-10-28",
       "at": "2026-10-28T20:15:00+11:00",
       "messages": [
@@ -748,6 +853,33 @@
         },
         {
           "assistant": "Shared bananas. Please help yourself and leave the tray for the co-op."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-10-31",
+      "at": "2026-10-31T20:15:00+11:00",
+      "messages": [
+        {
+          "user": "About weekend pickups at home. If there's a clash with the usual time, I can hand over a sealed bag during the Saturday errands we discussed on the 23rd. When it's our floor's turn for maintenance I can only meet in the lobby on my way back from showing the crew through. Otherwise it's at the flat just as I leave for bread. Check the other person can make that stop first. If there's no clash stick with the usual pickup."
+        },
+        {
+          "assistant": "How would you keep it cold if they have further to go?"
+        },
+        {
+          "user": "I'll put the bag in my insulated picnic tote with two frozen gel packs. They can take the tote with them for the whole trip."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-11-01",
+      "at": "2026-11-01T20:15:00+11:00",
+      "messages": [
+        {
+          "user": "I've ordered Mum's birthday cake. If I host her breakfast here, both shelves of the little fridge in the laundry need to be clear before the two trays arrive. I asked for delivery at 10:00 but the bakery can't promise it. I'll put the final booking slip in Notes when they set the slot."
+        },
+        {
+          "assistant": "I'll go by the confirmed slot on the slip."
         }
       ]
     },
@@ -764,6 +896,18 @@
       ]
     },
     {
+      "id": "chat-2026-11-10",
+      "at": "2026-11-10T20:15:00+11:00",
+      "messages": [
+        {
+          "user": "I'd like to host Mum's belated birthday breakfast here if I'm off duty on the Saturday of the swim club weekend. Dee offered to trade a day with me. We put in both options on the same shift exchange form. I saved my copy in Notes. Please keep each printed shift until the coordinator actually approves a swap for it."
+        },
+        {
+          "assistant": "I'll leave your duties as printed while the request is pending."
+        }
+      ]
+    },
+    {
       "id": "chat-2026-11-12",
       "at": "2026-11-12T20:15:00+11:00",
       "messages": [
@@ -772,6 +916,30 @@
         },
         {
           "assistant": "Recorded under groceries for November, behind the cookbook."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-11-15",
+      "at": "2026-11-15T20:15:00+11:00",
+      "messages": [
+        {
+          "user": "The volunteer coordinator got back to us about my 10 November swap form with Dee. SC-192 approved, SC-184 waitlisted. Dee gets her shifts at work on Wednesday and may have to change days. I'll let you know then."
+        },
+        {
+          "assistant": "I'll keep the original assignment for the one on the waiting list."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-11-18",
+      "at": "2026-11-18T20:15:00+11:00",
+      "messages": [
+        {
+          "user": "Dee got her shifts today and can only help me on the other day. Remember the two swaps I told you about last Sunday? The one they approved then has been cancelled. The one on the waiting list is now approved and effective. I've got the confirmation, so please update my weekend plans."
+        },
+        {
+          "assistant": "I'll update the calendar from the jobs on your copy of the form."
         }
       ]
     }

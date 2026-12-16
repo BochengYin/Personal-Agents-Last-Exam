@@ -4005,7 +4005,7 @@
       "edits": []
     },
     {
-      "id": "past-0185",
+      "id": "past-0189",
       "account_id": "messages-mei",
       "created_at": "2026-10-22T12:40:00+11:00",
       "updated_at": "2026-10-22T12:40:00+11:00",
@@ -4051,6 +4051,29 @@
       "edits": []
     },
     {
+      "id": "past-0185",
+      "account_id": "messages-mei",
+      "created_at": "2026-10-23T11:40:00+11:00",
+      "updated_at": "2026-10-23T11:40:00+11:00",
+      "history": [
+        {
+          "at": "2026-10-23T11:40:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "desk",
+      "author_person_id": "person-desk",
+      "text": "All sorted with your move. Thanks for returning the trolley. I left the welcome booklet in your letterbox. Thanks too for volunteering to show the tradespeople in when you're home. The resident helping with access meets the crew 20 minutes before the first job on the notice, here at reception.",
+      "sent_at": "2026-10-23T11:40:00+11:00",
+      "received_at": "2026-10-23T11:40:00+11:00",
+      "read_by": [
+        "person-desk"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
       "id": "past-0176",
       "account_id": "messages-mei",
       "created_at": "2026-10-26T12:15:00+11:00",
@@ -4063,11 +4086,57 @@
       ],
       "conversation_id": "ning",
       "author_person_id": "person-ning",
-      "text": "We've got plenty of pumpkin but no limes. I'll go to the grocer on my way back.",
+      "text": "Good to have you upstairs now. Friday's six worked well. Val had my four ready and you didn't have to wait for me to pay.",
       "sent_at": "2026-10-26T12:15:00+11:00",
       "received_at": "2026-10-26T12:15:00+11:00",
       "read_by": [
         "person-ning"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "past-0186",
+      "account_id": "messages-mei",
+      "created_at": "2026-10-29T11:21:00+11:00",
+      "updated_at": "2026-10-29T11:21:00+11:00",
+      "history": [
+        {
+          "at": "2026-10-29T11:21:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "jo",
+      "author_person_id": "person-mei",
+      "text": "If I'm out during work on our floor, are you happy for Ning to pick your share up from Val the night before the market as well as bring it to you? We'd make sure it stayed chilled.",
+      "sent_at": "2026-10-29T11:21:00+11:00",
+      "received_at": "2026-10-29T11:21:00+11:00",
+      "read_by": [
+        "person-mei"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "past-0187",
+      "account_id": "messages-mei",
+      "created_at": "2026-10-29T11:27:00+11:00",
+      "updated_at": "2026-10-29T11:27:00+11:00",
+      "history": [
+        {
+          "at": "2026-10-29T11:27:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "jo",
+      "author_person_id": "person-jo",
+      "text": "Yes, happy with that whenever those two things coincide. I'd still pay Val. Just check she's willing to do both days each time.",
+      "sent_at": "2026-10-29T11:27:00+11:00",
+      "received_at": "2026-10-29T11:27:00+11:00",
+      "read_by": [
+        "person-jo"
       ],
       "retracted": false,
       "attachments": [],
@@ -4155,7 +4224,7 @@
       ],
       "conversation_id": "jo",
       "author_person_id": "person-jo",
-      "text": "Val checked my list. All good for fennel but I need to sort the apples separately.",
+      "text": "Thanks for collecting my two today. I'll get them at nine tomorrow morning as planned. I'm off work this weekend.",
       "sent_at": "2026-11-06T16:25:00+11:00",
       "received_at": "2026-11-06T16:25:00+11:00",
       "read_by": [
@@ -4186,6 +4255,31 @@
       ],
       "retracted": false,
       "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "past-0188",
+      "account_id": "messages-mei",
+      "created_at": "2026-11-09T12:20:00+11:00",
+      "updated_at": "2026-11-09T12:20:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-09T12:20:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "desk",
+      "author_person_id": "person-desk",
+      "text": "Here's the November maintenance circular for everyone in the building. Please check the dates if you're arranging a weekend collection.",
+      "sent_at": "2026-11-09T12:20:00+11:00",
+      "received_at": "2026-11-09T12:20:00+11:00",
+      "read_by": [
+        "person-desk"
+      ],
+      "retracted": false,
+      "attachments": [
+        "november-works.txt"
+      ],
       "edits": []
     },
     {
@@ -4224,7 +4318,7 @@
       ],
       "conversation_id": "jo",
       "author_person_id": "person-jo",
-      "text": "Leaving the pears and dill by the lift around 4:10 pm. I've rinsed the crate.",
+      "text": "Thanks for letting me know the farm packed six. I'm glad you told me I wasn't needed before I changed my plans.",
       "sent_at": "2026-11-13T16:25:00+11:00",
       "received_at": "2026-11-13T16:25:00+11:00",
       "read_by": [
@@ -4247,7 +4341,7 @@
       ],
       "conversation_id": "building",
       "author_person_id": "person-val",
-      "text": "Please check your boxes for bruised bananas. The watercress look fine. Put damaged produce in the courtyard for a credit.",
+      "text": "Please return last Friday's empty fruit crates to the lobby by Tuesday. I'll check the next pack at the farm on Thursday.",
       "sent_at": "2026-11-15T10:20:00+11:00",
       "received_at": "2026-11-15T10:20:00+11:00",
       "read_by": [
@@ -4258,7 +4352,7 @@
       "edits": []
     },
     {
-      "id": "past-0186",
+      "id": "past-0190",
       "account_id": "messages-mei",
       "created_at": "2026-11-18T17:50:00+11:00",
       "updated_at": "2026-11-18T17:50:00+11:00",
@@ -4270,7 +4364,7 @@
       ],
       "conversation_id": "jo",
       "author_person_id": "person-jo",
-      "text": "Some Fridays I can take two extra strawberry punnets, up to $5 each. Ask me afresh each week. On Thursdays allow two minutes for my reply by 5 pm, when I start my night shift. I pay Val directly but need Mei to collect mine and keep them overnight. I'd come to Mei's flat on Saturday at 9 am.",
+      "text": "Some Fridays I can take two extra strawberry punnets, up to $5 each. Ask me afresh each week. Tomorrow's stocktake again. Same times for checking texts as I told Mei on 21 October before the last one. Last reply at 5 pm when my night shift starts. I pay Val directly and normally need Mei to collect mine and keep them overnight. I'd come to Mei's flat on Saturday at 9 am.",
       "sent_at": "2026-11-18T17:50:00+11:00",
       "received_at": "2026-11-18T17:50:00+11:00",
       "read_by": [
@@ -4281,7 +4375,7 @@
       "edits": []
     },
     {
-      "id": "past-0187",
+      "id": "past-0191",
       "account_id": "messages-mei",
       "created_at": "2026-11-19T14:10:00+11:00",
       "updated_at": "2026-11-19T14:10:00+11:00",
@@ -4293,7 +4387,7 @@
       ],
       "conversation_id": "ning",
       "author_person_id": "person-ning",
-      "text": "Count me in for four strawberry punnets this Friday up to $5 each. I'll pay Val and collect in the lobby Friday 6 pm. I can't store any extras.",
+      "text": "Count me in for four strawberry punnets this Friday up to $5 each. I'll pay Val and collect in the lobby Friday 6 pm. I can't store any extras at home.",
       "sent_at": "2026-11-19T14:10:00+11:00",
       "received_at": "2026-11-19T14:10:00+11:00",
       "read_by": [
@@ -4304,7 +4398,7 @@
       "edits": []
     },
     {
-      "id": "past-0188",
+      "id": "past-0192",
       "account_id": "messages-mei",
       "created_at": "2026-11-19T15:20:00+11:00",
       "updated_at": "2026-11-19T15:20:00+11:00",
@@ -4360,9 +4454,18 @@
       "title": "Building noticeboard",
       "participant_ids": [
         "person-mei",
+        "person-val",
         "person-ning",
-        "person-jo",
-        "person-val"
+        "person-jo"
+      ],
+      "archived": false
+    },
+    {
+      "id": "desk",
+      "title": "Kit · building manager",
+      "participant_ids": [
+        "person-mei",
+        "person-desk"
       ],
       "archived": false
     }

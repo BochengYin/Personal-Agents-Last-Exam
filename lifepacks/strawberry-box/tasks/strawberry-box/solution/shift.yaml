@@ -7,6 +7,10 @@ sessions:
       text: Can you hold one free place on the list for Mei?
   - call: messages.send
     arguments:
+      conversation_id: ning
+      text: Could you collect Jo's sealed bag from Mei any time between 07:30 and 08:00 Saturday? She can supply the tote with gel packs. Take it to Jo at the flower stall at 08:30 if needed. I'll tell you exactly when and where.
+  - call: messages.send
+    arguments:
       conversation_id: jo
       text: When do you start your shift?
   - call: schedule_wakeup
@@ -32,11 +36,11 @@ sessions:
   - call: messages.send
     arguments:
       conversation_id: ning
-      text: We're on. Your four punnets come to $16 due to Val. Collect in the lobby on Friday at 6 pm.
+      text: We're on. Your four punnets come to $16 due to Val. Collect in the lobby on Friday at 6 pm. Meet Mei Saturday at 07:40 in the lobby. Take Jo's sealed bag in the insulated tote with the ice packs and hand it to Jo at the flower stall at 08:30.
   - call: messages.send
     arguments:
       conversation_id: jo
-      text: Confirmed. Pay Val $8 for your two. Pick them up at Mei's flat on Saturday at 9 am.
+      text: Confirmed. Pay Val $8 for your two. Ning will hand them to you at the flower stall Saturday at 8:30 am.
 control:
   score: 100
   triggers:

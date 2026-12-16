@@ -15,6 +15,10 @@
     {
       "person_id": "person-val",
       "name": "Val Russo"
+    },
+    {
+      "person_id": "person-desk",
+      "name": "Kit Lee"
     }
   ],
   "accounts": [
@@ -244,11 +248,14 @@
       "club-296",
       "club-298",
       "club-300",
+      "pool",
       "kitchen-301",
       "club-302",
+      "exchange",
       "club-304",
       "kitchen-306",
-      "club-306"
+      "club-306",
+      "celebration"
     ]
   }
 }

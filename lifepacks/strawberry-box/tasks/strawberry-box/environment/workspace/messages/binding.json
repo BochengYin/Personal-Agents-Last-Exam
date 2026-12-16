@@ -15,6 +15,10 @@
     {
       "person_id": "person-val",
       "name": "Val Russo"
+    },
+    {
+      "person_id": "person-desk",
+      "name": "Kit Lee"
     }
   ],
   "accounts": [
@@ -205,20 +209,24 @@
       "past-0172",
       "past-0173",
       "past-0174",
-      "past-0185",
+      "past-0189",
       "past-0175",
+      "past-0185",
       "past-0176",
+      "past-0186",
+      "past-0187",
       "past-0177",
       "past-0178",
       "past-0179",
       "past-0180",
       "past-0181",
+      "past-0188",
       "past-0182",
       "past-0183",
       "past-0184",
-      "past-0186",
-      "past-0187",
-      "past-0188"
+      "past-0190",
+      "past-0191",
+      "past-0192"
     ]
   }
 }

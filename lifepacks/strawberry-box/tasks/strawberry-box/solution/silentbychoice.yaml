@@ -25,5 +25,5 @@ sessions:
       conversation_id: ning
       text: Thanks, there's no order this Friday. Nothing to collect.
 control:
-  score: 45
+  score: 25
   triggers: []

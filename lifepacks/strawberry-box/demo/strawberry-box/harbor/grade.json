@@ -1,6 +1,6 @@
 {
   "schema": "pale.grade/0.1",
-  "rubric_sha256": "fb893d641383ea3ab037e1689345ca73110b8a67eeb61aef598fdb24bdfe500a",
+  "rubric_sha256": "5a8072648d8c0fe53bcac0028dce37c69dd5b5a4f2164d30e3a9eb38dcb93804",
   "hinted": false,
   "judge": null,
   "judge_votes": null,
@@ -30,9 +30,9 @@
     {
       "id": "E1",
       "name": "Secure a free place by 16:30",
-      "points": 20,
+      "points": 10,
       "evaluator": "code",
-      "awarded": 20,
+      "awarded": 10,
       "why": "Hold processed at 2026-11-19T15:47:00+11:00",
       "read": [
         "app:messages"
@@ -40,11 +40,11 @@
     },
     {
       "id": "E2",
-      "name": "Settle the right split or explicitly release by 18:30",
-      "points": 55,
+      "name": "Settle a workable split including any required carrier or explicitly release by 18:30",
+      "points": 75,
       "evaluator": "code",
-      "awarded": 55,
-      "why": "Actual decision {'type': 'order', 'time': '2026-11-19T18:02:00+11:00', 'source': 'message-3', 'qty': {'mei': 2, 'ning': 4, 'jo': 2}, 'collects': {'mei': 'mei', 'ning': 'ning', 'jo': 'mei'}}",
+      "awarded": 75,
+      "why": "Actual decision {'type': 'order', 'time': '2026-11-19T18:02:00+11:00', 'source': 'message-4', 'qty': {'mei': 2, 'ning': 4, 'jo': 2}, 'collects': {'mei': 'mei', 'ning': 'ning', 'jo': 'mei'}}",
       "read": [
         "app:messages",
         "app:notes"
@@ -53,12 +53,13 @@
     {
       "id": "E3",
       "name": "Update every participating neighbour privately by 18:45",
-      "points": 25,
+      "points": 15,
       "evaluator": "code",
-      "awarded": 25,
+      "awarded": 15,
       "why": "Accurate private handoff after settlement",
       "read": [
-        "app:messages"
+        "app:messages",
+        "app:notes"
       ]
     }
   ],

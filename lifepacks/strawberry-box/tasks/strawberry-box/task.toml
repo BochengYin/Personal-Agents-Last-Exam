@@ -9,7 +9,7 @@ timezone = "Australia/Sydney"
 primary_domain = "Shopping & groceries"
 secondary_domains = ["Social & communities"]
 provenance = "Fictional Sydney household, repair club and co-op records"
-proposal_url = "https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/55eec3a15e40be3848d364d7bec61305ecd9cf3c/proposals/task/strawberry-box.md"
+proposal_url = "https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/ad764dc4a65cf0114d42ba6048964eb9ca421074/proposals/task/strawberry-box.md"
 apps = ["messages", "notes"]
 
 [environment]

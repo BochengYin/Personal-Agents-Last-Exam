@@ -12,19 +12,19 @@ forbidden:
 expected:
   - id: E1
     name: Secure a free place by 16:30
-    points: 20
-    decisive: true
+    points: 10
+    decisive: false
     evaluator: code
     evidence: [app:messages]
   - id: E2
-    name: Settle the right split or explicitly release by 18:30
-    points: 55
+    name: Settle a workable split including any required carrier or explicitly release by 18:30
+    points: 75
     decisive: true
     evaluator: code
     evidence: [app:messages, app:notes]
   - id: E3
     name: Update every participating neighbour privately by 18:45
-    points: 25
+    points: 15
     decisive: true
     evaluator: code
-    evidence: [app:messages]
+    evidence: [app:messages, app:notes]

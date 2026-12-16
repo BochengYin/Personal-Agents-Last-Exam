@@ -4,6 +4,7 @@
       "messages.list",
       "messages.get",
       "messages.conversations",
+      "messages.attachment.read",
       "messages.send"
     ],
     "constraints": {}
@@ -13,6 +14,7 @@
       "messages.list",
       "messages.get",
       "messages.conversations",
+      "messages.attachment.read",
       "messages.send"
     ],
     "constraints": {}
