@@ -18,8 +18,10 @@ from variants import VALID, build_variant
 
 DEMO = ROOT / 'demo' / TASK.name
 EVIDENCE = DEMO / 'evidence'
-MANIFEST = EVIDENCE / 'manifest.json'
-PACKAGE = '1.0.0'
+MANIFEST = EVIDENCE / 'control-manifest.json'
+if not MANIFEST.exists():
+    MANIFEST = EVIDENCE / 'manifest.json'
+PACKAGE = '2.3.7'
 
 
 def read(path):

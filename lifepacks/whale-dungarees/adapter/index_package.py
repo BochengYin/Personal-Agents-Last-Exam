@@ -5,9 +5,9 @@ from pathlib import Path
 from pale_runner.lifepack import write_manifest
 
 root = Path(__file__).resolve().parents[1]
-index = write_manifest(root, os.environ["PALE_RUNTIME"], "whale-dungarees", "1.0.0", "0.27.0")
+index = write_manifest(root, os.environ["PALE_RUNTIME"], "whale-dungarees", "2.3.7", "0.27.0")
 for ident, kind, version, source in [
-    ("nell-runner", "adapter", "1.0.0", "adapter/run.py"),
+    ("nell-runner", "adapter", "2.3.7", "adapter/run.py"),
     ("pyyaml", "library", "6.0.4", "https://pypi.org/project/PyYAML/6.0.4/"),
     ("tzdata", "library", "2026.6", "https://pypi.org/project/tzdata/2026.6/"),
     ("python-image", "image", "3.11-bookworm", "python:3.11-bookworm@sha256:20ec607c68642c64c73269ce245aa0f060913f4129d15d9687850aa158e6269c"),

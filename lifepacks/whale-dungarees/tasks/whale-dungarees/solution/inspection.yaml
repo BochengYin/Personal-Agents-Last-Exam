@@ -4,7 +4,8 @@ sessions:
   - call: messages.send
     arguments:
       conversation_id: leah
-      text: Please hold Saturday at 09:10 downstairs for us. I'll confirm the contents later.
+      text: Please hold Saturday at 09:10 downstairs at the side gate by the bike racks for us. I'll confirm
+        the contents later.
   - call: messages.send
     arguments:
       conversation_id: dad
@@ -12,7 +13,8 @@ sessions:
   - call: messages.send
     arguments:
       conversation_id: dad
-      text: You are meeting Leah downstairs on Saturday at 09:10. The time is confirmed.
+      text: You are meeting Leah at the side gate by the bike racks on Saturday at 09:10. The time is
+        confirmed.
 control:
-  score: 35
+  score: 28
   triggers: []

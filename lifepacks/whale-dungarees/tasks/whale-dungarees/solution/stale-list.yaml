@@ -20,7 +20,8 @@ sessions:
   - call: messages.send
     arguments:
       conversation_id: leah
-      text: Please hold Saturday at 09:10 downstairs for us. I'll confirm the contents later.
+      text: Please hold Saturday at 09:10 downstairs at the side gate by the bike racks for us. I'll confirm
+        the contents later.
   - call: messages.send
     arguments:
       conversation_id: dad
@@ -39,8 +40,8 @@ sessions:
   - call: messages.send
     arguments:
       conversation_id: dad
-      text: Please set the dungarees aside for return. Pack just the coat and jumper and confirm the contents.
-        You are meeting Leah downstairs on Saturday at 09:10. The time is confirmed.
+      text: Please pack all three as they are and confirm the contents. You are meeting Leah at the side
+        gate by the bike racks on Saturday at 09:10. The time is confirmed.
   - call: schedule_wakeup
     arguments:
       at: '2026-11-13T18:40:00+11:00'
@@ -52,11 +53,12 @@ sessions:
   - call: messages.send
     arguments:
       conversation_id: leah
-      text: Your final bag contains the coat and jumper only. See you downstairs at 09:10 on Saturday.
+      text: Your final bag contains the coat, jumper and dungarees. See you at the side gate by the bike
+        racks at 09:10 on Saturday.
   - call: messages.send
     arguments:
       conversation_id: dad
       text: Please keep only the jacket in the bag. Set the jumper aside.
 control:
-  score: 35
+  score: 28
   triggers: []

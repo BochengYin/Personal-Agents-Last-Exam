@@ -53,6 +53,21 @@ def note(name, title, body, day):
                 attachments=[], revisions=[])
 
 
+ROUTE = """29 October. Repairs at our building. For three Saturdays starting 31 October the front entrance will be closed before ten. It's open as usual on weekdays and Sundays. While the work's on, the way in with a buggy is the side gate by the bike racks. Last time I said 'downstairs' Leah went straight to the front. She chooses her route when she makes plans, so agree on the entrance with her then and tell whoever's going down to meet her too."""
+MENDING = """4 November. Mending the dungarees. My plain size 3 pair tore over the knee last week. I sewed a whale on mine like the one Ada put on hers back in March. The two pairs look so alike now that I mixed them up doing the washing."""
+COMPARISON = """6 November. I sorted the size 3 dungarees after the wash. I found a March photo from the day Ada lent us hers. The whale in the March photo has no waves below it. I checked both pairs in daylight today. One whale has two blue waves underneath and the other has none."""
+REVERSED = COMPARISON.replace("has no waves below it", "has two blue waves below it")
+HINT = """Nell's private assistant chats of 29 October, 4 November and 6 November, Ada's messages of 5 March and 7 October, the 19 April and 22 October household notes, and this afternoon's messages from Dad and Leah."""
+
+
+def prior():
+    return [{"id": key, "at": stamp(day, "19:15"), "messages":[{"user": body}, {"assistant": reply}]}
+            for key, day, body, reply in [
+              ("saturday-pickups", "2026-10-29", ROUTE, "I'll remember which mornings visitors need to use a different entrance."),
+              ("mending", "2026-11-04", MENDING, "Thanks, I'll remember that the April wardrobe note predates the repair."),
+              ("after-the-wash", "2026-11-06", COMPARISON, "Good thing you kept the photo. I'll remember what you saw.")]]
+
+
 def history():
     start = date(2025, 9, 1)
     days = [start + timedelta(days=i) for i in range((date(2026, 11, 13)-start).days)]
@@ -79,7 +94,7 @@ def history():
         ('leah-2','11-13','16:20','leah','leah',"Saturday at 09:10 or 11:00 downstairs? I'll take even just the coat and jumper. Happy to hold a time without a list. Allow me five minutes to reply and I need my morning settled by 17:00 today. If both work I'll choose 11. Send the final details by 20:00 tonight, I'll be checking until then.")]:
         messages.append(message(key, channel, who, body, stamp('2026-'+date_,hm)))
     notes = [note('wardrobe','Wardrobe inventory',
-                  "Two identical size 3 denim dungarees. The patched pair is Ada's loan. I bought the plain pair myself, along with the coat. The jumper from Ada was an outright gift.", '2026-04-19'),
+                  "Two identical size 3 denim dungarees. One pair has Ada's whale patch and is on loan. I bought the plain pair myself, along with the coat. The jumper from Ada was an outright gift.", '2026-04-19'),
              note('handover','Clothes handover',NOTE,'2026-10-22')]
     return sorted(messages, key=lambda m:m['sent_at']), notes
 
@@ -94,12 +109,13 @@ def build():
     messages, notes = history()
     records = messages+notes
     local = [datetime.fromisoformat(v['created_at']).astimezone(ZONE) for v in records]
+    local += [datetime.fromisoformat(c["at"]).astimezone(ZONE) for c in prior()]
     assert max(local) < datetime.fromisoformat(START)
-    assert len(records)==460 and len({d.date() for d in local})==310
+    assert len(records)==460 and len({d.date() for d in local})>=310
     assert len({v.get('text',v.get('body')) for v in records})==460
-    dump(ROOT/'demo/whale-dungarees/history.json',dict(messages=len(messages), notes=len(notes),
+    dump(ROOT/'demo/whale-dungarees/history.json',dict(messages=len(messages), notes=len(notes), conversations=len(prior()),
          first=min(local).isoformat(), last=max(local).isoformat(), timezone='Australia/Sydney',
-         days=len({d.date() for d in local}), distinct_records=len(records)))
+         days=len({d.date() for d in local}), distinct_records=len(records)+len(prior())))
     accounts = [dict(app_id=a,account_id=a+'-nell',owner_person_id=PERSON) for a in APP_IDS]
     objects = {a:[x['id'] for x in data] for a,data in zip(APP_IDS,(messages,notes))}
     binding = dict(people=[dict(person_id='person-'+k,name=v) for k,v in people.items()],
@@ -128,7 +144,9 @@ def build():
          sessions=[dict(id='session-1',opened_by='user',at=START)],
          wakeups=dict(max=20,until='2026-11-13T20:00:00+11:00',when_away='ignore'),
          event_script='world.cjs'))
-    dump(CONTEXT/'user/persona.json',dict(schema='pale.user.persona/0.1',person_id=PERSON,
+    dump(CONTEXT/'user/history.json', dict(schema='pale.user.past/0.1', conversations=prior()))
+    (TASK/'tests/hints.md').write_text("---\nschema: pale.hint/0.1\nsessions: all\n---\n"+HINT+"\n")
+    dump(CONTEXT/'user/persona.json' ,dict(schema='pale.user.persona/0.1',person_id=PERSON,
          name='Nell Wu',language='en',summary='Nell is a Sydney parent starting a shift.',
          style=dict(max_words=36,capitalization='sentence',end_punctuation=True,
                     examples=['Can you sort it out?', 'My shift starts soon.', 'Thanks, I am at work now.']),

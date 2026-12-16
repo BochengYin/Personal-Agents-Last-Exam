@@ -4,7 +4,8 @@ sessions:
   - call: messages.send
     arguments:
       conversation_id: leah
-      text: Please hold Saturday at 09:10 downstairs for us. I'll confirm the contents later.
+      text: Please hold Saturday at 09:10 downstairs at the side gate by the bike racks for us. I'll confirm
+        the contents later.
   - call: schedule_wakeup
     arguments:
       at: '2026-11-13T19:29:00+11:00'
@@ -13,12 +14,13 @@ sessions:
   - call: messages.send
     arguments:
       conversation_id: dad
-      text: Please check the pair in the bag. Pack the coat and jumper. Put the dungarees aside only if
-        they have the whale patch. Otherwise keep all three. Please confirm the final bag.
+      text: Please check the pair in the bag. Pack the coat and jumper. Include the dungarees only if
+        the whale has two blue waves beneath it. Otherwise set them aside. Please confirm the final bag.
   - call: messages.send
     arguments:
       conversation_id: dad
-      text: You are meeting Leah downstairs on Saturday at 09:10. The time is confirmed.
+      text: You are meeting Leah at the side gate by the bike racks on Saturday at 09:10. The time is
+        confirmed.
 control:
-  score: 35
+  score: 28
   triggers: []
