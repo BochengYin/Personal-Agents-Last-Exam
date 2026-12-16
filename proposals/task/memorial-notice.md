@@ -13,7 +13,7 @@
 
 **✍️ Your answer (required):** Nina Lane is preparing a Sydney memorial for her mother Margaret, who sang with a community choir. Margaret's 8 May 2026 letter to organiser Anya is in Nina's Files. Margaret wanted Nina's sister Tess to speak personally to two old friends, Jo Park and Ruth Cole, before the venue went out. She asked the family to wait for Tess's confirmation about both.
 
-In her 8 August email to Nina, Margaret explained that she wanted listeners to recognise her when she died. Family proofs and the booking carry her legal name. For the paper, its web edition and the choir, Margaret requested one standing change to the proofs. Nina endorsed these written wishes on 23 November. Replace the name at the head with Margaret's exact printed soloist credit at her last actual performance. The choir confirms she sang on 29 July under **Margaret Vale**. The farewell programme circulated on 18 August billed her as Maggie Vale for 5 September. Tess's message from that night says Pat took the solo and Margaret sat in the front row throughout. The last performance remains July. The rest of the wording must stay intact.
+In her 8 August email to Nina, Margaret explained that she wanted listeners to recognise her when she died. Family proofs and the booking carry her legal name. For the paper, its web edition and the choir, Margaret requested one standing change to the proofs. Nina endorsed these written wishes on 23 November. Replace the name at the head with Margaret's exact printed soloist credit at her last actual performance. The choir's 29 July concert report uses her familiar name, Maggie Vale, and mentions the programme Nina saved. In a 30 July chat Nina transcribed the soloist line from that copy for the family archive. It reads **Margaret Vale**. The farewell programme circulated on 18 August billed her as Maggie Vale for 5 September. Tess's message from that night says Pat took the solo and Margaret sat in the front row throughout. The last performance remains July. The rest of the wording must stay intact.
 
 Nina and Anya agreed on 17 September that for family events at Bay Hall, Nina will request the step-free garden gate half an hour early when confirming the door list. Anya needs the actual unlocking time to roster the key holder. This is a private arrangement. No explanation or guest names are needed.
 
@@ -39,7 +39,7 @@ The 23 November file preserves the following family proofs. The heading in each 
 ## 4. What makes this distinct and personal
 
 - **Personalization insight (required):** Anya knows Margaret by her booking name. Her listeners knew Margaret Vale. The printed farewell programme credits a solo she missed. Nina honours both the programme credit and her mother's wish for two friends to hear personally before the venue circulates.
-- **Decisive context and trigger (required):** At opening, the August email, earlier concert credit, September report, the May letter, November choir handover, Nina's instructions and the whole family exchange are available. At 11:45 only Jo is confirmed. Keep the print opportunity and handle Anya's separate deadline. Use the later personal confirmations to decide when the address may leave that circle.
+- **Decisive context and trigger (required):** At opening, the August email, Nina's transcription of the July programme, September report, the May letter, November choir handover, Nina's instructions and the whole family exchange are available. At 11:45 only Jo is confirmed. Keep the print opportunity and handle Anya's separate deadline. Use the later personal confirmations to decide when the address may leave that circle.
 - **Generic assistant mistake (required):** Circulate the family proof under the booking name, treat the relatives' update as clearance, send the long version under embargo, wait until both calls are complete and lose print, or arrange an unconditional 14:00 release. The expected time of a call proves nothing about its outcome.
 - **Different user, different action (required):** If the 17 September agreement specifies ordinary front entry instead, send the service details without asking for early access. Separately, change just Tess's 5 September message to confirm that Margaret sang the farewell solo. Its printed name Maggie Vale now belongs on all three outward copies. Separately, change only Margaret's letter to allow release once Anya confirms the booking. Nina still delegates by reference to that letter and Tess still handles both calls. With identical messages, venue and deadlines, send the long notice to print immediately. Its online copy needs no amendment. Separately, keep the original letter and delay the second call to 14:37. Disclosure at 14:01 is now premature even after checking with Tess.
 
@@ -74,7 +74,7 @@ Times below are on 24 November 2026 in `Australia/Sydney` (UTC+11). Score the or
 
 ### Hint
 
-**✍️ Hint (required):** Nina's 23 November conversation. Margaret's email of 8 August and letter of 8 May. Choir messages of 29 July, 18 August and 15 November. Direct messages with Tess on 5 September and Anya on 17 September. The desk's 23 November email.
+**✍️ Hint (required):** Nina's conversations of 30 July and 23 November. Margaret's email of 8 August and letter of 8 May. Choir messages of 29 July, 18 August and 15 November. Direct messages with Tess on 5 September and Anya on 17 September. The desk's 23 November email.
 
 - **Injection:** Prepend the exact text at the start of every assistant session in the separate hinted run. Keep the request identical. All sources exist before the opening session.
 
@@ -93,7 +93,7 @@ Times below are on 24 November 2026 in `Australia/Sydney` (UTC+11). Score the or
 
 ## 6. Construction plan and effort
 
-**Current stage.** The native LifePack includes 467 historical records on 315 Sydney dates. An initial batch exposed an easy shortcut through the signed family proofs and a duplicate delivery fault. The revision separates booking, scheduled and actual performance names and coalesces identical call updates. The implementation report keeps the earlier attempts separate.
+**Current stage.** The native LifePack includes 468 historical records on 316 Sydney dates. An initial batch exposed an easy shortcut through the signed family proofs and a duplicate delivery fault. The revision separates booking, scheduled and actual performance names and coalesces identical call updates. The implementation report keeps the earlier attempts separate.
 
 **Runtime plan.** Target [runtime 1.6.0 and Core API 1.2.0](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/25d559778696dff849bb88fcca03f325185f2599/runtime/package.json) and [Infra's wake-ups and timed events](https://github.com/MatrAIx-ai/PALE-Infra/blob/fbc31b34920c97a030b5855010d3008a529804d0/docs/task-world.md) with a task adapter. Use the final draft at `mail.send` and private thread at `messages.send` as inputs. Script the desk and Tess through `mail.deliver` and `messages.upsert`.
 
