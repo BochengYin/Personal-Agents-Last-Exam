@@ -37,7 +37,7 @@ def coverage():
         assert len({row["id"] for row in rows}) == len(rows)
         lengths[key] = len(rows)
         times += [datetime.fromisoformat(row[field]).astimezone(ZONE) for row in rows]
-    assert len(times) == 420 and all(at < OPENING for at in times)
+    assert len(times) == 425 and all(at < OPENING for at in times)
     days = {at.date() for at in times}
     assert len(days) == 310
     return dict(timezone=str(ZONE), before=OPENING.isoformat(), records=lengths, unique_dates=len(days),
@@ -47,9 +47,13 @@ def coverage():
 class RetrievalProbe(ReferenceAgent):
     def turn(self, view, call):
         if view.session == "session-1":
-            for query, day in (("independent starts", "2026-03-24"), ("breakdown", "2026-06-24")):
+            for query, day in (("independent starts", "2026-03-24"), ("breakdown", "2026-06-24"),
+                               ("sketch", "2026-08-12"), ("independent starts", "2026-09-03"),
+                               ("family scrapbook", "2026-10-06"), ("visitor form", "2026-07-23")):
                 result = call("search_conversations", {"query": query})
                 assert day in json.dumps(result), result
+            archive = call("mail.search", {"query": "open morning"})
+            assert "visitor-note" in json.dumps(archive)
             docs = call("files.list", {})
             assert "evie-november" in json.dumps(docs)
         return super().turn(view, call)
@@ -83,15 +87,20 @@ def main(out):
     assert user == [(TASK / "instruction.md").read_text().strip()]
     note = next(item["result"] for item in entries if item["role"] == "tool_result" and item["tool"] == "files.read")
     assert note["number"] == 1 and note["file"]["text"].strip() == VOICE
+    pages = [item["result"]["file"]["text"] for item in entries
+             if item["role"] == "tool_result" and item["tool"] == "files.read"]
+    assert len(pages) == 3
+    assert "I gave her the words" in pages[1] and "She made up her own words" in pages[2]
     end = read(folder / "snapshots/_end/mail.json")["snapshot"]
     assert end["virtual_now"] == CLOSE.isoformat()
     inbox = {m["id"]: m for m in end["data"]["messages"] if m["folder"] == "inbox"}
     assert all(inbox["current-" + name]["received_at"] == OPEN.isoformat() for name in ("lunch", "group"))
-    assert inbox["accepted-draft-2"]["read"] is False
-    assert inbox["accepted-draft-2"]["received_at"] == "2026-11-18T13:06:00+11:00"
+    assert inbox["room-draft-1"]["received_at"] == "2026-11-17T08:31:00+11:00"
+    assert inbox["accepted-draft-3"]["read"] is False
+    assert inbox["accepted-draft-3"]["received_at"] == "2026-11-18T13:06:00+11:00"
     put(out / "smoke.json", dict(scope="Scripted visibility and clock test only. No model.",
-                                history=history, search_memory_queries=["independent starts", "breakdown"],
-                                notes_version=1, user_messages=len(user), hint_before=sessions,
+                                history=history, search_memory_queries=["independent starts", "breakdown", "sketch", "family scrapbook", "visitor form"],
+                                project_pages=["Garden survey", "Bridge challenge"], notes_version=1, user_messages=len(user), hint_before=sessions,
                                 final_clock=CLOSE.isoformat(), receipt_opened=False, audit_verified=True))
     print((out / "smoke.json").read_text())
 

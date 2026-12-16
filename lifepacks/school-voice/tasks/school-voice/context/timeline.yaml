@@ -1,5 +1,6 @@
 schema: pale.timeline/0.1
 # Australia/Sydney. school.py handles only committed mail in send order.
+# Room assignments close Tuesday noon inclusive after one minute of processing.
 # Pat closes Tuesday at 14:00 exclusive. Requested sheets arrive Wednesday
 # at 13:00 before any same-time actions. At most one agenda slot can lock.
 # Desk replies arrive one minute after submission. Neither opens a session.

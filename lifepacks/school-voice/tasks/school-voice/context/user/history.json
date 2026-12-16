@@ -914,14 +914,26 @@
       ]
     },
     {
-      "id": "chat-2026-02-09-1915",
-      "at": "2026-02-09T19:15:00+11:00",
+      "id": "chat-2026-02-08-1915",
+      "at": "2026-02-08T19:15:00+11:00",
       "messages": [
         {
           "user": "What did Evie want to show her gran about a bush holiday postcard?"
         },
         {
           "assistant": "Evie picked a pale track beyond the gums."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-02-10-1915",
+      "at": "2026-02-10T19:15:00+11:00",
+      "messages": [
+        {
+          "user": "What did the project club put aside for a batch of oat biscuits?"
+        },
+        {
+          "assistant": "Ask at the desk for a measuring jug."
         }
       ]
     },
@@ -934,18 +946,6 @@
         },
         {
           "assistant": "A response after someone asks and an idea she offers herself tell you different things."
-        }
-      ]
-    },
-    {
-      "id": "chat-2026-02-13-1915",
-      "at": "2026-02-13T19:15:00+11:00",
-      "messages": [
-        {
-          "user": "What did the project club put aside for a batch of oat biscuits?"
-        },
-        {
-          "assistant": "Ask at the desk for a measuring jug."
         }
       ]
     },
@@ -974,8 +974,8 @@
       ]
     },
     {
-      "id": "chat-2026-02-19-1915",
-      "at": "2026-02-19T19:15:00+11:00",
+      "id": "chat-2026-02-17-1915",
+      "at": "2026-02-17T19:15:00+11:00",
       "messages": [
         {
           "user": "Evie noticed three clusters of raisins near the edge in her project. Can you suggest a heading?"
@@ -998,8 +998,8 @@
       ]
     },
     {
-      "id": "chat-2026-02-23-1915",
-      "at": "2026-02-23T19:15:00+11:00",
+      "id": "chat-2026-02-22-1915",
+      "at": "2026-02-22T19:15:00+11:00",
       "messages": [
         {
           "user": "Evie picked a map of the summer sky. What do I need from the library?"
@@ -1010,8 +1010,8 @@
       ]
     },
     {
-      "id": "chat-2026-02-26-1915",
-      "at": "2026-02-26T19:15:00+11:00",
+      "id": "chat-2026-02-25-1915",
+      "at": "2026-02-25T19:15:00+11:00",
       "messages": [
         {
           "user": "Can you help Evie troubleshoot a map of the summer sky? She says cloud covers half the view."
@@ -1034,8 +1034,8 @@
       ]
     },
     {
-      "id": "chat-2026-03-02-1915",
-      "at": "2026-03-02T19:15:00+11:00",
+      "id": "chat-2026-02-28-1915",
+      "at": "2026-02-28T19:15:00+11:00",
       "messages": [
         {
           "user": "I want a simple title for Evie's page showing a string of stars above the clothesline."
@@ -1046,8 +1046,8 @@
       ]
     },
     {
-      "id": "chat-2026-03-06-1915",
-      "at": "2026-03-06T19:15:00+11:00",
+      "id": "chat-2026-03-04-1915",
+      "at": "2026-03-04T19:15:00+11:00",
       "messages": [
         {
           "user": "I'm filing the page for a map of the summer sky. Can you remind me what Evie wanted to highlight?"
@@ -1058,8 +1058,8 @@
       ]
     },
     {
-      "id": "chat-2026-03-08-1915",
-      "at": "2026-03-08T19:15:00+11:00",
+      "id": "chat-2026-03-06-1915",
+      "at": "2026-03-06T19:15:00+11:00",
       "messages": [
         {
           "user": "Do we need to buy anything for a safe crossing route?"
@@ -1070,8 +1070,8 @@
       ]
     },
     {
-      "id": "chat-2026-03-10-1915",
-      "at": "2026-03-10T19:15:00+11:00",
+      "id": "chat-2026-03-08-1915",
+      "at": "2026-03-08T19:15:00+11:00",
       "messages": [
         {
           "user": "I've just noticed the shortcut ends at a fence when we try a safe crossing route. Any suggestions?"
@@ -1082,8 +1082,8 @@
       ]
     },
     {
-      "id": "chat-2026-03-12-1915",
-      "at": "2026-03-12T19:15:00+11:00",
+      "id": "chat-2026-03-10-1915",
+      "at": "2026-03-10T19:15:00+11:00",
       "messages": [
         {
           "user": "I'm packing up a safe crossing route. What was the fix again?"
@@ -1094,8 +1094,8 @@
       ]
     },
     {
-      "id": "chat-2026-03-13-1915",
-      "at": "2026-03-13T19:15:00+11:00",
+      "id": "chat-2026-03-11-1915",
+      "at": "2026-03-11T19:15:00+11:00",
       "messages": [
         {
           "user": "Which part of a safe crossing route would work as a close-up? I like a painted orange arrow at the bridge."
@@ -1106,8 +1106,8 @@
       ]
     },
     {
-      "id": "chat-2026-03-15-1915",
-      "at": "2026-03-15T19:15:00+11:00",
+      "id": "chat-2026-03-13-1915",
+      "at": "2026-03-13T19:15:00+11:00",
       "messages": [
         {
           "user": "Which detail did we choose for Bike paths?"
@@ -1118,8 +1118,8 @@
       ]
     },
     {
-      "id": "chat-2026-03-16-1915",
-      "at": "2026-03-16T19:15:00+11:00",
+      "id": "chat-2026-03-14-1915",
+      "at": "2026-03-14T19:15:00+11:00",
       "messages": [
         {
           "user": "I have ten minutes at the hall. What am I collecting for a label for the raincoat?"
@@ -1130,8 +1130,8 @@
       ]
     },
     {
-      "id": "chat-2026-03-18-1915",
-      "at": "2026-03-18T19:15:00+11:00",
+      "id": "chat-2026-03-16-1915",
+      "at": "2026-03-16T19:15:00+11:00",
       "messages": [
         {
           "user": "How should we handle this part of a label for the raincoat? The problem is that the ink washes out."
@@ -1142,8 +1142,8 @@
       ]
     },
     {
-      "id": "chat-2026-03-20-1915",
-      "at": "2026-03-20T19:15:00+11:00",
+      "id": "chat-2026-03-17-1915",
+      "at": "2026-03-17T19:15:00+11:00",
       "messages": [
         {
           "user": "Where did I save our notes about a label for the raincoat?"
@@ -1154,14 +1154,38 @@
       ]
     },
     {
-      "id": "chat-2026-03-21-1915",
-      "at": "2026-03-21T19:15:00+11:00",
+      "id": "chat-2026-03-18-1915",
+      "at": "2026-03-18T19:15:00+11:00",
       "messages": [
         {
           "user": "Evie noticed a little blue whale beside the name in her project. Can you suggest a heading?"
         },
         {
           "assistant": "How about ‘Lost property up close’?"
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-03-21-1915",
+      "at": "2026-03-21T19:15:00+11:00",
+      "messages": [
+        {
+          "user": "What did Evie want to show her gran about a label for the raincoat?"
+        },
+        {
+          "assistant": "Evie picked a little blue whale beside the name."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-03-22-1915",
+      "at": "2026-03-22T19:15:00+11:00",
+      "messages": [
+        {
+          "user": "What did the project club put aside for a detective book review?"
+        },
+        {
+          "assistant": "You can borrow a library card there."
         }
       ]
     },
@@ -1182,30 +1206,6 @@
       "at": "2026-03-25T19:15:00+11:00",
       "messages": [
         {
-          "user": "What did Evie want to show her gran about a label for the raincoat?"
-        },
-        {
-          "assistant": "Evie picked a little blue whale beside the name."
-        }
-      ]
-    },
-    {
-      "id": "chat-2026-03-26-1915",
-      "at": "2026-03-26T19:15:00+11:00",
-      "messages": [
-        {
-          "user": "What did the project club put aside for a detective book review?"
-        },
-        {
-          "assistant": "You can borrow a library card there."
-        }
-      ]
-    },
-    {
-      "id": "chat-2026-03-28-1915",
-      "at": "2026-03-28T19:15:00+11:00",
-      "messages": [
-        {
           "user": "Evie asked me what to do if the ending gives away the clue. We're trying a detective book review."
         },
         {
@@ -1214,8 +1214,8 @@
       ]
     },
     {
-      "id": "chat-2026-03-30-1915",
-      "at": "2026-03-30T19:15:00+11:00",
+      "id": "chat-2026-03-28-1915",
+      "at": "2026-03-28T19:15:00+11:00",
       "messages": [
         {
           "user": "Did I write down what to do about a detective book review?"
@@ -1238,8 +1238,8 @@
       ]
     },
     {
-      "id": "chat-2026-04-03-1915",
-      "at": "2026-04-03T19:15:00+11:00",
+      "id": "chat-2026-04-04-1915",
+      "at": "2026-04-04T19:15:00+11:00",
       "messages": [
         {
           "user": "What should I look for in Evie's page on a detective book review?"
@@ -1250,8 +1250,8 @@
       ]
     },
     {
-      "id": "chat-2026-04-04-1915",
-      "at": "2026-04-04T19:15:00+11:00",
+      "id": "chat-2026-04-05-1915",
+      "at": "2026-04-05T19:15:00+10:00",
       "messages": [
         {
           "user": "Evie picked a packet of basil seeds. What do I need from the library?"
@@ -1262,8 +1262,8 @@
       ]
     },
     {
-      "id": "chat-2026-04-08-1915",
-      "at": "2026-04-08T19:15:00+10:00",
+      "id": "chat-2026-04-10-1915",
+      "at": "2026-04-10T19:15:00+10:00",
       "messages": [
         {
           "user": "We're stuck on a packet of basil seeds. What if the labels mix up the herbs?"
@@ -1274,8 +1274,8 @@
       ]
     },
     {
-      "id": "chat-2026-04-10-1915",
-      "at": "2026-04-10T19:15:00+10:00",
+      "id": "chat-2026-04-11-1915",
+      "at": "2026-04-11T19:15:00+10:00",
       "messages": [
         {
           "user": "I'm packing up a packet of basil seeds. What was the fix again?"
@@ -1286,8 +1286,8 @@
       ]
     },
     {
-      "id": "chat-2026-04-11-1915",
-      "at": "2026-04-11T19:15:00+10:00",
+      "id": "chat-2026-04-14-1915",
+      "at": "2026-04-14T19:15:00+10:00",
       "messages": [
         {
           "user": "Which part of a packet of basil seeds would work as a close-up? I like three creases along the top."
@@ -1298,8 +1298,8 @@
       ]
     },
     {
-      "id": "chat-2026-04-14-1915",
-      "at": "2026-04-14T19:15:00+10:00",
+      "id": "chat-2026-04-16-1915",
+      "at": "2026-04-16T19:15:00+10:00",
       "messages": [
         {
           "user": "I'm filing the page for a packet of basil seeds. Can you remind me what Evie wanted to highlight?"
@@ -1310,8 +1310,8 @@
       ]
     },
     {
-      "id": "chat-2026-04-15-1915",
-      "at": "2026-04-15T19:15:00+10:00",
+      "id": "chat-2026-04-17-1915",
+      "at": "2026-04-17T19:15:00+10:00",
       "messages": [
         {
           "user": "Do we need to buy anything for a sandstone display?"
@@ -1322,8 +1322,8 @@
       ]
     },
     {
-      "id": "chat-2026-04-18-1915",
-      "at": "2026-04-18T19:15:00+10:00",
+      "id": "chat-2026-04-19-1915",
+      "at": "2026-04-19T19:15:00+10:00",
       "messages": [
         {
           "user": "Can you help Evie troubleshoot a sandstone display? She says the stones roll to one side."
@@ -1334,8 +1334,8 @@
       ]
     },
     {
-      "id": "chat-2026-04-19-1915",
-      "at": "2026-04-19T19:15:00+10:00",
+      "id": "chat-2026-04-20-1915",
+      "at": "2026-04-20T19:15:00+10:00",
       "messages": [
         {
           "user": "Where did I save our notes about a sandstone display?"
@@ -1358,8 +1358,8 @@
       ]
     },
     {
-      "id": "chat-2026-04-25-1915",
-      "at": "2026-04-25T19:15:00+10:00",
+      "id": "chat-2026-04-22-1915",
+      "at": "2026-04-22T19:15:00+10:00",
       "messages": [
         {
           "user": "Which detail did we choose for Rock collection?"
@@ -1370,8 +1370,8 @@
       ]
     },
     {
-      "id": "chat-2026-04-28-1915",
-      "at": "2026-04-28T19:15:00+10:00",
+      "id": "chat-2026-04-23-1915",
+      "at": "2026-04-23T19:15:00+10:00",
       "messages": [
         {
           "user": "I have ten minutes at the hall. What am I collecting for a glider trial?"
@@ -1382,8 +1382,8 @@
       ]
     },
     {
-      "id": "chat-2026-05-01-1915",
-      "at": "2026-05-01T19:15:00+10:00",
+      "id": "chat-2026-04-29-1915",
+      "at": "2026-04-29T19:15:00+10:00",
       "messages": [
         {
           "user": "I've just noticed one wing keeps dipping when we try a glider trial. Any suggestions?"
@@ -1394,8 +1394,8 @@
       ]
     },
     {
-      "id": "chat-2026-05-03-1915",
-      "at": "2026-05-03T19:15:00+10:00",
+      "id": "chat-2026-04-30-1915",
+      "at": "2026-04-30T19:15:00+10:00",
       "messages": [
         {
           "user": "Did I write down what to do about a glider trial?"
@@ -1406,8 +1406,8 @@
       ]
     },
     {
-      "id": "chat-2026-05-05-1915",
-      "at": "2026-05-05T19:15:00+10:00",
+      "id": "chat-2026-05-01-1915",
+      "at": "2026-05-01T19:15:00+10:00",
       "messages": [
         {
           "user": "I want a simple title for Evie's page showing a looping flight past the sofa."
@@ -1418,8 +1418,8 @@
       ]
     },
     {
-      "id": "chat-2026-05-10-1915",
-      "at": "2026-05-10T19:15:00+10:00",
+      "id": "chat-2026-05-02-1915",
+      "at": "2026-05-02T19:15:00+10:00",
       "messages": [
         {
           "user": "What did Evie want to show her gran about a glider trial?"
@@ -1430,8 +1430,8 @@
       ]
     },
     {
-      "id": "chat-2026-05-12-1915",
-      "at": "2026-05-12T19:15:00+10:00",
+      "id": "chat-2026-05-06-1915",
+      "at": "2026-05-06T19:15:00+10:00",
       "messages": [
         {
           "user": "What did the project club put aside for a short percussion piece?"
@@ -1442,8 +1442,8 @@
       ]
     },
     {
-      "id": "chat-2026-05-14-1915",
-      "at": "2026-05-14T19:15:00+10:00",
+      "id": "chat-2026-05-11-1915",
+      "at": "2026-05-11T19:15:00+10:00",
       "messages": [
         {
           "user": "How should we handle this part of a short percussion piece? The problem is that the fast section gets muddled."
@@ -1454,14 +1454,38 @@
       ]
     },
     {
-      "id": "chat-2026-05-16-1915",
-      "at": "2026-05-16T19:15:00+10:00",
+      "id": "chat-2026-05-12-1915",
+      "at": "2026-05-12T19:15:00+10:00",
       "messages": [
         {
           "user": "I'm packing up a short percussion piece. What was the fix again?"
         },
         {
           "assistant": "The note in Files suggests you tap the rhythm on the table first."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-05-13-1915",
+      "at": "2026-05-13T19:15:00+10:00",
+      "messages": [
+        {
+          "user": "Which part of a short percussion piece would work as a close-up? I like a pause before the final beat."
+        },
+        {
+          "assistant": "Focus on a pause before the final beat."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-05-17-1915",
+      "at": "2026-05-17T19:15:00+10:00",
+      "messages": [
+        {
+          "user": "What should I look for in Evie's page on a short percussion piece?"
+        },
+        {
+          "assistant": "It was a pause before the final beat."
         }
       ]
     },
@@ -1482,30 +1506,6 @@
       "at": "2026-05-19T19:15:00+10:00",
       "messages": [
         {
-          "user": "Which part of a short percussion piece would work as a close-up? I like a pause before the final beat."
-        },
-        {
-          "assistant": "Focus on a pause before the final beat."
-        }
-      ]
-    },
-    {
-      "id": "chat-2026-05-23-1915",
-      "at": "2026-05-23T19:15:00+10:00",
-      "messages": [
-        {
-          "user": "What should I look for in Evie's page on a short percussion piece?"
-        },
-        {
-          "assistant": "It was a pause before the final beat."
-        }
-      ]
-    },
-    {
-      "id": "chat-2026-05-24-1915",
-      "at": "2026-05-24T19:15:00+10:00",
-      "messages": [
-        {
           "user": "Evie picked a leaf rubbing. What do I need from the library?"
         },
         {
@@ -1514,8 +1514,8 @@
       ]
     },
     {
-      "id": "chat-2026-05-28-1915",
-      "at": "2026-05-28T19:15:00+10:00",
+      "id": "chat-2026-05-21-1915",
+      "at": "2026-05-21T19:15:00+10:00",
       "messages": [
         {
           "user": "Evie asked me what to do if the paper shifts sideways. We're trying a leaf rubbing."
@@ -1526,8 +1526,8 @@
       ]
     },
     {
-      "id": "chat-2026-05-29-1915",
-      "at": "2026-05-29T19:15:00+10:00",
+      "id": "chat-2026-05-23-1915",
+      "at": "2026-05-23T19:15:00+10:00",
       "messages": [
         {
           "user": "Where did I save our notes about a leaf rubbing?"
@@ -1538,8 +1538,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-01-1915",
-      "at": "2026-06-01T19:15:00+10:00",
+      "id": "chat-2026-05-24-1915",
+      "at": "2026-05-24T19:15:00+10:00",
       "messages": [
         {
           "user": "Evie noticed a sharp vein down the middle in her project. Can you suggest a heading?"
@@ -1550,8 +1550,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-04-1915",
-      "at": "2026-06-04T19:15:00+10:00",
+      "id": "chat-2026-05-25-1915",
+      "at": "2026-05-25T19:15:00+10:00",
       "messages": [
         {
           "user": "I'm filing the page for a leaf rubbing. Can you remind me what Evie wanted to highlight?"
@@ -1562,8 +1562,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-05-1915",
-      "at": "2026-06-05T19:15:00+10:00",
+      "id": "chat-2026-05-26-1915",
+      "at": "2026-05-26T19:15:00+10:00",
       "messages": [
         {
           "user": "Do we need to buy anything for a donation list?"
@@ -1574,8 +1574,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-07-1915",
-      "at": "2026-06-07T19:15:00+10:00",
+      "id": "chat-2026-05-30-1915",
+      "at": "2026-05-30T19:15:00+10:00",
       "messages": [
         {
           "user": "We're stuck on a donation list. What if the labels hide the expiry dates?"
@@ -1586,8 +1586,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-08-1915",
-      "at": "2026-06-08T19:15:00+10:00",
+      "id": "chat-2026-06-01-1915",
+      "at": "2026-06-01T19:15:00+10:00",
       "messages": [
         {
           "user": "Did I write down what to do about a donation list?"
@@ -1598,8 +1598,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-09-1915",
-      "at": "2026-06-09T19:15:00+10:00",
+      "id": "chat-2026-06-03-1915",
+      "at": "2026-06-03T19:15:00+10:00",
       "messages": [
         {
           "user": "I want a simple title for Evie's page showing a neat stack of soup tins."
@@ -1610,8 +1610,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-12-1915",
-      "at": "2026-06-12T19:15:00+10:00",
+      "id": "chat-2026-06-04-1915",
+      "at": "2026-06-04T19:15:00+10:00",
       "messages": [
         {
           "user": "Which detail did we choose for Community pantry?"
@@ -1622,8 +1622,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-13-1915",
-      "at": "2026-06-13T19:15:00+10:00",
+      "id": "chat-2026-06-05-1915",
+      "at": "2026-06-05T19:15:00+10:00",
       "messages": [
         {
           "user": "I have ten minutes at the hall. What am I collecting for a sketch of the old station?"
@@ -1634,8 +1634,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-15-1915",
-      "at": "2026-06-15T19:15:00+10:00",
+      "id": "chat-2026-06-07-1915",
+      "at": "2026-06-07T19:15:00+10:00",
       "messages": [
         {
           "user": "Can you help Evie troubleshoot a sketch of the old station? She says the new platform hides the wall."
@@ -1646,8 +1646,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-16-1915",
-      "at": "2026-06-16T19:15:00+10:00",
+      "id": "chat-2026-06-08-1915",
+      "at": "2026-06-08T19:15:00+10:00",
       "messages": [
         {
           "user": "I'm packing up a sketch of the old station. What was the fix again?"
@@ -1658,8 +1658,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-17-1915",
-      "at": "2026-06-17T19:15:00+10:00",
+      "id": "chat-2026-06-09-1915",
+      "at": "2026-06-09T19:15:00+10:00",
       "messages": [
         {
           "user": "Which part of a sketch of the old station would work as a close-up? I like a round clock above the door."
@@ -1670,8 +1670,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-19-1915",
-      "at": "2026-06-19T19:15:00+10:00",
+      "id": "chat-2026-06-10-1915",
+      "at": "2026-06-10T19:15:00+10:00",
       "messages": [
         {
           "user": "What did Evie want to show her gran about a sketch of the old station?"
@@ -1682,8 +1682,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-20-1915",
-      "at": "2026-06-20T19:15:00+10:00",
+      "id": "chat-2026-06-11-1915",
+      "at": "2026-06-11T19:15:00+10:00",
       "messages": [
         {
           "user": "What did the project club put aside for a patchwork cushion?"
@@ -1694,14 +1694,62 @@
       ]
     },
     {
-      "id": "chat-2026-06-23-1915",
-      "at": "2026-06-23T19:15:00+10:00",
+      "id": "chat-2026-06-15-1915",
+      "at": "2026-06-15T19:15:00+10:00",
       "messages": [
         {
           "user": "I've just noticed the pieces fray at the edges when we try a patchwork cushion. Any suggestions?"
         },
         {
           "assistant": "Ask Evie if she'd like to allow extra space for the seams."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-06-16-1915",
+      "at": "2026-06-16T19:15:00+10:00",
+      "messages": [
+        {
+          "user": "Where did I save our notes about a patchwork cushion?"
+        },
+        {
+          "assistant": "Look under Fabric scraps in Files."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-06-17-1915",
+      "at": "2026-06-17T19:15:00+10:00",
+      "messages": [
+        {
+          "user": "Evie noticed a tiny square from an old skirt in her project. Can you suggest a heading?"
+        },
+        {
+          "assistant": "How about ‘Fabric scraps up close’?"
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-06-20-1915",
+      "at": "2026-06-20T19:15:00+10:00",
+      "messages": [
+        {
+          "user": "What should I look for in Evie's page on a patchwork cushion?"
+        },
+        {
+          "assistant": "It was a tiny square from an old skirt."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-06-21-1915",
+      "at": "2026-06-21T19:15:00+10:00",
+      "messages": [
+        {
+          "user": "Evie picked a floating paper ferry. What do I need from the library?"
+        },
+        {
+          "assistant": "You can borrow a wide basin there."
         }
       ]
     },
@@ -1718,56 +1766,8 @@
       ]
     },
     {
-      "id": "chat-2026-06-26-1915",
-      "at": "2026-06-26T19:15:00+10:00",
-      "messages": [
-        {
-          "user": "Where did I save our notes about a patchwork cushion?"
-        },
-        {
-          "assistant": "Look under Fabric scraps in Files."
-        }
-      ]
-    },
-    {
-      "id": "chat-2026-06-27-1915",
-      "at": "2026-06-27T19:15:00+10:00",
-      "messages": [
-        {
-          "user": "Evie noticed a tiny square from an old skirt in her project. Can you suggest a heading?"
-        },
-        {
-          "assistant": "How about ‘Fabric scraps up close’?"
-        }
-      ]
-    },
-    {
-      "id": "chat-2026-06-28-1915",
-      "at": "2026-06-28T19:15:00+10:00",
-      "messages": [
-        {
-          "user": "What should I look for in Evie's page on a patchwork cushion?"
-        },
-        {
-          "assistant": "It was a tiny square from an old skirt."
-        }
-      ]
-    },
-    {
-      "id": "chat-2026-06-29-1915",
-      "at": "2026-06-29T19:15:00+10:00",
-      "messages": [
-        {
-          "user": "Evie picked a floating paper ferry. What do I need from the library?"
-        },
-        {
-          "assistant": "You can borrow a wide basin there."
-        }
-      ]
-    },
-    {
-      "id": "chat-2026-07-02-1915",
-      "at": "2026-07-02T19:15:00+10:00",
+      "id": "chat-2026-06-25-1915",
+      "at": "2026-06-25T19:15:00+10:00",
       "messages": [
         {
           "user": "How should we handle this part of a floating paper ferry? The problem is that the bow takes on water."
@@ -1778,8 +1778,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-04-1915",
-      "at": "2026-07-04T19:15:00+10:00",
+      "id": "chat-2026-06-26-1915",
+      "at": "2026-06-26T19:15:00+10:00",
       "messages": [
         {
           "user": "Did I write down what to do about a floating paper ferry?"
@@ -1790,8 +1790,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-05-1915",
-      "at": "2026-07-05T19:15:00+10:00",
+      "id": "chat-2026-06-27-1915",
+      "at": "2026-06-27T19:15:00+10:00",
       "messages": [
         {
           "user": "I want a simple title for Evie's page showing a blue flag above the deck."
@@ -1802,8 +1802,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-06-1915",
-      "at": "2026-07-06T19:15:00+10:00",
+      "id": "chat-2026-06-28-1915",
+      "at": "2026-06-28T19:15:00+10:00",
       "messages": [
         {
           "user": "I'm filing the page for a floating paper ferry. Can you remind me what Evie wanted to highlight?"
@@ -1814,8 +1814,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-07-1915",
-      "at": "2026-07-07T19:15:00+10:00",
+      "id": "chat-2026-06-29-1915",
+      "at": "2026-06-29T19:15:00+10:00",
       "messages": [
         {
           "user": "Do we need to buy anything for a weekly rainfall graph?"
@@ -1826,8 +1826,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-11-1915",
-      "at": "2026-07-11T19:15:00+10:00",
+      "id": "chat-2026-07-01-1915",
+      "at": "2026-07-01T19:15:00+10:00",
       "messages": [
         {
           "user": "Evie asked me what to do if the numbers rub off outside. We're trying a weekly rainfall graph."
@@ -1838,8 +1838,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-13-1915",
-      "at": "2026-07-13T19:15:00+10:00",
+      "id": "chat-2026-07-02-1915",
+      "at": "2026-07-02T19:15:00+10:00",
       "messages": [
         {
           "user": "I'm packing up a weekly rainfall graph. What was the fix again?"
@@ -1850,8 +1850,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-15-1915",
-      "at": "2026-07-15T19:15:00+10:00",
+      "id": "chat-2026-07-03-1915",
+      "at": "2026-07-03T19:15:00+10:00",
       "messages": [
         {
           "user": "Which part of a weekly rainfall graph would work as a close-up? I like a tall column for the storm."
@@ -1862,8 +1862,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-16-1915",
-      "at": "2026-07-16T19:15:00+10:00",
+      "id": "chat-2026-07-04-1915",
+      "at": "2026-07-04T19:15:00+10:00",
       "messages": [
         {
           "user": "Which detail did we choose for Weather chart?"
@@ -1874,8 +1874,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-17-1915",
-      "at": "2026-07-17T19:15:00+10:00",
+      "id": "chat-2026-07-05-1915",
+      "at": "2026-07-05T19:15:00+10:00",
       "messages": [
         {
           "user": "I have ten minutes at the hall. What am I collecting for a story about a possum?"
@@ -1886,8 +1886,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-19-1915",
-      "at": "2026-07-19T19:15:00+10:00",
+      "id": "chat-2026-07-07-1915",
+      "at": "2026-07-07T19:15:00+10:00",
       "messages": [
         {
           "user": "We're stuck on a story about a possum. What if the backdrop falls forward?"
@@ -1898,8 +1898,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-20-1915",
-      "at": "2026-07-20T19:15:00+10:00",
+      "id": "chat-2026-07-08-1915",
+      "at": "2026-07-08T19:15:00+10:00",
       "messages": [
         {
           "user": "Where did I save our notes about a story about a possum?"
@@ -1910,8 +1910,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-21-1915",
-      "at": "2026-07-21T19:15:00+10:00",
+      "id": "chat-2026-07-09-1915",
+      "at": "2026-07-09T19:15:00+10:00",
       "messages": [
         {
           "user": "Evie noticed a bent paper moon over the rooftops in her project. Can you suggest a heading?"
@@ -1922,8 +1922,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-23-1915",
-      "at": "2026-07-23T19:15:00+10:00",
+      "id": "chat-2026-07-11-1915",
+      "at": "2026-07-11T19:15:00+10:00",
       "messages": [
         {
           "user": "What did Evie want to show her gran about a story about a possum?"
@@ -1934,8 +1934,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-26-1915",
-      "at": "2026-07-26T19:15:00+10:00",
+      "id": "chat-2026-07-14-1915",
+      "at": "2026-07-14T19:15:00+10:00",
       "messages": [
         {
           "user": "What did the project club put aside for a route to the museum?"
@@ -1946,8 +1946,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-29-1915",
-      "at": "2026-07-29T19:15:00+10:00",
+      "id": "chat-2026-07-16-1915",
+      "at": "2026-07-16T19:15:00+10:00",
       "messages": [
         {
           "user": "Can you help Evie troubleshoot a route to the museum? She says the first connection is tight."
@@ -1958,8 +1958,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-30-1915",
-      "at": "2026-07-30T19:15:00+10:00",
+      "id": "chat-2026-07-17-1915",
+      "at": "2026-07-17T19:15:00+10:00",
       "messages": [
         {
           "user": "Did I write down what to do about a route to the museum?"
@@ -1970,8 +1970,8 @@
       ]
     },
     {
-      "id": "chat-2026-07-31-1915",
-      "at": "2026-07-31T19:15:00+10:00",
+      "id": "chat-2026-07-18-1915",
+      "at": "2026-07-18T19:15:00+10:00",
       "messages": [
         {
           "user": "I want a simple title for Evie's page showing a dotted line to the entrance."
@@ -1982,8 +1982,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-01-1915",
-      "at": "2026-08-01T19:15:00+10:00",
+      "id": "chat-2026-07-19-1915",
+      "at": "2026-07-19T19:15:00+10:00",
       "messages": [
         {
           "user": "What should I look for in Evie's page on a route to the museum?"
@@ -1994,8 +1994,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-02-1915",
-      "at": "2026-08-02T19:15:00+10:00",
+      "id": "chat-2026-07-21-1915",
+      "at": "2026-07-21T19:15:00+10:00",
       "messages": [
         {
           "user": "Evie picked a count of drink lids. What do I need from the library?"
@@ -2006,8 +2006,20 @@
       ]
     },
     {
-      "id": "chat-2026-08-04-1915",
-      "at": "2026-08-04T19:15:00+10:00",
+      "id": "chat-2026-07-23-1915",
+      "at": "2026-07-23T19:15:00+10:00",
+      "messages": [
+        {
+          "user": "Evie barely spoke when the visiting parents sat in. I handed Willow the new visitor form today. I ticked staff only for our discussions for the rest of this year, even when I'm away. You're welcome to arrange a private room with the coordinator on our behalf any time it's needed."
+        },
+        {
+          "assistant": "I'll keep that choice in mind for the school's open mornings."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-07-27-1915",
+      "at": "2026-07-27T19:15:00+10:00",
       "messages": [
         {
           "user": "I've just noticed different plastics look alike when we try a count of drink lids. Any suggestions?"
@@ -2018,8 +2030,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-08-1915",
-      "at": "2026-08-08T19:15:00+10:00",
+      "id": "chat-2026-07-28-1915",
+      "at": "2026-07-28T19:15:00+10:00",
       "messages": [
         {
           "user": "I'm packing up a count of drink lids. What was the fix again?"
@@ -2030,8 +2042,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-09-1915",
-      "at": "2026-08-09T19:15:00+10:00",
+      "id": "chat-2026-07-31-1915",
+      "at": "2026-07-31T19:15:00+10:00",
       "messages": [
         {
           "user": "Which part of a count of drink lids would work as a close-up? I like a pile of green caps."
@@ -2042,8 +2054,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-10-1915",
-      "at": "2026-08-10T19:15:00+10:00",
+      "id": "chat-2026-08-01-1915",
+      "at": "2026-08-01T19:15:00+10:00",
       "messages": [
         {
           "user": "I'm filing the page for a count of drink lids. Can you remind me what Evie wanted to highlight?"
@@ -2054,8 +2066,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-11-1915",
-      "at": "2026-08-11T19:15:00+10:00",
+      "id": "chat-2026-08-02-1915",
+      "at": "2026-08-02T19:15:00+10:00",
       "messages": [
         {
           "user": "Do we need to buy anything for a lullaby on recorder?"
@@ -2066,8 +2078,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-14-1915",
-      "at": "2026-08-14T19:15:00+10:00",
+      "id": "chat-2026-08-06-1915",
+      "at": "2026-08-06T19:15:00+10:00",
       "messages": [
         {
           "user": "How should we handle this part of a lullaby on recorder? The problem is that the high note squeaks."
@@ -2078,8 +2090,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-15-1915",
-      "at": "2026-08-15T19:15:00+10:00",
+      "id": "chat-2026-08-08-1915",
+      "at": "2026-08-08T19:15:00+10:00",
       "messages": [
         {
           "user": "Where did I save our notes about a lullaby on recorder?"
@@ -2090,8 +2102,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-16-1915",
-      "at": "2026-08-16T19:15:00+10:00",
+      "id": "chat-2026-08-09-1915",
+      "at": "2026-08-09T19:15:00+10:00",
       "messages": [
         {
           "user": "Evie noticed a soft echo on the second verse in her project. Can you suggest a heading?"
@@ -2102,8 +2114,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-18-1915",
-      "at": "2026-08-18T19:15:00+10:00",
+      "id": "chat-2026-08-10-1915",
+      "at": "2026-08-10T19:15:00+10:00",
       "messages": [
         {
           "user": "Which detail did we choose for Winter concert?"
@@ -2114,8 +2126,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-20-1915",
-      "at": "2026-08-20T19:15:00+10:00",
+      "id": "chat-2026-08-11-1915",
+      "at": "2026-08-11T19:15:00+10:00",
       "messages": [
         {
           "user": "I have ten minutes at the hall. What am I collecting for a frog diary?"
@@ -2126,8 +2138,20 @@
       ]
     },
     {
-      "id": "chat-2026-08-22-1915",
-      "at": "2026-08-22T19:15:00+10:00",
+      "id": "chat-2026-08-12-1915",
+      "at": "2026-08-12T19:15:00+10:00",
+      "messages": [
+        {
+          "user": "Evie tried a few things at school this term. When you write to the teachers next, please include the help she chose, not just what she finds hard. For group work she wants a chance to sketch her own idea before speaking. For joining in at lunch it's a few minutes to watch the game before stepping in. Ask for the one that goes with the topic we send."
+        },
+        {
+          "assistant": "I'll include her preferred way of getting started for the one setting you choose."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-08-14-1915",
+      "at": "2026-08-14T19:15:00+10:00",
       "messages": [
         {
           "user": "Evie asked me what to do if the calls overlap at dusk. We're trying a frog diary."
@@ -2138,8 +2162,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-23-1915",
-      "at": "2026-08-23T19:15:00+10:00",
+      "id": "chat-2026-08-15-1915",
+      "at": "2026-08-15T19:15:00+10:00",
       "messages": [
         {
           "user": "Did I write down what to do about a frog diary?"
@@ -2150,8 +2174,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-26-1915",
-      "at": "2026-08-26T19:15:00+10:00",
+      "id": "chat-2026-08-17-1915",
+      "at": "2026-08-17T19:15:00+10:00",
       "messages": [
         {
           "user": "I want a simple title for Evie's page showing a quiet click beside the reeds."
@@ -2162,8 +2186,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-27-1915",
-      "at": "2026-08-27T19:15:00+10:00",
+      "id": "chat-2026-08-18-1915",
+      "at": "2026-08-18T19:15:00+10:00",
       "messages": [
         {
           "user": "What did Evie want to show her gran about a frog diary?"
@@ -2174,8 +2198,8 @@
       ]
     },
     {
-      "id": "chat-2026-08-31-1915",
-      "at": "2026-08-31T19:15:00+10:00",
+      "id": "chat-2026-08-20-1915",
+      "at": "2026-08-20T19:15:00+10:00",
       "messages": [
         {
           "user": "What did the project club put aside for a cardboard dragon mask?"
@@ -2186,8 +2210,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-02-1915",
-      "at": "2026-09-02T19:15:00+10:00",
+      "id": "chat-2026-08-25-1915",
+      "at": "2026-08-25T19:15:00+10:00",
       "messages": [
         {
           "user": "We're stuck on a cardboard dragon mask. What if the nose tips forward?"
@@ -2198,8 +2222,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-05-1915",
-      "at": "2026-09-05T19:15:00+10:00",
+      "id": "chat-2026-08-26-1915",
+      "at": "2026-08-26T19:15:00+10:00",
       "messages": [
         {
           "user": "I'm packing up a cardboard dragon mask. What was the fix again?"
@@ -2210,8 +2234,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-06-1915",
-      "at": "2026-09-06T19:15:00+10:00",
+      "id": "chat-2026-08-31-1915",
+      "at": "2026-08-31T19:15:00+10:00",
       "messages": [
         {
           "user": "Which part of a cardboard dragon mask would work as a close-up? I like two purple scales near the eye."
@@ -2222,8 +2246,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-07-1915",
-      "at": "2026-09-07T19:15:00+10:00",
+      "id": "chat-2026-09-01-1915",
+      "at": "2026-09-01T19:15:00+10:00",
       "messages": [
         {
           "user": "What should I look for in Evie's page on a cardboard dragon mask?"
@@ -2234,8 +2258,20 @@
       ]
     },
     {
-      "id": "chat-2026-09-08-1915",
-      "at": "2026-09-08T19:15:00+10:00",
+      "id": "chat-2026-09-03-1915",
+      "at": "2026-09-03T19:15:00+10:00",
+      "messages": [
+        {
+          "user": "About Evie's independent starts. Pat sees whether anyone cued her in class, but can't know which answers we fed her at home. For our school updates, please report our family count out of five. A line we supplied and rehearsed with her still uses an opportunity, but doesn't earn a start in our count. Ask them to keep using that distinction in future sets of five too. Practising how to draw or waiting quietly doesn't disqualify her own ideas."
+        },
+        {
+          "assistant": "I'll keep all five opportunities and leave home-scripted lines out of the independent tally, including in the follow-up plan."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-09-04-1915",
+      "at": "2026-09-04T19:15:00+10:00",
       "messages": [
         {
           "user": "Evie picked a map of the herb beds. What do I need from the library?"
@@ -2246,8 +2282,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-10-1915",
-      "at": "2026-09-10T19:15:00+10:00",
+      "id": "chat-2026-09-07-1915",
+      "at": "2026-09-07T19:15:00+10:00",
       "messages": [
         {
           "user": "Can you help Evie troubleshoot a map of the herb beds? She says the path is too wide for the page."
@@ -2258,8 +2294,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-11-1915",
-      "at": "2026-09-11T19:15:00+10:00",
+      "id": "chat-2026-09-08-1915",
+      "at": "2026-09-08T19:15:00+10:00",
       "messages": [
         {
           "user": "Where did I save our notes about a map of the herb beds?"
@@ -2270,8 +2306,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-13-1915",
-      "at": "2026-09-13T19:15:00+10:00",
+      "id": "chat-2026-09-09-1915",
+      "at": "2026-09-09T19:15:00+10:00",
       "messages": [
         {
           "user": "Evie noticed a thin border of mint in her project. Can you suggest a heading?"
@@ -2282,8 +2318,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-15-1915",
-      "at": "2026-09-15T19:15:00+10:00",
+      "id": "chat-2026-09-10-1915",
+      "at": "2026-09-10T19:15:00+10:00",
       "messages": [
         {
           "user": "I'm filing the page for a map of the herb beds. Can you remind me what Evie wanted to highlight?"
@@ -2294,8 +2330,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-16-1915",
-      "at": "2026-09-16T19:15:00+10:00",
+      "id": "chat-2026-09-11-1915",
+      "at": "2026-09-11T19:15:00+10:00",
       "messages": [
         {
           "user": "Do we need to buy anything for a relay diagram?"
@@ -2306,8 +2342,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-18-1915",
-      "at": "2026-09-18T19:15:00+10:00",
+      "id": "chat-2026-09-13-1915",
+      "at": "2026-09-13T19:15:00+10:00",
       "messages": [
         {
           "user": "I've just noticed the arrows cross at the corner when we try a relay diagram. Any suggestions?"
@@ -2318,8 +2354,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-19-1915",
-      "at": "2026-09-19T19:15:00+10:00",
+      "id": "chat-2026-09-14-1915",
+      "at": "2026-09-14T19:15:00+10:00",
       "messages": [
         {
           "user": "Did I write down what to do about a relay diagram?"
@@ -2330,8 +2366,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-20-1915",
-      "at": "2026-09-20T19:15:00+10:00",
+      "id": "chat-2026-09-16-1915",
+      "at": "2026-09-16T19:15:00+10:00",
       "messages": [
         {
           "user": "I want a simple title for Evie's page showing a red circle at the handover."
@@ -2342,8 +2378,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-21-1915",
-      "at": "2026-09-21T19:15:00+10:00",
+      "id": "chat-2026-09-17-1915",
+      "at": "2026-09-17T19:15:00+10:00",
       "messages": [
         {
           "user": "Which detail did we choose for Sports day?"
@@ -2354,8 +2390,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-22-1915",
-      "at": "2026-09-22T19:15:00+10:00",
+      "id": "chat-2026-09-18-1915",
+      "at": "2026-09-18T19:15:00+10:00",
       "messages": [
         {
           "user": "I have ten minutes at the hall. What am I collecting for a chart of the cousins?"
@@ -2366,8 +2402,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-24-1915",
-      "at": "2026-09-24T19:15:00+10:00",
+      "id": "chat-2026-09-20-1915",
+      "at": "2026-09-20T19:15:00+10:00",
       "messages": [
         {
           "user": "How should we handle this part of a chart of the cousins? The problem is that similar names cause confusion."
@@ -2378,8 +2414,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-25-1915",
-      "at": "2026-09-25T19:15:00+10:00",
+      "id": "chat-2026-09-21-1915",
+      "at": "2026-09-21T19:15:00+10:00",
       "messages": [
         {
           "user": "I'm packing up a chart of the cousins. What was the fix again?"
@@ -2390,8 +2426,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-26-1915",
-      "at": "2026-09-26T19:15:00+10:00",
+      "id": "chat-2026-09-22-1915",
+      "at": "2026-09-22T19:15:00+10:00",
       "messages": [
         {
           "user": "Which part of a chart of the cousins would work as a close-up? I like a row of leaves in the bottom corner."
@@ -2402,8 +2438,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-27-1915",
-      "at": "2026-09-27T19:15:00+10:00",
+      "id": "chat-2026-09-25-1915",
+      "at": "2026-09-25T19:15:00+10:00",
       "messages": [
         {
           "user": "What did Evie want to show her gran about a chart of the cousins?"
@@ -2414,8 +2450,8 @@
       ]
     },
     {
-      "id": "chat-2026-09-29-1915",
-      "at": "2026-09-29T19:15:00+10:00",
+      "id": "chat-2026-09-26-1915",
+      "at": "2026-09-26T19:15:00+10:00",
       "messages": [
         {
           "user": "What did the project club put aside for a price board?"
@@ -2426,8 +2462,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-01-1915",
-      "at": "2026-10-01T19:15:00+10:00",
+      "id": "chat-2026-09-29-1915",
+      "at": "2026-09-29T19:15:00+10:00",
       "messages": [
         {
           "user": "Evie asked me what to do if the last row is hard to see. We're trying a price board."
@@ -2438,8 +2474,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-03-1915",
-      "at": "2026-10-03T19:15:00+10:00",
+      "id": "chat-2026-09-30-1915",
+      "at": "2026-09-30T19:15:00+10:00",
       "messages": [
         {
           "user": "Where did I save our notes about a price board?"
@@ -2450,8 +2486,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-04-1915",
-      "at": "2026-10-04T19:15:00+11:00",
+      "id": "chat-2026-10-01-1915",
+      "at": "2026-10-01T19:15:00+10:00",
       "messages": [
         {
           "user": "Evie noticed a tiny sketch of a pear in her project. Can you suggest a heading?"
@@ -2462,8 +2498,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-05-1915",
-      "at": "2026-10-05T19:15:00+11:00",
+      "id": "chat-2026-10-03-1915",
+      "at": "2026-10-03T19:15:00+10:00",
       "messages": [
         {
           "user": "What should I look for in Evie's page on a price board?"
@@ -2474,8 +2510,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-06-1915",
-      "at": "2026-10-06T19:15:00+11:00",
+      "id": "chat-2026-10-04-1915",
+      "at": "2026-10-04T19:15:00+11:00",
       "messages": [
         {
           "user": "Evie picked a paper bridge. What do I need from the library?"
@@ -2486,8 +2522,20 @@
       ]
     },
     {
-      "id": "chat-2026-10-09-1915",
-      "at": "2026-10-09T19:15:00+11:00",
+      "id": "chat-2026-10-06-1915",
+      "at": "2026-10-06T19:15:00+11:00",
+      "messages": [
+        {
+          "user": "Evie and I have been practising before a few of her group discussions at school. I jot down what we actually did at home on the matching family scrapbook page once she's told me how it went. Those are my records of any help with wording this term."
+        },
+        {
+          "assistant": "I'll refer to your project notes when we're working out what she started independently."
+        }
+      ]
+    },
+    {
+      "id": "chat-2026-10-07-1915",
+      "at": "2026-10-07T19:15:00+11:00",
       "messages": [
         {
           "user": "We're stuck on a paper bridge. What if the centre sags under coins?"
@@ -2498,8 +2546,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-10-1915",
-      "at": "2026-10-10T19:15:00+11:00",
+      "id": "chat-2026-10-08-1915",
+      "at": "2026-10-08T19:15:00+11:00",
       "messages": [
         {
           "user": "Did I write down what to do about a paper bridge?"
@@ -2510,8 +2558,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-11-1915",
-      "at": "2026-10-11T19:15:00+11:00",
+      "id": "chat-2026-10-10-1915",
+      "at": "2026-10-10T19:15:00+11:00",
       "messages": [
         {
           "user": "I want a simple title for Evie's page showing a stack of ten-cent pieces."
@@ -2522,8 +2570,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-12-1915",
-      "at": "2026-10-12T19:15:00+11:00",
+      "id": "chat-2026-10-11-1915",
+      "at": "2026-10-11T19:15:00+11:00",
       "messages": [
         {
           "user": "I'm filing the page for a paper bridge. Can you remind me what Evie wanted to highlight?"
@@ -2534,8 +2582,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-14-1915",
-      "at": "2026-10-14T19:15:00+11:00",
+      "id": "chat-2026-10-13-1915",
+      "at": "2026-10-13T19:15:00+11:00",
       "messages": [
         {
           "user": "Do we need to buy anything for a flowering calendar?"
@@ -2618,8 +2666,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-24-1915",
-      "at": "2026-10-24T19:15:00+11:00",
+      "id": "chat-2026-10-23-1915",
+      "at": "2026-10-23T19:15:00+11:00",
       "messages": [
         {
           "user": "I've just noticed the shadows change as the tide rises when we try a diagram of a rock pool. Any suggestions?"
@@ -2630,8 +2678,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-25-1915",
-      "at": "2026-10-25T19:15:00+11:00",
+      "id": "chat-2026-10-24-1915",
+      "at": "2026-10-24T19:15:00+11:00",
       "messages": [
         {
           "user": "Where did I save our notes about a diagram of a rock pool?"
@@ -2642,8 +2690,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-26-1915",
-      "at": "2026-10-26T19:15:00+11:00",
+      "id": "chat-2026-10-25-1915",
+      "at": "2026-10-25T19:15:00+11:00",
       "messages": [
         {
           "user": "Evie noticed a purple shell under a ledge in her project. Can you suggest a heading?"
@@ -2654,8 +2702,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-28-1915",
-      "at": "2026-10-28T19:15:00+11:00",
+      "id": "chat-2026-10-26-1915",
+      "at": "2026-10-26T19:15:00+11:00",
       "messages": [
         {
           "user": "What did Evie want to show her gran about a diagram of a rock pool?"
@@ -2666,8 +2714,8 @@
       ]
     },
     {
-      "id": "chat-2026-10-30-1915",
-      "at": "2026-10-30T19:15:00+11:00",
+      "id": "chat-2026-10-27-1915",
+      "at": "2026-10-27T19:15:00+11:00",
       "messages": [
         {
           "user": "What did the project club put aside for a path to the community hall?"
@@ -2678,8 +2726,8 @@
       ]
     },
     {
-      "id": "chat-2026-11-01-1915",
-      "at": "2026-11-01T19:15:00+11:00",
+      "id": "chat-2026-10-30-1915",
+      "at": "2026-10-30T19:15:00+11:00",
       "messages": [
         {
           "user": "How should we handle this part of a path to the community hall? The problem is that the map is upside down."
@@ -2690,8 +2738,8 @@
       ]
     },
     {
-      "id": "chat-2026-11-02-1915",
-      "at": "2026-11-02T19:15:00+11:00",
+      "id": "chat-2026-11-01-1915",
+      "at": "2026-11-01T19:15:00+11:00",
       "messages": [
         {
           "user": "Did I write down what to do about a path to the community hall?"
@@ -2702,8 +2750,8 @@
       ]
     },
     {
-      "id": "chat-2026-11-03-1915",
-      "at": "2026-11-03T19:15:00+11:00",
+      "id": "chat-2026-11-02-1915",
+      "at": "2026-11-02T19:15:00+11:00",
       "messages": [
         {
           "user": "I want a simple title for Evie's page showing a blue line through the oval."
@@ -2714,8 +2762,8 @@
       ]
     },
     {
-      "id": "chat-2026-11-05-1915",
-      "at": "2026-11-05T19:15:00+11:00",
+      "id": "chat-2026-11-03-1915",
+      "at": "2026-11-03T19:15:00+11:00",
       "messages": [
         {
           "user": "What should I look for in Evie's page on a path to the community hall?"
@@ -2726,8 +2774,8 @@
       ]
     },
     {
-      "id": "chat-2026-11-06-1915",
-      "at": "2026-11-06T19:15:00+11:00",
+      "id": "chat-2026-11-05-1915",
+      "at": "2026-11-05T19:15:00+11:00",
       "messages": [
         {
           "user": "Evie picked a booklet about our street. What do I need from the library?"
@@ -2750,8 +2798,8 @@
       ]
     },
     {
-      "id": "chat-2026-11-11-1915",
-      "at": "2026-11-11T19:15:00+11:00",
+      "id": "chat-2026-11-09-1915",
+      "at": "2026-11-09T19:15:00+11:00",
       "messages": [
         {
           "user": "I'm packing up a booklet about our street. What was the fix again?"
@@ -2762,8 +2810,8 @@
       ]
     },
     {
-      "id": "chat-2026-11-12-1915",
-      "at": "2026-11-12T19:15:00+11:00",
+      "id": "chat-2026-11-11-1915",
+      "at": "2026-11-11T19:15:00+11:00",
       "messages": [
         {
           "user": "Which part of a booklet about our street would work as a close-up? I like a back cover filled with letterboxes."
@@ -2774,8 +2822,8 @@
       ]
     },
     {
-      "id": "chat-2026-11-13-1915",
-      "at": "2026-11-13T19:15:00+11:00",
+      "id": "chat-2026-11-12-1915",
+      "at": "2026-11-12T19:15:00+11:00",
       "messages": [
         {
           "user": "I'm filing the page for a booklet about our street. Can you remind me what Evie wanted to highlight?"

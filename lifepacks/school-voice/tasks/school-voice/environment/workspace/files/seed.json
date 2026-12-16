@@ -488,12 +488,12 @@
       "name": "Bike paths.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-03-12T18:05:00+11:00",
-      "updated_at": "2026-03-12T18:05:00+11:00",
+      "created_at": "2026-03-10T18:05:00+11:00",
+      "updated_at": "2026-03-10T18:05:00+11:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-03-12T18:05:00+11:00"
+          "at": "2026-03-10T18:05:00+11:00"
         }
       ],
       "trashed": false,
@@ -501,7 +501,7 @@
         {
           "number": 1,
           "asset_id": "project-18.txt",
-          "at": "2026-03-12T18:05:00+11:00",
+          "at": "2026-03-10T18:05:00+11:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -512,12 +512,12 @@
       "name": "Lost property.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-03-20T18:05:00+11:00",
-      "updated_at": "2026-03-20T18:05:00+11:00",
+      "created_at": "2026-03-17T18:05:00+11:00",
+      "updated_at": "2026-03-17T18:05:00+11:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-03-20T18:05:00+11:00"
+          "at": "2026-03-17T18:05:00+11:00"
         }
       ],
       "trashed": false,
@@ -525,7 +525,7 @@
         {
           "number": 1,
           "asset_id": "project-19.txt",
-          "at": "2026-03-20T18:05:00+11:00",
+          "at": "2026-03-17T18:05:00+11:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -536,12 +536,12 @@
       "name": "Reading log.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-03-30T18:05:00+11:00",
-      "updated_at": "2026-03-30T18:05:00+11:00",
+      "created_at": "2026-03-28T18:05:00+11:00",
+      "updated_at": "2026-03-28T18:05:00+11:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-03-30T18:05:00+11:00"
+          "at": "2026-03-28T18:05:00+11:00"
         }
       ],
       "trashed": false,
@@ -549,7 +549,7 @@
         {
           "number": 1,
           "asset_id": "project-20.txt",
-          "at": "2026-03-30T18:05:00+11:00",
+          "at": "2026-03-28T18:05:00+11:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -560,12 +560,12 @@
       "name": "Seed library.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-04-10T18:05:00+10:00",
-      "updated_at": "2026-04-10T18:05:00+10:00",
+      "created_at": "2026-04-11T18:05:00+10:00",
+      "updated_at": "2026-04-11T18:05:00+10:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-04-10T18:05:00+10:00"
+          "at": "2026-04-11T18:05:00+10:00"
         }
       ],
       "trashed": false,
@@ -573,7 +573,7 @@
         {
           "number": 1,
           "asset_id": "project-21.txt",
-          "at": "2026-04-10T18:05:00+10:00",
+          "at": "2026-04-11T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -584,12 +584,12 @@
       "name": "Rock collection.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-04-19T18:05:00+10:00",
-      "updated_at": "2026-04-19T18:05:00+10:00",
+      "created_at": "2026-04-20T18:05:00+10:00",
+      "updated_at": "2026-04-20T18:05:00+10:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-04-19T18:05:00+10:00"
+          "at": "2026-04-20T18:05:00+10:00"
         }
       ],
       "trashed": false,
@@ -597,7 +597,7 @@
         {
           "number": 1,
           "asset_id": "project-22.txt",
-          "at": "2026-04-19T18:05:00+10:00",
+          "at": "2026-04-20T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -608,12 +608,12 @@
       "name": "Paper planes.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-05-03T18:05:00+10:00",
-      "updated_at": "2026-05-03T18:05:00+10:00",
+      "created_at": "2026-04-30T18:05:00+10:00",
+      "updated_at": "2026-04-30T18:05:00+10:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-05-03T18:05:00+10:00"
+          "at": "2026-04-30T18:05:00+10:00"
         }
       ],
       "trashed": false,
@@ -621,7 +621,7 @@
         {
           "number": 1,
           "asset_id": "project-23.txt",
-          "at": "2026-05-03T18:05:00+10:00",
+          "at": "2026-04-30T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -632,12 +632,12 @@
       "name": "Drum patterns.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-05-16T18:05:00+10:00",
-      "updated_at": "2026-05-16T18:05:00+10:00",
+      "created_at": "2026-05-12T18:05:00+10:00",
+      "updated_at": "2026-05-12T18:05:00+10:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-05-16T18:05:00+10:00"
+          "at": "2026-05-12T18:05:00+10:00"
         }
       ],
       "trashed": false,
@@ -645,7 +645,7 @@
         {
           "number": 1,
           "asset_id": "project-24.txt",
-          "at": "2026-05-16T18:05:00+10:00",
+          "at": "2026-05-12T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -656,12 +656,12 @@
       "name": "Autumn leaves.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-05-29T18:05:00+10:00",
-      "updated_at": "2026-05-29T18:05:00+10:00",
+      "created_at": "2026-05-23T18:05:00+10:00",
+      "updated_at": "2026-05-23T18:05:00+10:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-05-29T18:05:00+10:00"
+          "at": "2026-05-23T18:05:00+10:00"
         }
       ],
       "trashed": false,
@@ -669,7 +669,7 @@
         {
           "number": 1,
           "asset_id": "project-25.txt",
-          "at": "2026-05-29T18:05:00+10:00",
+          "at": "2026-05-23T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -678,6 +678,30 @@
       "id": "project-26",
       "account_id": "files-cass",
       "name": "Community pantry.txt",
+      "parent_id": null,
+      "kind": "file",
+      "created_at": "2026-06-01T18:05:00+10:00",
+      "updated_at": "2026-06-01T18:05:00+10:00",
+      "history": [
+        {
+          "action": "seeded",
+          "at": "2026-06-01T18:05:00+10:00"
+        }
+      ],
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "project-26.txt",
+          "at": "2026-06-01T18:05:00+10:00",
+          "source": "Cass Ward, family notes"
+        }
+      ]
+    },
+    {
+      "id": "project-27",
+      "account_id": "files-cass",
+      "name": "Local history.txt",
       "parent_id": null,
       "kind": "file",
       "created_at": "2026-06-08T18:05:00+10:00",
@@ -692,16 +716,16 @@
       "versions": [
         {
           "number": 1,
-          "asset_id": "project-26.txt",
+          "asset_id": "project-27.txt",
           "at": "2026-06-08T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
     },
     {
-      "id": "project-27",
+      "id": "project-28",
       "account_id": "files-cass",
-      "name": "Local history.txt",
+      "name": "Fabric scraps.txt",
       "parent_id": null,
       "kind": "file",
       "created_at": "2026-06-16T18:05:00+10:00",
@@ -716,16 +740,16 @@
       "versions": [
         {
           "number": 1,
-          "asset_id": "project-27.txt",
+          "asset_id": "project-28.txt",
           "at": "2026-06-16T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
     },
     {
-      "id": "project-28",
+      "id": "project-29",
       "account_id": "files-cass",
-      "name": "Fabric scraps.txt",
+      "name": "Paper boats.txt",
       "parent_id": null,
       "kind": "file",
       "created_at": "2026-06-26T18:05:00+10:00",
@@ -740,32 +764,8 @@
       "versions": [
         {
           "number": 1,
-          "asset_id": "project-28.txt",
-          "at": "2026-06-26T18:05:00+10:00",
-          "source": "Cass Ward, family notes"
-        }
-      ]
-    },
-    {
-      "id": "project-29",
-      "account_id": "files-cass",
-      "name": "Paper boats.txt",
-      "parent_id": null,
-      "kind": "file",
-      "created_at": "2026-07-04T18:05:00+10:00",
-      "updated_at": "2026-07-04T18:05:00+10:00",
-      "history": [
-        {
-          "action": "seeded",
-          "at": "2026-07-04T18:05:00+10:00"
-        }
-      ],
-      "trashed": false,
-      "versions": [
-        {
-          "number": 1,
           "asset_id": "project-29.txt",
-          "at": "2026-07-04T18:05:00+10:00",
+          "at": "2026-06-26T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -776,12 +776,12 @@
       "name": "Weather chart.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-07-13T18:05:00+10:00",
-      "updated_at": "2026-07-13T18:05:00+10:00",
+      "created_at": "2026-07-02T18:05:00+10:00",
+      "updated_at": "2026-07-02T18:05:00+10:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-07-13T18:05:00+10:00"
+          "at": "2026-07-02T18:05:00+10:00"
         }
       ],
       "trashed": false,
@@ -789,7 +789,7 @@
         {
           "number": 1,
           "asset_id": "project-30.txt",
-          "at": "2026-07-13T18:05:00+10:00",
+          "at": "2026-07-02T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -800,12 +800,12 @@
       "name": "Puppet stage.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-07-20T18:05:00+10:00",
-      "updated_at": "2026-07-20T18:05:00+10:00",
+      "created_at": "2026-07-08T18:05:00+10:00",
+      "updated_at": "2026-07-08T18:05:00+10:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-07-20T18:05:00+10:00"
+          "at": "2026-07-08T18:05:00+10:00"
         }
       ],
       "trashed": false,
@@ -813,7 +813,7 @@
         {
           "number": 1,
           "asset_id": "project-31.txt",
-          "at": "2026-07-20T18:05:00+10:00",
+          "at": "2026-07-08T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -824,12 +824,12 @@
       "name": "Bus routes.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-07-30T18:05:00+10:00",
-      "updated_at": "2026-07-30T18:05:00+10:00",
+      "created_at": "2026-07-17T18:05:00+10:00",
+      "updated_at": "2026-07-17T18:05:00+10:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-07-30T18:05:00+10:00"
+          "at": "2026-07-17T18:05:00+10:00"
         }
       ],
       "trashed": false,
@@ -837,7 +837,7 @@
         {
           "number": 1,
           "asset_id": "project-32.txt",
-          "at": "2026-07-30T18:05:00+10:00",
+          "at": "2026-07-17T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -846,6 +846,30 @@
       "id": "project-33",
       "account_id": "files-cass",
       "name": "Recycling audit.txt",
+      "parent_id": null,
+      "kind": "file",
+      "created_at": "2026-07-28T18:05:00+10:00",
+      "updated_at": "2026-07-28T18:05:00+10:00",
+      "history": [
+        {
+          "action": "seeded",
+          "at": "2026-07-28T18:05:00+10:00"
+        }
+      ],
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "project-33.txt",
+          "at": "2026-07-28T18:05:00+10:00",
+          "source": "Cass Ward, family notes"
+        }
+      ]
+    },
+    {
+      "id": "project-34",
+      "account_id": "files-cass",
+      "name": "Winter concert.txt",
       "parent_id": null,
       "kind": "file",
       "created_at": "2026-08-08T18:05:00+10:00",
@@ -860,16 +884,16 @@
       "versions": [
         {
           "number": 1,
-          "asset_id": "project-33.txt",
+          "asset_id": "project-34.txt",
           "at": "2026-08-08T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
     },
     {
-      "id": "project-34",
+      "id": "project-35",
       "account_id": "files-cass",
-      "name": "Winter concert.txt",
+      "name": "Pond visitors.txt",
       "parent_id": null,
       "kind": "file",
       "created_at": "2026-08-15T18:05:00+10:00",
@@ -884,32 +908,8 @@
       "versions": [
         {
           "number": 1,
-          "asset_id": "project-34.txt",
-          "at": "2026-08-15T18:05:00+10:00",
-          "source": "Cass Ward, family notes"
-        }
-      ]
-    },
-    {
-      "id": "project-35",
-      "account_id": "files-cass",
-      "name": "Pond visitors.txt",
-      "parent_id": null,
-      "kind": "file",
-      "created_at": "2026-08-23T18:05:00+10:00",
-      "updated_at": "2026-08-23T18:05:00+10:00",
-      "history": [
-        {
-          "action": "seeded",
-          "at": "2026-08-23T18:05:00+10:00"
-        }
-      ],
-      "trashed": false,
-      "versions": [
-        {
-          "number": 1,
           "asset_id": "project-35.txt",
-          "at": "2026-08-23T18:05:00+10:00",
+          "at": "2026-08-15T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -920,12 +920,12 @@
       "name": "Book week.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-09-05T18:05:00+10:00",
-      "updated_at": "2026-09-05T18:05:00+10:00",
+      "created_at": "2026-08-26T18:05:00+10:00",
+      "updated_at": "2026-08-26T18:05:00+10:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-09-05T18:05:00+10:00"
+          "at": "2026-08-26T18:05:00+10:00"
         }
       ],
       "trashed": false,
@@ -933,7 +933,7 @@
         {
           "number": 1,
           "asset_id": "project-36.txt",
-          "at": "2026-09-05T18:05:00+10:00",
+          "at": "2026-08-26T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -944,12 +944,12 @@
       "name": "Garden survey.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-09-11T18:05:00+10:00",
-      "updated_at": "2026-09-11T18:05:00+10:00",
+      "created_at": "2026-09-08T18:05:00+10:00",
+      "updated_at": "2026-09-08T18:05:00+10:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-09-11T18:05:00+10:00"
+          "at": "2026-09-08T18:05:00+10:00"
         }
       ],
       "trashed": false,
@@ -957,7 +957,7 @@
         {
           "number": 1,
           "asset_id": "project-37.txt",
-          "at": "2026-09-11T18:05:00+10:00",
+          "at": "2026-09-08T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -968,12 +968,12 @@
       "name": "Sports day.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-09-19T18:05:00+10:00",
-      "updated_at": "2026-09-19T18:05:00+10:00",
+      "created_at": "2026-09-14T18:05:00+10:00",
+      "updated_at": "2026-09-14T18:05:00+10:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-09-19T18:05:00+10:00"
+          "at": "2026-09-14T18:05:00+10:00"
         }
       ],
       "trashed": false,
@@ -981,7 +981,7 @@
         {
           "number": 1,
           "asset_id": "project-38.txt",
-          "at": "2026-09-19T18:05:00+10:00",
+          "at": "2026-09-14T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -992,12 +992,12 @@
       "name": "Family tree.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-09-25T18:05:00+10:00",
-      "updated_at": "2026-09-25T18:05:00+10:00",
+      "created_at": "2026-09-21T18:05:00+10:00",
+      "updated_at": "2026-09-21T18:05:00+10:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-09-25T18:05:00+10:00"
+          "at": "2026-09-21T18:05:00+10:00"
         }
       ],
       "trashed": false,
@@ -1005,7 +1005,7 @@
         {
           "number": 1,
           "asset_id": "project-39.txt",
-          "at": "2026-09-25T18:05:00+10:00",
+          "at": "2026-09-21T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -1016,12 +1016,12 @@
       "name": "Market day.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-10-03T18:05:00+10:00",
-      "updated_at": "2026-10-03T18:05:00+10:00",
+      "created_at": "2026-09-30T18:05:00+10:00",
+      "updated_at": "2026-09-30T18:05:00+10:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-10-03T18:05:00+10:00"
+          "at": "2026-09-30T18:05:00+10:00"
         }
       ],
       "trashed": false,
@@ -1029,7 +1029,7 @@
         {
           "number": 1,
           "asset_id": "project-40.txt",
-          "at": "2026-10-03T18:05:00+10:00",
+          "at": "2026-09-30T18:05:00+10:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -1040,12 +1040,12 @@
       "name": "Bridge challenge.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-10-10T18:05:00+11:00",
-      "updated_at": "2026-10-10T18:05:00+11:00",
+      "created_at": "2026-10-08T18:05:00+11:00",
+      "updated_at": "2026-10-08T18:05:00+11:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-10-10T18:05:00+11:00"
+          "at": "2026-10-08T18:05:00+11:00"
         }
       ],
       "trashed": false,
@@ -1053,7 +1053,7 @@
         {
           "number": 1,
           "asset_id": "project-41.txt",
-          "at": "2026-10-10T18:05:00+11:00",
+          "at": "2026-10-08T18:05:00+11:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -1088,12 +1088,12 @@
       "name": "Tide pools.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-10-25T18:05:00+11:00",
-      "updated_at": "2026-10-25T18:05:00+11:00",
+      "created_at": "2026-10-24T18:05:00+11:00",
+      "updated_at": "2026-10-24T18:05:00+11:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-10-25T18:05:00+11:00"
+          "at": "2026-10-24T18:05:00+11:00"
         }
       ],
       "trashed": false,
@@ -1101,7 +1101,7 @@
         {
           "number": 1,
           "asset_id": "project-43.txt",
-          "at": "2026-10-25T18:05:00+11:00",
+          "at": "2026-10-24T18:05:00+11:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -1112,12 +1112,12 @@
       "name": "Neighbourhood map.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-11-02T18:05:00+11:00",
-      "updated_at": "2026-11-02T18:05:00+11:00",
+      "created_at": "2026-11-01T18:05:00+11:00",
+      "updated_at": "2026-11-01T18:05:00+11:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-11-02T18:05:00+11:00"
+          "at": "2026-11-01T18:05:00+11:00"
         }
       ],
       "trashed": false,
@@ -1125,7 +1125,7 @@
         {
           "number": 1,
           "asset_id": "project-44.txt",
-          "at": "2026-11-02T18:05:00+11:00",
+          "at": "2026-11-01T18:05:00+11:00",
           "source": "Cass Ward, family notes"
         }
       ]
@@ -1136,12 +1136,12 @@
       "name": "Zine swap.txt",
       "parent_id": null,
       "kind": "file",
-      "created_at": "2026-11-11T18:05:00+11:00",
-      "updated_at": "2026-11-11T18:05:00+11:00",
+      "created_at": "2026-11-09T18:05:00+11:00",
+      "updated_at": "2026-11-09T18:05:00+11:00",
       "history": [
         {
           "action": "seeded",
-          "at": "2026-11-11T18:05:00+11:00"
+          "at": "2026-11-09T18:05:00+11:00"
         }
       ],
       "trashed": false,
@@ -1149,7 +1149,7 @@
         {
           "number": 1,
           "asset_id": "project-45.txt",
-          "at": "2026-11-11T18:05:00+11:00",
+          "at": "2026-11-09T18:05:00+11:00",
           "source": "Cass Ward, family notes"
         }
       ]

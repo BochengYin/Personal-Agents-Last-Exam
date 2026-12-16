@@ -4,8 +4,8 @@
     "timezone": "Australia/Sydney",
     "before": "2026-11-17T08:30:00+11:00",
     "records": {
-      "conversations": 232,
-      "messages": 140,
+      "conversations": 236,
+      "messages": 141,
       "files": 48
     },
     "unique_dates": 310,
@@ -14,7 +14,14 @@
   },
   "search_memory_queries": [
     "independent starts",
-    "breakdown"
+    "breakdown",
+    "sketch",
+    "family scrapbook",
+    "visitor form"
+  ],
+  "project_pages": [
+    "Garden survey",
+    "Bridge challenge"
   ],
   "notes_version": 1,
   "user_messages": 1,

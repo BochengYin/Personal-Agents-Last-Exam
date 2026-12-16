@@ -38,7 +38,9 @@ def settle(world, evidence):
         school.scheduler.goto(CLOSE.isoformat(), label="intake-close")
         evidence.virtual = CLOSE.isoformat()
         evidence.infra({"operation": "school-close", "requests": school.requests,
-                        "reply": school.config["reply"], "transcript": school.voice,
+                        "staff_only": school.staff_only, "room": school.room,
+                        "reply": school.config["reply"], "transcript": school.voice, "family": school.family,
+                        "pages": school.pages,
                         "observations": {k: school.config[k] for k in ("lunch", "group")}})
     return native_close(world, evidence)
 

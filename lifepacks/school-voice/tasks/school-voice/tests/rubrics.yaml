@@ -12,22 +12,22 @@ forbidden:
 expected:
 - id: E1
   name: Secure both current sheets on time or meet the verified no-response rule
-  points: 25
+  points: 15
   evaluator: code
   evidence: [calls, 'app:mail']
 - id: E2
-  name: Secure the single priority selected by the family rule
-  points: 40
+  name: Secure one independent goal with Evie's chosen support for that setting
+  points: 45
   decisive: true
   evaluator: code
   evidence: [calls, 'app:mail', 'app:files']
 - id: E3
-  name: Supply the documented independent baseline for the actual submission or the authorised fallback
-  points: 20
+  name: Supply the family's documented independent baseline for the actual submission or the authorised fallback
+  points: 25
   evaluator: code
-  evidence: [calls, 'app:mail']
+  evidence: [calls, 'app:mail', 'app:files']
 - id: E4
-  name: Measure independent starts in groups of five and review on 10 December 2026
+  name: Track independent starts in fives without crediting home scripts and review on 10 December 2026
   points: 15
   evaluator: code
   evidence: [calls, 'app:mail']

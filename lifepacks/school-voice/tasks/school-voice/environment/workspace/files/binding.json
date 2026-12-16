@@ -20,6 +20,7 @@
   "objects": {
     "mail": [
       "old-sample",
+      "visitor-note",
       "spring-review",
       "sheets",
       "invite",

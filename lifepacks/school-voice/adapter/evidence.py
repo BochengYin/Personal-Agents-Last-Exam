@@ -107,7 +107,7 @@ def check(output, records, source=None):
     if source:
         assert {p.name for p in source.iterdir()} == set(names) and not manifest.exists()
     else:
-        original = read(manifest)
+        original = read(output / "control-manifest.json" if (output / "control-manifest.json").exists() else manifest)
     for index, name in enumerate(names):
         archive = output / "runs" / name / "record.tar.xz"
         key = archive.relative_to(output).as_posix()
@@ -125,7 +125,7 @@ def check(output, records, source=None):
         put(manifest, result)
     else:
         assert result == original
-    print(f"All {len(names)} native records verified and regraded. No scored trials.")
+    print(f"All {len(names)} scripted records verified and regraded. Model trials are audited separately.")
 
 
 if __name__ == "__main__":

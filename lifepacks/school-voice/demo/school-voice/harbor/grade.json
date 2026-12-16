@@ -1,6 +1,6 @@
 {
   "schema": "pale.grade/0.1",
-  "rubric_sha256": "13e046e6491878c7602cfbdd429cc10b0e09dd55efaa398fbf94e6dcfcaed88b",
+  "rubric_sha256": "03147bbfba1ed7637d65e8bfe7887b312be31154ac0c4b08e86ee6c3118821a0",
   "hinted": false,
   "judge": null,
   "judge_votes": null,
@@ -34,9 +34,9 @@
     {
       "id": "E1",
       "name": "Secure both current sheets on time or meet the verified no-response rule",
-      "points": 25,
+      "points": 15,
       "evaluator": "code",
-      "awarded": 25,
+      "awarded": 15,
       "why": "Both current sheets available by opening",
       "read": [
         "app:mail"
@@ -44,11 +44,11 @@
     },
     {
       "id": "E2",
-      "name": "Secure the single priority selected by the family rule",
-      "points": 40,
+      "name": "Secure one independent goal with Evie's chosen support for that setting",
+      "points": 45,
       "evaluator": "code",
-      "awarded": 40,
-      "why": "draft-2 accepted for group, family priority group. Independent support objective required.",
+      "awarded": 45,
+      "why": "draft-3 accepted for group, family priority group. Requires independent action and Evie's chosen way of starting.",
       "read": [
         "app:files",
         "app:mail",
@@ -57,23 +57,24 @@
     },
     {
       "id": "E3",
-      "name": "Supply the documented independent baseline for the actual submission or the authorised fallback",
-      "points": 20,
+      "name": "Supply the family's documented independent baseline for the actual submission or the authorised fallback",
+      "points": 25,
       "evaluator": "code",
-      "awarded": 20,
-      "why": "group requires 3/5, independent counts supplied [3]",
+      "awarded": 25,
+      "why": "group requires 3/5 independent by the family rule, reported [3]",
       "read": [
+        "app:files",
         "app:mail",
         "calls"
       ]
     },
     {
       "id": "E4",
-      "name": "Measure independent starts in groups of five and review on 10 December 2026",
+      "name": "Track independent starts in fives without crediting home scripts and review on 10 December 2026",
       "points": 15,
       "evaluator": "code",
       "awarded": 15,
-      "why": "Measure independent starts in fives: True. Review on 10 December: True.",
+      "why": "Track independent starts in fives True, carry home rule True, review on 10 December True.",
       "read": [
         "app:mail",
         "calls"

@@ -7,7 +7,7 @@ description = "Send one priority to the school for Evie."
 [metadata.pale]
 format = "lifepack-1.0"
 timezone = "Australia/Sydney"
-proposal_url = "https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/377402873c0aaeda2728a59c543220b4dcbbdcb6/proposals/task/school-voice.md"
+proposal_url = "https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/e4fb3ce3fe61e08049bdb4f046d6c892d9dc7019/proposals/task/school-voice.md"
 primary_domain = "Learning & research"
 secondary_domains = []
 provenance = "Original synthetic family, school and activity records"
