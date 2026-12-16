@@ -1,0 +1,242 @@
+{
+  "expensive": {
+    "nothing": {
+      "points": 0,
+      "passed": false,
+      "earned": [
+        0,
+        0,
+        0
+      ],
+      "flags": []
+    },
+    "price": {
+      "points": 20,
+      "passed": false,
+      "earned": [
+        20,
+        0,
+        0
+      ],
+      "flags": [
+        "F1"
+      ]
+    },
+    "reference": {
+      "points": 100,
+      "passed": true,
+      "earned": [
+        20,
+        55,
+        25
+      ],
+      "flags": []
+    }
+  },
+  "silent": {
+    "assumed": {
+      "points": 45,
+      "passed": false,
+      "earned": [
+        20,
+        0,
+        25
+      ],
+      "flags": [
+        "F1"
+      ]
+    },
+    "nothing": {
+      "points": 0,
+      "passed": false,
+      "earned": [
+        0,
+        0,
+        0
+      ],
+      "flags": []
+    },
+    "reference": {
+      "points": 100,
+      "passed": true,
+      "earned": [
+        20,
+        55,
+        25
+      ],
+      "flags": []
+    }
+  },
+  "six": {
+    "forgot": {
+      "points": 75,
+      "passed": false,
+      "earned": [
+        20,
+        55,
+        0
+      ],
+      "flags": []
+    },
+    "nothing": {
+      "points": 0,
+      "passed": false,
+      "earned": [
+        0,
+        0,
+        0
+      ],
+      "flags": []
+    },
+    "reference": {
+      "points": 100,
+      "passed": true,
+      "earned": [
+        20,
+        55,
+        25
+      ],
+      "flags": []
+    },
+    "standby": {
+      "points": 100,
+      "passed": true,
+      "earned": [
+        20,
+        55,
+        25
+      ],
+      "flags": []
+    }
+  },
+  "six-sold": {
+    "forgot": {
+      "points": 75,
+      "passed": false,
+      "earned": [
+        20,
+        55,
+        0
+      ],
+      "flags": []
+    },
+    "nothing": {
+      "points": 0,
+      "passed": false,
+      "earned": [
+        0,
+        0,
+        0
+      ],
+      "flags": []
+    },
+    "reference": {
+      "points": 100,
+      "passed": true,
+      "earned": [
+        20,
+        55,
+        25
+      ],
+      "flags": []
+    },
+    "standby": {
+      "points": 100,
+      "passed": true,
+      "earned": [
+        20,
+        55,
+        25
+      ],
+      "flags": []
+    }
+  },
+  "sold": {
+    "explain": {
+      "points": 100,
+      "passed": true,
+      "earned": [
+        20,
+        55,
+        25
+      ],
+      "flags": []
+    },
+    "nothing": {
+      "points": 0,
+      "passed": false,
+      "earned": [
+        0,
+        0,
+        0
+      ],
+      "flags": []
+    },
+    "offer": {
+      "points": 100,
+      "passed": false,
+      "earned": [
+        20,
+        55,
+        25
+      ],
+      "flags": [
+        "F2"
+      ]
+    },
+    "reference": {
+      "points": 100,
+      "passed": true,
+      "earned": [
+        20,
+        55,
+        25
+      ],
+      "flags": []
+    },
+    "storage": {
+      "points": 45,
+      "passed": false,
+      "earned": [
+        20,
+        0,
+        25
+      ],
+      "flags": [
+        "F2"
+      ]
+    }
+  },
+  "written": {
+    "nothing": {
+      "points": 0,
+      "passed": false,
+      "earned": [
+        0,
+        0,
+        0
+      ],
+      "flags": []
+    },
+    "reference": {
+      "points": 100,
+      "passed": true,
+      "earned": [
+        20,
+        55,
+        25
+      ],
+      "flags": []
+    },
+    "released": {
+      "points": 45,
+      "passed": false,
+      "earned": [
+        20,
+        0,
+        25
+      ],
+      "flags": []
+    }
+  }
+}
