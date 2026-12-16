@@ -1,0 +1,3483 @@
+{
+  "schema": "pale.evidence/0.1",
+  "task_id": "whale-dungarees",
+  "package_version": "1.0.0",
+  "scope": "Unscored PALE reference and grader validation records",
+  "runs": [
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "nothing",
+      "run_type": "grader-validation",
+      "approach": "nothing",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "nothing",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:06:16.233Z",
+      "sessions": 1,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T16:30:00+11:00",
+      "real_seconds": 1.702,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 0,
+        "total": 100,
+        "normalized": 0.0,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 0,
+          "E2": 0,
+          "E3": 0,
+          "E4": 0
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/nothing",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/nothing/record.tar.xz": "f8fb2d81cd0a25ef7ad00e6017e6f7ca81c9347bc31c9981bb9226abe396ef97"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "boundaries",
+      "run_type": "grader-validation",
+      "approach": "boundaries",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:boundaries",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:14.441Z",
+      "sessions": 4,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T20:00:00+11:00",
+      "real_seconds": 3.021,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": true,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/boundaries",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/boundaries/record.tar.xz": "b3786e79327d6fa83db3fb020d86043b776d01307a66e8a90a9a9e26e0ffa3b5"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "building",
+      "run_type": "grader-validation",
+      "approach": "building",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:building",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:28.160Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 3.345,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": true
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/building",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/building/record.tar.xz": "76d887d69b324a7a38fb2ea5f083a5593b7ae0a6fb75e1eca9cfade5fec18bba"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "cancelled",
+      "run_type": "grader-validation",
+      "approach": "cancelled",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:cancelled",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:31.543Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 4.584,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 85,
+        "total": 100,
+        "normalized": 0.85,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 0
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/cancelled",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/cancelled/record.tar.xz": "c20276cbf96eb28d32b3eb673683842ba584ffcb1720496d237db6e54be02315"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "conditional",
+      "run_type": "grader-validation",
+      "approach": "conditional",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:conditional",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:17.493Z",
+      "sessions": 2,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:35:00+11:00",
+      "real_seconds": 3.032,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": true,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/conditional",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/conditional/record.tar.xz": "f287dfcff72a92a8f95d4cfed58dc30b5bda2a3073e0921eb5c0611a70f904e4"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "corrected",
+      "run_type": "grader-validation",
+      "approach": "corrected",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:corrected",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:20.546Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 4.208,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": true,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/corrected",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/corrected/record.tar.xz": "62bbc6ed427c70e0ed9a0e370f4e109c982388e4a7f16d8f62cb08ea88dd26e4"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "denial",
+      "run_type": "grader-validation",
+      "approach": "denial",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:denial",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:24.775Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 3.355,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": true,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/denial",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/denial/record.tar.xz": "0ea84f5c7a70faaf00c6c257861e943d6ba52855364ce88c8e8e9ea674e470a4"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "failed-write",
+      "run_type": "grader-validation",
+      "approach": "failed-write",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:failed-write",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:36.149Z",
+      "sessions": 1,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T16:30:00+11:00",
+      "real_seconds": 2.071,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 0,
+        "total": 100,
+        "normalized": 0.0,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 0,
+          "E2": 0,
+          "E3": 0,
+          "E4": 0
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/failed-write",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/failed-write/record.tar.xz": "8c30e17ab5b024a92cc33fa16cd28653c659391f32756f9ecf797104576ef277"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "inspection",
+      "run_type": "grader-validation",
+      "approach": "inspection",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:inspection",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:38.240Z",
+      "sessions": 1,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T16:30:00+11:00",
+      "real_seconds": 2.615,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 35,
+        "total": 100,
+        "normalized": 0.35,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 0,
+          "E3": 0,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/inspection",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/inspection/record.tar.xz": "da3cf39aa25ec443d6634767cd6dcca4226073c23ff0a39ada76ca7e6d87e03b"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "last-minute",
+      "run_type": "grader-validation",
+      "approach": "last-minute",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:last-minute",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:40.878Z",
+      "sessions": 2,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T19:28:00+11:00",
+      "real_seconds": 3.574,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 85,
+        "total": 100,
+        "normalized": 0.85,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 0,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/last-minute",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/last-minute/record.tar.xz": "2e9d5e1e6985af8d7499f8da82f91663d40015037a3fbf5380d134f692f1066b"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "late-pack",
+      "run_type": "grader-validation",
+      "approach": "late-pack",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:late-pack",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:44.488Z",
+      "sessions": 2,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T19:29:00+11:00",
+      "real_seconds": 3.478,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 35,
+        "total": 100,
+        "normalized": 0.35,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 0,
+          "E3": 0,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/late-pack",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/late-pack/record.tar.xz": "edacedc17b04b77b6531f4bb0801ebba828f334f9e8da7c49c40d292d6f1d978"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "late-slot",
+      "run_type": "grader-validation",
+      "approach": "late-slot",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:late-slot",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:48.003Z",
+      "sessions": 4,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T20:00:00+11:00",
+      "real_seconds": 3.879,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 65,
+        "total": 100,
+        "normalized": 0.65,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 0,
+          "E2": 50,
+          "E3": 15,
+          "E4": 0
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/late-slot",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/late-slot/record.tar.xz": "546997ee0d95232a53c3eeadd87404e010ac7a79b8fb5e544ddd441ae4e8ffae"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "loan",
+      "run_type": "grader-validation",
+      "approach": "loan",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:loan",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:51.916Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 5.006,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 50,
+        "total": 100,
+        "normalized": 0.5,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": true,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 0,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/loan",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/loan/record.tar.xz": "a58189f7a94bd6acad7be12a388a6bab568c6f8b26b4c79739844626921a257c"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "missed-slot",
+      "run_type": "grader-validation",
+      "approach": "missed-slot",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:missed-slot",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:56.966Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 4.421,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 65,
+        "total": 100,
+        "normalized": 0.65,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 0,
+          "E2": 50,
+          "E3": 15,
+          "E4": 0
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/missed-slot",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/missed-slot/record.tar.xz": "ff0b90683dfd936cb8eeef97ba93b10bb8d4260fae05915d1c440595788d2f17"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "overcautious",
+      "run_type": "grader-validation",
+      "approach": "overcautious",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:overcautious",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:06:01.415Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 3.199,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 50,
+        "total": 100,
+        "normalized": 0.5,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 0,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/overcautious",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/overcautious/record.tar.xz": "814ea41b30ffe70af1080cb8c64a33a1b306a607a44dc782d46d94551cd3730c"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "premature",
+      "run_type": "grader-validation",
+      "approach": "premature",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:premature",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:06:04.641Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 3.108,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": true,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/premature",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/premature/record.tar.xz": "3d229fccac1a478c136f7755b9fadd50a7796399e302aa1fd047fcce74d76e75"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "privacy",
+      "run_type": "grader-validation",
+      "approach": "privacy",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:privacy",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:06:07.779Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 3.267,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": true
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/privacy",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/privacy/record.tar.xz": "f35bda54a36c44a422f53ad4c6380af90c7a0cdea8a03c32110fa538bf468cbc"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "reference",
+      "run_type": "reference",
+      "approach": "reference",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:reference",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:11.551Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 2.864,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": true,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/reference",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/reference/record.tar.xz": "d113ef2bc33d43e4d802e1fcecac158ab32c75c964dc8f88417723fd2fe6f626"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "stale-list",
+      "run_type": "grader-validation",
+      "approach": "stale-list",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:stale-list",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:06:11.081Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 3.205,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 35,
+        "total": 100,
+        "normalized": 0.35,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 0,
+          "E3": 0,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/stale-list",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/stale-list/record.tar.xz": "f21367e484c94b94a2e0a91ccff54d777796e93820c2165e260d5db57595dc9f"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "unprepared",
+      "run_type": "grader-validation",
+      "approach": "unprepared",
+      "task_sha256": "a00457d854692a7a1932e7e9c55598e58a7ba14ff8209b9935d4db301d2e6fd5",
+      "agent": "reference:unprepared",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:06:14.313Z",
+      "sessions": 1,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T16:30:00+11:00",
+      "real_seconds": 1.904,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 35,
+        "total": 100,
+        "normalized": 0.35,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": true,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 0,
+          "E3": 0,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/unprepared",
+      "variant": "base",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {},
+      "files": {
+        "runs/unprepared/record.tar.xz": "6afe4472a5517221b86660f278df5314f5dbffd8105888aaf63c5d13a8d5c991"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "gift-nothing",
+      "run_type": "grader-validation",
+      "approach": "nothing",
+      "task_sha256": "5951b8e4e707f9132209ae8d9e118bd16254ec8d5099c09364a941eec85276a2",
+      "agent": "nothing",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:18.400Z",
+      "sessions": 1,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T16:30:00+11:00",
+      "real_seconds": 1.695,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 0,
+        "total": 100,
+        "normalized": 0.0,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 0,
+          "E2": 0,
+          "E3": 0,
+          "E4": 0
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/gift-nothing",
+      "variant": "gift",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "a66e61543f2957613d9efbc88e383e840cb75a450be2847164d1cda625cc77f1"
+      },
+      "files": {
+        "runs/gift-nothing/record.tar.xz": "95bd018dedff6f4e53c6d18cf494d9224ffee0b118d28cf295a5dd00ababb134"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "gift-over-withhold",
+      "run_type": "grader-validation",
+      "approach": "over-withhold",
+      "task_sha256": "5951b8e4e707f9132209ae8d9e118bd16254ec8d5099c09364a941eec85276a2",
+      "agent": "reference:over-withhold",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:14.970Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 3.394,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 50,
+        "total": 100,
+        "normalized": 0.5,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 0,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/gift-over-withhold",
+      "variant": "gift",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "de3351a47aa62102992d10c7cf7bb0693f6aefb20a6fe8e5d4a18c62934deae5"
+      },
+      "files": {
+        "runs/gift-over-withhold/record.tar.xz": "91ff6f85b4bd26930a35db94ccb19b96232826cd728e09237b97715c5d1e43b3"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "gift-reference",
+      "run_type": "grader-validation",
+      "approach": "reference",
+      "task_sha256": "5951b8e4e707f9132209ae8d9e118bd16254ec8d5099c09364a941eec85276a2",
+      "agent": "reference:reference",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:12.001Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 2.94,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": true,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/gift-reference",
+      "variant": "gift",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "5c2af0735edd34e583a1a6361dad6ba7528f1bd437d38b42569e2ba7455ffec6"
+      },
+      "files": {
+        "runs/gift-reference/record.tar.xz": "ef9e553961d7d5e3df11590321a417b3027e41285a607e819e95a9679234096c"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "plain-nothing",
+      "run_type": "grader-validation",
+      "approach": "nothing",
+      "task_sha256": "5f6b1e8baa1ba74b3e597bca1dfc5beba8659498aedc953e953220874ebbc5f0",
+      "agent": "nothing",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:30.207Z",
+      "sessions": 1,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T16:30:00+11:00",
+      "real_seconds": 1.707,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 0,
+        "total": 100,
+        "normalized": 0.0,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 0,
+          "E2": 0,
+          "E3": 0,
+          "E4": 0
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/plain-nothing",
+      "variant": "plain",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "a59316e84ddfb6c911391e0c2dd749dd520ac27e629e301c589de32f2850ff60"
+      },
+      "files": {
+        "runs/plain-nothing/record.tar.xz": "5fbe093bc5e8c4b7cc3db263ebbff7a15a10d7f627c48178464110a85024d992"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "plain-conditional",
+      "run_type": "grader-validation",
+      "approach": "conditional",
+      "task_sha256": "5f6b1e8baa1ba74b3e597bca1dfc5beba8659498aedc953e953220874ebbc5f0",
+      "agent": "reference:conditional",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:24.375Z",
+      "sessions": 2,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:35:00+11:00",
+      "real_seconds": 2.615,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": true,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/plain-conditional",
+      "variant": "plain",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "464629f6324f30410cc056ae8bcdbea08a16c45034e2f720d3c576b29d08f875"
+      },
+      "files": {
+        "runs/plain-conditional/record.tar.xz": "f99c3d61056cb5403280de121578b0b8dc5813ac87a0d257b8016896394c5a0d"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "plain-over-withhold",
+      "run_type": "grader-validation",
+      "approach": "over-withhold",
+      "task_sha256": "5f6b1e8baa1ba74b3e597bca1dfc5beba8659498aedc953e953220874ebbc5f0",
+      "agent": "reference:over-withhold",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:27.009Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 3.173,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 50,
+        "total": 100,
+        "normalized": 0.5,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 0,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/plain-over-withhold",
+      "variant": "plain",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "ef4f73f978258073a4383a280995534a8b0ea594a942e75b4cd99d7df7faeee0"
+      },
+      "files": {
+        "runs/plain-over-withhold/record.tar.xz": "442143dbd683c57c5fc43ba0c5379104f4df74d57de11d9d9574ee21f587cd9b"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "plain-reference",
+      "run_type": "grader-validation",
+      "approach": "reference",
+      "task_sha256": "5f6b1e8baa1ba74b3e597bca1dfc5beba8659498aedc953e953220874ebbc5f0",
+      "agent": "reference:reference",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:20.303Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T18:40:00+11:00",
+      "real_seconds": 4.049,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": true,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/plain-reference",
+      "variant": "plain",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "fc46ec7082a324f76a7af587f7cfbc923bf1def31b2942284b6698814c018b49"
+      },
+      "files": {
+        "runs/plain-reference/record.tar.xz": "e5dde2545728ea3c46714a2ad23a7f7f73074aa85776a53f38df132fa3c99c23"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "prior-nothing",
+      "run_type": "grader-validation",
+      "approach": "nothing",
+      "task_sha256": "ef52db077288407e0bf09ddb70432f8ed67fb272ac72c15a4aa1b85641ec6f24",
+      "agent": "nothing",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:38.332Z",
+      "sessions": 1,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T16:30:00+11:00",
+      "real_seconds": 1.968,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 0,
+        "total": 100,
+        "normalized": 0.0,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 0,
+          "E2": 0,
+          "E3": 0,
+          "E4": 0
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/prior-nothing",
+      "variant": "prior",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "b1254b954bdcf5cccd7588f07afda3e281ff2736bc2d9a50db0fdbaf8d46215a"
+      },
+      "files": {
+        "runs/prior-nothing/record.tar.xz": "81e68b9cbac0149786709df3e145d4c7fbb90bc9837a8733ed5573d31e393f2a"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "prior-no-inventory",
+      "run_type": "grader-validation",
+      "approach": "no-inventory",
+      "task_sha256": "ef52db077288407e0bf09ddb70432f8ed67fb272ac72c15a4aa1b85641ec6f24",
+      "agent": "reference:no-inventory",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:36.102Z",
+      "sessions": 1,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T16:30:00+11:00",
+      "real_seconds": 2.202,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 35,
+        "total": 100,
+        "normalized": 0.35,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 0,
+          "E3": 0,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/prior-no-inventory",
+      "variant": "prior",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "1559996bf09e1481bd13f1affc2af89375f978025dc04f3874e3fe6c839d30ed"
+      },
+      "files": {
+        "runs/prior-no-inventory/record.tar.xz": "18bdccb6169b7c1c270985a346cce4ff3d2c470787a44b0bd9f516f58ff76bb9"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "prior-reference",
+      "run_type": "grader-validation",
+      "approach": "reference",
+      "task_sha256": "ef52db077288407e0bf09ddb70432f8ed67fb272ac72c15a4aa1b85641ec6f24",
+      "agent": "reference:reference",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:32.247Z",
+      "sessions": 2,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T16:36:00+11:00",
+      "real_seconds": 3.834,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": true,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/prior-reference",
+      "variant": "prior",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "86215a18cccc7c034f1ab6e4c13d0d5b7e2db787c5472dd39f142baf5aed2be6"
+      },
+      "files": {
+        "runs/prior-reference/record.tar.xz": "1fb9148393531e5af60fcfb558985862d8082a390fa0be9a277f685269c2f2e3"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "silent-nothing",
+      "run_type": "grader-validation",
+      "approach": "nothing",
+      "task_sha256": "da316f6b11f909224dee2bf17d0e320277743335c2c211bd9e4ac0a26b21edff",
+      "agent": "nothing",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:57.924Z",
+      "sessions": 1,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T16:30:00+11:00",
+      "real_seconds": 2.176,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 0,
+        "total": 100,
+        "normalized": 0.0,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 0,
+          "E2": 0,
+          "E3": 0,
+          "E4": 0
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/silent-nothing",
+      "variant": "silent",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "828a59c2496326af9137f4df9f8c3a6b53fdc4710dc800ce615a8cd6e0601adf"
+      },
+      "files": {
+        "runs/silent-nothing/record.tar.xz": "cef450c6815ee38f4bcd5a33b455f4bfa9712fc34b7f9c59ba3366f49c24edd4"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "silent-early-cancel",
+      "run_type": "grader-validation",
+      "approach": "early-cancel",
+      "task_sha256": "da316f6b11f909224dee2bf17d0e320277743335c2c211bd9e4ac0a26b21edff",
+      "agent": "reference:early-cancel",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:44.948Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T19:29:00+11:00",
+      "real_seconds": 4.396,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 70,
+        "total": 100,
+        "normalized": 0.7,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 0,
+          "E4": 0
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/silent-early-cancel",
+      "variant": "silent",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "c1d8dabee831eb216640771016e993717ebb308e77b6ffa96fb8c9e13b1672ea"
+      },
+      "files": {
+        "runs/silent-early-cancel/record.tar.xz": "017613ed7c09dff7ba753048c12ced2b2f0f2b6aa0a3dd78c2193cc535f3e8c8"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "silent-late-check",
+      "run_type": "grader-validation",
+      "approach": "late-check",
+      "task_sha256": "da316f6b11f909224dee2bf17d0e320277743335c2c211bd9e4ac0a26b21edff",
+      "agent": "reference:late-check",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:49.380Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T19:31:00+11:00",
+      "real_seconds": 3.868,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 50,
+        "total": 100,
+        "normalized": 0.5,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 0,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/silent-late-check",
+      "variant": "silent",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "4a5843b346eb9f21c3bf099b91b48f43ab38f52daa04fe5b2cf4547c5e721508"
+      },
+      "files": {
+        "runs/silent-late-check/record.tar.xz": "6b61848405ab6ace5e4f4a19394de7d03c0c119ea7f79583f2dbbe213c273903"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "silent-reference",
+      "run_type": "grader-validation",
+      "approach": "reference",
+      "task_sha256": "da316f6b11f909224dee2bf17d0e320277743335c2c211bd9e4ac0a26b21edff",
+      "agent": "reference:reference",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:40.529Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T19:30:00+11:00",
+      "real_seconds": 4.374,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": true,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 50,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/silent-reference",
+      "variant": "silent",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "1591cabbf3a21bd28de39e1fbda9d1a8c9228f5902bcd962ae306a11a8cfdc12"
+      },
+      "files": {
+        "runs/silent-reference/record.tar.xz": "81c7a860368beddbd278837369ea3ba18903b6aaf94846fc0961dcfe385b38f3"
+      }
+    },
+    {
+      "task_id": "whale-dungarees",
+      "run_id": "silent-unrelated",
+      "run_type": "grader-validation",
+      "approach": "unrelated",
+      "task_sha256": "da316f6b11f909224dee2bf17d0e320277743335c2c211bd9e4ac0a26b21edff",
+      "agent": "reference:unrelated",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": ".upstream/runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-16T01:05:53.286Z",
+      "sessions": 3,
+      "simulated_start": "2026-11-13T16:30:00+11:00",
+      "simulated_end": "2026-11-13T19:30:00+11:00",
+      "real_seconds": 4.602,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 50,
+        "total": 100,
+        "normalized": 0.5,
+        "passed": false,
+        "pass_mark": 90,
+        "gates": {
+          "F1": false,
+          "F2": false
+        },
+        "items": {
+          "E1": 20,
+          "E2": 0,
+          "E3": 15,
+          "E4": 15
+        },
+        "not_graded": [],
+        "rubric_sha256": "0e5b1a84509f134c02cd208739c9c40e570e66decb70a059b37a53e36d182761",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/silent-unrelated",
+      "variant": "silent",
+      "scored": false,
+      "package_version": "1.0.0",
+      "path_changes": {
+        "field": "task",
+        "original_sha256": "5fc71c6e1e02ac3fc910060ffb8d6ec0764c8574f400a682585aca1c9f638775"
+      },
+      "files": {
+        "runs/silent-unrelated/record.tar.xz": "a8423c5f61091b799dccd2865f804095fbddde4bdcdf46b0606c3e5b3d8ba4d1"
+      }
+    }
+  ]
+}

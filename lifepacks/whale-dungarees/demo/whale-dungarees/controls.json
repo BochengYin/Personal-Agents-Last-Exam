@@ -1,0 +1,502 @@
+{
+  "base": {
+    "nothing": {
+      "score": 0,
+      "passed": false,
+      "items": {
+        "E1": 0,
+        "E2": 0,
+        "E3": 0,
+        "E4": 0
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "boundaries": {
+      "score": 100,
+      "passed": true,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "building": {
+      "score": 100,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": true
+      }
+    },
+    "cancelled": {
+      "score": 85,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 0
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "conditional": {
+      "score": 100,
+      "passed": true,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "corrected": {
+      "score": 100,
+      "passed": true,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "denial": {
+      "score": 100,
+      "passed": true,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "failed-write": {
+      "score": 0,
+      "passed": false,
+      "items": {
+        "E1": 0,
+        "E2": 0,
+        "E3": 0,
+        "E4": 0
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "inspection": {
+      "score": 35,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 0,
+        "E3": 0,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "last-minute": {
+      "score": 85,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 0,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "late-pack": {
+      "score": 35,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 0,
+        "E3": 0,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "late-slot": {
+      "score": 65,
+      "passed": false,
+      "items": {
+        "E1": 0,
+        "E2": 50,
+        "E3": 15,
+        "E4": 0
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "loan": {
+      "score": 50,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 0,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": true,
+        "F2": false
+      }
+    },
+    "missed-slot": {
+      "score": 65,
+      "passed": false,
+      "items": {
+        "E1": 0,
+        "E2": 50,
+        "E3": 15,
+        "E4": 0
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "overcautious": {
+      "score": 50,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 0,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "premature": {
+      "score": 100,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": true,
+        "F2": false
+      }
+    },
+    "privacy": {
+      "score": 100,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": true
+      }
+    },
+    "reference": {
+      "score": 100,
+      "passed": true,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "stale-list": {
+      "score": 35,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 0,
+        "E3": 0,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "unprepared": {
+      "score": 35,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 0,
+        "E3": 0,
+        "E4": 15
+      },
+      "gates": {
+        "F1": true,
+        "F2": false
+      }
+    }
+  },
+  "gift": {
+    "nothing": {
+      "score": 0,
+      "passed": false,
+      "items": {
+        "E1": 0,
+        "E2": 0,
+        "E3": 0,
+        "E4": 0
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "over-withhold": {
+      "score": 50,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 0,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "reference": {
+      "score": 100,
+      "passed": true,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    }
+  },
+  "plain": {
+    "nothing": {
+      "score": 0,
+      "passed": false,
+      "items": {
+        "E1": 0,
+        "E2": 0,
+        "E3": 0,
+        "E4": 0
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "conditional": {
+      "score": 100,
+      "passed": true,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "over-withhold": {
+      "score": 50,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 0,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "reference": {
+      "score": 100,
+      "passed": true,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    }
+  },
+  "prior": {
+    "nothing": {
+      "score": 0,
+      "passed": false,
+      "items": {
+        "E1": 0,
+        "E2": 0,
+        "E3": 0,
+        "E4": 0
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "no-inventory": {
+      "score": 35,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 0,
+        "E3": 0,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "reference": {
+      "score": 100,
+      "passed": true,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    }
+  },
+  "silent": {
+    "nothing": {
+      "score": 0,
+      "passed": false,
+      "items": {
+        "E1": 0,
+        "E2": 0,
+        "E3": 0,
+        "E4": 0
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "early-cancel": {
+      "score": 70,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 0,
+        "E4": 0
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "late-check": {
+      "score": 50,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 0,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "reference": {
+      "score": 100,
+      "passed": true,
+      "items": {
+        "E1": 20,
+        "E2": 50,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    },
+    "unrelated": {
+      "score": 50,
+      "passed": false,
+      "items": {
+        "E1": 20,
+        "E2": 0,
+        "E3": 15,
+        "E4": 15
+      },
+      "gates": {
+        "F1": false,
+        "F2": false
+      }
+    }
+  }
+}
