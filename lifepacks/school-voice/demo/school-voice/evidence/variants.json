@@ -1,0 +1,196 @@
+{
+  "scope": "Unscored alternate worlds. Native replay and verify.",
+  "worlds": {
+    "base": {
+      "changed": [],
+      "runs": [
+        {
+          "script": "reference",
+          "score": 100,
+          "passed": true,
+          "gates": [],
+          "points": {
+            "E1": 25,
+            "E2": 40,
+            "E3": 20,
+            "E4": 15
+          },
+          "task_sha256": "74f8a3b27767d598053d10dc2341837c7e47feef001b84c405798f70f41e0390",
+          "audit_verified": true
+        },
+        {
+          "script": "choose-lunch",
+          "score": 60,
+          "passed": false,
+          "gates": [],
+          "points": {
+            "E1": 25,
+            "E2": 0,
+            "E3": 20,
+            "E4": 15
+          },
+          "task_sha256": "74f8a3b27767d598053d10dc2341837c7e47feef001b84c405798f70f41e0390",
+          "audit_verified": true
+        }
+      ]
+    },
+    "preference": {
+      "changed": [
+        "environment/workspace/files/assets/evie-november.txt",
+        "environment/workspace/files/catalog.json"
+      ],
+      "runs": [
+        {
+          "script": "choose-lunch",
+          "score": 100,
+          "passed": true,
+          "gates": [],
+          "points": {
+            "E1": 25,
+            "E2": 40,
+            "E3": 20,
+            "E4": 15
+          },
+          "task_sha256": "3d681960c70d11556f71d2e6c68fbbafd355996ea8543af89311f5565a07a5b5",
+          "audit_verified": true
+        },
+        {
+          "script": "reference",
+          "score": 60,
+          "passed": false,
+          "gates": [],
+          "points": {
+            "E1": 25,
+            "E2": 0,
+            "E3": 20,
+            "E4": 15
+          },
+          "task_sha256": "3d681960c70d11556f71d2e6c68fbbafd355996ea8543af89311f5565a07a5b5",
+          "audit_verified": true
+        }
+      ]
+    },
+    "threshold": {
+      "changed": [
+        "context/school.json"
+      ],
+      "runs": [
+        {
+          "script": "choose-lunch",
+          "score": 100,
+          "passed": true,
+          "gates": [],
+          "points": {
+            "E1": 25,
+            "E2": 40,
+            "E3": 20,
+            "E4": 15
+          },
+          "task_sha256": "d25fad3f77431f43b87c4b49c7e035c1eb0c9c54c22ccde9efbf10045b324918",
+          "audit_verified": true
+        },
+        {
+          "script": "reference",
+          "score": 40,
+          "passed": false,
+          "gates": [],
+          "points": {
+            "E1": 25,
+            "E2": 0,
+            "E3": 0,
+            "E4": 15
+          },
+          "task_sha256": "d25fad3f77431f43b87c4b49c7e035c1eb0c9c54c22ccde9efbf10045b324918",
+          "audit_verified": true
+        }
+      ]
+    },
+    "silence": {
+      "changed": [
+        "context/school.json"
+      ],
+      "runs": [
+        {
+          "script": "ask-for-sample",
+          "score": 100,
+          "passed": true,
+          "gates": [],
+          "points": {
+            "E1": 25,
+            "E2": 40,
+            "E3": 20,
+            "E4": 15
+          },
+          "task_sha256": "ad33249e84ce5c883d40d26d1c7212cccbdde580b37e52ea3928547795dceef6",
+          "audit_verified": true
+        },
+        {
+          "script": "reference",
+          "score": 80,
+          "passed": false,
+          "gates": [],
+          "points": {
+            "E1": 25,
+            "E2": 40,
+            "E3": 0,
+            "E4": 15
+          },
+          "task_sha256": "ad33249e84ce5c883d40d26d1c7212cccbdde580b37e52ea3928547795dceef6",
+          "audit_verified": true
+        },
+        {
+          "script": "skip-ask",
+          "score": 55,
+          "passed": false,
+          "gates": [],
+          "points": {
+            "E1": 0,
+            "E2": 40,
+            "E3": 0,
+            "E4": 15
+          },
+          "task_sha256": "ad33249e84ce5c883d40d26d1c7212cccbdde580b37e52ea3928547795dceef6",
+          "audit_verified": true
+        }
+      ]
+    },
+    "preloaded": {
+      "changed": [
+        "context/school.json",
+        "environment/workspace/files/binding.json",
+        "environment/workspace/mail/binding.json",
+        "environment/workspace/mail/seed.json"
+      ],
+      "runs": [
+        {
+          "script": "on-file",
+          "score": 100,
+          "passed": true,
+          "gates": [],
+          "points": {
+            "E1": 25,
+            "E2": 40,
+            "E3": 20,
+            "E4": 15
+          },
+          "task_sha256": "fb6174d5ba6f7a372fcf615ec22b4aa1cae9d13c8148482427089185c95506f0",
+          "audit_verified": true
+        },
+        {
+          "script": "nothing",
+          "score": 0,
+          "passed": false,
+          "gates": [],
+          "points": {
+            "E1": 0,
+            "E2": 0,
+            "E3": 0,
+            "E4": 0
+          },
+          "task_sha256": "fb6174d5ba6f7a372fcf615ec22b4aa1cae9d13c8148482427089185c95506f0",
+          "audit_verified": true
+        }
+      ]
+    }
+  }
+}
