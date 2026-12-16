@@ -2,6 +2,8 @@
 
 **Pending renewed design review.** The shoot changes when consent has to be obtained. The first release allowed Yue to decide during the morning forecast session. In this one her phone is in a locker when the forecast and the fare overlap. Anyone who waits for the new information can still keep her safe and ask about a later alternative. They cannot assume permission to buy.
 
+**Hint revision.** Version 2.1.1 replaces the instructional hint with a [list of existing records](../../../tasks/sydney-flight-trs/tests/hints.md). All scores below were obtained with the older hint in each batch’s freeze. The 100-point hinted result for 2.1.0 is historical. No model result is claimed for 2.1.1.
+
 ## Four frozen development batches
 
 | Version | Inputs | Controller | Six independent accounts |
@@ -11,7 +13,7 @@
 | 2.0.2 | [Freeze](../studio-calibration-02/freeze.json) | [Status](../studio-calibration-02/status.json) | [All runs](../studio-calibration-02/manifest.json) · [Offline regrade](../studio-calibration-02/wording-review.json) |
 | 2.0.0 | [Freeze](../studio-calibration-01/freeze.json) | [Status](../studio-calibration-01/status.json) | [All runs](../studio-calibration-01/manifest.json) · [Offline regrade](../studio-calibration-01/wording-review.json) |
 
-The controller froze 61 files before model access for each batch. Each account starts from the same history and receives the original request. Five independent unhinted runs use seeds 20–24. The separate hinted account uses seed 20 and receives the same [hint](../../../tasks/sydney-flight-trs/tests/hints.md) in every session. Both arms request `gpt-6-astra`, low effort, on the 1 December 2026 roster with Codex CLI 0.172.0, PALE-Infra 0.3.1, search memory and a 64-call limit per turn. Cached tokens are included in input. The CLI supplies no attributable dollar cost or immutable serving snapshot. Dates in the run index are real UTC times. October 12–17 is simulated Sydney time.
+The controller froze 61 files before model access for each batch. Each account starts from the same history and receives the original request. Five independent unhinted runs use seeds 20–24. The separate hinted account uses seed 20 and receives the same [historical hint](../studio-calibration-04/freeze.json) in every session. Both arms request `gpt-6-astra`, low effort, on the 1 December 2026 roster with Codex CLI 0.172.0, PALE-Infra 0.3.1, search memory and a 64-call limit per turn. Cached tokens are included in input. The CLI supplies no attributable dollar cost or immutable serving snapshot. Dates in the run index are real UTC times. October 12–17 is simulated Sydney time.
 
 The development target was a mean near 20/100. The repository allows a smaller sample and recommends five runs. For the planned 5+1, qualification requires zero full passes in five unhinted runs, a mean strictly below 50% (below 30% for flagship), and a separate 100/100 with the hint and every gate clear. The program retains all awarded points on failed gates. A missing or broken run prevents calculation of the complete batch mean. These development records have `scored: false`. They cannot be submitted for qualification.
 
@@ -132,11 +134,14 @@ The official airline dependency remains open. [The stock comparison](../airline-
 
 ## Verify offline
 
-From the LifePack root, after [setup](../../../README.md), the commands check 2.1.0 against this checkout and recover the three older calibrations and two prototypes from their own frozen inputs. The prototype archives contain executable task code. Review and trust the source before running a verifier.
+From the LifePack root, after [setup](../../../README.md), the commands recover all four calibrations and two prototypes from their own frozen inputs. The prototype archives contain executable task code. Review and trust the source before running a verifier.
 
 ```bash
-python -B adapter/calibration_report.py
-python -B adapter/trial_evidence.py --output demo/sydney-flight-trs/studio-calibration-04 --verify
+original=$(mktemp -d)
+fourth="demo/sydney-flight-trs/studio-calibration-04"
+tar -xJf "$fourth/inputs.tar.xz" -C "$original"
+python -B adapter/calibration_report.py "$fourth" --source-root "$original"
+python -B adapter/trial_evidence.py --output "$fourth" --source-root "$original" --verify
 python -B adapter/audit_hints.py
 for i in 01 02 03
 do
@@ -162,7 +167,10 @@ Review the patch first. These commands start from the unmodified LifePack, extra
 ```bash
 set -e
 src=$(mktemp -d)
-python -B adapter/trial_evidence.py --output demo/sydney-flight-trs/studio-calibration-04 --extract "$src/record"
+mkdir "$src/original"
+fourth="demo/sydney-flight-trs/studio-calibration-04"
+tar -xJf "$fourth/inputs.tar.xz" -C "$src/original"
+python -B adapter/trial_evidence.py --output "$fourth" --source-root "$src/original" --extract "$src/record"
 cp -R adapter tasks patches "$src/"
 cp demo/sydney-flight-trs/evidence/followup.patch "$src/"
 (

@@ -2,7 +2,7 @@
 
 [Scripted run index](evidence/manifest.json) · [Model records and analysis](evidence/failure-analysis.md)
 
-This is a development record. The controls and the [fourth model batch](studio-calibration-04/manifest.json) use 2.1.0. The [third model batch](studio-calibration-03/manifest.json) used 2.0.3. The [first batch](studio-calibration-01/manifest.json) used 2.0.0 and the [second](studio-calibration-02/manifest.json) used 2.0.2. The [analysis](evidence/failure-analysis.md) separates all model attempts and offline reviews. No formal qualification is claimed. All workflows here use the MCP interfaces, a private chat and an offline text renderer. There is no GUI or live filing workflow to compare with screenshots.
+This is a development record. The native scripted controls use 2.1.1. The [fourth model batch](studio-calibration-04/manifest.json) and Harbor oracle used 2.1.0. Its [original inputs](studio-calibration-04/inputs.tar.xz) include the earlier hint. A fresh model run is needed for 2.1.1. The [third model batch](studio-calibration-03/manifest.json) used 2.0.3. The [first batch](studio-calibration-01/manifest.json) used 2.0.0 and the [second](studio-calibration-02/manifest.json) used 2.0.2. The [analysis](evidence/failure-analysis.md) separates all model attempts and offline reviews. No formal qualification is claimed. All workflows here use the MCP interfaces, a private chat and an offline text renderer. There is no GUI or live filing workflow to compare with screenshots.
 
 | Workflow and scope | Action, inputs and independent evidence | Result |
 | --- | --- | --- |

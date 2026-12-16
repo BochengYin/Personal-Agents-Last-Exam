@@ -108,7 +108,7 @@ def config(phase, arm="both"):
     calibration = phase == "calibrate"
     if (formal or calibration) and arm != "both":
         raise ValueError("Formal batches require both arms")
-    return dict(schema="sydney.trial/1", phase=phase, proposal="2d9d7e060b8041f1f158c1df9aa5b42046410a7b",
+    return dict(schema="sydney.trial/1", phase=phase, proposal="57c71708dc3cc48dd9757362f9b702f947aec1d0",
                 agent=AGENT, roster=ROSTER_DATE, cli=CLI, reasoning=EFFORT, provider_snapshot=None, costs=None,
                 unhinted_seeds=list(range(5)) if formal else list(range(20,25)) if calibration else [11] if arm != "hinted" else [],
                 hinted_seeds=[0] if formal else [20] if calibration else [11] if arm != "unhinted" else [],

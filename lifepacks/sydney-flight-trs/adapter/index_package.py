@@ -7,7 +7,7 @@ from trial import PALEAIR, CORE, OVERLAY, dependencies
 
 root = Path(__file__).resolve().parents[1]
 dependencies()  # require the exact registry, source trees, CLI and patch
-index = write_manifest(root, os.environ["PALE_RUNTIME"], "sydney-flight-trs", "2.1.0", "0.27.0")
+index = write_manifest(root, os.environ["PALE_RUNTIME"], "sydney-flight-trs", "2.1.1", "0.27.0")
 # The automatic resolver assumes all Apps come from Core. PaleAir instead
 # comes from an open PR plus a separately hashed, local extension.
 pins = {item["id"]: item for item in index["dependencies"]}

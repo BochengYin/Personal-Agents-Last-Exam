@@ -14,6 +14,8 @@ record includes the approval and those two silent turns.
 
 ## Reproduce
 
+The archived oracle predates the records-only hint. For the exact archived replay, use the original checkout at `9fb2cf0` or the [frozen 2.1.0 inputs](../studio-calibration-04/inputs.tar.xz). A fresh stage from HEAD uses the new hint. The offline check below uses the archived inputs.
+
 Run from the LifePack root. Use PALE-Infra's Python environment with PyYAML
 6.0.4 and tzdata 2026.6. Set `INFRA` to that checkout with Core under
 `.upstream/runtime`, and `PALEAIR_REPO` to the #69 checkout. The exact commits
@@ -50,7 +52,9 @@ text renderer and compares the UTF-8 text and all 3,327 original bytes with
 the supplied assets and their catalog hashes.
 
 ```sh
-PYTHONPATH="$INFRA/runner/src:$INFRA/user-sim/src:adapter" python - <<'PY'
+original=$(mktemp -d)
+tar -xJf demo/sydney-flight-trs/studio-calibration-04/inputs.tar.xz -C "$original"
+ORIGINAL="$original" PYTHONPATH="$INFRA/runner/src:$INFRA/user-sim/src:adapter" python - <<'PY'
 import base64, hashlib, json, shutil, tempfile
 from pathlib import Path
 from pale_runner.grading import grade, load_rubric
@@ -59,12 +63,14 @@ from attachment_bridge import render
 from trial import hashes
 from trial_evidence import unpack_run
 
-task = Path("tasks/sydney-flight-trs")
+import os
+root = Path(os.environ["ORIGINAL"])
+task = root / "tasks/sydney-flight-trs"
 proof = Path("demo/sydney-flight-trs/harbor")
 read = lambda path: json.loads(path.read_bytes())
 digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 trial = read(proof / "trial.json")
-index = hashes(Path("."))
+index = hashes(root)
 assert trial["oracle_package_version"] == "2.1.0"
 assert len(index) == trial["oracle_input_count"] == 61
 assert index == trial["oracle_input_sha256"]

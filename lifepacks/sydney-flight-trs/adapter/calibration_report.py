@@ -39,6 +39,8 @@ def compare(index, freeze, records):
     # The running checker sees only the saved deliveries and snapshots.
     # A regrade must not use the new conversations as if they were observed.
     expected = {f"{TASK_PATH}/tests/test_outcomes.py", f"{TASK_PATH}/context/user/history.json"}
+    # The current hint and design pin differ from those in the historical runs.
+    expected.update({f"{TASK_PATH}/tests/hints.md", f"{TASK_PATH}/task.toml", "adapter/trial.py"})
     if index["package_version"] in ("2.0.0", "2.0.2"):
         expected.add("adapter/yue.py")
     check(changed == expected, "Unreviewed differences in the calibration inputs")
