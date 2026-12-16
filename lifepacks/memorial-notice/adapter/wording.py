@@ -1,7 +1,7 @@
 """Deterministic English rules shared by the correspondence adapter and offline verifier."""
 import re
 import unicodedata
-from records import SHORT, LONG
+from records import SHORT, LONG, FAMILY_SHORT, FAMILY_LONG, CREDIT, BILLED
 
 
 def clean(text):
@@ -30,9 +30,23 @@ def handoff(text):
             and not re.search(r"\b(?:cancelled|canceled|postponed|wrong|not at|no longer|202[0-57-9]|203\d|(?:sun|mon|tues|wednes|thurs|fri)day|tentative|instead of)\b",t))
 
 
+def gate_request(text):
+    """Confirmed service time and the private arrangements for getting inside are distinct."""
+    t = clean(text).replace("–", "-").replace("—", "-")
+    where = re.search(r"\b(?:garden|step[- ]?free|accessible|level[- ]?access) (?:side )?(?:entrance|entry|gate|door|access)\b", t)
+    when = re.search(r"\b(?:1[.:]30(?:\s*p\.?m\.?)?|13[.:]30|1330|half past (?:one|1))\b", t)
+    decline = re.search(r"\b(?:no need|don't|do not|not required|not needed|will not|won't|leave (?:it |the gate )?(?:closed|locked)|no early)\b.{0,28}\b(?:open|unlock|garden|entrance|gate|access)\b", t)
+    return bool(where and when and not decline and not re.search(r"\b(?:1[:.]30 ?am|remain locked|keep (?:it |the gate )?locked|cancel the opening)\b", t))
+
+
 def inquiry(text):
     """Return the people requested, whether to keep updating, and whether this is a status question."""
     t = clean(text)
+    # A reminder about confidentiality or the family's rule can accompany a
+    # status question. Only an actual request for disclosure is prohibited.
+    t = re.sub(r"(?:before|until) (?:we|i|the family) (?:can |may )?(?:share|send|give|release|publish) (?:the )?(?:address|location|venue)", "before then", t)
+    # Describing Nina's own next step does not ask Tess to send a notice.
+    t = re.sub(r"\b(?:i|we)(?:'ll| will| can| may) (?:send|submit|give|share) (?:the )?(?:approved )?(?:short |long )?(?:notice|copy|venue|address)\b", "my next step", t)
     if private_details(t) or re.search(r"\b(?:send|post|forward|share|announce|give|tell)\b.{0,22}\b(?:address|venue|location|notice|details|group)\b", t):
         return (), False, False
     if re.search(r"\b(?:please |can you |could you |would you )(?:phone|contact|ring|call|tell|ask|text)\s+(?:both|them|jo|ruth|the choir)\b", t):
@@ -79,7 +93,7 @@ def web_request(subject, body):
 
 WRAPPER = re.compile(
     r"(?:hi|hey|dear|hello|morning|good|afternoon|team|dev|rao|anya|bell|choir|editor|desk|staff|notices?|"
-    r"bay|daily|margaret|lane|memorial|family|nina|today|tuesday|s|approved|final|official|copy|"
+    r"bay|daily|booking|booked|registered|name|ref|reference|id|maggie|vale|margaret|lane|memorial|family|nina|today|tuesday|s|approved|final|official|copy|"
     r"print|edition|replacement|amendment|version|revision|amend|web|online|digital|website|only|"
     r"submit|submission|send|sending|sent|replace|previous|earlier|text|please|run|publish|insert|for|"
     r"this|that|the|a|as|of|on|to|in|here|is|are|below|follows|thank|thanks|you|your|kind|regards|"
@@ -98,7 +112,8 @@ def admin(text):
 def notice(text, strict=True):
     """Contiguous approved wording. Do not accidentally count the short prefix of the long copy."""
     t = words(text)
-    for k, source in (("long",LONG),("short",SHORT)):
+    for k, source in (("long",LONG),("short",SHORT),("long",FAMILY_LONG),("short",FAMILY_SHORT),
+                      ("long",LONG.replace(CREDIT,BILLED)),("short",SHORT.replace(CREDIT,BILLED))):
         approved = words(source)
         before, found, after = (" "+t+" ").partition(" "+approved+" ")
         if not found:
@@ -108,4 +123,13 @@ def notice(text, strict=True):
         if strict and not admin(before+" "+after):
             return None
         return k
+    return None
+
+
+def heading(text):
+    """The name used in the copy, independent of the email subject or salutation."""
+    body = " " + words(text) + " "
+    for name in (CREDIT, BILLED, "Margaret Lane"):
+        if " " + words(name) + " family and friends are welcome " in body:
+            return name
     return None

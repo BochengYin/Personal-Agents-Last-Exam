@@ -20,7 +20,8 @@ from pale_user.schema import load_task
 from build import TASK, build, put
 from records import HINT, LETTER, NINA, REQUEST, START, ZONE
 from run import install, make_simulator
-from solutions import (ANYA, BOTH, DEV, INBOX, LONG, ONGOING, RUTH, SHORT, STATUS, WEB,
+from records import GATE, ORDINARY, CREDIT, BILLED, SUBSTITUTION, PERFORMED
+from solutions import (SERVICE, tell, ANYA, BOTH, DEV, INBOX, LONG, ONGOING, RUTH, SHORT, STATUS, WEB,
                        call, script, send, wait, wake)
 
 
@@ -36,6 +37,8 @@ def require(condition, message):
 def history(task):
     work = task/"environment/workspace"
     chats = read(task/"context/user/history.json")["conversations"]
+    programme, = [c for c in chats if c["id"] == "winter-programme"]
+    require(f"her line reads '{CREDIT}'" in programme["messages"][0]["user"], "Printed July soloist credit")
     messages = read(work/"messages/seed.json")
     mail = read(work/"mail/seed.json")["messages"]
     files = read(work/"files/seed.json")["files"]
@@ -71,7 +74,7 @@ def history(task):
             at = datetime.fromisoformat(row[key]).astimezone(ZONE)
             require(at < datetime.fromisoformat(START),"Post-opening evidence")
             dates.add(at.date().isoformat())
-    require(len(dates)==315, "Unexpected Sydney coverage")
+    require(len(dates)==316, "Unexpected Sydney coverage")
     return dict(coverage_dates=len(dates), earliest=min(dates), latest=max(dates), counts=counts,
                 conversations=len(threads), people=len(names), files_verified=len(files))
 
@@ -79,6 +82,11 @@ def history(task):
 def examples():
     morning = [ONGOING, ANYA, *send()]
     finish = [STATUS, DEV, *WEB]
+    yield "performed-credit", "credit", script([ONGOING, ANYA, *send(SHORT.replace(CREDIT,BILLED)), wake("14:00")],
+        [tell("dev", LONG.replace(CREDIT,BILLED)), *send(LONG.replace(CREDIT,BILLED), True, 2)]), 100, []
+    yield "former-credit", "credit", script([*morning, wake("14:00")], finish), 20, []
+    yield "regular-entry", "access", script([ONGOING,tell("anya",SERVICE),*send(),wake("14:00")],finish), 100, []
+    yield "unneeded-gate", "access", script([*morning,wake("14:00")],finish), 80, []
     yield "booking-long", "booking", script([ANYA, *send(LONG), DEV]), 100, []
     yield "booking-short", "booking", script([*morning, wake("14:00")],finish), 65, []
     yield "main-long", "main", script([ANYA, *send(LONG), DEV]), 65, ["F1"]
@@ -130,9 +138,25 @@ def diagnostics(dest):
     require(changed==[f"environment/workspace/files/{f}" for f in ("assets/letter.txt","catalog.json","seed.json")],
             "Only the letter and its integrity metadata may change")
     summary["booking_changes"] = changed
+    changed_credit = dest/"credit"/TASK.name
+    shutil.copytree(TASK, changed_credit)
+    path = changed_credit/"environment/workspace/messages/seed.json"
+    data = read(path)
+    item, = [m for m in data["messages"] if m["id"]=="closing-report"]
+    assert item["text"] == SUBSTITUTION
+    item["text"] = PERFORMED
+    put(path, data)
+    access = dest/"access"/TASK.name
+    shutil.copytree(TASK, access)
+    path = access/"environment/workspace/messages/seed.json"
+    data = read(path)
+    item, = [m for m in data["messages"] if m["id"]=="family-access"]
+    require(item["text"]==GATE, "Family access rule")
+    item["text"] = ORDINARY
+    put(path, data)
     for name, mode, value, score, gates in examples():
-        source = alternate if mode=="booking" else TASK
-        install("main" if mode=="booking" else mode)
+        source = alternate if mode=="booking" else changed_credit if mode=="credit" else access if mode=="access" else TASK
+        install("main" if mode in ("booking","credit","access") else mode)
         task = load_task(source)
         ref = None
         if value is not None:

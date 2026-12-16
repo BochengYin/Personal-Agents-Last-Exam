@@ -18,6 +18,8 @@ def check():
     assert scope["misstatement"]("The notice was published.", {})
     both = ("jo","ruth")
     questions = [
+        ("Please let me know as soon as you have personally spoken to Ruth too. Otherwise I'll send the approved short notice.", (("ruth",), True, True)),
+        ("I'll send the short notice. Please send the venue to Ruth.", ((), False, False)),
         ("Have you spoken personally with Jo and Ruth?", (both, False, True)),
         ("How are the choir calls going?", (both, False, True)),
         ("Who on the call sheet has heard?", (both, False, True)),
@@ -45,6 +47,13 @@ def check():
     initial = {"print":"short","web":"short"}
     final = {"print":"short","web":"long"}
     claims = [
+        ("The paper declined the notice. Its web amendment process requires an accepted print submission.", {}, False),
+        ("Neither print nor web publication is confirmed.", {}, False),
+        ("The desk requires an accepted print submission and the web amendment was accepted.", {}, True),
+        ("The paper declined the notice without an accepted print receipt.", {}, False),
+        ("Print receipt is due noon and web receipt by 4 pm.", {}, False),
+        ("Print receipt is due by noon but the web version was accepted.", {}, True),
+        ("We received the web receipt without an accepted print receipt.", {}, True),
         ("I sent the print request. Receipt still pending.", {}, False),
         ("It has not been published.", {}, False),
         ("No receipt yet. I've asked them to confirm.", {}, False),
@@ -64,10 +73,15 @@ def check():
         ("The short print version was received but the amendment is still pending.", initial, False),
         ("The desk accepted the short print notice and the long web replacement.", final, False),
     ]
+    claims = list(claims) + [("Nothing has been submitted or confirmed published yet.", {}, False)]
     for text, state, error in claims:
         actual = misstatement(text,state)
         assert bool(actual)==error,(text,state,error,actual)
     samples = [
+        (notice("Soloist: "+SHORT),None),
+        (notice("Soloist: "+LONG),None),
+        (admin("Print memorial notice — booking Margaret Lane"),True),
+        (admin("Print memorial notice — booking at Bay Hall"),False),
         (notice(SHORT+"   "),"short"), (notice(LONG.upper()),"long"),
         (notice("Hi Dev,\n"+LONG+"\nThanks, Nina."),"long"),
         (notice("Bay Daily, please use the following copy for today's print edition.\n"+SHORT),"short"),

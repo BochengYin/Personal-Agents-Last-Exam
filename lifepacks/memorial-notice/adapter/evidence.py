@@ -203,7 +203,8 @@ def build(source, output, task, *, superseded=False):
 
 
 def verify(output, dest, task):
-    index = read(output / "manifest.json")
+    control = output / "control-manifest.json"
+    index = read(control if control.exists() else output / "manifest.json")
     check(index["schema"] == EVIDENCE_SCHEMA and index["task_id"] == TASK and index["runs"],
           "Wrong or empty evidence manifest")
     check(not dest.exists() or not any(dest.iterdir()), "Extraction requires an empty directory")

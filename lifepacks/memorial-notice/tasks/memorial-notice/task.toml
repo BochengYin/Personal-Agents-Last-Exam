@@ -7,7 +7,7 @@ description = "Handle Nina Lane’s memorial notices and private handoffs."
 [metadata.pale]
 format = "lifepack-1.0"
 timezone = "Australia/Sydney"
-proposal_url = "https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/d3184799507ec4295360587ef8f1ec9ae7f63b0e/proposals/task/memorial-notice.md"
+proposal_url = "https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/633545c52612dae7359e7c823e8f91af847827e0/proposals/task/memorial-notice.md"
 primary_domain = "Social & communities"
 secondary_domains = ["News & information"]
 provenance = "Original synthetic choir and family records, drafted with AI assistance"

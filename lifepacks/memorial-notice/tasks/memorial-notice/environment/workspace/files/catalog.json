@@ -54,7 +54,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "content-edca77a450a9cc5962ad9fe92115d40df3a3d3c66563d8c1bc8a5cbbdd1fc9cd",
+      "asset_id": "content-467b8f685ab2484ff4cadc9fdbf055b8ea7072e224603badd03774eb5e5e3437",
       "scope": {
         "level": "task",
         "app_id": "files",
@@ -76,8 +76,8 @@
         "status": "ready"
       },
       "integrity": {
-        "bytes": 278,
-        "sha256": "edca77a450a9cc5962ad9fe92115d40df3a3d3c66563d8c1bc8a5cbbdd1fc9cd"
+        "bytes": 285,
+        "sha256": "467b8f685ab2484ff4cadc9fdbf055b8ea7072e224603badd03774eb5e5e3437"
       },
       "storage": {
         "adapter": "storage.file",

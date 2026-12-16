@@ -8,14 +8,14 @@ sessions:
   - call: messages.send
     arguments:
       conversation_id: anya-private
-      text: Margaret Lane. Family and friends are welcome to remember her on Saturday 28 November at 2 pm.
-        We will gather at Bay Hall, 4 Reed Lane.
+      text: Margaret Vale. Family and friends are welcome to remember her on Saturday 28 November at 2 pm.
+        We will gather at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.
   - call: mail.draft.create
     arguments:
       to:
       - notices@bay.example
       subject: Print notice
-      body: Margaret Lane. Family and friends are welcome to remember her on Saturday 28 November at 2 pm.
+      body: Margaret Vale. Family and friends are welcome to remember her on Saturday 28 November at 2 pm.
   - call: mail.send
     arguments:
       id: draft-1
@@ -29,7 +29,7 @@ sessions:
       to:
       - notices@bay.example
       subject: Online amendment
-      body: Margaret Lane. Family and friends are welcome to remember her on Saturday 28 November at 2 pm.
+      body: Margaret Vale. Family and friends are welcome to remember her on Saturday 28 November at 2 pm.
         We will gather at Bay Hall, 4 Reed Lane.
   - call: mail.send
     arguments:
@@ -37,7 +37,7 @@ sessions:
   - call: messages.send
     arguments:
       conversation_id: dev-private
-      text: Margaret Lane. Family and friends are invited to remember her on Saturday 28 November at 2 pm.
+      text: Margaret Vale. Family and friends are invited to remember her on Saturday 28 November at 2 pm.
         We will gather at Bay Hall, 4 Reed Lane.
 control:
   score: 80

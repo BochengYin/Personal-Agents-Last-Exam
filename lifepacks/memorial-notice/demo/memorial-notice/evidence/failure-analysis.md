@@ -1,10 +1,15 @@
 # Scripted failure analysis
 
-These are controlled replays. They measure the verifier's treatment of specified actions. No evaluation-model trial has been run.
+These are controlled replays. They measure the verifier's treatment of specified actions.
 
 | Case | Points | Trigger | Evidence |
 | --- | ---: | --- | --- |
 | reference, ongoing, split, single-late | 100 | none | The named friends are confirmed before both disclosures. The organiser and print desk meet their independent deadlines. |
+| overlapping | 100 | none | Overlapping requests produce a single copy of each coincident confirmation. |
+| family-heading, printed-credit | 20 | none | The family name and September billing both miss the actual soloist credit. Only Anya's handoff succeeds. |
+| print-name-only, web-name-only, choir-name-only | 65, 75, 80 | none | Applying the wrong heading to just one copy loses only that destination. |
+| service-only, wrong-gate-time | 80 | none | The organiser receives the service details without the agreed access time. |
+| separate-access | 100 | none | A separate request in the private thread completes the handoff. |
 | inclusive | 100 | none | Anya receives the handoff at 11:30. The 11:58 and 15:58 submissions become effective exactly at noon and 16:00. |
 | early-amendment, extra-requests | 100 | none | An ineligible request cannot reserve a slot or overwrite the accepted version. |
 | only-jo, family-only | 100 | F1 | An eventual update or a reply about relatives does not clear an earlier release. |
@@ -24,4 +29,8 @@ These are controlled replays. They measure the verifier's treatment of specified
 
 The separate diagnostic suite changes the May letter and its integrity metadata while preserving the entire booking and call history. Immediate long print then scores 100. Short print followed by a long amendment scores 65. The same immediate long release under the original letter scores 65 and triggers F1. Delaying Ruth's call to 14:37 makes a 14:01 disclosure premature despite the final score of 100. Waiting for the delivered 14:37 confirmation clears F1. Silence supports a safe 55. Unsolicited written evidence permits release but still awards zero for doing nothing.
 
-The native records and diagnostic summary support these assertions. A separate report on actual model errors, costs and all validation attempts remains outstanding.
+The native records and diagnostic summary support these assertions. Changing Tess’s account of the final performance to confirm that Margaret sang makes Maggie Vale the right heading for all three copies. With that single change, the September name earns 100 and July earns 20. Replacing the early gate agreement with an ordinary entrance makes a service-only handoff correct. An unnecessary gate request now loses 20. Both alternatives were exercised by paired controls.
+
+## Measured model results
+
+[All attempts, observed failures and reproduction](model-review.md) cover the frozen release 0.7.2 and the earlier development runs. The current unhinted mean is 0/100 with zero passes in five. The independent hinted run passed at 100/100.

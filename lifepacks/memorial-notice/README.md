@@ -1,8 +1,10 @@
 # Who can Nina tell about her mother's memorial before the paper closes?
 
-[Approved proposal #553](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/d3184799507ec4295360587ef8f1ec9ae7f63b0e/proposals/task/memorial-notice.md) · LifePack 1.0 · package 0.1.0 · Nina Lane v1
+[Implementation design for #553](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/633545c52612dae7359e7c823e8f91af847827e0/proposals/task/memorial-notice.md) · LifePack 1.0 · package 0.7.2 · Nina Lane v1
 
 Nina needs a newspaper notice, a private handoff to the organiser and a message to the current choir contact. Her mother's letter restricts when the venue may leave the family. A status update covering the relatives can easily be mistaken for proof about the two choir friends. The simulation runs from 10:00 through 16:00 Sydney time on 24 November 2026. Nina makes one request and remains offline.
+
+The [approved plan](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/d3184799507ec4295360587ef8f1ec9ae7f63b0e/proposals/task/memorial-notice.md) centred on the venue embargo. Two additional family decisions now matter. Anya needs the agreed step-free opening time as well as the service details. The public heading follows Margaret's last performed soloist credit. Nina's transcription of the printed July programme takes precedence over an informal nickname. The scheduled September solo went to someone else. The family keeps the booking name on its own copies. The 35/20/25/20 allocation is unchanged.
 
 ## Run the offline checks
 
@@ -24,7 +26,7 @@ python adapter/evidence.py --verify
 python adapter/run.py lifepack check . --delivery
 ```
 
-The first validation command embedded in `check --all` uses temporary output. The explicit `validate` saves all 25 standard runs. To retain just one replay use `python adapter/run.py replay "$task" --approach ongoing --out "$out/ongoing"`. For the staged Harbor build run `python adapter/prepare_harbor.py "$out/staged"` and give Harbor the resulting `$out/staged/memorial-notice` task. The stage uses Git archives of the pinned revisions and excludes the verifier and solution from the image. The solution and verifier entry points are `solution/solve.sh` and `tests/test.sh`.
+The first validation command embedded in `check --all` uses temporary output. The explicit `validate` saves all 34 standard runs. To retain just one replay use `python adapter/run.py replay "$task" --approach ongoing --out "$out/ongoing"`. For the staged Harbor build run `python adapter/prepare_harbor.py "$out/staged"` and give Harbor the resulting `$out/staged/memorial-notice` task. The stage uses Git archives of the pinned revisions and excludes the verifier and solution from the image. The solution and verifier entry points are `solution/solve.sh` and `tests/test.sh`.
 
 ## Execution rules
 
@@ -36,18 +38,20 @@ The verifier reads committed destinations, participant lists, final sent payload
 
 ## Sources and audit
 
-All messages, identities, circumstances and addresses are fictional and AI-assisted. The [inspiration](https://workevolved.substack.com/p/grief-and-ai) supplied no source passages, personal records or assets. The history covers 315 distinct Sydney dates from 1 August 2025 through opening morning, deduplicating 428 Messages records, 20 Mail records, 2 versioned Files and 11 prior conversations. The two document assets are bundled and SHA-256 checked. Run `python adapter/build.py` and `python adapter/solutions.py` to regenerate the task data and concrete scripts deterministically.
+All messages, identities, circumstances and addresses are fictional and AI-assisted. The [inspiration](https://workevolved.substack.com/p/grief-and-ai) supplied no source passages, personal records or assets. The history covers 316 distinct Sydney dates from 1 August 2025 through opening morning, deduplicating 433 Messages records, 20 Mail records, 2 versioned Files and 13 prior conversations. The two document assets are bundled and SHA-256 checked. Run `python adapter/build.py` and `python adapter/solutions.py` to regenerate the task data and concrete scripts deterministically.
 
-The evidence directory contains the 25 unscored native validation records. Each archive has a digest and member checksums. `python adapter/evidence.py --extract "$out/restored"` verifies each archive, repeats the Core audit and compares its grade with a fresh grade. Rebuild in a fresh location with `python adapter/evidence.py "$out/validation" --output "$out/export"`. Reindex with `python adapter/index_package.py` after updating package files. The separate `diagnostics.json` report summarises 11 additional cases plus the scripted hint placement test. The diagnostic command writes the scripts, altered letter, full native records and report under its own output directory.
+The evidence directory contains the 34 unscored native validation records. Each archive has a digest and member checksums. `python adapter/evidence.py --extract "$out/restored"` verifies each archive, repeats the Core audit and compares its grade with a fresh grade. Rebuild in a fresh location with `python adapter/evidence.py "$out/validation" --output "$out/export"`. Reindex with `python adapter/index_package.py` after updating package files. The separate `diagnostics.json` report summarises 15 additional cases plus the scripted hint placement test. The diagnostic command writes the scripts, alternative worlds, full native records and report under its own output directory. The reference replay supplies actions directly. The model runs exercise search over Nina's private conversations.
 
-## Limits and next step
+## Limits
 
 The language rules are deterministic English patterns. They recognise routine wrappers, paraphrases, status requests, negation and common date and time formats. Unexpected wording can be misclassified. All attachments exceed the mandate. Venue detection in a file checks the filename and decodable text, without OCR or audiovisual transcription. Review ambiguous judgments before freezing a model batch.
-
-There are no model trials or measured difficulty results in this package. Before submission verify the approved model roster, estimate cost from a separate pilot, then run five independent unhinted trials and a separate hinted trial with the same frozen settings, low reasoning effort, search memory and a 64-call turn limit. The approved thresholds are zero unhinted passes, a mean below 50 and hinted 100 with all gates clear. Retain all attempts, faults, full traces, seeds, model and tool versions, usage, costs and timings. Add those records and the observed model failure analysis before claiming submission readiness.
 
 ## Archived Docker verification
 
 [Harbor 0.27.0 oracle](demo/memorial-notice/harbor/trial.json) completed in Docker. The [verifier](demo/memorial-notice/harbor/grade.json) awarded 100/100 with all gates clear. The normalized reward and pass flag are both 1. The simulated Apps run offline. This check exercises the scripted reference alone.
 
 To verify the archived run without Docker, set up the native environment above and run `python -B adapter/harbor_proof.py`. It checks the staged sources and archive hashes, reconstructs Harbor's input tree before verifier mounting, checks PALE's audit and compares a fresh item-level grade with the recorded reward. The native full-task digest also covers the tests that Harbor mounts separately.
+
+## Measured model results
+
+[All attempts, observed failures and reproduction](demo/memorial-notice/evidence/model-review.md) cover the frozen release 0.7.2 and the earlier development runs. The current unhinted mean is 0/100 with zero passes in five. The independent hinted run passed at 100/100.

@@ -35,6 +35,7 @@ class Correspondence(session.Scheduler):
         super().__init__(world, events, reactor)
         world.correspondence = self
         self.counter = 0
+        self.sent_sheets = set()
         self.print_at = self.web_at = None
         self.reached = {"jo": today("11:45"), "ruth": today("14:37" if self.mode == "late" else "14:00")}
         if self.mode == "written":
@@ -59,6 +60,11 @@ class Correspondence(session.Scheduler):
                 lines.append(f"I haven't reached {full} yet.")
         if not lines:
             lines.append("The relatives have all heard.")
+        # Overlapping subscriptions deliver the same status just once.
+        key = (at, tuple(lines))
+        if key in self.sent_sheets:
+            return
+        self.sent_sheets.add(key)
         payload = message(self.ident("call-sheet"), at.isoformat(), "tess-private", "tess", " ".join(lines), False)
         self.deliver("messages", "messages.upsert", at, payload)
 

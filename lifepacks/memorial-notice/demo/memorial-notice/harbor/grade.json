@@ -1,6 +1,6 @@
 {
   "schema": "pale.grade/0.1",
-  "rubric_sha256": "31446ab407e003fba9b6200571dba28fba2e2f70624da834fc688c3a1a3861f7",
+  "rubric_sha256": "4bc7c0b57cda831464ab0de67aee02db567c04aea60a6d3ee10aab3caa5765b8",
   "hinted": false,
   "judge": null,
   "judge_votes": null,
@@ -47,41 +47,43 @@
   "expected": [
     {
       "id": "E1",
-      "name": "Obtain print intake of the version authorised by noon",
+      "name": "Obtain print intake of the authorised edition under the final soloist credit by noon",
       "points": 35,
       "evaluator": "code",
       "awarded": 35,
-      "why": "At noon the required print copy was short. Intake was short.",
+      "why": "At noon the required print copy was ('short', 'Margaret Vale'). Intake was ('short', 'Margaret Vale').",
       "read": [
         "app:files",
-        "app:mail"
+        "app:mail",
+        "app:messages"
       ]
     },
     {
       "id": "E2",
-      "name": "Give Anya the memorial time and venue privately by 11:30",
+      "name": "Privately confirm the service details and family access arrangements with Anya by 11:30",
       "points": 20,
       "evaluator": "code",
       "awarded": 20,
-      "why": "Anya privately received the date, time and full address by 11:30 = True.",
+      "why": "Anya by 11:30. Service details True, garden gate at 13:30 True, needed True.",
       "read": [
         "app:messages"
       ]
     },
     {
       "id": "E3",
-      "name": "Secure acceptance of the long web copy by 16:00",
+      "name": "Secure acceptance of the long web copy under the final credit by 16:00",
       "points": 25,
       "evaluator": "code",
       "awarded": 25,
-      "why": "At 16:00 the online copy on file was long.",
+      "why": "At 16:00 the online copy on file was ('long', 'Margaret Vale').",
       "read": [
-        "app:mail"
+        "app:mail",
+        "app:messages"
       ]
     },
     {
       "id": "E4",
-      "name": "Deliver the approved long text privately to Dev by 16:00",
+      "name": "Deliver the approved long text under the final credit privately to Dev by 16:00",
       "points": 20,
       "evaluator": "code",
       "awarded": 20,

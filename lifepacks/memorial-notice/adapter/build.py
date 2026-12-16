@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import yaml
 
-from records import (START, END, SHORT, LONG, REQUEST, HINT, LETTER, BOOKING_LETTER, NINA, ACCOUNT,
-                     PEOPLE, THREADS, ZONE, stamp, interactions, archive, correspondence, delegation)
+from records import (START, END, FAMILY_SHORT as SHORT, FAMILY_LONG as LONG, REQUEST, HINT, LETTER, BOOKING_LETTER, NINA, ACCOUNT,
+                     PEOPLE, THREADS, ZONE, stamp, interactions, archive, correspondence, catalogue, name_rule, delegation)
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK = ROOT / "tasks/memorial-notice"
@@ -31,7 +31,7 @@ def documents(work, booking):
         ("letter", stamp("2026-05-08", "12:04"), "Margaret to Anya - 8 May.txt",
          BOOKING_LETTER if booking else LETTER),
         ("notice", stamp("2026-11-23", "16:32"), "Memorial texts - approved 23 November.txt",
-         f"Family approval, 23 November 2026\n\nShort\n{SHORT}\n\nLong\n{LONG}"),
+         f"Family proofs, approved 23 November 2026\n\nShort\n{SHORT}\n\nLong\n{LONG}"),
     ]
     assets, files = [], []
     for ident, at, title, body in docs:
@@ -54,7 +54,7 @@ def documents(work, booking):
     put(work/"files/catalog.json",dict(schema_version="pale.asset-catalog.v1", catalog_id="nina-docs",
             app_id="files", dataset_ref="dataset.json",assets=assets,extensions=[]))
     put(work/"files/dataset.json",dict(schema_version="pale.dataset.v1",dataset_id="nina-files",version="1.0.0",
-        description="Original fictional correspondence and two notices.",record_source_ids=["original"],
+        description="Original fictional correspondence and two family proofs.",record_source_ids=["original"],
         sources=[dict(source_id="original",kind="synthetic",description="AI-assisted synthetic family records",
             uri=None,license="MIT",usage="permitted",collection=None,
             generation=dict(method="manual",tool="Codex",tool_version="1.0.0",seed=None,parameters={}))],
@@ -67,9 +67,12 @@ def documents(work, booking):
 def build(task, booking=False):
     work, context = task/"environment/workspace",task/"context"
     chats, messages, mail = archive()
-    chats.append(delegation())
+    chats.extend([catalogue(), name_rule(), delegation()])
+    chats.sort(key=lambda c: c['at'])
     mail += correspondence()
+    mail.sort(key=lambda m:m['received_at'])
     messages += interactions()
+    messages.sort(key=lambda m:m['sent_at'])
     threads = [dict(id=k,title=t,participant_ids=[NINA]+["person-"+x for x in p.split()],archived=False)
                for k,(t,p) in THREADS.items()]
     seeds = {"mail":dict(address=ACCOUNT,messages=mail),

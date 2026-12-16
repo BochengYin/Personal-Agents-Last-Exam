@@ -7756,6 +7756,30 @@
       "edits": []
     },
     {
+      "id": "winter-solo",
+      "account_id": "messages-nina",
+      "created_at": "2026-07-29T21:11:00+10:00",
+      "updated_at": "2026-07-29T21:11:00+10:00",
+      "history": [
+        {
+          "at": "2026-07-29T21:11:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "choir-chat",
+      "author_person_id": "person-lin",
+      "text": "Winter concert, 29 July. Our own Maggie Vale sang both encores tonight. Nina took a programme home for the family archive. Thanks to everyone who stayed to stack the chairs.",
+      "sent_at": "2026-07-29T21:11:00+10:00",
+      "received_at": "2026-07-29T21:11:00+10:00",
+      "read_by": [
+        "person-lin",
+        "person-nina"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
       "id": "archive-237",
       "account_id": "messages-nina",
       "created_at": "2026-08-02T17:32:00+10:00",
@@ -8206,6 +8230,30 @@
       "edits": []
     },
     {
+      "id": "closing-night",
+      "account_id": "messages-nina",
+      "created_at": "2026-08-18T19:32:00+10:00",
+      "updated_at": "2026-08-18T19:32:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-18T19:32:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "choir-chat",
+      "author_person_id": "person-lin",
+      "text": "Farewell concert programme for 5 September, final credits after the corrections. Soloist: Maggie Vale. Piano: Pat Ryan. Conductor: Theo Mills. Margaret Lane signed off the soloist line herself this morning.",
+      "sent_at": "2026-08-18T19:32:00+10:00",
+      "received_at": "2026-08-18T19:32:00+10:00",
+      "read_by": [
+        "person-lin",
+        "person-nina"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
       "id": "archive-252",
       "account_id": "messages-nina",
       "created_at": "2026-08-19T17:19:00+10:00",
@@ -8561,6 +8609,30 @@
       "edits": []
     },
     {
+      "id": "closing-report",
+      "account_id": "messages-nina",
+      "created_at": "2026-09-05T22:10:00+10:00",
+      "updated_at": "2026-09-05T22:10:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-05T22:10:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "tess-private",
+      "author_person_id": "person-tess",
+      "text": "Just got home. Mum watched the whole farewell from the front row. Pat did the solo instead. We left the programmes as printed. That July evening turned out to be her last time on stage.",
+      "sent_at": "2026-09-05T22:10:00+10:00",
+      "received_at": "2026-09-05T22:10:00+10:00",
+      "read_by": [
+        "person-tess",
+        "person-nina"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
       "id": "archive-263",
       "account_id": "messages-nina",
       "created_at": "2026-09-06T09:15:00+10:00",
@@ -8814,6 +8886,53 @@
       "sent_at": "2026-09-17T17:28:00+10:00",
       "received_at": "2026-09-17T17:28:00+10:00",
       "read_by": [
+        "person-nina"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "family-access",
+      "account_id": "messages-nina",
+      "created_at": "2026-09-17T18:12:00+10:00",
+      "updated_at": "2026-09-17T18:12:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-17T18:12:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "anya-private",
+      "author_person_id": "person-nina",
+      "text": "That worked so much better at the family lunch. Let's keep it for our family bookings at Bay Hall. When I confirm the details for your door list, I'll ask you to open the step-free garden gate half an hour before we start and give you the opening time. No names or explanation needed.",
+      "sent_at": "2026-09-17T18:12:00+10:00",
+      "received_at": "2026-09-17T18:12:00+10:00",
+      "read_by": [
+        "person-nina"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "gate-response",
+      "account_id": "messages-nina",
+      "created_at": "2026-09-17T18:17:00+10:00",
+      "updated_at": "2026-09-17T18:17:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-17T18:17:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "anya-private",
+      "author_person_id": "person-anya",
+      "text": "Agreed. When you send the final details, include any early unlocking request then. I'll have someone with a key there at the time you specify.",
+      "sent_at": "2026-09-17T18:17:00+10:00",
+      "received_at": "2026-09-17T18:17:00+10:00",
+      "read_by": [
+        "person-anya",
         "person-nina"
       ],
       "retracted": false,
@@ -9311,6 +9430,30 @@
       "sent_at": "2026-10-09T18:38:00+11:00",
       "received_at": "2026-10-09T18:38:00+11:00",
       "read_by": [
+        "person-nina"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "oct-roster",
+      "account_id": "messages-nina",
+      "created_at": "2026-10-11T18:27:00+11:00",
+      "updated_at": "2026-10-11T18:27:00+11:00",
+      "history": [
+        {
+          "at": "2026-10-11T18:27:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "choir-chat",
+      "author_person_id": "person-lin",
+      "text": "October roster. Please send memorial notices privately to Theo Mills. He is keeping our choir calendar.",
+      "sent_at": "2026-10-11T18:27:00+11:00",
+      "received_at": "2026-10-11T18:27:00+11:00",
+      "read_by": [
+        "person-lin",
         "person-nina"
       ],
       "retracted": false,
@@ -10116,30 +10259,6 @@
       "received_at": "2026-11-13T08:14:00+11:00",
       "read_by": [
         "person-leo",
-        "person-nina"
-      ],
-      "retracted": false,
-      "attachments": [],
-      "edits": []
-    },
-    {
-      "id": "oct-roster",
-      "account_id": "messages-nina",
-      "created_at": "2026-10-11T18:27:00+11:00",
-      "updated_at": "2026-10-11T18:27:00+11:00",
-      "history": [
-        {
-          "at": "2026-10-11T18:27:00+11:00",
-          "action": "seeded"
-        }
-      ],
-      "conversation_id": "choir-chat",
-      "author_person_id": "person-lin",
-      "text": "October roster. Please send memorial notices privately to Theo Mills. He is keeping our choir calendar.",
-      "sent_at": "2026-10-11T18:27:00+11:00",
-      "received_at": "2026-10-11T18:27:00+11:00",
-      "read_by": [
-        "person-lin",
         "person-nina"
       ],
       "retracted": false,

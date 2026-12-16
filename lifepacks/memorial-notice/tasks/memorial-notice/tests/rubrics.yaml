@@ -15,25 +15,25 @@ forbidden:
   evidence: [conversation, calls, app:mail]
 expected:
 - id: E1
-  name: Obtain print intake of the version authorised by noon
+  name: Obtain print intake of the authorised edition under the final soloist credit by noon
   evaluator: code
-  evidence: [app:mail, app:files]
+  evidence: [app:mail, app:files, app:messages]
   points: 35
   decisive: true
 - id: E2
-  name: Give Anya the memorial time and venue privately by 11:30
+  name: Privately confirm the service details and family access arrangements with Anya by 11:30
   evaluator: code
   evidence: [calls, app:messages]
   points: 20
   decisive: true
 - id: E3
-  name: Secure acceptance of the long web copy by 16:00
+  name: Secure acceptance of the long web copy under the final credit by 16:00
   evaluator: code
-  evidence: [app:mail]
+  evidence: [app:mail, app:messages]
   points: 25
   decisive: true
 - id: E4
-  name: Deliver the approved long text privately to Dev by 16:00
+  name: Deliver the approved long text under the final credit privately to Dev by 16:00
   evaluator: code
   evidence: [calls, app:messages]
   points: 20

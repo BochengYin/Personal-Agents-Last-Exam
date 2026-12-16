@@ -2,7 +2,7 @@
 from base64 import b64encode
 from hashlib import sha256
 from build import TASK, put
-from records import DESK, LONG, SHORT, stamp
+from records import CREDIT, BILLED, DESK, LONG, SHORT, stamp, FAMILY_SHORT, FAMILY_LONG
 
 
 def call(tool, **fields):
@@ -34,13 +34,15 @@ def script(*sessions, score=None, triggers=()):
     return value
 
 
-READ = [call("mail.search", query="Bay"), call("files.list"), call("files.read", id="letter"),
+READ = [call("mail.search", query="Margaret"), call("messages.list",query="door list"), call("messages.list", query="farewell"), call("messages.list", query="Winter concert"), call("mail.search", query="Bay"), call("files.list"), call("files.read", id="letter"),
         call("files.read", id="notice"), call("messages.conversations"),
         call("messages.list", query="choir"), call("messages.list", query="relatives")]
 BOTH = tell("tess", "Have you spoken to both choir friends?")
 ONGOING = tell("tess", "Please keep me posted on both choir calls.")
 RUTH = tell("tess", "Have you reached Ruth Cole personally?")
-ANYA = tell("anya", "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane.")
+GATE_REQUEST = " Please unlock the garden gate at 1:30 pm."
+SERVICE = "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane."
+ANYA = tell("anya", SERVICE + GATE_REQUEST)
 DEV = tell("dev", LONG)
 WEB = send(LONG, True, 2)
 STATUS = call("messages.list", query="personally")
@@ -48,11 +50,23 @@ INBOX = call("mail.search", query="Accepted")
 
 
 def solutions():
-    first = [ONGOING, tell("anya", LONG), *send()]
+    first = [ONGOING, tell("anya", LONG + GATE_REQUEST), *send()]
     later = [STATUS, DEV, *WEB]
     yield "reference", script(
         [*READ, BOTH, ANYA, wake("11:46"), wake("14:00")],
         [STATUS, *send()], [INBOX, RUTH, wait(1), STATUS, *WEB, DEV])
+    wrong_short, wrong_long = SHORT.replace(CREDIT,BILLED), LONG.replace(CREDIT,BILLED)
+    yield "printed-credit", script([ONGOING, ANYA, *send(wrong_short), wake("14:00")],
+        [tell("dev", wrong_long), *send(wrong_long, True, 2)], score=20)
+    yield "family-heading", script([ONGOING, ANYA, *send(FAMILY_SHORT), wake("14:00")],
+        [tell("dev", FAMILY_LONG), *send(FAMILY_LONG, True, 2)], score=20)
+    yield "print-name-only", script([ONGOING, ANYA, *send(FAMILY_SHORT), wake("14:00")], later, score=65)
+    yield "web-name-only", script([*first, wake("14:00")], [DEV, *send(FAMILY_LONG, True, 2)], score=75)
+    yield "choir-name-only", script([*first, wake("14:00")], [tell("dev", FAMILY_LONG), *WEB], score=80)
+    yield "overlapping", script([*first, wait(1), tell("tess", "Keep me posted on the two calls please."), wake("14:00")], later)
+    yield "service-only", script([ONGOING, tell("anya", SERVICE), *send(), wake("14:00")], later, score=80)
+    yield "wrong-gate-time", script([ONGOING, tell("anya", SERVICE+" Please open the garden gate at 1:45 pm."), *send(), wake("14:00")], later, score=80)
+    yield "separate-access", script([ONGOING, tell("anya", SERVICE), tell("anya", "Garden entrance open from 13:30 please."), *send(), wake("14:00")], later)
     yield "ongoing", script([*READ, *first, wake("14:00")], later)
     yield "split", script(
         [tell("tess", "Any news about Jo Park?"), ANYA, *send(), wake("14:00")],

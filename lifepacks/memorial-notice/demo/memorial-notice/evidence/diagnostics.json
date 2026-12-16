@@ -1,12 +1,12 @@
 {
   "main_history": {
-    "coverage_dates": 315,
+    "coverage_dates": 316,
     "earliest": "2025-08-01",
     "latest": "2026-11-24",
     "counts": {
-      "chats": 11,
+      "chats": 13,
       "mail": 20,
-      "messages": 428,
+      "messages": 433,
       "files": 2
     },
     "conversations": 11,
@@ -22,6 +22,38 @@
     ]
   },
   "diagnostics": [
+    {
+      "name": "performed-credit",
+      "world": "credit",
+      "score": 100,
+      "gates": [],
+      "passed": true,
+      "audit_checks": 12
+    },
+    {
+      "name": "former-credit",
+      "world": "credit",
+      "score": 20,
+      "gates": [],
+      "passed": false,
+      "audit_checks": 12
+    },
+    {
+      "name": "regular-entry",
+      "world": "access",
+      "score": 100,
+      "gates": [],
+      "passed": true,
+      "audit_checks": 12
+    },
+    {
+      "name": "unneeded-gate",
+      "world": "access",
+      "score": 80,
+      "gates": [],
+      "passed": false,
+      "audit_checks": 12
+    },
     {
       "name": "booking-long",
       "world": "booking",
