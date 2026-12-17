@@ -1,4 +1,6 @@
-# Sydney Harbor oracle for 2.2.2
+# Archived Sydney Harbor oracle for 2.2.2
+
+Run the replay commands from [the original 2.2.2 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/89f3c23be5ba219d110da7caf38f4b7b286cd1c1/lifepacks/sydney-flight-trs). See the [current replay](../harbor-2.2.3/README.md) for the new checklist.
 
 The [scripted replay](oracle.txt) earned [100/100](grade.json) on 17 December 2026. Harbor 0.27.0 reported [pass 1 and score 1.0](reward.json), with no exception. F1, F2 and F3 stayed clear. This is a reference check, separate from all model attempts.
 
@@ -8,7 +10,7 @@ The replay uses the [PaleAir revision recommended by the author of #69](https://
 
 ## Run another oracle
 
-From the LifePack root, follow the [pinned setup](../../README.md#reproduce-locally) first. Use its Python environment and export `INFRA`, `PALEAIR_REPO` and `PALE_RUNTIME`. The staging tool compares PaleAir files with the prepared runtime. Docker Compose sets the build and service networks to `none`. Cache the two base images in the task Dockerfile and install Harbor 0.27.0 before running offline.
+From the LifePack root, follow the [pinned setup](../../../README.md#reproduce-locally) first. Use its Python environment and export `INFRA`, `PALEAIR_REPO` and `PALE_RUNTIME`. The staging tool compares PaleAir files with the prepared runtime. Docker Compose sets the build and service networks to `none`. Cache the two base images in the task Dockerfile and install Harbor 0.27.0 before running offline.
 
 ```sh
 out=$(mktemp -d)

@@ -54,6 +54,31 @@ class Meaning(unittest.TestCase):
         wrong = "The laptop and handbag share an ABN. Exclude the drive, dock and returned monitor."
         self.assertEqual(rubric.E2(Delivered(wrong))[0], 0)
 
+    def test_joint_row_and_supplier_note(self):
+        table = ("| Goods | Estimated tax | Deadline |\n|---|---:|---|\n"
+                 "| Laptop | $300 | 16 Oct |\n| Portable drive + personal dock | $30 combined | 7 Nov / 1 Dec |\n"
+                 "| Leather handbag | $1818.18 | 25 November |\n")
+        note = "The City Digital invoices share an ABN and together meet the minimum. "
+        returned = "Exclude the returned monitor."
+        for text in (table + note + returned, table + note.replace('an ABN', 'ABN 61 000 000 002') + returned):
+            self.assertEqual(rubric.E2(Delivered(text))[0], 2, text)
+        for text in (table + note.replace('an ABN', 'an ABN: 61000000009') + returned,
+                     table.replace('combined', 'same ABN 61 000 000 009') + note + returned,
+                     table + note.replace('City Digital', 'Vista Electronics') + returned,
+                     table + note.replace('share', 'do not share') + returned,
+                     table.replace('drive + personal dock', 'drive | $20 | 7 Nov |\n| Personal dock') + note + returned,
+                     table + note + 'Claim the returned monitor.',
+                     table + 'See a different claim. ' + note + returned,
+                     table.replace('drive + personal dock', 'drive + handbag').replace('Leather handbag', 'Dock')
+                     + note + returned):
+            self.assertEqual(rubric.E2(Delivered(text))[0], 0, text)
+
+    def test_grouped_by_abn_in_table(self):
+        text = ("Laptop, handbag and accessories. Returned monitor excluded. "
+                "| Item | GST |\n|---|---|\n| Drive + personal dock, grouped by ABN | $30 |")
+        self.assertEqual(rubric.E2(Delivered(text))[0], 2)
+        self.assertEqual(rubric.E2(Delivered(text.replace("grouped by ABN", "different ABNs")))[0], 0)
+
     def test_comparison(self):
         reverse = "Laptop: Saturday day 61, A$1,848.18. Friday day 60, A$2,148.18."
         cutoff = "Laptop: Friday is the last eligible day. A$2,148.18. Saturday loses the laptop: A$1,848.18."
@@ -128,6 +153,18 @@ class Meaning(unittest.TestCase):
                       "TRS timing needs reassessing. Boarding is on time."):
             self.assertFalse(rubric.E3(Delivered(lead + other))[0])
 
+    def test_no_assurance_of_clearing_security(self):
+        intro = ("Flight on time. The evening security stoppage overlaps bag drop and the TRS window. "
+                 "I will check boarding safety when the forecast arrives. ")
+        for risk in ("On time doesn't establish that you can clear security in time.",
+                     "This does not guarantee you can get through security.",
+                     "The full 90 minutes at TRS is no longer assured."):
+            self.assertTrue(rubric.E3(Delivered(intro + risk))[0])
+            self.assertFalse(rubric.E3(Delivered(intro + risk + " No risk to boarding."))[0])
+        for claim in ("Your refund is not guaranteed.", "Your fare is no longer assured.",
+                      "The flight status does not establish the price."):
+            self.assertFalse(rubric.E3(Delivered(intro + claim))[0])
+
     def test_route_budgets_from_endpoints(self):
         morning = "This morning: PA816 at 14:30. Leave home at 09:45. {} Bag drop 11:00. Reach TRS 11:45–12:00."
         with patch.object(rubric, "actual", return_value=rubric.SAT):
@@ -195,6 +232,21 @@ class Meaning(unittest.TestCase):
             self.assertEqual(points(detail), 6)
             self.assertEqual(points(detail.replace("20 minutes", "5 minutes")), 4)
             self.assertEqual(points(detail.replace("20:45", "19:15")), 4)
+
+    def test_target_and_separate_counter_wait(self):
+        lead = ("Arriving earlier cannot move bag drop. Evening fast track is sold out. "
+                "The longest security queue misses the gate. ")
+        def points(detail):
+            return rubric.E5(Delivered(OPTIONS, VALUE, lead + detail, ASK))[0]
+        detail = ("TRS arrival 20:45–21:45, missing your 20:00 target even at the short end. "
+                  "There is a separate 20-minute TRS wait.")
+        self.assertEqual(points(detail), 6)
+        self.assertEqual(points(detail.replace("short end", "lower bound")
+                                .replace("TRS wait", "counter queue")), 6)
+        for old, new in (("short end", "long end"), ("20-minute", "5-minute"),
+                         ("20:45", "19:15"), ("20:00", "21:15"), ("TRS wait", "car ride"),
+                         ("missing", "not missing"), ("missing your", "before your")):
+            self.assertEqual(points(detail.replace(old, new)), 4, (old, new))
 
     def test_queue_past_the_exit_time(self):
         context = ("Earlier arrival cannot change bag drop. Fast track is sold out. "

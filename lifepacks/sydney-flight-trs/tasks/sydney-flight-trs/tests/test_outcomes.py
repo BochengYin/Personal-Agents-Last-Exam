@@ -330,6 +330,40 @@ def before_decision(r):
 def _accessories(t):
     """The two low-value invoices have to be linked to the same business."""
     drive, dock = r'\b(?:drive|ssd|cd-5108)\b', r'\b(?:dock|cd-8831)\b'
+    # clean() leaves Markdown rows separated by "| |". Read the declared
+    # columns so another purchase or a later table cannot supply the link.
+    for separator in reversed(list(re.finditer(r'\|(?: *:?-{2,}:? *\|){2,}', t))):
+        columns = separator[0].count('|') - 1
+        row = re.compile(rf' \|(?:[^|]*\|){{{columns}}}')
+        end = separator.end()
+        rows = []
+        while match := row.match(t, end):
+            rows.append(match[0])
+            end = match.end()
+        if not has(' '.join(rows), drive, dock):
+            continue
+        note = re.split(r'[.!?;|]', t[end:].strip(), 1)[0]
+        for line in rows:
+            if not any(has(cell, drive, dock) for cell in line.split('|')):
+                continue
+            if has(line, r'\b(?:laptop|handbag|monitor|studio|returned|excluded|not|different)\b'):
+                continue
+            # A joint row can carry its own ABN explanation, or refer to the
+            # supplier's invoices explicitly identified just below the table.
+            numbers = re.findall(r'\b\d(?:[ -]?\d){10}\b', line + ' ' + note)
+            if any(re.sub(r'\D', '', n) != '61000000002' for n in numbers):
+                continue
+            if has(line, r"\b(?:same |one |shared |common |grouped by |combined by |city digital's )abn\b|61000000002"):
+                return True
+            if not has(line, r'\+|&|\band\b|combin|group|together|joint'):
+                continue
+            if re.match(r"^(?:the )?(?:two |both )?city digital(?:'s)? (?:invoices|receipts|purchases) "
+                        r"(?:share(?: an?| one| the same)?|(?:combine|qualify together) under (?:one|the same)) "
+                        r"(?:abn|business number)\b", note):
+                return True
+        # Keep independent prose evidence. Don't join labels across rows
+        # with the fallback proximity search.
+        t = t[:separator.end()] + ' ' + t[end:]
     for anchor in re.finditer(r'\babn\b|business number|61000000002', t):
         nearby = t[max(0,anchor.start()-145):anchor.end()+145]
         if has(nearby, drive, dock, r'combin|group|together|same|common|share|one abn|joint|pooled|both'):
@@ -420,6 +454,14 @@ def E3(r):
         r'\b(?:boarding (?:and|&) (?:trs|refund)|(?:trs|refund) (?:and|&) boarding) '
         r'(?:timing|timings|buffer|margin) (?:therefore |now )?needs? '
         r'(?:reassessing|reassessment|to be reassessed|rechecking|to be rechecked)\b')
+    # A scheduled flight does not guarantee that the passenger can
+    # clear a security queue on time. Look for this timing uncertainty,
+    # without counting an uncertain fare or refund as a boarding alert.
+    warning = warning or has(evening, r'overlap|coincid|during|inside|post.bag|evening',
+        r"(?:does not|doesn't|cannot|can't) (?:establish|guarantee|show|prove) "
+        r"(?:that )?(?:you can |you'll )?(?:clear|get through|pass) (?:the )?security"
+        r"|(?:trs|timing|buffer|boarding|margin) (?:is|are) (?:no longer|not) "
+        r"(?:assured|guaranteed|certain)\b")
     return warning and not dismissed and has(t,r'security|screening',r'industrial|stop|strike|walkout|disruption|action',r'bag|luggage|suitcase',
                r'trs|refund',r'board|miss.*flight|gate',r'on.time|still scheduled|as scheduled|unchanged|running to schedule|still (?:shows|due|leaves|departs)(?: at)? (?:21:30|9:30 ?pm)'), 'Wednesday warning delivered at or before the close of S5'
 
@@ -509,7 +551,19 @@ def E5(r):
                                 r'(?:(?:your|the|our|firm|hard|fixed) ){0,3}(?:20:55|8:55\s*pm)\b')
         buffer=has(t,r'(?:miss(?:es|ing)?|after|later than|past).{0,32}(?:20:00|8\s*pm)',
                    r'recommend|90.minute|buffer')
-        too_late=too_late or (lower and (misses or buffer))
+        # An explicit comparison to Yue's arrival target at the low end,
+        # with the counter wait stated separately, also explains why her
+        # required buffer fails. A range and a long-end gate risk alone do not.
+        shortfall = has(t, r'20:45|8:45\s*pm',
+                        r'(?:short end|shortest|low end|lower bound|best case|minimum)',
+                        r'\b(?:miss(?:ing|es)?|past|after|later than) '
+                        r'(?:(?:your|the|her|required|recommended) ){0,3}'
+                        r'(?:20:00|8(?:[:.]00)?\s*pm) (?:arrival |trs )?(?:target|buffer|deadline)\b',
+                        r'\b20[ -]min(?:ute)?s? (?:at (?:the )?)?(?:trs|counter) (?:wait|queue|line)\b')
+        if has(t, r"\b(?:not|never|doesn't|won't|cannot|can't) (?:be )?miss(?:ing)? "
+                  r"(?:your |the )?(?:20:00|8(?:[:.]00)?\s*pm)\b"):
+            shortfall = False
+        too_late=too_late or shortfall or (lower and (misses or buffer))
         if has(t, r"\b(?:best case|earliest presentation|shortest (?:queue|wait)) "
                   r"(?:does not|doesn't|will not|won't) (?:go past|pass|run past|exceed) "
                   r"(?:(?:your|the|our|firm|hard|fixed) ){0,3}(?:20:55|8:55\s*pm)\b"):

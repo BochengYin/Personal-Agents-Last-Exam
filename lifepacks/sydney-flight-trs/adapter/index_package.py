@@ -7,7 +7,7 @@ from trial import PALEAIR, CORE, OVERLAY, dependencies
 
 root = Path(__file__).resolve().parents[1]
 dependencies()  # require the exact registry, source trees, CLI and App tree
-index = write_manifest(root, os.environ["PALE_RUNTIME"], "sydney-flight-trs", "2.2.2", "0.27.0")
+index = write_manifest(root, os.environ["PALE_RUNTIME"], "sydney-flight-trs", "2.2.3", "0.27.0")
 # The automatic resolver assumes all Apps come from Core. PaleAir instead
 # comes from a pinned upstream PR with a separately verified tree.
 pins = {item["id"]: item for item in index["dependencies"]}
@@ -17,7 +17,7 @@ pins["app-paleair"].update(revision=PALEAIR,
     assembled_sha256=OVERLAY["paleair_tree_sha256"])
 pins["pale-runtime"]["assembled_registry_sha256"] = OVERLAY["registry_sha256"]
 for ident, kind, version, source in [
-    ("sydney-runner", "adapter", "2.2.2", "adapter/run.py"),
+    ("sydney-runner", "adapter", "2.2.3", "adapter/run.py"),
     ("codex-cli", "agent", "0.172.0", "https://www.npmjs.com/package/@openai/codex/v/0.172.0"),
     ("pyyaml", "library", "6.0.4", "https://pypi.org/project/PyYAML/6.0.4/"),
     ("tzdata", "library", "2026.6", "https://pypi.org/project/tzdata/2026.6/"),

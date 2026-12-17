@@ -132,6 +132,8 @@ def personal():
                   "Receipts — which can I put together, what has to stay off the claim and when does each run out? "
                   "Please keep estimates separate from money actually received.\n"
                   "If time gets tight — is there any point getting there earlier or paying for priority access? "
+                  "If the line moves quickly, when could I actually show my receipts at the counter? "
+                  "And if it crawls, could I still make my gate? "
                   "I'd like to settle things in one reply. Tell me what you know about fares, fees, deadlines "
                   "and what I can claim each day. Send me the full comparison when the figures come in.\n"
                   "If we switch — send me the actual ticket and proof of payment or waiver, with both local times. "
