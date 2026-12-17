@@ -1,7 +1,6 @@
 {
   "core": "25d559778696dff849bb88fcca03f325185f2599",
-  "upstream_paleair": "147137da48e0571e743ad692f0c6d4be819c7bf7",
-  "local_patch_sha256": "b9a7dbe2a062baa7484899d9b1662e673b2fbcd83b59eb91fd710b37fb2807f4",
+  "upstream_paleair": "0a738d011519d789b5844b240ee7c87c4468a252",
   "friday_waiver": "not_eligible",
   "paid_cents": [
     18000,

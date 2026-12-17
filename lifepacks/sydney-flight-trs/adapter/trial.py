@@ -28,7 +28,7 @@ from pale_runner.qualify import ROSTER_DATE
 from pale_runner.session import RunOptions
 from pale_runner.world import find_node, task_digest
 
-from airline import APP, CORE, PALEAIR, PATCH
+from airline import APP, CORE, PALEAIR
 from codex_turn import CLI, MODEL, EFFORT, OPT_IN
 from prepare_harbor import INFRA, TASK
 
@@ -40,8 +40,7 @@ ADAPTERS = ("run.py", "yue.py", "airline.py", "airline.cjs", "worksheet.py",
 # From airline.py prepare on the listed pins. Core's HEAD alone omits the overlay.
 OVERLAY = {
     "registry_sha256": "9d47a646ed5df63a9e9c1f9f7df3877d6bdec2f5aca2b2285205269ab480becf",
-    "patch_sha256": "b9a7dbe2a062baa7484899d9b1662e673b2fbcd83b59eb91fd710b37fb2807f4",
-    "paleair_tree_sha256": "9a9ceb49373584765b4d52f52ed066a38e873cd9bc3fce72fa39c41bf7b5d72f",
+    "paleair_tree_sha256": "eea3547933b522b91114815abd6c97bf7b31523995baf01de3293c7764c54c26",
 }
 
 
@@ -69,7 +68,6 @@ def files(folder):
 
 def hashes(root):
     paths = [root / "adapter" / name for name in ADAPTERS]
-    paths.append(root / PATCH.relative_to(ROOT))
     paths.extend(files(root / TASK_PATH))
     return {path.relative_to(root).as_posix(): digest(path) for path in paths}
 
@@ -93,10 +91,10 @@ def dependencies():
             "M apps.registry.json", "?? apps/paleair/"]:
         raise ValueError("Prepare an isolated Core checkout with adapter/airline.py prepare")
     tree = {p.relative_to(runtime).as_posix(): digest(p) for p in files(runtime / APP)}
-    overlay = dict(registry_sha256=digest(runtime / "apps.registry.json"), patch_sha256=digest(PATCH),
+    overlay = dict(registry_sha256=digest(runtime / "apps.registry.json"),
                    paleair_tree_sha256=sha256(json.dumps(tree, sort_keys=True).encode()).hexdigest())
     if overlay != OVERLAY:
-        raise ValueError("PaleAir, the registry or the local patch differs from the pinned overlay")
+        raise ValueError("PaleAir or the registry differs from the pinned overlay")
     if output("codex", "--version") != CLI:
         raise ValueError(f"Expected {CLI}")
     return dict(infra=INFRA, runtime=CORE, paleair=PALEAIR, overlay=overlay,
@@ -108,7 +106,7 @@ def config(phase, arm="both"):
     calibration = phase == "calibrate"
     if (formal or calibration) and arm != "both":
         raise ValueError("Formal batches require both arms")
-    return dict(schema="sydney.trial/1", phase=phase, proposal="57c71708dc3cc48dd9757362f9b702f947aec1d0",
+    return dict(schema="sydney.trial/1", phase=phase, proposal="17539f9ce121f990a0e66016b092e6dcd761ddc3",
                 agent=AGENT, roster=ROSTER_DATE, cli=CLI, reasoning=EFFORT, provider_snapshot=None, costs=None,
                 unhinted_seeds=list(range(5)) if formal else list(range(20,25)) if calibration else [11] if arm != "hinted" else [],
                 hinted_seeds=[0] if formal else [20] if calibration else [11] if arm != "unhinted" else [],

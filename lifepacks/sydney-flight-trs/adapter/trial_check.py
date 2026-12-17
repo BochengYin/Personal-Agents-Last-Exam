@@ -86,12 +86,42 @@ class Checks(unittest.TestCase):
             self.assertEqual(len(index["missing"]), len(slots))
             restored = root / "restored"
             self.assertEqual(index, evidence.evaluate(output, restored, trial.ROOT))
+            self.assertIn("inputs.tar.xz", index["trial"]["files"])
             error, = restored.rglob("error.txt")
             self.assertNotIn("~/example", error.read_text())
             archive, = output.rglob("*.tar.gz")
             archive.write_bytes(archive.read_bytes() + b"extra")
             with self.assertRaisesRegex(ValueError, "checksum mismatch"):
                 evidence.evaluate(output, root / "tampered", trial.ROOT)
+
+    def test_formal_inputs_exclude_archived_patch(self):
+        pins = dict(infra=trial.INFRA, runtime=trial.CORE, paleair=trial.PALEAIR, overlay=trial.OVERLAY)
+        with patch.object(trial, "dependencies", return_value=pins):
+            freeze = trial.config("validate")
+        self.assertNotIn(evidence.OLD_PATCH, freeze["sha256"])
+        self.assertNotIn("patch_sha256", freeze["overlay"])
+        evidence.verify_inputs(freeze, trial.ROOT)
+        with self.assertRaisesRegex(ValueError, "archived development"):
+            evidence.verify_inputs(dict(freeze, paleair=evidence.OLD_AIR, overlay=evidence.OLD_OVERLAY), trial.ROOT)
+        with self.assertRaisesRegex(ValueError, "Dependency mismatch"):
+            evidence.verify_inputs(dict(freeze, overlay=evidence.OLD_OVERLAY), trial.ROOT)
+        with self.assertRaisesRegex(ValueError, "Proposal pin mismatch"):
+            evidence.verify_inputs(dict(freeze, proposal="wrong"), trial.ROOT)
+        with self.assertRaisesRegex(ValueError, "Hint mismatch"):
+            evidence.verify_inputs(dict(freeze, hint="wrong"), trial.ROOT)
+
+    def test_frozen_inputs_checked_per_file(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "file.txt"
+            source.write_text("Original")
+            expected = {source.name: evidence.digest(source)}
+            archive = root / "inputs.tar.xz"
+            evidence.frozen_archive(archive, root, expected, create=True)
+            with self.assertRaisesRegex(ValueError, "Frozen archive mismatch"):
+                evidence.frozen_archive(archive, root, {source.name: "wrong"}, create=False)
+            with self.assertRaisesRegex(ValueError, "Unexpected frozen input"):
+                evidence.frozen_archive(archive, root, {}, create=False)
 
     def test_calibration_keeps_earned_points_and_rejects_missing_data(self):
         status = dict(phase="calibrate", frozen_inputs_verified=True, exits=dict(hinted=0, unhinted=0))

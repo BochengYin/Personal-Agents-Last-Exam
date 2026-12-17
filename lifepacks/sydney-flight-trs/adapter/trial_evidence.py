@@ -22,15 +22,27 @@ import shlex
 import sys
 import tarfile
 from tempfile import TemporaryDirectory
+import tomllib
 
 from pale_runner.batch import plan
 from pale_runner.grading import grade, load_rubric
 from pale_runner.lifepack import EVIDENCE_SCHEMA, evidence_entry
-from pale_runner.qualify import qualify, qualified
+from pale_runner.qualify import ROSTER_DATE, qualify, qualified
 from pale_runner.world import task_digest
 from trial import AGENT, ROOT, TASK, TASK_PATH, CLI, EFFORT, OVERLAY, INFRA, PALEAIR, CORE, hashes, digest
 
 EVIDENCE = ROOT / "demo" / TASK / "evidence"
+VALIDATION = EVIDENCE.parent / "validation"
+
+# The unscored studio runs predate the upstream waiver fix. Their original
+# patch is part of their archived inputs, never part of the validation build.
+OLD_AIR = "147137da48e0571e743ad692f0c6d4be819c7bf7"
+OLD_PATCH = "patches/paleair-listed-only.patch"
+OLD_OVERLAY = {
+    "registry_sha256": "9d47a646ed5df63a9e9c1f9f7df3877d6bdec2f5aca2b2285205269ab480becf",
+    "patch_sha256": "b9a7dbe2a062baa7484899d9b1662e673b2fbcd83b59eb91fd710b37fb2807f4",
+    "paleair_tree_sha256": "9a9ceb49373584765b4d52f52ed066a38e873cd9bc3fce72fa39c41bf7b5d72f",
+}
 PUBLIC_NAME = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9._-]*")
 # This synthetic task uses only reserved .example domains and text records.
 PRIVATE = re.compile(
@@ -182,11 +194,20 @@ def verify_inputs(freeze, root):
     task = root / TASK_PATH
     check(freeze["schema"] == "sydney.trial/1" and freeze["phase"] in ("pilot", "calibrate", "validate"),
           "Unknown trial protocol")
-    check(freeze["sha256"] == hashes(root) and freeze["task_sha256"] == task_digest(task),
+    legacy = freeze["paleair"] == OLD_AIR
+    if legacy:
+        check(freeze["phase"] != "validate" and root.resolve() != ROOT,
+              "The local waiver patch is only for archived development evidence")
+    pins = (OLD_AIR, OLD_OVERLAY) if legacy else (PALEAIR, OVERLAY)
+    check((freeze["infra"], freeze["runtime"], freeze["paleair"], freeze["overlay"]) ==
+          (INFRA, CORE, *pins), "Dependency mismatch")
+    inputs = hashes(root)
+    if legacy:
+        inputs[OLD_PATCH] = digest(root / OLD_PATCH)
+        check(inputs[OLD_PATCH] == OLD_OVERLAY["patch_sha256"], "Archived patch mismatch")
+    check(freeze["sha256"] == inputs and freeze["task_sha256"] == task_digest(task),
           "The selected package differs from the freeze. Select its exact trusted --source-root.")
     check(freeze["hint"] == (task / "tests/hints.md").read_text(), "Hint mismatch")
-    check((freeze["infra"], freeze["runtime"], freeze["paleair"], freeze["overlay"]) ==
-          (INFRA, CORE, PALEAIR, OVERLAY), "Dependency mismatch")
     check((freeze["agent"], freeze["cli"], freeze["reasoning"]) == (AGENT, CLI, EFFORT),
           "Agent configuration mismatch")
     check(freeze["options"]["memory"] == "search" and freeze["options"]["max_steps"] == 64,
@@ -194,10 +215,32 @@ def verify_inputs(freeze, root):
     seeds = (freeze["unhinted_seeds"], freeze["hinted_seeds"])
     if freeze["phase"] == "validate":
         check(seeds == (list(range(5)), [0]), "Expected five unhinted and one hinted rollout")
+        proposal = tomllib.loads((task / "task.toml").read_text())["metadata"]["pale"]["proposal_url"]
+        check(f"/blob/{freeze['proposal']}/proposals/task/{TASK}.md" in proposal, "Proposal pin mismatch")
+        check(freeze["roster"] == ROSTER_DATE, "Model roster mismatch")
     elif freeze["phase"] == "calibrate":
         check(seeds == (list(range(20,25)), [20]), "Unexpected development seeds")
     else:
         check(seeds in (([11], [11]), ([], [11]), ([11], [])), "Unexpected pilot seeds")
+
+
+def frozen_archive(path, root, expected, create):
+    """Verify every archived byte against the trusted source index. Never execute archive files."""
+    if create:
+        with tarfile.open(path, "x:xz", format=tarfile.USTAR_FORMAT) as archive:
+            for name in sorted(expected):
+                contents = (root / name).read_bytes()
+                item = tarfile.TarInfo(name)
+                item.size = len(contents)
+                item.mode = 0o755 if name.endswith(".sh") else 0o644
+                archive.addfile(item, BytesIO(contents))
+    remaining = dict(expected)
+    with tarfile.open(path, "r:xz") as archive:
+        for item in archive:
+            check(item.isfile() and item.name in remaining, "Unexpected frozen input")
+            check(sha256(archive.extractfile(item).read()).hexdigest() == remaining.pop(item.name),
+                  f"Frozen archive mismatch for {item.name}")
+    check(not remaining, "Missing frozen inputs")
 
 
 def inspect_record(folder, ident, kind, freeze, rubric):
@@ -322,6 +365,7 @@ def evaluate(output, records, root, source=None, superseded=False):
     formal = freeze["phase"] == "validate"
     report = None
     if formal:
+        frozen_archive(output / "inputs.tar.xz", root, freeze["sha256"], building)
         report = portable_qualification(qualify([records / arm for arm in ARMS]))
         if building:
             original = raw / "qualification.json"
@@ -332,13 +376,19 @@ def evaluate(output, records, root, source=None, superseded=False):
             check(read(output / "qualification.json") == report, "Qualification mismatch")
     complete = (formal and status.get("frozen_inputs_verified") is True and status.get("phase") == "validate"
                 and not index["missing"] and not index["superseded"]
+                and len(report["models"]) == 1 and not report["models"][0]["left_out"]
+                and report["models"][0]["unhinted"]["counted"] == 5
+                and report["models"][0]["hinted"]["runs"] == 1
                 and all(status["exits"].get(group) == 0 for group in ("validation", *ARMS))
                 and status["exits"].get("qualify") == int(not qualified(report))
                 and all(not r["infrastructure_error"] and r["grade"] and not r["grade"]["not_graded"]
                         for r in entries))
     for entry in entries:
         entry["scored"] = bool(complete and entry["run_type"] in ARMS)
-    files = {n: digest(output / n) for n in ("freeze.json", "status.json", "qualification.json")
+    names = ["freeze.json", "status.json", "qualification.json"]
+    if formal:
+        names.append("inputs.tar.xz")
+    files = {n: digest(output / n) for n in names
              if (output / n).is_file()}
     summary = dict(phase=freeze["phase"], complete_validation=bool(complete),
                    qualified=bool(complete and qualified(report)), files=files)
@@ -347,7 +397,7 @@ def evaluate(output, records, root, source=None, superseded=False):
         save(output / "manifest.json", index)
     else:
         check(index["runs"] == entries and index["trial"] == summary, "Evidence manifest mismatch")
-        for name in ["manifest.json", *files]:
+        for name in ["manifest.json", *(n for n in files if n.endswith(".json"))]:
             inspect_text((output / name).read_bytes(), name)
     return index
 
@@ -355,7 +405,7 @@ def evaluate(output, records, root, source=None, superseded=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("source", type=Path, nargs="?", help="Private output folder created by trial.py")
-    parser.add_argument("--output", type=Path, default=EVIDENCE)
+    parser.add_argument("--output", type=Path, default=VALIDATION)
     parser.add_argument("--source-root", type=Path, default=ROOT, help="Trusted package root matching the freeze")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--extract", type=Path, help="Keep verified records in PALE batch layout")

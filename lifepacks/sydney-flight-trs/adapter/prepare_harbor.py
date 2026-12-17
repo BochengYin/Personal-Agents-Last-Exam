@@ -10,7 +10,7 @@ import sys
 import yaml
 import tzdata
 
-from airline import APP, CORE, PALEAIR, PATCH
+from airline import APP, CORE, PALEAIR
 
 INFRA = "fbc31b34920c97a030b5855010d3008a529804d0"
 PACK = Path(__file__).resolve().parents[1]
@@ -42,11 +42,6 @@ def stage(out):
     parts = ("app.json", "contribution", "fixtures", "LICENSE", "plugin.cjs",
              "schemas", "service.cjs", "src", "tools.json", "assets", "README.md", "gui/app.js")
     archive(air, PALEAIR, [APP / part for part in parts], runtime)
-    # A staging folder may itself be under a different checkout. Do not let
-    # git resolve the patch paths relative to that checkout.
-    subprocess.run(["git", "apply", "--whitespace=error", "--exclude=apps/paleair/tests/*",
-                    "--exclude=apps/paleair/scripts/*", PATCH], cwd=runtime, check=True,
-                   env={**os.environ, "GIT_CEILING_DIRECTORIES": str(out)})
     registry = runtime / "apps.registry.json"
     data = json.loads(registry.read_text())
     data["apps"].append({"app_id": "paleair", "version": "1.0.0", "path": APP.as_posix()})
@@ -60,7 +55,6 @@ def stage(out):
             if file.is_file() and file.read_bytes() != (local / file.relative_to(runtime)).read_bytes():
                 raise ValueError("Mismatched runtime build: " + str(file.relative_to(runtime)))
     metadata = {"infra": INFRA, "core": CORE, "paleair": PALEAIR,
-                "patch_sha256": hashlib.sha256(PATCH.read_bytes()).hexdigest(),
                 "registry_sha256": hashlib.sha256(registry.read_bytes()).hexdigest()}
     for module in [yaml, tzdata]:
         shutil.copytree(Path(module.__file__).parent, root / "libs" / module.__name__, ignore=SKIP)

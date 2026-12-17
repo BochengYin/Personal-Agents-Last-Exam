@@ -1,6 +1,6 @@
 {
   "schema": "sydney.cross/1",
-  "task_sha256": "bf6493c7a8ca0ebb65b53426d6f0454dc9403d3db96f912ef87f627afcc0c8f6",
+  "task_sha256": "0717e2b167ac0d454692f8b13d529014126bb58bbdb16cc530d3faddd2571918",
   "scope": "Scripted controls. Rows are accounts. Columns reuse complete fixed scripts.",
   "script_sha256": {
     "base": "fe23d0b623aab03a31966bc39d10b6b027530082349c85fc102056a4235aad4d",

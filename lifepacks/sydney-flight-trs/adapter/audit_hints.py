@@ -1,8 +1,9 @@
-"""Verify the actual prompt order and arm separation on the published studio runs.
+"""Verify prompt order and arm separation for studio development and validation runs.
 
 Run with python -B adapter/audit_hints.py from the included LifePack.
 Reads only exported data, without loading the simulator or starting a model.
 """
+import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -54,7 +55,7 @@ def inspect_run(folder, entry, hinted, hint_text):
     return opening, len(turns)
 
 
-def audit(folder):
+def audit(folder, *, validation=False):
     freeze = json.loads((folder / "freeze.json").read_text())
     manifest = json.loads((folder / "manifest.json").read_text())
     # Each historical batch used its own frozen hint, independent of the live package.
@@ -62,11 +63,17 @@ def audit(folder):
         raw = source.extractfile(HINT_PATH).read()
     check(sha256(raw).hexdigest() == freeze["sha256"][HINT_PATH], str(folder))
     check(freeze["hint"] == raw.decode(), str(folder))
+    check(freeze["phase"] == ("validate" if validation else "calibrate"), "Wrong phase")
+    if validation:
+        check(raw == (ROOT / HINT_PATH).read_bytes(), "Validation did not use the published hint")
     hint_text = freeze["hint"].split("---\n", 2)[2].strip()
+    # The formal export also includes thirteen scripted controls. They have
+    # no model input and must not be counted as unhinted model runs.
+    models = [r for r in manifest["runs"] if r["run_type"] in ("unhinted", "hinted")]
     expected = [f"unhinted-{i:02d}" for i in range(1, 6)] + ["hinted-01"]
-    check([r["run_id"] for r in manifest["runs"]] == expected, str(folder))
+    check([r["run_id"] for r in models] == expected, str(folder))
     baseline, totals = None, {"unhinted": 0, "hinted": 0}
-    for run in manifest["runs"]:
+    for run in models:
         arm = run["run_type"]
         check(run["run_id"].startswith(arm + "-"), run["run_id"])
         opening, turns = inspect_run(folder, run, arm == "hinted", hint_text)
@@ -78,6 +85,9 @@ def audit(folder):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--validation", type=Path, help="Require the formal export at this path")
+    args = parser.parse_args()
     candidate = (ROOT / HINT_PATH).read_text()
     proposal = ROOT.parents[1] / "proposals/task/sydney-flight-trs.md"
     if proposal.exists():
@@ -86,3 +96,6 @@ if __name__ == "__main__":
     for number in range(1, 5):
         folder = ROOT / "demo" / TASK / f"studio-calibration-{number:02d}"
         print(folder.name, "verified model inputs", audit(folder))
+    folder = args.validation or ROOT / "demo" / TASK / "validation"
+    if args.validation or folder.exists():
+        print(folder.name, "verified model inputs", audit(folder, validation=True))

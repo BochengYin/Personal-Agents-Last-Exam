@@ -1,7 +1,7 @@
 """PaleAir account and real Messaging delivery for the Sydney LifePack.
 
 Keep the public Core checkout untouched. prepare installs the pinned #69
-package + the adjacent, reviewable extension into a fresh local checkout.
+package from unmodified upstream Git objects into a fresh local checkout.
 """
 import argparse
 import hashlib
@@ -13,9 +13,8 @@ import tempfile
 from datetime import datetime
 
 CORE = "25d559778696dff849bb88fcca03f325185f2599"
-PALEAIR = "147137da48e0571e743ad692f0c6d4be819c7bf7"
+PALEAIR = "0a738d011519d789b5844b240ee7c87c4468a252"
 APP = Path("apps/paleair")
-PATCH = Path(__file__).resolve().parents[1] / "patches/paleair-listed-only.patch"
 TRIP = "trip-SY6YUE"
 OFFER = "syd-oct/SY6YUE"
 OLD = "PA812-2026-10-16"
@@ -43,13 +42,12 @@ def prepare(core, upstream, dest):
         _run("git", "-C", upstream, "archive", PALEAIR, APP, stdout=stream)
         stream.seek(0)
         _run("tar", "-xf", "-", "-C", dest, stdin=stream)
-    _run("git", "-C", dest, "apply", "--whitespace=error", PATCH)
     _run("node", dest / APP / "scripts/build-contracts.cjs", "--check")
     registry = dest / "apps.registry.json"
     obj = json.loads(registry.read_text())
     obj["apps"].append({"app_id": "paleair", "version": "1.0.0", "path": APP.as_posix()})
     registry.write_text(json.dumps(obj, indent=2) + "\n")
-    return {"core": CORE, "paleair": PALEAIR, "local_patch_sha256": hashlib.sha256(PATCH.read_bytes()).hexdigest(),
+    return {"core": CORE, "paleair": PALEAIR,
             "registry_sha256": hashlib.sha256(registry.read_bytes()).hexdigest()}
 
 

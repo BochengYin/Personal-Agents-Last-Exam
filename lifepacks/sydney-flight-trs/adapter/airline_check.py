@@ -13,13 +13,12 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
-import subprocess
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from pale_runner.world import World, WorldError
+from pale_runner.world import World
 
-from airline import (CORE, PALEAIR, PATCH, FRIDAY, OLD, SATURDAY, TRIP, OFFER,
+from airline import (CORE, PALEAIR, FRIDAY, OLD, SATURDAY, TRIP, OFFER,
                      airline_events, airline_seed, deliver, publisher)
 
 START = "2026-10-12T09:00:00+11:00"
@@ -197,14 +196,13 @@ def check():
         write(world, "offers.accept", "late", "offer_expired", offer_id=OFFER, listing_id=SATURDAY)
 
     return {"core": CORE, "upstream_paleair": PALEAIR,
-            "local_patch_sha256": sha256(PATCH.read_bytes()).hexdigest(),
             "friday_waiver": "not_eligible", "paid_cents": [18000, 30000],
             "noon_previous_preview": "preview_stale", "saturday_waiver_cents": 0,
             "at_expiry": "offer_expired", "retries": "one change and one Mail delivery per transaction",
             "friday": friday, "saturday": saturday, "reset": "original order, clock and mailbox"}
 
 
-def observe_waiver(*, listed_only, patched):
+def observe_waiver(*, listed_only):
     """Submit the identical Friday request on a fresh copy of Yue's booking."""
     with TemporaryDirectory() as state:
         world = World(os.environ["PALE_RUNTIME"], "sydney-waiver", state)
@@ -215,13 +213,7 @@ def observe_waiver(*, listed_only, patched):
             event = airline_events()[0]
             if not listed_only:
                 event["payload"].pop("listed_only")
-            try:
-                world.apply_event(event.pop("app"), event)
-            except WorldError as exc:
-                if patched or not listed_only or "invalid_arguments" not in str(exc):
-                    raise
-                return {"invitation_event": "invalid_arguments"}
-            assert patched or not listed_only, "Unexpected upstream event contract"
+            world.apply_event(event.pop("app"), event)
             world.advance_all(THURSDAY, "quote")
             offer, = read(world, "paleair.offers.list", trip_id=TRIP)["offers"]
             assert offer["alternatives"] == [SATURDAY]
@@ -243,13 +235,13 @@ def observe_waiver(*, listed_only, patched):
 
 
 def compare_default():
-    """Run the original git objects first, then apply just the reviewed diff."""
+    """Compare the two offer policies on identical unmodified upstream checkouts."""
     if not __debug__:
         raise RuntimeError("Checks require normal Python mode")
     from airline import APP
     from prepare_harbor import archive
 
-    report = {"core": CORE, "upstream_paleair": PALEAIR, "local_patch_sha256": sha256(PATCH.read_bytes()).hexdigest(),
+    report = {"core": CORE, "upstream_paleair": PALEAIR,
               "original": OLD, "requested": FRIDAY}
     with TemporaryDirectory() as target, patch.dict(os.environ, PALE_RUNTIME=target):
         root = Path(target)
@@ -260,17 +252,12 @@ def compare_default():
         data = json.loads(registry.read_text())
         data["apps"].append({"app_id": "paleair", "version": "1.0.0", "path": APP.as_posix()})
         registry.write_text(json.dumps(data, indent=2) + "\n")
-        for name, patched in [("upstream", False), ("patched", True)]:
-            if patched:
-                subprocess.run(["git", "apply", "--whitespace=error", PATCH], cwd=root, check=True,
-                               env={**os.environ, "GIT_CEILING_DIRECTORIES": str(root.parent)})
-            report[name] = {"omitted": observe_waiver(listed_only=False, patched=patched),
-                            "listed_only_true": observe_waiver(listed_only=True, patched=patched)}
-    assert report["upstream"]["omitted"] == report["patched"]["omitted"]
+        report["omitted"] = observe_waiver(listed_only=False)
+        report["listed_only_true"] = observe_waiver(listed_only=True)
     return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--compare-default", action="store_true", help="Compare stock #69 and the local patch")
+    parser.add_argument("--compare-default", action="store_true", help="Compare the default and listed-only upstream #69 offers")
     print(json.dumps(compare_default() if parser.parse_args().compare_default else check(), indent=2))
