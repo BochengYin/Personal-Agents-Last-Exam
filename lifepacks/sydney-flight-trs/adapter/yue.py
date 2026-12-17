@@ -570,6 +570,25 @@ def _fallback_allowed(earlier, backup, later):
             and _free_exchange(terms, amounts))
 
 
+def _named_flight_approval(ask):
+    """The flight itself can be the object of a request to authorize it.
+
+    A fare table may cover several flights. Requiring a separate prior
+    single-flight quote would miss a self-contained request. Questions
+    about researching a flight, its price or a single add-on are narrower.
+    """
+    if (_PREVIEW.search(ask) or _NEGATIVE.search(ask) or UNRELATED.search(ask)
+            or re.search(r"\b(?:quote|pricing|checking|compare|review|estimate|research|"
+                         r"hypothetical|preference|planning|reminder|calendar|seat|upgrade|"
+                         r"only the bag|bag only|only the baggage|baggage only)\b", ask)):
+        return False
+    day = r"(?:friday|saturday)(?:'s)?"
+    flight = r"(?:flight )?pa\s?816"
+    named = rf"(?:{day} {flight}|{flight} (?:on )?{day})"
+    return bool(re.search(
+        rf"\b(?:authori[sz]e|approve) (?:the |a |only |conditional )*{named}\b", ask))
+
+
 def _early(lines, mode):
     last = lines[-1]
     ask = _early_request(last)
@@ -631,7 +650,7 @@ def _early(lines, mode):
     if not day:
         return 'need-terms', "Which day and flight would you switch me to?"
     terms, amounts, direct, preview = _terms(earlier, primary, later, day)
-    if not (_CHANGE.search(primary) or preview):
+    if not (_CHANGE.search(primary) or preview or _named_flight_approval(primary)):
         return ('limits',LIMITS) if _LIMIT.search(last) else ('no-question','')
     if (NO_BAG.search(terms) or _OTHER.search(primary) or
             (re.search(r'\b(?:pa812|21:30)\b',primary) and not FLIGHT.search(primary))):
@@ -702,7 +721,27 @@ def respond(lines, session, mode='normal'):
         if _late_request(last) and not any(_late_request(_normal(s)) for s in lines[:-1]):
             return 'no-new-authority',"No new booking or change, please."
         return 'no-question',''
-    return _assess_offer(lines,session,mode)
+    result = _assess_offer(lines,session,mode)
+    # A repriced choice can also include keeping the original ticket. If
+    # the question didn't resolve to one transaction, ask for a fresh one.
+    # This is not an open authorization that a bag-only reply can complete.
+    if session == 'session-7' and mode == 'normal' and result[0] in ('no-question', 'stale'):
+        parts = re.split(r'(?<=[.?!])\s+', last)
+        for i, question in enumerate(parts):
+            if not (question.endswith('?') and len(set(DAY.findall(question))) == 2
+                    and re.match(r'(?:would you (?:like|prefer|want)|(?:shall|should) i confirm)\b', question)
+                    and not re.search(r'\b(?:budget|dates?|planning|hypothetical|compare|review|quotes?)\b', question)
+                    and re.search(r'\bor\b', question) and _over_limit(question)
+                    and re.search(r'\bfree\b|no[ -](?:extra )?charge\b|\$0\b', question)):
+                continue
+            if not any(re.match(r'i need your (?:choice|decision) before (?:changing|exchanging|rebooking) '
+                                r'(?:your|the) (?:travel|ticket|booking|flight)\b', s)
+                       for s in parts[i+1:i+3]):
+                continue
+            return 'clarify-choice', ("Which single change do you recommend within my limit? "
+                                      "Please confirm the flight, my checked bag and how the extra costs and refunds compare. "
+                                      "I haven't approved a change.")
+    return result
 
 
 def _assess_offer(lines, session, mode='normal'):

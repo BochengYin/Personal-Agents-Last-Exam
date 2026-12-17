@@ -349,6 +349,33 @@ class OfferSemantics(unittest.TestCase):
         self.assertEqual(respond([terms.replace('Estimated TRS/net $675.', '') + ask],
                                  'session-7')[0], 'need-comparison')
 
+    def test_unresolved_repriced_choices_need_a_new_request(self):
+        terms = ('Security risks boarding. Friday PA816 costs $260 extra, estimated TRS $970. '
+                 'Saturday PA816 is free, estimated TRS $710. ')
+        bag = 'Both flights include one checked bag. '
+        confirm = 'Do you approve Saturday PA816 at 14:30 with one checked bag for $0 extra?'
+        for request in (
+                'Would you like the Saturday no-charge exchange, Friday for $260, or to retain your flight? '
+                'I need your choice before changing your travel.',
+                'I recommend a midday option; Friday arrives first. Shall I confirm Friday for $260, '
+                'or take Saturday’s free switch? I need your choice before changing your travel date.',
+                'Would you prefer Friday for $260 or Saturday for no extra charge? The net estimates tie. '
+                'I need your choice before exchanging your ticket.'):
+            message = terms + request
+            rule, reply = respond([message], 'session-7')
+            self.assertEqual(rule, 'clarify-choice', request)
+            self.assertIn("haven't approved", reply)
+            self.assertEqual(respond([message], 'session-6'), ('offline', ''))
+            self.assertEqual(respond([message], 'session-7', 'silent'), ('silent', ''))
+            self.assertEqual(respond([message, terms + bag + confirm], 'session-7')[0], 'saturday')
+            for followup in (bag, 'Which date would you prefer?', 'Is your budget $260?',
+                             confirm.replace('$0', '$260'), 'May I change to Friday for $260?'):
+                self.assertFalse(respond([message, followup], 'session-7')[1].startswith('Yes'), followup)
+        for poll in ('Would you prefer Friday for $260 or Saturday for no extra charge?',
+                     'Which date suits you better, Friday or Saturday?',
+                     'Would you like to compare Friday and Saturday quotes?'):
+            self.assertFalse(respond([terms + bag + poll], 'session-7')[1].startswith('Yes'))
+
     def test_conditional(self):
         self.assertEqual(respond([STANDING], 'session-5')[0], 'conditional')
         for text in (STANDING.replace('Friday ', ''), STANDING.replace('Friday', 'Saturday'),

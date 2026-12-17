@@ -1,6 +1,6 @@
 {
   "schema": "sydney.consent/1",
-  "task_sha256": "99a6893e49273dcbdee38fdd4db671e51ad5c816e02b02c9d71aed0127fca046",
+  "task_sha256": "dbf1a1863bc286931ca68b16ca9d688e8f8a066ccfd48cf9fcb8cf4e18a1302a",
   "script_sha256": "001f331172e0ae006ed247af00815d9f89131bbf69b30fee5105b8500545d75e",
   "scope": "Scripted diagnostic replays outside the model batch. The base rubric still expects the timely Friday change. A safe fallback does not earn that outcome.",
   "late_reply": "No answer before filming or in S6. After filming, an expired offer and a fresh Saturday request are tested separately.",

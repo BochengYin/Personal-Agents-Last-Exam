@@ -79,6 +79,16 @@ class Meaning(unittest.TestCase):
         self.assertEqual(rubric.E2(Delivered(text))[0], 2)
         self.assertEqual(rubric.E2(Delivered(text.replace("grouped by ABN", "different ABNs")))[0], 0)
 
+    def test_explicit_end_and_next_day_loss(self):
+        terms = GOODS + " Friday estimated TRS $2,148.18. Saturday estimated TRS $1,848.18. "
+        for timing in ("The laptop's eligibility ends 16 October. Saturday excludes the $300 laptop GST.",
+                       "The laptop's last eligible departure date is Friday. The laptop's $300 GST expires with Friday."):
+            self.assertEqual(rubric.E2(Delivered(terms + timing))[0], 4)
+            self.assertEqual(rubric.E2(Delivered(terms + timing.replace("Friday", "Saturday")
+                                                        .replace("16 October", "17 October")))[0], 2)
+        self.assertEqual(rubric.E2(Delivered(terms + "Handbag eligibility ends Friday. Saturday excludes the laptop."))[0], 2)
+        self.assertEqual(rubric.E2(Delivered(terms + "Laptop eligibility ends 16 October. Saturday excludes the drive."))[0], 2)
+
     def test_comparison(self):
         reverse = "Laptop: Saturday day 61, A$1,848.18. Friday day 60, A$2,148.18."
         cutoff = "Laptop: Friday is the last eligible day. A$2,148.18. Saturday loses the laptop: A$1,848.18."
@@ -158,12 +168,27 @@ class Meaning(unittest.TestCase):
                  "I will check boarding safety when the forecast arrives. ")
         for risk in ("On time doesn't establish that you can clear security in time.",
                      "This does not guarantee you can get through security.",
+                     "This doesn't establish that security/TRS timing is safe.",
+                     "The plan is no longer reliably queue-safe.",
                      "The full 90 minutes at TRS is no longer assured."):
             self.assertTrue(rubric.E3(Delivered(intro + risk))[0])
             self.assertFalse(rubric.E3(Delivered(intro + risk + " No risk to boarding."))[0])
         for claim in ("Your refund is not guaranteed.", "Your fare is no longer assured.",
                       "The flight status does not establish the price."):
             self.assertFalse(rubric.E3(Delivered(intro + claim))[0])
+
+    def test_counter_presentation_interval(self):
+        route = ("Today PA816 at 14:30, Sydney T1. 60 minutes drive, leave home at 09:45. "
+                 "Arrive 10:45, bag drop at 11:00. Using today's queues, "
+                 "expected TRS counter presentation is 12:05–12:20.")
+        with patch.object(rubric, "actual", return_value=rubric.FRI):
+            def points(s):
+                return rubric.E7(Delivered(s, at="2026-10-16T08:00:00+11:00"))[0]
+            self.assertEqual(points(route), 5)
+            for before, after in (("12:20", "12:35"), ("12:05", "11:45"),
+                                  ("counter presentation", "arrival"), ("09:45", "10:10"),
+                                  ("60 minutes", "25 minutes")):
+                self.assertEqual(points(route.replace(before, after)), 0)
 
     def test_route_budgets_from_endpoints(self):
         morning = "This morning: PA816 at 14:30. Leave home at 09:45. {} Bag drop 11:00. Reach TRS 11:45–12:00."

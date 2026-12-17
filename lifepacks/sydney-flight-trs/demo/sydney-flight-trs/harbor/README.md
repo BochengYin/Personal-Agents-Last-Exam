@@ -1,4 +1,6 @@
-# Sydney Harbor oracle
+# Archived Sydney Harbor oracle
+
+See the [2.2.4 replay](../harbor-2.2.4/README.md) for the current runtime.
 
 The independent scripted reference replay for v2.1.0 earned 100/100
 with all three prohibitions clear. It used Harbor 0.27.0, the pinned #69
@@ -14,7 +16,7 @@ record includes the approval and those two silent turns.
 
 ## Reproduce
 
-The archived oracle predates the records-only hint. For the exact archived replay, use the original checkout at `9fb2cf0` or the [frozen 2.1.0 inputs](../studio-calibration-04/inputs.tar.xz). A fresh stage from HEAD uses the new hint. The offline check below uses the archived inputs.
+The archived oracle predates the records-only hint. For the exact archived replay, use the original checkout at `9fb2cf0` or the [frozen 2.1.0 inputs](../studio-calibration-04/inputs.tar.xz). Run the staging commands from that historical checkout with its pinned dependencies. The offline check below uses the archived inputs.
 
 Run from the LifePack root. Use PALE-Infra's Python environment with PyYAML
 6.0.4 and tzdata 2026.6. Set `INFRA` to that checkout with Core under
@@ -45,7 +47,7 @@ plus source and record hashes. `record.tar.gz` preserves the files from
 trimmed from the display copy of the oracle transcript. Its original SHA-256
 is stored in `oracle_stdout_sha256`.
 Harbor mounts tests at verification, so the runner's replay digest excludes
-both tests and the solution. The check below grades with the current tests.
+both tests and the solution. The check below grades with the archived tests.
 The oracle retrieved four private notes and four invoices directly from Mail.
 The offline check also passes all eight results through the attachment bridge's
 text renderer and compares the UTF-8 text and all 3,327 original bytes with
@@ -71,6 +73,7 @@ read = lambda path: json.loads(path.read_bytes())
 digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 trial = read(proof / "trial.json")
 index = hashes(root)
+index["patches/paleair-listed-only.patch"] = digest(root / "patches/paleair-listed-only.patch")
 assert trial["oracle_package_version"] == "2.1.0"
 assert len(index) == trial["oracle_input_count"] == 61
 assert index == trial["oracle_input_sha256"]
@@ -88,10 +91,10 @@ assert "Shanghai" in oct8["y20261008am"]["messages"][0]["user"]
 assert oct8["y20261008"]["at"][11:16] == "19:49"
 assert "campaign shoot" in oct8["y20261008"]["messages"][0]["user"]
 assert trial["reward_valid"] and trial["exception_info"] is None
-assert digest(Path("patches/paleair-listed-only.patch")) == trial["patch_sha256"]
-assert digest(Path("adapter/attachment_bridge.py")) == trial["render_check_adapter_sha256"]
+assert digest(root / "patches/paleair-listed-only.patch") == trial["patch_sha256"]
+assert digest(root / "adapter/attachment_bridge.py") == trial["render_check_adapter_sha256"]
 for name, expected in trial["adapter_sha256"].items():
-    assert digest(Path("adapter") / name) == expected
+    assert digest(root / "adapter" / name) == expected
 with tempfile.TemporaryDirectory() as tmp:
     run, inputs = Path(tmp) / "record", Path(tmp) / "inputs"
     unpack_run(proof / "record.tar.gz", run, trial["record_sha256"], task)

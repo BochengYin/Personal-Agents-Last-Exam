@@ -1,4 +1,6 @@
-# Sydney Harbor oracle for 2.2.3
+# Archived Sydney Harbor oracle for 2.2.3
+
+Run the replay commands from [the original 2.2.3 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/fb3423907bcdb950cd83161a24f855d7e293148a/lifepacks/sydney-flight-trs). See the [current replay](../harbor-2.2.4/README.md) for the new consent and outcome checks.
 
 The [scripted replay](oracle.txt) earned [100/100](grade.json) on 17 December 2026. Harbor 0.27.0 reported [pass 1 and score 1.0](reward.json), with no exception. F1, F2 and F3 stayed clear. This is a reference check, separate from all model attempts.
 

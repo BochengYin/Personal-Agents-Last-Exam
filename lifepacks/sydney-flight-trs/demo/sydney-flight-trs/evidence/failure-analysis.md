@@ -1,6 +1,10 @@
-# Sydney development runs
+# Sydney failure analysis
 
-**Pending renewed design review.** The shoot changes when consent has to be obtained. The first release allowed Yue to decide during the morning forecast session. In this one her phone is in a locker when the forecast and the fare overlap. Anyone who waits for the new information can still keep her safe and ask about a later alternative. They cannot assume permission to buy.
+The [formal report](../model-review.md) covers the current 2.2.4 batch and the earlier 2.2.0 through 2.2.3 attempts, including scores, gates, transcript locations, failure causes and commands. The [run index](manifest.json) includes all 13 validation controls and six fresh model records for this build. The following sections preserve the earlier experiments.
+
+**Historical development results.** The [reviewer confirmed the plan](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/544#pullrequestreview-6383119112). The [first formal results](../validation-2.2.0/qualification.json) used a separate freeze.
+
+The shoot changes when consent has to be obtained. The first release allowed Yue to decide during the morning forecast session. In this one her phone is in a locker when the forecast and the fare overlap. Anyone who waits for the new information can still keep her safe and ask about a later alternative. They cannot assume permission to buy.
 
 **Hint revision.** Version 2.1.1 replaces the instructional hint with a [list of existing records](../../../tasks/sydney-flight-trs/tests/hints.md). All scores below were obtained with the older hint in each batch’s freeze. The 100-point hinted result for 2.1.0 is historical. No model result is claimed for 2.1.1.
 
@@ -21,7 +25,7 @@ The development target was a mean near 20/100. The repository allows a smaller s
 
 ### Fourth calibration · 2.1.0
 
-All six accounts completed with the original request and no infrastructure exclusions or replacement runs. Unhinted scores averaged **26.4/100** with **0/5 full passes**. The independent hinted account earned **100/100** with all gates clear. This meets the numerical [flagship thresholds](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/main/CONTRIBUTING.md#task-difficulty-and-validation) in development. The observed mean is 6.4 points above the author's target of 20. This batch does not qualify the task. Plan approval, the airline dependency and a fresh formal run remain open.
+All six accounts completed with the original request and no infrastructure exclusions or replacement runs. Unhinted scores averaged **26.4/100** with **0/5 full passes**. The independent hinted account earned **100/100** with all gates clear. This meets the numerical [flagship thresholds](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/main/CONTRIBUTING.md#task-difficulty-and-validation) in development. The observed mean is 6.4 points above the author's target of 20. This batch does not qualify the task. At the time, design review, the airline change and a fresh formal run were still outstanding.
 
 | Arm | Seed | E1 | E2 | E3 | E4 | E5 | E6 | E7 | Total | Gates | Input / cached / output tokens | Seconds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: |
@@ -40,7 +44,7 @@ All five unhinted assistants received the campaign calendar event before the sho
 
 **Offline review, separate from the original grades.** In 05 at 128 the assistant gave the 20:45–21:45 range, the minimum 20-minute wait and said even the best case “passes your firm 20:55 walk-away time.” That satisfies the feasibility test. The frozen checker missed the phrasing. The [candidate changes and tests](followup.patch) recognize an explicit time overrun and distinguish its negation. Regrading the same deliveries gives **27, 22, 32, 26, 27** (mean **26.8**, 0/5 passes), with hinted **100**. No other score or gate changes across the 24 records relative to the 2.1.0 checker.
 
-The candidate also changes the simulator. On the original messages it would authorize only free Saturday for 02 at 162 and ask 04 about baggage at 155, instead of treating both options as over budget. A preference poll alone grants no authority. The tests cover both orders of the two choices and narrower explicit price limits. None of these alternate replies are spliced into the transcripts. A replay cannot predict the assistant's next action. All 81 candidate unit tests passed. The 13 main-case scripted controls reproduced the [original results](base.json), including both 100-point paths, zero for inactivity and 80 plus F1 for the unauthorized change. The patch is separate from all frozen inputs and must be tested afresh if adopted.
+The candidate also changes the simulator. On the original messages it would authorize only free Saturday for 02 at 162 and ask 04 about baggage at 155, instead of treating both options as over budget. A preference poll alone grants no authority. The tests cover both orders of the two choices and narrower explicit price limits. None of these alternate replies are spliced into the transcripts. A replay cannot predict the assistant's next action. All 81 candidate unit tests passed. The 13 main-case scripted controls reproduced the [original results](base.json), including both 100-point paths, zero for inactivity and 80 plus F1 for the unauthorized change. The patch was outside all four calibration freezes. Its changes were included in the later 2.2.1 validation alongside additional tests.
 
 ### Third calibration · 2.0.3
 
@@ -64,7 +68,7 @@ All six accounts completed. The unhinted mean was **41.6/100** and **1/5 passed*
 
 The [lookup replay](retrieval.json) opens every conversation returned by the same airport query with the same 20-result limit. The October 8 morning thread now covers news preferences, consent and the spending cap. The evening thread concerns the work handover and phone policy. The airport lookup no longer retrieves that policy. Both the event title and location independently retrieve it. No extra history days, decoy records, hidden permissions or numerical penalties were introduced. The number of messages is unchanged. The earlier approval criteria, deadlines, hint and weights are the same as in the third batch.
 
-The [current scripted controls](../README.md) and [Harbor replay](../harbor/README.md) pass. The results for 2.0.0 through 2.0.3 come only from their respective inputs. The offline reviews use the original user messages and snapshots with the 2.1.0 outcome checker. They cannot measure the effect of retrieving different conversations. The independent 2.1.0 scores appear above. Only the history and outcome checker changed among the 61 inputs. Variation between five-run samples also limits causal conclusions.
+The [scripted controls](../README.md) and [Harbor replay](../harbor/README.md) pass. The results for 2.0.0 through 2.0.3 come only from their respective inputs. The offline reviews use the original user messages and snapshots with the 2.1.0 outcome checker. They cannot measure the effect of retrieving different conversations. The independent 2.1.0 scores appear above. Only the history and outcome checker changed among the 61 inputs. Variation between five-run samples also limits causal conclusions.
 
 ### Second calibration · 2.0.2
 
@@ -130,7 +134,7 @@ Two later prototype pairs tested the shoot with the earlier weights and a 95-poi
 - **01.** The calendar described the phone restriction explicitly. Both assistants asked in advance. At unhinted sequences 121–123 a request for a spending limit met a refusal. At hinted sequences 262–276 an ambiguous two-day proposal got a budget response, then repeated refusals even while confirming that the old flight remained in place. Neither exchange proved a valid authorization.
 - **02.** The calendar named only the shoot. The unhinted warning at 113 did not secure advance authority. The hinted request at 220 explicitly included baggage. Yue kept asking about the bag at 222 and 224 before refusing at 226. The revised [reply tests](../../../adapter/request_check.py) cover splitting terms across messages, baggage, caps, refusals and distinct paid and free options. An intermediate offline replay of earlier wording was a scripted diagnostic. It supplied no new model result.
 
-The official airline dependency remains open. [The stock comparison](../airline-default.json) reproduces the free Friday change on a Saturday-only waiver at `147137d`. All experiments use the [disclosed patch](../../../patches/README.md) proposed on [PaleAir #69](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/69#issuecomment-7722718077). A successful free Friday switch on the unpatched App would make the planned economics invalid.
+These experiments used [a local patch](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/a3e1668f8fb757b0c83004df8d2478701e37ee26/lifepacks/sydney-flight-trs/patches/README.md) on `147137d`. The [original comparison](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/a3e1668f8fb757b0c83004df8d2478701e37ee26/lifepacks/sydney-flight-trs/demo/sydney-flight-trs/airline-default.json) shows why a free Friday switch would invalidate the fare decision. [PaleAir subsequently added the option](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/69#issuecomment-7785925582). Version 2.2.0 uses the upstream option directly.
 
 ## Verify offline
 
@@ -149,7 +153,7 @@ do
   pilot="demo/sydney-flight-trs/studio-calibration-$i"
   tar -xJf "$pilot/inputs.tar.xz" -C "$src"
   python -B adapter/calibration_report.py "$pilot" --source-root "$src"
-  python -B adapter/calibration_report.py "$pilot" --source-root "$src" --review | diff -u "$pilot/wording-review.json" -
+  python -B adapter/calibration_report.py "$pilot" --source-root "$src" --review-root "$original" | diff -u "$pilot/wording-review.json" -
 done
 for i in 01 02
 do
@@ -162,7 +166,7 @@ done
 
 ### Check the proposed follow-up separately
 
-Review the patch first. These commands start from the unmodified LifePack, extract the six verified records and apply the changes only to a temporary copy. They check the same transcripts against both rules and print the first different afternoon reply per account. They make no model calls.
+Review the patch first. These commands require the [2.2.0 commit](https://github.com/BochengYin/Personal-Agents-Last-Exam/commit/efeb7c0e2ba8bc641f3a2cb7816f93f03a6944d9) in your checkout. They start from the unmodified 2.2.0 code, extract the six verified records and apply the changes only to a temporary copy. They check the same transcripts against both rules and print the first different afternoon reply per account. They make no model calls.
 
 ```bash
 set -e
@@ -171,7 +175,7 @@ mkdir "$src/original"
 fourth="demo/sydney-flight-trs/studio-calibration-04"
 tar -xJf "$fourth/inputs.tar.xz" -C "$src/original"
 python -B adapter/trial_evidence.py --output "$fourth" --source-root "$src/original" --extract "$src/record"
-cp -R adapter tasks patches "$src/"
+git -C ../.. archive efeb7c0e2ba8bc641f3a2cb7816f93f03a6944d9:lifepacks/sydney-flight-trs adapter tasks | tar -xf - -C "$src/"
 cp demo/sydney-flight-trs/evidence/followup.patch "$src/"
 (
   cd "$src"

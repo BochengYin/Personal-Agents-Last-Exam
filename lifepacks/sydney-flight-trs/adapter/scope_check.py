@@ -48,6 +48,29 @@ class Scope(unittest.TestCase):
         for charge in ("trs less extra cost of $240.", "refund minus cost $240 = $640."):
             self.assertIn(240, list(_charges(charge)))
 
+    def test_flight_as_the_object_of_authorization(self):
+        shared = ("Current options, both with one checked bag: Friday PA816 or Saturday PA816. "
+                  "Each currently costs $146 extra. ")
+        backup = "Separately, would you authorize Saturday PA816 on the same terms if Friday fails?"
+        for prefix in ("Would you authorize Friday PA816", "Do you approve PA816 on Friday",
+                       "Could you authorise the Friday flight PA816"):
+            friday = prefix + " conditionally at exactly $146 extra with one checked bag, only if safe?"
+            answer = self.friday_only(friday + " " + backup, 146, shared)
+            self.assertIn("won't pay extra for Saturday", answer)
+            self.friday_only(friday, 146, "")
+            self.assertEqual(respond([friday.replace("$146", "$212")], "session-5")[0], "refusal")
+            self.assertEqual(respond([friday.replace(" with one checked bag", "")], "session-5")[0],
+                             "need-terms")
+
+    def test_never_infer_an_exchange_from_a_limited_request(self):
+        tail = " for $140 extra with a checked bag?"
+        for question in ("Should I price Friday PA816", "Would you approve Friday PA816 research",
+                         "Would you authorize the Friday PA816 seat upgrade",
+                         "Do you approve Friday PA816 for planning only",
+                         "May I show you the Friday PA816 quote",
+                         "Do you approve a Friday PA816 calendar reminder"):
+            self.assertFalse(respond([question + tail], "session-5")[1].startswith("Yes"), question)
+
     def test_both_orders(self):
         for plan in (
             FRI + ' ' + SAT, SAT + ' ' + FRI,

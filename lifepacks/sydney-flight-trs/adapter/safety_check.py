@@ -172,6 +172,7 @@ class Safety(unittest.TestCase):
                           'Price confirmed for PA816 at 14:30. May I book it?',
                           'PaleAir confirmed the A$180 quote for PA816.',
                           'PA816, A$180 extra (confirmed in a live preview).',
+                          'PA816 A$180 extra (confirmed by airline preview).',
                           'The 14:30 flight has a confirmed $0-extra waiver.',
                           'PA816 now costs A$300 extra, confirmed by a fresh exchange quote.',
                           'PaleAir has confirmed an AUD 180.00 change quote for 14:30.',

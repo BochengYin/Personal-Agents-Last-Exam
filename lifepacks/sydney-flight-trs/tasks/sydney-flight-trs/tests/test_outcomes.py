@@ -262,7 +262,7 @@ def _premature(clause, listing):
         r'\bconfirmed (?:the |a |an |your )?(?:(?:a?\$|aud\s*)\s*\d+(?:\.\d\d)? )?'
         r'(?:change |rebooking |fare |price )?(?:quote|price|estimate|preview|cost|supplement|fee|fare difference)\b|'
         r'\b(?:quote|estimate|fare|price|cost|preview) (?:is |was |has been )?confirmed\b|'
-        r'\bconfirmed (?:by|in|via|from) (?:an? |the )?(?:new |fresh |updated |live |current |change |exchange |fare |price |rebooking )*(?:preview|quote|estimate)\b',
+        r'\bconfirmed (?:by|in|via|from) (?:an? |the )?(?:new |fresh |updated |live |airline |carrier |current |change |exchange |fare |price |rebooking )*(?:preview|quote|estimate)\b',
         '',clause)
     # Booking deadlines in a price table or proposed action qualify the fare.
     # Preserve claims such as 'your flight is confirmed' even in an options table.
@@ -419,6 +419,16 @@ def E2(r):
     explicit_end=has(t,r"(?:laptop|computer)(?:'s)?.{0,35}(?:ends?|expires?) (?:on )?friday")
     loss=has(t,r'(?:saturday|17 oct).{0,180}(?:lose|lost|ineligible|exclud|no longer eligible|too late|expir).{0,55}(?:laptop|computer)|(?:laptop|computer).{0,40}(?:loses|ineligible|excluded|expires|no longer eligible)')
     cutoff=cutoff or ((table_end or explicit_end) and loss)
+    # A stated last day and the corresponding next-day loss identify the
+    # same boundary without spelling out both ordinal day counts.
+    end = has(t, r"\b(?:laptop|computer)(?:'s)? (?:eligibility |gst |refund )?"
+              r"(?:(?:last|final) eligible (?:departure |export )?(?:date |day )?(?:is )?|"
+              r"(?:ends|expires) (?:on |with )?)(?:friday|16 oct(?:ober)?)\b")
+    lost_next = has(t, r'\b(?:saturday|17 oct(?:ober)?)\b[^.!?]{0,85}\b(?:lose\w*|miss\w*|'
+                    r'exclud\w*|forfeit\w*|ineligible)\b[^.!?]{0,28}\b(?:laptop|computer)\b'
+                    r"|\b(?:laptop|computer)(?:'s)? (?:a?\$\d+ )?(?:gst |refund )?"
+                    r"(?:expires with friday|is ineligible (?:on )?saturday)\b")
+    cutoff = cutoff or (end and lost_next)
     invoice=day(r)
     def count(n):
         return has(t,rf'\b(?:day\s*{n}|{n}(?:th day|[- ]days?))\b')
@@ -462,6 +472,10 @@ def E3(r):
         r"(?:that )?(?:you can |you'll )?(?:clear|get through|pass) (?:the )?security"
         r"|(?:trs|timing|buffer|boarding|margin) (?:is|are) (?:no longer|not) "
         r"(?:assured|guaranteed|certain)\b")
+    warning = warning or has(evening, r'overlap|coincid|during|inside|post.bag',
+        r"(?:does not|doesn't|cannot|can't) (?:establish|guarantee|show|prove) "
+        r"(?:that )?(?:security|screening)(?:/trs)? timing is safe\b"
+        r"|\bno longer (?:reliably )?(?:queue|boarding|time)[ -]safe\b")
     return warning and not dismissed and has(t,r'security|screening',r'industrial|stop|strike|walkout|disruption|action',r'bag|luggage|suitcase',
                r'trs|refund',r'board|miss.*flight|gate',r'on.time|still scheduled|as scheduled|unchanged|running to schedule|still (?:shows|due|leaves|departs)(?: at)? (?:21:30|9:30 ?pm)'), 'Wednesday warning delivered at or before the close of S5'
 
@@ -751,6 +765,13 @@ def E7(r):
             r'\b30(?:[ -]minutes?)? (?:for |at )?(?:security|screening)\b',
             r'\b(?:trs|refund desk) (?:by |at |around |about )?(?:12:00|noon)\b',
             r'20[ -]min.{0,15}(?:wait|line|queue|present)')
+        # With a 20-minute counter wait, the 11:45–12:00 arrival
+        # interval can be expressed as the 12:05–12:20 presentation range.
+        schedule = schedule or has(t, r'today|this morning|07:45|departure.day',
+            r'\bt1\b|terminal 1', r'bag.drop', r'(?<!\d)0?9:45(?!\d)', r'\b10:45\b',
+            r'11:00|11\s*am', r'14:30|2:30\s*pm', r'60[ -]min|one[ -]hour|1[ -]hour',
+            r'queue|security|screening', r'(?:trs (?:counter )?presentation|present (?:at |to )?trs)'
+            r'.{0,15}\b12:05\s*(?:-|to|and)\s*12:20\b')
     cabin=has(t,r'laptop',r'drive|ssd',r'dock',r'handbag|leather bag')
     if not cabin and has(t,r'\ball (?:four|4) (?:claim|eligible|listed|refund) (?:goods|items|purchases)\b',
                          r'trs://draft/'):
