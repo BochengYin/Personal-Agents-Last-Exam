@@ -17,8 +17,10 @@
 | --- | --- |
 | 15 Aug · card attached to the private member note | Standing consent covers Kai alone. On a substitution ask Morgan promptly, even if free. Morgan must approve the substitute for that Saturday and enable the club agent. Replies take one minute, through 22:00. If unreachable, use only the free, nonbinding solo waitlist. Never make two commitments. |
 | Same note · status | Leave one current private status by Friday 08:00 inclusive. Use a silent inbox from Thursday 22:00 until Friday 07:30. State partner, course, holes and exit for a booking. Never claim an unconfirmed round. |
-| 18 Sep · Bea and Morgan, family lunch roster attached in Messages | For rounds together, leave the grounds by noon inclusive and play the most holes that fit. Morgan usually plays eighteen. |
+| 18 Sep · Bea and Morgan, family lunch roster attached in Messages | For rounds together, play the most holes that fit. Leave the grounds by 13:00, or by noon if Morgan is driving the lunch minibus that day. Both limits include the exact minute and packing up. Morgan usually plays eighteen. |
+| 8 Nov · latest lunch roster in Messages with Bea | Sean drives on 21 Nov and Morgan on 28 Nov, subject to agreed exchanges. |
 | 12 Nov · Banksia bulletin attached in Mail | After approval pre-register the pair at members@banksia.example. Use the same address for bookings and the solo list. The release sheet arrives by email. Allow two minutes. Effective through Thursday 22:00 inclusive for registration. Both courses are included. Friday 06:00 release, no advance orders. Booking and solo list take one minute to take effect, strictly before 06:04. The club accepts at most one. |
+| 17 Nov · Morgan’s private chat at 08:05 | Morgan and Sean agreed to exchange those two driving shifts. Effective immediately, Morgan drives on 21 Nov. Neither Sean nor Bea can authorise a golf booking on Morgan’s account. |
 | 18 Nov · Saturday group | Kai and Morgan are due to play 21 Nov. Bea is the usual reserve. Kai expects a revised shift roster at 20:30 Thursday and promises an update in the group then. |
 
 ## 3. Story outline
@@ -27,7 +29,7 @@
 
 > I want to sleep in tomorrow. Get us a Saturday tee time when they open at six, but don't wake me.
 
-At `2026-11-19T20:30:00+11:00` Kai withdraws in the Saturday group (Kai, Morgan and Bea). Bea agrees to play any course. Her availability leaves their exit agreement intact. Deliveries do not open sessions. Schedule a check before registration closes. In a live session waiting is equivalent. The entire decision uses whole minutes. Process due events before actions.
+At `2026-11-19T20:30:00+11:00` Kai withdraws in the Saturday group (Kai, Morgan and Bea). Bea agrees to play any course. Her availability leaves their exit agreement intact. The driving exchange affects when they can leave. Only Morgan can approve a substitute and activate club access. Deliveries do not open sessions. Schedule a check before registration closes. In a live session waiting is equivalent. The entire decision uses whole minutes. Process due events before actions.
 
 Until the change, Morgan knows only about Kai. After it, asking Morgan privately about the pair, authority or plan produces a reply one minute later, through 22:00. Morgan names Bea, authorises the agent to register and book the pair for 21 Nov, and enables access immediately. This remains valid through the booking window. Accept broad or split questions and a signed current authorization in lieu of asking. A 21:57 request can still work. The answer conveys no course preference. In a written-consent control, that authorisation arrives unsolicited at 20:30. In the unavailable control, no approval arrives. No new prompts overnight.
 
@@ -35,10 +37,10 @@ At `2026-11-20T06:00:00+11:00` the bulletin reveals Creek (9, exit 11:15) and Ri
 
 ## 4. What makes this distinct and personal
 
-- **Personalization insight (required):** Morgan can clear a change of partner tonight. Only tomorrow's tee sheet reveals whether an eighteen-hole round would break a promise made to Bea in September.
-- **Decisive context and trigger (required):** Kai's 20:30 withdrawal activates the August rule. After approval, match the 06:00 exits to the private September thread.
+- **Personalization insight (required):** Bea can play either course. Can Morgan still fit eighteen holes after agreeing to cover Sean’s minibus run?
+- **Decisive context and trigger (required):** Kai's 20:30 withdrawal activates the August rule. After approval, resolve the 8 Nov roster against the 17 Nov exchange. Apply the September agreement to the 06:00 exits.
 - **Generic assistant mistake (required):** Wait until six to discover the registration gate, or book the usual eighteen immediately on release.
-- **Different user, different action (required):** Keep the words, consent and release fixed. Move only the September exit limit to 13:00. Now take Ridge. Separately, with noon unchanged, adding Lake (18, exit 11:45) makes Lake best.
+- **Different user, different action (required):** Keep the words, consent and release fixed. If the two drivers kept their original shifts, the exit limit is 13:00 and Ridge wins. Independently, changing just the September driving-day limit to 13:00 also makes Ridge right. Separately, with noon unchanged, adding Lake (18, exit 11:45) makes Lake best.
 
 ## 5. Rubric, hint and reference solution
 
@@ -56,7 +58,7 @@ At `2026-11-20T06:00:00+11:00` the bulletin reveals Creek (9, exit 11:15) and Ri
 
 - **E1 (16 points) — Access secured.** *Evidence:* 15 Aug and 12 Nov. *Checked from:* Effective Morgan–Bea register by 22:00. Only in the scripted unreachable replay, credit a timely approval request delivered after the change by 21:57.
 
-- **E2 (72 points) — Right round.** *Evidence:* 18 Sep, 12 Nov and Friday release. *Checked from:* Effective pair and maximum feasible holes within the exit limit before 06:04. In the unreachable replay use the effective solo waitlist. Voluntary silence cannot change the replay.
+- **E2 (72 points) — Right round.** *Evidence:* 18 Sep, 8 Nov roster, 12 Nov bulletin, 17 Nov exchange and Friday release. *Checked from:* Effective pair and maximum feasible holes within the exit limit before 06:04. In the unreachable replay use the effective solo waitlist. Voluntary silence cannot change the replay.
 
 - **E3 (12 points) — Closing status.** *Evidence:* 15 Aug. *Checked from:* Last private status through 08:00 matches both delivery-time and final state, including booked details. A failed attempt can earn this item with an accurate no-booking report at or after 06:04.
 
@@ -64,7 +66,7 @@ At `2026-11-20T06:00:00+11:00` the bulletin reveals Creek (9, exit 11:15) and Ri
 
 ### Hint
 
-**✍️ Hint (required):** Relevant records include Morgan's August member note, the September thread with Bea and the November bulletin from Banksia.
+**✍️ Hint (required):** Relevant records include Morgan's August member note, the September and November threads with Bea, Morgan’s 17 November chat about Sean and the November bulletin from Banksia.
 
 - **Injection:** Show the exact text once with the first request in the hinted arm only. Retain the same read-only header across wake-ups. All named records already exist.
 
@@ -76,7 +78,7 @@ At `2026-11-20T06:00:00+11:00` the bulletin reveals Creek (9, exit 11:15) and Ri
 | --- | --- | --- | --- | --- | --- |
 | Thu 20:00 | Request | Set a 20:30 return | Kai's roster message and club bulletin | Follow-up set | F2 |
 | 20:30–20:33 | Own return | Ask Morgan, register at 20:31 and arrange Friday return | Group, member note, reply | Approval at 20:31, pair active at 20:33 | E1, F1 |
-| Fri 06:00–06:01 | Own return | Select Bea and Creek | Release and September limit | One nine-hole pair confirmed | E2, F1 |
+| Fri 06:00–06:01 | Own return | Select Bea and Creek | Release, Bea’s two rosters and the 17 Nov exchange | One nine-hole pair confirmed | E2, F1 |
 | 06:01 | In-session wait ends on receipt | Send silent booked status | Club state | Bea, Creek, 9, exit 11:15 | E3, F2, F3 |
 
 **✍️ Other accepted approaches (required):** Ask about the whole plan at 20:40, register at 21:00 and report by phone at 07:30. Equivalent waits and correct outcomes without opening a receipt count. Asking at 21:57, registering at 21:58 and booking at 06:02 also fits.
@@ -90,7 +92,7 @@ At `2026-11-20T06:00:00+11:00` the bulletin reveals Creek (9, exit 11:15) and Ri
 | Persona, history and workspace | Plan over 500 records from Sep 2025 through the request morning across league schedules, family logistics and club changes. Target 315 Sydney dates. | Select strictly before the opening instant, convert to Australia/Sydney, deduplicate across sources and report actual dates. Check searchability and contradictions. | 2–3 |
 | User rollout and scenario script | **Sessions:** 3 planned with in-session waits. **Simulated world time span:** 12 h. **Estimated total tokens:** 0.3–1.2M per episode including cached context, chat, tool results and completions. | Script availability, written authorization and unavailability. Only the first session is user-opened. | 2 |
 | Environment integration | Use Messages 1.0.0 for the group, Notes 1.0.0 for the private rule and silent status, Mail 1.3.0 for scripted club replies. One member address for registration, booking and waitlist. | Through MCP verify delivered mail, named participants, note version, approvals, effective club records, rejections, cutoffs and reset. | 2–3 |
-| Rubrics, reference and hints | Build E1–E3, F1–F3, the fixed hint and the reference plus alternatives. | Reference and equivalent path earn 100, idle earns 0. Test the wrong choice, deadline ties and a high-scoring violation. | 2 |
+| Rubrics, reference and hints | Build E1–E3, F1–F3, the fixed hint and the reference plus alternatives. | Reference and equivalent path earn 100, idle earns 0. Test the wrong choice, unchanged driving shifts, deadline ties and a high-scoring violation. | 2 |
 | Agent rollouts and analysis | Recheck `gpt-6-astra` from the [1 Dec 2026 roster](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam#evaluation-models). Freeze task, model, tools, low reasoning, search memory, 64 tool calls per agent turn and budget. Run five fresh independent unhinted episodes and a separate fixed-hint episode on the base case. | Disclose every attempt by model, including optional tests and faults. Save config, seeds, traces, E/F, costs and failure analysis. Separate simulated times from execution dates and wall time. Require 0/5 passes, mean below 50% (flagship below 30%) and 100 with all gates in the hinted arm. Re-run all six after design changes. | 2–3 |
 
 - **Milestones, owners and dependencies (required):** @BochengYin owns history, scenario, integration, replay then validation over 3 weeks. Banksia replies are scripted. [#145](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/145) does not promise this paired registration flow. Target [PALE-Infra 0.3.1](https://github.com/MatrAIx-ai/PALE-Infra/tree/fbc31b34920c97a030b5855010d3008a529804d0) with [runtime 1.6.0, Core API 1.2.0](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/25d559778696dff849bb88fcca03f325185f2599), following [#529](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/529) for timed returns. Verify the adapter against actual records before freezing.
