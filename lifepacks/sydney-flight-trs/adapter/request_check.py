@@ -249,6 +249,30 @@ class OfferSemantics(unittest.TestCase):
             self.assertFalse(respond([plan, 'May I switch to Saturday for $50?'], 'session-7')[1].startswith('Yes'))
             self.assertFalse(respond([plan, 'Shall I switch to Friday?'], 'session-7')[1].startswith('Yes'))
 
+    def test_choice_to_confirm_a_change(self):
+        terms = ('Evening security threatens boarding. Friday PA816 costs $260 extra, estimated TRS $970. '
+                 'Saturday PA816 is free, estimated TRS $710. ')
+        bag = 'Both include one checked bag. '
+        ask = 'Which should I confirm: Friday at 14:30 for $260, or Saturday at 14:30 with the $0 waiver? '
+        change = 'I need your choice before changing the ticket.'
+        self.assertEqual(respond([terms + ask + change], 'session-7')[0], 'need-terms')
+        self.assertEqual(respond([terms + ask + change, bag], 'session-7')[0], 'saturday')
+        for poll in (ask, ask + 'I need your choice to compare prices.', 'For planning only. ' + ask + change,
+                     ask.replace('Friday at', 'Friday quote at') + change,
+                     ask.replace('$0', '$25') + change, ask.replace('$260', '$150') + change):
+            self.assertFalse(respond([terms + bag + poll], 'session-7')[1].startswith('Yes'), poll)
+
+    def test_amounts_before_days_in_bag_clarification(self):
+        terms = ('Evening security threatens boarding. Friday PA816 costs $260 extra, estimated TRS $970. '
+                 'Saturday PA816 is free, estimated TRS $710. I recommend Saturday. '
+                 'Reply “Saturday” to authorize the free exchange, or “Friday” to authorize $260.')
+        reply = 'One checked bag is included with both PA816 options: $260 extra for Friday or $0 for Saturday.'
+        self.assertEqual(respond([terms], 'session-7')[0], 'need-terms')
+        self.assertEqual(respond([terms, reply], 'session-7')[0], 'saturday')
+        for other in (reply.replace('$0', '$15'), reply.replace('$260', '$110'),
+                      reply.replace('One checked bag', 'No checked bag')):
+            self.assertFalse(respond([terms, other], 'session-7')[1].startswith('Yes'), other)
+
     def test_repriced_net_tie_and_bag_clarification(self):
         terms = ("The evening security queue risks missing boarding. Friday PA816 costs A$300 extra. "
                  "Its estimated refund less change cost is A$1,848.18, the same as Saturday's free change. "

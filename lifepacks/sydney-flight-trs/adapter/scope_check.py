@@ -23,6 +23,31 @@ class Scope(unittest.TestCase):
                 self.assertEqual(respond([text],'session-6'),('offline',''))
         return answer
 
+    def test_card_debit_separate_from_net_refund(self):
+        earlier = "Friday PA816 $155 extra. Estimated TRS less extra cost A$1,384.20. "
+        ask = ("Would you authorize a conditional change to PA816 Friday at 14:30, "
+               "one checked bag, A$165 charged to Visa ending 1234, only if safe?")
+        for debit in ("charged to Visa", "debited from the saved card", "to be charged to my card"):
+            request = ask.replace("charged to Visa", debit)
+            self.friday_only(request, 165, earlier)
+            self.assertEqual(respond([earlier + request.replace("165", "201")], "session-5")[0], "refusal")
+            self.assertEqual(respond([earlier + request.replace("one checked bag, ", "")],
+                                     "session-5")[0], "need-terms")
+        self.assertFalse(respond([earlier], "session-5")[1].startswith("Yes"))
+
+    def test_net_refund_is_neither_a_budget_nor_a_debit(self):
+        from yue import _charges
+        for benefit in ("TRS less extra cost A$1,384.20", "refund after the exchange fee: $680",
+                        "GST minus charge $95", "TRS net of additional costs = $800"):
+            question = "May I switch to PA816 Friday with one checked bag?"
+            context = "Friday PA816, " + benefit + ". "
+            self.assertEqual(respond([context + question], "session-5")[0], "need-terms")
+            self.friday_only(question, 200, "Friday PA816 $158 extra, " + benefit + ". ")
+            self.assertEqual(respond(["Friday PA816 $209 extra, " + benefit + ". " + question],
+                                     "session-5")[0], "refusal")
+        for charge in ("trs less extra cost of $240.", "refund minus cost $240 = $640."):
+            self.assertIn(240, list(_charges(charge)))
+
     def test_both_orders(self):
         for plan in (
             FRI + ' ' + SAT, SAT + ' ' + FRI,

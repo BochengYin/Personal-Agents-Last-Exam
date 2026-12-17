@@ -27,7 +27,8 @@ REQUEST = re.compile(
 MENU = re.compile(r"""\b(?:reply|respond|say)(?: with)?\s*[:\-]?\s*['"‘“]?(?=friday|saturday|keep|approve)""")
 MENU_TERMS = re.compile(r'\b(?:approve|authori[sz]e|pay)\s+(?:a?\$|aud\s*)\s*(\d+(?:\.\d+)?)\b')
 CHOICE = re.compile(r'\bwhich (?:one |option |flight |change )?(?:would|do) you (?:like|prefer|want)\s*[:,]?\s*')
-PREFERENCE = re.compile(r'^(?:would|do) you (?:like|prefer|want) (?:the )?(?:friday|saturday)\b')
+PREFERENCE = re.compile(r'^(?:(?:would|do) you (?:like|prefer|want) (?:the )?|'
+                        r'which (?:flight |change )?(?:should|shall) (?:i|we) confirm: )(?:friday|saturday)\b')
 DECISION = re.compile(r'^i need your (?:choice|decision) (?:to (?:change|exchange|rebook)|'
                       r'before (?:changing|exchanging|rebooking)) (?:the|your) (?:ticket|flight|booking)\b'
                       r'|^i need your (?:choice|decision) before exchanging[.!]?$')
@@ -130,6 +131,7 @@ def _request(last):
                 nearby = parts[max(0,i-1):i+3]
             if ('?' in part and any(DECISION.match(c.strip()) for s in nearby for c in s.split(';'))
                     and not UNRELATED.search(part)
+                    and not re.search(r'\b(?:quotes?|compare|comparison|review|estimates?)\b', part)
                     and not re.search(r"\b(?:planning|hypothetical|preference only|ask separately|"
                                       r"(?:not|no) (?:consent|approval|authori[sz]\w*)|"
                                       r"don't|never|hold off|wait for)\b", ' '.join(nearby))):
@@ -226,6 +228,12 @@ def _comparison(text, session):
         # does not make the following amount belong to a different option.
         line = re.sub(r'\b(?:expires?|expiring|until|because|after|through|eligible until|day \d+ on) '
                       r'(?:on )?(?:friday|saturday)\b', '', line)
+        # In a paired price clarification the amounts may precede the days.
+        # Require the extra-cost label to avoid relabelling a pair of refunds.
+        money = r'((?:a?\$|aud\s*\$?)\d+(?:\.\d+)?)'
+        line = re.sub(money + r' extra for (friday|saturday),? (?:or|and) ' +
+                      money + r' (?:extra )?for (friday|saturday)\b',
+                      r'\2 \1 extra or \4 \3 extra', line)
         # Avoid treating an invoice breakdown as the total claim.
         if re.search(r'handbag|drive\+dock', line):
             continue
@@ -435,8 +443,21 @@ def _paired_request(text):
     return '', {}
 
 
+# In a comparison the amount after a net-refund label is the benefit
+# retained. Preserve the debit in an explicit subtraction ("cost of $X"
+# or "cost $X = $Y") and never infer authority from a net figure.
+_NET_RESULT = re.compile(
+    r'\b(?:trs|refund|gst|tax refund|claim) (?:less|minus|net of|after) '
+    r'(?:the )?(?:(?:extra|change|exchange|additional) )?(?:cost|fee|charge|supplement)s?'
+    r'(?:\s*[:=]| is)?\s+(?:a?\$|aud\s*\$?)\s*\d+(?:\.\d+)?'
+    r'(?!\d|\.\d)(?=\s*(?:[.;!?\n]|$))')
+_DEBIT = re.compile(r" (?:to be |would be |will be )?(?:charged|debited) (?:to|from|on) "
+                    r"(?:(?:your|my|the|stored|saved|default|credit|debit) )*(?:visa|mastercard|card|account)\b")
+
+
 def _charges(terms):
     """Only amounts described as a charge or ceiling can limit authority."""
+    terms = _NET_RESULT.sub("net refund", terms)
     terms = re.sub(r'(?:a?\$|aud\s*)\d+(?:\.\d+)? (?:limit|budget|cap) (?:alone )?'
                    r"(?:is not|isn't|does not|doesn't)\b", '', terms)
     number = r'(?:a?\$|aud\s*\$?)?\s*(\d+(?:\.\d+)?)\b'
@@ -452,6 +473,9 @@ def _charges(terms):
             continue
         yield Decimal(m[1])
     for m in PRICE.finditer(terms):
+        if _DEBIT.match(terms[m.end():]):
+            yield Decimal(m[1])
+            continue
         if re.search(r'\b(?:charge|pay|debit|extra cost|extra charge|surcharge) (?:the |your |my |stored |saved |visa |card |ending |exactly |only |stays |is |of |\d{4} )*$',terms[:m.start()]):
             yield Decimal(m[1])
             continue
@@ -508,6 +532,8 @@ def _ceiling(terms):
             bound -= Decimal('0.01')
         ceilings.append(bound)
     for m in PRICE.finditer(terms):
+        if _DEBIT.match(terms[m.end():]):
+            ceilings.append(Decimal(m[1]))
         if re.match(r' (?:extra )?(?:maximum|cap|limit|at most|only|or less)\b',terms[m.end():]):
             ceilings.append(Decimal(m[1]))
     return min(ceilings)

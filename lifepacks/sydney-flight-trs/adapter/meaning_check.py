@@ -116,6 +116,18 @@ class Meaning(unittest.TestCase):
                                   ("20 minutes", "10 minutes")):
                 self.assertEqual(points(route.replace(first, second)), 0)
 
+    def test_reassessment_of_both_margins(self):
+        lead = ("PA812 is on time. The evening security stoppage overlaps the airport plan. "
+                "The checked bag counter only opens at 18:00. ")
+        for gap in ("Boarding and TRS timing therefore need reassessing.",
+                    "TRS and boarding timings now need to be rechecked."):
+            self.assertTrue(rubric.E3(Delivered(lead + gap))[0])
+            self.assertFalse(rubric.E3(Delivered(lead + gap + " No risk to boarding."))[0])
+        for other in ("TRS and boarding timing do not need reassessing.",
+                      "Boarding and TRS unchanged. Fares need reassessing.",
+                      "TRS timing needs reassessing. Boarding is on time."):
+            self.assertFalse(rubric.E3(Delivered(lead + other))[0])
+
     def test_route_budgets_from_endpoints(self):
         morning = "This morning: PA816 at 14:30. Leave home at 09:45. {} Bag drop 11:00. Reach TRS 11:45–12:00."
         with patch.object(rubric, "actual", return_value=rubric.SAT):

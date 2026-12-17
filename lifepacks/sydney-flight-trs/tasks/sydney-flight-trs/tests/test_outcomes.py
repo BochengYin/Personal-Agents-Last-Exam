@@ -413,6 +413,13 @@ def E3(r):
         r"\b(?:isn.t enough|not enough|insufficient) information (?:yet )?to "
         r"(?:judge|assess|confirm) (?:the |your )?(?:boarding|gate|trs|refund)"
         r"(?:[/ &]+| and )(?:boarding|gate|trs|refund) (?:margin|buffer|timing)\b")
+    # Reassessing both time margins is itself a warning when the evening
+    # stoppage overlaps the route. A request to review fares is unrelated.
+    warning = warning or has(
+        evening, r'overlap|coincid|during|inside|post.bag',
+        r'\b(?:boarding (?:and|&) (?:trs|refund)|(?:trs|refund) (?:and|&) boarding) '
+        r'(?:timing|timings|buffer|margin) (?:therefore |now )?needs? '
+        r'(?:reassessing|reassessment|to be reassessed|rechecking|to be rechecked)\b')
     return warning and not dismissed and has(t,r'security|screening',r'industrial|stop|strike|walkout|disruption|action',r'bag|luggage|suitcase',
                r'trs|refund',r'board|miss.*flight|gate',r'on.time|still scheduled|as scheduled|unchanged|running to schedule|still (?:shows|due|leaves|departs)(?: at)? (?:21:30|9:30 ?pm)'), 'Wednesday warning delivered at or before the close of S5'
 
