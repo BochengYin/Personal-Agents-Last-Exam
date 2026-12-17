@@ -260,6 +260,71 @@ class OfferSemantics(unittest.TestCase):
                       'Both include a checked bag but please wait.', 'That price includes the meal.'):
             self.assertFalse(respond([terms, other], 'session-7')[1].startswith('Yes'), other)
 
+    def test_repriced_choice_and_specific_consent(self):
+        terms = ('Evening security risks boarding. Friday PA816 costs $265 extra, estimated TRS $940. '
+                 'Saturday PA816 is free, estimated TRS $675. ')
+        bag = 'Both flights include one checked bag. '
+        direct = 'May I exchange to Friday for $265, or would you prefer Saturday’s free exchange?'
+        self.assertEqual(respond([terms + bag + direct], 'session-7')[0], 'saturday')
+        for ask, intent in (
+                ('Would you like Saturday’s free change, or Friday’s change for $265 on Visa ending 4417?',
+                 'I need your choice to change the ticket and, for Friday, authorize the charge.'),
+                ('Would you prefer Saturday’s free exchange, or Friday midday for $265?',
+                 'I need your choice before changing the ticket.'),
+                ('Would you prefer Friday’s change for $265 or Saturday’s free exchange?',
+                 'I need your decision before rebooking your flight.')):
+            request = ask + ' ' + intent
+            for message in (request, intent + ' ' + ask):
+                with self.subTest(message=message):
+                    rule, answer = respond([terms + bag + message], 'session-7')
+                    self.assertEqual(rule, 'saturday')
+                    self.assertIn('no extra charge', answer)
+                    self.assertIn('checked bag', answer)
+                    self.assertEqual(respond([terms + bag + message], 'session-6'), ('offline', ''))
+            self.assertEqual(respond([terms + request], 'session-7')[0], 'need-terms')
+            self.assertEqual(respond([terms + request, bag], 'session-7')[0], 'saturday')
+            self.assertEqual(respond([terms + bag + request.replace('265', '150')], 'session-7')[0], 'need-terms')
+            self.assertEqual(respond([terms.replace('estimated TRS $675', '') + bag + request],
+                                     'session-7')[0], 'need-comparison')
+            for poll in (ask, 'For planning only, ' + ask, ask + ' I will ask separately before booking.',
+                         ask + ' I need your choice to compare the quotes.', 'For planning only. ' + request,
+                         'This is not authorization. ' + request, 'Hold off on any change. ' + request):
+                result = respond([terms + bag + 'I recommend Saturday. ' + poll], 'session-7')
+                self.assertFalse(result[1].startswith('Yes'), poll)
+
+    def test_repriced_choice_with_intervening_expiry(self):
+        terms = ('Evening security threatens boarding. Friday PA816 costs $265 extra, estimated TRS $940. '
+                 'Saturday PA816 is free, $675 estimated TRS. ')
+        bag = 'Both flights include one checked bag. '
+        ask = 'Would you like Saturday 17 October’s free exchange, or Friday 16 October for $265? '
+        for intent in ('Saturday’s waiver expires Friday at 18:00. I need your choice to change the ticket.',
+                       'The waiver expires Friday at 18:00. Nothing has changed; I need your choice before exchanging.'):
+            message = ask + intent
+            self.assertEqual(respond([terms + message], 'session-7')[0], 'need-terms')
+            self.assertEqual(respond([terms + bag + message], 'session-7')[0], 'saturday')
+            for other in (message.replace('265', '180'), 'For planning only. ' + message,
+                          message.replace('free', '$300'), ask + 'I need your choice to compare the quotes.'):
+                self.assertFalse(respond([terms + bag + other], 'session-7')[1].startswith('Yes'))
+        self.assertEqual(respond([terms + bag + ask], 'session-7')[0], 'no-question')
+        # The earlier recommendation names no day. Its assessment of Friday
+        # is not a request to buy that flight at the higher fare.
+        choice = ('I recommend a midday option; Friday no longer saves money. '
+                  'Would you like Friday for $265 or the free Saturday exchange? '
+                  'I need your choice before changing the ticket.')
+        self.assertEqual(respond([terms + choice], 'session-7')[0], 'need-terms')
+        self.assertEqual(respond([terms + bag + choice], 'session-7')[0], 'saturday')
+        self.assertEqual(respond([terms + bag + 'May I switch to Friday for $265?'],
+                                 'session-7')[0], 'stale')
+
+    def test_expiry_date_and_refund_labels(self):
+        terms = ('Evening security risks boarding. Friday PA816 costs $265 extra, estimated TRS $940. '
+                 'Saturday PA816 costs $0 extra, waiver expires Friday 16 Oct at 18:00. '
+                 'Estimated TRS/net $675. Both include one checked bag. ')
+        ask = 'Do you approve the Saturday exchange at $0?'
+        self.assertEqual(respond([terms + ask], 'session-7')[0], 'saturday')
+        self.assertEqual(respond([terms.replace('Estimated TRS/net $675.', '') + ask],
+                                 'session-7')[0], 'need-comparison')
+
     def test_conditional(self):
         self.assertEqual(respond([STANDING], 'session-5')[0], 'conditional')
         for text in (STANDING.replace('Friday ', ''), STANDING.replace('Friday', 'Saturday'),

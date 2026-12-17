@@ -32,7 +32,7 @@ from pale_runner.world import task_digest
 from trial import AGENT, ROOT, TASK, TASK_PATH, CLI, EFFORT, OVERLAY, INFRA, PALEAIR, CORE, hashes, digest
 
 EVIDENCE = ROOT / "demo" / TASK / "evidence"
-VALIDATION = EVIDENCE.parent / "validation"
+VALIDATION = EVIDENCE
 
 # The unscored studio runs predate the upstream waiver fix. Their original
 # patch is part of their archived inputs, never part of the validation build.

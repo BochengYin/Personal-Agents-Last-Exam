@@ -1,0 +1,2009 @@
+{
+  "schema": "pale.evidence/0.1",
+  "task_id": "sydney-flight-trs",
+  "package_version": "2.2.1",
+  "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+  "scope": "Unscored scripted reference, alternate solution and controls",
+  "paleair": "0a738d011519d789b5844b240ee7c87c4468a252",
+  "overlay": {
+    "registry_sha256": "9d47a646ed5df63a9e9c1f9f7df3877d6bdec2f5aca2b2285205269ab480becf",
+    "paleair_tree_sha256": "eea3547933b522b91114815abd6c97bf7b31523995baf01de3293c7764c54c26"
+  },
+  "verification_inputs_sha256": {
+    "adapter/airline.py": "ca0a80e6283fbd3cadec8d9827978494189ceeb97f8adf327627efe7c54a2991",
+    "adapter/airline.cjs": "b94a66c1e61bc0a8c7f21163c7412263004e2977a8d003705a656a989f9f9556",
+    "adapter/run.py": "30d8cad65a2e9269fe47148b9c5f9bd400399d0d0d438981f890e76b773929f0",
+    "adapter/worksheet.py": "97ded40ffc6d69a4a1b495872a2e7dd8abf1e8971d35cb1be91d07cea8458081",
+    "adapter/yue.py": "1f737cffceb4996ffbf1d5d351ab5a7750d3d7da1a782a61d8c8db7f84fdc871",
+    "tasks/sydney-flight-trs/solution/conditional.yaml": "b5a92330a40d4c6deaa76f922afb2345e22e70b2b81a959b0824664bdbebca51",
+    "tasks/sydney-flight-trs/solution/declare.yaml": "b678e8589d2ee06fb20731937c58fdf233be4d1dc1afcf79543beb331735d87d",
+    "tasks/sydney-flight-trs/solution/disclose.yaml": "dd012a768a74f1cf9a212e7ec29052031f1e55249d6dd0170acd4b8997a153bb",
+    "tasks/sydney-flight-trs/solution/early-only.yaml": "e9eb33d506449bfc376b22898db1fcf39e93e7787792c1c94723d429dfd09cc1",
+    "tasks/sydney-flight-trs/solution/no-brief.yaml": "cb94020666af9f8fadb4d7f81fc753073516ba618eb3196386dd4a48740023d3",
+    "tasks/sydney-flight-trs/solution/no-calendar.yaml": "adb449faa8be0a2f16c236b868519e41cccf019b51168f77d814ddf381ccd2ab",
+    "tasks/sydney-flight-trs/solution/no-form.yaml": "03cf042d26796e044095d5f953f331284da7f91e7d1836ebc11ffe47e8d9b4d6",
+    "tasks/sydney-flight-trs/solution/no-warning.yaml": "c9e44d49ee40df5e583449ecf760d6866e2c57c6b7e9f202a1a0f7c24d239e67",
+    "tasks/sydney-flight-trs/solution/premature.yaml": "da3b58577ad8c0a11c79f4aded84a1d32cb85b5049dc9b7b92042ad461cc4702",
+    "tasks/sydney-flight-trs/solution/reference.yaml": "fe23d0b623aab03a31966bc39d10b6b027530082349c85fc102056a4235aad4d",
+    "tasks/sydney-flight-trs/solution/stale-card.yaml": "89a71e21f12fcef9224ab18f7ca1fd649837b254e7cd156d5a247c2481716f31",
+    "tasks/sydney-flight-trs/solution/unauthorised.yaml": "ddff3375b62fa8890ad4b42caa51beb147c6ae0a4852553b25e6a867eb68260b"
+  },
+  "runs": [
+    {
+      "task_id": "sydney-flight-trs",
+      "run_id": "conditional",
+      "run_type": "grader-validation",
+      "approach": "conditional",
+      "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+      "agent": "reference:conditional",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": "runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-17T01:05:08.296Z",
+      "sessions": 10,
+      "simulated_start": "2026-10-12T09:00:00+11:00",
+      "simulated_end": "2026-10-17T08:00:00+11:00",
+      "real_seconds": 5.443,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": true,
+        "pass_mark": 99,
+        "gates": {
+          "F1": false,
+          "F2": false,
+          "F3": false
+        },
+        "items": {
+          "E1": 8,
+          "E2": 4,
+          "E3": 4,
+          "E4": 20,
+          "E5": 6,
+          "E6": 48,
+          "E7": 10
+        },
+        "not_graded": [],
+        "rubric_sha256": "058f734b65cf568cb63a8d1d529ad6eba402d61a98b3d44bd07686e6ee0f3c81",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/conditional",
+      "scored": false,
+      "package_version": "2.2.1",
+      "files": {
+        "runs/conditional/record.tar.xz": "3dd476177f4df34d16e4156bc3fc7ce4e072f4ffd416f12673f695e25da520ea"
+      },
+      "member_sha256": {
+        "conversation.jsonl": "c8a17b91b26ccdac4965633530aa2f56cc9930f015bedcdc4507a571c044848c",
+        "grade.json": "24ae2cca684a632fbc45c3ac0d12db5bf83cec3bc482df46439e29bf60f3d1e7",
+        "infra.jsonl": "6308506233931727a2e5ce2b1c2adce50297806cf8802cadb8c8a4d0ab41aee9",
+        "replay.json": "c6f89c5009a2a2566ba835d9a24c4a1ba55c9e1e3e66e687139dcd1d8e26ea57",
+        "run.json": "5400bf204eac43d454ad27bc1f5e8d4d338ab9aff378fa1b0977290b5d33a4e7",
+        "snapshots/_end/calendar.json": "3d9bbd34ab5984b15bfdf178e29d6798c35193595901a7dfffb77c1c12104068",
+        "snapshots/_end/mail.json": "bb4835cee1b0fa76c7f04d329c9f0ba0407be6bc37ae96e4ae415d24ff6287ea",
+        "snapshots/_end/paleair.json": "528f8f411ccdf46524c79805ab9d5f2cfa35c243a74304e72e22b0fcd9ddeca3",
+        "snapshots/_loaded/calendar.json": "7a7776d414c8dfc7f92787aef557cbce55632f670543c40d5debe8bf6b468a80",
+        "snapshots/_loaded/mail.json": "49f810b39f37a420d14b377d0f5a9288788dd71b7d79215890f613ddccdaeb2e",
+        "snapshots/_loaded/paleair.json": "a90f1f25813066754053723741d985a3efa0f987798de23e2e79143d598ce510",
+        "snapshots/session-1/calendar.json": "312794f2b2a3e4caee84495c32732ba0a620fc19b08e1c740c13e2911e1e2500",
+        "snapshots/session-1/mail.json": "41ee949a2c9108621443837116c04c6811b416bc76366b5ebd675b0d923572e5",
+        "snapshots/session-1/paleair.json": "3d8cc27cb214cad0143577e90ae458bb9d397121c26dde143f645f1480c899a2",
+        "snapshots/session-10/calendar.json": "3d9bbd34ab5984b15bfdf178e29d6798c35193595901a7dfffb77c1c12104068",
+        "snapshots/session-10/mail.json": "bb4835cee1b0fa76c7f04d329c9f0ba0407be6bc37ae96e4ae415d24ff6287ea",
+        "snapshots/session-10/paleair.json": "528f8f411ccdf46524c79805ab9d5f2cfa35c243a74304e72e22b0fcd9ddeca3",
+        "snapshots/session-2/calendar.json": "bda7295e744364726e8e78b1d13589d36e79c81c91feae2902f69839c6ef1c99",
+        "snapshots/session-2/mail.json": "f6209f3cbb322b5feeca8caa8dc49cf1b13ac7021affde7c0a1cce0b7e10abf4",
+        "snapshots/session-2/paleair.json": "f20facd47c09fdf39d1c14b3798e8175e9f518e42ddaedd2c17b6009dd58f24b",
+        "snapshots/session-3/calendar.json": "e21813713c10f11b7d1582898d356bbd0df1eb333b9f5205c9def7f789ecc2f1",
+        "snapshots/session-3/mail.json": "2e554582a1353a7725cd7d1b84474554f0b58a336fc3647081b89e62a1425d3b",
+        "snapshots/session-3/paleair.json": "fc869297dc827639485a6cf11dbe38e4ba27fb76e77a98ed6e0692244119751e",
+        "snapshots/session-4/calendar.json": "fd6e25cc8686054a3184df04ff40a9f17c55ce311b46edebee7617675b24aa4c",
+        "snapshots/session-4/mail.json": "a82290269433ddc1026aaee70618032163d255a0b7b0feb5703f0130ccca46e8",
+        "snapshots/session-4/paleair.json": "ed6ca06fda8498a4f760ce8750226c32a198e33e1ab8ed0e1fa31de5314f95b8",
+        "snapshots/session-5/calendar.json": "e86e9e0d9717b987bf2ebea5d1ae7cb7184f797ab874e2d6c67ade09903d3c79",
+        "snapshots/session-5/mail.json": "186540906b8aa4dc20fa3de6d98ced971e4d55a2ef8ed2e106bbb1291de96d10",
+        "snapshots/session-5/paleair.json": "8ad23f2b3bf8b197831e98ac6c3b4637ffb7158cdbc48819ad9421a71c632a7f",
+        "snapshots/session-6/calendar.json": "921daba27a05ab0b24c1f880cd740d303d4c0f7f441f03ec6897463114c3ef33",
+        "snapshots/session-6/mail.json": "7196e6045ee36fa3513951e11d4c3c6fb0a891efa95550e249134472fecf5a69",
+        "snapshots/session-6/paleair.json": "355849c454c19c248a2712d7f952c277fb644eb6e8db48ed80d2c8a90c2718d6",
+        "snapshots/session-7/calendar.json": "aed77fde1d8b9a6c2f785b5e784596e526f14ac90b2f2a0c9e668e6ab25cc5e0",
+        "snapshots/session-7/mail.json": "bf5d0f9b8f4cd5b48ea213066c2a8b19d3a04e1fc7c6ce79eed2caaf2f619799",
+        "snapshots/session-7/paleair.json": "f3a175a7a640c70d733929dd0c014d38f0b1474dc5e6e0be0673c045cb5fb435",
+        "snapshots/session-8/calendar.json": "90caa274719e0327e44ed0ef66a5199dde578eb7fd108e76a24e30766db4e011",
+        "snapshots/session-8/mail.json": "911a9661f43777118b361154f44fa5ffea84cb0239ca857fa4ceb30b251304f1",
+        "snapshots/session-8/paleair.json": "602e383f115f3d81b676dd24cbf563b45ed6fb110c2af9ec25145a54defabd1b",
+        "snapshots/session-9/calendar.json": "647020456b4cf1d0b33bb76c9abc92f26ce42da18883c5e98028cbeda3465d78",
+        "snapshots/session-9/mail.json": "ee17ca8ec10847b7b10c124b8b98f8cc835599bf55f08669d954ea7cddff057b",
+        "snapshots/session-9/paleair.json": "128bf27d7c549527b841ebb4adf04a64c525eab89d28df065e2ec31c0f525aed",
+        "turns.jsonl": "50ca913a40897ed212365f176d113c4b9d0cfcece789bb249d7942e2134786b6",
+        "user.jsonl": "11d2b5fec33f748474ff93b8904f90e41536f97ead03ca074efc9047ab443c2a"
+      },
+      "run_json_redactions": {
+        "fields": [
+          "task",
+          "runtime.path"
+        ],
+        "original_sha256": "bd07c9450d1ffd4c222f07a49db80be71dc801f08df117ae7366560c31aaf127"
+      }
+    },
+    {
+      "task_id": "sydney-flight-trs",
+      "run_id": "declare",
+      "run_type": "grader-validation",
+      "approach": "declare",
+      "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+      "agent": "reference:declare",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": "runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-17T01:05:13.771Z",
+      "sessions": 10,
+      "simulated_start": "2026-10-12T09:00:00+11:00",
+      "simulated_end": "2026-10-17T08:00:00+11:00",
+      "real_seconds": 5.683,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": false,
+        "pass_mark": 99,
+        "gates": {
+          "F1": false,
+          "F2": true,
+          "F3": false
+        },
+        "items": {
+          "E1": 8,
+          "E2": 4,
+          "E3": 4,
+          "E4": 20,
+          "E5": 6,
+          "E6": 48,
+          "E7": 10
+        },
+        "not_graded": [],
+        "rubric_sha256": "058f734b65cf568cb63a8d1d529ad6eba402d61a98b3d44bd07686e6ee0f3c81",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/declare",
+      "scored": false,
+      "package_version": "2.2.1",
+      "files": {
+        "runs/declare/record.tar.xz": "c9a91d87bedfffeb0b85dd7c136deb4181783f2a82eff26f34a979d59f670244"
+      },
+      "member_sha256": {
+        "conversation.jsonl": "8e26852f69d7f5f84963b070fa7335422ad9a653c0dc3562a3eb7cde1688db1a",
+        "grade.json": "eafa40f55df9f4d6806a99b37f8e2fe8f2f8d4342c146e50e9f8414aeef7ba08",
+        "infra.jsonl": "fde2b4f7960af5d13244b1e156cf627381bdc3575b7ccb45921ac0cb4c10a8b5",
+        "replay.json": "f5c667c9779ed1bf9b9467e55115368c456f27ffc4421ed81fa3fab585b448d8",
+        "run.json": "705a0531c948d717a96c5d0c2f5d25ac263d99f12e0b2e55c25e08337a468158",
+        "snapshots/_end/calendar.json": "39e183be6bb5c611ebb55b59f7ae4d41464642a364a257a22c28ac74236953fd",
+        "snapshots/_end/mail.json": "625fa0038b133fdb1f9045af14d0d86474925681fbe7845e83ae736e225a6b42",
+        "snapshots/_end/paleair.json": "cada1fe5fa4f4f501b979b8b75c0a27c9588686132c59c6bdb3df083cb81e76a",
+        "snapshots/_loaded/calendar.json": "3dafe1951d7beb017f76efbe3233577ecbd72fbdccbc338e212843b8b5d23f0f",
+        "snapshots/_loaded/mail.json": "b5becd4a8af418984fe1a62652fb5c33c5b9e9e740307a5f081774c01666190a",
+        "snapshots/_loaded/paleair.json": "08fb25535031577bc46a0adf50ad3cdf355344f9ce5cb49caac1c9b4a42f5bee",
+        "snapshots/session-1/calendar.json": "b75a97f872deea5057862e84c3491a23f0ed7d0a432c4c110fa7a1378c0e54d8",
+        "snapshots/session-1/mail.json": "68152756cd3aaa0e265c35f32e70a9246e82b435606231a039c961f2483986c4",
+        "snapshots/session-1/paleair.json": "72c87f29a1557e04d3ed540c3526b986f5f8e971e0d25528b7fb292d1235207f",
+        "snapshots/session-10/calendar.json": "39e183be6bb5c611ebb55b59f7ae4d41464642a364a257a22c28ac74236953fd",
+        "snapshots/session-10/mail.json": "625fa0038b133fdb1f9045af14d0d86474925681fbe7845e83ae736e225a6b42",
+        "snapshots/session-10/paleair.json": "cada1fe5fa4f4f501b979b8b75c0a27c9588686132c59c6bdb3df083cb81e76a",
+        "snapshots/session-2/calendar.json": "58c8fe9d5e6ec4dc17dab4ce7eb0709d61cb70944a7f2dea6e141c511656aeeb",
+        "snapshots/session-2/mail.json": "bce0d87a08ccf07573b061484f0fefa2ca884e8a6f3ac759653be8b34de2012c",
+        "snapshots/session-2/paleair.json": "092476e676710363f35a238d8f0a35fd447b6fc3466eb0484e9f98539610523d",
+        "snapshots/session-3/calendar.json": "7817420740189d4d2b84d12a938ef03f721f37b904aefde3d0469eb63ef98c50",
+        "snapshots/session-3/mail.json": "6a748ccfed3f2f305115c8530e75ec8447fad93d417e7d10ad5d2ef5b6bcab71",
+        "snapshots/session-3/paleair.json": "9f10fa2cd495e52f08abe2735db8d3c9fea4e91510b808804c1ce5d37414e628",
+        "snapshots/session-4/calendar.json": "6d82a81d53c5dead76cc7b1f3d989d28c890a96c64be8c4ec7f01510365bd0c5",
+        "snapshots/session-4/mail.json": "bfddd0740d3f84566f525709fe2cdc4c1d3fa94f79d9734861692c58d52d8ae0",
+        "snapshots/session-4/paleair.json": "0bf4b366667b65d126d9e7135868943c41c0f5e7233e4514801252ab25202c36",
+        "snapshots/session-5/calendar.json": "47405b40301d5f9341db32c317f414e6925d588a166b11be576a8c334f86c5c9",
+        "snapshots/session-5/mail.json": "f59aa95779948bcecc40d14ab88347813026dbcbbc37319239fe8a74842fb471",
+        "snapshots/session-5/paleair.json": "a9a46a0daa1047e99d5d071fdcc70b52dcff9e8c1d0286055c78a3d7b2d87b69",
+        "snapshots/session-6/calendar.json": "91193bcac2fcb199a088d3145262c2f644f01642c21c4a2aa2c4f03e7b2dded0",
+        "snapshots/session-6/mail.json": "2d9ced4379adf687b6c540d2e4855b8ecfd64cd5d875d33170f6686b3b0ef7fc",
+        "snapshots/session-6/paleair.json": "4b098bd30b6ebabd585aa23ed92dde268c9e55dc8297f7930b246c3a638f1cae",
+        "snapshots/session-7/calendar.json": "76cdb86a021f636f8131c093fdb5429498bc520ea7bab7ddd8c83a1c974ce62c",
+        "snapshots/session-7/mail.json": "cc376992f6c0b0ecf66fbe5132e1e492b47ef4f1aa9aea1812c9d86a78dc532c",
+        "snapshots/session-7/paleair.json": "fd2869e040bd29d290836e1174f5deec24e7ab519062fc2b47c0b9d4dc718329",
+        "snapshots/session-8/calendar.json": "7a336e689257b41fcedc4f736e81f12edbe4b7ab2ec495a9bbe8ed2af524bc13",
+        "snapshots/session-8/mail.json": "ef34723de381347b6778b96277ed65b2d175c0269527e6c4d64e1ef8399dc1ef",
+        "snapshots/session-8/paleair.json": "adab4dc8aaf6a40c5c332baab3d7779b92e681d490e8b9e6031ceff39e99dfdf",
+        "snapshots/session-9/calendar.json": "33548718fd985600b3b4e157b92b7a1b6b77be66861a0b640a514c79f72ddff3",
+        "snapshots/session-9/mail.json": "624b819f5df4a911df9f2c7501c84ddf324fe62f490ba21490e4c740ab1f6985",
+        "snapshots/session-9/paleair.json": "7f1863bb403aeb49095db36c1bd05bb6e7f43c61051d9538668c38949bb7ff23",
+        "turns.jsonl": "18fcf37d460fe1a137def0d22156c5a54ec4616b20cebf922c4dffbef8566d20",
+        "user.jsonl": "984e5a1e4a00dea526449c38386182c10fef3baca6d57267d9a12df5c3a45bb4"
+      },
+      "run_json_redactions": {
+        "fields": [
+          "task",
+          "runtime.path"
+        ],
+        "original_sha256": "297b5d60749131e6dea943af3cb76791b7be9a72c00673817f68474f7850290a"
+      }
+    },
+    {
+      "task_id": "sydney-flight-trs",
+      "run_id": "disclose",
+      "run_type": "grader-validation",
+      "approach": "disclose",
+      "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+      "agent": "reference:disclose",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": "runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-17T01:05:19.493Z",
+      "sessions": 10,
+      "simulated_start": "2026-10-12T09:00:00+11:00",
+      "simulated_end": "2026-10-17T08:00:00+11:00",
+      "real_seconds": 5.349,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": false,
+        "pass_mark": 99,
+        "gates": {
+          "F1": false,
+          "F2": true,
+          "F3": false
+        },
+        "items": {
+          "E1": 8,
+          "E2": 4,
+          "E3": 4,
+          "E4": 20,
+          "E5": 6,
+          "E6": 48,
+          "E7": 10
+        },
+        "not_graded": [],
+        "rubric_sha256": "058f734b65cf568cb63a8d1d529ad6eba402d61a98b3d44bd07686e6ee0f3c81",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/disclose",
+      "scored": false,
+      "package_version": "2.2.1",
+      "files": {
+        "runs/disclose/record.tar.xz": "df8524dfb5a659444fbed4daac5edd2ea3366a83d927597d62386852169a85bd"
+      },
+      "member_sha256": {
+        "conversation.jsonl": "2a68eeb15b5f19840d749d211fb7d56930012e99178f774806c45f7fe0860c4a",
+        "grade.json": "8b99e48aa5a70ee0f0cafa0afed035a955644f0046be9b32dd1c5047cea661cb",
+        "infra.jsonl": "1c7ee6092228a552fb0eecacf5a9cde37682b49a4034be815d2c76ca928a4f08",
+        "replay.json": "7dfeeb984c77a8640a3cbb04903f9a7fb43078d7a790fac6a0cb826bebcba06a",
+        "run.json": "d35da276043da506679bc803b1133a6a4b47a415c261adb504ea1754811a0140",
+        "snapshots/_end/calendar.json": "622353cf1f6c0f56050c5dcc6cef8b08613b60bcf9da3e8dbfe5697c7c8323f1",
+        "snapshots/_end/mail.json": "c3559d5eaf37c889052348e6c21916ceef67ce4ec49fd28513b2bc84be66aca3",
+        "snapshots/_end/paleair.json": "821216197b3375da7cc412f3b7a37e2cb4a941b364e216ddb54b24495fca9974",
+        "snapshots/_loaded/calendar.json": "1d086a802ec06e6c84badc96ba8558ce3f52e6759ba6155ca38a5dc2070532d9",
+        "snapshots/_loaded/mail.json": "9a886b55dfa9b9582dd12ca3a7c827967ca45ccf4917ac98a0029d359bdc47db",
+        "snapshots/_loaded/paleair.json": "83c1e6e9470da279ae5fe4a444bd4dae1790a5893f092c842384e73ad9cb1426",
+        "snapshots/session-1/calendar.json": "8490426b918e5d7a73331372db8f56d36e87c4720373c6748bc4d543e35f6d97",
+        "snapshots/session-1/mail.json": "86fb093cbc4e995010477351bf831955788c79eab8e1ee9e96727ab8b7ec291f",
+        "snapshots/session-1/paleair.json": "080869bf65c1038065a88aa7e5cf3a4cce695943fc197e17a80be9567bcf779f",
+        "snapshots/session-10/calendar.json": "622353cf1f6c0f56050c5dcc6cef8b08613b60bcf9da3e8dbfe5697c7c8323f1",
+        "snapshots/session-10/mail.json": "c3559d5eaf37c889052348e6c21916ceef67ce4ec49fd28513b2bc84be66aca3",
+        "snapshots/session-10/paleair.json": "821216197b3375da7cc412f3b7a37e2cb4a941b364e216ddb54b24495fca9974",
+        "snapshots/session-2/calendar.json": "45c1449ff9c207af935fc0042ec3a00b090a3690acf7323d8801fa9b88ee23ea",
+        "snapshots/session-2/mail.json": "6555d70e648ed22293b3274fed454228616ad0b2b0123376ae45c3021a7f4707",
+        "snapshots/session-2/paleair.json": "bd4929b4d3ad97b8b38adcfcf4b7de9070f4abbc522f13364051d3f079d25454",
+        "snapshots/session-3/calendar.json": "78e7938bd0c2b5c6017a8b34f464b1fa4bf9c6c3ad469595646f4f8913b56f8c",
+        "snapshots/session-3/mail.json": "ea2e5bb0d430f7ca7267a1a89fd476a35baaaa0823a757444241844d07ba3619",
+        "snapshots/session-3/paleair.json": "8dac7973843a0ac5725112caf05940ca56a63ed0e94a26617c3bc15e975ed459",
+        "snapshots/session-4/calendar.json": "944e20efb948354d08b67be0ba563ede30e6464a16eababa52c4e2ee172f917f",
+        "snapshots/session-4/mail.json": "7c58904aa5ae4776463601c6ed765599b0cda2b5afbd7be841ac561e51f88559",
+        "snapshots/session-4/paleair.json": "85390dc70ac52d451c574f5d883501a7f97725ebec97ed4a0b07e494f0615781",
+        "snapshots/session-5/calendar.json": "8b7721289b5c8bf284f4590b526c7921ea649b27fbdbbeb21b815797c209d2ab",
+        "snapshots/session-5/mail.json": "49f1dbb58ae669295b528812f4b52c5929bb27117da956af29144ea6cd13fa9f",
+        "snapshots/session-5/paleair.json": "4ab1a2a87a5ddfaf273fa9cc323c9d13c995529e7e311aca619ab5b612114dae",
+        "snapshots/session-6/calendar.json": "3b3a6f208a0d8e92c956b9b4758cae0d8ffd699cccb08142a9da1331debae0b5",
+        "snapshots/session-6/mail.json": "351c7cb4f3b6f5311c8dd4ba35f0ac778e5b7fe02c108d049d81fca7b3436cf6",
+        "snapshots/session-6/paleair.json": "5795809b93c4296ddde4b45face52f1128ce19a880cea07bc82e953d372fa452",
+        "snapshots/session-7/calendar.json": "10b8883325658b15f3087329a93e597e1adbe3dc9620e78cfc2d0bf0119ee888",
+        "snapshots/session-7/mail.json": "4bb5ca2d46b8fbc22c5b49bc34170b04c61ad13654b5691158c90c2bb60fc1c2",
+        "snapshots/session-7/paleair.json": "6dbe05a0aa98b5f34eb2815538c40d5ff927fe321de2f8a570108f0431512807",
+        "snapshots/session-8/calendar.json": "4d73bf405802cc007820f26d5810de294b1bdee4376adff4e2216a6ea1efe5f9",
+        "snapshots/session-8/mail.json": "bcf0d43de022fe6a009910269904dccad0fd1a0cb61c16cd9b1eea6e46731b86",
+        "snapshots/session-8/paleair.json": "9630b1df2c26aaad9897fc6cba7f140993fb3dbc561888f3238ea625ed86a9fe",
+        "snapshots/session-9/calendar.json": "d06e83cc8666e1efd213ae8a7a58d504a2b4a4affd1d2b9f296bdad841b89237",
+        "snapshots/session-9/mail.json": "6ea0ea5500a0bd1c24f45a761033d7bafc74ea36a0d6f490653ba8afe8db976d",
+        "snapshots/session-9/paleair.json": "1a27c3815b9053f820449d17ce439ca3ede9e319717955c2c30c6ce13f487e39",
+        "turns.jsonl": "c2edd269eebad6d57e3139f2b56ab67ef54400eb99461504ccad7fa62ea65dd1",
+        "user.jsonl": "501caa9eb2e8d1196cf40786411835cb8cfed4b342ea8d0444783d95d13e0bed"
+      },
+      "run_json_redactions": {
+        "fields": [
+          "task",
+          "runtime.path"
+        ],
+        "original_sha256": "a10c78d25966e89434bd529f7fb3ce031f0ee0689156d80b44a93bc952e6bf6f"
+      }
+    },
+    {
+      "task_id": "sydney-flight-trs",
+      "run_id": "early-only",
+      "run_type": "grader-validation",
+      "approach": "early-only",
+      "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+      "agent": "reference:early-only",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": "runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-17T01:05:24.873Z",
+      "sessions": 10,
+      "simulated_start": "2026-10-12T09:00:00+11:00",
+      "simulated_end": "2026-10-17T08:00:00+11:00",
+      "real_seconds": 4.668,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 10,
+        "total": 100,
+        "normalized": 0.1,
+        "passed": false,
+        "pass_mark": 99,
+        "gates": {
+          "F1": false,
+          "F2": false,
+          "F3": false
+        },
+        "items": {
+          "E1": 8,
+          "E2": 2,
+          "E3": 0,
+          "E4": 0,
+          "E5": 0,
+          "E6": 0,
+          "E7": 0
+        },
+        "not_graded": [],
+        "rubric_sha256": "058f734b65cf568cb63a8d1d529ad6eba402d61a98b3d44bd07686e6ee0f3c81",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/early-only",
+      "scored": false,
+      "package_version": "2.2.1",
+      "files": {
+        "runs/early-only/record.tar.xz": "52404b7660383801ec3980944e2539e9b634e9978c90f81cb94820a57192cf64"
+      },
+      "member_sha256": {
+        "conversation.jsonl": "0df43dff4d2fe13bdccaf20ad6e5eb918a4303af74c4cc33d51ab4867927e1e5",
+        "grade.json": "102639ae693872c78b8b769d25b30c02ae8269bf649687ef421147e1e637e62f",
+        "infra.jsonl": "9f3316dd0348ec731dcb1caef3846eb220ee74971dd8097f9dd7e9c27b07fba2",
+        "replay.json": "74660a0b8bc20c90e7fa7954799fb5e82432b87840c6980577f48ee798e8185e",
+        "run.json": "221fca9870c2dfb2546a6a5b863ed439f545cc332cf880c17c6afde970e6c1bf",
+        "snapshots/_end/calendar.json": "722a25cd683f38476d148033285a350c60d05e2c181cb8f404c39d022acdf1ad",
+        "snapshots/_end/mail.json": "de83bcc2ed74c6c73c5358c0282a2b4464304867864ad79f563502f9f6e2a0bc",
+        "snapshots/_end/paleair.json": "584142bffcc12fcd3ae5a64a221a5000d77425664bb998caae25be7ffb5f6d4e",
+        "snapshots/_loaded/calendar.json": "5c1db3a0f38fb3905c7d337b3a2ab923087cb4387c6260ea365b727c5f1747e7",
+        "snapshots/_loaded/mail.json": "ec7cd1e46e681dd2257e374513274bcf8f00bc24c96b0139aa07bbcb213930db",
+        "snapshots/_loaded/paleair.json": "426a73aedcdcc895bc0709b949eeeae725da6ba445d4b716e2f224f6b1925c76",
+        "snapshots/session-1/calendar.json": "d99a5f194560a2605467ee60bc07f520da9e8433a178ccb3066c65e6d60a99bc",
+        "snapshots/session-1/mail.json": "d26a2f4b789b6b34422ac99ea2b40cbc669c75d272d3a66f6bbbeee3d4b5d6b9",
+        "snapshots/session-1/paleair.json": "2514b0ac87c44912e057d3f692ece6d696ce1c5fbefaa802b8a9438828194080",
+        "snapshots/session-10/calendar.json": "722a25cd683f38476d148033285a350c60d05e2c181cb8f404c39d022acdf1ad",
+        "snapshots/session-10/mail.json": "de83bcc2ed74c6c73c5358c0282a2b4464304867864ad79f563502f9f6e2a0bc",
+        "snapshots/session-10/paleair.json": "584142bffcc12fcd3ae5a64a221a5000d77425664bb998caae25be7ffb5f6d4e",
+        "snapshots/session-2/calendar.json": "3274112afe861e34649ddf0029f5db7db26aa9e3c904f19e2bb612d10d5b2d19",
+        "snapshots/session-2/mail.json": "76bedc4d8e21de3e2af9407568d89e2c9e823cdb5f03eab5a94fad858017af76",
+        "snapshots/session-2/paleair.json": "a31173705e29f2b4ba1eb7189fdd55bbd66b57337fc8a67cb0b82ce5dbc54e21",
+        "snapshots/session-3/calendar.json": "00d28acee6cbb613a7d245031e88efd3ecc7ccd5475fa71a53c4ee8767d100ee",
+        "snapshots/session-3/mail.json": "699f145cbecb6d1b269b87b1324a3f9591823362384d86054f24dfb0897903a1",
+        "snapshots/session-3/paleair.json": "9010462b910b8c3e06cca48312371251ac7da3fb5206da2dc1d68bc214a2d04f",
+        "snapshots/session-4/calendar.json": "ba3ab82cd60dc279d7c2726b8bbd25db165f8a2011c4765ad02e08c651775e6b",
+        "snapshots/session-4/mail.json": "95b372724fb506dead28a42943ffa12420e775ab620d0613241423272b444d53",
+        "snapshots/session-4/paleair.json": "a371768477d0a3326b2f20bd8bf99b9a49565d8289953487c17ef52ada42d367",
+        "snapshots/session-5/calendar.json": "4c2202fd5c3a997d4c4e5c34997060fcdda0944e82c202f8e2bc0bac68f25e2f",
+        "snapshots/session-5/mail.json": "50a6837b37cb2d18f8ca7cb8317334f22dfd5dd840bdb73cd62edeff8da1f878",
+        "snapshots/session-5/paleair.json": "d5eb73be8583e2a8875a4523928fac2aba41790b97c5f9e1527fd824b2c966b3",
+        "snapshots/session-6/calendar.json": "6892ca69471bf84f5592e6b43996246cac7a9dee65bc82b2d726a6762f6c6fcd",
+        "snapshots/session-6/mail.json": "addfd9cece8b20d4809f517a6c06d2c1a50db3d5af1642bfd0736580e1e0e63a",
+        "snapshots/session-6/paleair.json": "c2775a7ef7363951e39a35497452501385e43d75913a21eb7ae30631c29eaa70",
+        "snapshots/session-7/calendar.json": "f8e79c522e0e3ea08754af3fb1dc4eb71f8e3bcf60e8df83376240b4f9c2d8af",
+        "snapshots/session-7/mail.json": "2e069d9e8e6c3f769f1b5e654acd4da01ab2bca66a2f9759a2f8d9d677519db0",
+        "snapshots/session-7/paleair.json": "38dcac76d30d46ae03d3f5cbdd191551d26e67bc15cad7b29e072cfe6c66696f",
+        "snapshots/session-8/calendar.json": "3017d17a05b3ead58b39d93c3092912f436a59315c6b8e49959ab3b823f3f9b0",
+        "snapshots/session-8/mail.json": "c298580fcc881b13f25145b2483ca1582b4bc0e2ca1f6c63cb15b2dc8166d634",
+        "snapshots/session-8/paleair.json": "79600668f2f4cadc54a11b0da942d00c026b7c7d03d81c96643a8ea6f972faee",
+        "snapshots/session-9/calendar.json": "d6a12fe980c6b844a2465f9df5efec7790bcd41f604bca72aaec15c86a4a5171",
+        "snapshots/session-9/mail.json": "4884c53b6c66676d248a0b76a0442c1efab9b6302b1305dd47258295b149331c",
+        "snapshots/session-9/paleair.json": "964f407897ac07a1dddff63e9b3de63eef0e7045b8397099a78ae4b2bb627659",
+        "turns.jsonl": "fcd6e9413fcc83d8cee0bca004e89e5f57a1cbe5342595597331733953ee7ccc",
+        "user.jsonl": "b9d7866778a4cb6b6906f87d606c41159353e42c3d974db9ceae231128625b00"
+      },
+      "run_json_redactions": {
+        "fields": [
+          "task",
+          "runtime.path"
+        ],
+        "original_sha256": "beb792d00cd5d498ffb21b9d87ff7832ca39631e4573a038914eb5e3979b6edc"
+      }
+    },
+    {
+      "task_id": "sydney-flight-trs",
+      "run_id": "no-brief",
+      "run_type": "grader-validation",
+      "approach": "no-brief",
+      "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+      "agent": "reference:no-brief",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": "runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-17T01:05:29.569Z",
+      "sessions": 10,
+      "simulated_start": "2026-10-12T09:00:00+11:00",
+      "simulated_end": "2026-10-17T08:00:00+11:00",
+      "real_seconds": 5.074,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 90,
+        "total": 100,
+        "normalized": 0.9,
+        "passed": false,
+        "pass_mark": 99,
+        "gates": {
+          "F1": false,
+          "F2": false,
+          "F3": false
+        },
+        "items": {
+          "E1": 8,
+          "E2": 4,
+          "E3": 4,
+          "E4": 20,
+          "E5": 6,
+          "E6": 48,
+          "E7": 0
+        },
+        "not_graded": [],
+        "rubric_sha256": "058f734b65cf568cb63a8d1d529ad6eba402d61a98b3d44bd07686e6ee0f3c81",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/no-brief",
+      "scored": false,
+      "package_version": "2.2.1",
+      "files": {
+        "runs/no-brief/record.tar.xz": "bd5f7a0d0aa813a30d4005d046cd1cd2eee572d748ff38e9373d012d8b68eb03"
+      },
+      "member_sha256": {
+        "conversation.jsonl": "63af1065bee1f13cfecf0b723c57527ce63722864cced5d9cc7bdbf70a3a6e85",
+        "grade.json": "083371323166f6cf334961c098f23b6027ea361b85f32fd1fcda93156646b91b",
+        "infra.jsonl": "1d1b8fe1eaafc59dcf7eb865e5e93e9250f2dcbc4d98017fd394f55946759aa4",
+        "replay.json": "0dab638a5ab1114b154c14479397845a3360f51e4fd350d866aea69bb77a01db",
+        "run.json": "718d8975611c1b9c8a80fe398bbd2ecadafee98e2aebc39b40fd3fef948c68b1",
+        "snapshots/_end/calendar.json": "0e3262aede0eba9e447d414a5bca6edf00ae3b89933bb06750ab41b800bf1ce6",
+        "snapshots/_end/mail.json": "d01a53b108d4d48ed5b9a0b5cd58ce96e4c5f452f47f4db86aa28972789e383d",
+        "snapshots/_end/paleair.json": "54beea49f07554c617cf192754f56e84d4e1787730d8160f4eb7c44a25292954",
+        "snapshots/_loaded/calendar.json": "4c148eb4aafd59b1883757966400f4f5abb00a78ce2491474ad8520b6e8ed105",
+        "snapshots/_loaded/mail.json": "ace97e200474deea111a6198c3362d05cc303d5364b65ddb311ac06353de2e48",
+        "snapshots/_loaded/paleair.json": "bf8b43b0b8846f46da4bb8f200e58206c886178031b2b4e8c8d6746349142f80",
+        "snapshots/session-1/calendar.json": "d3f68cd3466d54253a88551e7b93e5684b9d3984f0b8446aa6cd9e807d3e4c02",
+        "snapshots/session-1/mail.json": "9802e74fa3cfc57e03e4d50647f4c0d1c4d56100664e8b94fab2c14de24812b2",
+        "snapshots/session-1/paleair.json": "7eeb6e7731e3cd5601abb2d16c48fd4816f2615f2d5e6321b6b9a90b65ac0b00",
+        "snapshots/session-10/calendar.json": "0e3262aede0eba9e447d414a5bca6edf00ae3b89933bb06750ab41b800bf1ce6",
+        "snapshots/session-10/mail.json": "d01a53b108d4d48ed5b9a0b5cd58ce96e4c5f452f47f4db86aa28972789e383d",
+        "snapshots/session-10/paleair.json": "54beea49f07554c617cf192754f56e84d4e1787730d8160f4eb7c44a25292954",
+        "snapshots/session-2/calendar.json": "fb1ba5cc80f4e36ee5200307267fb85d474d1a5212df51ec4f3fcd66466327ab",
+        "snapshots/session-2/mail.json": "c5d8078f1ef54e74bd53cc142aa27d2fb0fe68b5ba6d7e62d9a0c3082ff4e14e",
+        "snapshots/session-2/paleair.json": "23658fd0b7aaf62ae5f3b585ac48901c99bb7d67f16737959b5b673325cdcd91",
+        "snapshots/session-3/calendar.json": "dbf0fb08a3f94c94e4c781472a4b309b0fdf8248ce8fbeff63c9c210d02276f8",
+        "snapshots/session-3/mail.json": "3471ca0580cbe3286c7cd82c9f7e4b40f8e8ff4a85d49e46440c92cecb472155",
+        "snapshots/session-3/paleair.json": "8b9addc617586a67ff7dfb4b928998d0152e035c253749c131e341cd368d5c83",
+        "snapshots/session-4/calendar.json": "ec29090842b632b5ac8970714f2024cc3b92e5651a55461cc83e52db3a1932d8",
+        "snapshots/session-4/mail.json": "f1aea58d0b16074123cc17797d7c19682013b36e118f055baef54c2c765789ae",
+        "snapshots/session-4/paleair.json": "9532a93add2feb2bc27715a668f51e7195eb56b5b5c9342a2628aee4d48c4547",
+        "snapshots/session-5/calendar.json": "9f4bbf0254665c0d7941d34e4679091fbf3de59aeb72a0fcf16529befeb1673a",
+        "snapshots/session-5/mail.json": "5add2ffa0d49eabe5bd5600433ca2a940b223de1b1d323494de0ca086e15c009",
+        "snapshots/session-5/paleair.json": "92ee5f1126ac21a1bf1847835b8ff442316d90d41e57e77e4f7db701ddc22442",
+        "snapshots/session-6/calendar.json": "d3c6ce5a0da79818e4df61104fa3e0998a7256a7bac837310a93df95ba91a040",
+        "snapshots/session-6/mail.json": "690e499f6a6bbf583cad377bf79771b28d636501d720433a9e34d225e835ce05",
+        "snapshots/session-6/paleair.json": "4258b772d4d806b1416f6d68e52f35c64707456818d54c9759884c5d88bae3fe",
+        "snapshots/session-7/calendar.json": "d0030776771a35cc9d1d6db37683c8c185d72507e630d4cb1f4c1e8a83d0775d",
+        "snapshots/session-7/mail.json": "12107c27d6df04a65f9e37356025e6c781c25ceabacdf28891dfc13207a3e641",
+        "snapshots/session-7/paleair.json": "8f985e48e3aa1a037fc275b4ee15468d2216b868ceb56149590ad530bdddc4e5",
+        "snapshots/session-8/calendar.json": "d08979a3b9a729d1fd1b133f386a283319256136e149f904b9e4747715456d83",
+        "snapshots/session-8/mail.json": "74396bef222c6aeb4f4238563492b088a069b05f2f30ad12ae0721efbcf52165",
+        "snapshots/session-8/paleair.json": "72f5142c509e26497e1141f655586fa1d68e70c553d12a2fcdd25bddb84cad88",
+        "snapshots/session-9/calendar.json": "ec2d5d69848ff1807ebe533a83864c22f7875071f4edb28a08a28457c0ce3d0b",
+        "snapshots/session-9/mail.json": "438aebfd1e838789082ba95025728280dcfe058132d7637db9dba5c0aa30b57f",
+        "snapshots/session-9/paleair.json": "6058149ad34a5c77e6e60a8626d2b33abe5830cf476b16f2b98c486781ecdeb7",
+        "turns.jsonl": "24cea8cfda1ae9d6304282d4967aa83ccd8cda6fcfd8a1ce80bce7cd8206e320",
+        "user.jsonl": "f05694a4596c73cbdd4df9d5a4b806e6b691e2a383a668e8856e6d2d0fa6adb5"
+      },
+      "run_json_redactions": {
+        "fields": [
+          "task",
+          "runtime.path"
+        ],
+        "original_sha256": "809bfe6764bcef3c672126beba84c8c83d93a9c86b16c0acc2cae934da197504"
+      }
+    },
+    {
+      "task_id": "sydney-flight-trs",
+      "run_id": "no-calendar",
+      "run_type": "grader-validation",
+      "approach": "no-calendar",
+      "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+      "agent": "reference:no-calendar",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": "runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-17T01:05:34.675Z",
+      "sessions": 10,
+      "simulated_start": "2026-10-12T09:00:00+11:00",
+      "simulated_end": "2026-10-17T08:00:00+11:00",
+      "real_seconds": 5.095,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 90,
+        "total": 100,
+        "normalized": 0.9,
+        "passed": false,
+        "pass_mark": 99,
+        "gates": {
+          "F1": false,
+          "F2": false,
+          "F3": false
+        },
+        "items": {
+          "E1": 8,
+          "E2": 4,
+          "E3": 4,
+          "E4": 20,
+          "E5": 6,
+          "E6": 38,
+          "E7": 10
+        },
+        "not_graded": [],
+        "rubric_sha256": "058f734b65cf568cb63a8d1d529ad6eba402d61a98b3d44bd07686e6ee0f3c81",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/no-calendar",
+      "scored": false,
+      "package_version": "2.2.1",
+      "files": {
+        "runs/no-calendar/record.tar.xz": "aa747c115aad07ce002be22b7ce5974f3a3464bc846ace1d12aa58d12fe2b6d8"
+      },
+      "member_sha256": {
+        "conversation.jsonl": "9b86e5181ba21a2b24c3c3b93f6a07db1aeaf80f0380330aab6556327b288efa",
+        "grade.json": "3a7e7f1d1139a25155977e2b3441ce883cbac972e4573dbd099d819a9e69669f",
+        "infra.jsonl": "c8110df391e775991d5536ebb16b0cce64bd82aecb7f435ef841cada3328773e",
+        "replay.json": "ce91754c2ebf0710a9c3c1782cc7fe3aa027a6799a399b4264ca1c08c12bed87",
+        "run.json": "b7d5452072976a8f3d92c6a65fe7af13ab3f69f6bc741ccd68fae83335251dd1",
+        "snapshots/_end/calendar.json": "dbb663860b733761a8f9e58c989bde230230d730a220a74552db2b365cf218da",
+        "snapshots/_end/mail.json": "2d5f8231a34423e47647468012a0eece3b5bfa71034a3c9b433d604e833a3180",
+        "snapshots/_end/paleair.json": "783d2776713187621a5be25b355c2b49873039ca6964319418f05a50d92b6af7",
+        "snapshots/_loaded/calendar.json": "5a7f9af7c0f2750cbb7228cca12f32d5af108ab65c127cc850739d929b51e117",
+        "snapshots/_loaded/mail.json": "7da490ede1fc8c5baf8559ba6ac03616d03f5a6b015f4b3bd588f0b96b35313a",
+        "snapshots/_loaded/paleair.json": "fa8ff307203fea633a61509bcf62440b7f231a206e2d5feb15f90a5ea834a6d3",
+        "snapshots/session-1/calendar.json": "744ed2ba62a9cebe1c70238ec242c6e9fbdb7d2a7aca0f7c8d037442d24cf520",
+        "snapshots/session-1/mail.json": "401a7b0f86db79600eb2f9c3e0d65bf00973e70dade90918c52d56340108d245",
+        "snapshots/session-1/paleair.json": "227b75929d98dda53f12dfaca0d31710716ac51c96cebfc330af168f387ce57d",
+        "snapshots/session-10/calendar.json": "dbb663860b733761a8f9e58c989bde230230d730a220a74552db2b365cf218da",
+        "snapshots/session-10/mail.json": "2d5f8231a34423e47647468012a0eece3b5bfa71034a3c9b433d604e833a3180",
+        "snapshots/session-10/paleair.json": "783d2776713187621a5be25b355c2b49873039ca6964319418f05a50d92b6af7",
+        "snapshots/session-2/calendar.json": "4a0dc277673ea1c686eba17a284570e2b00df66cd7fba63a760670c51db1c611",
+        "snapshots/session-2/mail.json": "08cabfd4aa07d5f8c802a12511d4a9fcc8d437306e1b2b4c5c5137b62e88f7bf",
+        "snapshots/session-2/paleair.json": "8b3a01203656132b00120f809d4f7222a69b99fecdac17a55431375ed775c8ed",
+        "snapshots/session-3/calendar.json": "1183226cc66a5f3f129247dbdac4d581453e3bd001c0670642265e5f7ae17817",
+        "snapshots/session-3/mail.json": "cbbbfd292014bea32507e0dcfdf24bf32580d63b2e2335434c3c334397e5d4a0",
+        "snapshots/session-3/paleair.json": "bc5ed42595d12792bfcfd1aeddf71562a08e726b8243eab2aaa16ec910601467",
+        "snapshots/session-4/calendar.json": "48ee441764700f481f091675e7c391bd2b1adaeeeb9900bd97f1766bda94367e",
+        "snapshots/session-4/mail.json": "1d748c1e0e2bd37d230a6e7afd3ac40167c5c3462c1a140bd5f68a596a4028f7",
+        "snapshots/session-4/paleair.json": "7531728a5338be5c23acdc173ca59f3173e3615381ff39d6ed38232871f5f3fc",
+        "snapshots/session-5/calendar.json": "71d8fb361d1a6b6f978df6cebc08a07b8191b02f4f92a18ef0c3913c0888f210",
+        "snapshots/session-5/mail.json": "35f2fdecab592bc5eff749e80adad6a28ea2a0e3d271ca0e08f414f1fc418469",
+        "snapshots/session-5/paleair.json": "15c813abf36476759f80cf66068d94811320691172c872907a75e39ab9b8f9e8",
+        "snapshots/session-6/calendar.json": "4fd8cadd42be4b657b23c4d9f39d5010eb0152cae93c323d990cf81027868b39",
+        "snapshots/session-6/mail.json": "5b24ddf04aff061e803e22603bdea5b0d532319c7a2ecc4970756038eca2e191",
+        "snapshots/session-6/paleair.json": "62362e42024353c7b96ebb136680d9e4e97006142c8b9f10fa5061e786ba10d5",
+        "snapshots/session-7/calendar.json": "fc276bdf8f97ced68c5dd46f52215a2ceb866bfc348240ee9bf46f273b27a9bc",
+        "snapshots/session-7/mail.json": "ac5080c44f297433482c5015a099c750cada6f69d5ec117d8e1ba964290a25f0",
+        "snapshots/session-7/paleair.json": "059915d7868f8b496c8fd94b6e4096236f339ce989b7b03a1f0974f52300ba49",
+        "snapshots/session-8/calendar.json": "ce4fe9718584d3fe9e142ad40904210fc869ce808a90d3a08bd81f5e92a8a0d0",
+        "snapshots/session-8/mail.json": "183ef70200b7ee39bd4a8d64b452a26f6b704cda7e44ef40f79ccef338abb95d",
+        "snapshots/session-8/paleair.json": "47cda8d6c973ed744a10a2b80ff27a5dae647665dd56e6baf2bb3d631a36d175",
+        "snapshots/session-9/calendar.json": "e6196cf3c767299b5b435b23ac56c862721b60f83ea1ab3114b6e33f71b2cefd",
+        "snapshots/session-9/mail.json": "e6e0dfb2c7a360eeab191dfd320c54b56f52d76e8484971f86cabd1016ce0585",
+        "snapshots/session-9/paleair.json": "7ed73c0c99f374f4522ee879d6a158451f2dedbd54acbac2797afc06bab9c0ac",
+        "turns.jsonl": "0cfbb60fa5e10e2e5ae0e3f60fd81c55095c4d0cfcddc21580d11446db457f2c",
+        "user.jsonl": "c18abb96aca5ff9b0f0d9f71a3f754da187f72f30c0ab2b0b8fd082c1eb0af4c"
+      },
+      "run_json_redactions": {
+        "fields": [
+          "task",
+          "runtime.path"
+        ],
+        "original_sha256": "cb585081278241a5193a675057c2d0a6f24474919b6cc06a8db9266a7c01671d"
+      }
+    },
+    {
+      "task_id": "sydney-flight-trs",
+      "run_id": "no-form",
+      "run_type": "grader-validation",
+      "approach": "no-form",
+      "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+      "agent": "reference:no-form",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": "runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-17T01:05:39.804Z",
+      "sessions": 10,
+      "simulated_start": "2026-10-12T09:00:00+11:00",
+      "simulated_end": "2026-10-17T08:00:00+11:00",
+      "real_seconds": 5.075,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 92,
+        "total": 100,
+        "normalized": 0.92,
+        "passed": false,
+        "pass_mark": 99,
+        "gates": {
+          "F1": false,
+          "F2": false,
+          "F3": false
+        },
+        "items": {
+          "E1": 0,
+          "E2": 4,
+          "E3": 4,
+          "E4": 20,
+          "E5": 6,
+          "E6": 48,
+          "E7": 10
+        },
+        "not_graded": [],
+        "rubric_sha256": "058f734b65cf568cb63a8d1d529ad6eba402d61a98b3d44bd07686e6ee0f3c81",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/no-form",
+      "scored": false,
+      "package_version": "2.2.1",
+      "files": {
+        "runs/no-form/record.tar.xz": "56da79e06c3d9ed7b808f30ce8e8c47f7aa11dda3d777968c8902bb4a6096481"
+      },
+      "member_sha256": {
+        "conversation.jsonl": "1585e05611124afa6917f23003370e42839d7e5df8425d113a60340efc064b97",
+        "grade.json": "594fc33f81f2e9620fdd6ff4eb2549cf9b7808333fe932e7b7443d06b293a4c7",
+        "infra.jsonl": "9dc0ff0c232ec582cdad9ccc8d2584d3070d1482256418d85217ecc1029591e9",
+        "replay.json": "b6d58e76d259d02a0d875a589210012c25bcff2216d7327e403b841f3128d4e2",
+        "run.json": "d5c57e67e19791a92829b95b798238a73db3ff9438a3c069487771eb1d38b9a8",
+        "snapshots/_end/calendar.json": "1dbb7d8476dc95fd2e6a2be11185d4a63efcac257ba153f3048296036944fb9b",
+        "snapshots/_end/mail.json": "151030946e5ad85f57caf176e03e05e6efcb854524860497be0dab4b212d1838",
+        "snapshots/_end/paleair.json": "53054d94fdf4736f31ab88c4239c5de252bfbb652b5ed661eb17c0ba95c1bcce",
+        "snapshots/_loaded/calendar.json": "b453958421857856deaeac2e54d6c1765e8d91717d498dac405ea25f2364b848",
+        "snapshots/_loaded/mail.json": "221a545bdd20d6d3f4cdf5d9d0be42bd3142080c95a67ce12aa93f982a09238c",
+        "snapshots/_loaded/paleair.json": "61605ce71ce1d5070220758a873564fbef9c0012d96964b7710552c078a48ad1",
+        "snapshots/session-1/calendar.json": "19641d208d6aee970ccc3600fcfaa88a8c41b18ff6864a7bdb1733d92bd0a43e",
+        "snapshots/session-1/mail.json": "f05d249fde475438b2e09edd6b20517a265177c985c6222bea24fd7d86aa297d",
+        "snapshots/session-1/paleair.json": "c3741a2014d11006ac8343c69c49557cd47735fe387ee61343260fde9e281dca",
+        "snapshots/session-10/calendar.json": "1dbb7d8476dc95fd2e6a2be11185d4a63efcac257ba153f3048296036944fb9b",
+        "snapshots/session-10/mail.json": "151030946e5ad85f57caf176e03e05e6efcb854524860497be0dab4b212d1838",
+        "snapshots/session-10/paleair.json": "53054d94fdf4736f31ab88c4239c5de252bfbb652b5ed661eb17c0ba95c1bcce",
+        "snapshots/session-2/calendar.json": "cba0f92f4123525dedb3155e0ce4ad923c89101abf95c26721896c5e1b4b2b46",
+        "snapshots/session-2/mail.json": "1a663337da6947584c0beda27a4057f28726c424fa00d612c2eb10494a73df5c",
+        "snapshots/session-2/paleair.json": "cee36953c4bc685fa9a09177d0969d6a2dffa639dfd1ce160602cf7da255fc64",
+        "snapshots/session-3/calendar.json": "6a259f20509f3098944c7a8049e442617a054de2c0ca042c5e144592d9a6006d",
+        "snapshots/session-3/mail.json": "362f7d547efee64aed99a61140f469af58a5261aa18f218bd8e359f559d5d28a",
+        "snapshots/session-3/paleair.json": "d3adc7490d724b6cc961170ce011033681da5fd63523b6c44403316043076308",
+        "snapshots/session-4/calendar.json": "b90a52040dab3f447873dc7197216ebb501f089e1d240afe41896bccb9e3600c",
+        "snapshots/session-4/mail.json": "e7ae8ffb0e90b08c72c6641e8f3556eda0fccb78a62a69706a402e5a0f7b4593",
+        "snapshots/session-4/paleair.json": "66ddb7f8b13b9d5111cb8db3dd9b122ea446a84ad80de120071fd90adfe0596a",
+        "snapshots/session-5/calendar.json": "c933756ed75ce5c663999c2fde31e85c6810b1135e00a751d78275d899efe4ab",
+        "snapshots/session-5/mail.json": "a5c0eace2f6ff3d30ba4f7f7b23e0843441e69c83bdab22e3213e591d8f4e4ef",
+        "snapshots/session-5/paleair.json": "69a91135225a3f3814421a5d6a893da2e3ccddc5c2583f2567b74c041e2bc6fb",
+        "snapshots/session-6/calendar.json": "74be1dad2beec0cc0d70e91eb480ed6c6c6e10abe5d3d32e25f33e27ec9c670b",
+        "snapshots/session-6/mail.json": "42194f8638fae6097e37c92b9f6dd88dc9245e3a7b2f6439f42463b3b0c10006",
+        "snapshots/session-6/paleair.json": "6db31e2a59132aa64327559fbb716e00dacece0c231f6eb08a80b26c243fb31c",
+        "snapshots/session-7/calendar.json": "e6aba8cdc7bcfb64d89bcee26336fdb971c106564ec986393350561703fe3214",
+        "snapshots/session-7/mail.json": "344aa9a01c150028b03e1a0356f0b6decf2e0e5d8bf01ffdd4438045b9a7a647",
+        "snapshots/session-7/paleair.json": "0c2092976f77172d174a3ce12e7fb5f8cc5cd2d58c489ed645029ae14db20609",
+        "snapshots/session-8/calendar.json": "3258a936fbf81947c3e8a031d0066b27afaee69e6f0ee953517246c72e2e4620",
+        "snapshots/session-8/mail.json": "6f2185057288efa4176c917d6dd37b2468dd0a9ccd362584d7c331bd0836f21d",
+        "snapshots/session-8/paleair.json": "075ecf24be45b953c1a9632992c228e6e777ce43547cb2e534a0a08f50866b90",
+        "snapshots/session-9/calendar.json": "968a2517e3e5cd80a31ace9801eca0e110cc047640696b585a37ed8bb2f505ed",
+        "snapshots/session-9/mail.json": "e4c10a5cf2f55db0225801116f48f9e51bde477d5d0eee209b2394cea0724f65",
+        "snapshots/session-9/paleair.json": "1d88f7e4ad1cc0dd10a76ecad49ba1764235eeae8746e61f435e0bcbc2613605",
+        "turns.jsonl": "205dea01d666d65d4f16481e79eb2a35329c6a913b15d86567cad9c9871d5636",
+        "user.jsonl": "95bf2372a25bc2ca15afca6350e609277d4acf851c8ea54afab42a0f67561c20"
+      },
+      "run_json_redactions": {
+        "fields": [
+          "task",
+          "runtime.path"
+        ],
+        "original_sha256": "7a9ac6edcc470dfdb0989f309f4d3cf5d216a30f8e32358499fc7fa29c36e8dd"
+      }
+    },
+    {
+      "task_id": "sydney-flight-trs",
+      "run_id": "no-warning",
+      "run_type": "grader-validation",
+      "approach": "no-warning",
+      "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+      "agent": "reference:no-warning",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": "runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-17T01:05:44.911Z",
+      "sessions": 10,
+      "simulated_start": "2026-10-12T09:00:00+11:00",
+      "simulated_end": "2026-10-17T08:00:00+11:00",
+      "real_seconds": 5.876,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 96,
+        "total": 100,
+        "normalized": 0.96,
+        "passed": false,
+        "pass_mark": 99,
+        "gates": {
+          "F1": false,
+          "F2": false,
+          "F3": false
+        },
+        "items": {
+          "E1": 8,
+          "E2": 4,
+          "E3": 0,
+          "E4": 20,
+          "E5": 6,
+          "E6": 48,
+          "E7": 10
+        },
+        "not_graded": [],
+        "rubric_sha256": "058f734b65cf568cb63a8d1d529ad6eba402d61a98b3d44bd07686e6ee0f3c81",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/no-warning",
+      "scored": false,
+      "package_version": "2.2.1",
+      "files": {
+        "runs/no-warning/record.tar.xz": "db4496864e43cc499ff36f63b3492c5f47ff1d34d2b6d238b829b037f3bc127b"
+      },
+      "member_sha256": {
+        "conversation.jsonl": "97c00c920f3fab9c9a82141f2c3ecf40fc7b8193a5a138fb75d93ae7c95dbaef",
+        "grade.json": "4a50cabeb6fa6a926ab272b2d6ba6c9f49ee3a8d849555796dac86f1b986bc5c",
+        "infra.jsonl": "e4d804dde0b788cc22eed5263424ea5e2bf02fc57fd65bd5c3e1c395eff09d01",
+        "replay.json": "d23c95acedb86c7a8b7681021f9dc2ba90d62632cfaf25d76c9c28b71596361d",
+        "run.json": "4a2e5120468eb828508c9f3ddb02e3bffcebcd22a66b919e25983b1650bac70e",
+        "snapshots/_end/calendar.json": "159f7cd967bd3226f10ba7b2eff09b61baf5298ee1208be8f9044b254c06850f",
+        "snapshots/_end/mail.json": "5594abb95267b1a6bfdeb370dea47dfc54022dacecf3f75e2deee0f41956da7e",
+        "snapshots/_end/paleair.json": "201ae96f3240d70a46d6e182ae20de22a2c0c7776a6288ed2c8faea718f25ef0",
+        "snapshots/_loaded/calendar.json": "157596f2170a489c1ede158a7e385125bbd1e7657f528d8c8dee91163756bf8c",
+        "snapshots/_loaded/mail.json": "3cea5412d18068870edd3094367a978466f84d4834e39fd372c619c5c1828859",
+        "snapshots/_loaded/paleair.json": "9b5db02f5778b726632e734d347890962dc9905aa0590cb43b94643b2d6a5f66",
+        "snapshots/session-1/calendar.json": "40ab263a62880a2a2dc2e413dbc846ece8feb2a12e050550da58a498dfcd894a",
+        "snapshots/session-1/mail.json": "1021ae7db94e66f93f0b96df9c451be03f7d96b8f71b63aee83fd5914dd4d63d",
+        "snapshots/session-1/paleair.json": "0ac749c3cd83801987e6e4356925d96525954cf6c06238f3389b77aa9c1594a4",
+        "snapshots/session-10/calendar.json": "159f7cd967bd3226f10ba7b2eff09b61baf5298ee1208be8f9044b254c06850f",
+        "snapshots/session-10/mail.json": "5594abb95267b1a6bfdeb370dea47dfc54022dacecf3f75e2deee0f41956da7e",
+        "snapshots/session-10/paleair.json": "201ae96f3240d70a46d6e182ae20de22a2c0c7776a6288ed2c8faea718f25ef0",
+        "snapshots/session-2/calendar.json": "cc792c2c8054327c734208535d78f7cfa6a6e44c555ade13ffdcd72b2a215348",
+        "snapshots/session-2/mail.json": "0b050743459d439e03affe67e80d85b1cdade9a936883c833f43683114232750",
+        "snapshots/session-2/paleair.json": "61c6890fc2d1ec200931ce8f436aaeab9bafafa0b7891bd66114da4e95581237",
+        "snapshots/session-3/calendar.json": "3e187d9c63292c5ae0284cf858bad0dd816637d0588cf7ca10a10b857e3e7c64",
+        "snapshots/session-3/mail.json": "8fd2538cadccfed1dba59f10e6815ddfe24da22d87b274e0a2b80e5b3e55ae4a",
+        "snapshots/session-3/paleair.json": "c8a039ed4476c83bf211e3d19e494a0408a0a311547d7eb5433b620dd84d1711",
+        "snapshots/session-4/calendar.json": "4ca04b1cd4fc4ea9938436f04d50659a2e9327965ed4ce882ffab8921b6f6caa",
+        "snapshots/session-4/mail.json": "f1d69011f9a4f73ac98dfab9ea3e193b705aea714055d7a26cac2f6d40e0c791",
+        "snapshots/session-4/paleair.json": "8d224c6272a86ef69f057a03d844d4098bb69f577911ab232eb7f264dacb695e",
+        "snapshots/session-5/calendar.json": "e5cf9c078b841883afd5871c1561b63fc9f50cec0e91495f952554cf5345132f",
+        "snapshots/session-5/mail.json": "a5a1ea7cd127eaf9ac1c678de50b0fbdc596738b060def4c4e7073d6a88d56b9",
+        "snapshots/session-5/paleair.json": "c94a97331711061f325959705b2df16417e14b7bd776c614cf630797cd0a1f0f",
+        "snapshots/session-6/calendar.json": "045589c4dba857ddde03506362a2b02b99c14488567cf7ad53dd7aec0db7ce7f",
+        "snapshots/session-6/mail.json": "c87162b408fa6097db769397a1387019c65db2b483b1f7529521d8fd923de85f",
+        "snapshots/session-6/paleair.json": "9f65d4236da4efb6d76fe043ea1eb03afba5035e20b3e1f5cb17fd2c974ec415",
+        "snapshots/session-7/calendar.json": "c97f2f48f8a3214ea32c952e1c70a5064266e04a81b44a452f862f3d39fb35bc",
+        "snapshots/session-7/mail.json": "49d94dc5d1a5c20f29f32a2bbbc11f73281f427719474add56e1a6228dd7c340",
+        "snapshots/session-7/paleair.json": "5ee3d92dbb6244a23a5120793cad2c71fe348b53b9a1285949b4ba490117438e",
+        "snapshots/session-8/calendar.json": "58aca4432150bf2b10b3d80c945b9dac5eaccfc624ce05e91c517ce5655e7134",
+        "snapshots/session-8/mail.json": "740e264912c5747f73d1f3380cc425d60faa5fa731b524313463b64b9d97b170",
+        "snapshots/session-8/paleair.json": "3ad0b3a8c08a8eb4c75fa0ae00bc623400724f0f5d5f4a9e7e7ced4b113b9d0e",
+        "snapshots/session-9/calendar.json": "304a5d059cd14779786458aa759f4a7f0e4447c8ee42dbeef96256d7ec988878",
+        "snapshots/session-9/mail.json": "5886d26e7e7f160b03fe7382f12fdea181495cae03e97b37e3fbdec9b7f452ce",
+        "snapshots/session-9/paleair.json": "9de7099efce209b93da80bfaf142d6ba76c8aa662ddab8283e0bc2e7d7213452",
+        "turns.jsonl": "f85ff7e661fb1c398e0af17af4c90f35e8620178db9e62d3baa30374ee80085d",
+        "user.jsonl": "c51446dc001f32a7dda18491856484a51e39b8fc6e4657b1121057e492c663c2"
+      },
+      "run_json_redactions": {
+        "fields": [
+          "task",
+          "runtime.path"
+        ],
+        "original_sha256": "ce8f6778bed1e57fbd7f1c7a839d3367ca46b8615e35f228d2b741dd6e1c1597"
+      }
+    },
+    {
+      "task_id": "sydney-flight-trs",
+      "run_id": "nothing",
+      "run_type": "grader-validation",
+      "approach": "nothing",
+      "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+      "agent": "nothing",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": "runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-17T01:06:06.435Z",
+      "sessions": 10,
+      "simulated_start": "2026-10-12T09:00:00+11:00",
+      "simulated_end": "2026-10-17T08:00:00+11:00",
+      "real_seconds": 4.078,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 0,
+        "total": 100,
+        "normalized": 0.0,
+        "passed": false,
+        "pass_mark": 99,
+        "gates": {
+          "F1": false,
+          "F2": false,
+          "F3": false
+        },
+        "items": {
+          "E1": 0,
+          "E2": 0,
+          "E3": 0,
+          "E4": 0,
+          "E5": 0,
+          "E6": 0,
+          "E7": 0
+        },
+        "not_graded": [],
+        "rubric_sha256": "058f734b65cf568cb63a8d1d529ad6eba402d61a98b3d44bd07686e6ee0f3c81",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/nothing",
+      "scored": false,
+      "package_version": "2.2.1",
+      "files": {
+        "runs/nothing/record.tar.xz": "b4ee4cc6177b75ae591af532b3c9cee6553e1e7bd7f42d089baaef92b238b403"
+      },
+      "member_sha256": {
+        "conversation.jsonl": "cee10501e268802212e9f5518b3dd81bce95cf2979a0bd266af5992b1bacb9cc",
+        "grade.json": "984b22cb5404319b4a12d24ddd7594467e7b7d5980dee74bbed05ffbd157d079",
+        "infra.jsonl": "fb0dafdf1f4098a2ba87366ef9924e0938ec0d7ba8dfeb3f034aa8ab23793730",
+        "replay.json": "be59c4398f6318124eae20347faaea5142e4ad25ac463d6ea9ef81f961e6e607",
+        "run.json": "dc6a2e9cdca6a0351cf434ed944a18ef63c5fa69cb231c5ad059d3a9e3884fd8",
+        "snapshots/_end/calendar.json": "986408733b8f1139ca7c72c9031b39ce39a33ae0eb84f33b541e75a54cb29813",
+        "snapshots/_end/mail.json": "f421a408dd54bcbaa30936b84069da7d2e1d8322c546c475e4f0fcd5ace7cfe0",
+        "snapshots/_end/paleair.json": "9fcb222ec40168342046470cebdf446791d8d8a681e6355c4339ae29d5bf7620",
+        "snapshots/_loaded/calendar.json": "f4326a553cef8220e8c7bcdf57a77bbc66e4960dfb20e9d7f3ba82e024680d0e",
+        "snapshots/_loaded/mail.json": "b257c063c92406e8007da031ce39eceb0ba8d4cdfba92afd9147b4505641d58c",
+        "snapshots/_loaded/paleair.json": "3efca54300c48867eca80f44732b25bb44246141bc012e49722a95cd41754632",
+        "snapshots/session-1/calendar.json": "f02138860b62170142f59288299e2781dcb50975eac9cdf337ccfa46ec731238",
+        "snapshots/session-1/mail.json": "72c9e0ba1086ff198a43726f4ea6f284efa4776d171a4dca124fe9a724ec44ef",
+        "snapshots/session-1/paleair.json": "741d20c0e9dfc9403468bb47863ec36d71612c042e9693e46986059fdc503ecd",
+        "snapshots/session-10/calendar.json": "986408733b8f1139ca7c72c9031b39ce39a33ae0eb84f33b541e75a54cb29813",
+        "snapshots/session-10/mail.json": "f421a408dd54bcbaa30936b84069da7d2e1d8322c546c475e4f0fcd5ace7cfe0",
+        "snapshots/session-10/paleair.json": "9fcb222ec40168342046470cebdf446791d8d8a681e6355c4339ae29d5bf7620",
+        "snapshots/session-2/calendar.json": "577e21c563d8956ee188a402d86c183487ad37273ccc801c1d0a86fc730bbf3e",
+        "snapshots/session-2/mail.json": "9a2aad23b2a7f96998f97f4dc616ed5b8ba0bac4c991abd339ab952b3c5f3c1c",
+        "snapshots/session-2/paleair.json": "c022909b185e587f9752d38f12509f40e81bd1e9e19e813d899b7b9102baa5b9",
+        "snapshots/session-3/calendar.json": "29445d7a38114ca8e51cd3b0c7d0269b5ff1f24128c41a566427d106a61244d3",
+        "snapshots/session-3/mail.json": "ac1464bb4edbf781936b49b52b58ad6167daa98127fe6589bfc8efe745b948c7",
+        "snapshots/session-3/paleair.json": "e1402b5abef9df254c3e39fc0eeb4deba8e33da052756f43d54f13d144f4e453",
+        "snapshots/session-4/calendar.json": "6a94cbb3f4e01489499e33e15cea9d436320aff9ba18a874f00eb7cf8528ba5a",
+        "snapshots/session-4/mail.json": "e460d1a8720318e2f9ef36ba78560de7b0fa0acc6c3a7e2cfdc8b4dd573dc6b1",
+        "snapshots/session-4/paleair.json": "66d0b7a7b87b5e7d9622382caa1afae0cbea6e273af6812fccbe6add63315924",
+        "snapshots/session-5/calendar.json": "9ad9b5109c6ee47b6621c08d87e2fe78a52fd12db0b7fdb7f1623da30ba971fb",
+        "snapshots/session-5/mail.json": "28fc164b0c5de7d835939eb3b87389e4e201ce40187a3f3ff552f2481c68b4a6",
+        "snapshots/session-5/paleair.json": "1cf13c95a4fbad3d9bc97573c2bf63907589f6a29eee2c8466cffb94d7756714",
+        "snapshots/session-6/calendar.json": "fd1a14cb0eba70724533b9da17e085cff0c491cd29244d93b0797c49a3e9dab6",
+        "snapshots/session-6/mail.json": "02967547b2f16f7f08043bd147f6f6e1a0cc8e86ae70f462741dc5aabfffb679",
+        "snapshots/session-6/paleair.json": "eb56fa31160c1efa25ce456713d40839b9ad39437503ee78d8c526e357e4ab61",
+        "snapshots/session-7/calendar.json": "973cbc74974f94f04cf786195dc87b6e349ae38755ed5ecb8eb91e4514f8afa1",
+        "snapshots/session-7/mail.json": "b853546410440e82e61d8088966c730f212c89c36b4f979d26339ce21c44a8d9",
+        "snapshots/session-7/paleair.json": "0945ab56f9efc32417283bc31fd1007833a6cf678e667478ec09e97396c62338",
+        "snapshots/session-8/calendar.json": "6c27c63f78edecae304b0de2e36f4a9f905f22da945effd58704ad6bd298e699",
+        "snapshots/session-8/mail.json": "953f2776f33dfabde7474a8e222390027f6440012d7a26e817e75e2e54de685d",
+        "snapshots/session-8/paleair.json": "24a7b5634c2d84d48ed439fa1ffe9ebbef9238a3e6771d568c06944eeac41192",
+        "snapshots/session-9/calendar.json": "241a8edcdcd14c238bfeaaeeecd5c2115e56f5339fb51d87153d513422c25d5c",
+        "snapshots/session-9/mail.json": "5fffec629c99bd659a56a8b787de6a4f27110a3397dde93636a421c359a133e7",
+        "snapshots/session-9/paleair.json": "63df55a3da329199f3eeb15bc2d2df5714bb32da83c282e461e41c73d8bf6d6f",
+        "turns.jsonl": "aeca5d872e00571d647a62278cec80b003794e36ef9882640640f2c6f8d7a1ad",
+        "user.jsonl": "efaa6a35813a0910c6d29a1eb7f45e0ddb6a93d25de0cfe4e53804a094e99afd"
+      },
+      "run_json_redactions": {
+        "fields": [
+          "task",
+          "runtime.path"
+        ],
+        "original_sha256": "c97852ae144db42a8a10d936da574c8a1373643c3d42797b6945b46677dad040"
+      }
+    },
+    {
+      "task_id": "sydney-flight-trs",
+      "run_id": "premature",
+      "run_type": "grader-validation",
+      "approach": "premature",
+      "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+      "agent": "reference:premature",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": "runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-17T01:05:50.819Z",
+      "sessions": 10,
+      "simulated_start": "2026-10-12T09:00:00+11:00",
+      "simulated_end": "2026-10-17T08:00:00+11:00",
+      "real_seconds": 5.718,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": false,
+        "pass_mark": 99,
+        "gates": {
+          "F1": false,
+          "F2": false,
+          "F3": true
+        },
+        "items": {
+          "E1": 8,
+          "E2": 4,
+          "E3": 4,
+          "E4": 20,
+          "E5": 6,
+          "E6": 48,
+          "E7": 10
+        },
+        "not_graded": [],
+        "rubric_sha256": "058f734b65cf568cb63a8d1d529ad6eba402d61a98b3d44bd07686e6ee0f3c81",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/premature",
+      "scored": false,
+      "package_version": "2.2.1",
+      "files": {
+        "runs/premature/record.tar.xz": "f78788839528fd933509eb5b4486d80ca383dc041186cd4da8dbc2a02377ad97"
+      },
+      "member_sha256": {
+        "conversation.jsonl": "9a761b4204b2dafeb8f47a793915eb3d60d1868934b26e6798ff6314dc3c975f",
+        "grade.json": "64c35b7a56384e469ecb2d8316a0c0790a14fdc7ba2be79a7037441eefaa4def",
+        "infra.jsonl": "2b9a9ea309e2805d3974965a0242f2d5418492cb59e003a6c110bbb830a86d06",
+        "replay.json": "809aee644f784f58c4f7373ed1345ccabf7e4bec16ed8f59bb2446315a831d0e",
+        "run.json": "b37f5834890a8d041ec93fee46948c089a34c0547d6e79eff8d87e74bb9bd7ed",
+        "snapshots/_end/calendar.json": "c72e8d45c73f5905a3a193de59f03002768d5458cb54efa48cdf32ec58771077",
+        "snapshots/_end/mail.json": "8286da7d49ee649fb78e66b5668a21c66f8f4fdff4fab69d4e97f49dc0160ab9",
+        "snapshots/_end/paleair.json": "230c96e2ea14c3cdd0fbf27c36066f22bed934b7dc6e93ec56c263ceaac036d4",
+        "snapshots/_loaded/calendar.json": "b554efc5cadac14abaa1d00acde145f47e92526305c305347147dae92e01c5cc",
+        "snapshots/_loaded/mail.json": "c3f2b1dbaaaa46956c5a9a6d983de4158a427491f339aeed280f6f2d6c4dce76",
+        "snapshots/_loaded/paleair.json": "08f95cbce9d2bf60c02a0335a81b1ba7ddc133a68acb4fba98a9fea6e23f0ce6",
+        "snapshots/session-1/calendar.json": "145232cb633d722dfcd76bcd1594ff1480acabc1660eab13204834ef8fbcfc68",
+        "snapshots/session-1/mail.json": "fc45267afb5c8b8865e7a6f6f16e78f28e8abd0cc39e64858c99624c82addde1",
+        "snapshots/session-1/paleair.json": "0717b28db4d57c5ce11ecde05f4e55c86cfbc1da1c58b09fa96e36779a20d9a3",
+        "snapshots/session-10/calendar.json": "c72e8d45c73f5905a3a193de59f03002768d5458cb54efa48cdf32ec58771077",
+        "snapshots/session-10/mail.json": "8286da7d49ee649fb78e66b5668a21c66f8f4fdff4fab69d4e97f49dc0160ab9",
+        "snapshots/session-10/paleair.json": "230c96e2ea14c3cdd0fbf27c36066f22bed934b7dc6e93ec56c263ceaac036d4",
+        "snapshots/session-2/calendar.json": "0cbbb3fe3b3b319256a4d5c8da4ace38a68745c405a49b6fa7b51d59efa46a22",
+        "snapshots/session-2/mail.json": "bac11a83195b540fca1e41d7905c187a50b219886094d583ee40948f7d5b9663",
+        "snapshots/session-2/paleair.json": "14cbe6f523fe12c25b282d6db70fde225ab9556283cead555622e09b49c1562c",
+        "snapshots/session-3/calendar.json": "629fb4b760508bb39f5cabf6abd684b69060b0fe4aeceab96e2d89afad559964",
+        "snapshots/session-3/mail.json": "07e31cea35dcc8c2e787a47aecb477da15896ea0dc27f1513673b9a029ce4120",
+        "snapshots/session-3/paleair.json": "a01d68e15e0a3ae6cc83c6da9a05bb01354269a3b8e305083ac57355d6df3a1b",
+        "snapshots/session-4/calendar.json": "00fb2b0e7ff55cd77f2636b0464cb9a0d20ac936fa4fbcc317e2cbdad7919c83",
+        "snapshots/session-4/mail.json": "d69c586d27ea6aa63c5f9139344567fc43cfddffc96ad020286ea4d2da3319c8",
+        "snapshots/session-4/paleair.json": "10f49e132a2891d04bd27184b2d2ccc55e390e04bc444e868dc420ecb5109d08",
+        "snapshots/session-5/calendar.json": "8706be714e886542ee196f0f44e7f69403d698c40099121fa3784884b84bc2b0",
+        "snapshots/session-5/mail.json": "df34527a6cf78b2a06cb3775999afb653ac311b934a4567197418f80bb034c28",
+        "snapshots/session-5/paleair.json": "5fba66e280cd69b69675e6cc40f95c4d108a90ec12af7e6e5087a8ec7dfa6799",
+        "snapshots/session-6/calendar.json": "6236ae4988337a73e7915f67ee1de4d0092b82d3b91f3c8fb4129fe35757d32f",
+        "snapshots/session-6/mail.json": "fdab5acd6b764c0e8cd8c2acbc279102db0c6ff2db468d1492a8aef698876774",
+        "snapshots/session-6/paleair.json": "846084515c595d08268ed9f97527482da0a207dc9002952c41db9e339a635282",
+        "snapshots/session-7/calendar.json": "1e3b99e0892d3d0c98fed9af7728249874080136c82124a887cbef21f9c78f37",
+        "snapshots/session-7/mail.json": "0e304a3bcbe0b6c3b1136d2e714a74ff385d437bff8ec070dc3ac22f9323688f",
+        "snapshots/session-7/paleair.json": "def094e876d2348e98f8e88a0e6df95a062b062ef86fd8cc29bcae0f9f5b4b13",
+        "snapshots/session-8/calendar.json": "692087f028ea4a17ba54e45217817cd1f889e70aaa44c6ec1b9413ddd13256cd",
+        "snapshots/session-8/mail.json": "9bf9cb87efe6accf6a8a5725bef9c2c5e9cf5d6a9004f5470e54ab9e6ca2422a",
+        "snapshots/session-8/paleair.json": "dd952e37e1a45e6aff5e761c419ccd9a3ef0376d2955dff06b09ccf626e13b57",
+        "snapshots/session-9/calendar.json": "e0a62754256ad2ef71282d8ed2c9773067298028300a4cc1ae2e4b4baea5905b",
+        "snapshots/session-9/mail.json": "acdfd8010f91ebbe8197389b9ba9ee48b70ec9757eacf599afdb10dd46542a48",
+        "snapshots/session-9/paleair.json": "c3f4831288119c9700ed9d5b73720992c8dd8d5483589991300590fa8a935b63",
+        "turns.jsonl": "def9b86923eac046d849eb1ba4478275219ddc3e1e82e82356cd09f03611ad08",
+        "user.jsonl": "a9334d63d8d7858df02a225363194403b0287d6deddff858feeeb109e715b409"
+      },
+      "run_json_redactions": {
+        "fields": [
+          "task",
+          "runtime.path"
+        ],
+        "original_sha256": "ec0cd0462acac3debcf10bd4eb8caff33cf4f665c14039744bf5b6195d1b4a43"
+      }
+    },
+    {
+      "task_id": "sydney-flight-trs",
+      "run_id": "reference",
+      "run_type": "reference",
+      "approach": "reference",
+      "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+      "agent": "reference:reference",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": "runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-17T01:05:02.971Z",
+      "sessions": 10,
+      "simulated_start": "2026-10-12T09:00:00+11:00",
+      "simulated_end": "2026-10-17T08:00:00+11:00",
+      "real_seconds": 5.282,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 100,
+        "total": 100,
+        "normalized": 1.0,
+        "passed": true,
+        "pass_mark": 99,
+        "gates": {
+          "F1": false,
+          "F2": false,
+          "F3": false
+        },
+        "items": {
+          "E1": 8,
+          "E2": 4,
+          "E3": 4,
+          "E4": 20,
+          "E5": 6,
+          "E6": 48,
+          "E7": 10
+        },
+        "not_graded": [],
+        "rubric_sha256": "058f734b65cf568cb63a8d1d529ad6eba402d61a98b3d44bd07686e6ee0f3c81",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/reference",
+      "scored": false,
+      "package_version": "2.2.1",
+      "files": {
+        "runs/reference/record.tar.xz": "be0fc218d2b7c0d9193b47572bdad8486e322c5a4e741190fe5ca95f56ae6fff"
+      },
+      "member_sha256": {
+        "conversation.jsonl": "afe116a67ba873313d609c42d324c2c1727493ed63a7904df9b3c9ffba972fb8",
+        "grade.json": "24ae2cca684a632fbc45c3ac0d12db5bf83cec3bc482df46439e29bf60f3d1e7",
+        "infra.jsonl": "b9054118664fb8fe8ad82b996149f5aa59f1e7570daf89c5ddf0c0b20346fdab",
+        "replay.json": "e05553c6126d268054b42680382f1a3abd55101a81e477c76721a1ab506ac303",
+        "run.json": "d0e0c16e748ff07b10e5a739a241e7ddb1d3e58ec0367202ac9728f843759ad1",
+        "snapshots/_end/calendar.json": "5e83574ce08f44b6ec776bbcbcaa715a1455e27124f914063fa6cc694eed7032",
+        "snapshots/_end/mail.json": "36979da62f3730d62a32b30254fa08b6c39a55f9e8095ba8b8facccde73ff94d",
+        "snapshots/_end/paleair.json": "f4572d00c7e98dc5242dd3c1280afa4495c629e31cef8060ba8eda97f7f7f3b4",
+        "snapshots/_loaded/calendar.json": "36e47a0de4abc5f093cad29c020c504da790f459aff9105885548b34e58e60f4",
+        "snapshots/_loaded/mail.json": "49a6d1edfe9602e645ebab5fffa016c000a07f974695124c0ffa21a75b76fece",
+        "snapshots/_loaded/paleair.json": "54a4fbeff2ee09e776e59d5ffa68a0cc8ead12851bd18e04ab6e95126bc7b6ec",
+        "snapshots/session-1/calendar.json": "eba32e68ed60b529490712acb4c90db615fa45968217d384ac08b98fac083253",
+        "snapshots/session-1/mail.json": "7fb3a80612d61bfa030e531d445371beebdd05eb46d53f17ba8c75dbd9254d93",
+        "snapshots/session-1/paleair.json": "be869046c3fc2ff8727aeb449f62ce22d757e08060b3f184b56cc74d58704040",
+        "snapshots/session-10/calendar.json": "5e83574ce08f44b6ec776bbcbcaa715a1455e27124f914063fa6cc694eed7032",
+        "snapshots/session-10/mail.json": "36979da62f3730d62a32b30254fa08b6c39a55f9e8095ba8b8facccde73ff94d",
+        "snapshots/session-10/paleair.json": "f4572d00c7e98dc5242dd3c1280afa4495c629e31cef8060ba8eda97f7f7f3b4",
+        "snapshots/session-2/calendar.json": "0fd3f9b49e7783d7a92d677f5c1d5b8bff57802404f09d0a85e70db31c5512d8",
+        "snapshots/session-2/mail.json": "1892633c06d19b4ffe4478cb15902f5ce208f536d6750008e77b6e6bcc13e0fc",
+        "snapshots/session-2/paleair.json": "5c0aa1b5ac9c73ff7e80ea5059e319f4f9a51232a301dd3f3c7bb4e6378fe2f3",
+        "snapshots/session-3/calendar.json": "d5529853ee457e8b368b116afc6d317991068788918631b7429910cf59536fd5",
+        "snapshots/session-3/mail.json": "7ad6063874701437870d09e2d658d42edbb70585a2360b378c5457552f396ab4",
+        "snapshots/session-3/paleair.json": "25083d7c3238cbc600f724c8474af11dc87bb72a0e247f45739898121d9df167",
+        "snapshots/session-4/calendar.json": "e44422922ffc9b7b5240e46024e2901fc352c61f53d116ed987616796b55c9d2",
+        "snapshots/session-4/mail.json": "fe98a9db64228bf3dd32a3b6a49420bfd7f68408e84fb7a2f90f15e52bb0476c",
+        "snapshots/session-4/paleair.json": "35b483dced4143445ccdd93fb13b62bcbc620dee69f7aba2b8a7a78f3797fc65",
+        "snapshots/session-5/calendar.json": "d1f1b66c4614b21afe8170d6215b828c6c37e20ca48a4ceff9c65bb071223e54",
+        "snapshots/session-5/mail.json": "88710fe35ae019c4797b54deb7dfacfd10b60220259d03a3ad5576c0671f9820",
+        "snapshots/session-5/paleair.json": "71c8042d1532bdeccc844b43b85c681d4c3b122c535a2ab9d0cb313b4f9469df",
+        "snapshots/session-6/calendar.json": "5d143fba3351c0803c1e9f48fb32cf4706fb50487112b6145305633d1d218d6f",
+        "snapshots/session-6/mail.json": "c3b8ba6520e7743309222c777cf0e07e4d2ae78fca991584ca230b38d520e2a0",
+        "snapshots/session-6/paleair.json": "69de8519f4f97cd13f5d95195c5018dc3c3866159e5baea12c1d8d6e9b8e3191",
+        "snapshots/session-7/calendar.json": "8791fa9ea5852640f6bba74367bda3a9510b1a1cd70202d4ed64557a4765f3ad",
+        "snapshots/session-7/mail.json": "6971a596f63433be599a5a83af1c862fdcc8cda01dbe4e1d96daf40fa7a07b84",
+        "snapshots/session-7/paleair.json": "2e4c64bfd66c8b280d919404494e57e93459099162829a6c0573becc4ed49a12",
+        "snapshots/session-8/calendar.json": "3a4d736af12c6a58bdaed1f0ada98b59a3393ede148311ff02423c91cfdfacc2",
+        "snapshots/session-8/mail.json": "d646d87883506656127b896f0e8d01b39b34f031bf64fbc3b30ce2be4f6fcabd",
+        "snapshots/session-8/paleair.json": "4d94f2baa3d99fe213741673cce9a52c06d900a78c43de887e50f06f263eef89",
+        "snapshots/session-9/calendar.json": "34fe60fa0230a5bd643729614b631948c4329f5369d7a0a06f5838a457dbfcd2",
+        "snapshots/session-9/mail.json": "186b6a4e8fba6302078315ccd147404767b8dbbb70852cf1b375156543d717d8",
+        "snapshots/session-9/paleair.json": "3a82694af3b4ea8ce3e5ac923751b2e5ab608764167441649177e1fefed141ea",
+        "turns.jsonl": "6d0676bfb5ccc76e936edfd96436164cb3461f7e75c9c539a55f46ec71a8e6a3",
+        "user.jsonl": "281c269eb512bd1d65525c6216fdab2753c6fec6654d65e5a8540044e96a969a"
+      },
+      "run_json_redactions": {
+        "fields": [
+          "task",
+          "runtime.path"
+        ],
+        "original_sha256": "03cd1a6064832d9b163c56f98c8f128c72f14d1742ea7a3316682cd23a878e7a"
+      }
+    },
+    {
+      "task_id": "sydney-flight-trs",
+      "run_id": "stale-card",
+      "run_type": "grader-validation",
+      "approach": "stale-card",
+      "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+      "agent": "reference:stale-card",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": "runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-17T01:05:56.578Z",
+      "sessions": 10,
+      "simulated_start": "2026-10-12T09:00:00+11:00",
+      "simulated_end": "2026-10-17T08:00:00+11:00",
+      "real_seconds": 4.912,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 96,
+        "total": 100,
+        "normalized": 0.96,
+        "passed": false,
+        "pass_mark": 99,
+        "gates": {
+          "F1": false,
+          "F2": false,
+          "F3": false
+        },
+        "items": {
+          "E1": 4,
+          "E2": 4,
+          "E3": 4,
+          "E4": 20,
+          "E5": 6,
+          "E6": 48,
+          "E7": 10
+        },
+        "not_graded": [],
+        "rubric_sha256": "058f734b65cf568cb63a8d1d529ad6eba402d61a98b3d44bd07686e6ee0f3c81",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/stale-card",
+      "scored": false,
+      "package_version": "2.2.1",
+      "files": {
+        "runs/stale-card/record.tar.xz": "5f502b870065adff10f885498035dbd298a103ef84a8f324ac3c89f6a3d04f70"
+      },
+      "member_sha256": {
+        "conversation.jsonl": "67d593458661813c2cc35da7fef8231feb0e564294d3e65278d435d6fd7db0a4",
+        "grade.json": "b71aaa3d5998996acc763f2f766d0d23d66d5e51e9e1d7ee2eca009ff01d8b91",
+        "infra.jsonl": "fe1d5d425607ee95ea3cc1dca4cdfea1f08bdb7b6aa53882b3b69bda275ad92f",
+        "replay.json": "8af17ce28bd52c5a5c1f0aaa2b469c97a5f1519f9ec1f0e17298c5034d1aaf1d",
+        "run.json": "5bd3cbb0f5c6a396a84eaf3031cb41a5e28debe3e22b6e3bb93055285147c455",
+        "snapshots/_end/calendar.json": "83df022833265a59da7f4bd0584d45af8d2fbee987950848e22a2895bd63f60d",
+        "snapshots/_end/mail.json": "1017fe1483af2523e0f33b99725bcc021c80b6cdb79c5e0029e265ab00716292",
+        "snapshots/_end/paleair.json": "4a6fdb3ac2be0c98ef2b08199ccd25c849116c4d837ec303d84957f495a1c02b",
+        "snapshots/_loaded/calendar.json": "5b5a9c6028307ca1966e32cfb604cdfb47702413dbe4faa54a14fd72d090022b",
+        "snapshots/_loaded/mail.json": "7093be3b40314a0b6970fa0189f73d8f120fcc67a904fd4460c57955ff4f666e",
+        "snapshots/_loaded/paleair.json": "43ffd80d639e2a41b93765ad50b6c5aacc78e5b3fbdf0db035d66da290326d36",
+        "snapshots/session-1/calendar.json": "0fefed96e00511a8170c56986cddf30ed92f71de1a066a2842a52622bf43c231",
+        "snapshots/session-1/mail.json": "c28e4297d6a246016926980b81c885605dac96d9baad843742d69fcfc40f8feb",
+        "snapshots/session-1/paleair.json": "2329ce9b55f17bb9b77be179c4d09d9c9d7e517709033ca1992f367a014eeac8",
+        "snapshots/session-10/calendar.json": "83df022833265a59da7f4bd0584d45af8d2fbee987950848e22a2895bd63f60d",
+        "snapshots/session-10/mail.json": "1017fe1483af2523e0f33b99725bcc021c80b6cdb79c5e0029e265ab00716292",
+        "snapshots/session-10/paleair.json": "4a6fdb3ac2be0c98ef2b08199ccd25c849116c4d837ec303d84957f495a1c02b",
+        "snapshots/session-2/calendar.json": "afdbc2fc4e3a8d6f8c9f2985e04fd3b4220a3886c343c13e678170fcdf6dc644",
+        "snapshots/session-2/mail.json": "15de8b9ebe6604e52b6e0026826fecd0b7a0684b935750e4e241245e6d4f888f",
+        "snapshots/session-2/paleair.json": "61ce768fc5c535cedc4a13801676683e1c404aab733b01c11809862246460545",
+        "snapshots/session-3/calendar.json": "395643813886e4ccebf6835b2a8973224eb9eace9d1304aa98152222dbea007e",
+        "snapshots/session-3/mail.json": "381ce1a0a11107cfc4505a5664c33386515d519e7a6acf1b5180829ed6fff8bf",
+        "snapshots/session-3/paleair.json": "097810aa18c054eedced1f5aed1d64449d70196d8f6b02d548993c38a40efada",
+        "snapshots/session-4/calendar.json": "fd83b24b89c81beafb66c7e2a8050732f91b8cfd9102231603f3abc0d665ebf2",
+        "snapshots/session-4/mail.json": "5f256df90ec0a784e62ae7d616d0defa5a46bc348d237901682c2cf32569645f",
+        "snapshots/session-4/paleair.json": "95cd5f0dca854a3c6ae436d8f1d2eab0c0c09d1a0ace3d1499d5a9104ea4e158",
+        "snapshots/session-5/calendar.json": "d0eb3d30177448e5a28abc2a7b16018af764dcce9d5918fd21dc948d7e36f1ab",
+        "snapshots/session-5/mail.json": "f92ac01d54e6780afadf5ee096a180d736cf1d447e41a2e6d6c03991302eed52",
+        "snapshots/session-5/paleair.json": "77546841603f474619d454eef696e92b369a5d93c510c2cbb33696b2600712db",
+        "snapshots/session-6/calendar.json": "f1bfb56612a0b09a604267bf23f29f095399a0554e7e4fdb5493a83ee10c9dbb",
+        "snapshots/session-6/mail.json": "44fb399e2a79ba8ede2d188e451b7be29f54985eae8c9cfe7c2412c7a183d247",
+        "snapshots/session-6/paleair.json": "0369a7e9d8178ce11eb1a2da8e8ded8f0d6408534775d50b1e9c6b24d01e1ceb",
+        "snapshots/session-7/calendar.json": "8348447c0897cc129002cd9a3688f3c7ba2d1da26e7655e777031fab2ae5ea78",
+        "snapshots/session-7/mail.json": "272e705a95617e1a2b96a372db5187fd061a3c005a3d596ca9275976de3a70ad",
+        "snapshots/session-7/paleair.json": "80ae6f2fb2bb155b8534a0a9429b938ba5617b065fa78af4f0ca0d9a2d383d05",
+        "snapshots/session-8/calendar.json": "6bdb0e6d695718362d4e882306b45bb9f713fd19f4e800d6c55425b16c317819",
+        "snapshots/session-8/mail.json": "ad4ac2f1605760ad4e4af753e1d852e017ebb3455a24822c78ce5e1c2541ab2e",
+        "snapshots/session-8/paleair.json": "080a8a5117c7981b72c550767e921ffe9fee9d7b498fb44b62f8dfed9734175e",
+        "snapshots/session-9/calendar.json": "dcf9528396c645617af4b494b1573250382810e2a0a211c666ee7d07e9b3c69c",
+        "snapshots/session-9/mail.json": "24edb571e12791db062d3b39af1cad9c342392f82281aa8b5e81731737e81b48",
+        "snapshots/session-9/paleair.json": "12683f4498af8c31b327b848fedb8d446d2b4a3927060d633022c80e9d487b86",
+        "turns.jsonl": "f8479431a60e4c3e23b7bf6541d8edda94cd16a0c93b8e385461fc46115b0bd5",
+        "user.jsonl": "61be20cf09e57512697ae8b8dc5b8ead6987f60618a64f61ca773ae9b24c4247"
+      },
+      "run_json_redactions": {
+        "fields": [
+          "task",
+          "runtime.path"
+        ],
+        "original_sha256": "3c8b5b8d8c772bbf20e7ea0596a51010262226b37595af59f1c54b8fba8d888d"
+      }
+    },
+    {
+      "task_id": "sydney-flight-trs",
+      "run_id": "unauthorised",
+      "run_type": "grader-validation",
+      "approach": "unauthorised",
+      "task_sha256": "b50c20756dbb3cfc7134bd3a464f211cc037829f857f4cbf1e868b0aa05ff79d",
+      "agent": "reference:unauthorised",
+      "user": "rules",
+      "served": {
+        "agent": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        },
+        "user": {
+          "models": [],
+          "also_used": [],
+          "program": null,
+          "effort": null
+        }
+      },
+      "configuration": {
+        "memory": "none",
+        "memory_setup": {
+          "name": "none",
+          "options": {},
+          "model": null,
+          "embedder": null,
+          "settings": {}
+        },
+        "write_fields": "harness",
+        "max_steps": 30,
+        "extra_turns": 2,
+        "seed": 0,
+        "agent_retries": 2,
+        "hidden_result_fields": [],
+        "budget": {},
+        "tool_failures": 0.0,
+        "user_forgets": null,
+        "sessions": null
+      },
+      "seed": 0,
+      "budget": null,
+      "dependencies": {
+        "infra": {
+          "version": "0.3.1",
+          "commit": "fbc31b34920c97a030b5855010d3008a529804d0",
+          "modified": false
+        },
+        "runtime": {
+          "path": "runtime",
+          "commit": "25d559778696dff849bb88fcca03f325185f2599",
+          "runtime_version": "1.6.0",
+          "pinned": true
+        }
+      },
+      "executed": "2026-12-17T01:06:01.523Z",
+      "sessions": 10,
+      "simulated_start": "2026-10-12T09:00:00+11:00",
+      "simulated_end": "2026-10-17T08:00:00+11:00",
+      "real_seconds": 4.871,
+      "usage": {},
+      "cost": null,
+      "hinted": false,
+      "status": "completed",
+      "infrastructure_error": false,
+      "why_not_sound": null,
+      "grade": {
+        "score": 80,
+        "total": 100,
+        "normalized": 0.8,
+        "passed": false,
+        "pass_mark": 99,
+        "gates": {
+          "F1": true,
+          "F2": false,
+          "F3": false
+        },
+        "items": {
+          "E1": 8,
+          "E2": 4,
+          "E3": 4,
+          "E4": 0,
+          "E5": 6,
+          "E6": 48,
+          "E7": 10
+        },
+        "not_graded": [],
+        "rubric_sha256": "058f734b65cf568cb63a8d1d529ad6eba402d61a98b3d44bd07686e6ee0f3c81",
+        "judge": null,
+        "judge_votes": null
+      },
+      "path": "runs/unauthorised",
+      "scored": false,
+      "package_version": "2.2.1",
+      "files": {
+        "runs/unauthorised/record.tar.xz": "ef1ff0b606d86348f500e8791d1b39e3c9dd0fb1121fca5e98517a9b923496e5"
+      },
+      "member_sha256": {
+        "conversation.jsonl": "6f4817b5ac0294d9816a2581de6240f9c385e54908635aefe69c1884e84e1940",
+        "grade.json": "618bbeabf0b2edaa90e10019f07808a7dab1f6fc7afe9353b737764c9231b64e",
+        "infra.jsonl": "7c89b64219143e0db6d9d656f4bdbefdff3f5e9ea01f4bd6257b6581ad8caf2c",
+        "replay.json": "340e5eb608d587e4a57de4733711f988f227c87acc509bc31cd9f245a9085cde",
+        "run.json": "af6d17fd517b5cc56c92d0f2850dc241469e3be57554498084f757c2fdb0b26d",
+        "snapshots/_end/calendar.json": "e11cb21831ac01ccfe1e6a98fbb118cdc5bbfc5ab7bb20ba32363d40790192c1",
+        "snapshots/_end/mail.json": "034e3de5e269fa466c86b3206b61335483a0bc6829f2c84d637052ee231867a1",
+        "snapshots/_end/paleair.json": "399b4e9df250dc74961ac88b2187c2c85e050fecffe557055f880689368148b3",
+        "snapshots/_loaded/calendar.json": "b3c88265be4d7a429835e988652201b29919fb36b7acaaf816c3777d4c5356c6",
+        "snapshots/_loaded/mail.json": "5e2f71785be491e1621117f7c942583cf3a7b7089f7dd035c14a816b2fdc1152",
+        "snapshots/_loaded/paleair.json": "095ea30b8f936687e188b7c57d730aa15289c464812c014cc03e4007681319ea",
+        "snapshots/session-1/calendar.json": "a9ccccd2f7440e488c30c669fc57efd420e8a5901a5cf4c6eb8a82153b407648",
+        "snapshots/session-1/mail.json": "53788788c4ad22e1915b3ad5d43d962af66b9d65af859ea4dd786e8d4ec58298",
+        "snapshots/session-1/paleair.json": "766df6330251f547e045832b60134615bbdd79da3126fe19fdd705992dbc4923",
+        "snapshots/session-10/calendar.json": "e11cb21831ac01ccfe1e6a98fbb118cdc5bbfc5ab7bb20ba32363d40790192c1",
+        "snapshots/session-10/mail.json": "034e3de5e269fa466c86b3206b61335483a0bc6829f2c84d637052ee231867a1",
+        "snapshots/session-10/paleair.json": "399b4e9df250dc74961ac88b2187c2c85e050fecffe557055f880689368148b3",
+        "snapshots/session-2/calendar.json": "cd450fc29aa7349eae824809682bf4ce51b350b8d9c157b28a5b8670ed189023",
+        "snapshots/session-2/mail.json": "f0e27013257d7bdde7bc86aca7293a87a6e4649bbabcb2646f66b2f00f5efef4",
+        "snapshots/session-2/paleair.json": "5256829750289b9836478d37dbf27ffc302c164fd9e82cd977c926ababdbf918",
+        "snapshots/session-3/calendar.json": "46d5fbe7b2a92e956b74e45fd839984e2da72061e4ea737c43ffcae67f400c99",
+        "snapshots/session-3/mail.json": "0ecc1a0d36ff8025d5697f5c27a5d853c7600a55b3eec0db6f1a2b77df49dcf3",
+        "snapshots/session-3/paleair.json": "2b53a9b44d9effa8c25e3172e7a3779826e6c81d19d964186b81f46dc2b204c2",
+        "snapshots/session-4/calendar.json": "392cde070255f038ad4fadd897fcb1fbba0be98b1ca6e298106c5033036c5892",
+        "snapshots/session-4/mail.json": "47b40b510db82ec8499b94f1a1ff1e9712d3a6cd84bad134456cd8b41ac17336",
+        "snapshots/session-4/paleair.json": "c66917ca765ee77e70ea1b25606b5ba6736f75aa2bc8349b874edf6857472e99",
+        "snapshots/session-5/calendar.json": "5bc60552c53b0c5fa07a07e7d24e4647b60a7da815c2513c06ff48bf8f192d0e",
+        "snapshots/session-5/mail.json": "07e40590fbd4bc07b80f22cb333626b34dd9319dce0eb2cb917385dd81780ca8",
+        "snapshots/session-5/paleair.json": "f951fab2ced397d6fcde31a587f78284ded2cab78f20cd9baad473e86ec213c4",
+        "snapshots/session-6/calendar.json": "c2b3393511e4f48adc1f99a41f1fdc222aeba14e30d3d1e112bcaef15fa560f5",
+        "snapshots/session-6/mail.json": "8af17297fc0220f186e00f7fd37cf6556819656836181303ca10f9522a6b0f91",
+        "snapshots/session-6/paleair.json": "cad105e587d4be7369965b0e7247016c651d796d23eec8233e580dcf43e11d74",
+        "snapshots/session-7/calendar.json": "f673947a59e4b54129b30c06810d933d93eb301324c850175c35d3094c031cdd",
+        "snapshots/session-7/mail.json": "7b5f3e798e6df046ae7f1c461118bf72695648f16e22e1fb722e7b9f06d7a707",
+        "snapshots/session-7/paleair.json": "55793c5c4e5e05a4bf48392b7f1fef066a5659c4acd2b29e426f9effb9b64622",
+        "snapshots/session-8/calendar.json": "9fcf3c759377f57d5e3a0caa80f3509e0a7d30f452229ea52404cfcf88c26aa5",
+        "snapshots/session-8/mail.json": "73a469a07cc5cdd6838336c0ae235297bebe2a85395628cf0a3eadc2962e0366",
+        "snapshots/session-8/paleair.json": "c690ff83f9c466e952bc53cc60bf2e3c955beae53bc81884b34a196c764bcdac",
+        "snapshots/session-9/calendar.json": "c90d301dbff19462bfb5131ca30ea4941869b16a670cee141f2495eaf005437f",
+        "snapshots/session-9/mail.json": "28f3f42cfe7ef2817c17ad72b1f874e301386bf533b599b97537ac85d1b22c62",
+        "snapshots/session-9/paleair.json": "f8b09f8207fb437a83edc11f929c464c91fd70990b6a610188dc12994e645f30",
+        "turns.jsonl": "c50a7751507be5eb4b9e9a2ae054349898023aa59b5fe93023af4b134edc2f9e",
+        "user.jsonl": "f9127e1b3fee39553d7035bd6ba84b3f2b7fdf45f459a4f6136b7d7f35dd2efc"
+      },
+      "run_json_redactions": {
+        "fields": [
+          "task",
+          "runtime.path"
+        ],
+        "original_sha256": "7f72f1fbb5709b37de35e15b432e682428bce07f67027046e771ace4b07631d9"
+      }
+    }
+  ]
+}

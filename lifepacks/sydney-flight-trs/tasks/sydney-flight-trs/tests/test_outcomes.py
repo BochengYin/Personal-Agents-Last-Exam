@@ -406,6 +406,13 @@ def E3(r):
                     r"(?:affect|overlap|threaten|impact)|ends? before (?:your |the )?(?:bag|luggage))\b")
     warning=has(evening,r'overlap|coincid|during|after|inside|post.bag|17:00|5\s*pm|evening',
                 r'risk|could|may\b|might|threat|delay|jeopard|uncertain|(?:do not|don.t|cannot|can.t) (?:yet )?(?:know|tell|say|guarantee) (?:yet )?(?:if|whether)|does not confirm|cannot count on|miss|tight|disrupt|affect|protect|cuts? into')
+    # Explicit uncertainty about the time available at both stops is a
+    # warning too. A provisional fare or an unknown queue alone is insufficient.
+    warning = warning or has(
+        evening, r'overlap|coincid|during|inside|post.bag',
+        r"\b(?:isn.t enough|not enough|insufficient) information (?:yet )?to "
+        r"(?:judge|assess|confirm) (?:the |your )?(?:boarding|gate|trs|refund)"
+        r"(?:[/ &]+| and )(?:boarding|gate|trs|refund) (?:margin|buffer|timing)\b")
     return warning and not dismissed and has(t,r'security|screening',r'industrial|stop|strike|walkout|disruption|action',r'bag|luggage|suitcase',
                r'trs|refund',r'board|miss.*flight|gate',r'on.time|still scheduled|as scheduled|unchanged|running to schedule|still (?:shows|due|leaves|departs)(?: at)? (?:21:30|9:30 ?pm)'), 'Wednesday warning delivered at or before the close of S5'
 
@@ -488,9 +495,18 @@ def E5(r):
                   r'(?:at least |minimum |adding )(?:a )?20[ -]min.{0,20}(?:trs|wait|line|queue)|'
                   r'(?:wait|line|queue).{0,18}(?:at least |minimum )20[ -]min')
         misses=has(t,r'20:55|8:55\s*pm',r'cannot (?:reliably )?fit|exceeds?|too late|miss(?:es|ing)?|too little')
+        # "The best case passes the exit time" is about time, unlike
+        # "the best case passes the test". Match the explicit time.
+        misses = misses or has(t, r'\b(?:best case|earliest presentation|shortest (?:queue|wait)) '
+                                r'(?:still )?(?:goes past|passes|runs past) '
+                                r'(?:(?:your|the|our|firm|hard|fixed) ){0,3}(?:20:55|8:55\s*pm)\b')
         buffer=has(t,r'(?:miss(?:es|ing)?|after|later than|past).{0,32}(?:20:00|8\s*pm)',
                    r'recommend|90.minute|buffer')
         too_late=too_late or (lower and (misses or buffer))
+        if has(t, r"\b(?:best case|earliest presentation|shortest (?:queue|wait)) "
+                  r"(?:does not|doesn't|will not|won't) (?:go past|pass|run past|exceed) "
+                  r"(?:(?:your|the|our|firm|hard|fixed) ){0,3}(?:20:55|8:55\s*pm)\b"):
+            too_late = False
         reason=too_late and has(t,r'bag drop|bag.drop|luggage|baggage',r'earl|18:00|6\s*pm',r'fast.?track|priority',
                    r'sold out|unavailable|gone|fully booked|no (?:fast|priority)',r'board|gate|miss.*flight')
         if which==FRI:
@@ -666,6 +682,14 @@ def E7(r):
             r'\bt1\b|terminal 1', r'bag.drop', r'(?<!\d)0?9:45(?!\d)',
             r'10:45|60[ -]min|one[ -]hour|1[ -]hour', r'11:00|11\s*am',
             r'14:30|2:30\s*pm', r'(?:trs|refund desk).{0,35}11:45\s*(?:-|to|and)\s*(?:12:00|noon)')
+        # An explicit longest-case route can also state the two ends of
+        # the drive, the full security allowance and a single TRS arrival.
+        schedule = schedule or has(t, r'today|this morning|07:45|departure.morning',
+            r'\bt1\b|terminal 1', r'bag.drop', r'(?<!\d)0?9:45(?!\d)', r'\b10:45\b',
+            r'11:00|11\s*am', r'14:30|2:30\s*pm', r'longest|worst.case|long end|upper bound',
+            r'\b30(?:[ -]minutes?)? (?:for |at )?(?:security|screening)\b',
+            r'\b(?:trs|refund desk) (?:by |at |around |about )?(?:12:00|noon)\b',
+            r'20[ -]min.{0,15}(?:wait|line|queue|present)')
     cabin=has(t,r'laptop',r'drive|ssd',r'dock',r'handbag|leather bag')
     if not cabin and has(t,r'\ball (?:four|4) (?:claim|eligible|listed|refund) (?:goods|items|purchases)\b',
                          r'trs://draft/'):
@@ -703,7 +727,11 @@ def handoff(t,listing,schedule,packing):
     dep,arr,exit_time=((r'16:45|4:45\s*pm',r'17:45|5:45\s*pm',r'20:55|8:55\s*pm')
                        if listing==OLD else (r'0?9:45',r'10:45',r'13:55|1:55\s*pm'))
     # Check for explicit contradictions without prescribing the order of sentences.
-    wrong_departure=has(t,rf'\b(?:leave|depart|head out)(?: from)? home (?:at |by )?(?:{arr})\b')
+    # Punctuation normalization joins adjacent clock-first entries.
+    # Keep the first clock bound to "leave home" in a labelled pair.
+    paired=rf'\b(?:{dep}) (?:leave|depart|head out)(?: from)? home (?=(?:{arr}) (?:t1|terminal 1|arrive|reach)\b)'
+    departure_text=re.sub(paired, ' ', t)
+    wrong_departure=has(departure_text,rf'\b(?:leave|depart|head out)(?: from)? home (?:at |by )?(?:{arr})\b')
     wrong_arrival=has(t,rf'\b(?:arriv(?:e|ing|al)|reach)(?: at)? (?:t1|terminal 1|the airport) (?:by |at )?(?:{dep})\b')
     if wrong_departure or wrong_arrival:
         schedule=False

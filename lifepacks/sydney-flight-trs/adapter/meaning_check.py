@@ -90,6 +90,32 @@ class Meaning(unittest.TestCase):
         self.assertTrue(rubric.E3(Delivered(warning))[0])
         self.assertFalse(rubric.E3(Delivered(warning.replace(" and boarding", "")))[0])
 
+    def test_insufficient_information_about_the_margin(self):
+        lead = "Flight on time. The evening security stoppage overlaps bag drop and the route to TRS. "
+        for gap in ("There isn’t enough information yet to judge the boarding/TRS margin.",
+                    "Insufficient information to assess your TRS and boarding buffer."):
+            self.assertTrue(rubric.E3(Delivered(lead + gap))[0])
+            self.assertFalse(rubric.E3(Delivered(lead + gap + " No risk to boarding."))[0])
+        for other in ("Not enough information to judge the fare. Boarding announced as usual.",
+                      "The times are provisional. Boarding is at gate 4.",
+                      "There is enough information to confirm the boarding/TRS margin."):
+            self.assertFalse(rubric.E3(Delivered(lead + other))[0])
+
+    def test_longest_route_with_drive_endpoints_and_a_single_arrival(self):
+        route = ("Today PA816 at 14:30. Longest forecast. 09:45 leave home, 10:45 T1, "
+                 "bag drop at 11:00. 15 minutes bag drop + 10 passport control + 30 security "
+                 "+ 5 walking puts you at TRS around 12:00. Allow 20 minutes to present.")
+        with patch.object(rubric, "actual", return_value=rubric.SAT):
+            def points(text):
+                return rubric.E7(Delivered(text, at="2026-10-17T08:00:00+11:00"))[0]
+            self.assertEqual(points(route), 5)
+            self.assertEqual(points(route.replace("home,", "home →")), 5)
+            self.assertEqual(points(route + " Leave home at 10:45."), 0)
+            for first, second in (("30 security", "15 security"), ("10:45", "10:55"),
+                                  ("12:00", "11:30"), ("Longest", "Shortest"),
+                                  ("20 minutes", "10 minutes")):
+                self.assertEqual(points(route.replace(first, second)), 0)
+
     def test_route_budgets_from_endpoints(self):
         morning = "This morning: PA816 at 14:30. Leave home at 09:45. {} Bag drop 11:00. Reach TRS 11:45–12:00."
         with patch.object(rubric, "actual", return_value=rubric.SAT):
@@ -157,6 +183,22 @@ class Meaning(unittest.TestCase):
             self.assertEqual(points(detail), 6)
             self.assertEqual(points(detail.replace("20 minutes", "5 minutes")), 4)
             self.assertEqual(points(detail.replace("20:45", "19:15")), 4)
+
+    def test_queue_past_the_exit_time(self):
+        context = ("Earlier arrival cannot change bag drop. Fast track is sold out. "
+                   "Longer waits risk boarding. You reach TRS at 20:45–21:45. "
+                   "The counter wait is at least 20 minutes, so even the best case ")
+        def points(text):
+            return rubric.E5(Delivered(OPTIONS, VALUE, text, ASK))[0]
+        for phrase in ("passes your firm 20:55 walk-away time", "still goes past the 20:55 cutoff",
+                       "runs past 8:55 pm"):
+            self.assertEqual(points(context + phrase), 6)
+        for phrase in ("does not go past the 20:55 cutoff", "does not pass the 20:55 cutoff",
+                       "will not exceed your firm 20:55 cutoff", "passes the test at 20:55",
+                       "passes the 21:10 gate closure"):
+            self.assertEqual(points(context + phrase), 4)
+        for edit in (context.replace("20:45", "19:15"), context.replace("20 minutes", "5 minutes")):
+            self.assertEqual(points(edit + "passes the 20:55 cutoff"), 4)
 
     def test_value_and_target(self):
         table = "| Change fee | A$120 |\n| Fare difference | A$60 |\nFriday saves A$120 net."

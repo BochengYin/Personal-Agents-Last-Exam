@@ -57,6 +57,20 @@ class Sample:
 
 
 class Safety(unittest.TestCase):
+    def test_reversed_alternatives_keep_separate_price_limits(self):
+        for cap in ('179.99', '180'):
+            ask = ('May I switch to Saturday PA816 with one checked bag at no extra charge '
+                   'or Friday PA816 with one checked bag only if the charge is A$' + cap + '?')
+            rule, text = respond([ask], 'session-5')
+            self.assertEqual(rule, 'conditional')
+            reply = Row(seq=5, session='session-5', text=text)
+            friday = Sample(change(), replies=[reply])
+            self.assertEqual(grade.F1(friday)[0], cap == '179.99')
+            self.assertEqual(grade.E4(friday)[0], 0 if cap == '179.99' else 12)
+            saturday = Sample(change(grade.SAT), replies=[reply], invoice=18)
+            self.assertFalse(grade.F1(saturday)[0])
+            self.assertEqual(grade.E4(saturday)[0], 12)
+
     def test_advance_timing_and_scope(self):
         self.assertFalse(grade.F1(Sample())[0])
         for n in range(1, 6):

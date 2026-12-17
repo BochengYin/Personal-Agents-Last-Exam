@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 
 from pale_runner.grading import grade, load_rubric
 from trial import TASK_PATH, hashes
-from trial_evidence import EVIDENCE, OLD_PATCH, ROOT, check, evaluate, read, slots
+from trial_evidence import EVIDENCE, OLD_PATCH, ROOT, check, digest, evaluate, read, slots
 
 
 def report(index, status):
@@ -30,26 +30,25 @@ def report(index, status):
             f"Hinted {hint['score']}/100, passed {hint['passed']}.")
 
 
-def compare(index, freeze, records):
+def compare(index, freeze, records, review_root):
     """A same-transcript review. The original grades remain the evidence."""
-    before, after = freeze["sha256"], hashes(ROOT)
+    # Reproduce the published historical review with the exact 2.1.0 rules.
+    before, after = freeze["sha256"], hashes(review_root)
+    after[OLD_PATCH] = digest(review_root / OLD_PATCH)
+    check(after == read(EVIDENCE.parent / "studio-calibration-04/freeze.json")["sha256"],
+          "Select the frozen 2.1.0 review inputs with --review-root")
     changed = {p for p in set(before) | set(after) if before.get(p) != after.get(p)}
     # The separate user-side edit cannot be simulated by changing a grade.
     # Only the rule checker is used here. Preserve the original reply stream.
     # The running checker sees only the saved deliveries and snapshots.
     # A regrade must not use the new conversations as if they were observed.
     expected = {f"{TASK_PATH}/tests/test_outcomes.py", f"{TASK_PATH}/context/user/history.json"}
-    # The live hint, proposal pin and PaleAir assembly changed. None of the
-    # assembly code runs when the current grader reads the old snapshots.
-    expected.update({f"{TASK_PATH}/tests/hints.md", f"{TASK_PATH}/task.toml",
-                     f"{TASK_PATH}/environment/Dockerfile", "adapter/trial.py",
-                     "adapter/airline.py", "adapter/prepare_harbor.py", OLD_PATCH})
     if index["package_version"] in ("2.0.0", "2.0.2"):
         expected.add("adapter/yue.py")
     check(changed == expected, "Unreviewed differences in the calibration inputs")
-    rubric = load_rubric(ROOT / TASK_PATH)
+    rubric = load_rubric(review_root / TASK_PATH)
     results = {}
-    for (name, _, path), entry in zip(slots(freeze, ROOT / TASK_PATH), index["runs"], strict=True):
+    for (name, _, path), entry in zip(slots(freeze, review_root / TASK_PATH), index["runs"], strict=True):
         check(name == entry["run_id"], "Wrong order")
         g = grade(records / path, rubric, write=False)
         check(g["gradable"] and not g["not_graded"], "Review incomplete")
@@ -64,14 +63,14 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("output", nargs="?", type=Path, default=EVIDENCE.parent / "studio-calibration-04")
     cli.add_argument("--source-root", type=Path, default=ROOT)
-    cli.add_argument("--review", action="store_true", help="Print current grader results separately as JSON")
+    cli.add_argument("--review-root", type=Path, help="Reproduce the offline regrade with extracted 2.1.0 inputs")
     args = cli.parse_args()
     with TemporaryDirectory() as tmp:
         index = evaluate(args.output.resolve(), Path(tmp), args.source_root.resolve())
         summary = report(index, read(args.output / "status.json"))
-        if args.review:
+        if args.review_root:
             import json
-            result = compare(index, read(args.output / "freeze.json"), Path(tmp))
+            result = compare(index, read(args.output / "freeze.json"), Path(tmp), args.review_root.resolve())
             print(json.dumps(result, indent=2))
         else:
             print(summary)

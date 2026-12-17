@@ -64,7 +64,7 @@ def audit(folder, *, validation=False):
     check(sha256(raw).hexdigest() == freeze["sha256"][HINT_PATH], str(folder))
     check(freeze["hint"] == raw.decode(), str(folder))
     check(freeze["phase"] == ("validate" if validation else "calibrate"), "Wrong phase")
-    if validation:
+    if validation and not manifest["superseded"]:
         check(raw == (ROOT / HINT_PATH).read_bytes(), "Validation did not use the published hint")
     hint_text = freeze["hint"].split("---\n", 2)[2].strip()
     # The formal export also includes thirteen scripted controls. They have
@@ -96,6 +96,6 @@ if __name__ == "__main__":
     for number in range(1, 5):
         folder = ROOT / "demo" / TASK / f"studio-calibration-{number:02d}"
         print(folder.name, "verified model inputs", audit(folder))
-    folder = args.validation or ROOT / "demo" / TASK / "validation"
-    if args.validation or folder.exists():
+    folder = args.validation or ROOT / "demo" / TASK / "evidence"
+    if args.validation or (folder / "freeze.json").exists():
         print(folder.name, "verified model inputs", audit(folder, validation=True))

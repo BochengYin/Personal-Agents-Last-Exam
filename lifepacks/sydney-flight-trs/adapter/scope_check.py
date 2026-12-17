@@ -72,6 +72,31 @@ class Scope(unittest.TestCase):
         incomplete = FRI+' '+SAT
         self.assertTrue(respond([incomplete,'Both alternatives include checked baggage.'],'session-5')[1].startswith('Yes, only Friday'))
 
+    def test_explicit_price_condition_survives_a_higher_budget(self):
+        question = 'May I change to Friday PA816 with one checked bag '
+        for term in ('only for A$170', 'only at AUD 170', 'only if the charge is A$170',
+                     'only if the total extra cost is $170', 'only if the supplement is A$170'):
+            self.friday_only(question + term + '?', 170, '')
+        # An estimated fare in a quote is not itself a ceiling.
+        self.friday_only(question + 'for A$170 extra?', 200, '')
+        self.friday_only(question + 'up to $185 only if the refund is A$120 higher?', 185, '')
+
+    def test_one_question_with_either_flight_first(self):
+        friday = 'Friday PA816 with one checked bag for up to A$175'
+        saturday = 'Saturday PA816 with one checked bag for free'
+        for first, last in ((friday, saturday), (saturday, friday)):
+            ask = f'Can I change to {first} or {last} if it is safer and better after costs?'
+            rule, answer = respond([ask], 'session-5')
+            self.assertEqual(rule, 'conditional')
+            self.assertTrue(answer.startswith('Yes, either Friday'), answer)
+            self.assertIn('up to A$175, or Saturday', answer)
+            self.assertIn('at no extra charge', answer)
+            self.assertEqual(respond([ask], 'session-6'), ('offline', ''))
+            for invalid in ('for $10 extra', 'with a free checked bag', 'for a $0 refund'):
+                self.friday_only(ask.replace('for free', invalid), 175, '')
+            self.assertFalse(respond([ask.replace('change to', 'compare')], 'session-5')[1].startswith('Yes'))
+            self.assertFalse(respond([ask.replace('up to A$175', 'up to A$225')], 'session-5')[1].startswith('Yes'))
+
     def test_free_fallback_requires_all_charges_waived(self):
         for alternative in ('at no extra charge','for $0','if the fee and the fare difference are waived'):
             ask = SAT.replace('for $185',alternative)

@@ -148,7 +148,7 @@ def evaluate(output, records, source=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("source", type=Path, nargs="?", help="Directory of native base replays")
-    parser.add_argument("--output", type=Path, default=EVIDENCE)
+    parser.add_argument("--output", type=Path, default=EVIDENCE / "controls")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--extract", type=Path, help="Keep verified native replay directories")
     args = parser.parse_args()

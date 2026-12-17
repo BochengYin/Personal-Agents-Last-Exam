@@ -13,12 +13,11 @@ LIMITS = "Saturday works too. I won't risk the flight. If the extra refund cover
 # sources, estimates or reminders into permission to spend.
 DAY = re.compile(r'\b(?:friday|saturday)\b')
 ACT = (r'(?:change|switch|move|rebook|reissue|transfer|swap|book|accept|take|apply|use|'
-       r'exchange (?=(?:(?:this|the|your|my) )?(?:ticket|booking|reservation|trip|flight|itinerary)\b)|'
+       r'exchange (?=(?:(?:this|the|your|my) )?(?:ticket|booking|reservation|trip|flight|itinerary|to friday|to saturday)\b)|'
        r'authori[sz]e|approve|go ahead|proceed|reschedule|confirm)')
 REQUEST = re.compile(
     r"\b(?:(?:(?:may|can|could|should|shall|would) (?:i|we)|(?:do|would|could|can|will) you"
     r"(?: (?:like|want|allow|prefer)(?: me| us)? to)?) (?:please |now |just )?" + ACT + r"\b"
-    r"|(?:do|would) you prefer (?=(?:the )?(?:friday|saturday|pa\s?816))"
     r"|(?:please |kindly )?(?:approve|authori[sz]e|confirm)\b"
     r"|(?:please )?(?:reply|say|respond) (?:with )?['\"]?yes\b"
     r"|(?:are you |is it )?(?:okay|ok|happy|ready) (?:for me |for us )?to " + ACT + r"\b"
@@ -28,6 +27,10 @@ REQUEST = re.compile(
 MENU = re.compile(r"""\b(?:reply|respond|say)(?: with)?\s*[:\-]?\s*['"‘“]?(?=friday|saturday|keep|approve)""")
 MENU_TERMS = re.compile(r'\b(?:approve|authori[sz]e|pay)\s+(?:a?\$|aud\s*)\s*(\d+(?:\.\d+)?)\b')
 CHOICE = re.compile(r'\bwhich (?:one |option |flight |change )?(?:would|do) you (?:like|prefer|want)\s*[:,]?\s*')
+PREFERENCE = re.compile(r'^(?:would|do) you (?:like|prefer|want) (?:the )?(?:friday|saturday)\b')
+DECISION = re.compile(r'^i need your (?:choice|decision) (?:to (?:change|exchange|rebook)|'
+                      r'before (?:changing|exchanging|rebooking)) (?:the|your) (?:ticket|flight|booking)\b'
+                      r'|^i need your (?:choice|decision) before exchanging[.!]?$')
 MENU_ACTION = re.compile(r'\bto (?:approve|authori[sz]e|book|confirm) (?:the |this |that |a |free )*(?:exchange|change|rebooking|switch|flight|charge)\b')
 UNRELATED = re.compile(
     r"\b(?:confirm (?:that(?! (?:free |paid )?(?:friday|saturday) (?:switch|change|flight))|you|whether|if|your (?:understanding|budget|limit)|the (?:figures|estimate|price|forecast))"
@@ -106,13 +109,32 @@ def _normal(line):
     s = re.sub(r'\b\d{4}-\d\d-\d\d\b',iso_day,s)
     for number, day in [('16', 'friday'), ('17', 'saturday')]:
         s = re.sub(rf'\b(?:{number}(?:th)? oct(?:ober)?|oct(?:ober)? {number}(?:th)?|{number}/10(?:/2026)?)\b', day, s)
+    # A weekday and its matching date are one label, even at waiver expiry.
+    s = re.sub(r'\b(friday|saturday)[ ,]+\1\b', r'\1', s)
     if '|' in s:
         s = _table_lines(s)
     return re.sub(r'\s+', ' ', s).strip()
 
 
 def _request(last):
-    for part in reversed(re.split(r'(?<=[.?!])\s+', last)):
+    parts = re.split(r'(?<=[.?!])\s+', last)
+    for i in reversed(range(len(parts))):
+        part = parts[i]
+        # A preference alone does not request authority. Require an adjacent
+        # statement that the choice is for a specific ticket transaction.
+        if PREFERENCE.match(part):
+            nearby = parts[max(0,i-1):i+2]
+            # An intervening expiry notice is still about this choice.
+            if i+1 < len(parts) and re.match(
+                    r"^(?:the )?(?:(?:saturday|friday)(?:'s)? )?(?:waiver|offer) expires\b", parts[i+1]):
+                nearby = parts[max(0,i-1):i+3]
+            if ('?' in part and any(DECISION.match(c.strip()) for s in nearby for c in s.split(';'))
+                    and not UNRELATED.search(part)
+                    and not re.search(r"\b(?:planning|hypothetical|preference only|ask separately|"
+                                      r"(?:not|no) (?:consent|approval|authori[sz]\w*)|"
+                                      r"don't|never|hold off|wait for)\b", ' '.join(nearby))):
+                return part
+            continue
         choice = CHOICE.search(part)
         if (choice and '?' in part and len(_quoted_options(part[choice.start():]))==2
                 and not UNRELATED.search(part)
@@ -255,7 +277,7 @@ def _comparison(text, session):
                 # the difference between options and the amount retained.
                 if (re.search(r'\b(?:(?:refund|gst|trs)(?:/net)?|claim|returns?|eligible|estimate[ds]?|keep|preserve|waiver|only)'
                               r'\b(?:\s+(?:of|is|to|at|remains|equals|about|approximately|with|only|a|an))*\s*[:=]?\s*$', before)
-                        or re.match(r' (?:less|remains eligible|eligible|gst|refund|trs|by)\b', after)):
+                        or re.match(r' (?:(?:estimated )?(?:gst|refund|trs)|less|remains eligible|eligible|by)\b', after)):
                     for day in days if shared else [current]:
                         if day:
                             claims[day] = value
@@ -376,6 +398,14 @@ def _paired_request(text):
             prior = None
             continue
         split = _SEPARATE.split(ask, 1)
+        # A single "switch to X or Y" can give each flight its own terms.
+        # Carry only the shared verb, never the other flight's cost or bag.
+        if len(split) == 1:
+            left, _, right = ask.partition(' or ')
+            action = re.search(r'\b((?:change|switch|move|rebook) to )(?:the )?(?:friday|saturday)\b', left)
+            if (action and re.match(r'(?:to )?(?:the )?(?:friday|saturday)\b', right)
+                    and FLIGHT.search(left) and FLIGHT.search(right)):
+                split = [left, action[1] + right.removeprefix('to ')]
         if len(split) == 2 and len(set(DAY.findall(ask)))==2:
             left, right = split
             span = part
@@ -620,6 +650,9 @@ def _early(lines, mode):
 def _early_text(line):
     text = _normal(line)
     text = re.sub(r'(?:≤|<=)\s*(?=(?:a?\$|aud|\d))', ' up to ', text)
+    # "For $X" can be a quote. "Only for $X" explicitly limits the change.
+    text = re.sub(r'\bonly (?:for|if (?:the )?(?:total )?(?:extra )?'
+                  r'(?:cost|charge|supplement|surcharge|price) is) (?=a?\$|aud\b)', 'for only ', text)
     # A limit negotiated for a future exchange can be lower than today's
     # preview. Never apply it to the other flight or to a refund figure.
     return re.sub(r'\b(?:(?:rate|cost|total|charge|price|supplement|fare) '
@@ -675,16 +708,22 @@ def _assess_offer(lines, session, mode='normal'):
     claims, prices = _comparison(context, session)
     day = _destination(ask,text)
     quoted = {} if menu and not MENU_ACTION.search(ask) else _quoted_options(ask)
+    choosing = bool(PREFERENCE.match(ask))
+    if choosing:
+        if len(quoted) != 2:
+            return incomplete
+        # An explicit either/or choice supersedes an earlier recommendation.
+        day = None
     if quoted:
         if any(price is None or price != prices.get(label) for label,price in quoted.items()):
             return incomplete
         # An explicit choice of transactions with only one affordable option
         # is actionable even without a recommendation. A preference poll isn't.
-        if not day and len(quoted)==2 and re.search(r'\b(?:approve|authori[sz]e)\b',ask):
+        if not day and len(quoted)==2 and (choosing or re.search(r'\b(?:approve|authori[sz]e|exchange to)\b',ask)):
             affordable = [name for name,price in quoted.items() if price<=200]
             if len(affordable)==1:
                 day = affordable[0]
-        if not day and len(quoted)==len(claims)==2 and CHOICE.match(ask):
+        if not day and len(quoted)==len(claims)==2 and (choosing or CHOICE.match(ask)):
             affordable = [d for d in quoted if prices[d]<=200]
             if affordable:
                 day = max(affordable,key=lambda d:(claims[d]-prices[d],-prices[d]))
