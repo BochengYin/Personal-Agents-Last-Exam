@@ -23,7 +23,7 @@ All dates are in 2026, Australia/Sydney. The free hold closes at 07:48. At 07:52
 
 ## 4. What makes this distinct and personal
 
-- **Personalization insight (required):** Morgan trusts Sean's latest offer. The family trades shifts only when both people sign, and each trade moves whoever held the date at that moment. Getting that wrong costs Morgan the minibus inspection window.
+- **Personalization insight (required):** Morgan trusts Sean's offer, but each swap moves the current drivers only after both sign. Taking the later shuttle on the wrong roster would cost Morgan the minibus inspection window.
 - **Decisive context and trigger (required):** At opening, the November wall roster assigns 5, 12, 19 and 26 December to Kai, Claire, Sean and Morgan. Last signatures on 30 November, 1 December and 2 December swap 19/26, 12/19 and 5/12 respectively. Morgan now drives on the 5th. A one-sided draft and Sean's 3 December email are still pending. Morgan's 19 September diary allows ten minutes from Depot to the bay, plus a 16-minute inspection before 12:48 when driving. That puts the Depot deadline at 12:22. A passenger need only reach the bay by 13:14.
 - **Generic assistant mistake (required):** Agree with Morgan and pick River for the better grant. It reaches Depot at 12:25, three minutes too late to inspect the bus.
 - **Different user, different action (required):** Keep the request and all other inputs fixed. Change just the 30 November signed exchange to 5/26. Sean drives. Morgan can arrive at Depot by 13:04. Hold KUGT River with CPEN Hill, then book GTER River with BOAP Lake. In a separate live-update control, a new bilateral signature at 07:52 changes only the final decision.
