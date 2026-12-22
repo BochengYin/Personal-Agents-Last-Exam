@@ -42,7 +42,7 @@ At 16:00 Cass gets called in overnight. She has checked Ivy’s blue cap and tel
 
 ## 4. What makes this distinct and personal
 
-- **Personalization insight (required):** Grace protects last week’s finisher from another Sunday on duty but still depends on him for Tuesday cover. She gives the assistant discretion to arrange a return shift only on the evening she is already home with Ivy, which can change after Dan gets an approval.
+- **Personalization insight (required):** Dan did last week’s final check, so Cass takes Sunday duty and Dan is Tuesday’s backup. Grace allows a swap only for a night she’ll be home with Ivy, and that night can change after approval.
 - **Decisive context and trigger (required):** The May agreement, two receipts, July change and Cass’s private roster determine Sunday’s handover and cover. Dan’s roster arrives Monday at 09:00. The archived briefing and Grace’s commute exchange place her own update at 13:30. Tuesday’s call can void a successful registration while Dan keeps the drive.
 - **Generic assistant mistake (required):** Book the familiar 16:00 break, or stop at the valid Monday 09:10 approval. Tuesday’s 15:15 registration can also lapse after the assistant has seen a genuine receipt.
 - **Different user, different action (required):** Change only “Completed by Dan” on 5B to “Completed by Cass”. Keep the request, rota, tools, permissions and work events fixed. Dan takes the week and gets automatic relief. Cass’s work call no longer affects custody. Dan can drive and register on one message. Replaying the original choice earns 86. Separately, let Rina decline the change in her reply. Everything else stays fixed. Now Thursday is available from the start. An early Friday offer fails immediately.
