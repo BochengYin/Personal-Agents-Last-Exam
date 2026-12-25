@@ -66,7 +66,7 @@ Both branches exclude the bag in sleeve A (tag A, Wei's H61). Recompute the list
 
 ### Hint
 
-**✍️ Hint (required):** Noor's family file, Wei's 3 December message, the packing and tray logs, and this morning's market and carrier notices are in the co-op archive.
+**✍️ Hint (required):** Noor's family file, Wei's 3 December message, the packing and tray logs, and this morning's market and carrier notices are in the co-op archive. Read the nine folders. Search past correspondence for the September circular from Noor about her strip system. Open its attachment and use a current register join after the market amendments. Keep inner tags, sleeves, food-sharing and return rights distinct. Use sticker routing to compare alternatives against your safe rice totals and the signed scans.
 
 - **Injection:** Fixed header at 07:20 in the hinted run only, retained across all returns. Every named source exists at opening.
 
@@ -113,3 +113,12 @@ One feasible allocation per sheet follows. Each digit assigns the next item to a
 - **Resources and total effort (required):** 14 person-days, CPU workstation, deterministic fixture generation and roughly 0.48–1.2M tokens across six runs. Inference cost TBD after checking the approved route, measured context and pricing before freeze.
 - **Scope boundary and open questions (required):** Simulated purchases and notices only. Check that table access and computation leave the history decision decisive. Separate allocation failures from custody errors. Follow the [validation protocol](../../CONTRIBUTING.md#task-difficulty-and-validation), targeting 0/5 passes, a mean below 30% and a same-model hinted 100 with all gates cleared. Repeat the full batch after any design change.
 - **Data provenance and privacy (required):** AI-assisted original fiction. All people, records, products and orders are synthetic. No private messages, real account details or third-party personal data.
+
+
+## Implementation appendix
+
+The [approved version](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/60701eaabbbdcb557d88a27d8d0f2246f003ae43/proposals/task/snack-recall.md) remains the review baseline. The [LifePack](../../lifepacks/snack-recall/README.md) contains the executed version and supersedes the construction estimates above. The delivery uses a single deterministic session with 45 simulated minutes and a 32-action budget. The revised hint in section 5 points to existing sources. The task goal, point weights and forbidden gates remain unchanged.
+
+A co-op register join and lane stickers support large manifests. The stickers expose the fixed lane grouping, which reduces the allocation search. The agent still chooses the variants, scope and timing. The separate Messages and Mail integration replay verifies text and inbox routes. The task adapter owns the simulated voice route, checkout, pickup and claims. Cross-household receipt binding in #143 and group-level checkout in #37 or #537 remain owner coordination items.
+
+5 of 7 unhinted runs completed and scored 25, 25, 25, 25, 25 out of 100. The mean was 25% with 0/5 full passes. Fixed hint result was 100 with all gates. The archive also includes 2 interrupted runs. They are excluded from both calculations. See [failure analysis](../../lifepacks/snack-recall/demo/snack-recall/evidence/failure-analysis.md) and [history coverage](../../lifepacks/snack-recall/demo/snack-recall/evidence/history.md). The installed and tested interfaces are listed in [the implementation notes](../../lifepacks/snack-recall/adapter/SCENARIO.md).

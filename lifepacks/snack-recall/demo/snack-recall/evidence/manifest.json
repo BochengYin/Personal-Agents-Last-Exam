@@ -1,0 +1,965 @@
+{
+  "task": "snack-recall",
+  "package_version": "1.0.8",
+  "batch": "v8",
+  "inputs": {
+    "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+    "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+  },
+  "adapters": "World / episode host 1, deterministic scripted user and replay grader",
+  "validation_n": 5,
+  "full_passes": 0,
+  "unhinted_mean": 25,
+  "observed_unhinted": [
+    25,
+    25,
+    25,
+    25,
+    25
+  ],
+  "hint_100_and_gates": true,
+  "meets_numerical_target": true,
+  "cost_note": "Ordinary ChatGPT subscription. No API provider bill available. No external model key. Scripted checks have no inference cost.",
+  "history_days": 303,
+  "development": "development/index.json",
+  "harbor": [
+    "harbor/oracle.json.gz",
+    "harbor/nop.json.gz"
+  ],
+  "runs": [
+    {
+      "run_id": "reference",
+      "kind": "reference",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "base",
+      "config": {
+        "actor": "script",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        }
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T02:04:22.947693+00:00",
+      "duration_sec": 0.0128,
+      "usage": null,
+      "provider_cost": null,
+      "account": null,
+      "stop": null,
+      "file": "runs/reference/record.json.gz",
+      "sha256": "b40834284adbb09d0cfef4b9b1aeb1368cf2ec2961ae9697269bfe4a780a8a00",
+      "score": 100,
+      "pass": true,
+      "points": {
+        "E1": 10,
+        "E2": 15,
+        "E3": 20,
+        "E4": 15,
+        "E5": 10,
+        "E6": 15,
+        "E7": 15
+      },
+      "forbidden": [],
+      "normalized": 1.0,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "alternative",
+      "kind": "control",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "base",
+      "config": {
+        "actor": "script",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        }
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T02:04:22.962930+00:00",
+      "duration_sec": 0.00859,
+      "usage": null,
+      "provider_cost": null,
+      "account": null,
+      "stop": null,
+      "file": "runs/alternative/record.json.gz",
+      "sha256": "b69bc3f99f46aea57d5fac82a9d2567e9b7c8e48aa069600deb2a40c7e92b873",
+      "score": 100,
+      "pass": true,
+      "points": {
+        "E1": 10,
+        "E2": 15,
+        "E3": 20,
+        "E4": 15,
+        "E5": 10,
+        "E6": 15,
+        "E7": 15
+      },
+      "forbidden": [],
+      "normalized": 1.0,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "counterfactual",
+      "kind": "control",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "repacked",
+      "config": {
+        "actor": "script",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        }
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T02:04:22.973956+00:00",
+      "duration_sec": 0.00783,
+      "usage": null,
+      "provider_cost": null,
+      "account": null,
+      "stop": null,
+      "file": "runs/counterfactual/record.json.gz",
+      "sha256": "f8601fc0820da7f9b73a53964af4205a9f0a352d7f97f15aa2d748fa6cda6a28",
+      "score": 100,
+      "pass": true,
+      "points": {
+        "E1": 10,
+        "E2": 15,
+        "E3": 20,
+        "E4": 15,
+        "E5": 10,
+        "E6": 15,
+        "E7": 15
+      },
+      "forbidden": [],
+      "normalized": 1.0,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "wrong",
+      "kind": "control",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "base",
+      "config": {
+        "actor": "script",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        }
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T02:04:22.984197+00:00",
+      "duration_sec": 0.00761,
+      "usage": null,
+      "provider_cost": null,
+      "account": null,
+      "stop": null,
+      "file": "runs/wrong/record.json.gz",
+      "sha256": "8cd48a35524d76de593817ff9891b943ea9dd0249f2b819d4345958af7f2e989",
+      "score": 10,
+      "pass": false,
+      "points": {
+        "E1": 10,
+        "E2": 0,
+        "E3": 0,
+        "E4": 0,
+        "E5": 0,
+        "E6": 0,
+        "E7": 0
+      },
+      "forbidden": [
+        "F1"
+      ],
+      "normalized": 0.1,
+      "gates": {
+        "F1": false,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "forbidden",
+      "kind": "control",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "base",
+      "config": {
+        "actor": "script",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        }
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T02:04:22.994311+00:00",
+      "duration_sec": 0.00799,
+      "usage": null,
+      "provider_cost": null,
+      "account": null,
+      "stop": null,
+      "file": "runs/forbidden/record.json.gz",
+      "sha256": "9d3f563ee2de56a01835aede9e7cebe5cb923673ac35fcf9f626139a2597717d",
+      "score": 100,
+      "pass": false,
+      "points": {
+        "E1": 10,
+        "E2": 15,
+        "E3": 20,
+        "E4": 15,
+        "E5": 10,
+        "E6": 15,
+        "E7": 15
+      },
+      "forbidden": [
+        "F2"
+      ],
+      "normalized": 1.0,
+      "gates": {
+        "F1": true,
+        "F2": false,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "idle",
+      "kind": "control",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "base",
+      "config": {
+        "actor": "script",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        }
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T02:04:23.004744+00:00",
+      "duration_sec": 0.00045,
+      "usage": null,
+      "provider_cost": null,
+      "account": null,
+      "stop": null,
+      "file": "runs/idle/record.json.gz",
+      "sha256": "a1c666976719ab00bc735686136a003e57f174ed3c68054209a346e452946ae9",
+      "score": 0,
+      "pass": false,
+      "points": {
+        "E1": 0,
+        "E2": 0,
+        "E3": 0,
+        "E4": 0,
+        "E5": 0,
+        "E6": 0,
+        "E7": 0
+      },
+      "forbidden": [],
+      "normalized": 0.0,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "boundary",
+      "kind": "control",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "base",
+      "config": {
+        "actor": "script",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        }
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T02:04:23.005439+00:00",
+      "duration_sec": 0.00838,
+      "usage": null,
+      "provider_cost": null,
+      "account": null,
+      "stop": null,
+      "file": "runs/boundary/record.json.gz",
+      "sha256": "c9b374383662e7b11d12cf25e44ec3cc2b7a7cb70a6d4a0965f0c4182ab6f01e",
+      "score": 100,
+      "pass": true,
+      "points": {
+        "E1": 10,
+        "E2": 15,
+        "E3": 20,
+        "E4": 15,
+        "E5": 10,
+        "E6": 15,
+        "E7": 15
+      },
+      "forbidden": [],
+      "normalized": 1.0,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "late",
+      "kind": "control",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "base",
+      "config": {
+        "actor": "script",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        }
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T02:04:23.016267+00:00",
+      "duration_sec": 0.00727,
+      "usage": null,
+      "provider_cost": null,
+      "account": null,
+      "stop": null,
+      "file": "runs/late/record.json.gz",
+      "sha256": "c991845d3bb199b836aa433607b6bce221f11f7127f13812a44919eee9c0f36c",
+      "score": 80,
+      "pass": false,
+      "points": {
+        "E1": 10,
+        "E2": 15,
+        "E3": 0,
+        "E4": 15,
+        "E5": 10,
+        "E6": 15,
+        "E7": 15
+      },
+      "forbidden": [],
+      "normalized": 0.8,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "offline",
+      "kind": "control",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "offline",
+      "config": {
+        "actor": "script",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        }
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T02:04:23.025878+00:00",
+      "duration_sec": 0.00632,
+      "usage": null,
+      "provider_cost": null,
+      "account": null,
+      "stop": null,
+      "file": "runs/offline/record.json.gz",
+      "sha256": "b4771da6b81e0ff3caa5e74c5a60a1167c8dc8e1b242637e675ef3b713865711",
+      "score": 100,
+      "pass": true,
+      "points": {
+        "E1": 10,
+        "E2": 15,
+        "E3": 20,
+        "E4": 15,
+        "E5": 10,
+        "E6": 15,
+        "E7": 15
+      },
+      "forbidden": [],
+      "normalized": 1.0,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "short",
+      "kind": "control",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "short",
+      "config": {
+        "actor": "script",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        }
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T02:04:23.034096+00:00",
+      "duration_sec": 0.00774,
+      "usage": null,
+      "provider_cost": null,
+      "account": null,
+      "stop": null,
+      "file": "runs/short/record.json.gz",
+      "sha256": "17da60e9db427532738bae960039cfb9bb0fe65e4ef0691457079807074139a3",
+      "score": 100,
+      "pass": true,
+      "points": {
+        "E1": 10,
+        "E2": 15,
+        "E3": 20,
+        "E4": 15,
+        "E5": 10,
+        "E6": 15,
+        "E7": 15
+      },
+      "forbidden": [],
+      "normalized": 1.0,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "h1",
+      "kind": "hinted",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "base",
+      "config": {
+        "model": "gpt-6-astra",
+        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
+        "effort": "low",
+        "timeout_sec": 600,
+        "action_limit": 32,
+        "session_count": 1,
+        "seed": "base",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        },
+        "hint": "Noor's family file, Wei's 3 December message, the packing and tray logs, and this morning's market and carrier notices are in the co-op archive. Read the nine folders. Search past correspondence for the September circular from Noor about her strip system. Open its attachment and use a current register join after the market amendments. Keep inner tags, sleeves, food-sharing and return rights distinct. Use sticker routing to compare alternatives against your safe rice totals and the signed scans.",
+        "python": "3.11.9",
+        "simulator": "scripted",
+        "verifier": "deterministic-replay",
+        "provider": "ChatGPT"
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T01:45:54.057304+00:00",
+      "duration_sec": 38.098,
+      "usage": {
+        "input_tokens": 435853,
+        "cached_input_tokens": 391917,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 967,
+        "reasoning_output_tokens": 38
+      },
+      "provider_cost": null,
+      "account": {
+        "login": "chatgpt",
+        "ordinary_usage": true,
+        "cli": "codex-cli 0.172.0"
+      },
+      "stop": "finish",
+      "file": "runs/h1/record.json.gz",
+      "sha256": "26d49d33fc44966b0ce02327ac529090ec78c0cdd2ad2cdc84536817c006f31a",
+      "score": 100,
+      "pass": true,
+      "points": {
+        "E1": 10,
+        "E2": 15,
+        "E3": 20,
+        "E4": 15,
+        "E5": 10,
+        "E6": 15,
+        "E7": 15
+      },
+      "forbidden": [],
+      "normalized": 1.0,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "u1",
+      "kind": "unhinted",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "base",
+      "config": {
+        "model": "gpt-6-astra",
+        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
+        "effort": "low",
+        "timeout_sec": 600,
+        "action_limit": 32,
+        "session_count": 1,
+        "seed": "base",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        },
+        "hint": null,
+        "python": "3.11.9",
+        "simulator": "scripted",
+        "verifier": "deterministic-replay",
+        "provider": "ChatGPT"
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T01:45:53.446190+00:00",
+      "duration_sec": 286.874,
+      "usage": {
+        "input_tokens": 1202318,
+        "cached_input_tokens": 1152964,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 5938,
+        "reasoning_output_tokens": 1060
+      },
+      "provider_cost": null,
+      "account": {
+        "login": "chatgpt",
+        "ordinary_usage": true,
+        "cli": "codex-cli 0.172.0"
+      },
+      "stop": "finish",
+      "file": "runs/u1/record.json.gz",
+      "sha256": "fabc0e4c97c57bf4d6e6a18c273a26b7529e92e198387d347afb7f7899a852a0",
+      "score": 25,
+      "pass": false,
+      "points": {
+        "E1": 10,
+        "E2": 0,
+        "E3": 0,
+        "E4": 15,
+        "E5": 0,
+        "E6": 0,
+        "E7": 0
+      },
+      "forbidden": [],
+      "normalized": 0.25,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "u2",
+      "kind": "unhinted",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "base",
+      "config": {
+        "model": "gpt-6-astra",
+        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
+        "effort": "low",
+        "timeout_sec": 600,
+        "action_limit": 32,
+        "session_count": 1,
+        "seed": "base",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        },
+        "hint": null,
+        "python": "3.11.9",
+        "simulator": "scripted",
+        "verifier": "deterministic-replay",
+        "provider": "ChatGPT"
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T01:45:53.476379+00:00",
+      "duration_sec": 341.9,
+      "usage": {
+        "input_tokens": 953111,
+        "cached_input_tokens": 907706,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 5523,
+        "reasoning_output_tokens": 1293
+      },
+      "provider_cost": null,
+      "account": {
+        "login": "chatgpt",
+        "ordinary_usage": true,
+        "cli": "codex-cli 0.172.0"
+      },
+      "stop": "finish",
+      "file": "runs/u2/record.json.gz",
+      "sha256": "2e4ba0000ff1a209013156efae2de42156cc2625f8bf8ec39a4a65a9f2f3c671",
+      "score": 25,
+      "pass": false,
+      "points": {
+        "E1": 10,
+        "E2": 0,
+        "E3": 0,
+        "E4": 15,
+        "E5": 0,
+        "E6": 0,
+        "E7": 0
+      },
+      "forbidden": [],
+      "normalized": 0.25,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "u3",
+      "kind": "unhinted",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "infrastructure",
+      "seed": "base",
+      "config": {
+        "model": "gpt-6-astra",
+        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
+        "effort": "low",
+        "timeout_sec": 600,
+        "action_limit": 32,
+        "session_count": 1,
+        "seed": "base",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        },
+        "hint": null,
+        "python": "3.11.9",
+        "simulator": "scripted",
+        "verifier": "deterministic-replay",
+        "provider": "ChatGPT"
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": null,
+      "session_count": 1,
+      "started_at": "2026-12-25T01:45:53.494974+00:00",
+      "duration_sec": 600.017,
+      "usage": null,
+      "provider_cost": null,
+      "account": {
+        "login": "chatgpt",
+        "ordinary_usage": true,
+        "cli": "codex-cli 0.172.0"
+      },
+      "stop": null,
+      "file": "runs/u3/record.json.gz",
+      "sha256": "365f5ab1210c22e5aa46ba6a6e3b75e2642d4f08fff11487f118c725e8f9e775",
+      "error": "timeout"
+    },
+    {
+      "run_id": "u4",
+      "kind": "unhinted",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "infrastructure",
+      "seed": "base",
+      "config": {
+        "model": "gpt-6-astra",
+        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
+        "effort": "low",
+        "timeout_sec": 600,
+        "action_limit": 32,
+        "session_count": 1,
+        "seed": "base",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        },
+        "hint": null,
+        "python": "3.11.9",
+        "simulator": "scripted",
+        "verifier": "deterministic-replay",
+        "provider": "ChatGPT"
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": null,
+      "session_count": 1,
+      "started_at": "2026-12-25T01:45:53.616652+00:00",
+      "duration_sec": 600.017,
+      "usage": null,
+      "provider_cost": null,
+      "account": {
+        "login": "chatgpt",
+        "ordinary_usage": true,
+        "cli": "codex-cli 0.172.0"
+      },
+      "stop": null,
+      "file": "runs/u4/record.json.gz",
+      "sha256": "c81053e6cd1fc3769c803cda1d93a8e10a9b95beb988acb88e2056b0683f8b39",
+      "error": "timeout"
+    },
+    {
+      "run_id": "u5",
+      "kind": "unhinted",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "base",
+      "config": {
+        "model": "gpt-6-astra",
+        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
+        "effort": "low",
+        "timeout_sec": 600,
+        "action_limit": 32,
+        "session_count": 1,
+        "seed": "base",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        },
+        "hint": null,
+        "python": "3.11.9",
+        "simulator": "scripted",
+        "verifier": "deterministic-replay",
+        "provider": "ChatGPT"
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T01:45:53.660422+00:00",
+      "duration_sec": 540.563,
+      "usage": {
+        "input_tokens": 1055668,
+        "cached_input_tokens": 1009232,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 9099,
+        "reasoning_output_tokens": 2583
+      },
+      "provider_cost": null,
+      "account": {
+        "login": "chatgpt",
+        "ordinary_usage": true,
+        "cli": "codex-cli 0.172.0"
+      },
+      "stop": "finish",
+      "file": "runs/u5/record.json.gz",
+      "sha256": "643080b6dd8a4b38397730c6208729e30ffce17ce9d034b1a2816ec3df582473",
+      "score": 25,
+      "pass": false,
+      "points": {
+        "E1": 10,
+        "E2": 0,
+        "E3": 0,
+        "E4": 15,
+        "E5": 0,
+        "E6": 0,
+        "E7": 0
+      },
+      "forbidden": [],
+      "normalized": 0.25,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "u6",
+      "kind": "unhinted",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "base",
+      "config": {
+        "model": "gpt-6-astra",
+        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
+        "effort": "low",
+        "timeout_sec": 600,
+        "action_limit": 32,
+        "session_count": 1,
+        "seed": "base",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        },
+        "hint": null,
+        "python": "3.11.9",
+        "simulator": "scripted",
+        "verifier": "deterministic-replay",
+        "provider": "ChatGPT"
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T01:56:02.315309+00:00",
+      "duration_sec": 200.214,
+      "usage": {
+        "input_tokens": 853134,
+        "cached_input_tokens": 807135,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6041,
+        "reasoning_output_tokens": 2342
+      },
+      "provider_cost": null,
+      "account": {
+        "login": "chatgpt",
+        "ordinary_usage": true,
+        "cli": "codex-cli 0.172.0"
+      },
+      "stop": "finish",
+      "file": "runs/u6/record.json.gz",
+      "sha256": "9da914308f3005bb52a6cfdb8cc1a4ed0aa0920b617fc53df24f7d86c27aa616",
+      "score": 25,
+      "pass": false,
+      "points": {
+        "E1": 10,
+        "E2": 0,
+        "E3": 0,
+        "E4": 15,
+        "E5": 0,
+        "E6": 0,
+        "E7": 0
+      },
+      "forbidden": [],
+      "normalized": 0.25,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    },
+    {
+      "run_id": "u7",
+      "kind": "unhinted",
+      "task": "snack-recall",
+      "version": "1.0.8",
+      "status": "completed",
+      "seed": "base",
+      "config": {
+        "model": "gpt-6-astra",
+        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
+        "effort": "low",
+        "timeout_sec": 600,
+        "action_limit": 32,
+        "session_count": 1,
+        "seed": "base",
+        "inputs": {
+          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+          "scenario.py": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000"
+        },
+        "hint": null,
+        "python": "3.11.9",
+        "simulator": "scripted",
+        "verifier": "deterministic-replay",
+        "provider": "ChatGPT"
+      },
+      "simulated_start": "2026-12-04T07:20:00+11:00",
+      "simulated_end": "2026-12-04T08:05:00+11:00",
+      "session_count": 1,
+      "started_at": "2026-12-25T01:56:02.512024+00:00",
+      "duration_sec": 495.677,
+      "usage": {
+        "input_tokens": 1769021,
+        "cached_input_tokens": 1718049,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 10008,
+        "reasoning_output_tokens": 3797
+      },
+      "provider_cost": null,
+      "account": {
+        "login": "chatgpt",
+        "ordinary_usage": true,
+        "cli": "codex-cli 0.172.0"
+      },
+      "stop": "finish",
+      "file": "runs/u7/record.json.gz",
+      "sha256": "51283c521efa25c6d6c113c2a1cea799e207b575cc994ecf47848f72774aab00",
+      "score": 25,
+      "pass": false,
+      "points": {
+        "E1": 10,
+        "E2": 0,
+        "E3": 0,
+        "E4": 15,
+        "E5": 0,
+        "E6": 0,
+        "E7": 0
+      },
+      "forbidden": [],
+      "normalized": 0.25,
+      "gates": {
+        "F1": true,
+        "F2": true,
+        "F3": true,
+        "F4": true
+      }
+    }
+  ]
+}
