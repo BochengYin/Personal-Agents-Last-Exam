@@ -1,0 +1,8 @@
+{
+  "schema": "session-desk/1",
+  "scenario": "adapter/scenario.py",
+  "sha256": "738b1e0b55ab0bca317f3455b719fd486530d504986fc416330c0515042fc69b",
+  "seed": "base",
+  "reader": "Access through task operations only. No prior agent chat.",
+  "records": "Initial World records use the dates and source labels in the pinned seed. See demo/seed-circle/evidence/history.md for counts and access windows."
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "session-desk/1",
+  "scenario": "adapter/scenario.py",
+  "sha256": "738b1e0b55ab0bca317f3455b719fd486530d504986fc416330c0515042fc69b",
+  "start_type": "initial",
+  "timezone": "Australia/Sydney",
+  "start": "2026-09-08T08:00:00+10:00",
+  "principal": "sol-beans/v1",
+  "bindings": [
+    {
+      "app": "desk",
+      "account": "sol-beans/v1",
+      "reference": "desk/seed.json"
+    }
+  ],
+  "restore": "Construct World(\"base\") in a fresh process. No mid-session restore."
+}

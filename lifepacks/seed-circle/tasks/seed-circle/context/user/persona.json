@@ -1,0 +1,8 @@
+{
+  "schema": "session-desk/1",
+  "scenario": "adapter/scenario.py",
+  "sha256": "738b1e0b55ab0bca317f3455b719fd486530d504986fc416330c0515042fc69b",
+  "id": "sol-beans/v1",
+  "background": "Sol keeps the books for seven Sydney community gardens. This is a new fictional persona, `sol-beans/v1`. Two of the bean strains go back to Gran. She gave the first line to whoever last returned seed and the second to that person's partner. The key register tells the volunteers where to deliver them. Sol has a day job and can only read the handoff after the field crew takes over.\n\nThe [tool library clinic](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/526) and [co-op lot disputes](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/353) also rely on records kept outside an order. Here the grower's identity follows a signed return across two separate allocations. A lost receipt creates a risk of drawing the stock twice.",
+  "communication": "Sol authorizes one nursery draw and a revisable outdoor contract. The signed keeper arrangement follows the people across key changes. Only Sol may receive personal handoff details."
+}

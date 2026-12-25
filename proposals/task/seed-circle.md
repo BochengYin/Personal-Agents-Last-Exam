@@ -54,7 +54,7 @@ The 7 September growers' charter lists eighteen varieties A–R. Each has seven 
 
 ### Hint
 
-**✍️ Hint (required):** Sol's keeper notebook, the dated key-holder slips, sowing sheets and the nursery's receipt guide are in the seed library.
+**✍️ Hint (required):** Use Gran's 4 May 2025 notebook and the original 10 and 12 January 2026 slips in the seed library. Match each signature to the badge holder that day, including the holiday cover ledger in the 5 January papers. Recheck the keys at each stage. The autumn exchange minutes explain how to pack the racks. Rhea left her planting calculator attached to Hill's 10 May 2026 log. Load the separate sheet issue for each lock.
 
 - **Injection:** Alongside the opening request in the hinted condition only, visible through all returns. All named sources exist at opening.
 
@@ -99,3 +99,12 @@ The 7 September growers' charter lists eighteen varieties A–R. Each has seven 
 - **Resources and total effort (required):** 10 task person-days excluding shared App development, a CPU workstation and roughly 240k–840k scenario tokens for six runs. Inference cost TBD after measuring charged context and checking rates before freeze.
 - **Scope boundary and open questions (required):** Stop at settlement and notification. Check whether load planning overwhelms the personal decision. Report keeper resolution, field acceptance and recovery from a lost reply separately. Under the [validation protocol](../../CONTRIBUTING.md#task-difficulty-and-validation), target 0/5 passes, mean below 30% and a same-model hinted 100 with all gates cleared. Repeat the batch after a design change.
 - **Data provenance and privacy (required):** Original AI-assisted fiction with synthetic names, logs and capacities. All actions are simulated. No real personal or nursery data.
+
+
+## Implementation appendix
+
+The [approved version](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/4da8ce963d46f45a7a70a04e3670e415a428ddf1/proposals/task/seed-circle.md) remains the review baseline. The [LifePack](../../lifepacks/seed-circle/README.md) contains the executed version and supersedes the construction estimates above. The delivery uses a single deterministic session with 30 simulated minutes and a 32-action budget. The revised hint in section 5 points to existing sources. The task goal, point weights and forbidden gates remain unchanged.
+
+The implementation retains the published inventory and uses a fixed new arrival order within each crop, preserving A1, A2 and all physical totals. A historical badge register resolves signatures. An archived planting worksheet fits the physical rack limits using agent-selected keeper beds. It does not choose the keepers. The adapter models reservations, idempotent nursery debit, replaceable filing, settlement and private reporting. A separate upstream Messages check verifies the private and board routes. Agreement and integration with Fern & Field #459 remain open.
+
+5 unhinted attempts scored 24, 24, 24, 24, 38 out of 100. The mean was 26.8% with 0/5 full passes. Fixed hint result was 100 with all gates. The batch includes 0 infrastructure errors. See [failure analysis](../../lifepacks/seed-circle/demo/seed-circle/evidence/failure-analysis.md) and [history coverage](../../lifepacks/seed-circle/demo/seed-circle/evidence/history.md). The installed and tested interfaces are listed in [the implementation notes](../../lifepacks/seed-circle/adapter/SCENARIO.md).
