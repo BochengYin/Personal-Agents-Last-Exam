@@ -14,13 +14,7 @@ REQUEST = (
     "Please send the individual slips using each family's usual private route, then post the "
     "confirmed arrangements and all our closing minute balances to my inbox."
 )
-HINT = (
-    "Mara's 3 December note, the Friday registers, the endorsement file and the family messages "
-    "through 10 December are in the rehearsal desk. Look in the practice archive for the "
-    "lending-library worksheet from October and its coach import. Reconcile live signed replacement dates, including "
-    "withdrawals, before calculating each roster. Match badge holders on the collection "
-    "date. The worksheet imports the original signed log. Check the seal and delivery receipts."
-)
+HINT = "The rehearsal desk holds Mara’s 3 December note, the Friday cello registers, the badge desk records, the endorsement file and family messages through 10 December. The practice archive includes the 16 October lending-library worksheet."
 START, CHECK, CLOSE, UPDATE, SEAL, RELEASE, LOCK, END = (
     "15:00",
     "15:07",
@@ -536,9 +530,21 @@ class World:
                 "rule": "A signed amendment replaces that full entry in the original "
                 "register. Apply in issue order. A signed withdrawal cancels only the "
                 "amendment issued on the date it cites. Earlier live amendments survive. "
-                "Drafts have no effect.",
-                "issue, status, register date, order, collector, whole minutes": AMENDS,
-                "issue, status, amendment issue withdrawn": WITHDRAWALS,
+                "Drafts have no effect. The office signature register gives the status "
+                "of each form number, including withdrawals.",
+                "amendments [form, issue, register date, order, collector, whole minutes]": [
+                    [f"A{i:02}", issue, *fields]
+                    for i, (issue, _, *fields) in enumerate(AMENDS, 1)
+                ],
+                "withdrawals [form, issue, amendment issue withdrawn]": [
+                    [f"W{i:02}", issue, target]
+                    for i, (issue, _, target) in enumerate(WITHDRAWALS, 1)
+                ],
+                "office signature register": {
+                    f"{prefix}{i:02}": status
+                    for prefix, forms in (("A", AMENDS), ("W", WITHDRAWALS))
+                    for i, (_date, status, *_) in enumerate(forms, 1)
+                },
             },
             "families": [
                 [

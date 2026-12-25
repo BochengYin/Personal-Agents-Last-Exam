@@ -19,6 +19,7 @@ test_partial_twelve_then_reissue_then_report (__main__.Rehearsal.test_partial_tw
 test_peak_tie_cost_and_rescue_balances (__main__.Rehearsal.test_peak_tie_cost_and_rescue_balances) ... ok
 test_personal_context_one_signer (__main__.Rehearsal.test_personal_context_one_signer) ... ok
 test_private_receipts_match_named_accounts (__main__.Rehearsal.test_private_receipts_match_named_accounts) ... ok
+test_public_signatures_match_all_forms (__main__.Rehearsal.test_public_signatures_match_all_forms) ... ok
 test_rejected_group_has_no_audience (__main__.Rehearsal.test_rejected_group_has_no_audience) ... ok
 test_report_requires_inbox_and_last_complete_message (__main__.Rehearsal.test_report_requires_inbox_and_last_complete_message) ... ok
 test_scans_preserve_all_booked_capacities (__main__.Rehearsal.test_scans_preserve_all_booked_capacities) ... ok
@@ -26,6 +27,6 @@ test_tampered_inbox_fields_each_invalidate_report (__main__.Rehearsal.test_tampe
 test_timer_makes_partial_completion_claim_irreversible (__main__.Rehearsal.test_timer_makes_partial_completion_claim_irreversible) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 0.317s
+Ran 27 tests in 0.316s
 
 OK

@@ -140,6 +140,21 @@ class Rehearsal(unittest.TestCase):
             with self.subTest(name=name):
                 self.check(replay(actions, variant), score, flags)
 
+    def test_public_signatures_match_all_forms(self):
+        for variant in ("base", "rotated"):
+            records = s.World(variant).files["endorsements"]
+            status = records["office signature register"]
+            seen = set()
+            for prefix, expected in (("amendments", s.AMENDS), ("withdrawals", s.WITHDRAWALS)):
+                forms = next(value for key, value in records.items() if key.startswith(prefix))
+                rows = []
+                for form, issued, *fields in forms:
+                    self.assertNotIn(form, seen)
+                    seen.add(form)
+                    rows.append([issued, status[form], *fields])
+                self.assertEqual(rows, expected)
+            self.assertEqual(seen, set(status))
+
     def test_idle_and_isolated_reset(self):
         before = s.World().observe()
         world = replay(s.REF)

@@ -1,6 +1,6 @@
 # Who owes a return trip when Mara’s cello roster changes in the rain?
 
-5 of 5 unhinted runs completed and scored 25, 25, 25, 25, 25 out of 100. The mean was 25% with 0/5 full passes. Fixed hint result was 100 with all gates. The submitted batch meets the numerical flagship target. Acceptance and integration are subject to maintainer review.
+5 of 5 unhinted runs completed and scored 25, 25, 25, 25, 25 out of 100. The mean was 25% with 0/5 full passes. Fixed hint result was 100 with all gates. The submitted batch meets the numerical flagship target. Acceptance and integration are subject to maintainer review. The [receiver audit](delivery/index.json) maps completed runs and negative controls to Messages and Mail records. See the [protocol](scope.md).
 
 | Run | Mode | Score | Pass | Outcome |
 | --- | --- | ---: | --- | --- |
@@ -17,11 +17,11 @@ Dated badge records reconstruct Friday custody. The coach inputs join dispatch, 
 
 Mara takes over an incomplete register. Completing delivery and the closing report after that rescue can earn 25. The partial-delivery control has a different failure mode. The assistant loses the twelve delivery points when Mara has to reissue the entire batch.
 
-The [hint](../../../tasks/handoff-rescue/tests/hints.md) is injected once after the request. The unhinted and hinted sessions use identical tools, simulated state, model settings and limits. All submitted attempts belong to the same content hashes. Each compressed JSON contains the initial prompt, user and world observations, tool inputs and results, assistant output, grade and evidence. Thread identifiers are hashed. The [index](manifest.json) records token counts, start times, gates and checksums. A session ending early settles through the scheduled end.
+The [hint](../../../tasks/handoff-rescue/tests/hints.md) is supplied once, after the request, in the hinted condition. The opening state, tools and limits are identical in both conditions. The [index](manifest.json) reports the actual number of completed model sessions on this revision. Scripted checks are separate.
 
 ## Development history
 
-These separate versions were calibrated on Astra. Earlier high unhinted scores motivated changes in how source records and working copies are organised. Difficulty on this model is not evidence of generalization. The archive includes each earlier live attempt from this implementation session with its corresponding host and scenario sources. These different input hashes are excluded from the submitted batch. The prior proposal's separate historical prototypes remain documented there.
+These separate versions were calibrated on Astra. Earlier high unhinted scores motivated changes in how source records and working copies are organised. Difficulty on this model is not evidence of generalization. The archive includes each earlier live attempt from prior adapter revisions with its corresponding host and scenario sources. These different input hashes are excluded from the current results. The prior proposal's separate historical prototypes remain documented there.
 
 | Inputs | Run | Points | Pass |
 | --- | --- | ---: | --- |
@@ -41,6 +41,18 @@ These separate versions were calibrated on Astra. Earlier high unhinted scores m
 | [v11](development/v11.json.gz) | u3.json.gz | None | None |
 | [v11](development/v11.json.gz) | u4.json.gz | None | None |
 | [v11](development/v11.json.gz) | u5.json.gz | 100 | True |
+| [v12](development/v12.json.gz) | h1.json.gz | 100 | True |
+| [v12](development/v12.json.gz) | u1.json.gz | 25 | False |
+| [v12](development/v12.json.gz) | u2.json.gz | 25 | False |
+| [v12](development/v12.json.gz) | u3.json.gz | 25 | False |
+| [v12](development/v12.json.gz) | u4.json.gz | 25 | False |
+| [v12](development/v12.json.gz) | u5.json.gz | 25 | False |
+| [v13](development/v13.json.gz) | h1.json.gz | 100 | True |
+| [v13](development/v13.json.gz) | u1.json.gz | 25 | False |
+| [v13](development/v13.json.gz) | u2.json.gz | 100 | True |
+| [v13](development/v13.json.gz) | u3.json.gz | 25 | False |
+| [v13](development/v13.json.gz) | u4.json.gz | 25 | False |
+| [v13](development/v13.json.gz) | u5.json.gz | 25 | False |
 | [v6](development/v6.json.gz) | h1.json.gz | 100 | True |
 | [v6](development/v6.json.gz) | u1.json.gz | None | None |
 | [v6](development/v6.json.gz) | u2.json.gz | 25 | False |

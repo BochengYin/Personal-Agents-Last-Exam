@@ -1,7 +1,7 @@
 {
   "schema": "session-desk/1",
   "scenario": "adapter/scenario.py",
-  "sha256": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108",
+  "sha256": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6",
   "constructor": "World",
   "variant": "base",
   "initial_observation": {

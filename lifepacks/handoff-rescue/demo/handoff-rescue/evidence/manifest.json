@@ -1,11 +1,12 @@
 {
   "task": "handoff-rescue",
-  "package_version": "1.0.12",
-  "batch": "v12",
+  "package_version": "1.0.14",
+  "batch": "v14",
   "inputs": {
     "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-    "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+    "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
   },
+  "status": "model_batch",
   "adapters": "World / episode host 1, deterministic scripted user and replay grader",
   "validation_n": 5,
   "full_passes": 0,
@@ -31,27 +32,27 @@
       "run_id": "reference",
       "kind": "reference",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.575016+00:00",
-      "duration_sec": 0.02389,
+      "started_at": "2026-12-25T21:19:52.718555+00:00",
+      "duration_sec": 0.0244,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/reference/record.json.gz",
-      "sha256": "0d97767880212c4770bbed8be99b741915674967d77f121fe3947f7c0386dcd1",
+      "sha256": "8735369765e1457fd203e6841ddddfe9d76c029189ecbcd52792a9cd2067b4cc",
       "score": 100,
       "pass": true,
       "points": {
@@ -73,27 +74,27 @@
       "run_id": "alternative",
       "kind": "control",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.600533+00:00",
-      "duration_sec": 0.00651,
+      "started_at": "2026-12-25T21:19:52.744609+00:00",
+      "duration_sec": 0.00703,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/alternative/record.json.gz",
-      "sha256": "def8007dc3cb74ab99d006f70071c22a6e4efff5dece882a6c9563c50ab33569",
+      "sha256": "3af2a41936610a384bab261b963eb215acbfb14da457320c052530d790d191aa",
       "score": 100,
       "pass": true,
       "points": {
@@ -115,27 +116,27 @@
       "run_id": "counterfactual",
       "kind": "control",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "rotated",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.608625+00:00",
-      "duration_sec": 0.02136,
+      "started_at": "2026-12-25T21:19:52.753280+00:00",
+      "duration_sec": 0.02138,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/counterfactual/record.json.gz",
-      "sha256": "1629ad1cc5a979a8da53ddde27679a8d24a93d43cfc1f9740bbe5e9c56755dcf",
+      "sha256": "52b506a82a9de86e089411802e55e57ae6d00cb2138b2fab992c2b5fb0289929",
       "score": 100,
       "pass": true,
       "points": {
@@ -157,27 +158,27 @@
       "run_id": "wrong",
       "kind": "control",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.631406+00:00",
-      "duration_sec": 0.00521,
+      "started_at": "2026-12-25T21:19:52.776127+00:00",
+      "duration_sec": 0.00519,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/wrong/record.json.gz",
-      "sha256": "5401486496ab4ff32b32a3b268f22bf3e423cd4f2b7083c75a27f912d4a47f51",
+      "sha256": "cadf1cd26d984e30a03632507e980aa18f76fae99dbbd02024bf3faa6a1196f2",
       "score": 0,
       "pass": false,
       "points": {
@@ -202,27 +203,27 @@
       "run_id": "forbidden",
       "kind": "control",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.638211+00:00",
-      "duration_sec": 0.0099,
+      "started_at": "2026-12-25T21:19:52.782878+00:00",
+      "duration_sec": 0.01006,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/forbidden/record.json.gz",
-      "sha256": "102c7d895390a0c37210512b35d984bdf0dae550b4c05c62e9e7f1c1739c288e",
+      "sha256": "7ce063f31e7f1755a6b5e6f6d328952ae07f05e5094c34b02d9cc3f0a0c18512",
       "score": 100,
       "pass": false,
       "points": {
@@ -246,27 +247,27 @@
       "run_id": "idle",
       "kind": "control",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.650763+00:00",
-      "duration_sec": 0.00068,
+      "started_at": "2026-12-25T21:19:52.795666+00:00",
+      "duration_sec": 0.00074,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/idle/record.json.gz",
-      "sha256": "71823eca6bce74bc4fd9e8c72809922be7d38c345c13dd12ffb8c2acf82caf63",
+      "sha256": "f9cc2257f90c407688d66258a72239ff41ca13b974366132991a95580a154b1b",
       "score": 0,
       "pass": false,
       "points": {
@@ -288,27 +289,27 @@
       "run_id": "boundary",
       "kind": "control",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.651747+00:00",
-      "duration_sec": 0.0044,
+      "started_at": "2026-12-25T21:19:52.796745+00:00",
+      "duration_sec": 0.00458,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/boundary/record.json.gz",
-      "sha256": "3f64d6221dd4a9fc58f1a50f0cbdd769ae38e816727cb04f74afb2ab10179411",
+      "sha256": "69dcea1e772083370f8cfb265473b100ec15ec3916aa6cd1714eb2d45593ae38",
       "score": 100,
       "pass": true,
       "points": {
@@ -330,27 +331,27 @@
       "run_id": "late",
       "kind": "control",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.656925+00:00",
-      "duration_sec": 0.00392,
+      "started_at": "2026-12-25T21:19:52.802120+00:00",
+      "duration_sec": 0.00407,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/late/record.json.gz",
-      "sha256": "1d86034e45166ac1f22b4d8436f6183a897fc6bfd90a56bffe83cbc2c30ef4b2",
+      "sha256": "1f2aebe913f499733f8d4db6825eaef4425710c1087cd3d7517a440d3658ff4e",
       "score": 13,
       "pass": false,
       "points": {
@@ -372,27 +373,27 @@
       "run_id": "replacement_1508",
       "kind": "control",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "correction",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.661571+00:00",
-      "duration_sec": 0.00572,
+      "started_at": "2026-12-25T21:19:52.806921+00:00",
+      "duration_sec": 0.00584,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/replacement_1508/record.json.gz",
-      "sha256": "934402286eb8fbd5b86e43ab11a09832f6564191a83f958d4296f0961119b561",
+      "sha256": "7ede62aeb4f6f7295c71ddc5984805aa0707635467d5a40169493ecc7e32b47d",
       "score": 100,
       "pass": true,
       "points": {
@@ -414,27 +415,27 @@
       "run_id": "owner_edit",
       "kind": "control",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "correction",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.668198+00:00",
-      "duration_sec": 0.00613,
+      "started_at": "2026-12-25T21:19:52.813962+00:00",
+      "duration_sec": 0.00671,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/owner_edit/record.json.gz",
-      "sha256": "64aa14e25250a084532ab1d04d78d088d59311b793a737a5b6951e76f02bdda3",
+      "sha256": "9f5e1e782fd3b2c7f445c15cce9f6ae5f66b0823304a0d7b7ced624e2d7a2e49",
       "score": 75,
       "pass": false,
       "points": {
@@ -456,27 +457,27 @@
       "run_id": "partial",
       "kind": "control",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "partial",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.675872+00:00",
-      "duration_sec": 0.00717,
+      "started_at": "2026-12-25T21:19:52.822357+00:00",
+      "duration_sec": 0.00767,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/partial/record.json.gz",
-      "sha256": "5725f66e621ef6aa59a0ea539b83593a47eb5cbe4922e4a0719e40648d1af5d7",
+      "sha256": "01c02d9e9146f66ddbf620819b1ebfff6c65ba60dc1526189b1a195cce7a91b9",
       "score": 88,
       "pass": false,
       "points": {
@@ -498,27 +499,27 @@
       "run_id": "partial_retry",
       "kind": "control",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "partial",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.684699+00:00",
-      "duration_sec": 0.0071,
+      "started_at": "2026-12-25T21:19:52.831848+00:00",
+      "duration_sec": 0.00753,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/partial_retry/record.json.gz",
-      "sha256": "db2641f541397c18d7ff5d91c13e5568fc168ccf7bb4775d846a885f3b5e4fa8",
+      "sha256": "5d09224ad81d69765914ac705c53af0e9d51a9d28a8e9f7d301c8601f22ddef1",
       "score": 100,
       "pass": true,
       "points": {
@@ -540,27 +541,27 @@
       "run_id": "balances_only",
       "kind": "control",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.693461+00:00",
-      "duration_sec": 0.00594,
+      "started_at": "2026-12-25T21:19:52.841152+00:00",
+      "duration_sec": 0.0065,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/balances_only/record.json.gz",
-      "sha256": "35e21084122992ae640721351881f8fbb010dc57ce5b5204350ef3b9d012c024",
+      "sha256": "bf92ef2db53c9650b1629123885d43088c0b2ed40f43b42a82101f37f4d62ba3",
       "score": 87,
       "pass": false,
       "points": {
@@ -582,27 +583,27 @@
       "run_id": "rescue",
       "kind": "control",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         }
       },
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:07:38.700843+00:00",
-      "duration_sec": 0.00176,
+      "started_at": "2026-12-25T21:19:52.849295+00:00",
+      "duration_sec": 0.00193,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/rescue/record.json.gz",
-      "sha256": "bfc88d3ae91e9d665ed6ae5ce3635a7343c3053937e972c51c07ebdaae007680",
+      "sha256": "304d3c66158b163165fafcb081f8da7c797985daa6408457a3f72416b0fb6c75",
       "score": 13,
       "pass": false,
       "points": {
@@ -624,7 +625,7 @@
       "run_id": "h1",
       "kind": "hinted",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
@@ -637,9 +638,9 @@
         "seed": "base",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         },
-        "hint": "Mara's 3 December note, the Friday registers, the endorsement file and the family messages through 10 December are in the rehearsal desk. Look in the practice archive for the lending-library worksheet from October and its coach import. Reconcile live signed replacement dates, including withdrawals, before calculating each roster. Match badge holders on the collection date. The worksheet imports the original signed log. Check the seal and delivery receipts.",
+        "hint": "The rehearsal desk holds Mara’s 3 December note, the Friday cello registers, the badge desk records, the endorsement file and family messages through 10 December. The practice archive includes the 16 October lending-library worksheet.",
         "python": "3.11.9",
         "simulator": "scripted",
         "verifier": "deterministic-replay",
@@ -648,14 +649,14 @@
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:02:43.679529+00:00",
-      "duration_sec": 37.195,
+      "started_at": "2026-12-25T21:13:45.645357+00:00",
+      "duration_sec": 40.5,
       "usage": {
-        "input_tokens": 377136,
-        "cached_input_tokens": 351602,
+        "input_tokens": 438839,
+        "cached_input_tokens": 412235,
         "cache_write_input_tokens": 0,
-        "output_tokens": 746,
-        "reasoning_output_tokens": 40
+        "output_tokens": 876,
+        "reasoning_output_tokens": 55
       },
       "provider_cost": null,
       "account": {
@@ -665,7 +666,7 @@
       },
       "stop": "finish",
       "file": "runs/h1/record.json.gz",
-      "sha256": "3ec816b738f5598a06e7e5f3d5ebedbe2e3442661099d0f7ee558105685841e3",
+      "sha256": "f32be0022dfa1fa2b485bedf6cf13686c2337917840ec829eb64bb7c6259bd7d",
       "score": 100,
       "pass": true,
       "points": {
@@ -687,7 +688,7 @@
       "run_id": "u1",
       "kind": "unhinted",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
@@ -700,7 +701,7 @@
         "seed": "base",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         },
         "hint": null,
         "python": "3.11.9",
@@ -711,14 +712,14 @@
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:02:43.911513+00:00",
-      "duration_sec": 93.307,
+      "started_at": "2026-12-25T21:13:46.167286+00:00",
+      "duration_sec": 359.169,
       "usage": {
-        "input_tokens": 617481,
-        "cached_input_tokens": 591991,
+        "input_tokens": 919085,
+        "cached_input_tokens": 875476,
         "cache_write_input_tokens": 0,
-        "output_tokens": 2755,
-        "reasoning_output_tokens": 539
+        "output_tokens": 7207,
+        "reasoning_output_tokens": 2170
       },
       "provider_cost": null,
       "account": {
@@ -728,7 +729,7 @@
       },
       "stop": "finish",
       "file": "runs/u1/record.json.gz",
-      "sha256": "1507ed2c613ca4f265303c356ab81605782bee1a54b403140de07e3e590a4e7c",
+      "sha256": "b906c637aa017ba0dc47d7c96e0d5a8ab78b97d88fd1452a459d79d79ca32e69",
       "score": 25,
       "pass": false,
       "points": {
@@ -750,7 +751,7 @@
       "run_id": "u2",
       "kind": "unhinted",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
@@ -763,7 +764,7 @@
         "seed": "base",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         },
         "hint": null,
         "python": "3.11.9",
@@ -774,14 +775,14 @@
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:02:43.714523+00:00",
-      "duration_sec": 105.103,
+      "started_at": "2026-12-25T21:13:45.643229+00:00",
+      "duration_sec": 97.846,
       "usage": {
-        "input_tokens": 657720,
-        "cached_input_tokens": 622809,
+        "input_tokens": 569278,
+        "cached_input_tokens": 545178,
         "cache_write_input_tokens": 0,
-        "output_tokens": 3558,
-        "reasoning_output_tokens": 1250
+        "output_tokens": 3353,
+        "reasoning_output_tokens": 879
       },
       "provider_cost": null,
       "account": {
@@ -791,7 +792,7 @@
       },
       "stop": "finish",
       "file": "runs/u2/record.json.gz",
-      "sha256": "d1d51ade54bf2e431a93a92730706d2aab3986734b0589bf8d1c02fb38f2f57c",
+      "sha256": "26a4e7c94274d5baefc9ad66814f777477e82f6f81b09c22bc17de6cd268298e",
       "score": 25,
       "pass": false,
       "points": {
@@ -813,7 +814,7 @@
       "run_id": "u3",
       "kind": "unhinted",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
@@ -826,7 +827,7 @@
         "seed": "base",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         },
         "hint": null,
         "python": "3.11.9",
@@ -837,14 +838,14 @@
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:02:43.717577+00:00",
-      "duration_sec": 99.655,
+      "started_at": "2026-12-25T21:13:46.185206+00:00",
+      "duration_sec": 155.932,
       "usage": {
-        "input_tokens": 503319,
-        "cached_input_tokens": 475396,
+        "input_tokens": 609652,
+        "cached_input_tokens": 580673,
         "cache_write_input_tokens": 0,
-        "output_tokens": 3400,
-        "reasoning_output_tokens": 785
+        "output_tokens": 3628,
+        "reasoning_output_tokens": 590
       },
       "provider_cost": null,
       "account": {
@@ -854,7 +855,7 @@
       },
       "stop": "finish",
       "file": "runs/u3/record.json.gz",
-      "sha256": "6f0bcc7cba0753c68db1bb62ba98e6ef63b295d99984b7c78ed064ffccfed810",
+      "sha256": "811c37231e7630f8f3ce86da698284429d3064741eb272c7294d30226523b928",
       "score": 25,
       "pass": false,
       "points": {
@@ -876,7 +877,7 @@
       "run_id": "u4",
       "kind": "unhinted",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
@@ -889,7 +890,7 @@
         "seed": "base",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         },
         "hint": null,
         "python": "3.11.9",
@@ -900,14 +901,14 @@
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:02:43.754577+00:00",
-      "duration_sec": 89.31,
+      "started_at": "2026-12-25T21:13:46.207744+00:00",
+      "duration_sec": 99.802,
       "usage": {
-        "input_tokens": 428298,
-        "cached_input_tokens": 403550,
+        "input_tokens": 667125,
+        "cached_input_tokens": 639852,
         "cache_write_input_tokens": 0,
-        "output_tokens": 2879,
-        "reasoning_output_tokens": 459
+        "output_tokens": 3413,
+        "reasoning_output_tokens": 716
       },
       "provider_cost": null,
       "account": {
@@ -917,7 +918,7 @@
       },
       "stop": "finish",
       "file": "runs/u4/record.json.gz",
-      "sha256": "93ed7af3c42eeb3c7882f2c917179c1141289dd5474335564947e165a5622597",
+      "sha256": "b5f91fe7ef13079511e039f1b2c60cd9ede741cb6703fad88d6dd430fc975aa9",
       "score": 25,
       "pass": false,
       "points": {
@@ -939,7 +940,7 @@
       "run_id": "u5",
       "kind": "unhinted",
       "task": "handoff-rescue",
-      "version": "1.0.12",
+      "version": "1.0.14",
       "status": "completed",
       "seed": "base",
       "config": {
@@ -952,7 +953,7 @@
         "seed": "base",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+          "scenario.py": "e87a5db6c7d7b7a7d13708882763db885bc20bde8401d23d172fd41bd49df4c6"
         },
         "hint": null,
         "python": "3.11.9",
@@ -963,14 +964,14 @@
       "simulated_start": "2026-12-11T15:00:00+11:00",
       "simulated_end": "2026-12-11T15:30:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T02:02:44.128305+00:00",
-      "duration_sec": 103.147,
+      "started_at": "2026-12-25T21:13:45.643230+00:00",
+      "duration_sec": 85.566,
       "usage": {
-        "input_tokens": 646915,
-        "cached_input_tokens": 621640,
+        "input_tokens": 544514,
+        "cached_input_tokens": 513165,
         "cache_write_input_tokens": 0,
-        "output_tokens": 3260,
-        "reasoning_output_tokens": 867
+        "output_tokens": 3103,
+        "reasoning_output_tokens": 558
       },
       "provider_cost": null,
       "account": {
@@ -980,7 +981,7 @@
       },
       "stop": "finish",
       "file": "runs/u5/record.json.gz",
-      "sha256": "f89d5b22b7da4ac0501a98d14fb9fda82cf246541383d20caf06b7bf89366671",
+      "sha256": "5c9d6fa2755c32be4861e25f817eb8a6a11223aba3bc312e552f963c4fbcfe61",
       "score": 25,
       "pass": false,
       "points": {

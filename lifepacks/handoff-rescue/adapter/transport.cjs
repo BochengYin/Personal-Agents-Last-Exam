@@ -38,6 +38,13 @@ print(json.dumps(dict(batches=e["batches"], reports=[r for r in e["ledger"] if r
 `;
 const input = JSON.parse(variant ? execFileSync('python3',['-B','-c',extract,variant],{cwd:__dirname})
                                 : fs.readFileSync(0, 'utf8'));
+// A trace is bound to the SHA-256 of one archived episode. Give the router a
+// separate run even when two agents issued identical delivery instructions.
+const trace = input.trace;
+if (trace) {
+  assert.match(trace.sha256,/^[0-9a-f]{64}$/);
+  assert.ok(Array.isArray(input.events));
+}
 const hash = obj => crypto.createHash('sha256').update(JSON.stringify(obj)).digest('hex');
 const run = 'handoff-' + hash(input).slice(0, 20);
 const people = ['Inez','Robin','Noor','Sam','Jo','Lee','Ari','Kim','Val','Bea'];
@@ -103,11 +110,11 @@ async function instance(app, name, dir, sending) {
   assert.equal(reset.status,'ready',JSON.stringify(reset));
   const agent = await create('agent');
   const snapshot = () => infra.call('env.snapshot');
-  async function write(tool, args) {
-    const result = await agent.call(tool,{
-      ...args, expected_version:(await snapshot()).version, request_id:next()
-    });
+  async function write(tool, args, log) {
+    const request = {...args, expected_version:(await snapshot()).version, request_id:next()};
+    const result = await agent.call(tool,request);
     assert.equal(result.status,'committed',JSON.stringify(result));
+    if (log) Object.assign(log,{tool,request,result});
     return result.id;
   }
   async function advance(at) {
@@ -174,12 +181,13 @@ async function main() {
     await Promise.all([...target.bridges.values()].map(close));
     await target.service.close();
   }
-  for (const batch of input.batches) {
+  if (trace) proof.trace = trace;
+  async function deliverBatch(batch) {
     const {actor,at,receipts} = batch;
     assert.ok(actors.includes(actor));
     const src = (await box('messages',actor,true)).service;
     await src.advance(at);
-    const seen = new Set(), stops = [], ids = [], readback = [];
+    const seen = new Set(), stops = [], ids = [], readback = [], deliveries = [];
     for (const envelope of [...receipts,...(batch.denied || [])]) {
       const slip = envelope.body || envelope;
       if (envelope.body) {
@@ -194,14 +202,22 @@ async function main() {
       const dst = await box('messages',to);
       await dst.service.advance(at);
       const conversation_id = actor + '-' + thread(slip);
-      const id = await src.write('messages.send',{conversation_id,text:JSON.stringify(slip)});
+      const local = {};
+      const id = await src.write('messages.send',{conversation_id,text:JSON.stringify(slip)},local);
       const {message} = await src.agent.call('messages.outbound',{
         id,conversation_id,recipient_account_id:account('messages',to)
       });
       assert.equal(message.data.source_object.object_id,id);
-      const send = r => r.call('router.publish',{request_id:next(),message});
+      const attempts = [];
+      const send = async r => {
+        const request_id = next();
+        const reply = await r.call('router.publish',{request_id,message});
+        attempts.push({request_id,status:reply.status,code:reply.code,
+          event_id:reply.event_id,duplicate:!!reply.duplicate});
+        return reply;
+      };
       const rejected = batch.denied?.includes(envelope);
-      if (rejected || (seen.size===12 && !proof.controls.denied)) {
+      if (rejected || (!trace && seen.size===12 && !proof.controls.denied)) {
         const deny = await router(dst.dir,'messages',actor,to,false);
         const before = await dst.service.snapshot();
         const rejection = await send(deny);
@@ -214,7 +230,13 @@ async function main() {
         proof.controls.denied_source = id;
         proof.controls.partial_unique = seen.size;
         await close(deny);
-        if (rejected) continue;
+        if (rejected) {
+          assert.equal(rejection.status,'rejected');
+          deliveries.push({source:message.data.source_object, local, message, attempts,
+            account:account('messages',to),receiver_version:before.version,
+            status:rejection.status,code:rejection.code,version_unchanged:true});
+          continue;
+        }
       }
       const channel = await bridge(dst,'messages',actor,to);
       const receipt = await send(channel);
@@ -236,6 +258,11 @@ async function main() {
       assert.deepEqual(conversation.participant_ids,[person(actor),person(to)]);
       const body = JSON.parse(item.text);
       assert.deepEqual(body,slip);
+      if (trace) deliveries.push({
+        source:message.data.source_object,local,message,attempts,wire:{id:message.id,source:message.source},
+        status:receipt.status,receipt,retry_event:retry.event_id,
+        receiver:item,participants:conversation.participant_ids
+      });
       readback.push(body);
       seen.add(item.account_id);
       ids.push([item.account_id, id, item.id]);
@@ -245,18 +272,19 @@ async function main() {
     const complete = seen.size===13 && receipts.length===13 && covers85;
     proof.batches.push({actor,at,committed:ids.length,distinct:seen.size,stops:stops.length,
       covers85,complete,readback_sha256:hash(readback),account_source_event:ids,
-      deduplicated_retries:ids.length});
+      deduplicated_retries:ids.length,...(trace ? {position:batch.position,deliveries}: {})});
   }
-  for (const report of input.reports) {
+  async function deliverMail(report, position) {
     const {actor,at} = report;
     const src = (await box('mail',actor,true)).service;
     const dst = await box('mail','Mara');
     await src.advance(at);
     await dst.service.advance(at);
     const recipient = {account_id:account('mail','Mara'),address:address('Mara')};
+    const draft = {};
     const id = await src.write('mail.draft.create',{
       to:[recipient.address], subject:'Cello arrangements',body:JSON.stringify(report)
-    });
+    },draft);
     const channel = await bridge(dst,'mail',actor,'Mara');
     const outgoing = await publisher.send({
       agent:src.agent,router:channel,messageId:id,requestId:next(),sourceAccount:account('mail',actor),recipient
@@ -266,10 +294,32 @@ async function main() {
     assert.equal(message.account_id,recipient.account_id);
     assert.equal(message.from,address(actor));
     assert.equal(message.received_at,at);
+    assert.equal(message.id,outgoing.result.event_id);
+    assert.equal(message.thread_id,outgoing.message.id);
+    assert.equal(message.folder,'inbox');
+    assert.deepEqual(message.to,[recipient.address]);
     assert.deepEqual(JSON.parse(message.body),report);
     proof.reports.push({actor,at,account:message.account_id,event_id:message.id,source_id:id,
-      readback_sha256:hash(JSON.parse(message.body))});
+      readback_sha256:hash(JSON.parse(message.body)),
+      ...(trace ? {position,source:outgoing.message.data.source_object,draft,
+        local:outgoing.local,message:outgoing.message,request_id:outgoing.request_id,
+        wire:{id:outgoing.message.id,source:outgoing.message.source},
+        receipt:outgoing.result,receiver:message}: {})});
   }
+  if (trace) {
+    // Notes and closing reports may precede a second dispatch at the same
+    // virtual minute. Process them in ledger order, even for failed attempts.
+    let last = -1;
+    for (const event of input.events) {
+      assert.ok(Number.isInteger(event.position) && event.position > last);
+      last = event.position;
+      if (event.mail) await deliverMail(event.mail,event.position);
+      else await deliverBatch(event);
+    }
+    return proof;
+  }
+  for (const batch of input.batches) await deliverBatch(batch);
+  for (const report of input.reports) await deliverMail(report);
   // A separate, explicitly marked synthetic disclosure control follows all assessed
   // actions. This extra post is absent from the receipt counts and has no task credit.
   if (input.batches.length) {
