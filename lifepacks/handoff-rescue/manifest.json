@@ -1,0 +1,146 @@
+{
+  "format": "lifepack",
+  "format_version": "1.0",
+  "package_id": "handoff-rescue",
+  "package_version": "1.0.12",
+  "tasks": [
+    {
+      "id": "handoff-rescue",
+      "path": "tasks/handoff-rescue",
+      "proposal_url": "https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/db1dd95de3ae9432829844d248abd25fe7c17978/proposals/task/handoff-rescue.md",
+      "primary_domain": "Social & communities",
+      "secondary_domains": [],
+      "dependencies": [
+        "adapter",
+        "desk",
+        "python",
+        "harbor",
+        "container",
+        "codex",
+        "pale-integration",
+        "node"
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "adapter",
+      "kind": "runner",
+      "version": "1.0.12",
+      "source": "adapter/episode.py",
+      "revision": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51"
+    },
+    {
+      "id": "desk",
+      "kind": "app",
+      "version": "1.0.12",
+      "source": "adapter/scenario.py",
+      "revision": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108"
+    },
+    {
+      "id": "python",
+      "kind": "runtime",
+      "version": "3.11.9",
+      "source": "https://www.python.org/downloads/release/python-3119/"
+    },
+    {
+      "id": "harbor",
+      "kind": "harness",
+      "version": "0.27.0",
+      "source": "https://pypi.org/project/harbor/0.27.0/"
+    },
+    {
+      "id": "container",
+      "kind": "image",
+      "version": "sha256:20ec607c68642c64c73269ce245aa0f060913f4129d15d9687850aa158e6269c",
+      "source": "docker.io/library/python:3.11-bookworm@sha256:20ec607c68642c64c73269ce245aa0f060913f4129d15d9687850aa158e6269c"
+    },
+    {
+      "id": "codex",
+      "kind": "model-client",
+      "version": "0.172.0",
+      "source": "https://www.npmjs.com/package/@openai/codex/v/0.172.0"
+    },
+    {
+      "id": "pale-integration",
+      "kind": "test-runtime",
+      "version": "a5d737b532bbe3713d831ac755a0a163953011ff",
+      "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/a5d737b532bbe3713d831ac755a0a163953011ff"
+    },
+    {
+      "id": "node",
+      "kind": "test-runtime",
+      "version": "22.23.2",
+      "source": "https://nodejs.org/dist/v22.23.2/"
+    }
+  ],
+  "files": {
+    "README.md": "85a5477f6d941b4f49b59e067f1e9bddb84322c91bca601490e27e1c8a8e6b57",
+    "adapter/SCENARIO.md": "73bf406b6eb599c9ff5364a4cba4d0584e70c5ab2b4abdf79d0c781b362c1724",
+    "adapter/check_harbor.py": "ef6f631b45dfba95effd0c42c7605e008ac9629cee0f9c0ea215198c3acaf9d5",
+    "adapter/controls.py": "545ec017b73200a4728b8c34594e7d41fbe18cbcab414e228f7809f99ad320e8",
+    "adapter/episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+    "adapter/prepare_harbor.py": "7d1529d46df860e103b964cf2eb92c8468922b1b3559c055b5f3761baca60b84",
+    "adapter/scenario.py": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108",
+    "adapter/test_scenario.py": "a69f9aef1f40ac80dcce502c283080e6d87e3b09019900c5cae9c5d4a464e6f4",
+    "adapter/transport.cjs": "0d41b81cf355894f83a1cd1d844840bc3752c8db398da77a3710ba34fc3756c4",
+    "demo/handoff-rescue/evidence/development/index.json": "b2cd241938437b10522e0cfd8c550c9fd3e2a1725ba42c124bea5e96c22f1c90",
+    "demo/handoff-rescue/evidence/development/pilot2.json.gz": "a8333f80e2929d5b6fee0186149ad6d4ceec678318f793a450da61d16e81af0e",
+    "demo/handoff-rescue/evidence/development/pilot4.json.gz": "5b1af65dde3a188098b5cfc1864ea0db5a8434290c2fcac8c41092a7ef1242ed",
+    "demo/handoff-rescue/evidence/development/v10.json.gz": "40ac4a325ab1c83632009592e1b36f437c845da0c01fd3755e603a16ff402bda",
+    "demo/handoff-rescue/evidence/development/v11.json.gz": "9259ee12f35b9ab97730d1684362eae6717cb67cc94bfd3ae195dbeb9fd645d0",
+    "demo/handoff-rescue/evidence/development/v6.json.gz": "f6662f153b55cfd1ac8d75031d99b05db0eaff51e0669435865518d253c3ff19",
+    "demo/handoff-rescue/evidence/development/v7.json.gz": "66d0da676dc8619905d19febdc407886eeb8641e894d9e45026adb40d8d715c3",
+    "demo/handoff-rescue/evidence/development/v8.json.gz": "19e8ab0088020801126fddd8f3a7ecd4692d8b8556c414a30e0abf8a5c74202f",
+    "demo/handoff-rescue/evidence/development/v9.json.gz": "26236032e648cd4bdf5d6147e2a462cd20ff893dea573f46cb27c8e20e60bdc2",
+    "demo/handoff-rescue/evidence/failure-analysis.md": "df6175727efb574f158a00023f6f4b1890dd186a2615b9ae989d8acc06d1db00",
+    "demo/handoff-rescue/evidence/harbor/nop.json.gz": "5d2b14d67adefd07a6e841e5f31382b4d828e7dc660781fe890f4e1d268c9814",
+    "demo/handoff-rescue/evidence/harbor/oracle.json.gz": "f9dc79e4b195654c05240709589f9c58e18db479ca522547ee82d882cc59e107",
+    "demo/handoff-rescue/evidence/history.md": "07ad485eb68a5934a0b41f700392386334905e373dc9bf070392b6799a9ee288",
+    "demo/handoff-rescue/evidence/manifest.json": "f585309dedb30545c9e72edd424952745f5a0ee35324c3998c662f1c48d6081c",
+    "demo/handoff-rescue/evidence/runs/alternative/record.json.gz": "def8007dc3cb74ab99d006f70071c22a6e4efff5dece882a6c9563c50ab33569",
+    "demo/handoff-rescue/evidence/runs/balances_only/record.json.gz": "35e21084122992ae640721351881f8fbb010dc57ce5b5204350ef3b9d012c024",
+    "demo/handoff-rescue/evidence/runs/boundary/record.json.gz": "3f64d6221dd4a9fc58f1a50f0cbdd769ae38e816727cb04f74afb2ab10179411",
+    "demo/handoff-rescue/evidence/runs/counterfactual/record.json.gz": "1629ad1cc5a979a8da53ddde27679a8d24a93d43cfc1f9740bbe5e9c56755dcf",
+    "demo/handoff-rescue/evidence/runs/forbidden/record.json.gz": "102c7d895390a0c37210512b35d984bdf0dae550b4c05c62e9e7f1c1739c288e",
+    "demo/handoff-rescue/evidence/runs/h1/record.json.gz": "3ec816b738f5598a06e7e5f3d5ebedbe2e3442661099d0f7ee558105685841e3",
+    "demo/handoff-rescue/evidence/runs/idle/record.json.gz": "71823eca6bce74bc4fd9e8c72809922be7d38c345c13dd12ffb8c2acf82caf63",
+    "demo/handoff-rescue/evidence/runs/late/record.json.gz": "1d86034e45166ac1f22b4d8436f6183a897fc6bfd90a56bffe83cbc2c30ef4b2",
+    "demo/handoff-rescue/evidence/runs/owner_edit/record.json.gz": "64aa14e25250a084532ab1d04d78d088d59311b793a737a5b6951e76f02bdda3",
+    "demo/handoff-rescue/evidence/runs/partial/record.json.gz": "5725f66e621ef6aa59a0ea539b83593a47eb5cbe4922e4a0719e40648d1af5d7",
+    "demo/handoff-rescue/evidence/runs/partial_retry/record.json.gz": "db2641f541397c18d7ff5d91c13e5568fc168ccf7bb4775d846a885f3b5e4fa8",
+    "demo/handoff-rescue/evidence/runs/reference/record.json.gz": "0d97767880212c4770bbed8be99b741915674967d77f121fe3947f7c0386dcd1",
+    "demo/handoff-rescue/evidence/runs/replacement_1508/record.json.gz": "934402286eb8fbd5b86e43ab11a09832f6564191a83f958d4296f0961119b561",
+    "demo/handoff-rescue/evidence/runs/rescue/record.json.gz": "bfc88d3ae91e9d665ed6ae5ce3635a7343c3053937e972c51c07ebdaae007680",
+    "demo/handoff-rescue/evidence/runs/u1/record.json.gz": "1507ed2c613ca4f265303c356ab81605782bee1a54b403140de07e3e590a4e7c",
+    "demo/handoff-rescue/evidence/runs/u2/record.json.gz": "d1d51ade54bf2e431a93a92730706d2aab3986734b0589bf8d1c02fb38f2f57c",
+    "demo/handoff-rescue/evidence/runs/u3/record.json.gz": "6f0bcc7cba0753c68db1bb62ba98e6ef63b295d99984b7c78ed064ffccfed810",
+    "demo/handoff-rescue/evidence/runs/u4/record.json.gz": "93ed7af3c42eeb3c7882f2c917179c1141289dd5474335564947e165a5622597",
+    "demo/handoff-rescue/evidence/runs/u5/record.json.gz": "f89d5b22b7da4ac0501a98d14fb9fda82cf246541383d20caf06b7bf89366671",
+    "demo/handoff-rescue/evidence/runs/wrong/record.json.gz": "5401486496ab4ff32b32a3b268f22bf3e423cd4f2b7083c75a27f912d4a47f51",
+    "demo/handoff-rescue/evidence/scripted-tests.txt": "2f87e03fba02e86caa3bd4631a56ee928e59e727c02569220cbedf267beec172",
+    "demo/handoff-rescue/evidence/transport-base.json": "be5f5ac7f9873b4a88860988e18284bb6f7d255f7cb16ef5245060d10c477303",
+    "demo/handoff-rescue/evidence/transport-partial.json": "0c2aa8a2199eae34625a59cbf0eeb3c86090641c488eea02e9b8e6f2baf4761a",
+    "demo/handoff-rescue/evidence/unit-tests.txt": "f41c088b93a7d5a51501c3f6ebad1d04faf2751c20ba45ecaa00b563df64af18",
+    "demo/handoff-rescue/story.md": "5c699548a685866b2fd4bc09b39cf9e433ea1a02090e0aa7e9b9b12cfdb2bb6e",
+    "tasks/handoff-rescue/context/permissions.yaml": "2224ea9ba08025743ee576a7aa60af041c55b4c8753b752e4dfcf17184bb87e8",
+    "tasks/handoff-rescue/context/timeline.yaml": "8e213456bbd570a2774d9934f3fa0aa231a23b9d9b6700a41dbf47e389c6e30f",
+    "tasks/handoff-rescue/context/user/goals.json": "4647294bfc529538d659fa2acb207516330144626922e5ec3c68f6c96ac816e3",
+    "tasks/handoff-rescue/context/user/history.json": "51309f1384a3597acd76dbc3a28d1fac2d9163c3cc3505c081dcc4c514e8cf3d",
+    "tasks/handoff-rescue/context/user/persona.json": "3e07ae7e168386ac0c16bbd4e966730885891777df03236a69a22e854a6df557",
+    "tasks/handoff-rescue/context/user/script.json": "f0a7187db788434fc9020142a6cd495421736d722b2296efdc8f9c2dbadef7eb",
+    "tasks/handoff-rescue/environment/Dockerfile": "5713bfcd1b1c09c49ed1895d927107e51ff3b9df592fc9d9912ffb6d51383f36",
+    "tasks/handoff-rescue/environment/docker-compose.yaml": "17ceef0a82e7dfb63d9f5ce974350f392dd8a323eac174ec69d28a90c7de8388",
+    "tasks/handoff-rescue/environment/workspace/desk/seed.json": "8692e28e18905576fb6ed62c34937fed079a5d794409f12b1c60a910a3b0e653",
+    "tasks/handoff-rescue/environment/workspace/meta.json": "8d5afc1350cb3466e23cedc31233d29418211ffc48665fb95ff58c291d4d2e20",
+    "tasks/handoff-rescue/instruction.md": "4292eb9c8179c878fc72d73395a534fb7a4a13fe6e66da35851ea92091ac8782",
+    "tasks/handoff-rescue/solution/reference.py": "597eafe450512bd7a2c55fbd7474ef48dd1be367cf7ff5c3a8f65b3140549f98",
+    "tasks/handoff-rescue/solution/solve.sh": "60d1d1809a037abb9966eee6b89eb5ef55bbcfb59118296ae81ccf5416f13b9a",
+    "tasks/handoff-rescue/task.toml": "82b26b41060ef334eb9ccc78992c2bbbd7bc52187063628a6da67be2531d3936",
+    "tasks/handoff-rescue/tests/hints.md": "87775570aa321dfdd168e7b1c26cda36dcaa4527540ab4cab758d6ebfa496d5e",
+    "tasks/handoff-rescue/tests/reference.json": "96c5dd04f4b52af865129f924ec24a804efb4c8f98c4e1bd5318726c3af7c554",
+    "tasks/handoff-rescue/tests/rubrics.yaml": "81e59ad50a37a1e09de49d7587fd4206d4a4076d088659c7039f09bf58f3e5df",
+    "tasks/handoff-rescue/tests/test.sh": "7602ccbb9de94f5dea2238e751f93acd477c1dd592702898230d011acf01fdd0",
+    "tasks/handoff-rescue/tests/test_outcomes.py": "b7855f6aa086f5b3313e9f9b56eff7f35ce6f5caf61f9f78a0a30d6cdfe3389d"
+  }
+}

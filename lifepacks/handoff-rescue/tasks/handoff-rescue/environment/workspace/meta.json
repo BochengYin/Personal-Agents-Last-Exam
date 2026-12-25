@@ -1,0 +1,17 @@
+{
+  "schema": "session-desk/1",
+  "scenario": "adapter/scenario.py",
+  "sha256": "94a1ff222d0695071e11d24528c64016e151f7bd6aaae137c750756599ba4108",
+  "start_type": "initial",
+  "timezone": "Australia/Sydney",
+  "start": "2026-12-11T15:00:00+11:00",
+  "principal": "mara-cello/v1",
+  "bindings": [
+    {
+      "app": "desk",
+      "account": "mara-cello/v1",
+      "reference": "desk/seed.json"
+    }
+  ],
+  "restore": "Construct World(\"base\") in a fresh process. No mid-session restore."
+}

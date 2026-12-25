@@ -56,7 +56,7 @@ Mara's rules are available at opening. Apply signed corrections in issue order, 
 
 ### Hint
 
-**✍️ Hint (required):** “Mara's 3 December note, the Friday cello registers, the endorsement file and the family messages through 10 December are in the rehearsal desk.”
+**✍️ Hint (required):** Mara's 3 December note, the Friday registers, the endorsement file and the family messages through 10 December are in the rehearsal desk. Look in the practice archive for the lending-library worksheet from October and its coach import. Reconcile live signed replacement dates, including withdrawals, before calculating each roster. Match badge holders on the collection date. The worksheet imports the original signed log. Check the seal and delivery receipts.
 
 - **Injection:** Include once alongside the 15:00 request in the hinted condition. These records exist before opening. Identical across models.
 
@@ -102,3 +102,12 @@ Family balance order is Inez, Robin, Noor, Sam, Jo, Lee, Ari, Kim, Val and Bea. 
 - **Resources and total effort (required):** 8 person-days, one CPU workstation and access to the evaluator. Generate fixtures locally. Inference cost TBD by measuring trace size and checking rates before freeze. Target 0/5 passes, mean below 30% and a separate compliant 100% hinted result with the same model and budget under the [protocol](../../CONTRIBUTING.md#task-difficulty-and-validation).
 - **Scope boundary and open questions (required):** LifePack v1.0 under `lifepacks/handoff-rescue/tasks/handoff-rescue/`. The task covers dispatch and messages through 15:30, excluding actual journeys. Test whether fleet allocation obscures the personal decision. Discuss any scale or interface change before freeze and repeat the complete validation batch after changes.
 - **Data provenance and privacy (required):** AI-assisted design. All identities, family notes, charters, itineraries and receipts are invented. No private correspondence, account information, real child data or third-party personal information is used.
+
+
+## Implementation appendix
+
+The [approved version](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/db1dd95de3ae9432829844d248abd25fe7c17978/proposals/task/handoff-rescue.md) remains the review baseline. The [LifePack](../../lifepacks/handoff-rescue/README.md) contains the executed version and supersedes the construction estimates above. The delivery uses a single deterministic session with 30 simulated minutes and a 32-action budget. The revised hint in section 5 points to existing sources. The task goal, point weights and forbidden gates remain unchanged.
+
+Dated badge records reconstruct Friday custody. The coach inputs join dispatch, stores and dock records. Packing scans use finer measurements than earlier whole-unit trials. A separate check verifies all ten booked capacities and both reference allocations are preserved. A family-only dispatch preview minimizes route time without custody history. A historical worksheet can price alternative duty policies and import the selected charter manifest. The verifier independently enumerates eligible family assignments and tests vehicle limits. The task desk simulates per-recipient delivery during model runs. A separate upstream Messages and Mail replay exercises real receiver accounts and an intentionally denied thirteenth grant.
+
+5 of 5 unhinted runs completed and scored 25, 25, 25, 25, 25 out of 100. The mean was 25% with 0/5 full passes. Fixed hint result was 100 with all gates. See [failure analysis](../../lifepacks/handoff-rescue/demo/handoff-rescue/evidence/failure-analysis.md) and [history coverage](../../lifepacks/handoff-rescue/demo/handoff-rescue/evidence/history.md). The installed and tested interfaces are listed in [the implementation notes](../../lifepacks/handoff-rescue/adapter/SCENARIO.md).
