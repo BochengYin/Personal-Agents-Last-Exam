@@ -21,6 +21,6 @@ test_signed_paperwork_is_searchable_without_hint (__main__.Projection.test_signe
 test_staff_only (__main__.Projection.test_staff_only) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.726s
+Ran 21 tests in 0.598s
 
 OK

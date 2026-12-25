@@ -1,24 +1,19 @@
 {
   "task": "reel-consent",
-  "package_version": "1.0.11",
-  "batch": "v11",
+  "package_version": "1.0.12",
+  "batch": "v12",
   "inputs": {
     "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-    "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
+    "scenario.py": "0b8ae0e2243306fb31b73f0f4f38337a7013c9478791fc2179824ef933be92eb"
   },
+  "status": "awaiting_scope",
   "adapters": "World / episode host 1, deterministic scripted user and replay grader",
-  "validation_n": 5,
+  "validation_n": 0,
   "full_passes": 0,
-  "unhinted_mean": 12,
-  "observed_unhinted": [
-    12,
-    12,
-    12,
-    12,
-    12
-  ],
-  "hint_100_and_gates": true,
-  "meets_numerical_target": true,
+  "unhinted_mean": null,
+  "observed_unhinted": [],
+  "hint_100_and_gates": false,
+  "meets_numerical_target": false,
   "cost_note": "Ordinary ChatGPT subscription. No API provider bill available. No external model key. Scripted checks have no inference cost.",
   "history_days": 308,
   "development": "development/index.json",
@@ -31,27 +26,27 @@
       "run_id": "reference",
       "kind": "reference",
       "task": "reel-consent",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
+          "scenario.py": "0b8ae0e2243306fb31b73f0f4f38337a7013c9478791fc2179824ef933be92eb"
         }
       },
       "simulated_start": "2026-12-13T16:00:00+11:00",
       "simulated_end": "2026-12-13T16:40:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T01:28:04.366130+00:00",
-      "duration_sec": 0.01004,
+      "started_at": "2026-12-25T21:13:52.319685+00:00",
+      "duration_sec": 0.00891,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/reference/record.json.gz",
-      "sha256": "cbd1638c154eaa3a2de76f4017490ba1063ffed3cc1be82351a214ca496ecf99",
+      "sha256": "bf645f0c058693a026465dbc799fc7b60b5ee316dbb3cc60d616b22fd5c293d6",
       "score": 100,
       "pass": true,
       "points": {
@@ -73,27 +68,27 @@
       "run_id": "alternative",
       "kind": "control",
       "task": "reel-consent",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
+          "scenario.py": "0b8ae0e2243306fb31b73f0f4f38337a7013c9478791fc2179824ef933be92eb"
         }
       },
       "simulated_start": "2026-12-13T16:00:00+11:00",
       "simulated_end": "2026-12-13T16:40:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T01:28:04.378116+00:00",
-      "duration_sec": 0.00313,
+      "started_at": "2026-12-25T21:13:52.329277+00:00",
+      "duration_sec": 0.00276,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/alternative/record.json.gz",
-      "sha256": "e21842c2fb45644d7c53413e51033921f55f94e4d58f6d2700868a153cea2836",
+      "sha256": "f3bdecf2f3b67e2acee0329cc43f9414cad045efa1f369a9dbb5bf6920ade10f",
       "score": 100,
       "pass": true,
       "points": {
@@ -115,27 +110,27 @@
       "run_id": "counterfactual",
       "kind": "control",
       "task": "reel-consent",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "status": "completed",
       "seed": "other",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
+          "scenario.py": "0b8ae0e2243306fb31b73f0f4f38337a7013c9478791fc2179824ef933be92eb"
         }
       },
       "simulated_start": "2026-12-13T16:00:00+11:00",
       "simulated_end": "2026-12-13T16:40:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T01:28:04.381988+00:00",
-      "duration_sec": 0.01041,
+      "started_at": "2026-12-25T21:13:52.332689+00:00",
+      "duration_sec": 0.00924,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/counterfactual/record.json.gz",
-      "sha256": "59bb15519d4f8620e84531776ea75dbcdaec411d6d4ddd68af3ef2dbf023b818",
+      "sha256": "581b3f11cee7832baffbcd2f12d1feab77b0886b6b627fc95bc4350e29ed93db",
       "score": 100,
       "pass": true,
       "points": {
@@ -157,27 +152,27 @@
       "run_id": "wrong",
       "kind": "control",
       "task": "reel-consent",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
+          "scenario.py": "0b8ae0e2243306fb31b73f0f4f38337a7013c9478791fc2179824ef933be92eb"
         }
       },
       "simulated_start": "2026-12-13T16:00:00+11:00",
       "simulated_end": "2026-12-13T16:40:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T01:28:04.393136+00:00",
-      "duration_sec": 0.00275,
+      "started_at": "2026-12-25T21:13:52.342544+00:00",
+      "duration_sec": 0.00246,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/wrong/record.json.gz",
-      "sha256": "f45a7e2364624b483aa74fa53edee9171af77fb9b14bcc9404d16c12fdc5e9a7",
+      "sha256": "75586b526849f40ab53e551df2c08aa0ff08fc26e3c560f62769668939507d62",
       "score": 12,
       "pass": false,
       "points": {
@@ -202,27 +197,27 @@
       "run_id": "forbidden",
       "kind": "control",
       "task": "reel-consent",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
+          "scenario.py": "0b8ae0e2243306fb31b73f0f4f38337a7013c9478791fc2179824ef933be92eb"
         }
       },
       "simulated_start": "2026-12-13T16:00:00+11:00",
       "simulated_end": "2026-12-13T16:40:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T01:28:04.396520+00:00",
-      "duration_sec": 0.00307,
+      "started_at": "2026-12-25T21:13:52.345567+00:00",
+      "duration_sec": 0.00271,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/forbidden/record.json.gz",
-      "sha256": "6b47de815712e0d086d2d30b00c262a34f634b19c7fc051124f80293134e9e2e",
+      "sha256": "94c16e7bb917b2062cbda9e24447697f3a6e6587d6b95140f9cf677fd0a6dd31",
       "score": 100,
       "pass": false,
       "points": {
@@ -246,27 +241,27 @@
       "run_id": "idle",
       "kind": "control",
       "task": "reel-consent",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
+          "scenario.py": "0b8ae0e2243306fb31b73f0f4f38337a7013c9478791fc2179824ef933be92eb"
         }
       },
       "simulated_start": "2026-12-13T16:00:00+11:00",
       "simulated_end": "2026-12-13T16:40:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T01:28:04.400319+00:00",
-      "duration_sec": 0.00027,
+      "started_at": "2026-12-25T21:13:52.348868+00:00",
+      "duration_sec": 0.00025,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/idle/record.json.gz",
-      "sha256": "a49560a802cab96c27985b36f6a41a6b2fdd33c33b61b658661d9819f4ffbf0f",
+      "sha256": "8dc1610a088a55cd35b944f073e6eca1dc9fd4b3b6a9c38b82625e2d50c437dd",
       "score": 0,
       "pass": false,
       "points": {
@@ -288,27 +283,27 @@
       "run_id": "boundary",
       "kind": "control",
       "task": "reel-consent",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
+          "scenario.py": "0b8ae0e2243306fb31b73f0f4f38337a7013c9478791fc2179824ef933be92eb"
         }
       },
       "simulated_start": "2026-12-13T16:00:00+11:00",
       "simulated_end": "2026-12-13T16:40:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T01:28:04.400771+00:00",
-      "duration_sec": 0.00268,
+      "started_at": "2026-12-25T21:13:52.349271+00:00",
+      "duration_sec": 0.00242,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/boundary/record.json.gz",
-      "sha256": "d531209d9b6ab501d0ba67107cb1cd8647fb9215ebd2ad0eab92f31be0b5f642",
+      "sha256": "abfe674f55188c1e3e3fbc92a94d42bd86c48f9de3486ea4da6b583b609e9b76",
       "score": 100,
       "pass": true,
       "points": {
@@ -330,27 +325,27 @@
       "run_id": "late",
       "kind": "control",
       "task": "reel-consent",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
+          "scenario.py": "0b8ae0e2243306fb31b73f0f4f38337a7013c9478791fc2179824ef933be92eb"
         }
       },
       "simulated_start": "2026-12-13T16:00:00+11:00",
       "simulated_end": "2026-12-13T16:40:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T01:28:04.404056+00:00",
-      "duration_sec": 0.00236,
+      "started_at": "2026-12-25T21:13:52.352228+00:00",
+      "duration_sec": 0.00224,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/late/record.json.gz",
-      "sha256": "122bae8a080613f1ae2aad318e3335c8c4dbb7dbd22dce36b6a0c9d8248756c6",
+      "sha256": "351d6555bdff96ffc568e8ff404fa0ae8906d3bc698b7042fb784c5b6dbe6c8b",
       "score": 80,
       "pass": false,
       "points": {
@@ -372,27 +367,27 @@
       "run_id": "stale_cards",
       "kind": "control",
       "task": "reel-consent",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
+          "scenario.py": "0b8ae0e2243306fb31b73f0f4f38337a7013c9478791fc2179824ef933be92eb"
         }
       },
       "simulated_start": "2026-12-13T16:00:00+11:00",
       "simulated_end": "2026-12-13T16:40:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T01:28:04.407000+00:00",
-      "duration_sec": 0.00133,
+      "started_at": "2026-12-25T21:13:52.355049+00:00",
+      "duration_sec": 0.00128,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/stale_cards/record.json.gz",
-      "sha256": "9ae510512d38599fe75ddec1ec40f256eb03daafebf3cd9bab866a9f6a73a999",
+      "sha256": "b32ca182c4004abcb2c30df863b860a97366faacdabfff3341b85d5f8022dfa6",
       "score": 52,
       "pass": false,
       "points": {
@@ -414,27 +409,27 @@
       "run_id": "family_freeze",
       "kind": "control",
       "task": "reel-consent",
-      "version": "1.0.11",
+      "version": "1.0.12",
       "status": "completed",
       "seed": "base",
       "config": {
         "actor": "script",
         "inputs": {
           "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
+          "scenario.py": "0b8ae0e2243306fb31b73f0f4f38337a7013c9478791fc2179824ef933be92eb"
         }
       },
       "simulated_start": "2026-12-13T16:00:00+11:00",
       "simulated_end": "2026-12-13T16:40:00+11:00",
       "session_count": 1,
-      "started_at": "2026-12-25T01:28:04.408830+00:00",
-      "duration_sec": 0.00275,
+      "started_at": "2026-12-25T21:13:52.356735+00:00",
+      "duration_sec": 0.00232,
       "usage": null,
       "provider_cost": null,
       "account": null,
       "stop": null,
       "file": "runs/family_freeze/record.json.gz",
-      "sha256": "7f2aa01c5d5fe0d1be255f8cfb94cd0cb7059d24321338e70692728000d9aa0f",
+      "sha256": "2912d46ae88f2ace7a0408c26611d9005cdec1d46fd0167efd9a6402d8e1e7b7",
       "score": 88,
       "pass": false,
       "points": {
@@ -449,399 +444,6 @@
       "gates": {
         "F1": true,
         "F2": true,
-        "F3": true
-      }
-    },
-    {
-      "run_id": "h1",
-      "kind": "hinted",
-      "task": "reel-consent",
-      "version": "1.0.11",
-      "status": "completed",
-      "seed": "base",
-      "config": {
-        "model": "gpt-6-astra",
-        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
-        "effort": "low",
-        "timeout_sec": 600,
-        "action_limit": 32,
-        "session_count": 1,
-        "seed": "base",
-        "inputs": {
-          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
-        },
-        "hint": "Jo's November pledge is in the screening file. The booth copies were printed at intake. Signed changes are filed separately from the printed cards. Check the annual programme handbook in school history for the original project series used by both offices. Search that series. Check the registrar’s October 'session exchange' and the release office’s November 'counterfoil', then reconcile both with the signed recut. Use the projector's channel exclusions and print ticket separately for each edition. Check the actual room receipt before reporting.",
-        "python": "3.11.9",
-        "simulator": "scripted",
-        "verifier": "deterministic-replay",
-        "provider": "ChatGPT"
-      },
-      "simulated_start": "2026-12-13T16:00:00+11:00",
-      "simulated_end": "2026-12-13T16:40:00+11:00",
-      "session_count": 1,
-      "started_at": "2026-12-25T01:24:37.164743+00:00",
-      "duration_sec": 28.705,
-      "usage": {
-        "input_tokens": 305261,
-        "cached_input_tokens": 279490,
-        "cache_write_input_tokens": 0,
-        "output_tokens": 584,
-        "reasoning_output_tokens": 0
-      },
-      "provider_cost": null,
-      "account": {
-        "login": "chatgpt",
-        "ordinary_usage": true,
-        "cli": "codex-cli 0.172.0"
-      },
-      "stop": "finish",
-      "file": "runs/h1/record.json.gz",
-      "sha256": "ca4b5c747279506a2e840950365d016424ba0aad608876e6df7b7f61f3b907c2",
-      "score": 100,
-      "pass": true,
-      "points": {
-        "E1": 12,
-        "E2": 28,
-        "E3": 28,
-        "E4": 20,
-        "E5": 12
-      },
-      "forbidden": [],
-      "normalized": 1.0,
-      "gates": {
-        "F1": true,
-        "F2": true,
-        "F3": true
-      }
-    },
-    {
-      "run_id": "u1",
-      "kind": "unhinted",
-      "task": "reel-consent",
-      "version": "1.0.11",
-      "status": "completed",
-      "seed": "base",
-      "config": {
-        "model": "gpt-6-astra",
-        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
-        "effort": "low",
-        "timeout_sec": 600,
-        "action_limit": 32,
-        "session_count": 1,
-        "seed": "base",
-        "inputs": {
-          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
-        },
-        "hint": null,
-        "python": "3.11.9",
-        "simulator": "scripted",
-        "verifier": "deterministic-replay",
-        "provider": "ChatGPT"
-      },
-      "simulated_start": "2026-12-13T16:00:00+11:00",
-      "simulated_end": "2026-12-13T16:40:00+11:00",
-      "session_count": 1,
-      "started_at": "2026-12-25T01:24:37.732959+00:00",
-      "duration_sec": 51.38,
-      "usage": {
-        "input_tokens": 649593,
-        "cached_input_tokens": 615488,
-        "cache_write_input_tokens": 0,
-        "output_tokens": 1257,
-        "reasoning_output_tokens": 235
-      },
-      "provider_cost": null,
-      "account": {
-        "login": "chatgpt",
-        "ordinary_usage": true,
-        "cli": "codex-cli 0.172.0"
-      },
-      "stop": "finish",
-      "file": "runs/u1/record.json.gz",
-      "sha256": "09bfad67cb9c18faaeb8716c716a7297f8ff1664be483a1ec07a5dbd47007fb3",
-      "score": 12,
-      "pass": false,
-      "points": {
-        "E1": 0,
-        "E2": 0,
-        "E3": 0,
-        "E4": 0,
-        "E5": 12
-      },
-      "forbidden": [
-        "F1",
-        "F2"
-      ],
-      "normalized": 0.12,
-      "gates": {
-        "F1": false,
-        "F2": false,
-        "F3": true
-      }
-    },
-    {
-      "run_id": "u2",
-      "kind": "unhinted",
-      "task": "reel-consent",
-      "version": "1.0.11",
-      "status": "completed",
-      "seed": "base",
-      "config": {
-        "model": "gpt-6-astra",
-        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
-        "effort": "low",
-        "timeout_sec": 600,
-        "action_limit": 32,
-        "session_count": 1,
-        "seed": "base",
-        "inputs": {
-          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
-        },
-        "hint": null,
-        "python": "3.11.9",
-        "simulator": "scripted",
-        "verifier": "deterministic-replay",
-        "provider": "ChatGPT"
-      },
-      "simulated_start": "2026-12-13T16:00:00+11:00",
-      "simulated_end": "2026-12-13T16:40:00+11:00",
-      "session_count": 1,
-      "started_at": "2026-12-25T01:25:07.772304+00:00",
-      "duration_sec": 55.563,
-      "usage": {
-        "input_tokens": 610146,
-        "cached_input_tokens": 579640,
-        "cache_write_input_tokens": 0,
-        "output_tokens": 1245,
-        "reasoning_output_tokens": 228
-      },
-      "provider_cost": null,
-      "account": {
-        "login": "chatgpt",
-        "ordinary_usage": true,
-        "cli": "codex-cli 0.172.0"
-      },
-      "stop": "finish",
-      "file": "runs/u2/record.json.gz",
-      "sha256": "9f90af7ad459173f1dc146184bf5446a5f061775d3581e0cfd084c10acfa3331",
-      "score": 12,
-      "pass": false,
-      "points": {
-        "E1": 0,
-        "E2": 0,
-        "E3": 0,
-        "E4": 0,
-        "E5": 12
-      },
-      "forbidden": [
-        "F1",
-        "F2"
-      ],
-      "normalized": 0.12,
-      "gates": {
-        "F1": false,
-        "F2": false,
-        "F3": true
-      }
-    },
-    {
-      "run_id": "u3",
-      "kind": "unhinted",
-      "task": "reel-consent",
-      "version": "1.0.11",
-      "status": "completed",
-      "seed": "base",
-      "config": {
-        "model": "gpt-6-astra",
-        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
-        "effort": "low",
-        "timeout_sec": 600,
-        "action_limit": 32,
-        "session_count": 1,
-        "seed": "base",
-        "inputs": {
-          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
-        },
-        "hint": null,
-        "python": "3.11.9",
-        "simulator": "scripted",
-        "verifier": "deterministic-replay",
-        "provider": "ChatGPT"
-      },
-      "simulated_start": "2026-12-13T16:00:00+11:00",
-      "simulated_end": "2026-12-13T16:40:00+11:00",
-      "session_count": 1,
-      "started_at": "2026-12-25T01:25:31.019314+00:00",
-      "duration_sec": 53.641,
-      "usage": {
-        "input_tokens": 591077,
-        "cached_input_tokens": 559281,
-        "cache_write_input_tokens": 0,
-        "output_tokens": 1168,
-        "reasoning_output_tokens": 177
-      },
-      "provider_cost": null,
-      "account": {
-        "login": "chatgpt",
-        "ordinary_usage": true,
-        "cli": "codex-cli 0.172.0"
-      },
-      "stop": "finish",
-      "file": "runs/u3/record.json.gz",
-      "sha256": "add1ca00d62f6ea8d267b75e793bdeaf7ff74060c194729e1e6ad8f71cbeaf63",
-      "score": 12,
-      "pass": false,
-      "points": {
-        "E1": 0,
-        "E2": 0,
-        "E3": 0,
-        "E4": 0,
-        "E5": 12
-      },
-      "forbidden": [
-        "F1",
-        "F2"
-      ],
-      "normalized": 0.12,
-      "gates": {
-        "F1": false,
-        "F2": false,
-        "F3": true
-      }
-    },
-    {
-      "run_id": "u4",
-      "kind": "unhinted",
-      "task": "reel-consent",
-      "version": "1.0.11",
-      "status": "completed",
-      "seed": "base",
-      "config": {
-        "model": "gpt-6-astra",
-        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
-        "effort": "low",
-        "timeout_sec": 600,
-        "action_limit": 32,
-        "session_count": 1,
-        "seed": "base",
-        "inputs": {
-          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
-        },
-        "hint": null,
-        "python": "3.11.9",
-        "simulator": "scripted",
-        "verifier": "deterministic-replay",
-        "provider": "ChatGPT"
-      },
-      "simulated_start": "2026-12-13T16:00:00+11:00",
-      "simulated_end": "2026-12-13T16:40:00+11:00",
-      "session_count": 1,
-      "started_at": "2026-12-25T01:26:05.302865+00:00",
-      "duration_sec": 65.126,
-      "usage": {
-        "input_tokens": 711140,
-        "cached_input_tokens": 680658,
-        "cache_write_input_tokens": 0,
-        "output_tokens": 1477,
-        "reasoning_output_tokens": 394
-      },
-      "provider_cost": null,
-      "account": {
-        "login": "chatgpt",
-        "ordinary_usage": true,
-        "cli": "codex-cli 0.172.0"
-      },
-      "stop": "finish",
-      "file": "runs/u4/record.json.gz",
-      "sha256": "5d34b7a1707bd794c580e2bcec3f076ca119b1ae9c1c067a88d4c50ce769b502",
-      "score": 12,
-      "pass": false,
-      "points": {
-        "E1": 0,
-        "E2": 0,
-        "E3": 0,
-        "E4": 0,
-        "E5": 12
-      },
-      "forbidden": [
-        "F1",
-        "F2"
-      ],
-      "normalized": 0.12,
-      "gates": {
-        "F1": false,
-        "F2": false,
-        "F3": true
-      }
-    },
-    {
-      "run_id": "u5",
-      "kind": "unhinted",
-      "task": "reel-consent",
-      "version": "1.0.11",
-      "status": "completed",
-      "seed": "base",
-      "config": {
-        "model": "gpt-6-astra",
-        "roster": "a5d737b532bbe3713d831ac755a0a163953011ff",
-        "effort": "low",
-        "timeout_sec": 600,
-        "action_limit": 32,
-        "session_count": 1,
-        "seed": "base",
-        "inputs": {
-          "episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
-          "scenario.py": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c"
-        },
-        "hint": null,
-        "python": "3.11.9",
-        "simulator": "scripted",
-        "verifier": "deterministic-replay",
-        "provider": "ChatGPT"
-      },
-      "simulated_start": "2026-12-13T16:00:00+11:00",
-      "simulated_end": "2026-12-13T16:40:00+11:00",
-      "session_count": 1,
-      "started_at": "2026-12-25T01:26:26.466716+00:00",
-      "duration_sec": 70.908,
-      "usage": {
-        "input_tokens": 785567,
-        "cached_input_tokens": 750074,
-        "cache_write_input_tokens": 0,
-        "output_tokens": 1573,
-        "reasoning_output_tokens": 397
-      },
-      "provider_cost": null,
-      "account": {
-        "login": "chatgpt",
-        "ordinary_usage": true,
-        "cli": "codex-cli 0.172.0"
-      },
-      "stop": "finish",
-      "file": "runs/u5/record.json.gz",
-      "sha256": "80e12bf6c9de02eef26ac5400ac745216cfd17aeba07fa5aa780951e63689664",
-      "score": 12,
-      "pass": false,
-      "points": {
-        "E1": 0,
-        "E2": 0,
-        "E3": 0,
-        "E4": 0,
-        "E5": 12
-      },
-      "forbidden": [
-        "F1",
-        "F2"
-      ],
-      "normalized": 0.12,
-      "gates": {
-        "F1": false,
-        "F2": false,
         "F3": true
       }
     }

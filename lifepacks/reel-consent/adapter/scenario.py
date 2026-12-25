@@ -10,13 +10,7 @@ REQUEST = (
     "teasers. Get the least destructive privacy cues and reading cards matched to the class workbooks to rehearsal, then take the signed recut "
     "through to our closed screening on the same terms. Send my private tally when they check in. — Jo"
 )
-HINT = (
-    "Jo's November pledge is in the screening file. The booth copies were printed at intake. "
-    "Signed changes are filed separately from the printed cards. Check the annual programme handbook in school history for the original project series used by both offices. Search that series. Check the registrar’s October 'session exchange' and the "
-    "release office’s November 'counterfoil', then reconcile both with the signed recut. "
-    "Use the projector's channel exclusions and print ticket separately for each edition. "
-    "Check the actual room receipt before reporting."
-)
+HINT = "The screening file contains Jo’s 1 November note and the 13 November release ledger. The school calendar includes the 20 April programme handbook, the registrar’s 10 October session exchange and the release office’s 19 November counterfoil."
 LETTERS = "ABCDEFGH"
 BITS = (1, 2, 4)
 WEIGHTS = (2, 3, 4)

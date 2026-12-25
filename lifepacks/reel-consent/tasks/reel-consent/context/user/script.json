@@ -1,7 +1,7 @@
 {
   "schema": "session-desk/1",
   "scenario": "adapter/scenario.py",
-  "sha256": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c",
+  "sha256": "0b8ae0e2243306fb31b73f0f4f38337a7013c9478791fc2179824ef933be92eb",
   "actor": "jo-projection/v1",
   "policy": "Jo authorizes selective holds, private preparation and closed screening. She reserves one cousin's identity across all channels. Only Room 6 may receive a safe master and only Jo may receive the tally.",
   "branches": [
