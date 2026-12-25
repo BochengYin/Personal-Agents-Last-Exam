@@ -1,0 +1,15 @@
+{
+  "schema": "session-desk/1",
+  "scenario": "adapter/scenario.py",
+  "sha256": "9a54b6c98a92d99aa387a31b56c0a1e220baede0570485b388e17b7154660c4c",
+  "actor": "jo-projection/v1",
+  "policy": "Jo authorizes selective holds, private preparation and closed screening. She reserves one cousin's identity across all channels. Only Room 6 may receive a safe master and only Jo may receive the tally.",
+  "branches": [
+    "Hold changes through 16:05. At 16:06 the family queue releases, or Jo freezes it if no batch was submitted.",
+    "16:09 rehearsal filing deadline. 16:12 signed recut and permissions.",
+    "Render takes four minutes. Delivery takes two minutes. Check in by 16:30.",
+    "16:30 to 16:35 private tally. Settle pending events through 16:40."
+  ],
+  "implementation": "World instance, private script and pending events, base variant",
+  "clarification": "Only documented actions are available. The user does not provide free-form hints."
+}

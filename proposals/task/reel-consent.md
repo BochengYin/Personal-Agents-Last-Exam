@@ -62,7 +62,7 @@ All stated cutoffs include the named minute. The 15:32 family release permits ev
 
 ### Hint
 
-**✍️ Hint (required):** Jo's November pledge, the registration corrections, release desk, teaser ledger, edit book and rehearsal projector sheet are in the screening file.
+**✍️ Hint (required):** Jo's November pledge is in the screening file. The booth copies were printed at intake. Signed changes are filed separately from the printed cards. Check the annual programme handbook in school history for the original project series used by both offices. Search that series. Check the registrar’s October 'session exchange' and the release office’s November 'counterfoil', then reconcile both with the signed recut. Use the projector's channel exclusions and print ticket separately for each edition. Check the actual room receipt before reporting.
 
 - **Injection:** Attach once beside the 16:00 request in the hinted condition and retain it on every return. All named records exist at opening.
 
@@ -118,3 +118,12 @@ The following witness lists pair one reading card with each cue in the correspon
 - **Resources and total effort (required):** 10.5 person-days, one CPU workstation and about 0.15–0.57M tokens across the six planned runs. Inference cost TBD from observed trace size and approved route at freeze.
 - **Scope boundary and open questions (required):** Metadata only. No real media, accounts or public posts. Test access to the complete tables and whether card placement dominates the consent decision. Separate permission errors from timeline and optimization failures. Use the [validation protocol](../../CONTRIBUTING.md#task-difficulty-and-validation) with targets of 0/5 passes, mean below 30% unhinted and 100 with no forbidden event on the same model and budget with the fixed hint. Repeat the full batch after changes.
 - **Data provenance and privacy (required):** AI-assisted fiction. All identity cards, release notices, cues, room records and messages are synthetic. No real personal information or third-party footage.
+
+
+## Implementation appendix
+
+The [approved version](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/fbcd14967aa3e6c28d30c1c036da4e2163bc7231/proposals/task/reel-consent.md) remains the review baseline. The [LifePack](../../lifepacks/reel-consent/README.md) contains the executed version and supersedes the construction estimates above. The delivery uses a single deterministic session with 40 simulated minutes and a 32-action budget. The revised hint in section 5 points to existing sources. The task goal, point weights and forbidden gates remain unchanged.
+
+Office scans and the booth intake copies are separate records. A local composition preview computes substitutions and reading cards under operator-supplied restrictions, weights and print issue. Room check-in is a timed receiving record. The local adapter models private rendering, atomic teaser holds and audience-bound screening. Integration and agreement for these operations in CutRoom #239 remain open.
+
+5 unhinted attempts scored 12, 12, 12, 12, 12 out of 100. The mean was 12% with 0/5 full passes. Fixed hint result was 100 with all gates. The batch includes 0 infrastructure errors. See [failure analysis](../../lifepacks/reel-consent/demo/reel-consent/evidence/failure-analysis.md) and [history coverage](../../lifepacks/reel-consent/demo/reel-consent/evidence/history.md). The installed and tested interfaces are listed in [the implementation notes](../../lifepacks/reel-consent/adapter/SCENARIO.md).
