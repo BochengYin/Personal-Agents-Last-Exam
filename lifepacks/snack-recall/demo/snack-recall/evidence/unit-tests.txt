@@ -14,6 +14,6 @@ test_reject_then_retry (__main__.Replay.test_reject_then_retry) ... ok
 test_sticker_routing (__main__.Replay.test_sticker_routing) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 0.083s
+Ran 14 tests in 0.070s
 
 OK

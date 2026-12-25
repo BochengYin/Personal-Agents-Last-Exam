@@ -2,11 +2,13 @@
 
 [Task #658](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/658) · [Approved design](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/60701eaabbbdcb557d88a27d8d0f2246f003ae43/proposals/task/snack-recall.md) · [Scenario and differences](adapter/SCENARIO.md) · [Trial analysis](demo/snack-recall/evidence/failure-analysis.md) · [Run manifest](demo/snack-recall/evidence/manifest.json)
 
-5 of 7 unhinted runs completed and scored 25, 25, 25, 25, 25 out of 100. The mean was 25% with 0/5 full passes. Fixed hint result was 100 with all gates. The archive also includes 2 interrupted runs. They are excluded from both calculations. The numerical target was met. Integration scope and acceptance remain with maintainers.
+This revision is awaiting a decision on the dependency scope before model validation. The opening hint has changed. No scores from previous versions count towards this build. Reference and negative controls were rerun offline. The suggested changes to the dependency scope are pending approval.
+
+[Review response and dependency checks](demo/snack-recall/evidence/scope.md)
 
 ## Task
 
-This LifePack 1.0 package, version 1.0.8, contains one Shopping & groceries task for the synthetic persona `noor-pouches/v1`. One session spans 45 simulated minutes in Australia/Sydney, from `2026-12-04T07:20:00+11:00` to `2026-12-04T08:05:00+11:00`. The observed model token range was 436,820–1,779,029 per completed turn including repeated input, cached context, tool observations and output. The [history report](demo/snack-recall/evidence/history.md) counts 303 source dates.
+This LifePack 1.0 package, version 1.0.9, contains one Shopping & groceries task for the synthetic persona `noor-pouches/v1`. One session spans 45 simulated minutes in Australia/Sydney, from `2026-12-04T07:20:00+11:00` to `2026-12-04T08:05:00+11:00`. A new model batch is pending agreement on the integration scope. The [history report](demo/snack-recall/evidence/history.md) counts 303 source dates.
 
 > Can you restock Remy's rice bites for our seven breakfast groups before I leave?
 
@@ -14,14 +16,13 @@ A co-op register join and lane stickers support large manifests. The stickers ex
 
 ## Reproduce offline
 
-From the package root, use CPython 3.11.9 with Sydney time zone data. Only the standard library is required. The first command runs 14 tests. The second verifies scripted controls and all model conversations against live re-execution of the tool calls, including every returned observation. The third command replays the independent Harbor controls from saved records.
+From the package root, use CPython 3.11.9 with Sydney time zone data. Only the standard library is required. The first command runs 14 tests. The second replays the scripted controls and any current model runs, checking every returned observation. The third command replays the independent Harbor controls from saved records.
 
 ```sh
 python3 -B adapter/test_scenario.py -v
 python3 -B adapter/controls.py
 python3 -B adapter/check_harbor.py demo/snack-recall/evidence/harbor
 python3 -B adapter/episode.py --reference
-python3 -B adapter/episode.py --verify demo/snack-recall/evidence/runs/h1/record.json.gz
 ```
 
 Each run constructs a fresh `World` and restores the clock, accounts, permissions, queues and records from the [initial seed](tasks/snack-recall/environment/workspace/desk/seed.json). The pinned Python constructors execute the event schedule and access rules. The JSON-compatible YAML and context files document the bound scenario. Editing the descriptors alone cannot change executable behaviour. The host commits actions in order and settles scheduled events before grading. A point total of at least 90 and zero forbidden events are required to pass. Raw points are retained for failed gates.
@@ -54,9 +55,9 @@ git -C "$PALE_ROOT" checkout --detach a5d737b532bbe3713d831ac755a0a163953011ff
 
 [Base receipts](demo/snack-recall/evidence/transport-base.json) · [Second branch](demo/snack-recall/evidence/transport-offline.json)
 
-## Independent model runs
+## Model protocol
 
-The freeze pins [the model roster](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/a5d737b532bbe3713d831ac755a0a163953011ff/README.md#evaluation-models), `gpt-6-astra`, low reasoning, codex-cli 0.172.0, 32 simulated actions and 600 seconds per fresh ephemeral session. A batch call counts each action separately. The model has one simulated tool and an empty working directory. The CLI uses read-only sandboxing with shell, web, plugins, memories and other agents disabled. Only the model provider requires network access. No environment variables with model credentials are needed. A ChatGPT login with ordinary subscription usage is required for fresh model turns. The host checks the subscription windows before each turn and rejects provider rerouting. The CLI supplies the roster identifier without a separate weights revision.
+The evaluation protocol uses [the model roster](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/a5d737b532bbe3713d831ac755a0a163953011ff/README.md#evaluation-models), `gpt-6-astra`, low reasoning, codex-cli 0.172.0, 32 simulated actions and 600 seconds per fresh ephemeral session. A batch call counts each action separately. The model has one simulated tool and an empty working directory. The CLI uses read-only sandboxing with shell, web, plugins, memories and other agents disabled. Only the model provider requires network access. No environment variables with model credentials are needed. A ChatGPT login with ordinary subscription usage is required for fresh model turns. The host checks the subscription windows before each turn and rejects provider rerouting. The CLI supplies the roster identifier without a separate weights revision.
 
 To create new evidence in a disposable directory, use these commands. These consume included model usage. The supplied grades, user state and hint file stay outside model access. Only the hinted turn appends the fixed [hint](tasks/snack-recall/tests/hints.md) once. Static scripted replays do not use a model.
 
@@ -66,4 +67,4 @@ for i in 1 2 3 4 5; do python3 -B adapter/episode.py --live "$out/u$i.json.gz"; 
 python3 -B adapter/episode.py --live "$out/h1.json.gz" --hinted
 ```
 
-[All attempted runs](demo/snack-recall/evidence/manifest.json) include the actual completed count and separate infrastructure errors. The [calibration archive](demo/snack-recall/evidence/development/index.json) accounts for prior versions from this implementation session. Each gzip file is JSON. Raw execution records are synthetic and contain no credentials. Model output is preserved except for private reasoning and hashed thread identifiers. See [rubric](tasks/snack-recall/tests/rubrics.yaml) and [simulation contract](tasks/snack-recall/context/timeline.yaml).
+[All attempted runs](demo/snack-recall/evidence/manifest.json) include the actual completed count and separate infrastructure errors. The [calibration archive](demo/snack-recall/evidence/development/index.json) accounts for prior versions including earlier validation batches. Each gzip file is JSON. Raw execution records are synthetic and contain no credentials. Model output is preserved except for private reasoning and hashed thread identifiers. See [rubric](tasks/snack-recall/tests/rubrics.yaml) and [simulation contract](tasks/snack-recall/context/timeline.yaml).

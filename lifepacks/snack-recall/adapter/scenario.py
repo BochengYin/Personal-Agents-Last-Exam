@@ -5,13 +5,7 @@ from datetime import datetime, timedelta
 from random import Random
 
 REQUEST = "Can you restock Remy's rice bites for our seven breakfast groups before I leave?"
-HINT = (
-    "Noor's family file, Wei's 3 December message, the packing and tray logs, "
-    "and this morning's market and carrier notices are in the co-op archive. "
-    "Read the nine folders. Search past correspondence for the September circular from Noor about her strip system. Open its attachment and use a current register join after the market amendments. "
-    "Keep inner tags, sleeves, food-sharing and return rights distinct. Use sticker routing "
-    "to compare alternatives against your safe rice totals and the signed scans."
-)
+HINT = "The co-op archive includes Noor’s family file, Wei’s 3 December message, the packing and tray logs and the 07:10–07:14 notices. Noor’s 4 September committee circular and its attachment are in the correspondence archive."
 START = datetime.fromisoformat("2026-12-04T07:20:00+11:00")
 END = 45
 # Original delivery manifest. A sleeve has a whole sealed inner bag.

@@ -1,7 +1,7 @@
 {
   "schema": "session-desk/1",
   "scenario": "adapter/scenario.py",
-  "sha256": "93a85161db98c276b66ae265090b328f31198cb17ce16b454d689bc3de6fd000",
+  "sha256": "2f999a6aa24f0f5455e6123301dfdcb439f7c073e6584202e3af88ec4293aa31",
   "actor": "noor-pouches/v1",
   "policy": "Noor permits private warnings and scan-bound site protection. Home substitutions and returns require category-specific consent. The co-op's shared food and individual payment authority differ.",
   "branches": [
