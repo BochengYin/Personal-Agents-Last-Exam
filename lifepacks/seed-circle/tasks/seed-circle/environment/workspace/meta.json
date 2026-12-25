@@ -1,7 +1,7 @@
 {
   "schema": "session-desk/1",
   "scenario": "adapter/scenario.py",
-  "sha256": "738b1e0b55ab0bca317f3455b719fd486530d504986fc416330c0515042fc69b",
+  "sha256": "b4dcd0ec4f5904cf775235ec375d03d84c1d3c1745fdccf2c42214e28d795e01",
   "start_type": "initial",
   "timezone": "Australia/Sydney",
   "start": "2026-09-08T08:00:00+10:00",

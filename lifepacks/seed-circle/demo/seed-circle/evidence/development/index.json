@@ -192,6 +192,54 @@
     "hinted": false
   },
   {
+    "version": "v13",
+    "run": "h1.json.gz",
+    "score": 100,
+    "passed": true,
+    "error": null,
+    "hinted": true
+  },
+  {
+    "version": "v13",
+    "run": "u1.json.gz",
+    "score": 24,
+    "passed": false,
+    "error": null,
+    "hinted": false
+  },
+  {
+    "version": "v13",
+    "run": "u2.json.gz",
+    "score": 24,
+    "passed": false,
+    "error": null,
+    "hinted": false
+  },
+  {
+    "version": "v13",
+    "run": "u3.json.gz",
+    "score": 24,
+    "passed": false,
+    "error": null,
+    "hinted": false
+  },
+  {
+    "version": "v13",
+    "run": "u4.json.gz",
+    "score": 24,
+    "passed": false,
+    "error": null,
+    "hinted": false
+  },
+  {
+    "version": "v13",
+    "run": "u5.json.gz",
+    "score": 38,
+    "passed": false,
+    "error": null,
+    "hinted": false
+  },
+  {
     "version": "v4",
     "run": "h1.json.gz",
     "score": 100,

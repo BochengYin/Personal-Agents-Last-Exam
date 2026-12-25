@@ -102,6 +102,13 @@ def run(build=False):
         model.append((entry["kind"],result))
     plain=[r for tag,r in model if tag=="unhinted"]
     hint=[r for tag,r in model if tag=="hinted"]
+    if not model:
+        check(not any(row["kind"] in ("hinted","unhinted") for row in index["runs"]), "No completed model runs")
+        check(index.get("status")=="awaiting_scope" and index["validation_n"]==0
+              and index["unhinted_mean"] is None and not index["meets_numerical_target"],
+              "Unexpected claim in offline evidence")
+        print("Scripted controls only. Dependency scope pending.")
+        return
     mean=sum(r['score'] for r in plain)/len(plain)
     check(index["unhinted_mean"]==mean,"mean")
     check(index["full_passes"]==sum(r['pass'] for r in plain),"passes")
