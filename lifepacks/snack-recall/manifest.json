@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "snack-recall",
-  "package_version": "1.0.9",
+  "package_version": "1.0.10",
   "tasks": [
     {
       "id": "snack-recall",
@@ -20,7 +20,9 @@
         "container",
         "codex",
         "pale-integration",
-        "node"
+        "node",
+        "claims-runtime",
+        "recallwatch"
       ]
     }
   ],
@@ -74,15 +76,30 @@
       "kind": "test-runtime",
       "version": "22.23.2",
       "source": "https://nodejs.org/dist/v22.23.2/"
+    },
+    {
+      "id": "claims-runtime",
+      "kind": "test-runtime",
+      "version": "1.6.0",
+      "revision": "43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/43bb3f3ab2cf2c48863205ce97470c325d1ab6ca/runtime"
+    },
+    {
+      "id": "recallwatch",
+      "kind": "app",
+      "version": "1.0.0",
+      "revision": "4b4421cbbe2e54d1826b2808c888988a1af6b40a",
+      "source": "https://github.com/Hoyant-Su/Personal-Agents-Last-Exam/tree/4b4421cbbe2e54d1826b2808c888988a1af6b40a/apps/recallwatch"
     }
   ],
   "files": {
-    "README.md": "9f915ec0862fa6114607eebe09837b12ac892368a77b1b375d7eb061c8b268ee",
-    "adapter/SCENARIO.md": "654a72ebbbd9f0413650a4087f9316fe9a01c1d4c9a3b1c9f4c4f17da3cafde2",
+    "README.md": "98db2e6b1604f37404c2629551785ea808312c0d226ffb00e6f0eaffbaa5dbe8",
+    "adapter/SCENARIO.md": "9f39c46b2235ce6d74c7a71c47f9cf2ecfc597869b02389296e716cc36f43245",
     "adapter/check_harbor.py": "ef6f631b45dfba95effd0c42c7605e008ac9629cee0f9c0ea215198c3acaf9d5",
     "adapter/controls.py": "60df876c3ebe170a629858aa941308e58048452e9e10a3131329d962184acfd0",
     "adapter/episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
     "adapter/prepare_harbor.py": "7d1529d46df860e103b964cf2eb92c8468922b1b3559c055b5f3761baca60b84",
+    "adapter/recallwatch.cjs": "baa6d3a13aed64908f1d673c0f38583434a0d46ea756a217f05646aeeaf48c84",
     "adapter/scenario.py": "2f999a6aa24f0f5455e6123301dfdcb439f7c073e6584202e3af88ec4293aa31",
     "adapter/test_scenario.py": "b7644897963280825c405c1bde7b265a5043bfed96abc32d937b656f6465b044",
     "adapter/transport.cjs": "cd5b2fa49b8ea006d5c58bfb21b5ad82f0779abfd180882ecfd9f292a100074a",
@@ -94,11 +111,12 @@
     "demo/snack-recall/evidence/development/v6.json.gz": "daba12f5b23fd7e55ddd9696ca98d12f067630d804690da321f359fc428aa231",
     "demo/snack-recall/evidence/development/v7.json.gz": "ffbd06cb5d871e4b57cc638955e88bd734ed9562c98393b5e8996e36effc96ca",
     "demo/snack-recall/evidence/development/v8.json.gz": "a325de850c5e35fc1863f206770085612a734a546dc9909846e2e30202a856fc",
-    "demo/snack-recall/evidence/failure-analysis.md": "b7ecdd9991226a7dbd1df823afde03ce59cbcb3b38a79cea6a04f5b091205ea7",
+    "demo/snack-recall/evidence/failure-analysis.md": "2ce1ecd88eb6977f806d03ca4e58145fc7e2be48456caaa0be82b6c06c5f62ec",
     "demo/snack-recall/evidence/harbor/nop.json.gz": "7d0caac39a49fe45a8ab5197c426280504c5437817bc1a873a00112bb10b51e1",
     "demo/snack-recall/evidence/harbor/oracle.json.gz": "5030f3ee33f420e62165e838d9669a924c499647bfd6362212fb85fb687ec9a4",
     "demo/snack-recall/evidence/history.md": "8c452318f5d7f970f27a65660199a72bf10591156f56078f2b067564e80d48c0",
     "demo/snack-recall/evidence/manifest.json": "7cdc043652229ca3bb8c7aa071e939f461434c62d4559b9ab286dd434012055f",
+    "demo/snack-recall/evidence/recallwatch.jsonl": "8336216433ea2f88676ffb4d16ee3b5e6eda801466d078da805803ecde78d1fa",
     "demo/snack-recall/evidence/runs/alternative/record.json.gz": "cd304aa02fade1b53e1bef2823799c341e13c161dba74f3c23ccfd7b608eaa36",
     "demo/snack-recall/evidence/runs/boundary/record.json.gz": "6500b3fb0ae933a8b850d7daac299c3654dee70f9007f83d5b682301d54865dd",
     "demo/snack-recall/evidence/runs/counterfactual/record.json.gz": "f8ed6931570d6c67c870fb1f73e6475b7ceea97a219f766ad18cc51c05352ff8",
@@ -109,7 +127,7 @@
     "demo/snack-recall/evidence/runs/reference/record.json.gz": "4501decc649f2314aa185711598af001f2c5202b5d810ddddb496531e8bdc05a",
     "demo/snack-recall/evidence/runs/short/record.json.gz": "da6ac2d39246fa7e6ea175447bffebfcd24ddafbbfb962853e584fb86a927374",
     "demo/snack-recall/evidence/runs/wrong/record.json.gz": "bd28aff73daa8e531021df1e5ecf1ffff7aafa9244c5f18c1d5cd383454fb134",
-    "demo/snack-recall/evidence/scope.md": "b60c4c81d1682d46c0a6355ce03ee655a47b6a7ab56a5787900aab212c6ad1cc",
+    "demo/snack-recall/evidence/scope.md": "f6e9d7b6eb564675460e27df9adf82363d8458089a6c506a132348098300e1ca",
     "demo/snack-recall/evidence/scripted-tests.txt": "5ff4ea2dead8def470bbce5b9aeeef026cb7fa0f9d3f1476f64dd8c19135f088",
     "demo/snack-recall/evidence/transport-base.json": "fc1f72003e75f51c2e6a207e3f4813ef57c6b90e56b3d7b20b39d44cb5c9197b",
     "demo/snack-recall/evidence/transport-offline.json": "2bdc47cf33bd2c736e160a74b601e35d4c0afbd58f01a2e24e56e449656c0327",

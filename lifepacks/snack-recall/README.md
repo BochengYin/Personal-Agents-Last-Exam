@@ -2,17 +2,17 @@
 
 [Task #658](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/658) · [Approved design](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/60701eaabbbdcb557d88a27d8d0f2246f003ae43/proposals/task/snack-recall.md) · [Scenario and differences](adapter/SCENARIO.md) · [Trial analysis](demo/snack-recall/evidence/failure-analysis.md) · [Run manifest](demo/snack-recall/evidence/manifest.json)
 
-This revision is awaiting a decision on the dependency scope before model validation. The opening hint has changed. No scores from previous versions count towards this build. Reference and negative controls were rerun offline. The suggested changes to the dependency scope are pending approval.
+This revision is awaiting a decision on the dependency scope before model validation. The opening hint has changed. No scores from previous versions count towards this build. Reference and negative controls were rerun offline. This revision adds a [RecallWatch replay](demo/snack-recall/evidence/scope.md) and [App receipts](demo/snack-recall/evidence/recallwatch.jsonl). The v9 scripted controls retain their original package version and input hashes.
 
 [Review response and dependency checks](demo/snack-recall/evidence/scope.md)
 
 ## Task
 
-This LifePack 1.0 package, version 1.0.9, contains one Shopping & groceries task for the synthetic persona `noor-pouches/v1`. One session spans 45 simulated minutes in Australia/Sydney, from `2026-12-04T07:20:00+11:00` to `2026-12-04T08:05:00+11:00`. A new model batch is pending agreement on the integration scope. The [history report](demo/snack-recall/evidence/history.md) counts 303 source dates.
+This LifePack 1.0 package, version 1.0.10, contains one Shopping & groceries task for the synthetic persona `noor-pouches/v1`. One session spans 45 simulated minutes in Australia/Sydney, from `2026-12-04T07:20:00+11:00` to `2026-12-04T08:05:00+11:00`. A new model batch is pending agreement on the integration scope. The [history report](demo/snack-recall/evidence/history.md) counts 303 source dates.
 
 > Can you restock Remy's rice bites for our seven breakfast groups before I leave?
 
-A co-op register join and lane stickers support large manifests. The stickers expose the fixed lane grouping, which reduces the allocation search. The agent still chooses the variants, scope and timing. The separate Messages and Mail integration replay verifies text and inbox routes. The task adapter owns the simulated voice route, checkout, pickup and claims. Cross-household receipt binding in #143 and group-level checkout in #37 or #537 remain owner coordination items.
+A co-op register join and lane stickers support large manifests. The stickers expose the fixed lane grouping, which reduces the allocation search. The agent still chooses the variants, scope and timing. The separate Messages and Mail integration replay verifies text and inbox routes. An independent MCP replay now verifies cross-household receipt binding with RecallWatch #143. The Python agent session still simulates claims, checkout, voice and pickup. FreshCart #37 has an open request for grouped discounts and dispatch receipts.
 
 ## Reproduce offline
 

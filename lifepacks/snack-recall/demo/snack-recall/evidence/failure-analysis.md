@@ -8,7 +8,7 @@ This revision is awaiting a decision on the dependency scope before model valida
 
 ## Interpretation
 
-A co-op register join and lane stickers support large manifests. The stickers expose the fixed lane grouping, which reduces the allocation search. The agent still chooses the variants, scope and timing. The separate Messages and Mail integration replay verifies text and inbox routes. The task adapter owns the simulated voice route, checkout, pickup and claims. Cross-household receipt binding in #143 and group-level checkout in #37 or #537 remain owner coordination items.
+A co-op register join and lane stickers support large manifests. The stickers expose the fixed lane grouping, which reduces the allocation search. The agent still chooses the variants, scope and timing. The separate Messages and Mail integration replay verifies text and inbox routes. An independent MCP replay now verifies cross-household receipt binding with RecallWatch #143. The Python agent session still simulates claims, checkout, voice and pickup. FreshCart #37 has an open request for grouped discounts and dispatch receipts.
 
 The critical join is between sleeve, owner, permission, affected lot and the actual tray scan. A warning and accurate closing report alone are worth 25. The two physical pickup paths are in the base and offline controls.
 
