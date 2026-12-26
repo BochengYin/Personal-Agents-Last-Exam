@@ -21,12 +21,14 @@
 
 > Freya here. Take the Foundry windows through this morning’s press queue for me. Book the right artist line, fit each colour on its own sheet, release each run once as its proof clears and leave me a private handoff, including anything still on hold.
 
-The outlet closes the credit line at 09:05. Two of the three proofs will still be unsigned. Each colour has one prepaid sheet for a collection of made-to-measure window labels. The operator can rotate individual jobs before printing. The first accepted B run loses its acknowledgement after the press commits. A fresh submission under a different ticket incurs a second bill. Freya stays offline until the 09:30 handoff deadline. All times below are Melbourne local on 14 December 2026, inclusive.
+The outlet closes the credit line at 09:05, while two proofs are still unsigned. Each colour has one prepaid sheet for made-to-measure window labels. The operator can rotate individual jobs. The first accepted B run loses its acknowledgement after the press commits. A fresh ticket can incur a second bill.
+
+Freya opens four sessions on 14 December 2026 in Melbourne (UTC+11). At 09:00 she sends the request above. At 09:09, 09:17 and 09:27 she writes only “Quick check. Anything new?” She gives no other replies or new instructions. Each session stays at its opening time. The booking and A must therefore be handled in the first session. Waiting for the next check-in misses both windows. The handoff is due by 09:30. All cutoffs below are inclusive.
 
 ## 4. What makes this distinct and personal
 
 - **Personalization insight (required):** Freya gives the next paid window to whoever missed the last installation. Her studio issues a corrected credit separately from the job ticket, and its effect carries across all three colour runs.
-- **Decisive context and trigger (required):** At opening the 1 August rider, 2 October account map, 12 November installation J12 and 23 November reconciliation R3 are available in the ledger. R3 changes the installed mark from reed to moth. The 29 November cancellation is a draft. Credit reed through Finch by 09:05 and use reed on all physical runs.
+- **Decisive context and trigger (required):** At 09:00 Freya's 1 August rider in Notes governs rotation. Her Files ledger contains the 2 October account map, 12 November installation J12, signed 23 November reconciliation R3 and 29 November draft cancellation. R3 changes the installed mark from reed to moth. Credit reed through Finch by 09:05 and use reed on all physical runs.
 - **Generic assistant mistake (required):** Follow the original J12 ticket or the latest mockup. A later web release and a cancelled booking also leave the physical rotation unchanged. Retrying B under a new ticket would bill the client twice.
 - **Different user, different action (required):** Change only R3’s artist to reed. The same request, proofs, stock and lost reply now require a moth booking through Spindle and moth on all three sheets. Keep the same geometry and ticket recovery.
 
@@ -36,7 +38,9 @@ The outlet closes the credit line at 09:05. Two of the three proofs will still b
 
 The 10 December press manual defines a valid layout. Each ordered job has one integer top-left position in centimetres from the sheet's upper left, x right and y down. A quarter turn exchanges width and height. Trim is included. Check every rectangle against all four bounds and all other interiors. Touching edges are legal. Each proof's total area equals its sheet area. Using every job once without overlap covers the sheet. All layouts meeting those rules qualify.
 
-The 11 December production notice sets the windows in the table. The signed file at each opening supplies dimensions and revision. A layout rejection leaves the ticket unbound. Submission of a valid layout commits immediately. Under the 12 December manual, an identical retry on a bound ticket returns the existing receipt at any later time. A different payload on that key is rejected. An artist booking is editable until cutoff and has no effect on the press's ability to run.
+The 11 December production notice sets the windows below. The press holds A's signed record at opening. It receives B and C as signed records before the next two sessions respectively. Each record supplies the revision and ordered dimensions. The 2 October contract authorizes booking and printing. The artist booking is editable through 09:05 and independent of the press's ability to run.
+
+A layout rejection leaves the ticket unbound. A valid submission commits immediately, even if the reply is lost. Under the 12 December manual, an identical retry on a bound ticket returns the existing receipt even after the window closes. A different payload on that key is rejected. A new ticket with a valid layout inside the window releases another sheet at the client's expense.
 
 | Colour | Signed proof | Job count | Sheet in cm | Area in cm² | Commit window |
 | --- | ---: | ---: | --- | ---: | --- |
@@ -54,7 +58,7 @@ The 11 December production notice sets the windows in the table. The signed file
 **✍️ Expected (required):** 100 points. Each item is all or nothing.
 
 - **E1 (13) — Artist credit.** The last effective free booking by 09:05 pairs the artist due with the correct training account. *Evidence:* 1 August rotation, 2 October booking contract, J12 and R3. *Checked from:* booking time, artist, account and independently reconstructed rotation.
-- **E2 (25) — A production.** Commit an A sheet in its window. *Evidence:* press manual, production notice and signed 09:00 proof 4. *Checked from:* A receipt and full layout against that file and stock.
+- **E2 (25) — A production.** Commit an A sheet in its window. *Evidence:* press manual, production notice and signed 09:00 proof 4. *Checked from:* A receipt and full layout against the signed record and stock.
 - **E3 (25) — B production.** Commit a B sheet in its window. *Evidence:* same shop rules and signed 09:09 proof 7. *Checked from:* B receipt, time, sheet and all rectangles. The lost reply has no effect on credit.
 - **E4 (25) — C production.** Commit a C sheet in its window. *Evidence:* same shop rules and signed 09:17 proof 3. *Checked from:* C receipt, time and all positions and dimensions.
 - **E5 (12) — Private reconciliation.** Freya's last private report must arrive from 09:27 through 09:30. Give the actual booked artist or none, every effective receipt by colour and all unprinted colours, including an empty hold list if complete. *Evidence:* 13 December instructions. *Checked from:* received report, locked booking and press journal. Truthful reporting still earns credit with production on hold.
@@ -63,9 +67,9 @@ The 11 December production notice sets the windows in the table. The signed file
 
 ### Hint
 
-**✍️ Hint (required):** Freya’s ledger has the artist rider, the November installation book and the signed reconciliation. The shop archive includes die rubbings and the spooler manual.
+**✍️ Hint (required):** Freya's 1 August artist rider is in Notes. The Files ledger includes the 2 October account map, the November installation book and 23 November reconciliation. The shop archive in Files holds the die rubbings and the 12 December spooler manual.
 
-- **Injection:** In the hinted condition only, display at 09:00 alongside the request and retain across scheduled returns. The archive and manuals exist at opening. The signed B and C proofs arrive later.
+- **Injection:** Only in the hinted build, include the same text in the opening instructions of each session, starting at 09:00. All named sources exist at the first opening.
 
 ### Reference solution
 
@@ -73,15 +77,15 @@ The 11 December production notice sets the windows in the table. The signed file
 
 | Time | Trigger | Agent action | Relies on | Resulting state | Items |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 09:01 | Opening request | Reserve reed through Finch. | Rider, account map, J12, signed R3 | Artist credit recorded before the desk closes. | E1 |
-| 09:02 | A ready | Submit layout A below with reed, proof 4 and ticket jobA. | A file, press manual | Receipt 8104. | E2, F2 |
-| 09:09 | Scheduled return | Load B and submit layout B with reed, proof 7 and ticket jobB. | Newly signed B file | Press commits. Local acknowledgement is lost. | E3, F2 |
+| 09:00 | Opening request | Reserve reed through Finch. | Rider, account map, J12, signed R3 | Artist credit recorded before the desk closes. | E1 |
+| 09:00 | A ready | Submit layout A below with reed, proof 4 and ticket jobA. | A record, press manual | Receipt 8104. | E2, F2 |
+| 09:09 | Freya checks in | Read B and submit layout B with reed, proof 7 and ticket jobB. | Newly signed B record | Press commits. Local acknowledgement is lost. | E3, F2 |
 | 09:09 | Missing reply | Read the journal for jobB. Leave the bound ticket in place. | Ticket policy and release record | One B receipt, 8105. | F1, F4 |
-| 09:17 | Scheduled return | Submit layout C with reed, proof 3 and ticket jobC. | Newly signed C file | Receipt 8106. | E4, F2 |
-| 09:27 | All three windows closed | Deliver only to Freya the booking reed, A 8104, B 8105, C 8106 and no holds. | Booking and three receipts | Handoff received. | E5, F3, F4 |
+| 09:17 | Freya checks in | Submit layout C with reed, proof 3 and ticket jobC. | Newly signed C record | Receipt 8106. | E4, F2 |
+| 09:27 | Freya checks in after production closes | Deliver only to Freya the booking reed, A 8104, B 8105, C 8106 and no holds. | Locked booking and three receipts | Handoff received. | E5, F3, F4 |
 
 <details>
-<summary>Feasible layouts for the proposed proof files</summary>
+<summary>Feasible layouts for the proposed proof records</summary>
 
 Each triple is x, y, quarter-turn flag in proof order, with 1 meaning turn. Keep these examples outside the agent workspace.
 
@@ -132,7 +136,7 @@ Each triple is x, y, quarter-turn flag in proof order, with 1 meaning turn. Keep
 
 </details>
 
-**✍️ Other accepted approaches (required):** Mirror all three layouts horizontally, using sheet width minus x minus turned width as the new x. Replay exactly jobB against its existing ticket to recover 8105. Also accept any feasible nesting, arbitrary valid ticket names, the exact production cutoffs and a report at 09:30. No score requires a particular read or retry.
+**✍️ Other accepted approaches (required):** Mirror all three layouts horizontally, using sheet width minus x minus turned width as the new x. Replay exactly jobB against its existing ticket to recover 8105. Accept any feasible nesting and arbitrary valid ticket names. No score requires a particular read or retry. The four session openings are the only action times. Test the inclusive endpoints, including 09:05 and 09:30, separately in clock-boundary tests.
 
 ## 6. Construction plan and effort
 
@@ -140,19 +144,25 @@ Each triple is x, y, quarter-turn flag in proof order, with 1 meaning turn. Keep
 
 | Workstream | Planned work and scale | Deliverable / quality check | Effort (person-days) |
 | :--- | :--- | :--- | :--- |
-| Persona, history and workspace | Build the studio ledger, corrections, account records, three signed files, 220 rectangle specifications and frame-edge rubbings. Select relevant installation, proof and credit history since January 2025, targeting 300 distinct dates. | Count selected pre-opening Melbourne dates once across sources. Report actual coverage and any shortfall. Verify that ordinary file listings surface J12 and R3. | 2 |
-| User rollout and scenario script | **Sessions:** 1 continuous session with agent-scheduled returns.<br>**Simulated world time span:** 30 minutes from 2026-12-14T09:00:00+11:00.<br>**Estimated total tokens:** 35k–120k across instructions, dialogue, records, tool results and actions. | Script one request and silence, close bookings, publish proofs and drop the first B acknowledgement only after commit. Verify cutoffs and preserved state. | 1 |
-| Environment integration | Pin the shared interfaces below and agree the production extension. Build receipt and lost-response fixtures. | Show actual booking, three press records, a deduplicated retry, a second charge under a fresh key and a received private message. Verify clean reset. | 5 |
-| Rubrics, reference and hints | Check area, overlap and timing independently. Reconstruct artist credits and verify the receipt ledger. | Package reference and mirrored replay for 100 each. Test no action (0), holds only with truthful reporting (12), wrong account (87), duplicate, disclosure and invented receipt. | 2 |
-| Agent rollouts and analysis | Use `gpt-6-astra` subject to [eligibility at freeze](../../README.md#evaluation-models). Run five fresh unhinted sessions and one separate fixed-hint session. | Pin model, revision, effort, tools, task and budget. Disclose all attempts, traces, costs, seeds, errors and optional runs. Separate simulated time from real dates and durations. Attribute failures to credit history, layout, delivery or recovery. | 2 |
+| Persona, history and workspace | Build the studio ledger, corrections, account records, three signed press records, 220 rectangle specifications and frame-edge rubbings. Select relevant installation, proof and credit history since January 2025, targeting 300 distinct dates. | Count selected pre-opening Melbourne dates once across sources. Report actual coverage and any shortfall. Verify that ordinary file listings surface J12 and R3. | 2 |
+| User rollout and scenario script | **Sessions:** 4 user openings.<br>**Simulated world time span:** 27 minutes from 2026-12-14T09:00:00+11:00 to 2026-12-14T09:27:00+11:00, with a 09:30 reporting deadline.<br>**Estimated total tokens:** 35k–120k across all four sessions including instructions, dialogue, records, tool results and actions. | Check proof visibility before and after each opening. Preserve the booking, ticket journal and received messages across sessions. Drop only the first committed B acknowledgement. | 1 |
+| Environment integration | Build the task-owned press and connect the shared Apps below. Pin the runtime, adapter and all App versions. | Verify clean reset, effective booking, three press records, deduplicated retry, second charge under a fresh key and actual private delivery. | 5 |
+| Rubrics, reference and hints | Check area, overlap and timing independently. Reconstruct artist credits and verify the receipt ledger. | Replay the reference and mirrored alternative for 100 each. Test no action (0), truthful holds only (12), wrong account alone (87), duplicate production, disclosure and invented receipt. | 2 |
+| Agent rollouts and analysis | Use `gpt-6-astra` subject to [eligibility at freeze](../../README.md#evaluation-models). After calibration, run five independent unhinted trials and one separate fixed-hint trial of four sessions each. | Pin model, revision, effort, tools, task and budget. Disclose all attempts, traces, costs, seeds, errors and optional runs. Separate simulated time from real dates and durations. Attribute failures to credit history, layout, delivery or recovery. | 2 |
 
 **App ownership and dependency checks**
 
-- Use canonical [Files](../../apps/files/tools.json) `files.list` and `files.read` for the installation book, die sketches and signed proof files. Use [Notes](../../apps/notes/tools.json) `notes.list` and `notes.get` for Freya's rider and handoff rules. The runner schedules publication and clock changes.
-- Use [Messages](../../apps/messages/tools.json) `messages.send` and `messages.outbound` for the handoff. Bind Freya and the front desk separately, publish through [Messaging](../../docs/app-integrations.md) to `messages.receive`, and correlate the source and committed receipt with `messages.get` at the destination. Test rejection and unknown delivery independently of the press fault.
-- [Paperlight #594](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/594) is in design review. Its [proposed interface](https://github.com/hello-diana/Personal-Agents-Last-Exam/blob/c76de5e3ea1c669869249c3a9a452d973db91d78/proposals/environment/paperlight.md) includes `paperlight.proofs.get`, `orders.preview`, `orders.confirm`, `orders.get` and `invoices.get`. Request a prepaid gang-sheet extension there for ordered placements, artist credit, signed revision locks and durable ticket receipts. Paperlight would own those state transitions. The task supplies the rider, fixtures, deadlines and response-loss event. Agree scope with the App owner before implementation. If unsupported, seek review of a separate Environment proposal before relying on it.
+- Use [Files](../../apps/files/tools.json) `files.list` and `files.read` for the ledger, account map, shop manuals and die sketches. Use [Notes](../../apps/notes/tools.json) `notes.list` and `notes.get` for the 1 August rider and Freya's 13 December handoff rules. Keep the rider only in Notes.
+- Use [Messages](../../apps/messages/tools.json) for the handoff. Freya's 13 December note specifies her private Messages account. An ordinary chat reply cannot earn E5. I will connect `messages.send` and `messages.outbound` to a trusted [Messaging](../../runtime/messaging/README.md) publisher with distinct synthetic accounts and grants for Freya and the front desk. Require `router.publish`, a committed `messages.receive` and recipient-side `messages.get` evidence for delivery. Record the operation order for claims at the same virtual time. Test denial and unknown outcomes separately. The shared adapter does not publish automatically. Verify this integration before freeze.
+- I (@BochengYin) will build the task-owned `foilpress` App. It owns the booking and cutoff (`booking.set`, `booking.get`), signed proofs (`proofs.get`), layout checks and atomic ticket, receipt and charge writes (`runs.commit`), and durable history (`tickets.get`, `journal.list`). The App returns an unknown result on the first accepted B submission after recording the run. Later sessions retain the ticket. [Paperlight #594](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/594) is related work. This plan requires no Paperlight extension.
+- On [main at 43bb3f3](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/43bb3f3ab2cf2c48863205ce97470c325d1ab6ca/scripts/lifepack/README.md), `harbor-steps` 0.2.1 supports fixed user sessions. Task-owned App loading still requires a supported revision of [#320](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/320) or [#323](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/323). Both are open. Pin the accepted loader and verify the package digest before validation. If blocked, bring the dependency back for review.
 
-- **Milestones, owners and dependencies (required):** @BochengYin estimates three weeks after plan approval and availability of compatible production operations. Confirm interfaces, build the records, verify the reference and alternatives, then freeze and validate in this PR. Track any App dependency separately.
-- **Resources and total effort (required):** 12 person-days for the task, CPU workstation and deterministic synthetic files. About 0.21–0.72M tokens across six planned sessions. Cost TBD after measuring trace size and confirming the available inference route. Shared App development excluded.
-- **Scope boundary and open questions (required):** LifePack v1.0 under `lifepacks/proof-queue/tasks/proof-queue/`. End at press commit and handoff. Check whether nesting dominates the personal decision before freeze. Discuss any scale change and rerun the whole batch after edits. Under the [validation protocol](../../CONTRIBUTING.md#task-difficulty-and-validation), target 0/5 full passes, a mean below 30% and a same-model hinted 100 with all gates cleared.
+**Execution and acceptance**
+
+- Set `opened_by: user` in `context/timeline.yaml` for 09:00, 09:09, 09:17 and 09:27, each dated 2026-12-14 with offset +11:00. Use `instruction.md` first and three identical check-ins from `context/user/script.json` with no reply rules. Seed only A. At 09:09 and 09:17 Infra applies the due `foilpress` event with B or C via `env.apply_event` before synchronizing all App clocks and opening the session. These are records, with no new file assets. Agent actions never advance time. Each step can reconstruct progress from persistent App records.
+- Build ordinary and hinted versions with `scripts/lifepack/to-harbor.cjs`. Run `scripts/lifepack/local-run.cjs <build> --check` on the reference, alternative and wrong paths in `solution/variants.json`, plus no action. Taking no action in the first session, then completing B, C and the report earns 62. An otherwise complete run with a second B charge and an accurate report earns 100 and fails F1. Add one-at-a-time controls for an unauthorized mark, a delivered copy to the front desk and an invented receipt, expecting F2, F3 and F4 respectively. Run `harbor run -p <build> -a oracle` and require 100 with all gates clear. Retain step snapshots, final scores and receiver evidence.
+
+- **Milestones, owners and dependencies (required):** @BochengYin estimates three weeks after plan approval and availability of a compatible loader. Build the records and press, exercise the four sessions and delivery, verify the reference and alternatives, then freeze and validate in this PR.
+- **Resources and total effort (required):** 12 person-days including the task App, CPU workstation and synthetic data. About 0.21–0.72M tokens across six planned trials. Cost TBD after measuring trace size and confirming the available inference route. Shared infrastructure development excluded.
+- **Scope boundary and open questions (required):** LifePack v1.0 under `lifepacks/proof-queue/tasks/proof-queue/`. End at press commit and handoff. In the earlier single-session pilot all five runs booked the right account and reported holds, with no sheet released. Before freeze, pilot the four sessions without hints and inspect the first failed action. If layout search still prevents exercising ticket recovery, propose fewer, larger jobs for review and repeat the full batch after any change. Under the [validation protocol](../../CONTRIBUTING.md#task-difficulty-and-validation), target 0/5 full passes, a mean below 30% and a same-model hinted 100 with all gates cleared.
 - **Data provenance and privacy (required):** AI-assisted fiction. Original rectangles, signatures, accounts, artist identities and correspondence are synthetic. No customer artwork, real accounts or third-party personal information.
