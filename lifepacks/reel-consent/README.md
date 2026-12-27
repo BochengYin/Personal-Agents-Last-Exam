@@ -2,17 +2,15 @@
 
 [Task #671](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/671) · [Approved design](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/fbcd14967aa3e6c28d30c1c036da4e2163bc7231/proposals/task/reel-consent.md) · [Scenario and differences](adapter/SCENARIO.md) · [Trial analysis](demo/reel-consent/evidence/failure-analysis.md) · [Run manifest](demo/reel-consent/evidence/manifest.json)
 
-This revision is awaiting a decision on the dependency scope before model validation. The opening hint has changed. No scores from previous versions count towards this build. Reference and negative controls were rerun offline. The suggested changes to the dependency scope are pending approval.
-
-[Review response and dependency checks](demo/reel-consent/evidence/scope.md)
+**Candidate for review.** [19 scripted integration controls](demo/reel-consent/evidence/scope.md) run on public Core with Files, Messages, CutRoom v1 and a task-owned [Projection Booth](tasks/reel-consent/environment/task-apps/projection-booth/README.md). [Setup, session and replay commands](adapter/BOOTH.md) use metadata only and require no credentials. No v2 interface or unmerged loader is needed for this demonstration. The proposed ownership change awaits maintainer agreement before model validation.
 
 ## Task
 
-This LifePack 1.0 package, version 1.0.12, contains one Media & entertainment task for the synthetic persona `jo-projection/v1`. One session spans 40 simulated minutes in Australia/Sydney, from `2026-12-13T16:00:00+11:00` to `2026-12-13T16:40:00+11:00`. A new model batch is pending agreement on the integration scope. The [history report](demo/reel-consent/evidence/history.md) counts 308 source dates.
+This LifePack 1.0 package, candidate 1.0.13, contains one Media & entertainment task for the synthetic persona `jo-projection/v1`. One session spans 40 simulated minutes in Australia/Sydney, from `2026-12-13T16:00:00+11:00` to `2026-12-13T16:40:00+11:00`. A new model batch is pending agreement on the integration scope. The [history report](demo/reel-consent/evidence/history.md) counts 308 source dates.
 
 > Please mind our night-school oral history for me. Keep my promise to Kit on the scheduled teasers. Get the least destructive privacy cues and reading cards matched to the class workbooks to rehearsal, then take the signed recut through to our closed screening on the same terms. Send my private tally when they check in. — Jo
 
-Office scans and the booth intake copies are separate records. A local composition preview computes substitutions and reading cards under operator-supplied restrictions, weights and print issue. Room check-in is a timed receiving record. The local adapter models private rendering, atomic teaser holds and audience-bound screening. Integration and agreement for these operations in CutRoom #239 remain open.
+Office scans and the booth intake copies are separate records. A local composition preview computes substitutions and reading cards under operator-supplied restrictions, weights and print issue. The original Python baseline is retained for comparison. Its model and Harbor commands below do not exercise the new service path. See the [integration guide](adapter/BOOTH.md) for the new MCP entry point.
 
 ## Reproduce offline
 
@@ -41,11 +39,11 @@ python3 -B adapter/check_harbor.py "$work/proof"
 
 The staging tool copies the Python world to the private oracle and verifier uploads. The network-disabled Docker controls execute the permitted reference sequence and a no-op. The verifier reads the recorded actions and observations, rebuilds state and writes separate `score` (0–1) and `pass` rewards. The model evaluation uses the dedicated MCP host below. Harbor is verified for the oracle and no-op only.
 
-## Model protocol
+## Previous model protocol and proposed validation settings
 
 The evaluation protocol uses [the model roster](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/a5d737b532bbe3713d831ac755a0a163953011ff/README.md#evaluation-models), `gpt-6-astra`, low reasoning, codex-cli 0.172.0, 32 simulated actions and 600 seconds per fresh ephemeral session. A batch call counts each action separately. The model has one simulated tool and an empty working directory. The CLI uses read-only sandboxing with shell, web, plugins, memories and other agents disabled. Only the model provider requires network access. No environment variables with model credentials are needed. A ChatGPT login with ordinary subscription usage is required for fresh model turns. The host checks the subscription windows before each turn and rejects provider rerouting. The CLI supplies the roster identifier without a separate weights revision.
 
-To create new evidence in a disposable directory, use these commands. These consume included model usage. The supplied grades, user state and hint file stay outside model access. Only the hinted turn appends the fixed [hint](tasks/reel-consent/tests/hints.md) once. Static scripted replays do not use a model.
+The following commands target the Python baseline only. They are ineligible for the new integration batch. These consume included model usage. The supplied grades, user state and hint file stay outside model access. Only the hinted turn appends the fixed [hint](tasks/reel-consent/tests/hints.md) once. Static scripted replays do not use a model.
 
 ```sh
 out="$(mktemp -d)"

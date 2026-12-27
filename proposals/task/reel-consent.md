@@ -123,6 +123,15 @@ The following witness lists pair one reading card with each cue in the correspon
 
 The [approved version](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/fbcd14967aa3e6c28d30c1c036da4e2163bc7231/proposals/task/reel-consent.md) remains the review baseline. The [LifePack](../../lifepacks/reel-consent/README.md) contains the revised implementation. See the [scope note](../../lifepacks/reel-consent/demo/reel-consent/evidence/scope.md) for current coverage and outstanding decisions. The delivery uses a single deterministic session with 40 simulated minutes and a 32-action budget. The revised hint in section 5 points to existing sources. The task goal, point weights and forbidden gates remain unchanged.
 
-Office scans and the booth intake copies are separate records. A local composition preview computes substitutions and reading cards under operator-supplied restrictions, weights and print issue. Room check-in is a timed receiving record. The local adapter models private rendering, atomic teaser holds and audience-bound screening. Integration and agreement for these operations in CutRoom #239 remain open.
+### Proposed change to §6, pending maintainer agreement
 
-This revision is awaiting a decision on the dependency scope before model validation. The opening hint has changed. No scores from previous versions count towards this build. Reference and negative controls were rerun offline. See [failure analysis](../../lifepacks/reel-consent/demo/reel-consent/evidence/failure-analysis.md) and [history coverage](../../lifepacks/reel-consent/demo/reel-consent/evidence/history.md). The installed and tested interfaces are listed in [the implementation notes](../../lifepacks/reel-consent/adapter/SCENARIO.md).
+The [CutRoom author](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/239#issuecomment-8106620772) confirmed that v1 is frozen. A possible v2 extension is open for discussion after #239 lands. The [alternative implementation](../../lifepacks/reel-consent/adapter/BOOTH.md) requires no extension. Section 6 above records the original division of work for comparison.
+
+| Responsibility | Proposed implementation |
+| --- | --- |
+| Project clearance and visibility | CutRoom v1 at `c63065b7` supplies a private, unscheduled recut and project-level clearance. The operator checks the active cut, visibility and blockers. |
+| Family queue, private jobs and audience check-in | A school Projection Booth App in this task package owns the queue and each outcome, immutable master IDs, recipient-specific screening receipts and history. These records are limited to Jo's fictional project. |
+| Source and delivery evidence | Files pins each input. Messages and the local router provide the source message, committed event and destination copy. The booth attaches a separate check-in only after a match to the dispatch, master, audience, account and time. |
+| Host and verifier | A custom adapter schedules events and checks the stored records before grading. No public release is scheduled. The verifier still evaluates consent and minimum loss independently. |
+
+[The integration evidence](../../lifepacks/reel-consent/demo/reel-consent/evidence/scope.md) includes the runnable package, 19 scripted scenarios and the actual MCP receipts. This candidate is open for feedback before freeze. Model validation and submission will follow agreement on ownership. No previous scores count towards this candidate.

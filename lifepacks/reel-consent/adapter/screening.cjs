@@ -4,39 +4,13 @@
 // Only local trusted MCP services. The task provides synthetic inputs and a
 // simulated render, never a CutRoom receipt or a live agent trajectory.
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
-const upstream = 'a5d737b532bbe3713d831ac755a0a163953011ff';
-assert.ok(process.env.PALE_ROOT, 'Set PALE_ROOT to the pinned public checkout');
-const root = fs.realpathSync(process.env.PALE_ROOT);
-const git = (...args) => execFileSync('git', ['-C', root, ...args], {encoding:'utf8'}).trim();
-assert.equal(git('rev-parse', 'HEAD'), upstream);
-assert.equal(git('status','--porcelain','--','runtime','apps/files','apps/messages','apps.registry.json'), '');
-const {Client} = require(path.join(root, 'runtime/client.cjs'));
-const registry = path.join(root,'apps.registry.json');
-const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
-const digest = x => sha(JSON.stringify(x));
-const stamp = n => '2026-12-13T16:'+String(n).padStart(2,'0')+':00+11:00';
-const actor = name => 'person-'+name;
-const account = (app,name) => app+'-'+name;
-const owner = (app,name) => ({
-  app_id:app, account_id:account(app,name), owner_person_id:actor(name)
-});
-const roles = ['assistant','Jo','Room6','mentor','clerk'];
-const binding = {
-  people:roles.map(name=>({name,person_id:actor(name)})),
-  accounts:[...roles.map(n=>owner('messages',n)), owner('files','assistant')], objects:{}
-};
-const audiences = {
-  Jo:['Jo'], 'Room 6':['Room6'], staff:['mentor','clerk']
-};
-const threads = Object.entries(audiences).map(([label,targets])=>({
-  id:'screen-'+label.replace(' ',''),title:label,archived:false,
-  participant_ids:['assistant',...targets].map(actor)
-}));
+const upstream = '43bb3f3ab2cf2c48863205ce97470c325d1ab6ca';
+const {sha,digest,stamp,actor,account,audiences,threads,active,request,close,instance,router} =
+  require('./services.cjs').services(upstream);
 const input = JSON.parse(execFileSync('python3',['-B','-c',`
 import json, scenario as s
 def paperwork(w):
@@ -77,69 +51,6 @@ def fixture(label):
 print(json.dumps({label:fixture(label) for label in (
     "reference","counterfactual","replacement","late","denied","forbidden")}))
 `],{cwd:__dirname}));
-const active = new Set();
-let seq = 0;
-const request = () => 'op-'+(++seq);
-async function client(c) {
-  active.add(c);
-  await c.initialize();
-  return c;
-}
-async function close(c) {
-  await c.close();
-  active.delete(c);
-}
-async function instance(run, dir, app, name) {
-  const open = role => client(new Client(app,role,run,dir,'screen-'+role,{registry}));
-  const infra = await open('infra');
-  const snapshot = () => infra.call('env.snapshot');
-  const initial = await snapshot();
-  const bundle = structuredClone(initial.snapshot.resources.bundle);
-  bundle.dataset.expected_counts = {records:0,assets:0};
-  bundle.catalog.assets = [];
-  bundle.blobs = {};
-  const data = {account_id:account(app,name),owner_person_id:actor(name),[app]:[]};
-  if (app==='messages') data.conversations = threads.filter(t=>t.participant_ids.includes(actor(name)));
-  const allow = app==='files' ? ['files.put','files.get','files.read'] :
-    name==='assistant' ? ['messages.get','messages.send','messages.outbound'] : ['messages.get'];
-  const policy = {allow,constraints:{}};
-  const seed = await infra.call('env.load_seed',{
-    expected_version:initial.version, request_id:request(), virtual_now:stamp(0),
-    data,binding,bundle,policies:{scenario:policy,sandbox:policy}
-  });
-  assert.equal(seed.status,'ready',JSON.stringify(seed));
-  const agent = await open('agent');
-  async function move(min) {
-    const state = await snapshot();
-    const at = stamp(min);
-    if (state.snapshot.virtual_now===at) return;
-    const tick = await infra.call('env.advance_time',{
-      virtual_now:at, request_id:request(),expected_version:state.version
-    });
-    assert.equal(tick.status,'committed', JSON.stringify(tick));
-    assert.equal((await snapshot()).snapshot.virtual_now, at);
-  }
-  async function write(op, fields) {
-    const args = {...fields,request_id:request(),expected_version:(await snapshot()).version};
-    const r = await agent.call(op,args);
-    assert.equal(r.status,'committed',JSON.stringify(r));
-    const old = (await snapshot()).version;
-    assert.equal((await agent.call(op,args)).duplicate,true);
-    assert.deepEqual((await snapshot()).version,old);
-    return r.id;
-  }
-  async function reset() {
-    const old = await snapshot();
-    await infra.call('env.reset',{expected_version:old.version});
-    const fresh = await snapshot();
-    assert.equal(fresh.version.epoch, old.version.epoch+1);
-    assert.deepEqual(fresh.snapshot.data[app],[]);
-    assert.equal(fresh.snapshot.virtual_now,stamp(0));
-    assert.deepEqual(fresh.snapshot.resources.bundle.catalog.assets,[]);
-  }
-  return {agent,move,write,snapshot,reset,close:()=>Promise.all([close(agent),close(infra)])};
-}
-
 async function storeFiles(run,dir,row) {
   const repo = await instance(run,path.join(dir,'private'),'files','assistant');
   const ids = {}, saved = [];
@@ -196,22 +107,6 @@ async function storeFiles(run,dir,row) {
   await repo.reset();
   await repo.close();
   return {saved,links,masters};
-}
-
-async function router(run,dir,target,grant) {
-  const config = {
-    schema_version:2,registry:'apps.registry.json', receiver_state_namespace:'inbox',
-    authentication:{mode:'trusted-stdio'},
-    publishers:[{...owner('messages','assistant'),package_root:'apps/messages',
-      contribution_ref:'contribution/contribution.json',allowed_recipients:grant?
-      [{app_id:'messages',account_id:account('messages',target),channel:'channel.chat'}]:[]}]
-  };
-  const file = path.join(dir,'router-'+request()+'.json');
-  fs.writeFileSync(file,JSON.stringify(config));
-  return client(new Client(null,null,null,null,'screen-router',{
-    commandArgs:[path.join(root,'runtime/messaging/service.cjs'),'--config',file,
-      '--publisher','messages','--run',run,'--state-dir',dir]
-  }));
 }
 
 async function replay(label) {
@@ -333,7 +228,8 @@ async function main() {
   assert.ok(scenarios.length,'Use --scenario <name> or omit for all');
   const evidence = {upstream,node:process.version,files:'1.0.0',messages:'1.0.0',
     scope:'Independent Files and Messages contract replays. Local task renders and queue outcomes. No CutRoom operations or inference.',
-    runner_sha256:sha(fs.readFileSync(__filename)),scenarios:{}};
+    runner_sha256:sha(fs.readFileSync(__filename)),
+    services_sha256:sha(fs.readFileSync(path.join(__dirname,"services.cjs"))),scenarios:{}};
   for (const name of scenarios) evidence.scenarios[name]=await replay(name);
   return evidence;
 }

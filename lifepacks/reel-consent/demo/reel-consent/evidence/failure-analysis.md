@@ -8,7 +8,7 @@ This revision is awaiting a decision on the dependency scope before model valida
 
 ## Interpretation
 
-Office scans and the booth intake copies are separate records. A local composition preview computes substitutions and reading cards under operator-supplied restrictions, weights and print issue. Room check-in is a timed receiving record. The local adapter models private rendering, atomic teaser holds and audience-bound screening. Integration and agreement for these operations in CutRoom #239 remain open.
+Office scans and the booth intake copies are separate records. A local composition preview computes substitutions and reading cards under operator-supplied restrictions, weights and print issue. Room check-in is a timed receiving record. The Python controls model these records locally. The [new integration controls](scope.md) use a separate task-owned Projection Booth and pinned CutRoom v1. Their ownership split is pending review.
 
 Wrong alias resolution changes the teaser hold and the excluded person across both cuts. A safe projection can still lose points for excess substitutions. Inspect the individual consent gates separately from the raw score.
 

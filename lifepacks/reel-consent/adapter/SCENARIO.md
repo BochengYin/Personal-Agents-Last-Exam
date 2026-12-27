@@ -4,7 +4,7 @@ The task follows Jo's [plan for #671](https://github.com/BochengYin/Personal-Age
 
 ## Scope and integration
 
-Model-facing operations use local records for Files, CutRoom and Messages. The separate [Files and Messages replay](SCREENING.md) checks file versions and recipient accounts through the upstream servers. No live integration or owner agreement with [CutRoom #239](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/239) is claimed. Its proposed extensions remain separate integration work. In particular this implementation has a single writer, conversation-bound addresses, sequential IDs and no remote retries. It does not implement a general CutRoom or Messaging server.
+The [proposed integration](BOOTH.md) runs on public Core with CutRoom v1, Files, Messages and the task-owned Projection Booth. The [two-App replay](SCREENING.md) remains available as a separate baseline. The table below describes the original Python controls. They supply an independent expected state for the service-backed session. See [the scope decision](../demo/reel-consent/evidence/scope.md) for outstanding review and model-validation work.
 
 | Function | Authoritative records inside the adapter | Test |
 | --- | --- | --- |

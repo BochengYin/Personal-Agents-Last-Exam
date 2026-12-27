@@ -1,10 +1,11 @@
 {
-  "upstream": "a5d737b532bbe3713d831ac755a0a163953011ff",
+  "upstream": "43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
   "node": "v22.23.2",
   "files": "1.0.0",
   "messages": "1.0.0",
   "scope": "Independent Files and Messages contract replays. Local task renders and queue outcomes. No CutRoom operations or inference.",
-  "runner_sha256": "f1bbc366ea4d233f2f803d3425091ccc350e43129cc119136fdbf83d8a349c98",
+  "runner_sha256": "1f6c8625643d72bdc9cce206022ec8fd71b2ca234222e71f05f7bf6a08880381",
+  "services_sha256": "4a098ffb9e96f94f3416bb3216e9cc9a826fd6f9eaa97db9debcfb8ecd73fd6a",
   "scenarios": {
     "reference": {
       "run": "screen-reference-2dffb38b1544",
@@ -102,7 +103,7 @@
           "thread": "screen-Room6",
           "sent": "2026-12-13T16:16:00+11:00",
           "applied": "2026-12-13T16:18:00+11:00",
-          "committed_wall": "2026-12-25T21:08:20.408Z",
+          "committed_wall": "2026-12-27T05:15:19.349Z",
           "readback": {
             "tx": "tx1",
             "master": "master1",
@@ -122,7 +123,7 @@
           "thread": "screen-Jo",
           "sent": "2026-12-13T16:30:00+11:00",
           "applied": "2026-12-13T16:30:00+11:00",
-          "committed_wall": "2026-12-25T21:08:21.314Z",
+          "committed_wall": "2026-12-27T05:15:20.212Z",
           "readback": {
             "tx": "tx2",
             "tally": [

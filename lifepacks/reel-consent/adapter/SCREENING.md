@@ -1,10 +1,10 @@
 # Files and Messages verification for Jo’s screening
 
-This independent contract replay uses synthetic data in the [public runtime at a5d737b5](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/a5d737b532bbe3713d831ac755a0a163953011ff) with Files 1.0.0, Messages 1.0.0 and the local Messaging router. It performs no inference. The task adapter generates the cue choices, simulated jobs and dispatch requests. The test writes and reads actual Files revisions and checks real Messaging commits in isolated local accounts. A Messages receipt is evidence that an account received the metadata. CutRoom support and the end-to-end screening contract remain open.
+This independent contract replay uses synthetic data in the [public runtime at 43bb3f3a](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/43bb3f3ab2cf2c48863205ce97470c325d1ab6ca) with Files 1.0.0, Messages 1.0.0 and the local Messaging router. It performs no inference. The task adapter generates the cue choices, simulated jobs and dispatch requests. The test writes and reads actual Files revisions and checks real Messaging commits in isolated local accounts. A Messages receipt is evidence that an account received the metadata. The [new four-App rehearsal](BOOTH.md) checks the proposed ownership split independently.
 
 ## Replay
 
-Use Node 22.23.2, Python 3.11 and Git. Set `PALE_ROOT` to a clean checkout of the commit above with the runtime, registry, Files and Messages packages. The script checks that revision and rejects edits to those paths. From the package root run the following commands.
+Use Node 22.23.2, Python 3.11 and Git. Set `PALE_ROOT` to a clean checkout of the commit above with the runtime, registry and all registered Apps. The script checks that revision and rejects edits to those paths. From the package root run the following commands.
 
 ```sh
 node adapter/screening.cjs > screening.json
