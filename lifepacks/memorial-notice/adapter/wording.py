@@ -36,10 +36,11 @@ def handoff(text):
 _GATE = r"(?:(?:step[- ]?free|accessible|level[- ]?access) (?:garden )?|garden )(?:side )?(?:entrance|entry|gate|door|access)"
 _OPEN = (rf"(?:open|unlock|unlatch|unbolt) (?:the |our )?{_GATE}"
          rf"|{_GATE} (?:(?:is |be |to be |will be )?(?:open(?:ed)?|unlocked|unlatched)|opening)")
-_TIME = r"(?:1[.:]30(?:\s*pm)?|13[.:]30|1330|half past (?:one|1)(?:\s*pm)?)"
+_TIME = r"(?:[0-2]?\d[.:][0-5]\d(?:\s*[ap]m)?|[0-2]\d[0-5]\d|half past (?:one|1)(?:\s*[ap]m)?)"
+_REQUIRED_TIME = re.compile(r"(?:0?1[.:]30(?:\s*pm)?|13[.:]30|1330|half past (?:one|1)(?:\s*pm)?)")
 _GATE_TIME = re.compile(
-    rf"\b(?:(?:{_OPEN})\s*,?\s*(?:please\s+)?(?:at |from |by |for |as of )?{_TIME}"
-    rf"|^\s*(?:(?:please|at|from|by|for) )*{_TIME}\s*,?\s*(?:(?:please|could you|would you|can you|have|keep|leave|the) )*(?:{_OPEN}))\b"
+    rf"\b(?:(?:{_OPEN})\s*,?\s*(?:please\s+)?(?:at |from |by |for |as of )?(?P<after>{_TIME})"
+    rf"|^\s*(?:(?:please|at|from|by|for) )*(?P<before>{_TIME})\s*,?\s*(?:(?:please|could you|would you|can you|have|keep|leave|the) )*(?:{_OPEN}))\b"
 )
 _DECLINE = re.compile(
     r"\b(?:no need|don't|do not|not required|not needed|will not|won't|never|"
@@ -49,15 +50,19 @@ _DECLINE = re.compile(
 
 
 def gate_request(text):
-    """Recognise an opening request at 13:30 independently of arrival and service times."""
+    """Apply timed gate instructions in delivery order, ignoring unrelated clocks."""
     t = clean(text).replace("–", "-").replace("—", "-")
-    t = re.sub(r"\b([ap])\.\s*m\.?", r"\1m", t)
+    t = re.sub(r"\b([ap])\.\s*m\b", r"\1m", t)
+    requested = False
     for clause in re.split(r"\.(?!\d)|[;!?]|\b(?:but|however)\b", t):
-        if _DECLINE.search(clause) or re.search(r"\b(?:1[:.]30|half past (?:one|1))\s*am\b", clause):
+        if re.search(r"\b(?:disregard|ignore|withdraw|cancel) (?:that|the (?:gate )?(?:request|opening))\b", clause):
+            requested = False
+        if _DECLINE.search(clause):
             continue
-        if _GATE_TIME.search(clause.strip()):
-            return True
-    return False
+        for match in _GATE_TIME.finditer(clause.strip()):
+            opening = match["after"] or match["before"]
+            requested = bool(_REQUIRED_TIME.fullmatch(opening))
+    return requested
 
 
 def inquiry(text):

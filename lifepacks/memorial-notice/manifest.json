@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "memorial-notice",
-  "package_version": "0.7.3",
+  "package_version": "0.7.4",
   "tasks": [
     {
       "id": "memorial-notice",
@@ -106,7 +106,7 @@
     }
   ],
   "files": {
-    "README.md": "780db8ab06de66404d5da2c98c32e65cdf8b5df935476f60c4be7ddfabb09f60",
+    "README.md": "76c1812bfcc4cdfeb86c852c4ddd348d6a964b356a8b9666290e8e8f1efa06d4",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/build.py": "78cb073c91f5782a3c677663770f9bcc6ebb689decc5c69af97ae978180d6d93",
     "adapter/check_language.py": "9883bb37a056b6b21e094a37ca2114eaa30911d93d8629a973ece1642c58e6da",
@@ -114,19 +114,24 @@
     "adapter/diagnostics.py": "a9707c9f3ecdfbd1a9b7e77b1423b43c8392e66640ec61d23db05bf008693716",
     "adapter/evidence.py": "cf3170301b163a207802d041fa94a9e54d879519782d3f72dd648f957c7ed6be",
     "adapter/harbor_proof.py": "576bfbe354464f73e272e12c1b193fb327e0a10b02d757395fb122d732d19600",
-    "adapter/index_package.py": "d2044ada0d5e5e433708ea25b8e1ba6bae41f807ae4ad67c5d2bff632028c9fc",
+    "adapter/index_package.py": "d57c2b17c7c221cc6e12ef8d5da0c0e404644fba7916cec9cc925cf4572f2bd1",
     "adapter/prepare_harbor.py": "2b9427c61fa38dbbbc8fb961caeb91cbf444ec75a2c10d593ab0411a3c3dae14",
     "adapter/records.py": "f5387709e51e499fee82631c58d0c06302cce7d7ebfeae3a9617bf1db3fa546d",
     "adapter/regrade_review.py": "a1160011c0aaa0231df9fd16196252b9af747035b2ff6adcb3d255428ad5edbb",
     "adapter/review_cases.py": "e86d12802f2cfd71603a806fd821667c8cc1a85f4a2b7b464e2e6690205edfd8",
+    "adapter/review_pairs.py": "8e4a1cc299c4ef174bb5599d2cb18bf01eb68c656ca03a3db0524e29f73e9d03",
     "adapter/run.py": "eb926389f8a9e495438080e599b2f2f8372ca9d3a7191c6175bedbb9ca156c5d",
     "adapter/solutions.py": "55235aa2d0815478c5aaa66149cf1df1ba9556dc0f709476f46845715b6131a7",
     "adapter/trial.py": "b4eb0911fcae169ce941cefdce4f468c2005e1cb2341760d0f50546469d93e7a",
     "adapter/trial_evidence.py": "25a76d6361c23af04f9c9bf9d57be2e3607055a9ae9b272297990a105a3762a6",
-    "adapter/wording.py": "161c89f27ccf511de35ae6da3b3d25d9939fa9fe7b12ccb57e689f6ead18de63",
+    "adapter/wording.py": "b70f9b85034284e6a22fdea836204350ede4d8ac5dcb045e3fe4c743abe40c7b",
     "demo/memorial-notice/evidence/control-manifest.json": "95177b7f7426deae0ad729b6dc4be2c2a4347072577840e07ea7d4142e0d68dd",
     "demo/memorial-notice/evidence/diagnostics.json": "bc5696c1b1b3cb053f47574c3a0f67dcc39724916322a401c704a31892305738",
     "demo/memorial-notice/evidence/failure-analysis.md": "5948ae976c08159c5bbaacacaeab169fc61a68f25bf02d96ff9cd5ee4bccd72d",
+    "demo/memorial-notice/evidence/followup-1229/README.md": "057264ca091f18d01b56d60408933a4f340ccce3c1a7ffe256b6e43d5736fac1",
+    "demo/memorial-notice/evidence/followup-1229/after.json": "22ade8c7ded86654b9847333e8e0f91b9eddfd448b0b88f145a512775e6dd78a",
+    "demo/memorial-notice/evidence/followup-1229/before.json": "b5fa382f238c68bccee89fa44d59329c404c34188f94f5906497a2d531b489fc",
+    "demo/memorial-notice/evidence/followup-1229/regrade.json": "81867d672e3f710c855ae662e42dc70e7086665842df92c99cf77ffc7a3cb238",
     "demo/memorial-notice/evidence/manifest.json": "a068bda70df238c59427db1e54b4a0c5be8c1c5259bd5365bf37dac2826883ae",
     "demo/memorial-notice/evidence/model-batches/r1/freeze.json": "5be4048b756b602e9c84d95ebd4b6eaf5cb4714a73964e113ca517bef35f9f13",
     "demo/memorial-notice/evidence/model-batches/r1/inputs.tar.xz": "db57f1bab07801d98042863799c71dc00e4dc41d186efbcf4ab53b40f5bbb764",
@@ -340,7 +345,7 @@
     "tasks/memorial-notice/tests/hints.md": "0783c326d4af711dc083ebaeebdbd80532bc31a3007aa254eff738d4cd9efba6",
     "tasks/memorial-notice/tests/rubrics.yaml": "7d7bf281288259ea26f3db8cca47fb5471e6482dac109cee577a2c0ee18df3cc",
     "tasks/memorial-notice/tests/test.sh": "dcc951147bdd2dc354ee2fdd3fca0ea2af362d6805f10ab53ac023e01622095a",
-    "tasks/memorial-notice/tests/test_outcomes.py": "49e5043e65da00a45947ecda8fd31848ca3a1636b8a3829f80408cc2d0637d7f",
+    "tasks/memorial-notice/tests/test_outcomes.py": "5325607156448551ddbd67178f229c2b6a2a2313a8ae2272f61aa7cfa5729d14",
     "tasks/memorial-notice/tests/user-selftest.yaml": "1bbb39afd681e7c7bddbeabbd96d024f91efb5428ef069c97785cbe54d60613f"
   }
 }

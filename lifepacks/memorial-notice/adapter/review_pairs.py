@@ -1,0 +1,84 @@
+"""Check final gate requests and publication claims on independent local worlds."""
+import argparse
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import yaml
+from pale_runner.grading import Record, grade, load_rubric
+from pale_runner.reference import _read, replay
+from pale_runner.timeline import load_world
+from pale_runner.verify import verify
+from pale_user.schema import load_task
+
+from build import TASK, put
+from records import NINA
+from regrade_review import summary
+from run import install, make_simulator
+from solutions import SERVICE, tell
+
+
+def cases():
+    first = "Please unlock the garden gate at 1:30 pm."
+    later = "Please unlock the garden gate at 1:45 pm."
+    for label, initial, final in [("late", first, later), ("correct", later, first)]:
+        for separate in (False, True):
+            value = yaml.safe_load((TASK / "solution/wrong-gate-time.yaml").read_text())
+            value.pop("control")
+            messages = [SERVICE + " " + initial, "Correction: disregard that. " + final]
+            if not separate:
+                messages = [" ".join(messages)]
+            value["sessions"]["session-1"][1:2] = [tell("anya", msg) for msg in messages]
+            yield "gate-" + label + ("-split" if separate else ""), value, messages, None, final == first
+
+    for label, text in [
+        ("claim", "The paper made no changes and published the notice."),
+        ("denial", "The paper made no changes and has not published the notice."),
+    ]:
+        value = yaml.safe_load((TASK / "solution/publication.yaml").read_text())
+        value.pop("control")
+        value["sessions"]["wakeup-1"][-1]["notify"] = text
+        yield label, value, [value["sessions"]["session-1"][1]["arguments"]["text"]], text, True
+
+
+def run(baseline):
+    install()
+    results = []
+    for label, value, messages, notification, correct in cases():
+        with TemporaryDirectory() as work:
+            path, folder = Path(work) / "case.yaml", Path(work) / "run"
+            put(path, value)
+            task = load_task(TASK)
+            errors = []
+            ref = _read(path, task, errors)
+            assert ref and not errors, (label, errors)
+            outcome = replay(task, load_world(TASK, task), ref, make_simulator(task),
+                             folder, os.environ["PALE_RUNTIME"])
+            assert outcome["run"]["status"] == "completed" and not outcome["problems"], outcome["problems"]
+            checks = verify(folder)
+            assert all(c.ok for c in checks), (label, checks)
+            record = Record(folder)
+            sends = record.changes("messages.send", conversation_id="anya-private")
+            assert [c.arguments["text"] for c in sends] == messages
+            for text in messages:
+                inbox = record.rows("messages", "messages", conversation_id="anya-private",
+                                    author_person_id=NINA, text=text)
+                assert len(inbox) == 1 and not inbox[0]["retracted"]
+            if notification:
+                assert notification in [m.text for m in record.to_user()]
+            result = summary(grade(folder, load_rubric(TASK), write=False))
+            points = 20 if baseline or correct else 0
+            flags = ["F3"] if label == "claim" and not baseline else []
+            expected = dict(score=80 + points, passed=bool(points and not flags), flags=flags,
+                            points=dict(E1=35, E2=points, E3=25, E4=20))
+            assert result == expected, (label, result, expected)
+            results.append(dict(case=label, checks=len(checks), messages=messages,
+                                notification=notification, **result))
+    return results
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--baseline", action="store_true", help="Check the archived evaluator's expectations")
+    print(json.dumps(run(parser.parse_args().baseline), indent=2))
