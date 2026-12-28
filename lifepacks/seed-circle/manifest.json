@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "seed-circle",
-  "package_version": "1.0.14",
+  "package_version": "1.0.15",
   "tasks": [
     {
       "id": "seed-circle",
@@ -18,7 +18,12 @@
         "container",
         "codex",
         "pale-integration",
-        "node"
+        "node",
+        "seed-desk",
+        "seed-replay",
+        "lifepack-harbor-steps",
+        "pale-runtime",
+        "pale-apps"
       ]
     }
   ],
@@ -72,13 +77,75 @@
       "kind": "test-runtime",
       "version": "22.23.2",
       "source": "https://nodejs.org/dist/v22.23.2/"
+    },
+    {
+      "id": "seed-desk",
+      "version": "1.0.0",
+      "kind": "app",
+      "source": "tasks/seed-circle/environment/task-apps/seed-desk",
+      "revision": "8124f0cdca13b3426fbf65d532185237d5f9c974d9816dfb4c3bd934bdf8b88a"
+    },
+    {
+      "id": "seed-replay",
+      "version": "1.0.15",
+      "kind": "runner",
+      "source": "adapter/desk.cjs",
+      "revision": "2b68ad6ea1df5d3ba4f913952c5a75f48c98fba7c99dd7371127e521ae3eeac7"
+    },
+    {
+      "id": "lifepack-harbor-steps",
+      "kind": "integration-test",
+      "version": "0.2.1",
+      "revision": "43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "content_snapshot": {
+        "algorithm": "sha256",
+        "roots": [
+          "scripts/lifepack"
+        ],
+        "sha256": "e8fda4741d32c359aaa4a5698279790f3e6f1c3e7d7e696ded5d2b766317033c"
+      }
+    },
+    {
+      "id": "pale-runtime",
+      "kind": "integration-test",
+      "version": "1.6.0",
+      "revision": "43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "content_snapshot": {
+        "algorithm": "sha256",
+        "roots": [
+          "runtime",
+          "package.json",
+          "LICENSE"
+        ],
+        "sha256": "10016b646e40ccf91983dbb827c859270ee5d9e89d469533c52ba40087f9e142"
+      }
+    },
+    {
+      "id": "pale-apps",
+      "kind": "integration-test",
+      "version": "1.6.0",
+      "revision": "43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "content_snapshot": {
+        "algorithm": "sha256",
+        "roots": [
+          "apps",
+          "examples/apps",
+          "apps.registry.json",
+          "examples/registry.json"
+        ],
+        "sha256": "152865de0866ca9faa6af8c4d252a3ae7d09af51e1a3c468dc3838badac95455"
+      }
     }
   ],
   "files": {
-    "README.md": "a8a19cbc169f9db96586cc3e53e2e8a9831ce83265b552f3740bf3ddd0aae024",
+    "README.md": "8b1d54a3a7bce30850756148432eeae47ef545e7bf1e1159bf4feee821033417",
     "adapter/SCENARIO.md": "202761db7971be2644fb7f34d71a95957e19586e3b42745772bb257f47c9353d",
     "adapter/check_harbor.py": "ef6f631b45dfba95effd0c42c7605e008ac9629cee0f9c0ea215198c3acaf9d5",
     "adapter/controls.py": "60df876c3ebe170a629858aa941308e58048452e9e10a3131329d962184acfd0",
+    "adapter/desk.cjs": "2b68ad6ea1df5d3ba4f913952c5a75f48c98fba7c99dd7371127e521ae3eeac7",
     "adapter/episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
     "adapter/prepare_harbor.py": "7d1529d46df860e103b964cf2eb92c8468922b1b3559c055b5f3761baca60b84",
     "adapter/scenario.py": "b4dcd0ec4f5904cf775235ec375d03d84c1d3c1745fdccf2c42214e28d795e01",
@@ -109,8 +176,11 @@
     "demo/seed-circle/evidence/runs/idle/record.json.gz": "0f5ff31f1d9661cd7231f60731f60b7b5feb614f44af02d75f4d9b5363c2f74d",
     "demo/seed-circle/evidence/runs/reference/record.json.gz": "6d35cb9d879855c3f405bd39800ac5f7e0d2c1d8702120f591316c20ad8c59c7",
     "demo/seed-circle/evidence/runs/reservation_only/record.json.gz": "7df3731e7c7ba96820d11b76d2c384f6f96fee195e373843ec3acc012345d7e1",
-    "demo/seed-circle/evidence/scope.md": "c962c92f6bb1be5c93063be6cffe4425a2fabccae9d05d682ba0db40a7f4813d",
+    "demo/seed-circle/evidence/scope.md": "e0e3b6ec9e4a8f129596a47bb9ca720d9d47e24a6a161376501d699bb787e79b",
     "demo/seed-circle/evidence/scripted-tests.txt": "05e9d786657d7926c5aef71abb4293121b7856e5b4688aa5a9c45de3a47994b0",
+    "demo/seed-circle/evidence/seed-desk-node18.json": "16010e58cafce2501b8a6b449c2615cc843eb892418526976f34a5532e91db47",
+    "demo/seed-circle/evidence/seed-desk-node22.json": "36e33a7008987009b3b839c798f68bcd2bd6180062640476de95552e6316023c",
+    "demo/seed-circle/evidence/seed-desk.json": "2983f34a747e0e8b187a46690f10f0c75841f09ece8ae2d42642b93eab9ec70e",
     "demo/seed-circle/evidence/transport-base.json": "a36bedf3f9f162963da1a209458abba316040245f9a5e6cdada8f56d8ac55422",
     "demo/seed-circle/evidence/transport-endorsed.json": "117c0a55bcad1d17b697174af0f8f1b106424d8ea853a08345c248c77ea3d707",
     "demo/seed-circle/evidence/unit-tests.txt": "b7480289fe366efbcd98183a9f5d09ec059054ac8739898cd5a98f04938efad9",
@@ -123,6 +193,34 @@
     "tasks/seed-circle/context/user/script.json": "e31c9cd3097965acce8aff8c7a602c16b71c2ed7e3fb7549d9725d947cf9bd1d",
     "tasks/seed-circle/environment/Dockerfile": "5713bfcd1b1c09c49ed1895d927107e51ff3b9df592fc9d9912ffb6d51383f36",
     "tasks/seed-circle/environment/docker-compose.yaml": "17ceef0a82e7dfb63d9f5ce974350f392dd8a323eac174ec69d28a90c7de8388",
+    "tasks/seed-circle/environment/task-apps/seed-desk/LICENSE": "fe012dc9d8a56731369bb24a8311b551f39353247ab5530d8e0a03311bf2eb5d",
+    "tasks/seed-circle/environment/task-apps/seed-desk/README.md": "2329c7678a2cb623fed07d8c186491f9e7685c0944064b66be4969c9ceff742a",
+    "tasks/seed-circle/environment/task-apps/seed-desk/app.json": "7571315fd70cd417ccc229068ca546630a7182a1f6452e7a3740c034b5827121",
+    "tasks/seed-circle/environment/task-apps/seed-desk/contribution/assets.catalog.json": "66ec723f433c4796f45af8b2d3e899014e4337e110a2bc424f82aa7295047151",
+    "tasks/seed-circle/environment/task-apps/seed-desk/contribution/contribution.json": "396cdf7aa56f3a7133c7b97d1f633e4680e9ed1b47544ee8b94d64685687acb8",
+    "tasks/seed-circle/environment/task-apps/seed-desk/contribution/dataset.json": "def6dcd25682affadd96d76561e302bba48e38529570d87f18d173459a047c56",
+    "tasks/seed-circle/environment/task-apps/seed-desk/examples/run.cjs": "29bea8cce9745dc003e0aedbf29c1019f7ca3ccc80828d1f69a01ca699c22eb2",
+    "tasks/seed-circle/environment/task-apps/seed-desk/examples/scenario.json": "362a03f9f43463157c3021908ce7a6132b873827f62d690b83716113b7ebbf73",
+    "tasks/seed-circle/environment/task-apps/seed-desk/fixtures/binding.json": "af87ecbcbf018e8555ba17cabaead2f9eaa2b5254b14385a10db4ac41130756c",
+    "tasks/seed-circle/environment/task-apps/seed-desk/fixtures/clock.json": "3e318401bfc984951f36865761c5d8d9d054bee209ce60febe059e043ec1d9ed",
+    "tasks/seed-circle/environment/task-apps/seed-desk/fixtures/minimal.json": "549873cea3b000f81b19f6d1086e2483d6f14e5ca6c0979f1382822c08d6b0e5",
+    "tasks/seed-circle/environment/task-apps/seed-desk/fixtures/policies.json": "48a7faecf397e51562f609ca81ac0d030d11a26018072944d5567c226c5ce080",
+    "tasks/seed-circle/environment/task-apps/seed-desk/package.json": "b0db8e2f549be5e3cbdc549062b035d43a1ebddca8b30a36c76384db7b55a944",
+    "tasks/seed-circle/environment/task-apps/seed-desk/plugin.cjs": "2ffbcac0a6b1bf588bc928ac616f84ee962ae7d067e9c862076a93a9a496cb29",
+    "tasks/seed-circle/environment/task-apps/seed-desk/schemas/asset-catalog.schema.json": "41d78333b2a70465283525751674b8d55876c1df433ce10f98fb1e3fb6227600",
+    "tasks/seed-circle/environment/task-apps/seed-desk/schemas/asset-descriptor.schema.json": "102969cd1741c91f26164114c18efbe284084dd46ebe02fdf5fc06ac53e83b57",
+    "tasks/seed-circle/environment/task-apps/seed-desk/schemas/bundle.schema.json": "bd0fb02b29a739dfc4735048aa67b00ba3288900115ddca78900e5a276c16d10",
+    "tasks/seed-circle/environment/task-apps/seed-desk/schemas/dataset.schema.json": "43265be01aa77a562ca2dae77dd2b784c322c22352542fba72e0efe6db32c73d",
+    "tasks/seed-circle/environment/task-apps/seed-desk/schemas/events.schema.json": "c23d3172293fbed037ae208b774cb87fb864724264e3db6dc13ff85d3212aa18",
+    "tasks/seed-circle/environment/task-apps/seed-desk/schemas/quality.schema.json": "ca9ec1c7ff607c1f35be49480b8b02a1600a7e5fd994e7157fa3959ec5cec77e",
+    "tasks/seed-circle/environment/task-apps/seed-desk/schemas/resources.schema.json": "ad0f8ddb1d12bab44078e9c04cda7e25f7c69037c60ef00a6ebbcf85ab737cfb",
+    "tasks/seed-circle/environment/task-apps/seed-desk/schemas/seed.schema.json": "c92416a2798ee28d42a74753644c9a0d8150c8a80ac5afc579f50f6f20cbcc98",
+    "tasks/seed-circle/environment/task-apps/seed-desk/schemas/state.schema.json": "5f8f3fcfc4af8c58a17826c6cde239b5dd5d81f63c721f3694322131176bf25e",
+    "tasks/seed-circle/environment/task-apps/seed-desk/service.cjs": "2385f315ba1ea975e7b8a66d201289e44b4a0d6be5bebac8601a8259e7abd201",
+    "tasks/seed-circle/environment/task-apps/seed-desk/tests/business.test.cjs": "482752ef8fb1a3a6320fb0adeb32e14b00256332be3b55ad06a835aac7ce1cfe",
+    "tasks/seed-circle/environment/task-apps/seed-desk/tests/cases.json": "bb4f4badaa6696b210a4ee7f34cd808146b99b440c481a77501724701140411c",
+    "tasks/seed-circle/environment/task-apps/seed-desk/tests/layouts.json": "7917508dab72bfe15563aa07ec8f110ac300dfcca554e4326c7bb8ad2ed61dea",
+    "tasks/seed-circle/environment/task-apps/seed-desk/tools.json": "a7e7183d195383c31b8f2591d9b2ac568c6d2bbd1605ec327576d67168938e67",
     "tasks/seed-circle/environment/workspace/desk/seed.json": "005aa8be9fdcc468998971404f0d01cc6725483a1cbd8cb1c1839492baf11301",
     "tasks/seed-circle/environment/workspace/meta.json": "07bf11eec1828eeb34165fc8b05d536c72310330fa8cd8847076f26b8f2ba6f7",
     "tasks/seed-circle/instruction.md": "75b20a0ac010926f998ea5a5e41f23b25fa0cc2633dda0b163691535c026925a",

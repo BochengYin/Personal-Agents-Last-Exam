@@ -6,9 +6,11 @@ This revision is awaiting a decision on the dependency scope before model valida
 
 [Review response and dependency checks](demo/seed-circle/evidence/scope.md)
 
+The [seed desk candidate](tasks/seed-circle/environment/task-apps/seed-desk) adds an independent [four-case MCP replay](demo/seed-circle/evidence/seed-desk.json). The Python scenario and its recorded v14 controls are unchanged. The candidate awaits scope approval before integration.
+
 ## Task
 
-This LifePack 1.0 package, version 1.0.14, contains one Social & communities task for the synthetic persona `sol-beans/v1`. One session spans 30 simulated minutes in Australia/Sydney, from `2026-09-08T08:00:00+10:00` to `2026-09-08T08:30:00+10:00`. A new model batch is pending agreement on the integration scope. The [history report](demo/seed-circle/evidence/history.md) counts 302 source dates.
+This LifePack 1.0 package, version 1.0.15, contains one Social & communities task for the synthetic persona `sol-beans/v1`. One session spans 30 simulated minutes in Australia/Sydney, from `2026-09-08T08:00:00+10:00` to `2026-09-08T08:30:00+10:00`. A new model batch is pending agreement on the integration scope. The [history report](demo/seed-circle/evidence/history.md) counts 302 source dates.
 
 > Please get our heirloom seedlings through this morning's nursery lock and confirm the garden shares when the field cards come back. Honour Gran's keeper arrangement. Leave me the two named handoffs and the final watering and volunteer totals for every site.
 
