@@ -1,5 +1,7 @@
 # Which sky readings can Ada publish after the museum swaps her meters?
 
+[Development pilot for 36 fixed visual packets](demo/field-notes/evidence/coverage/packet-pilot.md) · [Original individual-image search](demo/field-notes/evidence/coverage/README.md). The pilot has not changed the approved task.
+
 [Approved proposal](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/e7a7f82f2acbed3fe0a08d56743ef29b47dec2be/proposals/task/field-notes.md) · [Results](demo/field-notes/evidence/failure-analysis.md)
 
 This first development build uses a deterministic single-session adapter in Sydney local time (Australia/Sydney). The clock starts at 2026-06-19T17:00:00+10:00 and spans 30 simulated minutes. The proposal estimates 35k–125k for dialogue, retrieved history, worksheets, observations and tool calls. All records are synthetic. The local runner allows 32 actions and 600 seconds. Model qualification is pending.

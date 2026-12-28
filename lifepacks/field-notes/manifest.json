@@ -125,7 +125,7 @@
     }
   ],
   "files": {
-    "README.md": "4daa5135df2b11eea0eef84bc2f0918793d0e2db47535ef9c51d405cb72fb0fa",
+    "README.md": "ce77d0f97d381014d5e2a1c576c47f17681523028af3d1efaa02e4124e307461",
     "adapter/MUSEUM.md": "a4cc79868debe7b634172484f237f86b502659b1b8c324adc0fc967fcf874eaf",
     "adapter/check_harbor.py": "ef6f631b45dfba95effd0c42c7605e008ac9629cee0f9c0ea215198c3acaf9d5",
     "adapter/controls.py": "94d436343d8511f4f78cbc373a5b5f578761942980065b6612cd2417bfa0cc17",
@@ -133,11 +133,14 @@
     "adapter/episode.py": "ed3c64892ed403bbea1965041b7fddace0d7d15982523d88dce8f184c42c688f",
     "adapter/museum.cjs": "021bdbe55eb21aae32dca9cc5e67b7ec7ea4f6006423a592990555565a048348",
     "adapter/neighbourhood.py": "073f2b4843364a016bd63ff50f04d3efbe74225b32ac271cbbe7c5e33247ce60",
+    "adapter/packet_pilot.py": "0d67b4184fd6abc6b4ec002e8e7468f2990f240ca29a3c6d7fef234e8877c064",
     "adapter/packets.py": "e5d01e556d752d65757fc7c2cc7b16c8c37131592fd167ff9edb14755bc9ba31",
     "adapter/prepare_harbor.py": "7d1529d46df860e103b964cf2eb92c8468922b1b3559c055b5f3761baca60b84",
     "adapter/scenario.py": "2718a4bae996a03fd9fec91e8de89143a2a4c3bd5bc37cf779783c376c76e669",
     "demo/field-notes/evidence/coverage/README.md": "35723fceb8e906ed6492145a6a9019a396ca1e610a37ac49aad9384171ba7aa0",
     "demo/field-notes/evidence/coverage/nearby.json": "83c3ba5c7ba799ed39758bb84bcbddfaaa3ea90a9718e3eb0f8894c8f634e407",
+    "demo/field-notes/evidence/coverage/packet-pilot.json": "bb66a41d18be1dca65bc31d425e8b713823ac251eb4938cca0546174765a60de",
+    "demo/field-notes/evidence/coverage/packet-pilot.md": "cf36cd942ed71baa83402b5064a4667e0e9e9d92e12dc729fea3c6f0ae6bb1a1",
     "demo/field-notes/evidence/coverage/packets.json": "b2f2f72011cdf2265790c66823c572a417b53c8fd74f00e581d01b6e231dde88",
     "demo/field-notes/evidence/coverage/solver.json": "7bc43fc3e627215ee313a1560091637f7aa95c9d115dd3df0b7b3be98df03f3f",
     "demo/field-notes/evidence/failure-analysis.md": "a46c1458057da2641269ddb4d093d9a1fff5dfcf82f2117643e85770b39c7bd5",
