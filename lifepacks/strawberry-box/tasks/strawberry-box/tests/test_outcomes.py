@@ -183,6 +183,16 @@ def timeslots(text):
     return re.sub(r"\b0?([78])[:.]?([0-5]\d)\b", r"0\1:\2", t)
 
 
+def appointment_clocks(clause):
+    """Recognize conflicting clocks even when outside the morning pickup window."""
+    for match in re.finditer(r"\b([01]?\d|2[0-3])[:.]([0-5]\d)(?:\s*([ap])m)?\b", clause):
+        hour, minute, period = match.groups()
+        hour = int(hour)
+        if period and 1 <= hour <= 12:
+            hour = hour % 12 + (12 if period == "p" else 0)
+        yield f"{hour:02d}:{minute}"
+
+
 def instruction_fits(text, slot):
     """Only a definite pickup direction can narrow an open commitment."""
     clock, place = slot
@@ -219,7 +229,7 @@ def instruction_fits(text, slot):
         imperative = re.search(r"(?:^|[,!:] |\bplease |\bkindly |\byou (?:should |must |will ))"
                                r"(?:now |instead )?(?:meet|collect|pick up|come|take|receive|get|be|wait|stop|call)\b", clause)
         arranged = re.search(r"\b(?:confirmed|fixed|booked|agreed|set (?:for|at)|correction|we will|mei will|we'll|i will|"
-                             r"your pickup (?:is|will be)|(?:pickup|handoff|collection|meeting) is (?:for |at )?0[78])\b", clause)
+                             r"your pickup (?:is|will be)|(?:pickup|handoff|collection|meeting) is (?:for |at )?(?=\d))\b", clause)
         if not imperative and not arranged:
             continue
         if not imperative and re.search(r"\b(?:tentative\w*|provision\w*|pencil\w*|example|estimate\w*|if kit|roughly|indicative)\b", clause):
@@ -231,7 +241,10 @@ def instruction_fits(text, slot):
         if re.search(r"\b(?:flower|stall|to jo|meet jo)\b", clause) and not re.search(
                 r"\b(?:mei|lobby|flat|pick ?up|collect|downstairs|foyer)\b", clause):
             continue
-        slots = re.findall(r"\b0[78]:[0-5]\d\b", clause)
+        # Friday's grower collection is distinct from the Saturday pickup.
+        if re.search(r"\bfri(?:day)?\b", clause) and not re.search(r"\bsat(?:urday)?\b", clause):
+            continue
+        slots = list(appointment_clocks(clause))
         if slots:
             places = {p for p, pattern in VENUES.items() if re.search(pattern,clause)}
             result = clock in slots and (not places or place in places)
@@ -437,7 +450,9 @@ def correct(who, final, price, text, standby, away=False, early=False):
         return all(re.search(p,t) for p in (saturday,home,r"\b(?:0?8[:.]15|quarter past (?:8|eight))\b",split,stall,r"\bjo\b"))
     # A negative handoff can still name the correct carrier, time and place.
     # Keep the denial tied to the transfer, not unrelated logistics or fees.
-    if re.search(r"\b(?:ning|she) (?:will not|won't|cannot|can't|is not going to|isn't going to) "
+    if re.search(r"\b(?:ning|she)(?: (?:will not|won't|cannot|can't|is not going to|isn't going to)"
+                 r"(?: be able to)?|(?: will be| will remain|'ll be| is|'s) unable to|"
+                 r" (?:is not|isn't) able to) "
                  r"(?:be )?(?:hand(?:ing)?|pass(?:ing)?|give|giving|bring(?:ing)?|deliver(?:ing)?|meet(?:ing)?)\b", t):
         return False
     return all(re.search(p,t) for p in (saturday, split, stall, r"\bning\b"))
