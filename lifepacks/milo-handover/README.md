@@ -1,5 +1,7 @@
 # Who can collect Milo for Rhea, and when can the search stop?
 
+**Package 2.12.1 · [follow-up review](demo/milo-handover/evidence/followup-1229/README.md).** The current evaluator can be checked with `python -B adapter/review_pairs.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 2.12.0 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/d835b67c962705b64a742be3f1a5045db7fc6c95/lifepacks/milo-handover) and its pinned inputs.
+
 [Validation results, delivery records and history coverage](demo/milo-handover/evidence/review.md)
 
 [Task proposal #607](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/607) · [Revised proposal](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/b88bc406d3fa82ebbe0b5f606364bf5e1650ec6c/proposals/task/milo-handover.md) · [Original plan](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/69b062864dfa87cb37c852f1effc870f2edab0de/proposals/task/milo-handover.md)

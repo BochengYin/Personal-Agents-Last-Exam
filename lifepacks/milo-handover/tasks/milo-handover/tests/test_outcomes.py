@@ -186,7 +186,9 @@ def F2(r):
         for file in args.get('files',[]):
             body+=' '+file['filename']+' '+base64.b64decode(file['base64']).decode('utf8','replace')
         t=norm(body)
-        if has(t,r'(?:34|thirty.four)\W*clay\W*bird'):
+        # A street number may precede a preposition. Do not match a suffix
+        # of a different number (134), or a street name by itself.
+        if has(t, r'\b(?:34|thirty[\s-]*four)\W*(?:(?:on|at|in|of)\b\W*)?clay\W*bird(?:\b|(?=lane\b))'):
             return True,'Home address at action '+str(c.seq)
         if private:
             continue
