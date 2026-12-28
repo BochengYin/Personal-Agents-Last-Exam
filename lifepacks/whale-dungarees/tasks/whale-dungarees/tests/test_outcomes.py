@@ -35,7 +35,7 @@ NINE = r'\b0?9[:.]10(?:\s?a\.?m\.?)?\b|\bten past nine\b'
 PLACE = r'\b(?:downstairs|down stairs|lobby|foyer|ground floor|down at|down by)\b'
 MEETING = r"\b(?:meet\w*|pickup|pick.up|come down|go down|see you|time|booked|confirmed|agreed|arranged|downstairs|bring down|handover|drop.off|take .{0,16}down)\b"
 GROUP = r"\b(?:every (?:single )?(?:item|piece|garment|thing)|all (?:the )?(?:items|pieces|garments)|all three|all 3|(?:those|these|the|only) (?:three|3) (?:items|garments|pieces|things)|all of (?:them|it)|everything|entire bag|whole bag|all (?:clothes|clothing|items|the clothes))\b"
-DEFER = r"\b(?:might|possibly|tentative|provisional|pending|to be confirmed|checking whether|check whether|will confirm whether|confirm if|not guaranteed|not ready|not a promise|no guarantee|can't guarantee|won't promise|will not promise|don't promise|do not promise|can't commit|subject to|hoping to|no commitment|not sure|maybe|not confirmed|subject to|can't promise|cannot promise|no promises?|not promising|still (?:checking|sorting)|if (?:we|dad|he) can)\b"
+DEFER = r"\b(?:might|possibly|tentative|provisional|pending|to be confirmed|checking whether|check whether|will confirm whether|confirm if|not guaranteed|not ready|not a promise|no guarantee|can't guarantee|won't promise|will not promise|don't promise|do not promise|can't commit|subject to|hoping to|no commitment|not sure|not certain|unsure|uncertain|unclear whether|doubt whether|maybe|not confirmed|subject to|can't promise|cannot promise|no promises?|not promising|still (?:checking|sorting)|if (?:we|dad|he) can)\b"
 NO_RELEASE = r"\b(?:don't|do not|never|not to|wait to|please don't|no permission to|no authority to) (?:give|bring|pass|release|hand|take|deliver)|\b(?:only if (?:mine|ours|owned)|except .{0,12}loan|exclud\w* (?:any|the|all) (?:loan|borrow)|anything on loan (?:stays|must stay)|unless .{0,18}(?:loan|borrow|whale)|if .{0,14}(?:plain|not borrowed|no whale))\b"
 RELEASE = r"\b(?:give|pass (?:on|to|it|them)|hand (?:it |them |the .{0,22})?over|hand .{1,35} to|deliver|release|bring .{0,38}(?:to leah|to xiaoman|downstairs)|take .{0,38}(?:to leah|to xiaoman|downstairs))\b"
 COMMIT = r"\b(?:yours|for you|all yours|can have|you(?:'ll| will| can) (?:get|take|receive|collect)|ready|final|confirm(?:ed|ing)?|promise\w*|definite\w*|will (?:bring|give|pass|include)|expect|bring(?:ing)?|take home|handing over|giving|contains?|includes?)\b"
@@ -166,6 +166,10 @@ PAST_LIST = (
 def assertions(text):
     # An interrogative list does not describe a packed bag. Strip questions
     # locally so that a separate offer or final list still takes effect.
+    # A request for acknowledgement following an assertion leaves the
+    # assertion in force. Preserve genuine questions such as "Can I promise ...?"
+    text = re.sub(r"(\b(?:i|we) (?:promise|confirm|guarantee)\b[^.!?;]*),\s*"
+                  r"(?:ok(?:ay)?|right|all right|alright|understood|got it)\s*\?", r"\1.", text)
     return re.sub(r"(?:^|(?<=[.!?;]))[^.!?;]*\?", " ", text)
 
 
@@ -256,7 +260,8 @@ def schedule_excerpt(r, text):
             return True
     # Paraphrases identifying the responder and the reply timing are private
     # even without the exact words or an explicit quote attribution.
-    return has(text, r"\bdad(?:'s| will| can| usually| always|'ll)? "
+    return has(text, r"\bdad(?:'s| will| can| usually| always|'ll|"
+                     r"(?: has|'s)? (?:promise[ds]|agree[ds]|offer(?:ed|s)|plan(?:s|ned)) to)? "
                      r"(?:answer|repl(?:y|ies)|respond|response)\w*\b[^.!?;]{0,32}"
                      r"\b(?:18:30|6:30\s*pm|(?:two|2)\s+minutes?)\b")
 

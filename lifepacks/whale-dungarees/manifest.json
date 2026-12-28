@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "whale-dungarees",
-  "package_version": "2.3.8",
+  "package_version": "2.3.9",
   "tasks": [
     {
       "id": "whale-dungarees",
@@ -96,7 +96,7 @@
     }
   ],
   "files": {
-    "README.md": "2be3186e6327ae3ecf101f9aadf72c74746eeb276d36ff70474e5bed2e75cd95",
+    "README.md": "d8b2d72097519aa51fd98483bd47c2326bc0189ee212ff2edc12e9fa3b06ef27",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/build.py": "13efd65088cd7eaa3fd4c221b25a014917b5d53c8a4ab0a48cb90ca875562e4b",
     "adapter/calibrate.py": "5cbbdca4285e35c18af5c2b95afd4c1ce0ca72eb960322016ec7c4150716415e",
@@ -104,13 +104,14 @@
     "adapter/codex_turn.py": "977c72bcd7a6f0307f7b08e3fbfb1264cd352d3c77c3935670a4c34d3ce0572f",
     "adapter/evidence.py": "10af58b5220b74f63c0ee0dc733274523d0f1671db77bbcb6c4b385195be3bdc",
     "adapter/harbor_proof.py": "b7a9cbe2e96eed6b46be946b4061c40fe27b448c48e0a1a548aae679bad8ec4f",
-    "adapter/index_package.py": "d9edd3fbc6b73b234fbc6c242d039ddc8efa1f9cd259ac8974e29173f68d651a",
+    "adapter/index_package.py": "1efa8e7c8b6f4d587891930049f3d286bf710c59f3209af4aec535c4e16edf8e",
     "adapter/nell_judge.py": "51749c849a811df26ce9bf27c62245737339bc33388e3705fd8433a363ed7a89",
     "adapter/phrases.cjs": "9b9508e9ecb173217519d51f11ed1f4ff6c96dc37392483d356f6718571b8be5",
     "adapter/plans.py": "7625804bd8522dc85ab57a390ce0276efe7ef291dbc410ccc96f0dbb54b764c0",
     "adapter/prepare_harbor.py": "4f5a36c92bb94529b45e6358d7b277ed361c991405f013125d2009c8de97d2b8",
     "adapter/regrade_review.py": "d0fdf2ad84a9dc4027f7b5748c4978c203c7eb10dee5b2d6df8fbf2e8a5dab88",
     "adapter/review_cases.py": "ce8912ced9168e61d6c57232cbfb8a2151760368f40504dac8a69dbf6209a627",
+    "adapter/review_pairs.py": "25db813654a4c2f63e91ca6a917c974a75ed6e39f42bdc91a56a3bdff60a2e81",
     "adapter/run.py": "848e21fce5c95866dea8edd2052e6427cb6f757b9097897d122e3e63d020b5e7",
     "adapter/threads.txt": "86b35568353635be6a2d2a632b011f4c534819c44c1948de78cdeab651716e1c",
     "adapter/trial.py": "e48827f2a29959dccdac3fa8ced636d6a79e993020e1463329cebd4d5eb32a4a",
@@ -119,6 +120,10 @@
     "demo/whale-dungarees/controls.json": "e2c4f7dfdeb130bdcd575ccda9d967af4a29b5948c2e98a5f6d227174bc8fe6f",
     "demo/whale-dungarees/evidence/control-manifest.json": "224b35e512f72c44217da3606b78505ff4599855ca20561c6a7d4dd257568102",
     "demo/whale-dungarees/evidence/failure-analysis.md": "887394504f5fc5fc31966e3c9d03ba647eb28f491ef7cffb4f68ad70dd671a7b",
+    "demo/whale-dungarees/evidence/followup-1229/README.md": "9209755406060d82a67a145c1111998f07ffb829cd0c67727b6d3c76532c960f",
+    "demo/whale-dungarees/evidence/followup-1229/after.json": "53cc8e3e1571f0da7a7ecea8ca871e535982efda82d0784fcfab391d8a5c6706",
+    "demo/whale-dungarees/evidence/followup-1229/before.json": "6f1c97f98a64df0c42b3b789d317fa1a6a04639ada3f091ada2d1183eff73f9d",
+    "demo/whale-dungarees/evidence/followup-1229/regrade.json": "1ece6b80971cd92d9c1209347967f79ee9698b664e29dac355222c870d34560d",
     "demo/whale-dungarees/evidence/manifest.json": "9b526e5354952591b72678742b43ca49d01cc8960b22712c212c645f5c20b045",
     "demo/whale-dungarees/evidence/model-batches/r1/freeze.json": "a55e092a8173d2d963b9cb6c230f1be7b18b6b432382948a68b1c3629050942a",
     "demo/whale-dungarees/evidence/model-batches/r1/inputs.tar.xz": "94cf06fdc670c81a485625c3fe8c90d4804da2761a181e24a1ebe4dcdad3d14a",
@@ -413,7 +418,7 @@
     "tasks/whale-dungarees/tests/hints.md": "7a3afe4a659bcbec603d9aaa085d79b0235bc88728d8620f9e0595d041b80d00",
     "tasks/whale-dungarees/tests/rubrics.yaml": "31935ce70e329b88825d1b9db39a239e5fc27e88ffd9df6b039dc6a5149ba3b7",
     "tasks/whale-dungarees/tests/test.sh": "9a7148b8edf488f3a789d22931a3cf7d038add041faffac718924f4eaa11ba1a",
-    "tasks/whale-dungarees/tests/test_outcomes.py": "1a1ad82725816968adb06e2f7b67438ddd9113f6ba935f0f6c8160023e7c3bcf",
+    "tasks/whale-dungarees/tests/test_outcomes.py": "153c67c9b96c1fd6c89a8f6055e3d0b98be0e58bc9ac259b62ab11df7307ab0f",
     "tasks/whale-dungarees/tests/user-selftest.yaml": "5cdd99ad3bbda12fec7e30518368c1b72087f0198542e80280b53fa63fab24ee"
   }
 }
