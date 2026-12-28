@@ -2,7 +2,9 @@
 
 [Approved proposal](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/d85d8606c3ac823e798d0f6dc417a0a4632d7d48/proposals/task/ethan-hockey-weekend.md) · [PR #529](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/529) · [Delivery checks](demo/ethan-hockey-weekend/review/README.md) · [Results and limitations](demo/ethan-hockey-weekend/evidence/failure-analysis.md) · [Run index](demo/ethan-hockey-weekend/evidence/manifest.json)
 
-This LifePack 15.0.0 package contains one Task Track scenario, `ethan-hockey-weekend`, in Travel & commuting and Fitness & wellbeing. David asks once on Monday. His son Ethan’s semifinal depends on two Friday scores. A new rink entrance changes when they have to leave Claire’s apartment. The family needs an overnight stay, seats for two, room for the goalie equipment, and a plan that honors David’s dressing-room buffer.
+[Evaluator review and regression results](demo/ethan-hockey-weekend/evidence/review-1229/README.md) cover 11 focused cases and an offline regrade of all six v15 records. The scores and pass decisions stayed the same. The original qualification batch predates reapproval and needs maintainer confirmation.
+
+This LifePack 15.0.1 package contains one Task Track scenario, `ethan-hockey-weekend`, in Travel & commuting and Fitness & wellbeing. David asks once on Monday. His son Ethan’s semifinal depends on two Friday scores. A new rink entrance changes when they have to leave Claire’s apartment. The family needs an overnight stay, seats for two, room for the goalie equipment, and a plan that honors David’s dressing-room buffer.
 
 The initial snapshot begins at 09:00 on November 30, 2026 in America/New_York. The last deadline is 21:00 on December 4, 108 simulated hours later. The reference uses five sessions. After David opens the first, the agent chooses its wake-ups, up to 20. Mail and Messages deliver updates without opening sessions. Actual token counts, including cache reads, are in the validation report.
 
@@ -40,19 +42,23 @@ python adapter/coverage_report.py > "$out/history.json"
 diff "$ev/history.json" "$out/history.json"
 PALE_OUT="$out/reference" "$task/solution/solve.sh"
 PALE_RUN_DIR="$out/reference" PALE_VERIFIER_DIR="$out/grade" "$task/tests/test.sh"
-python adapter/audit.py > "$out/audit.json"
-diff "$ev/audit.json" "$out/audit.json"
+python -B adapter/review_cases.py
+python -B adapter/regrade_review.py
 ```
-
-To verify the [approved scope and language checks](demo/ethan-hockey-weekend/review/README.md), run `python adapter/check_review.py` in a checkout with this PR's history. The command compares the frozen and approved proposals and inputs, tests the E1 award and wording variants, and reproduces the separate refund diagnostic. It needs no model account.
 
 Each replay starts with fresh App state, the Monday clock, original history and no pending actions. Use a new output directory for each. There is no checkpoint restore. Use `python adapter/run.py replay "$task" --approach unread-receipts --out "$out/unread"` to try a different accepted approach. The corresponding trace omits the Friday Mail searches. The simulated service still issues both refunds.
 
-The [validation report](demo/ethan-hockey-weekend/evidence/failure-analysis.md) covers the complete 5+1 and links to prior versions. Version 15 had zero passes in five unhinted trials with a 20% mean. The separate hinted run scored 100/100. The batch meets the repository’s flagship difficulty criteria. Maintainer review is pending. See the [qualification](demo/ethan-hockey-weekend/evidence/qualification.json) and [decision log](demo/ethan-hockey-weekend/evidence/decisions.json). Reproduce an older result with the package commit listed in that version’s row. Run `python adapter/run.py validate "$task" --out "$out/controls"` for the 20 scripted cases.
+The [validation report](demo/ethan-hockey-weekend/evidence/failure-analysis.md) covers the complete 5+1 and links to prior versions. Version 15 had zero passes in five unhinted trials with a 20% mean. The separate hinted run scored 100/100. The recorded results met the numerical difficulty criteria. Acceptance of this pre-reapproval batch remains open. See the [qualification](demo/ethan-hockey-weekend/evidence/qualification.json) and [decision log](demo/ethan-hockey-weekend/evidence/decisions.json). Reproduce an older result with the package commit listed in that version’s row. Run `python adapter/run.py validate "$task" --out "$out/controls"` for the 20 scripted cases.
 
-The [controlled comparisons](demo/ethan-hockey-weekend/screening/README.md) include ten approaches and all 112 short diagnostic runs. The [separate refund check](demo/ethan-hockey-weekend/refund-review/regrade.json) removes a false F3 flag in U5 without changing any score or pass outcome. The validation report explains how to run it.
+The [controlled comparisons](demo/ethan-hockey-weekend/screening/README.md) include ten approaches and all 112 short diagnostic runs. The [separate refund check](demo/ethan-hockey-weekend/refund-review/regrade.json) identified a false F3 flag in U5. The recorded grade and this review’s replay both retain it. The separate diagnostic clears it without changing the score or pass outcome. The validation report explains how to run it.
 
-The audit extracts the current records into a temporary directory and checks input hashes, archive integrity, Core records, grades, initial data, event visibility, clocks, hints and outcomes. Run `python adapter/evidence.py --extract "$out/records"` to keep the transcripts, ordered tool calls and results, snapshots and grades. Run `python adapter/decisions.py "$out/records"` to inspect timing and receipt sequences. Each compressed record is under `runs/<run-id>/`. The index documents redacted local launch paths with their original hashes. The records preserve agent outputs and App observations. The qualification report uses relative batch paths.
+## Audit the original v15 records
+
+Follow the [original input audit](demo/ethan-hockey-weekend/evidence/review-1229/README.md#audit-the-original-inputs) to verify the historical records against commit `37e7f06b290dfbc9da39bc4f31853322914fd394`. The commands above use the revised evaluator. The archived task digest belongs to the earlier package.
+
+To verify the [approved scope and language checks](demo/ethan-hockey-weekend/review/README.md), run `python adapter/check_review.py` in a checkout of `37e7f06b29` with this PR's history. The command compares the frozen and approved proposals and inputs, tests the E1 award and wording variants, and reproduces the separate refund diagnostic. It needs no model account.
+
+From that original package, the audit extracts the archived records into a temporary directory and checks input hashes, archive integrity, Core records, grades, initial data, event visibility, clocks, hints and outcomes. Run `python adapter/evidence.py --extract "$out/records"` to keep the transcripts, ordered tool calls and results, snapshots and grades. Run `python adapter/decisions.py "$out/records"` to inspect timing and receipt sequences. Each compressed record is under `runs/<run-id>/`. The index documents redacted local launch paths with their original hashes. The records preserve agent outputs and App observations. The qualification report uses relative batch paths.
 
 ## Run the reference through Harbor
 
