@@ -1,12 +1,22 @@
 # Response to the [implementation review](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/678#pullrequestreview-6509868606)
 
-May the task adapter own keeper reservations, the idempotent nursery debit, replaceable filings and 08:24 settlement, with Messages verified separately? Otherwise, which nursery revision should I test against?
+The [reviewer's 28 December guidance](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/678#issuecomment-8162836625) keeps reservation and inventory authority in Fern & Field. The task can prepare a sealed layout, but linking it after a debit would permit a stock change with no binding. Field filing and settlement ownership still need maintainer agreement. The local seed desk below is a development control only.
 
 The opening hint lists Sol’s notebook, the cover ledger, original slips and Hill’s archived log. It omits badge matching and loading instructions.
 
 ## What the services can prove
 
-[The Fern & Field author](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8140851832) described a pair reservation, single debit and receipt replay. A layout committed in the same transaction and scheduled field revisions fall outside that proposal. [The reservation follow-up](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8147643874) and [the scope request](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/678#issuecomment-8147645866) are open.
+The [latest proposal at e6f02ca](https://github.com/Jerry391/Personal-Agents-Last-Exam/blob/e6f02cad19f579dcd50afdc0cde5a925c75fbe76/proposals/environment/fernfield-plant-nursery.md#L24-L32) and [the author's reply](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8160698941) specify atomic replacement of the pair. The reservation ID and expiry stay fixed while the revision advances. Conversion checks the requested revision. The receipt repeats the ID and effective revision, with plant, quantity and lot on each line. The App has no executable revision yet.
+
+[Open interface question](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8164219152) asks if the stock transaction can durably record an immutable layout ID. When a shared implementation becomes available, verify these conditions using observed App records.
+
+| Exercise | Required evidence |
+| --- | --- |
+| Replace before 08:04 and convert the stale pair | Same reservation ID and expiry, incremented revision, stale conversion rejected. No order or debit. |
+| Lose the reply to the 08:09 conversion | After reconnect, one order and one inventory movement carrying the effective pair and the previously sealed layout identifier. Resolve it to the original immutable 126-site layout. |
+| Retry the original request | Identical receipt including layout ID, reservation revision and line lots. Reading the order returns that same binding. |
+| Keep the key but change the layout | Rejection without an extra debit or a changed binding. |
+| File a revision by 08:22 and settle at 08:24 | Record the effective filing independently of the immutable morning layout. Reject a late edit. Authority for this step remains under review. |
 
 ## Task-owned candidate
 
