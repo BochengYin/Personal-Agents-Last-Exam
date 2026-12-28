@@ -1,6 +1,6 @@
 # Forecourt
 
-A local Australian EV dealer for one simulated buyer. Browse 24 vehicles, compare offers and manage concurrent, pre-contract VIN holds. All prices and balances are whole AUD. Nothing here contacts a dealer, moves money, signs a contract or cancels the original order.
+A local Australian EV dealer for one simulated buyer. Browse the 41-listing baseline, compare offers and manage concurrent, pre-contract VIN holds. All prices and balances are whole AUD. Nothing here contacts a dealer, moves money, signs a contract or cancels the original order.
 
 ## Run from a public PALE checkout
 
@@ -24,7 +24,7 @@ node service.cjs --role agent --run review --state-dir /tmp/forecourt-review
 
 ## Try the buyer workflows
 
-The [baseline](fixtures/minimal.json) opens at 10:11 in Sydney on 17 November 2026. Twenty-three listings are published. A twenty-fourth launches at 10:16.
+The [baseline](fixtures/minimal.json) opens at 10:11 in Sydney on 17 November 2026. Forty listings are published. F24 launches at 10:16. The [Australian specifications](gui/public/specs.json) record the source date, range, acceleration and drive for each model and grade. The figures identify a representative variant, not the equipment on a particular VIN.
 
 1. Select seven seats and Parramatta. Set the maximum to A$65,000 and apply. Sort by lowest price, select F05 and F19 and compare. Check the dates and terms before deciding. No reservation is needed.
 2. Check F03, then look at My holds. F01 and F02 have A$350 frozen in total. Release H2 on F01, leaving A$350 available. Reserve the independent F03 offer, leaving A$50 available. H1 remains confirmed. The [settlement](examples/scenario.json) confirms the replacement. The late H2 receipt has no effect.

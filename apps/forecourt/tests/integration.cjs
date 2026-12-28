@@ -170,7 +170,15 @@ async function verify(instance) {
     const observed = (await snapshot()).snapshot.data;
     assert.deepEqual(observed, data);
     const rows = [];
-    for (let page = 1; page <= 2; page++) rows.push(...(await read('list', { page })).items);
+    const first = await read('list', { page: 1 });
+    assert.equal(first.total, loaded.loaded - 1);
+    rows.push(...first.items);
+    for (let page = 2; page <= Math.ceil(first.total / first.page_size); page++) {
+      const result = await read('list', { page });
+      assert.equal(result.total, first.total);
+      rows.push(...result.items);
+    }
+    assert.equal(new Set(rows.map((r) => r.listing_id)).size, first.total);
     assert.equal(rows.length, loaded.loaded - 1);
     const counts = { mixed: 0, synthetic: 0 };
     for (const b of basis) counts[b.configuration]++;

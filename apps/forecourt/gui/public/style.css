@@ -221,6 +221,49 @@ img {
   object-fit: cover;
   background: var(--soft);
 }
+figure {
+  margin: 0;
+}
+figcaption {
+  color: #585d67;
+  font-size: 12px;
+  margin: 6px 0;
+}
+.picture {
+  display: block;
+  text-decoration: none;
+}
+.picture figcaption {
+  margin: 6px 18px 0;
+}
+.hold-car {
+  margin: 12px 0 18px;
+}
+.hold-car img {
+  border-radius: 8px;
+  object-fit: contain;
+}
+dialog .hold-car img {
+  max-height: 22vh;
+}
+.specs {
+  margin: 20px 0;
+}
+.specs small {
+  display: block;
+  font-size: 12px;
+}
+.field-error {
+  display: block;
+  color: #a51d0a;
+  font-size: 13px;
+}
+.field-error:not(:empty) {
+  margin-top: 5px;
+}
+[aria-invalid='true'] {
+  border-color: #a51d0a;
+}
 article .body,
 .panel {
   padding: 18px;
@@ -268,6 +311,37 @@ article .body,
   position: sticky;
   top: 24px;
 }
+.hero .specs {
+  padding-top: 12px;
+}
+.hero .specs a {
+  display: inline;
+}
+@media (min-width: 960px) {
+  .hero .specs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .hero .specs > :not(.line) {
+    grid-column: 1 / -1;
+    margin: 4px 0;
+  }
+  .hero .specs .line {
+    display: grid;
+    align-content: center;
+    gap: 8px;
+    padding: 16px;
+    background: #f5f7fa;
+    border-radius: 10px;
+    border: 0;
+  }
+  .hero .specs .line strong {
+    text-align: left;
+    max-width: 100%;
+    font-size: 16px;
+  }
+}
 .hero img,
 .column img {
   border-radius: 12px;
@@ -299,6 +373,10 @@ article .body,
 .line strong {
   text-align: right;
   font-weight: 550;
+  overflow-wrap: normal;
+  word-break: normal;
+  flex-shrink: 0;
+  max-width: 65%;
 }
 .line span {
   color: #585d67;

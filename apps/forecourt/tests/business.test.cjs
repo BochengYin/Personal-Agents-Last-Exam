@@ -79,12 +79,20 @@ test('family research, filters, ordered compare and no write', () => {
 test('empty, pages, tie-breaks, invalid range and malformed comparisons', () => {
   const app = run(),
     sort = { by: 'year', direction: 'desc' };
-  const all = app.call('list', { page_size: 24, sort }).items;
-  assert.equal(all.length, 23);
-  assert.deepEqual(
-    [1, 2].flatMap((page) => app.call('list', { page, sort }).items),
-    all,
-  );
+  function collect(page_size) {
+    const rows = [];
+    const visible = app.data.listings.length - 1;
+    for (let page = 1; page <= Math.ceil(visible / page_size); page++) {
+      const part = app.call('list', { page_size, page, sort });
+      assert.equal(part.total, visible);
+      rows.push(...part.items);
+    }
+    assert.equal(rows.length, visible);
+    assert.equal(new Set(rows.map((v) => v.listing_id)).size, visible);
+    return rows;
+  }
+  const all = collect(24);
+  assert.deepEqual(collect(12), all);
   for (let i = 1; i < all.length; i++)
     assert.ok(
       all[i - 1].year > all[i].year ||
@@ -110,7 +118,7 @@ test('unpublished IDs conceal vehicle and refund, later effective reads are pure
   const q = app.call('account').quotes.at(-1);
   assert.equal(q.refund, null);
   assert.equal(q.published, false);
-  assert.equal(app.call('list', {}, 16).total, 24);
+  assert.equal(app.call('list', {}, 16).total, before.listings.length);
   assert.ok(app.call('account', {}, 16).quotes.at(-1).refund);
   assert.deepEqual(before, app.data);
 });

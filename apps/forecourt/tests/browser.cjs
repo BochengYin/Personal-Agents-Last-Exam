@@ -82,7 +82,10 @@ async function verify(browser) {
   await click('#tray .chip');
   await page.getByRole('button', { name: 'Next' }).click();
   await ready();
-  assert.equal(await page.locator('[data-card]').count(), 11);
+  assert.equal(
+    await page.locator('[data-card]').count(),
+    (await agent.call('forecourt.list', { page: 2 })).items.length,
+  );
   await page.getByRole('button', { name: 'Previous' }).click();
   await ready();
   await page.locator('select[name=sort]').selectOption('year:desc');
@@ -132,6 +135,7 @@ async function verify(browser) {
   await click('dialog .primary');
   await page.locator('.balance').waitFor();
   await shot('08-account');
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), 'H1');
   const reserved = await agent.call('forecourt.account');
   assert.equal(reserved.available_balance, 250);
   assert.equal(reserved.holds.length, 3);
@@ -161,9 +165,16 @@ async function verify(browser) {
   await shot('12-empty');
   await click('footer a');
   await ready();
-  assert.equal(await page.locator('article').count(), 24);
+  assert.equal(
+    await page.locator('article').count(),
+    Object.keys(require('../gui/public/photos/credits.json')).length,
+  );
   const restricted = await instance.web('scenario', 'read-only');
   await page.goto(restricted.accessUrl);
+  await ready();
+  await page.locator('summary').click();
+  await page.locator('input[name=query]').fill('F10');
+  await click('form button');
   await ready();
   await click('[data-card=F10] .primary');
   await ready();
@@ -205,6 +216,8 @@ async function verify(browser) {
     'Scenario permission',
     'Business boundary',
     'No page errors',
+    'Focus after confirmation',
+    ...(await require('./browser-regressions.cjs')(instance, browser)),
   ];
   return report;
 }

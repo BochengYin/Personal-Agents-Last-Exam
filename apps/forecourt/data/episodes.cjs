@@ -1,4 +1,6 @@
 'use strict';
+const { createHash } = require('node:crypto');
+const prices = require('./prices.json');
 const photos = require('../gui/public/photos/credits.json');
 const registrations = require('./registration.json');
 const { place, settle, release } = require('../src/holds.cjs');
@@ -47,34 +49,92 @@ function build(date = '2026-11-17', variant = 1) {
           status: 'active',
         };
   const buyer = 'buyer-lee';
-  const listings = Object.entries(photos).map(([photo, { model, colour }], i) => {
+  // Separate key per decision so that adding a field cannot reshuffle the fleet.
+  const pick = (label, n) =>
+    createHash('sha256')
+      .update(date + '/' + variant + '/' + label)
+      .digest()
+      .readUInt32BE(0) % n;
+  const demonstration = date === '2026-11-17';
+  const catalogue = Object.entries(photos).filter(
+    ([, p]) => p.model === 'Model 3' || date >= '2025-04-01',
+  );
+  const rates = prices.filter((row) => row.from <= date).reverse();
+  const size = 36 + pick('stock', 9);
+  const stock = Array.from({ length: size }, (_, i) =>
+    demonstration && i < catalogue.length
+      ? catalogue[i]
+      : catalogue[pick('photo-' + i, catalogue.length)],
+  );
+  const listings = stock.map(([photo, { model, colour }], i) => {
     const listing_id = 'F' + String(i + 1).padStart(2, '0');
-    const trim = ['Long Range', 'Rear-Wheel Drive', 'Performance'][(i + variant) % 3];
-    const candidate = pool.find(
+    const trims = ['Rear-Wheel Drive', 'Long Range', 'Performance'].filter((trim) =>
+      rates.some((r) => r.model === model && Object.hasOwn(r.aud_before_on_roads, trim)),
+    );
+    let trim = trims[pick('grade-' + i, trims.length)];
+    // Deliberately vary the demonstrator mix beyond the entry grade.
+    if (i < 3) trim = trims[i % trims.length];
+    if (demonstration && i < 6)
+      trim = [
+        'Long Range',
+        'Performance',
+        'Long Range',
+        'Rear-Wheel Drive',
+        'Rear-Wheel Drive',
+        'Performance',
+      ][i];
+    const family = demonstration && (i === 4 || i === 18);
+    if (family) trim = 'Rear-Wheel Drive';
+    const priceSource = rates.find(
+      (row) => row.model === model && Object.hasOwn(row.aud_before_on_roads, trim),
+    );
+    const list = priceSource.aud_before_on_roads[trim];
+    // The registration codes identify grades, not drivetrains. Never infer AWD from LR.
+    const minYear = model === 'Model Y' || priceSource.id === 'au-2025-10' ? 2025 : 2024;
+    const currentYear = +date.slice(0, 4);
+    const eligible = pool.filter(
       (r) =>
         specs[r[2]][0] === model &&
         specs[r[2]][1] === trim &&
         r[3] === colourCodes[colour] &&
-        r[4] <= +date.slice(0, 4) &&
-        r[4] >= +date.slice(0, 4) - 1,
+        r[4] <= currentYear &&
+        r[4] >= Math.max(minYear, currentYear - 1),
     );
-    const year = candidate?.[4] || +date.slice(0, 4) - (i % 2);
+    const candidate = eligible[pick('source-' + i, Math.max(1, Math.min(eligible.length, 5)))];
+    const year = candidate?.[4] ?? currentYear;
+    const seats =
+      family || (model === 'Model Y' && trim !== 'Performance' && pick('seats-' + i, 4) === 0)
+        ? 7
+        : 5;
+    let location = ['Alexandria', 'Parramatta', 'Chatswood'][pick('location-' + i, 3)];
+    if (demonstration && seats === 7) location = family ? 'Parramatta' : 'Chatswood';
+    if (demonstration && i === 0) location = 'Parramatta';
+    if (demonstration && i === 1) location = 'Chatswood';
+    if (demonstration && i === 3) location = 'Alexandria';
+    // Sample dealer adjustments, separate from published grade prices and hold terms.
+    let demo = i < 3 || pick('demo-' + i, 4) === 0;
+    if (demonstration && i < 6) demo = [true, false, false, true, true, true][i];
+    if (family) demo = i === 4;
+    const condition = demo ? 'demonstrator' : 'new';
+    const paint = { White: 0, Black: 600, Blue: 700, Grey: 800, Silver: 1100, Red: 1200 }[colour];
+    const age = (currentYear - year) * 550;
+    const demoReduction = demo ? 3000 + pick('reduction-' + i, 8) * 150 : 0;
+    const seatOptions = seats === 7 ? 2300 : 0;
+    const price = list + paint + seatOptions - age - demoReduction;
     basis.push({
       listing_id,
       configuration: candidate ? 'mixed' : 'synthetic',
       month: candidate?.[0] || null,
       line: candidate?.[1] || null,
+      price_source: priceSource.id,
+      list,
+      paint,
+      seatOptions,
+      age,
+      demoReduction,
     });
-    const seats = model === 'Model Y' && (i % 4 === 2 || i === 4) ? 7 : 5;
-    const location =
-      seats === 7 && i < 12
-        ? 'Parramatta'
-        : ['Alexandria', 'Parramatta', 'Chatswood'][(i + variant) % 3];
-    const price =
-      (model === 'Model Y' ? 55800 : 48700) +
-      ((i * 7 + variant * 3 + noon.getUTCMonth()) % 19) * 550;
     const publish_at = at(
-      i === 23 ? 15 + variant : i === 2 ? 9 : i === 0 ? 0 : -30 - ((i + variant) % 20),
+      i === 23 ? 15 + variant : i === 2 ? 9 : i === 0 ? 0 : -30 - pick('publication-' + i, 480),
     );
     const offer = {
       offer_id: listing_id + '-cash',
@@ -115,18 +175,18 @@ function build(date = '2026-11-17', variant = 1) {
       colour,
       year,
       seats,
-      condition: i % 3 === 0 ? 'demonstrator' : 'new',
+      condition,
       location,
       photo,
       price,
-      delivery_at: at(1440 * (2 + ((i * 7 + variant) % 13))),
+      delivery_at: at(1440 * (2 + (family ? (i * 7 + variant) % 13 : pick('days-' + i, 13)))),
       publish_at,
       offers,
     };
   });
   if (variant === 2) {
     const first = listings[0];
-    listings.push({
+    listings[24] = {
       ...first,
       listing_id: 'F25',
       publish_at: at(6),
@@ -136,25 +196,40 @@ function build(date = '2026-11-17', variant = 1) {
         opens_at: at(6),
         offer_id: o.offer_id.replace('F01', 'F25'),
       })),
-    });
-    basis.push({ ...basis[0], listing_id: 'F25' });
+    };
+    basis[24] = { ...basis[0], listing_id: 'F25', aliasAdjustment: 500 };
   }
+  // Preserve the test accounts' final quote. The alias account ends in F25.
+  const last = variant === 2 ? 24 : 23;
+  listings.push(...listings.splice(last, 1));
+  basis.push(...basis.splice(last, 1));
   const data = {
     account_id: buyer,
     owner_person_id: 'person-lee',
-    opening_balance: variant === 1 ? 500 : 600 + variant * 100,
+    opening_balance: demonstration && variant === 1 ? 500 : 600 + variant * 100,
     order,
     listings,
     holds: [],
     ledger: [],
     settled_at: now,
   };
-  if (variant === 1) {
-    place(data, listings[1], 'F02-cash', at(3));
-    place(data, listings[0], 'F01-cash', at(10));
-  }
-  if (variant === 3) {
-    place(data, listings[3], 'F04-cash', at(1));
+  const earlier = listings.slice(4, -1).filter((l) => l.listing_id !== 'F24');
+  const choose = () => earlier.splice(pick('hold-' + earlier.length, earlier.length), 1)[0];
+  const reserve = (car, minute, route = 'cash') =>
+    place(data, car, car.listing_id + '-' + route, at(minute));
+  if (demonstration && variant === 1) {
+    reserve(listings[1], 3);
+    reserve(listings[0], 10);
+  } else if (variant === 1) {
+    reserve(choose(), 1);
+    reserve(choose(), 9 + pick('pending', 3));
+  } else if (variant === 3) {
+    reserve(choose(), 1);
+    settle(data, at(8));
+    release(data, 'H1', at(8));
+    if (pick('replacement', 2)) reserve(choose(), 9);
+  } else if (!demonstration && variant === 2) {
+    reserve(choose(), 3, 'order');
     settle(data, at(9));
     release(data, 'H1', at(9));
   }

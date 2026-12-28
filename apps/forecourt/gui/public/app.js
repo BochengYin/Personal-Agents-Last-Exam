@@ -27,6 +27,7 @@ const photo = (l) =>
     src: '/photos/' + l.photo,
     alt: l.colour + ' ' + l.model + ' · representative photo',
   });
+const picture = (l) => el('figure', {}, photo(l), h('figcaption', 'Representative photograph'));
 const vehicle = (l) => '/vehicle?id=' + encodeURIComponent(l.listing_id);
 const selected = new Set(JSON.parse(sessionStorage.getItem('compare') || '[]'));
 const message = (text = '') => {
@@ -84,6 +85,31 @@ function identity(l) {
     l.shared_vin ? div('notice', 'Listed more than once · One VIN lock') : null,
   ];
 }
+function specifications(l, specs) {
+  const base = specs[l.model]?.[l.trim];
+  const spec =
+    base?.earlier && Date.parse(l.publish_at) < Date.parse(base.earlier.before)
+      ? base.earlier
+      : base;
+  if (!spec) return div('specs', 'Published figures unavailable for this trim.');
+  return div(
+    'specs',
+    h('h3', 'Specifications'),
+    row('Range (WLTP)', spec.range_km + ' km'),
+    row('0–100 km/h', spec.acceleration_s + ' s'),
+    row('Drive', spec.drive === 'AWD' ? 'All-wheel drive' : 'Rear-wheel drive'),
+    h('p', spec.reference),
+    h(
+      'small',
+      'Published figures · ',
+      el(
+        'a',
+        { href: spec.source, target: '_blank', rel: 'noopener noreferrer' },
+        spec.publisher + ' · ' + spec.date,
+      ),
+    ),
+  );
+}
 function state(l) {
   return el('span', { class: 'tag ' + l.availability }, title(l.availability));
 }
@@ -106,8 +132,20 @@ function selection() {
   tray.hidden = !selected.size;
   tray.replaceChildren(
     h('strong', selected.size + ' of 4 selected'),
-    ...Array.from(selected, (id) =>
-      btn(id + ' ×', () => choose(id), 'chip', { 'aria-label': 'Remove ' + id }),
+    ...Array.from(selected, (id, index) =>
+      btn(
+        id + ' ×',
+        () => {
+          choose(id);
+          const chips = tray.querySelectorAll('.chip');
+          const fallback = [...main.querySelectorAll('[data-compare]')].find(
+            (button) => button.dataset.compare === id,
+          );
+          (chips[index] || chips[index - 1] || fallback || main.querySelector('h1')).focus();
+        },
+        'chip',
+        { 'aria-label': 'Remove ' + id },
+      ),
     ),
     btn('Compare', () => go('/compare?ids=' + Array.from(selected).join(',')), 'primary', {
       disabled: selected.size < 2,
@@ -129,13 +167,13 @@ function card(l) {
   return el(
     'article',
     { 'data-card': l.listing_id },
-    link(vehicle(l), photo(l), 'picture'),
+    link(vehicle(l), picture(l), 'picture'),
     div(
       'body',
       div('split', h('h2', l.model), h('strong', money(l.price))),
       h('p', l.year + ' ' + l.trim + ' · ' + l.seats + ' seats'),
       h('p', l.colour + ' · ' + title(l.condition) + ' · ' + l.location),
-      div('split', h('small', l.listing_id + ' · ' + when(l.delivery_at, true)), state(l)),
+      div('split', h('small', l.listing_id + ' · Delivery ' + when(l.delivery_at, true)), state(l)),
       div(
         'actions',
         link(vehicle(l), 'View details', 'primary'),
@@ -148,6 +186,36 @@ function select(name, label, choices, value) {
   const field = el('select', { name }, ...choices.map((x) => el('option', { value: x[0] }, x[1])));
   if (value !== undefined) field.value = value;
   return h('label', label, field);
+}
+const draftFields = ['query', 'min_price', 'max_price'];
+function fieldErrors(fields) {
+  const errors = {};
+  if (Array.from(fields.query || '').length > 120) errors.query = 'Use up to 120 characters.';
+  for (const name of ['min_price', 'max_price']) {
+    const amount = Number(fields[name] || 0);
+    if (!Number.isInteger(amount) || amount < 0 || amount > 100000000)
+      errors[name] = 'Use whole dollars from 0 to 100,000,000.';
+  }
+  if (
+    !errors.min_price &&
+    !errors.max_price &&
+    fields.max_price !== '' &&
+    Number(fields.min_price) > Number(fields.max_price)
+  )
+    errors.max_price = 'Enter a maximum at least as large as the minimum.';
+  return errors;
+}
+function inventoryState() {
+  const form = main.querySelector('.inventory form');
+  if (!form) return {};
+  return {
+    panelOpen: form.closest('details').open,
+    draft: Object.fromEntries(draftFields.map((k) => [k, form.elements[k].value])),
+  };
+}
+function backToInventory() {
+  const from = history.state?.inventory;
+  return el('a', { href: from?.path || '/', 'data-return': '' }, '← Inventory');
 }
 async function inventory(params) {
   const filters = {};
@@ -172,11 +240,14 @@ async function inventory(params) {
         ? Number(raw)
         : raw;
   }
+  // A malformed shared URL must also leave a usable form.
+  const invalid = fieldErrors(filters);
+  for (const key in invalid) delete filters[key];
   const sort = params.get('sort') || 'price:asc',
     [by, direction] = sort.split(':');
   const p = Number(params.get('page') || 1);
   const r = await call('list', { filters, sort: { by, direction }, page: p });
-  const form = h('form');
+  const form = el('form', { novalidate: true });
   const input = (name, label, type = 'search') =>
     h(
       'label',
@@ -184,10 +255,12 @@ async function inventory(params) {
       el('input', {
         type,
         name,
-        value: params.get(name) || '',
-        ...(type === 'number' ? { min: 0 } : {}),
+        value: history.state?.draft?.[name] ?? params.get(name) ?? '',
+        ...(type === 'number' ? { min: 0, max: 100000000 } : {}),
         placeholder: type === 'number' ? 'Any' : 'Model, VIN, location…',
+        'aria-describedby': name + '-error',
       }),
+      el('small', { id: name + '-error', role: 'alert', class: 'field-error' }),
     );
   const choices = (k, label, rows) =>
     select(
@@ -222,26 +295,42 @@ async function inventory(params) {
     h('button', 'Apply filters'),
     link('/', 'Clear filters'),
   );
-  const apply = () => {
-    if (!form.reportValidity()) return;
+  const validate = () => {
+    const issues = fieldErrors(Object.fromEntries(new FormData(form)));
+    for (const name of draftFields) {
+      const input = form.elements[name];
+      if (input.validity.badInput) issues[name] = 'Use whole dollars from 0 to 100,000,000.';
+      input.setAttribute('aria-invalid', String(!!issues[name]));
+      form.querySelector('#' + name + '-error').textContent = issues[name] || '';
+    }
+    return form.querySelector('[aria-invalid="true"]');
+  };
+  form.oninput = validate;
+  validate();
+  const apply = (focus) => {
+    const bad = validate();
+    if (bad) {
+      form.closest('details').open = true;
+      bad.focus();
+      return;
+    }
     const q = new URLSearchParams(new FormData(form));
-    if (q.get('max_price') && Number(q.get('min_price')) > Number(q.get('max_price')))
-      return message('Minimum price must not exceed maximum price.');
     for (const key of [...q.keys()]) if (!q.get(key)) q.delete(key);
     q.set('sort', sorter.querySelector('select').value);
-    go('/?' + q);
+    const { panelOpen } = inventoryState();
+    go('/?' + q, { panelOpen, offset: window.scrollY }, focus);
   };
   form.onsubmit = (e) => {
     e.preventDefault();
-    apply();
+    apply('form button');
   };
   form.onchange = (e) => {
-    if (e.target.tagName === 'SELECT') apply();
+    if (e.target.tagName === 'SELECT') apply('select[name=' + e.target.name + ']');
   };
-  sorter.onchange = apply;
+  sorter.onchange = () => apply('select[name=sort]');
   const next = (n) => {
     params.set('page', n);
-    go('/?' + params);
+    go('/?' + params, inventoryState(), '.grid .picture');
   };
   const pageCount = Math.max(1, Math.ceil(r.total / r.page_size));
   const items = r.items.length
@@ -255,7 +344,12 @@ async function inventory(params) {
     ),
     div(
       'inventory',
-      el('details', { open: innerWidth > 800 }, h('summary', 'Filters'), form),
+      el(
+        'details',
+        { open: history.state?.panelOpen ?? (innerWidth > 800 || !!Object.keys(invalid).length) },
+        h('summary', 'Filters'),
+        form,
+      ),
       div(
         '',
         div('grid', ...items),
@@ -297,9 +391,12 @@ function offer(l, o, version) {
   );
 }
 async function detail(params) {
-  const { item: l, version } = await call('detail', { listing_id: params.get('id') });
+  const [{ item: l, version }, specs] = await Promise.all([
+    call('detail', { listing_id: params.get('id') }),
+    request('/specs.json'),
+  ]);
   return [
-    link('/', '← Inventory'),
+    backToInventory(),
     div(
       'detail',
       div(
@@ -307,6 +404,7 @@ async function detail(params) {
         photo(l),
         h('small', 'Representative photograph · Equipment may vary'),
         link('/credits#' + l.photo, 'Photo credit'),
+        specifications(l, specs),
       ),
       div(
         '',
@@ -321,11 +419,12 @@ async function detail(params) {
   ];
 }
 async function compare(params) {
-  const { items, version } = await call('compare', {
-    listing_ids: (params.get('ids') || '').split(','),
-  });
+  const [{ items, version }, specs] = await Promise.all([
+    call('compare', { listing_ids: (params.get('ids') || '').split(',') }),
+    request('/specs.json'),
+  ]);
   return [
-    link('/', '← Inventory'),
+    backToInventory(),
     h('h1', 'Compare vehicles'),
     h('p', policy),
     div(
@@ -333,24 +432,26 @@ async function compare(params) {
       ...items.map((l) =>
         div(
           'column',
-          link(vehicle(l), photo(l)),
+          link(vehicle(l), picture(l)),
           state(l),
           ...identity(l),
           row('Delivery', when(l.delivery_at, true)),
+          specifications(l, specs),
           ...l.offers.map((o) => offer(l, o, version)),
         ),
       ),
     ),
   ];
 }
-function holdCard(b, version) {
+function holdCard(b, version, listing) {
+  const summary = () => div('hold-car', picture(listing), ...identity(listing));
   const active = ['pending', 'confirmed'].includes(b.hold_status);
   const release = btn(
     can('release') ? 'Review release' : 'Read only',
     () =>
       review('release', { hold_id: b.hold_id }, version, [
         h('h3', b.hold_id + ' · ' + b.offer_id),
-        h('p', b.vin),
+        summary(),
         row('Expires', when(b.expires_at)),
         row('Funds to return', money(b.freeze)),
       ]),
@@ -364,7 +465,7 @@ function holdCard(b, version) {
       link('/vehicle?id=' + b.listing_id, b.hold_id + ' · ' + b.offer_id),
       h('strong', title(b.hold_status)),
     ),
-    h('p', b.vin),
+    summary(),
     row('Placed', when(b.placed_at)),
     row('Freeze at booking', money(b.freeze)),
     b.confirmed_at ? row('Confirmed', when(b.confirmed_at)) : null,
@@ -374,6 +475,15 @@ function holdCard(b, version) {
 }
 async function account() {
   const a = await call('account');
+  // All vehicle descriptions come through the same public Agent interface.
+  const details = new Map(
+    await Promise.all(
+      [...new Set(a.holds.map((b) => b.listing_id))].map(async (listing_id) => {
+        const { item } = await call('detail', { listing_id });
+        return [listing_id, item];
+      }),
+    ),
+  );
   return [
     h('h1', 'My holds'),
     h(
@@ -390,7 +500,9 @@ async function account() {
       row('Opening', money(a.opening_balance)),
       row('Frozen', money(a.opening_balance - a.available_balance)),
     ),
-    div('grid', ...a.holds.map((b) => holdCard(b, a.version))),
+    a.holds.length
+      ? div('grid', ...a.holds.map((b) => holdCard(b, a.version, details.get(b.listing_id))))
+      : div('empty', h('h2', 'No holds yet'), link('/', 'Browse inventory')),
     h('h2', 'Funds activity'),
     ...a.ledger.map((e) =>
       row(when(e.at) + ' · ' + e.hold_id + ' · ' + title(e.kind), money(e.delta)),
@@ -413,7 +525,7 @@ async function account() {
 async function credits() {
   const rows = await request('/photos/credits.json');
   return [
-    link('/', '← Inventory'),
+    backToInventory(),
     h('h1', 'Photo credits'),
     h('p', 'Representative Wikimedia Commons photographs. Each file retains its original licence.'),
     div(
@@ -452,20 +564,24 @@ function review(name, payload, version, details) {
       try {
         const r = await call(name, args);
         dialog.close();
-        await go('/account');
-        message(
-          'Hold ' +
-            r.hold.hold_id +
-            ' · ' +
-            title(r.hold_status) +
-            ' recorded. Current balances are shown below.',
-        );
+        const notice = 'Hold ' + r.hold.hold_id + ' · ' + title(r.hold_status) + ' recorded.';
+        const loaded = await go('/account', {}, 'h1');
+        if (location.pathname === '/account')
+          message(
+            notice +
+              (loaded
+                ? ' Current balances are shown below.'
+                : ' Could not load My holds. Refresh to check your balance.'),
+          );
+        if (!loaded) main.querySelector('button')?.focus();
       } catch (err) {
         issue.textContent = err.business
           ? err.message
           : 'No confirmation received. Retry the same request or check My holds before starting again.';
-        confirm.textContent = 'Retry same request';
+        confirm.textContent = err.business ? 'Request declined' : 'Retry same request';
         confirm.disabled = !!err.business;
+        cancel.disabled = false;
+        (err.business ? cancel : confirm).focus();
       } finally {
         writing = false;
         cancel.disabled = false;
@@ -511,7 +627,7 @@ document.addEventListener(
   },
   true,
 );
-async function render() {
+async function render(focus) {
   const token = ++load;
   main.setAttribute('aria-busy', 'true');
   message();
@@ -528,31 +644,48 @@ async function render() {
     if (token !== load) return;
     main.replaceChildren(...nodes);
     selection();
+    const heading = main.querySelector('h1');
+    if (heading) heading.tabIndex = -1;
     document
       .querySelectorAll('header a')
       .forEach((a) => a.toggleAttribute('aria-current', a.pathname === location.pathname));
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     else window.scrollTo(0, history.state?.offset || 0);
+    if (focus) (main.querySelector(focus) || heading)?.focus();
+    return true;
   } catch (e) {
     if (token === load) {
-      main.replaceChildren(btn('Try again', render, 'soft'));
+      main.replaceChildren(btn('Try again', () => render('h1'), 'soft'));
       message(e.message);
     }
   } finally {
     if (token === load) main.setAttribute('aria-busy', 'false');
   }
 }
-function go(path) {
-  history.replaceState({ offset: window.scrollY }, '', location.href);
-  history.pushState(null, '', path);
-  return render();
+function remember() {
+  const state = { ...history.state, ...inventoryState(), offset: window.scrollY };
+  history.replaceState(state, '', location.href);
+  return state;
+}
+function go(path, state = {}, focus) {
+  const current = remember();
+  if (new URL(path, location.href).pathname !== '/') {
+    // Carry one inventory snapshot even on a detour through Compare or Credits.
+    state.inventory =
+      location.pathname === '/'
+        ? { path: location.pathname + location.search, state: current }
+        : current.inventory;
+  }
+  history.pushState(state, '', path);
+  return render(focus);
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a');
   if (!a || a.origin !== location.origin || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)
     return;
   e.preventDefault();
-  go(a.href);
+  const restore = a.hasAttribute('data-return') && history.state?.inventory;
+  go(a.href, restore ? restore.state : {});
 });
 history.scrollRestoration = 'manual';
 window.onpopstate = () => {
@@ -571,5 +704,10 @@ async function start() {
     main.replaceChildren();
   }
 }
-document.querySelector('#refresh').onclick = () => (csrf ? render() : start());
+document.querySelector('#refresh').onclick = () => {
+  if (!csrf) return start();
+  remember();
+  return render();
+};
+window.addEventListener('pagehide', remember);
 start();

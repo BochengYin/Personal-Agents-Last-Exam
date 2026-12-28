@@ -28,15 +28,44 @@ function inventory(
   const { query = '', min_price = 0, max_price = Infinity, ...exact } = filters;
   if (min_price > max_price)
     fail('invalid_arguments', 'Minimum price must not exceed maximum price.');
+  // Match each word independently, including across fields and in any order.
+  // Numeric tokens must match a complete number. A date embedded in a VIN
+  // is not the vehicle's model year. Complete VIN queries are still supported.
+  const words = (text) =>
+    text
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean);
+  const terms = words(query);
+  function matchesQuery(l) {
+    if (!terms.length) return !query.trim();
+    const values = words(
+      [
+        l.listing_id,
+        l.model,
+        l.trim,
+        l.year,
+        l.location,
+        l.colour,
+        l.condition,
+        l.availability,
+        l.seats,
+        'seats',
+        l.price,
+      ].join(' '),
+    );
+    return terms.every(
+      (term) =>
+        l.vin.toLowerCase() === term ||
+        values.some((word) => (/^\d+$/.test(term) ? word === term : word.startsWith(term))),
+    );
+  }
   const matches = all.filter(
     (l) =>
       l.price >= min_price &&
       l.price <= max_price &&
       Object.entries(exact).every(([k, v]) => l[k] === v) &&
-      [l.listing_id, l.vin, l.model, l.trim, l.location, l.colour]
-        .join(' ')
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+      matchesQuery(l),
   );
   const value = (l) => (sort.by === 'delivery_at' ? Date.parse(l.delivery_at) : l[sort.by]);
   matches.sort(
