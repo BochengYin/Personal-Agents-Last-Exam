@@ -359,6 +359,25 @@
     "Photo credits",
     "Scenario permission",
     "Business boundary",
-    "No page errors"
+    "No page errors",
+    "Focus after confirmation",
+    "Local favicon",
+    "Delivery and representative image labels",
+    "Detail specifications with dated source",
+    "Inventory return restores filters, sort and scroll",
+    "Back then Refresh uses current scroll",
+    "Next keeps draft text and focuses first result",
+    "Refresh preserves draft text",
+    "Four-car compare amounts at 1280 and 390",
+    "Compare return restores page and scroll",
+    "Remove chip restores focus",
+    "Long search and high price show inline errors without losing form",
+    "Word search by field, year and complete VIN",
+    "Mobile filter panel stays open with focus",
+    "Definitive refusal is distinct from lost response",
+    "Committed hold survives failed account read and read-only recovery",
+    "Hold and release show matching car and photograph",
+    "Focus after release",
+    "Empty buyer account with real historical seed"
   ]
 }

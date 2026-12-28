@@ -1,9 +1,9 @@
 {
  "Inventory": {
   "facts_version": 9,
-  "url": "http://127.0.0.1:52840/",
-  "viewport": 1440,
-  "scroll_h": 2225,
+  "url": "http://127.0.0.1:57615/",
+  "viewport": 1280,
+  "scroll_h": 2200,
   "top": {
    "h": 64,
    "bg": "rgb(255, 255, 255)"
@@ -13,19 +13,19 @@
   },
   "columns": {
    "n": 2,
-   "w": 1063
+   "w": 916
   },
   "content": {
-   "x": 58,
-   "w": 1298
+   "x": 51,
+   "w": 1151
   },
   "cards": {
    "cols": 3,
-   "w": 341,
-   "h": 430
+   "w": 292,
+   "h": 424
   },
   "rows": null,
-  "pictures": 0.302,
+  "pictures": 0.267,
   "type": {
    "body_px": 15,
    "heading_px": 36
@@ -38,8 +38,8 @@
  },
  "Detail": {
   "facts_version": 9,
-  "url": "http://127.0.0.1:52840/vehicle?id=F04",
-  "viewport": 1440,
+  "url": "http://127.0.0.1:57615/vehicle?id=F04",
+  "viewport": 1280,
   "scroll_h": 1699,
   "top": {
    "h": 64,
@@ -50,15 +50,19 @@
   },
   "columns": {
    "n": 2,
-   "w": 843
+   "w": 704
   },
   "content": {
-   "x": 58,
-   "w": 1306
+   "x": 51,
+   "w": 1159
   },
-  "cards": null,
+  "cards": {
+   "cols": 3,
+   "w": 228,
+   "h": 85
+  },
   "rows": null,
-  "pictures": 0.194,
+  "pictures": 0.152,
   "type": {
    "body_px": 15,
    "heading_px": 23
@@ -71,8 +75,8 @@
  },
  "Review": {
   "facts_version": 9,
-  "url": "http://127.0.0.1:52840/vehicle?id=F04",
-  "viewport": 1440,
+  "url": "http://127.0.0.1:57615/vehicle?id=F04",
+  "viewport": 1280,
   "scroll_h": 1699,
   "top": {
    "h": 64,
@@ -83,15 +87,19 @@
   },
   "columns": {
    "n": 2,
-   "w": 843
+   "w": 704
   },
   "content": {
-   "x": 496,
-   "w": 867
+   "x": 51,
+   "w": 1159
   },
-  "cards": null,
+  "cards": {
+   "cols": 3,
+   "w": 228,
+   "h": 85
+  },
   "rows": null,
-  "pictures": 0.194,
+  "pictures": 0.152,
   "type": {
    "body_px": 15,
    "heading_px": 23

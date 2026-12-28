@@ -1,19 +1,27 @@
-# Inventory layout check, 28 December 2026
+# Inventory, vehicle detail and review comparison
 
-Open [report/index.html](report/index.html) locally. The result is **incomplete**. Three candidate views measured, zero valid reference pairs. The [original public inventory](https://www.tesla.com/en_au/inventory/new/my) returned HTTP 403 Access Denied in a fresh Chrome session. This also prevented selecting a vehicle or reaching an order start view. The access-denied document supplied no layout facts. No sign-in, purchase or access workaround was attempted. The three entries in [reference.json](reference.json) record the observed and consequent failures. They remain in the score denominator for coverage. The comparison should be repeated with an accessible original or reviewer-agreed reference.
+[HTML with paired screenshots](report/index.html) · [Scores](layout-compare.txt) · [Reference facts](reference.json) · [App facts](candidate.json)
 
-Candidate build `c1ed617ffe29f068be3e1d87b8e8bd942e17fc4c`, public Web Host and comparison scripts at `43bb3f3ab2cf2c48863205ce97470c325d1ab6ca`, Chrome 159.0.8154.113, 1440 × 960 CSS px, scale 1 and 1200 ms settle. Synthetic buyer `buyer-lee` in `yard`. Access link and cookies excluded. Local ephemeral port in [candidate.json](candidate.json) identifies that session only. Inventory is `/`, Detail is `/vehicle?id=F04`, Review is the same route after clicking the first Review hold button. [Captures](shots-app/) show the public inventory list, vehicle detail and review step.
+29 December 2026 in Sydney, Chrome 159, 1280 × 900 CSS pixels, scale 1 and 2,100 ms settle. All three pairs scored, **0.75 average** against the standard 0.50 threshold. The detail view places the sourced figures next to the offers. Presentation tests included an earlier single-column offer stack at 0.51 and placing offers in a separate row at 0.40. The final design keeps the offer column, with three specification tiles below the vehicle photograph.
 
-From the repository root, run `npm --prefix apps/forecourt run web`, copy the printed URL into the local variable ACCESS and its loopback origin into ORIGIN. Do not publish the fragment.
+| Page | Public Australian inventory comparison | Local action | Score |
+| --- | --- | --- | ---: |
+| Inventory | [Cars4Us Tesla inventory](https://www.cars4us.com.au/buy-a-car/tesla) | Browse the dealer list | 0.61 |
+| Detail | [Model 3 ID 77750](https://www.cars4us.com.au/vehicles/77750) | Open F04 | 0.82 |
+| Review | Same public vehicle, open Reserve Now | Open Review hold on F04 | 0.82 |
+
+The original [Tesla Australia inventory](https://www.tesla.com/en_au/inventory/new/my) returned HTTP 403 in the previous browser attempt. Its [public archive](https://web.archive.org/web/20260720015806/https://www.tesla.com/en_au/inventory/new/my) returned HTML but rendered only a cookie notice and no vehicles. The [review](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/555#issuecomment-8149318117) explicitly allows a comparable public dealer in this case. No manual user-browser capture is claimed. These screenshots show the alternative. The reference opens an empty enquiry form. Forecourt already has a synthetic buyer, so its dialog reviews terms. No real customer details were supplied, no form was submitted and no real vehicle was reserved. Reference screenshots are for review only, outside the App's served assets. The dealer retains its own site and photography rights.
+
+Comparison, private account changes, conflicts, recovery and the multi-VIN release have no safe public counterpart in the inspected flow. Their local tests and captures are listed in the [evidence index](../README.md). The score covers layout only.
+
+## Repeat
+
+From a public checkout, start `npm --prefix apps/forecourt run web`. Keep the temporary access URL and loopback origin in shell variables ACCESS and ORIGIN. Use the repository comparison tools in a new output directory. Public inventory can change.
 
 ```sh
-S=skills/env/skills/gui-layout-compare/scripts
-E=apps/forecourt/evidence/layout
-python3 "$S/layout_facts.py" "$E/candidate.json" --width 1440 --height 960 \
-  --first "$ACCESS" --shots "$E/shots-app" --click 'Review=Review hold' \
-  "Inventory=$ORIGIN/" "Detail=$ORIGIN/vehicle?id=F04" "Review=$ORIGIN/vehicle?id=F04"
-python3 "$S/layout_compare.py" "$E/reference.json" "$E/candidate.json" \
-  --title 'Forecourt inventory, detail and hold review · reference unavailable' > "$E/layout-compare.txt"
+S="$PWD/skills/env/skills/gui-layout-compare/scripts"
+cd "$(mktemp -d)"
+python3 "$S/layout_facts.py" reference.json --width 1280 --height 900 --settle-ms 2100 --shots shots-reference --click 'Review=Reserve Now' Inventory=https://www.cars4us.com.au/buy-a-car/tesla Detail=https://www.cars4us.com.au/vehicles/77750 Review=https://www.cars4us.com.au/vehicles/77750
+python3 "$S/layout_facts.py" candidate.json --width 1280 --height 900 --settle-ms 2100 --shots shots-app --first "$ACCESS" --click 'Review=Review hold' "Inventory=$ORIGIN/" "Detail=$ORIGIN/vehicle?id=F04" "Review=$ORIGIN/vehicle?id=F04"
+python3 "$S/layout_compare.py" reference.json candidate.json
 ```
-
-A future reference capture must use the actual inventory, detail and order-start states at this viewport. The local multi-vehicle comparison and reversible hold ledger are Forecourt workflows. No signed-in customer order or real payment screen is reproduced.

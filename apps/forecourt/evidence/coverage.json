@@ -5,22 +5,22 @@
   "distinct": 96,
   "byType": {
     "publication": 96,
-    "hold": 48,
+    "hold": 71,
     "ledger": 48
   },
   "totals": {
-    "mixed": 1985,
-    "synthetic": 247,
-    "holds": 72,
-    "ledger": 96,
+    "mixed": 3314,
+    "synthetic": 438,
+    "holds": 106,
+    "ledger": 107,
     "future_publications": 96
   },
   "months": {
     "2025-01": {
       "mixed": 0,
-      "synthetic": 93,
-      "holds": 3,
-      "ledger": 4,
+      "synthetic": 160,
+      "holds": 5,
+      "ledger": 5,
       "future_publications": 4,
       "dates": [
         "2025-01-01",
@@ -30,10 +30,10 @@
       ]
     },
     "2025-02": {
-      "mixed": 18,
-      "synthetic": 75,
-      "holds": 3,
-      "ledger": 4,
+      "mixed": 28,
+      "synthetic": 135,
+      "holds": 5,
+      "ledger": 5,
       "future_publications": 4,
       "dates": [
         "2025-02-01",
@@ -43,9 +43,9 @@
       ]
     },
     "2025-03": {
-      "mixed": 68,
-      "synthetic": 25,
-      "holds": 3,
+      "mixed": 114,
+      "synthetic": 46,
+      "holds": 4,
       "ledger": 4,
       "future_publications": 4,
       "dates": [
@@ -56,9 +56,9 @@
       ]
     },
     "2025-04": {
-      "mixed": 80,
-      "synthetic": 13,
-      "holds": 3,
+      "mixed": 106,
+      "synthetic": 49,
+      "holds": 4,
       "ledger": 4,
       "future_publications": 4,
       "dates": [
@@ -69,9 +69,9 @@
       ]
     },
     "2025-05": {
-      "mixed": 90,
-      "synthetic": 3,
-      "holds": 3,
+      "mixed": 165,
+      "synthetic": 0,
+      "holds": 4,
       "ledger": 4,
       "future_publications": 4,
       "dates": [
@@ -82,9 +82,9 @@
       ]
     },
     "2025-06": {
-      "mixed": 90,
-      "synthetic": 3,
-      "holds": 3,
+      "mixed": 155,
+      "synthetic": 0,
+      "holds": 4,
       "ledger": 4,
       "future_publications": 4,
       "dates": [
@@ -95,10 +95,10 @@
       ]
     },
     "2025-07": {
-      "mixed": 90,
-      "synthetic": 3,
-      "holds": 3,
-      "ledger": 4,
+      "mixed": 164,
+      "synthetic": 0,
+      "holds": 5,
+      "ledger": 5,
       "future_publications": 4,
       "dates": [
         "2025-07-01",
@@ -108,9 +108,9 @@
       ]
     },
     "2025-08": {
-      "mixed": 90,
-      "synthetic": 3,
-      "holds": 3,
+      "mixed": 151,
+      "synthetic": 0,
+      "holds": 4,
       "ledger": 4,
       "future_publications": 4,
       "dates": [
@@ -121,9 +121,9 @@
       ]
     },
     "2025-09": {
-      "mixed": 90,
-      "synthetic": 3,
-      "holds": 3,
+      "mixed": 148,
+      "synthetic": 0,
+      "holds": 4,
       "ledger": 4,
       "future_publications": 4,
       "dates": [
@@ -134,10 +134,10 @@
       ]
     },
     "2025-10": {
-      "mixed": 90,
-      "synthetic": 3,
-      "holds": 3,
-      "ledger": 4,
+      "mixed": 155,
+      "synthetic": 0,
+      "holds": 5,
+      "ledger": 5,
       "future_publications": 4,
       "dates": [
         "2025-10-01",
@@ -147,9 +147,9 @@
       ]
     },
     "2025-11": {
-      "mixed": 90,
-      "synthetic": 3,
-      "holds": 3,
+      "mixed": 159,
+      "synthetic": 0,
+      "holds": 4,
       "ledger": 4,
       "future_publications": 4,
       "dates": [
@@ -160,10 +160,10 @@
       ]
     },
     "2025-12": {
-      "mixed": 90,
-      "synthetic": 3,
-      "holds": 3,
-      "ledger": 4,
+      "mixed": 140,
+      "synthetic": 14,
+      "holds": 5,
+      "ledger": 5,
       "future_publications": 4,
       "dates": [
         "2025-12-01",
@@ -173,10 +173,10 @@
       ]
     },
     "2026-01": {
-      "mixed": 84,
-      "synthetic": 9,
-      "holds": 3,
-      "ledger": 4,
+      "mixed": 138,
+      "synthetic": 18,
+      "holds": 5,
+      "ledger": 5,
       "future_publications": 4,
       "dates": [
         "2026-01-01",
@@ -186,10 +186,10 @@
       ]
     },
     "2026-02": {
-      "mixed": 87,
-      "synthetic": 6,
-      "holds": 3,
-      "ledger": 4,
+      "mixed": 147,
+      "synthetic": 9,
+      "holds": 5,
+      "ledger": 5,
       "future_publications": 4,
       "dates": [
         "2026-02-01",
@@ -199,9 +199,9 @@
       ]
     },
     "2026-03": {
-      "mixed": 92,
-      "synthetic": 1,
-      "holds": 3,
+      "mixed": 156,
+      "synthetic": 5,
+      "holds": 4,
       "ledger": 4,
       "future_publications": 4,
       "dates": [
@@ -212,10 +212,10 @@
       ]
     },
     "2026-04": {
-      "mixed": 92,
-      "synthetic": 1,
-      "holds": 3,
-      "ledger": 4,
+      "mixed": 159,
+      "synthetic": 2,
+      "holds": 5,
+      "ledger": 5,
       "future_publications": 4,
       "dates": [
         "2026-04-01",
@@ -225,9 +225,9 @@
       ]
     },
     "2026-05": {
-      "mixed": 93,
+      "mixed": 156,
       "synthetic": 0,
-      "holds": 3,
+      "holds": 4,
       "ledger": 4,
       "future_publications": 4,
       "dates": [
@@ -238,10 +238,10 @@
       ]
     },
     "2026-06": {
-      "mixed": 93,
+      "mixed": 152,
       "synthetic": 0,
-      "holds": 3,
-      "ledger": 4,
+      "holds": 5,
+      "ledger": 5,
       "future_publications": 4,
       "dates": [
         "2026-06-01",
@@ -251,9 +251,9 @@
       ]
     },
     "2026-07": {
-      "mixed": 93,
+      "mixed": 152,
       "synthetic": 0,
-      "holds": 3,
+      "holds": 4,
       "ledger": 4,
       "future_publications": 4,
       "dates": [
@@ -264,9 +264,9 @@
       ]
     },
     "2026-08": {
-      "mixed": 93,
+      "mixed": 151,
       "synthetic": 0,
-      "holds": 3,
+      "holds": 4,
       "ledger": 4,
       "future_publications": 4,
       "dates": [
@@ -277,10 +277,10 @@
       ]
     },
     "2026-09": {
-      "mixed": 93,
+      "mixed": 153,
       "synthetic": 0,
-      "holds": 3,
-      "ledger": 4,
+      "holds": 5,
+      "ledger": 5,
       "future_publications": 4,
       "dates": [
         "2026-09-01",
@@ -290,9 +290,9 @@
       ]
     },
     "2026-10": {
-      "mixed": 93,
+      "mixed": 156,
       "synthetic": 0,
-      "holds": 3,
+      "holds": 4,
       "ledger": 4,
       "future_publications": 4,
       "dates": [
@@ -303,10 +303,10 @@
       ]
     },
     "2026-11": {
-      "mixed": 93,
+      "mixed": 155,
       "synthetic": 0,
-      "holds": 3,
-      "ledger": 4,
+      "holds": 4,
+      "ledger": 5,
       "future_publications": 4,
       "dates": [
         "2026-11-01",
@@ -316,9 +316,9 @@
       ]
     },
     "2026-12": {
-      "mixed": 93,
+      "mixed": 154,
       "synthetic": 0,
-      "holds": 3,
+      "holds": 4,
       "ledger": 4,
       "future_publications": 4,
       "dates": [
