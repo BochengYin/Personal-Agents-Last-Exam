@@ -8,7 +8,7 @@ This first development build uses a deterministic single-session adapter in Sydn
 
 Museum Survey Desk #697 must provide committed panel, archive, charge and publication receipts. Notes and Files need the final seeded records. The packaged Python desk exercises the decision logic offline. A simulated record alone cannot establish delivery in another App. No credentials or real transactions are needed for the controls.
 
-The [Museum Desk compatibility run](adapter/MUSEUM.md) exercised all eight tools in five scenarios against a local draft. Infra supplied the actual task worksheets. The reference filed 144 private ticks and 12 aggregate rows without a rush charge. The remaining cases check cutoff, retry billing and the difference between correcting a queued strip and one that was already public. The draft is outside this package and awaits approval in #697. The two reference maps do not establish coverage for arbitrary first bookings.
+The [Museum Desk compatibility run](adapter/MUSEUM.md) exercised all eight tools in five scenarios against a local draft. Infra supplied the actual task worksheets. The reference filed 144 private ticks and 12 aggregate rows without a rush charge. The remaining cases check cutoff, retry billing and the difference between correcting a queued strip and one that was already public. The draft is outside this package and awaits approval in #697. The [unrestricted search](demo/field-notes/evidence/coverage/README.md) remains inconclusive. The same report verifies a packet alternative for review. It is outside the current runtime.
 
 ## Local checks
 

@@ -94,6 +94,12 @@
       "version": "0.1.0",
       "source": "adapter/scenario.py",
       "revision": "2718a4bae996a03fd9fec91e8de89143a2a4c3bd5bc37cf779783c376c76e669"
+    },
+    {
+      "id": "ortools",
+      "kind": "test-runtime",
+      "version": "9.15.6755",
+      "source": "https://pypi.org/project/ortools/9.15.6755/"
     }
   ],
   "tasks": [
@@ -113,21 +119,29 @@
         "pale-runtime",
         "pale-apps",
         "runner",
-        "simulator"
+        "simulator",
+        "ortools"
       ]
     }
   ],
   "files": {
-    "README.md": "3a4db2b7d9f9907454cec6a15003fc5e4abd6431ac4bcb6201f52a050de03bf9",
+    "README.md": "4daa5135df2b11eea0eef84bc2f0918793d0e2db47535ef9c51d405cb72fb0fa",
     "adapter/MUSEUM.md": "a4cc79868debe7b634172484f237f86b502659b1b8c324adc0fc967fcf874eaf",
     "adapter/check_harbor.py": "ef6f631b45dfba95effd0c42c7605e008ac9629cee0f9c0ea215198c3acaf9d5",
     "adapter/controls.py": "94d436343d8511f4f78cbc373a5b5f578761942980065b6612cd2417bfa0cc17",
+    "adapter/cover.py": "5645e7fb2986ce023592daba27ea2a7a872e1d0707634667d9e86223bfa9d701",
     "adapter/episode.py": "ed3c64892ed403bbea1965041b7fddace0d7d15982523d88dce8f184c42c688f",
     "adapter/museum.cjs": "021bdbe55eb21aae32dca9cc5e67b7ec7ea4f6006423a592990555565a048348",
+    "adapter/neighbourhood.py": "073f2b4843364a016bd63ff50f04d3efbe74225b32ac271cbbe7c5e33247ce60",
+    "adapter/packets.py": "e5d01e556d752d65757fc7c2cc7b16c8c37131592fd167ff9edb14755bc9ba31",
     "adapter/prepare_harbor.py": "7d1529d46df860e103b964cf2eb92c8468922b1b3559c055b5f3761baca60b84",
     "adapter/scenario.py": "2718a4bae996a03fd9fec91e8de89143a2a4c3bd5bc37cf779783c376c76e669",
+    "demo/field-notes/evidence/coverage/README.md": "35723fceb8e906ed6492145a6a9019a396ca1e610a37ac49aad9384171ba7aa0",
+    "demo/field-notes/evidence/coverage/nearby.json": "83c3ba5c7ba799ed39758bb84bcbddfaaa3ea90a9718e3eb0f8894c8f634e407",
+    "demo/field-notes/evidence/coverage/packets.json": "b2f2f72011cdf2265790c66823c572a417b53c8fd74f00e581d01b6e231dde88",
+    "demo/field-notes/evidence/coverage/solver.json": "7bc43fc3e627215ee313a1560091637f7aa95c9d115dd3df0b7b3be98df03f3f",
     "demo/field-notes/evidence/failure-analysis.md": "a46c1458057da2641269ddb4d093d9a1fff5dfcf82f2117643e85770b39c7bd5",
-    "demo/field-notes/evidence/manifest.json": "f86b8c95bb645603aa36300351dbe25737756dd655c94b027136abb9bba84966",
+    "demo/field-notes/evidence/manifest.json": "7831ea7cc2c9172f254308f9206ef1e11689521564f7a615791c6602de53ead2",
     "demo/field-notes/evidence/runs/controls.json": "143cebc941aac088ec2425c7ea1c18c5ec1f2b502fa31d94a8cd58af55a44853",
     "demo/field-notes/evidence/runs/harbor/nop.json.gz": "a7cb06c696a0f4751dd7f200de888fe4cc53741d9c39bc37f5f0d845e7fd0e01",
     "demo/field-notes/evidence/runs/harbor/oracle.json.gz": "994900e5267c2f8fb5c5fa37f1e319551488f17b205fb4c12fa6ee30c0df47b5",
