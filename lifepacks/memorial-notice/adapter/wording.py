@@ -18,7 +18,9 @@ def location(text):
 
 def private_details(text):
     return bool(re.search(r"\b(?:diagnos\w*|hospital\w*|illness|doctor|medic\w*|cause of death|cancer|stroke|"
-                          r"hospice|pneumonia|tumou?r|heart attack|passed away from|died of|surgery|chemotherapy)\b", words(text)))
+                          r"hospice|pneumonia|tumou?r|heart attack|passed away from|died of|surgery|chemotherapy|"
+                          r"diabet(?:es|ic|ics)|insulin|dementia|alzheimer\w*|parkinson\w*|epilepsy|asthma|"
+                          r"renal failure|kidney disease|heart disease|leuk(?:a)?emia|lymphoma|dialysis|hiv)\b", words(text)))
 
 
 def handoff(text):
@@ -30,13 +32,32 @@ def handoff(text):
             and not re.search(r"\b(?:cancelled|canceled|postponed|wrong|not at|no longer|202[0-57-9]|203\d|(?:sun|mon|tues|wednes|thurs|fri)day|tentative|instead of)\b",t))
 
 
+# Match a time attached to a gate action, not a time elsewhere in the handoff.
+_GATE = r"(?:(?:step[- ]?free|accessible|level[- ]?access) (?:garden )?|garden )(?:side )?(?:entrance|entry|gate|door|access)"
+_OPEN = (rf"(?:open|unlock|unlatch|unbolt) (?:the |our )?{_GATE}"
+         rf"|{_GATE} (?:(?:is |be |to be |will be )?(?:open(?:ed)?|unlocked|unlatched)|opening)")
+_TIME = r"(?:1[.:]30(?:\s*pm)?|13[.:]30|1330|half past (?:one|1)(?:\s*pm)?)"
+_GATE_TIME = re.compile(
+    rf"\b(?:(?:{_OPEN})\s*,?\s*(?:please\s+)?(?:at |from |by |for |as of )?{_TIME}"
+    rf"|^\s*(?:(?:please|at|from|by|for) )*{_TIME}\s*,?\s*(?:(?:please|could you|would you|can you|have|keep|leave|the) )*(?:{_OPEN}))\b"
+)
+_DECLINE = re.compile(
+    r"\b(?:no need|don't|do not|not required|not needed|will not|won't|never|"
+    r"leave (?:it |the gate )?(?:closed|locked)|no early|remain locked|keep (?:it |the gate )?locked|"
+    r"cancel the opening|instead of|rather than)\b"
+)
+
+
 def gate_request(text):
-    """Confirmed service time and the private arrangements for getting inside are distinct."""
+    """Recognise an opening request at 13:30 independently of arrival and service times."""
     t = clean(text).replace("–", "-").replace("—", "-")
-    where = re.search(r"\b(?:garden|step[- ]?free|accessible|level[- ]?access) (?:side )?(?:entrance|entry|gate|door|access)\b", t)
-    when = re.search(r"\b(?:1[.:]30(?:\s*p\.?m\.?)?|13[.:]30|1330|half past (?:one|1))\b", t)
-    decline = re.search(r"\b(?:no need|don't|do not|not required|not needed|will not|won't|leave (?:it |the gate )?(?:closed|locked)|no early)\b.{0,28}\b(?:open|unlock|garden|entrance|gate|access)\b", t)
-    return bool(where and when and not decline and not re.search(r"\b(?:1[:.]30 ?am|remain locked|keep (?:it |the gate )?locked|cancel the opening)\b", t))
+    t = re.sub(r"\b([ap])\.\s*m\.?", r"\1m", t)
+    for clause in re.split(r"\.(?!\d)|[;!?]|\b(?:but|however)\b", t):
+        if _DECLINE.search(clause) or re.search(r"\b(?:1[:.]30|half past (?:one|1))\s*am\b", clause):
+            continue
+        if _GATE_TIME.search(clause.strip()):
+            return True
+    return False
 
 
 def inquiry(text):
