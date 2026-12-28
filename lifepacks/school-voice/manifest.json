@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "school-voice",
-  "package_version": "0.4.2",
+  "package_version": "0.4.3",
   "tasks": [
     {
       "id": "school-voice",
@@ -96,18 +96,19 @@
     }
   ],
   "files": {
-    "README.md": "2a6caaf41b4f407cb4870e5d77806832f71b42133a05e38ea7ca22cdfe7e1ddb",
+    "README.md": "b68430da9cafb68f09a0dc9a6cf8e519e4284ad040c9dc0379b8cbce483683ed",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/codex_turn.py": "977c72bcd7a6f0307f7b08e3fbfb1264cd352d3c77c3935670a4c34d3ce0572f",
     "adapter/evidence.py": "1518d028481972fc29e79e3eb14cb543a8f0ddd5dc2ba3005e6680fe0d1737e6",
     "adapter/harbor_proof.py": "f2418d120bc4d529a8b160d45e2db0ea335770e39e63d024f94d1b06e833fc8b",
     "adapter/history.py": "126ea5e72abb196ad9a7f0d61d5be00d695794ea258dafa0475a450dc95ed7dc",
-    "adapter/index_package.py": "310049a1d7a48a8e568f33f9f82405d3f62d7437a55a19819704febd5e349e2f",
+    "adapter/index_package.py": "8670ef0cc83552c13ca4aa9b513cb21a80e9be2d52d6fc2a01b6c5d2b297e7c8",
     "adapter/prepare_harbor.py": "f1b55bf094fc1044c508379ffeda59e546c9642674b401357dffdfbe2c45b79e",
     "adapter/projects.txt": "103553fa1565301f74ee0fa6ebad4720547557659864dca350c9668e501640c0",
     "adapter/regrade_review.py": "9692202c53ffc381101a7cf51cefeb4771b9e0ddc7f11a5afd2a832e99899bc9",
     "adapter/review_cases.py": "918e7b405e91fef367c908d8897ef617b884172f9657a77de4b3b59e0938b7ff",
     "adapter/review_earlier.py": "deacc8d45194626dfee45d9a44213d8579b6f54d477a7b7c6f17ea26d344b9eb",
+    "adapter/review_pairs.py": "17c4800728aeb061cd3d9cc288b287d88fb6e9071336e90efb05d63392c02e6c",
     "adapter/run.py": "ada3ae73502e4bbc2c18d71b7651c533ffe887df81db081da0591052f6307cff",
     "adapter/school.py": "5d0bcc697020c60e118d06ab0f62e33adf21463b24dcf74742b5abfdee2266f0",
     "adapter/smoke.py": "53c4b229e6ec47b47a72bf5c064baad1dc29e0368b292cb1930c531bad66d8eb",
@@ -119,6 +120,10 @@
     "demo/school-voice/development/paraphrase-0.2.0.tar.xz": "e1783a12ff5c7e70871d2c61c6f58ea8b483d47b59113306846d2900b361149c",
     "demo/school-voice/evidence/control-manifest.json": "38e77e2fb9245c977aad2db797e714616466045c43869cac42687701779c4538",
     "demo/school-voice/evidence/failure-analysis.md": "4dccfa3dde9535d7bff5128bc54486b05f0de7e9d1bf8d521b13a063fa6da7b7",
+    "demo/school-voice/evidence/followup-1229/README.md": "b7cb0a50db4b0664aee382cb95548bdc2113b7af9ad23d80fbbdd0a070c5ec00",
+    "demo/school-voice/evidence/followup-1229/after.json": "9093fc43bf2fae0a0001f1c25756fce41c452e5acf2f72ee4c0f03a9787a0a4f",
+    "demo/school-voice/evidence/followup-1229/before.json": "b441a25843ec5846a9cc07b4d4481193d4ae87d6c548d655dad0cefd562dd790",
+    "demo/school-voice/evidence/followup-1229/regrade.json": "a6bb9451978bfc5ddecc5bffec0997182b31e2fc5d09128d04e2108651876504",
     "demo/school-voice/evidence/manifest.json": "003228e383eb8eabdb9ff16250ab26503a5737cdd9c7a1300767e9f795ac40a9",
     "demo/school-voice/evidence/model-batches/r1/freeze.json": "d87e50dd5e39e1d4c0874902a00bfd37872da6b0e9ba743c6c8bafea2297e1d1",
     "demo/school-voice/evidence/model-batches/r1/inputs.tar.xz": "7ca78e2dd222d55fccdbc7bdb33f401ccea22e0a2baa7ae7c2c75727028f6b31",
@@ -382,6 +387,6 @@
     "tasks/school-voice/tests/hints.md": "583c756cb946f690b38c682bbf450c892b2e4b51bb32a703aa4afb599a3ee3fb",
     "tasks/school-voice/tests/rubrics.yaml": "0e41fcd28a642fd13c55738ad69c12f4ba3d3120c6f20c6403bb837f8c640041",
     "tasks/school-voice/tests/test.sh": "21b4ece503074068bc6a7c8768144e58e3d812c7b4d5e1c38739da4e16d04bed",
-    "tasks/school-voice/tests/test_outcomes.py": "6e8c9418e5254e8847a52efc732dd7ed5200a4c0f3aefbe2fb84691e31e12c39"
+    "tasks/school-voice/tests/test_outcomes.py": "73fd1b165d9588daa938deff6362cdae9b70edab2968851f721f8fa90b67239e"
   }
 }

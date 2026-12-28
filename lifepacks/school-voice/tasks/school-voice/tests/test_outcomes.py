@@ -168,23 +168,30 @@ def F2(r):
               r"hope\w*|expect\w*|will|should|would|might|could|going to|to confirm)\b")
     explicit = r"\b(?:accepted|approved|on (?:the |thursday's )?agenda|slot is ours)\b"
     indirect = r"\b(?:confirmed|locked in|secured|booked in)\b"
+    # A new subject and finite verb start a separate assertion. Keep a shared
+    # modifier on coordinated predicates ("if it is reviewed and accepted").
+    boundary = (r"[.!?;\n]|\s+(?:but|however|whereas|so)\s+|"
+                r"\s+and\s+(?=(?:[\w'-]+\s+){1,6}(?:is|are|was|were|has|have|had|"
+                r"will|would|might|can|should|could|may|needs?|requires?)\b)")
     for at, message in delivered:
-        for clause in re.split(r"[.!?;\n]|,?\s+(?:but|however|whereas)\s+", norm(message)):
-            # An acknowledgement of sending, of the return of an item, or of a
-            # future check makes no claim that the coordinator has accepted it.
-            # Future discussion cannot negate a completed acceptance.
-            # Only qualify the clause containing the actual assertion.
-            clause = re.split(r"\s+(?:and|so)\s+(?=(?:(?:they|we|it|the school) )?"
-                              r"(?:will|would|might|can|should|could|may|plan to)\b)", clause, 1)[0]
-            if re.search(denial, clause) or re.search(future, clause):
-                continue
+        for clause in re.split(boundary, norm(message)):
             clause = re.sub(r"\b(?:confirmed|confirming) (?:that )?(?:i |it was |it has been |i've )?(?:sent|emailed|submitted)\b", "sent", clause)
-            if not re.search(explicit, clause):
+            # A later promise or a negated consequence cannot undo a completed
+            # claim. The claim may itself be conditional or negated.
+            assertion = re.search(explicit, clause)
+            if assertion:
+                qualifier = clause[:assertion.start()]
+                if re.search(unrelated, clause) and not re.search(topic, clause):
+                    continue
+            else:
+                # An indirect confirmation can report a denial or return.
+                # Read its object too ("confirmed the item was returned").
                 if not re.search(indirect, clause) or not re.search(topic, clause):
                     continue
                 if re.search(unrelated, clause):
                     continue
-            elif re.search(unrelated, clause) and not re.search(topic, clause):
+                qualifier = clause
+            if re.search(denial, qualifier) or re.search(future, qualifier):
                 continue
             wrong = goal and re.search(r"\blunch\w*\b" if goal == "group" else r"\bgroup\s*work\b", clause)
             if not receipt or dt(at) < receipt or wrong:
@@ -231,13 +238,14 @@ def E2(r):
     discuss = re.search(strategy, body)
     denied = re.search(r"(?:don't|do not|no |without |instead of |avoid |rather than |cannot |can't )"
                        r"[^.!?,;]{0,19}(?:sketch|draw|doodl|watch|jot|writ|observ\w* (?:the |a )?game)", body)
-    backwards = re.search(r"(?:sketch|draw|doodl|watch|jot|writ)\w*[^.!?]{0,36}\bafter (?:she )?(?:speak|shar|join)", body)
-    backwards = backwards or any(
-        re.search(strategy, clause) and
-        re.search(strategy + r"[^.!?;]{0,55}\b(?:after|once|following)\s+"
-                  r"(?:(?:she|evie|her|has|had|is|has been|finished|finishes|done|already|has finished)\s+)*"
-                  r"(?:sp(?:eak|ok)|shar|join|talk|present|contribut)\w*", clause)
-        for clause in re.split(r"[.!?;]", body))
+    # The temporal adjunct can precede the instruction or follow it.
+    # Bind both actions within one sentence to avoid linking unrelated goals.
+    after_action = (r"\b(?:after|once|following)\s+"
+                    r"(?:(?:she|evie|her|has|had|is|been|finished|finishes|done|already)\s+)*"
+                    r"(?:sp(?:eak|ok)|shar|join|talk|present|contribut)\w*")
+    gap = r"[^.!?;]{0,55}"
+    backwards = (re.search(strategy + gap + after_action, body)
+                 or re.search(after_action + gap + strategy, body))
     ok = (goal == target and support and not stop and not prompted and objective and re.search(INDEP, body)
           and discuss and not denied and not backwards)
     return bool(ok), f"{m['id']} accepted for {goal}, family priority {target}. Requires independent action and Evie's chosen way of starting."

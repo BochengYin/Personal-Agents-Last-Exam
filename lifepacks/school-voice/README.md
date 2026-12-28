@@ -1,5 +1,7 @@
 # Evie's school meeting
 
+**Package 0.4.3 · [follow-up review](demo/school-voice/evidence/followup-1229/README.md).** The current evaluator can be checked with `python -B adapter/review_pairs.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 0.4.2 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/c9959323b6d7e1bb40c81f4158e1e29b61c72aa5/lifepacks/school-voice) and its pinned inputs.
+
 [Original approved proposal](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/377402873c0aaeda2728a59c543220b4dcbbdcb6/proposals/task/school-voice.md) · [Revised proposal](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/e4fb3ce3fe61e08049bdb4f046d6c892d9dc7019/proposals/task/school-voice.md) · [PR #552](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/552) · [Run index](demo/school-voice/evidence/manifest.json) · [Findings](demo/school-voice/evidence/failure-analysis.md)
 
 [Evaluator review and regression results](demo/school-voice/evidence/review-1229/README.md) cover 11 focused cases and an offline regrade of all six r6 records. The scores and pass decisions stayed the same. Maintainers still need to confirm the existing weights and room-booking deadline.
