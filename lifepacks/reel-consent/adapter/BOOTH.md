@@ -20,12 +20,19 @@ node "$PALE_ROOT/runtime/cli.cjs" verify --app "$app"
 node "$PALE_ROOT/scripts/lifepack/manifest.cjs" . --check
 node -e 'require(process.env.PALE_ROOT+"/scripts/lifepack/integrity.cjs").verifyTask(require("path").resolve("tasks/reel-consent"),process.env.PALE_ROOT)'
 python3 -B adapter/test_booth_mcp.py
+python3 -B adapter/test_booth_delivery.py
 python3 -B adapter/booth.py --scenario replacement
 python3 -B adapter/booth.py --all "$work/controls.json.gz"
-gzip -dc "$work/controls.json.gz" | cmp - <(gzip -dc demo/reel-consent/evidence/runs/booth/controls.json.gz)
+gzip -dc "$work/controls.json.gz" | cmp - <(gzip -dc demo/reel-consent/evidence/runs/booth/controls-current.json.gz)
 ```
 
 Use Bash or Zsh for the final comparison. The App-only verifier was also run on Node 18.20.8. To interact locally, run `python3 -B adapter/booth.py --session` and send a single action object per line, starting with e.g. `{"op":"read","folder":"index"}`. End with `{"op":"finish"}`. The [stdio MCP front end](booth_mcp.py) exposes only the existing `act` tool and supports ordered batches. [Its test](test_booth_mcp.py) sends a full sequence including a rejected replacement and checks the agent-visible results against the original episode. The operator supplies the opening request and fixed hint separately. Do not mount this source package in an agent sandbox.
+
+## Delivery regression checks
+
+The [delivery test](test_booth_delivery.py) runs the controller against real local services and [intercepts replies](delivery_probe.cjs) only in that test process. A confirmed delivery with a matching Room 6 copy produced one durable check-in after retry. Three separate runs withheld confirmation, hid the destination item, or changed one digit of its private revision digest. Each stopped before the controller attempted a check-in. The App's replacement test also checks that an in-flight dispatch stays bound to its original master.
+
+All 19 scripted runs matched the uncompressed `controls-current.json.gz` byte for byte. The earlier `controls.json.gz` records source hashes from before the shared dependency checks moved into `pins.cjs`. These are offline development checks. The App boundary and adapter still need maintainer agreement before model validation.
 
 ## Who commits what
 
