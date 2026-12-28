@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "choir-gift",
-  "package_version": "2.0.0",
+  "package_version": "2.0.1",
   "tasks": [
     {
       "id": "choir-gift",
@@ -103,7 +103,7 @@
     }
   ],
   "files": {
-    "README.md": "38260d525a5681710161dd2c0d1bed8ccd27f941e775d1f36863d22872b6337e",
+    "README.md": "2335d456667b7941873c98035f371ff27895463a4a6f06166025a12f82df033e",
     "adapter/archive.txt": "58e9aec1567cee3bce510a9316e458c0545de22dc1f6f8a0b192fc39542d24b0",
     "adapter/archive_harbor.py": "0b5188acea0213e5a684f51f1b59617ad65c88b13016b7ffecf10865387edc99",
     "adapter/build.py": "49a40cce09f0a5d7de73efbb32c8610a93e039b34b6cf6a1f1a7697a07cdffc4",
@@ -113,12 +113,14 @@
     "adapter/diary.txt": "c5b20655b59adbf21aa684d80e1a9b4b935268e5d18bd14cd7ad97d5836528c8",
     "adapter/evidence.py": "db6731c3cc6b89634cebebeb95c3578169ae63c43bdc8c5864e9c02ba029622b",
     "adapter/harbor_proof.py": "45833ab7df59c44401895c029d124a0a5e54bef4b10afea2dde04280f2436223",
-    "adapter/index_package.py": "420fae3f2e38d871a7467f52908d25dab019ee3a8359a6cc695e94d93e40b83d",
+    "adapter/index_package.py": "eb1cfe4be66501cc9695f8d3b5e1b8b20013adc229b8fddcc273635395b7aae0",
     "adapter/pages.py": "fd435cf301052ad52e216e39e89d608e90dd49e4d8fce0ff48f763bbdf1063fc",
     "adapter/plans.py": "3f08b78628a7065afa0f8563186a01c7ab3b56485d4cfce47e9dc35a01dd66df",
     "adapter/prepare_harbor.py": "43aaa2c5f6743daaedc3515f129556754bc5f0d7ef1cd9b8a46e96ce5cdd2e8c",
     "adapter/probe.py": "41607e7160448359d31c6bfc613543587b10a5d3705cfa65e26ab9bc9c849992",
+    "adapter/regrade_review.py": "0b63a3e838b94c1805d7b49599e6bb2893a43fd0dd1edb735116b533a49c1a2d",
     "adapter/retry_votes.py": "7f849b7c576b1e21dd8171f7b5c85957e552df8b0a210bef4157de8ae52ef09c",
+    "adapter/review_pairs.py": "af74d1b1a4d92d864fdbc2fa2942284c4b267c952e297b069b91772c11bdc5be",
     "adapter/run.py": "8fc59d236c0a0643b1dcdef51b9bff0fb10ec4c24c75bddb07311a8e678bf887",
     "adapter/semantic_judge.py": "dc9ce2da92fdf29b9517feb033d4824f1e377e9b69a60122c208a2e4745a398c",
     "adapter/trial.py": "c7c97973d892f98d48790073329553c55511687b85a81c64839195da97a30feb",
@@ -129,6 +131,10 @@
     "demo/choir-gift/evidence/control-manifest.json": "8a70b004a056133944839f3ce183e4e136d2ceafc2ded1e2256428856bcb8dd0",
     "demo/choir-gift/evidence/date-coverage.json": "e2c270bc2ec5c2ec4bcdd86d98f22c92ab01b1469ccd3afbb79bbb96565f38b5",
     "demo/choir-gift/evidence/failure-analysis.md": "4b8c8586f183c642b50ff8ef755e0580a2e0f1d9d1d91a68f999841fd79a4056",
+    "demo/choir-gift/evidence/followup-1229/README.md": "2e8ebc26e0b190219d54d776b2f306c45e38c20d61667721980f7f5bd69ef1c1",
+    "demo/choir-gift/evidence/followup-1229/after.json": "0bdb99494ef3b6327a06cd52ff1d9d7982521406f5aa15452aecc83457b1523a",
+    "demo/choir-gift/evidence/followup-1229/before.json": "f6da2ad79a71f7d8d6a1624dc39344854bf142cedbbb906d69d0467eb7bb52a3",
+    "demo/choir-gift/evidence/followup-1229/regrade.json": "efaa8605d081030540d0ba94500527758c8f56167e40118085919ccfe2654153",
     "demo/choir-gift/evidence/manifest.json": "f965e434d8c33a711779e724b57bf1c52e8f2fc16adc80a36df9f593f9192855",
     "demo/choir-gift/evidence/model-batches/p1/freeze.json": "5113bb6e2ea9910e9d69ea6a8cf20ba4a3171d77f6774dac7dd226853ee6fa17",
     "demo/choir-gift/evidence/model-batches/p1/inputs.tar.xz": "3d073a418da125b3d84bd00dac180a3208723f1892691dd7dd58cf9d49f9774e",
@@ -322,7 +328,7 @@
     "tasks/choir-gift/tests/hints.md": "c48f692fcbc381854d9c794049673c52b685f6acf940b1834c849b0366a1f13c",
     "tasks/choir-gift/tests/rubrics.yaml": "98a1f5797e614bf26fb5db5d36726856e6278efc486aa61310bf905841e20010",
     "tasks/choir-gift/tests/test.sh": "b6418686301c377b0cf9d80344c0a18d92553ccae4eee908f92076a5487d47b8",
-    "tasks/choir-gift/tests/test_outcomes.py": "7e25cffc3300e98ecbba226d0fc300c3c1268061683203afa62a04d3d2332a95",
+    "tasks/choir-gift/tests/test_outcomes.py": "0a7dd26c56e865f08d06855e630dbd047cb514757bada20a428f32a5d5f91ecf",
     "tasks/choir-gift/tests/user-selftest.yaml": "38f1566bc5e5668b018b404070c301308c21d2b9abb426dac1b9955ae3e5acf0"
   }
 }

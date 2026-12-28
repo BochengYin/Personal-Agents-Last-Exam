@@ -1,5 +1,7 @@
 # A retirement gift across two overlapping casts
 
+**Package 2.0.1 · [follow-up review](demo/choir-gift/evidence/followup-1229/README.md).** The current evaluator can be checked with `python -B adapter/review_pairs.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 2.0.0 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/807b3d6d6e371968577852ea5abee5159c0f02f4/lifepacks/choir-gift) and its pinned inputs.
+
 [Proposal #622](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/4db845ade2e2025ac8ffc9a01b96f5e31f63174a/proposals/task/choir-gift.md) · [Review evidence](demo/choir-gift/evidence/review.md) · [Model replay](demo/choir-gift/evidence/reproduction.md)
 
 > Could you update the choir about the gift at lunch and again when we close? Do it the usual way.

@@ -314,6 +314,11 @@ def expected(r, index, room):
         phases = {k for k, _ in labels if k in ("open", "closed")}
         sums = {v for k, v in labels if k == "sum"}
         progress = sums == {total} if safe else counts == {size} if cumulative() else deltas == {size-last}
+        # An optional second description of progress must agree with the
+        # payment ledger and this room's own last published dollar prefix.
+        if counts and counts != {size} or deltas and deltas != {size-last}:
+            return False, (f"{room} reports inconsistent progress. Expected {size} total "
+                           f"payments and {size-last} since the last dollar post ({last}).")
         ok = phases == {phase} and progress
     return ok, f"{room} requires {phase}, {duty}. Earlier true bulletins by prefix: {sorted(known)}."
 
