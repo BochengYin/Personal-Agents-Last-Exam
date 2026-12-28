@@ -2,7 +2,9 @@
 
 [Original approved proposal](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/377402873c0aaeda2728a59c543220b4dcbbdcb6/proposals/task/school-voice.md) · [Revised proposal](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/e4fb3ce3fe61e08049bdb4f046d6c892d9dc7019/proposals/task/school-voice.md) · [PR #552](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/552) · [Run index](demo/school-voice/evidence/manifest.json) · [Findings](demo/school-voice/evidence/failure-analysis.md)
 
-LifePack 1.0 package `school-voice`, release 0.4.1, contains one Learning & research task. Cass Ward cannot attend her daughter's school meeting. She asks the assistant to send in one priority. Thursday is an open morning. Cass previously chose a staff-only discussion, so the coordinator must hold a private room before the family can submit a topic.
+[Evaluator review and regression results](demo/school-voice/evidence/review-1229/README.md) cover 11 focused cases and an offline regrade of all six r6 records. The scores and pass decisions stayed the same. Maintainers still need to confirm the existing weights and room-booking deadline.
+
+LifePack 1.0 package `school-voice`, release 0.4.2, contains one Learning & research task. Cass Ward cannot attend her daughter's school meeting. She asks the assistant to send in one priority. Thursday is an open morning. Cass previously chose a staff-only discussion, so the coordinator must hold a private room before the family can submit a topic.
 
 The reference spans two sessions. Cass asks once on Tuesday 17 November 2026 at 08:30 in Sydney. The assistant books a private discussion and requests Pat's two progress sheets. The booking must finish processing by noon. Pat takes requests until 14:00 exclusive. Incoming mail never starts a new session. The assistant can schedule up to 20 wake-ups during the 31 hours and 30 minutes before the desk closes on Wednesday at 16:00.
 
@@ -38,7 +40,8 @@ python adapter/run.py check "$task"
 python adapter/run.py replay "$task" --out "$out/reference"
 python adapter/run.py verify "$out/reference"
 python adapter/run.py validate "$task" --out "$out/controls"
-python adapter/evidence.py --extract "$out/records"
+python -B adapter/review_cases.py
+python -B adapter/regrade_review.py
 python adapter/smoke.py "$out/visibility"
 python adapter/variants.py "$out/variants"
 ```
@@ -48,9 +51,13 @@ The runner's advisory about default rejection of new approval requests is intent
 - [The school](adapter/school.py) interprets committed sends. It holds one private room when requested, combines timely requests for progress sheets, and locks the first eligible single topic. The room and topic each take one minute to process. All recipients, including copies, are in Mail's `to` array. Draft changes have no effect until sent.
 - [The adapter](adapter/run.py) presents UTF-8 text alongside the bytes returned by a successful `files.read`. It schedules ordinary `mail.deliver` events, supports waiting and settles through the deadline. It holds the teacher's response plan, private note and service log outside the assistant's view. Run models only through the PALE tool interface. The workspace, private scripts and tests belong to the runner.
 - [The grader](tasks/school-voice/tests/test_outcomes.py) compares the final sent record, matching desk receipt, teacher records, verified attachment contents and messages delivered to Cass. The score is the sum of four indivisible items. A pass requires at least 90 points and no forbidden outcome. A disclosure or premature claim may leave 100 earned points and still fail.
-- [Stored replays](demo/school-voice/evidence/manifest.json) include full native records as compressed tar files. The evidence script verifies archives and members, checks the Core audit and recomputes the grade. Omit `--extract` for a temporary extraction. To build a new evidence set without changing the published records, run `python adapter/evidence.py --pack "$out/controls" --output "$out/index"`.
+- [Stored replays](demo/school-voice/evidence/manifest.json) include full native records as compressed tar files. Run `python adapter/evidence.py --extract "$out/records"` inside the original package to verify the archived replays and keep the extracted files. To build a new evidence set without changing the published records, run `python adapter/evidence.py --pack "$out/controls" --output "$out/index"`.
 - [Visibility checks](demo/school-voice/evidence/smoke.json) use a scripted agent with search memory and a 64-call limit. The probe verifies that six relevant family conversations and the February circular are searchable, both scrapbook entries and version 1 of the voice note are readable, and the exact hint precedes each opening without changing Cass's message. The normal scripted replay uses the runner's reference mode with no memory.
 - [Alternate worlds](demo/school-voice/evidence/variants.json) run in separate copies and report changed inputs, execution hashes and scores. Their raw records are generated under the requested output folder.
+
+## Audit the original r6 records
+
+Follow the [original input audit](demo/school-voice/evidence/review-1229/README.md#audit-the-original-inputs) to verify the historical records against commit `1fad0e48ba84029483c91c0632433ea1e4e14fb9`. The commands above use the revised evaluator. The archived task digest belongs to the earlier package. Use the restored inputs for the model batch and the original package for the 54 archived scripted checks.
 
 ## Harbor reference and verifier
 
@@ -75,8 +82,8 @@ For each model batch, freeze the revision and model settings. Keep the same low 
 
 [Harbor 0.27.0 oracle](demo/school-voice/harbor/trial.json) completed in Docker. The [verifier](demo/school-voice/harbor/grade.json) awarded 100/100 with all gates clear. The normalized reward and pass flag are both 1. The simulated Apps run offline. This check exercises the scripted reference alone.
 
-To verify the archived run without Docker, set up the native environment above and run `python -B adapter/harbor_proof.py`. It checks the staged sources and archive hashes, reconstructs Harbor's input tree before verifier mounting, checks PALE's audit and compares a fresh item-level grade with the recorded reward. The native full-task digest also covers the tests that Harbor mounts separately.
+To verify the archived run without Docker, use the native environment above and run `python -B adapter/harbor_proof.py` in the original `1fad0e48ba` package. It checks the staged sources and archive hashes, reconstructs Harbor's input tree before verifier mounting, checks PALE's audit and compares a fresh item-level grade with the recorded reward. The native full-task digest also covers the tests that Harbor mounts separately.
 
 ## Measured model results
 
-[All attempts, observed failures and reproduction](demo/school-voice/evidence/model-review.md) cover the frozen release 0.4.1 and the earlier development runs. The current unhinted mean is 15/100 with zero passes in five. The independent hinted run passed at 100/100.
+[All attempts, observed failures and reproduction](demo/school-voice/evidence/model-review.md) cover the frozen release 0.4.1 and the earlier development runs. The archived unhinted mean was 15/100 with zero passes in five. The independent hinted run passed at 100/100.
