@@ -1,5 +1,7 @@
 # Mara's blue-coat handoff
 
+[56 fixed and eight open rows, isolated design check](demo/promise-followup/evidence/eight-open/README.md). This comparison leaves the task and scoring unchanged.
+
 LifePack 1.0 implementation candidate for [task #660](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/660). Mara asks for two promises. She needs both private texts personally delivered, even if a colleague has already sent one. The office will accept two different collectors. Mara's records determine which one to choose.
 
 ## Run the checks

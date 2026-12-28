@@ -83,7 +83,7 @@
   ],
   "artifacts": [],
   "files": {
-    "README.md": "09f507fec430c9e18217198f80207ec31220a84ceabb375b1129c0620827d973",
+    "README.md": "f7d61f4bd32ccae2fca83211df37ce1d960bb039f0a6263643c0897449df0e19",
     "authoring/bounds.py": "f6c3283ed5bff19aaa165c9bb78585d01e4c542d7adde034ad864da21be28bdf",
     "authoring/controls.cjs": "8f53594e916b5cdc16fbc9b23eab37cf03232aab9b93912949c156f19fd2a432",
     "authoring/history.py": "02467bf2970a859e4d45a3265f9b76a85d0ceba9bcd114477ed7b73c35e1bb68",
@@ -91,6 +91,9 @@
     "authoring/pilot.py": "ab647d355bcf1629e0326197c5e44928165b45c500e6b171b600fa9b1d79cfec",
     "demo/promise-followup/evidence/bounds.json": "6ce7bbd73ede58b788d330fce4c975af8e3496f335ed0f5af5f92f8e2f87347e",
     "demo/promise-followup/evidence/controls.json": "20c23c33a3316a9cc0b95f92db65d0db84965f4be3871e43050b48cb05ef4774",
+    "demo/promise-followup/evidence/eight-open/README.md": "cd17f09c2fecf153e6a1b65aab4e2ce0832fa22f9ef83d76c9ffd5833bc93ac8",
+    "demo/promise-followup/evidence/eight-open/compare.cjs": "1a6190d10950cd8a148c43dcc8bd5fd10c62b3921cea2db21631bd98ad3fc7fd",
+    "demo/promise-followup/evidence/eight-open/result.json": "47ed5176369569f78e9088c3b46a358403889877092e5c303ed4923dd12388e4",
     "demo/promise-followup/evidence/harbor.json": "cf1d24e22462e6517bb2a04961e3790a512d2aec76d4ef362f7c581cb5ff9c3b",
     "demo/promise-followup/evidence/history.json": "d187bf6253e2a1ac2c5e789bd84e739fba3624d62ccd21605c415d32b0437d40",
     "demo/promise-followup/evidence/local-run.txt": "80beb35c9f5aaf4d85f7beebb4448558ba018b6c79383ee67dfccebb67096af8",
