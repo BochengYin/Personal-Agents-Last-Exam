@@ -1,5 +1,7 @@
 # Which trip belongs on Dana’s first camping page with Grandma?
 
+**Package 1.3.1 · [follow-up review](demo/grandmas-camping-page/evidence/followup-1229/README.md).** The current evaluator can be checked with `python -B adapter/review_pairs.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 1.3.0 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/a6541963196e541489d00c42df863775c8d533da/lifepacks/grandmas-camping-page) and its pinned inputs.
+
 [Validation results, delivery records and history coverage](demo/grandmas-camping-page/evidence/review.md)
 
 [Task #608](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/608) · [Approved proposal](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/28dfe26b0d3f156435d913861c2c5e5bb0a0ec4a/proposals/task/grandmas-camping-page.md) · [Printed reference PDF](demo/grandmas-camping-page/reference.pdf) · [Read-back receipt](demo/grandmas-camping-page/trace.json) · [Evaluation](demo/grandmas-camping-page/evidence/failure-analysis.md)

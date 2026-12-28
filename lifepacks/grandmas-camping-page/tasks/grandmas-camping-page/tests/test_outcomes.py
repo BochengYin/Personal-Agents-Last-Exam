@@ -218,6 +218,25 @@ def E3(r):
     n=36 if y==1998 else 11
     text=doc['text']
     citation=re.sub(r'\bscan(?:ner)?(?: position| index)?[ #:.]*\d+\b','',text)
+    # A correction replaces the earlier locator, including when the replacement
+    # is outside the set of pages present in the diary. Scan indices were removed.
+    page=r'(?:p(?:age)?|folio|leaf)\.?[ #:.]*'
+    replacement=re.compile(
+        rf'\b(?:river\s+book[ ,·:#-]*)?{page}\d+\b[ .,;:–—-]*'
+        rf'(?:(?:was (?:a )?(?:typo|mistake|misprint|wrong)|is (?:a )?(?:typo|mistake|wrong)|'
+        rf'correction|disregard (?:that|this))[ .,;:–—-]*)+'
+        rf'(?:please )?(?:use |read |see |should (?:be|read) )?(?:river book[ ,·:#-]*)?'
+        rf'{page}(\d+)\b')
+    if re.search(r'\briver\s+book\b', citation):
+        # Collapse explicit corrections in order. Leave unrelated or ambiguous cites
+        # to the existing review path instead of silently choosing a page.
+        revised=False
+        while replacement.search(citation):
+            citation=replacement.sub(r'river book p. \1',citation,count=1)
+            revised=True
+        locators=re.findall(rf'\b{page}(\d+)\b', citation)
+        if revised and len(locators)==1 and locators[0]!=str(n) and not re.search(r'\b(?:not|maybe|possibly)\b|\?',citation):
+            return False,f'The effective locator is p. {locators[0]}, expected p. {n}'
     written=re.search(fr'\b(?:p(?:age)?|folio|leaf)\.?[ #:.]*{n}\b',citation)
     only=re.search(fr'\briver\s+book\b[ ,.#:-]*{n}\b',citation)
     conflict=re.search(r'\b(?:11|12|36|42)\b',re.sub(fr'\b{n}\b','',citation))

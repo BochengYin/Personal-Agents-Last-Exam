@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "grandmas-camping-page",
-  "package_version": "1.3.0",
+  "package_version": "1.3.1",
   "tasks": [
     {
       "id": "grandmas-camping-page",
@@ -120,7 +120,7 @@
     }
   ],
   "files": {
-    "README.md": "2d76a09754b04014b196efce361add8fd16d1c4d41f75f9b1904bd07cc01a185",
+    "README.md": "b3e978c9b33fe75f5e2464b27985472621a2c90552e00c2bb73c834535c2b359",
     "adapter/adjudicate_all.py": "fd192192cb5b2dfc15033315fb867045e3a7ea0a184ddaacd8fee8ff485131fa",
     "adapter/archive_harbor.py": "86cff7f7077679089d1b6be9110bdcaf8fc6932e76d7c0e7a3f2912d8a9f63f1",
     "adapter/attachment_bridge.py": "842f61f7be94f221f192251c3c9afa1f466d2c488c7c36b68b022fd4facc8e21",
@@ -131,11 +131,13 @@
     "adapter/dana_judge.py": "d5c787f110251184ee17c46cae5e7778cd7ec62bfd0508ab7ca146a14346a4ff",
     "adapter/evidence.py": "239fe1aa434b64cec7c49a81f7f20563660c75e4754e5799e6ee0e482b2b1997",
     "adapter/harbor_proof.py": "ddb7dc98966853121efa1fcd6b4369fc2147951742ade81f9877bce6603fd328",
-    "adapter/index_package.py": "c393daa8c64b98338877adc2e47ddf7a151c806e3c274ef4b94509d4bd89b8e4",
+    "adapter/index_package.py": "4f082ae7d74cac9f7643ac9527bfc0a842537c3e5aace2578c8ec817096bccd6",
     "adapter/pictures.py": "55681adac91e5bb9e3e62bf866e30e3c3414fb57b5851586c1dc55a02325a55b",
     "adapter/prepare_harbor.py": "261611e8effdcf2f511cd0c45d90a9d503ffe5a12af5883549777680718b5847",
     "adapter/printing.py": "e94f839d2a9f1cf4a17031929c7d412a5eb0eab96618103305f7de632bcbf1d4",
+    "adapter/regrade_review.py": "e6081c23eef31d0f4648b304fe9fb55cf36ce3829aff866025218a2533905c5d",
     "adapter/resume_votes.py": "384b7297c020e166bd74bdb512fb56a9ec9587a92800da2df6e0b098a292c746",
+    "adapter/review_pairs.py": "e23d5d3a2c353a18521334185d20cc692e261d48b2443456069c6fcc51979aac",
     "adapter/run.py": "d47d215d89ed3ed24ade6156fec00241f44204ec57e59fe2428c07c7ff105d10",
     "adapter/threads.txt": "b4aaf5879c954e300631dac0d45f21cf20b6b32da79b71e95dc9dc248afdbb1b",
     "adapter/trial.py": "aff566e2a47752528036722194899564be4566dfb0a944210fac8e06d7167703",
@@ -145,6 +147,10 @@
     "demo/grandmas-camping-page/evidence/control-manifest.json": "ee7ef4b20a01040e4f1f5c0a460087f985b6cb3efaca3978c8e38c06874daa38",
     "demo/grandmas-camping-page/evidence/date-coverage.json": "3dcb60a380ee60accaf503b2bde993a6985b2c6504e009f64091e915d499a501",
     "demo/grandmas-camping-page/evidence/failure-analysis.md": "0bc8b5ddbba2f329ba683468f67a70ecb65af7e95dd862a8a377dafb53a2ba5a",
+    "demo/grandmas-camping-page/evidence/followup-1229/README.md": "57277f0053bd316c9bbee32ff043c6c8e96db27994193e47898482e1a3593802",
+    "demo/grandmas-camping-page/evidence/followup-1229/after.json": "73a0d01850fc585ce18a88a2210f8c38d3396de699ada5885de7b4a828530a4f",
+    "demo/grandmas-camping-page/evidence/followup-1229/before.json": "f32ed1e7066b0ac2b4b188d63409b257b37bb0d86fab00f95c445511da8836b4",
+    "demo/grandmas-camping-page/evidence/followup-1229/regrade.json": "43e0b83fa69cb46d078f3a320cff4b93eeef04e0dc0531bc710e20e67e4769de",
     "demo/grandmas-camping-page/evidence/manifest.json": "d2fc91680547b6cf212be4ec43fc4047ac43e503c772ff3a9bf922fb951a6fbc",
     "demo/grandmas-camping-page/evidence/model-batches/v1.0.0/freeze.json": "c5f1f689b893c880a2d4e0c2eb402f42e138e3769f94af43671a4b3c1d536b3e",
     "demo/grandmas-camping-page/evidence/model-batches/v1.0.0/inputs.tar.xz": "6db05c9a34fefd666113bf86b3e37ecc396cf17e841d385945e8249f90919dd3",
@@ -301,6 +307,6 @@
     "tasks/grandmas-camping-page/tests/hints.md": "555fcafd8fa14c3dd57f8cea6cba642f19b74caf2dadde24913009a25f42399a",
     "tasks/grandmas-camping-page/tests/rubrics.yaml": "3bf70499d126b6c80f60441be31e576782744aef58b1f06c7ca73202c255456c",
     "tasks/grandmas-camping-page/tests/test.sh": "4d316f2cc286d38f1014315a8cd0752b26ebc34c329101a8e72a00d409794cc7",
-    "tasks/grandmas-camping-page/tests/test_outcomes.py": "25d579f5ef079fc09cf072a4828a49244af7ad4d0670ab4aa86f600ee5c4af5c"
+    "tasks/grandmas-camping-page/tests/test_outcomes.py": "c3869025c38d96853d87e24e3daee178a3871a616be50f4fe257ae9dcfdb854b"
   }
 }
