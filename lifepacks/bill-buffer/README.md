@@ -1,5 +1,7 @@
 # Kit's camp checkout
 
+[Provisional council repair, isolated development test](demo/bill-buffer/evidence/provisional/README.md). This comparison leaves the task and scoring unchanged.
+
 [Proposal #657](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/657) • Money & insurance • Home & utilities
 
 This is a development candidate. See the [table-size pilot](demo/bill-buffer/evidence/pilot.md) for the remaining design decision and [validation results](demo/bill-buffer/evidence/failure-analysis.md) for the oracle, failure cases and limitations. Agent validation on a released loader is outstanding.

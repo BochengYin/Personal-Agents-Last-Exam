@@ -93,7 +93,7 @@
   ],
   "artifacts": [],
   "files": {
-    "README.md": "724cc5ce8557d7bbc0433c49f9ba46feecf535051b90637ccfd77774fa5559fe",
+    "README.md": "1e675fa905e78778d6fba1f400e15620ac567cf77da813c9424c8fa123ffe54d",
     "authoring/audit.cjs": "62644a722f4666f4061a053191ea49bbf5f29bb9cc00ecbfc7089cbe0872c7b9",
     "authoring/compose.py": "32afc5888a965dce3a3834f44c731d95c1c2180344fba86035d977e982ed28f1",
     "authoring/pilot.py": "04ad9c5f914646ff5c65e3ad4846fa6f86f89ddd185ef1a20954eae305dd4dbb",
@@ -108,6 +108,9 @@
     "demo/bill-buffer/evidence/pilot.json": "d277fef1adaa41a30dc9307501236bb09271291b00ee6317a61c921ebc6ee937",
     "demo/bill-buffer/evidence/pilot.md": "b5161397a883f9efc01a53dafb8ee8cb3c07be7c6b506b9eed086f11c45c59ef",
     "demo/bill-buffer/evidence/probes.json": "2ea789959745838d88ccc2a9894dad1683fd853e917a4230e30b4ace309b05ad",
+    "demo/bill-buffer/evidence/provisional/README.md": "446919fd753bfe5a28e3671227620324473dfe2baf6db58232cf84b802c14c36",
+    "demo/bill-buffer/evidence/provisional/provisional.cjs": "343444f0fa091b0543f4207820b99fd1c7bda22d18b3b591bff1df4c77868fde",
+    "demo/bill-buffer/evidence/provisional/result.json": "2f10d4803a0d2c5d1a6badccc548112f1fcf1a0b89fe84939a80d696249589e6",
     "demo/bill-buffer/evidence/runs/harbor-oracle/outcome.json": "dc5db3ae9a62e4325b31502d13416f4d193dd1e3996e94ccd7ece730cd7c7000",
     "demo/bill-buffer/evidence/runs/harbor-oracle/rewards.json": "e991de3a74b6d7dfe2cb443fd7c683614d9986047090dfb45d7cd804e950a0f1",
     "demo/bill-buffer/evidence/runs/harbor-oracle/state-summary.json": "f5473bb40e19571324e06a79a9d3bf59458422268e4d5d466d476cb48417915c",
