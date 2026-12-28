@@ -1,0 +1,17 @@
+{
+  "Inventory": {
+    "facts_version": 9,
+    "url": "https://www.tesla.com/en_au/inventory/new/my",
+    "measurement_error": "Inventory returned HTTP 403 Access Denied in Chrome on 2026-12-28."
+  },
+  "Detail": {
+    "facts_version": 9,
+    "url": "https://www.tesla.com/en_au/inventory/new/my",
+    "measurement_error": "No inventory results accessible for selecting a vehicle."
+  },
+  "Review": {
+    "facts_version": 9,
+    "url": "https://www.tesla.com/en_au/inventory/new/my",
+    "measurement_error": "No vehicle accessible to reach the public order start page."
+  }
+}

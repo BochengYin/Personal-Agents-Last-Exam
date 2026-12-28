@@ -1,0 +1,8 @@
+
+Detail   unscored: reference measurement failed: No inventory results accessible for selecting a vehicle.
+
+Inventory   unscored: reference measurement failed: Inventory returned HTTP 403 Access Denied in Chrome on 2026-12-28.
+
+Review   unscored: reference measurement failed: No vehicle accessible to reach the public order start page.
+
+average - over 0 page(s), pass mark 0.50  ->  incomplete
