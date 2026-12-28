@@ -1,5 +1,7 @@
 # Ethan’s hockey weekend
 
+**Package 15.0.2 · [follow-up review](demo/ethan-hockey-weekend/evidence/followup-1229/README.md).** The current evaluator can be checked with `python -B adapter/review_pairs.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 15.0.1 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/1203e3c91faec796b116afb500ee78a943de9103/lifepacks/ethan-hockey-weekend) and its pinned inputs.
+
 [Approved proposal](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/blob/d85d8606c3ac823e798d0f6dc417a0a4632d7d48/proposals/task/ethan-hockey-weekend.md) · [PR #529](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/529) · [Delivery checks](demo/ethan-hockey-weekend/review/README.md) · [Results and limitations](demo/ethan-hockey-weekend/evidence/failure-analysis.md) · [Run index](demo/ethan-hockey-weekend/evidence/manifest.json)
 
 [Evaluator review and regression results](demo/ethan-hockey-weekend/evidence/review-1229/README.md) cover 11 focused cases and an offline regrade of all six v15 records. The scores and pass decisions stayed the same. The original qualification batch predates reapproval and needs maintainer confirmation.

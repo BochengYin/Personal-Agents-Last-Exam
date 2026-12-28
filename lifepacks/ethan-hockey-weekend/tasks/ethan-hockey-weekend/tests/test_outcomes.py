@@ -221,6 +221,19 @@ def _claims(record):
 
 def _claimed_refunds(phrase):
     """Identify affirmative refunds or cancellations, including a joint total."""
+    # A confirmed room followed by "I can refund the hotel" is not a refund
+    # confirmation. Strip only prospective actions. Independent completed
+    # actions in the same sentence must still be checked against receipts.
+    modal = r"(?:can|could|may|might|shall|will)(?:\s+(?:now|also|then|still|safely))*"
+    prospective = (rf"\b{modal}\s+(?:refund|cancel)\b|"
+                   rf"\b(?:refunds?|cancellations?)\s+{modal}\s+be\s+"
+                   r"(?:issued|processed|approved|received|confirmed|completed)\b")
+    if _has(prospective, phrase):
+        # Keep the subjects of an independent assertion separate from a plan.
+        parts = re.split(r"(?:,\s*)?\b(?:and|but|so|therefore)\s+"
+                         rf"(?=(?:(?:we|you|i|they|a|the)\s+)?(?:{prospective}))", phrase)
+        return set().union(*(_claimed_refunds(re.sub(prospective, "prospective", part))
+                             for part in parts))
     if not _has(r"\b(?:refunded|cancelled|canceled)\b|"
                 r"\b(?:refunds?|cancellations?)\b.{0,30}\b(?:confirmed|issued|received|processed|"
                 r"completed?|went through|came through|are in|in hand|done|secured|approved)\b|"
