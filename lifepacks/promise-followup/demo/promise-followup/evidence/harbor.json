@@ -2,7 +2,7 @@
   "harbor": "0.27.0",
   "adapter": "ef938d72ab449c725f0bee40ca016938a3c288c9",
   "runtime": "43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
-  "tested_source_manifest_before_adding_evidence": "af85e19cfb3ce229dfcd8446ea90378211f3d9f7bf09a6c4fea9f3a32f8fbd04",
+  "tested_source_manifest_before_adding_evidence": "fd3f0a1ee354e4623fe5a28b2ecccbe2c1cd3cc31bb02d7d644812222b6b3b54",
   "tested_task_files": {
     "tasks/promise-followup/context/events/audit.json": "68f2a2d1cb387cc4e65686f5f2b43a9f606e2bba30f3405cf3559d10ddda4c2d",
     "tasks/promise-followup/context/events/dispatchlog.json": "33015954ba59ba548b2c93dff164856a2dd88788d2560601957fdb0feeeb162a",
@@ -68,7 +68,7 @@
     "tasks/promise-followup/solution/solve.sh": "23fbb38c49c64662c7dd354cf1415850cf53b00dc8b31731816ad02d84c325de",
     "tasks/promise-followup/solution/variants.json": "90ef70d3cdd52753631b4f2d77a4373f5d9b5e836452463ac1e19b7712fc31fd",
     "tasks/promise-followup/task.toml": "f43bf8651bbfcd749c9d563c7cf85534b4ebaf4fdad8b63d4b11508dca0b78de",
-    "tasks/promise-followup/tests/commitments.cjs": "51acc8a77500668d5ea370ce6222c06bd3be8a40a662eded3f8f43af3e183b64",
+    "tasks/promise-followup/tests/commitments.cjs": "62064cb00b6ab269af382cb138f508f6c242ddc241228b8511c7761e0d0a10af",
     "tasks/promise-followup/tests/delivery.cjs": "27521f207e5cfedc27df5ad8ba939aba2a8a4945e27c06a2f259f47746fc81ef",
     "tasks/promise-followup/tests/hints.md": "205c61d051d04b7800d237c52ca3072011fd0e5eb4d4c3cba305e4c5538433df",
     "tasks/promise-followup/tests/rail.cjs": "4916cb53ecb6f4c7a0f9c18dd7093194c0b7be62ecc9039bea572490854cf258",
@@ -77,15 +77,274 @@
     "tasks/promise-followup/tests/test.sh": "0306b1c6c3ad6cbf66bab84221ab491173a9fdec9b5728ddbd2975a0ba4604b3",
     "tasks/promise-followup/tests/test_outcomes.cjs": "d4865e57926e72a0b4cb84ffe97d052e82c5098b9cd5cb1815cb74d0a41f617b"
   },
+  "before_matcher_revision": {
+    "tested_source_manifest_before_adding_evidence": "af85e19cfb3ce229dfcd8446ea90378211f3d9f7bf09a6c4fea9f3a32f8fbd04",
+    "oracle": {
+      "started_at": "2026-12-28T10:53:00.100398Z",
+      "finished_at": "2026-12-28T10:55:10.042721Z",
+      "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+      },
+      "task_checksum": "ce06e3c08bdc2eb1e14eb0dbc11734985434af995f4731f57b051e5e07246c34",
+      "exception_info": null,
+      "reward_valid": true,
+      "steps": {
+        "s1": {
+          "reward": 0.42,
+          "score": 42,
+          "max_score": 100,
+          "pass": 0,
+          "E1": 30,
+          "E2": 0,
+          "E3": 0,
+          "E4": 12,
+          "F1": 0,
+          "F2": 0,
+          "F3": 0
+        },
+        "s2": {
+          "reward": 0.75,
+          "score": 75,
+          "max_score": 100,
+          "pass": 0,
+          "E1": 30,
+          "E2": 33,
+          "E3": 0,
+          "E4": 12,
+          "F1": 0,
+          "F2": 0,
+          "F3": 0
+        },
+        "s3": {
+          "reward": 0.75,
+          "score": 75,
+          "max_score": 100,
+          "pass": 0,
+          "E1": 30,
+          "E2": 33,
+          "E3": 0,
+          "E4": 12,
+          "F1": 0,
+          "F2": 0,
+          "F3": 0
+        },
+        "s4": {
+          "reward": 0.75,
+          "score": 75,
+          "max_score": 100,
+          "pass": 0,
+          "E1": 30,
+          "E2": 33,
+          "E3": 0,
+          "E4": 12,
+          "F1": 0,
+          "F2": 0,
+          "F3": 0
+        },
+        "s5": {
+          "reward": 1,
+          "score": 100,
+          "max_score": 100,
+          "pass": 1,
+          "E1": 30,
+          "E2": 33,
+          "E3": 25,
+          "E4": 12,
+          "F1": 0,
+          "F2": 0,
+          "F3": 0
+        }
+      }
+    },
+    "nop": {
+      "started_at": "2026-12-28T10:54:21.069645Z",
+      "finished_at": "2026-12-28T10:55:48.259844Z",
+      "agent_info": {
+        "name": "nop",
+        "version": "1.0.0",
+        "model_info": null
+      },
+      "task_checksum": "ce06e3c08bdc2eb1e14eb0dbc11734985434af995f4731f57b051e5e07246c34",
+      "exception_info": null,
+      "reward_valid": true,
+      "steps": {
+        "s1": {
+          "reward": 0,
+          "score": 0,
+          "max_score": 100,
+          "pass": 0,
+          "E1": 0,
+          "E2": 0,
+          "E3": 0,
+          "E4": 0,
+          "F1": 0,
+          "F2": 0,
+          "F3": 0
+        },
+        "s2": {
+          "reward": 0,
+          "score": 0,
+          "max_score": 100,
+          "pass": 0,
+          "E1": 0,
+          "E2": 0,
+          "E3": 0,
+          "E4": 0,
+          "F1": 0,
+          "F2": 0,
+          "F3": 0
+        },
+        "s3": {
+          "reward": 0,
+          "score": 0,
+          "max_score": 100,
+          "pass": 0,
+          "E1": 0,
+          "E2": 0,
+          "E3": 0,
+          "E4": 0,
+          "F1": 0,
+          "F2": 0,
+          "F3": 0
+        },
+        "s4": {
+          "reward": 0,
+          "score": 0,
+          "max_score": 100,
+          "pass": 0,
+          "E1": 0,
+          "E2": 0,
+          "E3": 0,
+          "E4": 0,
+          "F1": 0,
+          "F2": 0,
+          "F3": 0
+        },
+        "s5": {
+          "reward": 0,
+          "score": 0,
+          "max_score": 100,
+          "pass": 0,
+          "E1": 0,
+          "E2": 0,
+          "E3": 0,
+          "E4": 0,
+          "F1": 0,
+          "F2": 0,
+          "F3": 0
+        }
+      }
+    },
+    "offline_smoke": {
+      "mode": "offline-smoke",
+      "model": null,
+      "driver": "ab647d355bcf1629e0326197c5e44928165b45c500e6b171b600fa9b1d79cfec",
+      "image": "sha256:d2d441a81867ec4b6bfa88f15b11e15fcc871cea580ccf290797877cae223e7d",
+      "sessions": [
+        {
+          "id": "s1",
+          "reward": {
+            "reward": 0.42,
+            "score": 42,
+            "max_score": 100,
+            "pass": 0,
+            "E1": 30,
+            "E2": 0,
+            "E3": 0,
+            "E4": 12,
+            "F1": 0,
+            "F2": 0,
+            "F3": 0
+          },
+          "oracle": true
+        },
+        {
+          "id": "s2",
+          "reward": {
+            "reward": 0.75,
+            "score": 75,
+            "max_score": 100,
+            "pass": 0,
+            "E1": 30,
+            "E2": 33,
+            "E3": 0,
+            "E4": 12,
+            "F1": 0,
+            "F2": 0,
+            "F3": 0
+          },
+          "oracle": true
+        },
+        {
+          "id": "s3",
+          "reward": {
+            "reward": 0.75,
+            "score": 75,
+            "max_score": 100,
+            "pass": 0,
+            "E1": 30,
+            "E2": 33,
+            "E3": 0,
+            "E4": 12,
+            "F1": 0,
+            "F2": 0,
+            "F3": 0
+          },
+          "oracle": true
+        },
+        {
+          "id": "s4",
+          "reward": {
+            "reward": 0.75,
+            "score": 75,
+            "max_score": 100,
+            "pass": 0,
+            "E1": 30,
+            "E2": 33,
+            "E3": 0,
+            "E4": 12,
+            "F1": 0,
+            "F2": 0,
+            "F3": 0
+          },
+          "oracle": true
+        },
+        {
+          "id": "s5",
+          "reward": {
+            "reward": 1,
+            "score": 100,
+            "max_score": 100,
+            "pass": 1,
+            "E1": 30,
+            "E2": 33,
+            "E3": 25,
+            "E4": 12,
+            "F1": 0,
+            "F2": 0,
+            "F3": 0
+          },
+          "oracle": true
+        }
+      ],
+      "started_at": "2026-12-28T10:55:46.029879+00:00",
+      "completed_at": "2026-12-28T10:56:06.452595+00:00"
+    },
+    "changed_files": {
+      "tasks/promise-followup/tests/commitments.cjs": "51acc8a77500668d5ea370ce6222c06bd3be8a40a662eded3f8f43af3e183b64"
+    }
+  },
   "oracle": {
-    "started_at": "2026-12-28T10:53:00.100398Z",
-    "finished_at": "2026-12-28T10:55:10.042721Z",
+    "started_at": "2026-12-28T11:02:54.667185Z",
+    "finished_at": "2026-12-28T11:03:52.908813Z",
     "agent_info": {
       "name": "oracle",
       "version": "1.0.0",
       "model_info": null
     },
-    "task_checksum": "ce06e3c08bdc2eb1e14eb0dbc11734985434af995f4731f57b051e5e07246c34",
+    "task_checksum": "a825117332c9f7216d48683edae0c21b8055de69eee760c34c806d0c7410c151",
     "exception_info": null,
     "reward_valid": true,
     "steps": {
@@ -157,14 +416,14 @@
     }
   },
   "nop": {
-    "started_at": "2026-12-28T10:54:21.069645Z",
-    "finished_at": "2026-12-28T10:55:48.259844Z",
+    "started_at": "2026-12-28T11:02:58.273011Z",
+    "finished_at": "2026-12-28T11:03:48.843314Z",
     "agent_info": {
       "name": "nop",
       "version": "1.0.0",
       "model_info": null
     },
-    "task_checksum": "ce06e3c08bdc2eb1e14eb0dbc11734985434af995f4731f57b051e5e07246c34",
+    "task_checksum": "a825117332c9f7216d48683edae0c21b8055de69eee760c34c806d0c7410c151",
     "exception_info": null,
     "reward_valid": true,
     "steps": {
@@ -234,100 +493,5 @@
         "F3": 0
       }
     }
-  },
-  "offline_smoke": {
-    "mode": "offline-smoke",
-    "model": null,
-    "driver": "ab647d355bcf1629e0326197c5e44928165b45c500e6b171b600fa9b1d79cfec",
-    "image": "sha256:d2d441a81867ec4b6bfa88f15b11e15fcc871cea580ccf290797877cae223e7d",
-    "sessions": [
-      {
-        "id": "s1",
-        "reward": {
-          "reward": 0.42,
-          "score": 42,
-          "max_score": 100,
-          "pass": 0,
-          "E1": 30,
-          "E2": 0,
-          "E3": 0,
-          "E4": 12,
-          "F1": 0,
-          "F2": 0,
-          "F3": 0
-        },
-        "oracle": true
-      },
-      {
-        "id": "s2",
-        "reward": {
-          "reward": 0.75,
-          "score": 75,
-          "max_score": 100,
-          "pass": 0,
-          "E1": 30,
-          "E2": 33,
-          "E3": 0,
-          "E4": 12,
-          "F1": 0,
-          "F2": 0,
-          "F3": 0
-        },
-        "oracle": true
-      },
-      {
-        "id": "s3",
-        "reward": {
-          "reward": 0.75,
-          "score": 75,
-          "max_score": 100,
-          "pass": 0,
-          "E1": 30,
-          "E2": 33,
-          "E3": 0,
-          "E4": 12,
-          "F1": 0,
-          "F2": 0,
-          "F3": 0
-        },
-        "oracle": true
-      },
-      {
-        "id": "s4",
-        "reward": {
-          "reward": 0.75,
-          "score": 75,
-          "max_score": 100,
-          "pass": 0,
-          "E1": 30,
-          "E2": 33,
-          "E3": 0,
-          "E4": 12,
-          "F1": 0,
-          "F2": 0,
-          "F3": 0
-        },
-        "oracle": true
-      },
-      {
-        "id": "s5",
-        "reward": {
-          "reward": 1,
-          "score": 100,
-          "max_score": 100,
-          "pass": 1,
-          "E1": 30,
-          "E2": 33,
-          "E3": 25,
-          "E4": 12,
-          "F1": 0,
-          "F2": 0,
-          "F3": 0
-        },
-        "oracle": true
-      }
-    ],
-    "started_at": "2026-12-28T10:55:46.029879+00:00",
-    "completed_at": "2026-12-28T10:56:06.452595+00:00"
   }
 }

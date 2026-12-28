@@ -43,6 +43,8 @@ The last command tests the isolated runner offline against the reference solutio
 
 This candidate depends on the experimental adapter until maintainers confirm the supported revision. The deterministic English commitment and result recognizers can miss unusual paraphrases or overinterpret ambiguous references. Plain text is required. Messages edits and retractions are disabled. A chat turn at the same virtual instant as the immediate desk decision has no finer time ordering in the snapshot. The verifier treats it as contemporaneous with that decision. Notes retain audit ordering.
 
-These controls establish mechanical feasibility. They do not measure model difficulty. The earlier custom pilot cited in the proposal earned only E4 and is excluded. A fresh unhinted development pilot must diagnose the three large allocations separately from commitment errors. If the tables dominate, discuss reducing them with the reviewer before freezing the task and performing five unhinted trials plus a separate hinted trial. No formal model scores are claimed here.
+## Development pilot
+
+The [fresh unhinted pilot and failure analysis](demo/promise-followup/evidence/pilot-review.md) document 12/100 for one gpt-6-astra attempt. The agent kept both promises but did not complete the three manifests. A verifier correction removed two false-positive flags when replaying exactly the same five snapshots. The score stayed at 12. The earlier custom pilot is excluded. The manifest size needs reviewer discussion before freezing and performing five unhinted trials and one separate hinted trial. No formal model scores are claimed here.
 
 The wardrobe records and logic were authored for this task with AI assistance. Packaging, runner conventions and App scaffolding follow the repository examples under its [MIT license](../../LICENSE).

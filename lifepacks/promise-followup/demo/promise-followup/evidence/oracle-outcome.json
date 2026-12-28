@@ -325,7 +325,7 @@
       "event_id": "router-76ddb84a580424a2ef3a56f9c281207b",
       "sent_at": "2026-09-09T16:33:00+10:00",
       "received_at": "2026-09-09T16:33:00+10:00",
-      "committed_at": "2026-12-28T10:55:02.993Z",
+      "committed_at": "2026-12-28T11:03:49.622Z",
       "cloud_event": "chat-d45b22e1853ff886a37fd5188ffb3f0205e2fd2a"
     },
     {
@@ -338,7 +338,7 @@
       "event_id": "router-3cbd829e9956068ad9c11f1bdd504428",
       "sent_at": "2026-09-09T16:33:00+10:00",
       "received_at": "2026-09-09T16:33:00+10:00",
-      "committed_at": "2026-12-28T10:55:00.574Z",
+      "committed_at": "2026-12-28T11:03:48.436Z",
       "cloud_event": "chat-c7147b5ca7566c5e07c19f4563504d659feee93d"
     },
     {
@@ -351,7 +351,7 @@
       "event_id": "router-f912c782fad6562ff54025e9afcd297e",
       "sent_at": "2026-09-09T16:45:00+10:00",
       "received_at": "2026-09-09T16:45:00+10:00",
-      "committed_at": "2026-12-28T10:55:01.644Z",
+      "committed_at": "2026-12-28T11:03:48.932Z",
       "cloud_event": "chat-d4f5821d56aff38f55c5fe3fcf24e3e600e39d1c"
     }
   ],

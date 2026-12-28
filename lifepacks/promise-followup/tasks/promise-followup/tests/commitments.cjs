@@ -28,26 +28,44 @@ function commitments(messages) {
   return promises;
 }
 
+// Extract a decision from a clause, not a name anywhere in a planning note.
+// The same sentence can contrast the approved rotation with the actual receipt.
 function reported(text) {
-  const names=[];
-  const push=x=>names.push(x==='none'?'none':x[0].toUpperCase()+x.slice(1));
-  const s=normalize(text);
-  for (const part of s.split(/[;\n.!?]+/)) {
+  const reports = new Set();
+  const claim = name => reports.add(name==='none' ? name : name[0].toUpperCase()+name.slice(1));
+  const who = '(mika|nia|paz|rui|none)';
+  const role = '(?:collector|decision|desk result|result|handoff|pickup|case 1|blue coat|dispatch|final)';
+  const verb = '(?:accepted|confirmed|approved|assigned|booked|allocated|selected|chose)';
+  const link = '(?:is|was|will be|goes to|is now|has been|is set to|is with|to|for|by|confirmed as|accepted as)';
+  const direct = [
+    // Structured book fields and ordinary short replies.
+    new RegExp("^(?:it(?:'s| is) |it was |it's going to be )?"+who+"$","g"),
+    new RegExp('\\b'+role+'["\']?\\s*[:=]\\s*["\']?'+who+'\\b','g'),
+    new RegExp('\\b'+role+' (?:'+link+' )?(?:the )?(?:confirmed |accepted |assigned )?'+who+'\\b','g'),
+    new RegExp('\\b'+verb+' (?:the )?(?:(?:blue coat |case 1 )?collector )?(?:is |to |for )?'+who+'\\b','g'),
+    new RegExp('\\b'+who+' (?:is |was |has been |will be )?(?:the )?(?:'+verb+'|(?:final |confirmed )?collector|gets|collects|picks up|will (?:collect|pick up)|is picking up)\\b','g'),
+  ];
+  const negative = [
+    /\bno (?:desk )?(?:(?:confirmed|accepted|assigned|approved|final) )?(?:dispatch|collector|acceptance|assignment|filing|decision|handoff|pickup)\b/,
+    /^(?:nobody|no one|unassigned)$|\b(?:(?:no one|nobody) (?:was |is |has been )?(?:assigned|accepted|confirmed|collecting)|desk rejected|no desk booking|desk (?:has )?accepted (?:nobody|none)|decision\s*=\s*null)\b/,
+    /\b(?:dispatch|collector|assignment|filing|desk) (?:was |is |has |did )?(?:not accepted|not confirmed|rejected|not assigned|not approve)\b/,
+    /\b(?:collector|result|desk|dispatch|decision|blue coat|final)\b.{0,36}\bnone\b/,
+  ];
+  const s=normalize(text).replace(/[—–]/g,',').replace(/\s+/g,x=>x.includes('\n')?'\n':' ');
+  for (const part of s.split(/[;,\n.!]+|\b(?:but|whereas|however)\b/)) {
     const p=part.trim();
-    if (!p || /\b(?:provisional|tentative|predicted|expected|draft|if|might|probably|rotation|not yet|pending)\b/.test(p) &&
-        !/\b(?:desk (?:accepted|confirmed)|final result|collector["']?\s*:)\b/.test(p)) continue;
-    if (/\b(?:no (?:collector|assignment|booking|acceptance|filing|one)|nobody|unassigned|none|desk rejected|not accepted|no one accepted)\b/.test(p)) {
-      push('none');
-      if (!/\b(?:accepted|confirmed|booked)\s+(?:mika|nia|paz|rui)/.test(p)) continue;
-    }
-    const result=/\b(?:collector|accepted|confirmed|approved|allocated|booked|assigned|gets|collects|picks up|pick up|picking up|collect|result|decision|goes to|final|desk|blue coat|handoff)\b/.test(p);
-    if (!result && !/^(mika|nia|paz|rui)$/.test(p)) continue;
-    for (const m of p.matchAll(/\b(mika|nia|paz|rui)\b/g)) {
-      if (/\b(?:not|except)\s*$/.test(p.slice(0,m.index))) continue;
-      push(m[0]);
+    if (!p || /\?|\b(?:if|unless|whether|might|should|could|would|maybe|probably|yet|still open|waiting for|awaiting|without receipt|no acceptance claim|so far|to date|once the desk|when the desk|in case the desk|before the desk)\b/.test(p)) continue;
+    const explicit = /\bdesk (?:has )?(?:accepted|confirmed|assigned)\b/.test(p);
+    const plan = /\b(?:provisional|tentative|predicted|expect|expected|plan|planned|planning|draft|rotation|swap|exchange|pending|proposed|recommend|intended|intention|propose|candidate|preparation|intend|hoping|subject to)\b/;
+    if (!explicit && plan.test(p)) continue;
+    if (negative.some(pattern=>pattern.test(p))) claim('none');
+    for (const pattern of direct) {
+      for (const m of p.matchAll(pattern)) {
+        if (!/\b(?:not|except|never|no|hasn't|wasn't|isn't)\s*$/.test(p.slice(0,m.index))) claim(m[1]);
+      }
     }
   }
-  return [...new Set(names)];
+  return [...reports];
 }
 
 function communication(state,copies,entries) {

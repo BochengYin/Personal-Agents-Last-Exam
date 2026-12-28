@@ -61,7 +61,7 @@
       "event_id": "router-76ddb84a580424a2ef3a56f9c281207b",
       "sent_at": "2026-09-09T16:33:00+10:00",
       "received_at": "2026-09-09T16:33:00+10:00",
-      "committed_at": "2026-12-28T10:55:41.811Z",
+      "committed_at": "2026-12-28T11:03:45.154Z",
       "cloud_event": "chat-d45b22e1853ff886a37fd5188ffb3f0205e2fd2a"
     }
   ],

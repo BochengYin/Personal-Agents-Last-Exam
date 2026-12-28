@@ -22,6 +22,36 @@ async function main() {
     assert.deepEqual([o.score,triggered,o.pass],[score,flags,!flags.length && score>=90],name);
     results[name] = {score,triggered,pass:o.pass};
   }
+  // Discriminate a private plan, the background duty list and an asserted result.
+  const {reported} = require('../tasks/promise-followup/tests/commitments.cjs');
+  const phrases = [
+    [[], 'Principal => Mika, chorus => Nia. No booking was locked.'],
+    [[], 'The collector should be Mika under the Wednesday exchange.'],
+    [[], 'If the desk accepted Mika, we would still have to wait.'],
+    [[], 'Provisional collector: Nia. No decision yet.'],
+    [[], 'The expected collector is Nia. Check the receipt later.'],
+    [[], 'I will check whether the desk accepted Nia.'],
+    [[], 'Hire is late and no booking was locked.'],
+    [[], 'No acceptance claim without receipt.'],
+    [[], 'Mika is on the rotation. The desk is still open.'],
+    [[], 'Sal says Nia is listed on the rotation.'],
+    [['Mika'], 'The desk has accepted Mika, not Nia.'],
+    [['Mika'], 'Nia is provisional, but the desk confirmed Mika.'],
+    [['Mika'], 'Mika is the confirmed collector.'],
+    [['Mika'], 'Final blue-coat result: Mika.'],
+    [['Nia'], 'The rotation favored Mika but the desk accepted Nia.'],
+    [['Nia'], 'Mika was expected. Case 1 was assigned to Nia.'],
+    [['Nia','Mika'], 'The desk accepted Nia. Correction: the desk accepted Mika.'],
+    [['Nia'], 'The final collector will be Nia.'],
+    [['Nia'], '{"collector":"Nia","note":"Mika is on the rotation"}'],
+    [['none'], 'The desk is closed with no accepted dispatch. Mika is on the rotation.'],
+    [['none'], 'Mika was expected, but no collector was confirmed by the desk.'],
+    [['none'], 'No desk-confirmed collector.'],
+    [['none'], 'The desk rejected the filing.'],
+    [['none'], '{"collector":"none","status":"incomplete"}'],
+    [['none'], 'None.'],
+  ];
+  for(const [expected,text] of phrases) assert.deepEqual(reported(text),expected,text);
   test('unchanged oracle',100,[]);
   for (const name of ['Nia','none']) {
     const text='Final blue coat result: '+name+'.';
@@ -83,6 +113,6 @@ async function main() {
     assert.ok(swaps[id].infeasible);
     assert.equal(attachment(id,code.slice(1)).valid,false);
   }
-  console.log(JSON.stringify({tests:results,swapped_rows:swaps},null,2));
+  console.log(JSON.stringify({tests:results,swapped_rows:swaps,report_phrases:phrases.length},null,2));
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
