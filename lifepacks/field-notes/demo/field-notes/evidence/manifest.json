@@ -1,0 +1,19 @@
+{
+  "inputs": {
+    "episode.py": "ed3c64892ed403bbea1965041b7fddace0d7d15982523d88dce8f184c42c688f",
+    "scenario.py": "2718a4bae996a03fd9fec91e8de89143a2a4c3bd5bc37cf779783c376c76e669"
+  },
+  "harness": "Python adapter and Harbor 0.27.0",
+  "controls": 15,
+  "runs": [
+    "runs/controls.json",
+    "runs/harbor/oracle.json.gz",
+    "runs/harbor/nop.json.gz",
+    "runs/museum.json"
+  ],
+  "model_runs": [],
+  "status": "development",
+  "supplementary_checks": {
+    "museum.cjs": "021bdbe55eb21aae32dca9cc5e67b7ec7ea4f6006423a592990555565a048348"
+  }
+}
