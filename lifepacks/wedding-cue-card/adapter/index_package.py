@@ -5,7 +5,7 @@ from pathlib import Path
 from pale_runner.lifepack import write_manifest
 
 root = Path(__file__).resolve().parents[1]
-index = write_manifest(root, os.environ["PALE_RUNTIME"], "wedding-cue-card", "2.7.0", "0.27.0")
+index = write_manifest(root, os.environ["PALE_RUNTIME"], "wedding-cue-card", "2.7.1", "0.27.0")
 for ident, kind, version, source in [
     ("steps-crosscheck", "adapter", "0.2.1", "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/02a6c570be386b9b0fb52437439313efafc66eb5/scripts/lifepack"),
     ("task-runner", "adapter", "2.7.0", "adapter/run.py"),

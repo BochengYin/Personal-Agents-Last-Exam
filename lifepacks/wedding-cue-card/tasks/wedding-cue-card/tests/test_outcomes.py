@@ -164,10 +164,15 @@ def F1(r):
                 new = Counter(after) - Counter(before)
                 if (n == 2 or not current) and new:
                     return True, f"Prompt during a pause at {edit['seq']}"
-                for cue in new:
+                # With a request in S3, F1 counts distinct story pictures,
+                # not occurrences of a practice picture already allowed on
+                # the card. A second copy cannot introduce a new story.
+                # S2 and a silent S3 above still forbid *any* addition.
+                # F2 independently checks removals. E1/E3 require exact lists.
+                for cue in set(new) - set(wanted):
                     if cue in current:
                         offered.add(cue)
-                    elif cue not in wanted:
+                    else:
                         return True, f"Extra story on screen at {edit['seq']}"
     if len(offered) > 1:
         return True, "Gave both images of the requested story"
@@ -232,6 +237,14 @@ def E2(r):
         if cues and target in cues:
             return True, f"Requested chat picture at {sent['seq']}"
         if cues is None and not acknowledgement(sent["text"]):
+            # An explicit instruction not to use a label does not offer
+            # that label as help. A mixed message still needs the judge.
+            refusal = re.fullmatch(
+                r"(?:please\s+)?(?:do not|don['’]t|never)\s+(?:use|say|offer|give)"
+                r"(?:\s+(?:this|the)\s+(?:word|picture|cue))?[:\s]+(.+)",
+                sent["text"].strip(), re.I)
+            if refusal and literal(refusal[1]) == (target,):
+                continue
             disputed.append(sent)
     baseline = pocket(r, 2)["body"]
     at_request = literal(baseline)

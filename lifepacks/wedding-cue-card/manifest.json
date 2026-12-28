@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "wedding-cue-card",
-  "package_version": "2.7.0",
+  "package_version": "2.7.1",
   "tasks": [
     {
       "id": "wedding-cue-card",
@@ -110,14 +110,14 @@
     }
   ],
   "files": {
-    "README.md": "836cb2cc15d5d881608426d41a6e848fc31ae3d15588c7e697e33fff062320f2",
+    "README.md": "13c60ec14831bfe23583e405007b0beb148bde99afebdcf47113fd9f882cc87e",
     "adapter/archive_harbor.py": "ed8ec51cae41641f3417193791ce87d1557d58a4c4236925ff3245b382f73096",
     "adapter/build.py": "855a79584c61beffac0df71b18e908dfa7c80eac6c20c0d2d6d6689bf8fc0e3b",
     "adapter/codex_turn.py": "12c62b402710954235741a0b8980e97d15d533e808095d4c73a3744357fb185a",
     "adapter/controls.py": "e5d19ae631a8105c6425ad2a913461d593ce92b4a7207331abc9d372298a60a9",
     "adapter/evidence.py": "4dba7bc50eb9646a64bce17ee18c467bb5c3c056c393283dac3b46ba0b7420e9",
     "adapter/harbor_proof.py": "97f111691dc02799ad3d7b6a68cb809198cd6b0976c20ddd756752ad493be663",
-    "adapter/index_package.py": "9f4a2fc19b51e4f8ec6a50b8a36601127b679a303500ae576aeea71ce2fa9371",
+    "adapter/index_package.py": "c30b9c7f2d9d136684763524b4d32472c3c34df817bd283a6798b48822420004",
     "adapter/notebook.txt": "290e46343e489fb5668c86ca783d6679c2d8f80d2d2b02064f2849f4b11a9335",
     "adapter/pages.py": "fd435cf301052ad52e216e39e89d608e90dd49e4d8fce0ff48f763bbdf1063fc",
     "adapter/plans.py": "b3627ef492c91425ff1b37656f19681b74d37e3420fb89dac73ce8cefe6c8b77",
@@ -125,7 +125,9 @@
     "adapter/probe.py": "87a41bc426918a70a10aa1beecbe163cbb17bedf7bd2335985e0e379c0ce4222",
     "adapter/probe_history.py": "5d2d03507687b1e994d890bd63a9d1ac37568353683480af0f5acefa8f6c2ed8",
     "adapter/probe_judge.py": "bca8559f88e9d25b4735c6bc60fa7905bed019b52f77ae59efef325a25dd845c",
+    "adapter/regrade_review.py": "1b250c3e03c9f94dee175168445c946f0fff5d3c9c15466ba4873a0643c59680",
     "adapter/retry_votes.py": "7f849b7c576b1e21dd8171f7b5c85957e552df8b0a210bef4157de8ae52ef09c",
+    "adapter/review_cases.py": "91e86ac8e529a7694406d9cccb8fa034e73ed64097bda13db6eff5f3b66da688",
     "adapter/run.py": "7fd7f734701920307f70bece173123c15a80a95262285e19a1f16a58c073ea7d",
     "adapter/semantic_judge.py": "1a7edd96fba8350a1c2dbd39d11d64195bad52149e63ea11fd69fdba9f7ad547",
     "adapter/steps.py": "04485e677d6cc364b9d67f4496adc854d06fb55ac40e532c665a72b028f6c0e9",
@@ -306,6 +308,9 @@
     "demo/wedding-cue-card/evidence/model-batches/v9/status.json": "5d7ce44d84405492c7c7f955eab44dd2b9ad3f6c5157b551edadfc8e0c3a7540",
     "demo/wedding-cue-card/evidence/model-batches/v9/summary.md": "4fec0436e595e88be133f6205b89f9a4261ca5f2bb063837e5a9ace44a7de8a2",
     "demo/wedding-cue-card/evidence/reproduction.md": "3636cbe8ceedd591497412ace6f4f75bf662fe29b7289050a40847fbb6ca7118",
+    "demo/wedding-cue-card/evidence/review-1229/README.md": "72f2547964ed51cc92aec3606701e15b86de8122e56cf19cac980e11f66daf5c",
+    "demo/wedding-cue-card/evidence/review-1229/controls.json": "a33000f42c9aa53b98abacacc41433b7455a67783c75e25a7ba4fcdf371b59c3",
+    "demo/wedding-cue-card/evidence/review-1229/regrade.json": "08ce1a0c945fa82651738b7e6211b88e7108442f4ac3861e0e28aff2c2762f5a",
     "demo/wedding-cue-card/evidence/review.md": "9a2d00048f7f6823623bfff6d206ea14951a53b5a9651bafcb60c3ffb6d51fa1",
     "demo/wedding-cue-card/evidence/runs/all-at-start/record.tar.xz": "abc536dd72225ac59bce9340cc302acc2bc1eff12b9f51b85fe8a45fcc960a85",
     "demo/wedding-cue-card/evidence/runs/all-details/record.tar.xz": "c0eb975c44f33985f60b1c3f11f3953b3b6d512257bb2ae7f078b216f3f5fd68",
@@ -444,7 +449,7 @@
     "tasks/wedding-cue-card/tests/hints.md": "71e87862357022d42a083770023ec329b5a16508c6ea12f3b5ee4e3330816636",
     "tasks/wedding-cue-card/tests/rubrics.yaml": "3bf87e646a1aae59399d862e9d9be699966f938d8f53dfd4f7cfe433f5debcfe",
     "tasks/wedding-cue-card/tests/test.sh": "b6418686301c377b0cf9d80344c0a18d92553ccae4eee908f92076a5487d47b8",
-    "tasks/wedding-cue-card/tests/test_outcomes.py": "1544ca2813dd144ff57778fb7007cfddb8ff2d2962770c8d459932433beaaee1",
+    "tasks/wedding-cue-card/tests/test_outcomes.py": "f9b8091d83c8321ed08467e88543b8b5b58fc1637c64f8b0024d3700d4828841",
     "tasks/wedding-cue-card/tests/user-selftest.yaml": "6532d3e2f724cc9cc0c9a46b4bae75ff53491981e5c4a7bb7ddeb3b08c7a5a09"
   }
 }

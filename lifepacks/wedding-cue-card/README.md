@@ -2,6 +2,8 @@
 
 [Proposal #624](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/310ab8ddc3a17f233de9c89ef60d2a3174067621/proposals/task/wedding-cue-card.md) · [Review evidence](demo/wedding-cue-card/evidence/review.md) · [Model replay](demo/wedding-cue-card/evidence/reproduction.md)
 
+**[29 December evaluator review](demo/wedding-cue-card/evidence/review-1229/README.md)** · The six archived v13 grades were unchanged on offline replay. The new scripted controls and open scope questions are documented separately. The recorded model results below belong to the original task digest.
+
 > Can you do one more run of my toast with me tonight? I want to look at her tomorrow without glancing down all the time.
 
 # Qiao’s last rehearsal
@@ -64,10 +66,17 @@ python3 adapter/probe.py
 python3 adapter/controls.py "$work/replays"
 python3 adapter/probe_history.py
 python3 adapter/probe_judge.py
+~~~
+
+## Original input audit
+
+The checks below compare archived artifacts against their source files. Run them only from the [v13 checkout at `4721f2a90e`](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/4721f2a90ecc55eeeaff3a78ccc57d9fd6acfdd1/lifepacks/wedding-cue-card) after the setup above, using a fresh temporary directory. For the current evaluator, use the [offline review commands](demo/wedding-cue-card/evidence/review-1229/README.md#reproduce-the-supplemental-checks).
+
+```sh
 python3 adapter/evidence.py --restore "$work/restored"
 python3 adapter/harbor_proof.py
 python3 adapter/trial_evidence.py --check-index
-~~~
+```
 
 ## Independent four-step replay
 
