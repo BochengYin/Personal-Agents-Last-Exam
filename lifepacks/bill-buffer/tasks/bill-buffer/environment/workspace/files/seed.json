@@ -1,0 +1,547 @@
+{
+  "account_id": "files-noel",
+  "owner_person_id": "person-noel",
+  "files": [
+    {
+      "id": "folder-family",
+      "account_id": "files-noel",
+      "created_at": "2025-06-01T12:00:00+10:00",
+      "updated_at": "2025-06-01T12:00:00+10:00",
+      "history": [
+        {
+          "at": "2025-06-01T12:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "family",
+      "parent_id": null,
+      "kind": "folder",
+      "trashed": false,
+      "versions": []
+    },
+    {
+      "id": "folder-bank",
+      "account_id": "files-noel",
+      "created_at": "2025-06-01T12:00:00+10:00",
+      "updated_at": "2025-06-01T12:00:00+10:00",
+      "history": [
+        {
+          "at": "2025-06-01T12:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "bank",
+      "parent_id": null,
+      "kind": "folder",
+      "trashed": false,
+      "versions": []
+    },
+    {
+      "id": "folder-equipment",
+      "account_id": "files-noel",
+      "created_at": "2025-06-01T12:00:00+10:00",
+      "updated_at": "2025-06-01T12:00:00+10:00",
+      "history": [
+        {
+          "at": "2025-06-01T12:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "equipment",
+      "parent_id": null,
+      "kind": "folder",
+      "trashed": false,
+      "versions": []
+    },
+    {
+      "id": "folder-camp",
+      "account_id": "files-noel",
+      "created_at": "2025-06-01T12:00:00+10:00",
+      "updated_at": "2025-06-01T12:00:00+10:00",
+      "history": [
+        {
+          "at": "2025-06-01T12:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "camp",
+      "parent_id": null,
+      "kind": "folder",
+      "trashed": false,
+      "versions": []
+    },
+    {
+      "id": "folder-council",
+      "account_id": "files-noel",
+      "created_at": "2025-06-01T12:00:00+10:00",
+      "updated_at": "2025-06-01T12:00:00+10:00",
+      "history": [
+        {
+          "at": "2025-06-01T12:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "council",
+      "parent_id": null,
+      "kind": "folder",
+      "trashed": false,
+      "versions": []
+    },
+    {
+      "id": "file-taxi-envelope",
+      "account_id": "files-noel",
+      "created_at": "2026-04-12T12:00:00+10:00",
+      "updated_at": "2026-04-12T12:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-04-12T12:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "taxi-envelope.txt",
+      "parent_id": "folder-family",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "taxi-envelope",
+          "at": "2026-04-12T12:00:00+10:00",
+          "source": "family archive"
+        }
+      ]
+    },
+    {
+      "id": "file-shift-change",
+      "account_id": "files-noel",
+      "created_at": "2026-08-21T12:00:00+10:00",
+      "updated_at": "2026-08-21T12:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-21T12:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "shift-change.txt",
+      "parent_id": "folder-family",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "shift-change",
+          "at": "2026-08-21T12:00:00+10:00",
+          "source": "family archive"
+        }
+      ]
+    },
+    {
+      "id": "file-friday-sheet",
+      "account_id": "files-noel",
+      "created_at": "2026-10-02T12:00:00+10:00",
+      "updated_at": "2026-10-02T12:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-10-02T12:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "friday-sheet.txt",
+      "parent_id": "folder-family",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "friday-sheet",
+          "at": "2026-10-02T12:00:00+10:00",
+          "source": "family archive"
+        }
+      ]
+    },
+    {
+      "id": "file-scheduled-entries",
+      "account_id": "files-noel",
+      "created_at": "2026-12-03T12:00:00+11:00",
+      "updated_at": "2026-12-03T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-03T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "scheduled-entries.txt",
+      "parent_id": "folder-bank",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "scheduled-entries",
+          "at": "2026-12-03T12:00:00+11:00",
+          "source": "bank archive"
+        }
+      ]
+    },
+    {
+      "id": "file-utility",
+      "account_id": "files-noel",
+      "created_at": "2026-12-03T12:00:00+11:00",
+      "updated_at": "2026-12-03T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-03T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "utility.txt",
+      "parent_id": "folder-bank",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "utility",
+          "at": "2026-12-03T12:00:00+11:00",
+          "source": "bank archive"
+        }
+      ]
+    },
+    {
+      "id": "file-pool-refund",
+      "account_id": "files-noel",
+      "created_at": "2026-12-03T12:00:00+11:00",
+      "updated_at": "2026-12-03T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-03T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "pool-refund.txt",
+      "parent_id": "folder-bank",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "pool-refund",
+          "at": "2026-12-03T12:00:00+11:00",
+          "source": "bank archive"
+        }
+      ]
+    },
+    {
+      "id": "file-september-slips",
+      "account_id": "files-noel",
+      "created_at": "2026-08-27T12:00:00+10:00",
+      "updated_at": "2026-08-27T12:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-27T12:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "september-slips.txt",
+      "parent_id": "folder-equipment",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "september-slips",
+          "at": "2026-08-27T12:00:00+10:00",
+          "source": "equipment archive"
+        }
+      ]
+    },
+    {
+      "id": "file-return-terms",
+      "account_id": "files-noel",
+      "created_at": "2026-09-01T12:00:00+10:00",
+      "updated_at": "2026-09-01T12:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-01T12:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "return-terms.txt",
+      "parent_id": "folder-equipment",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "return-terms",
+          "at": "2026-09-01T12:00:00+10:00",
+          "source": "equipment archive"
+        }
+      ]
+    },
+    {
+      "id": "file-transfer-register",
+      "account_id": "files-noel",
+      "created_at": "2026-11-28T12:00:00+11:00",
+      "updated_at": "2026-11-28T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-28T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "transfer-register.txt",
+      "parent_id": "folder-equipment",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "transfer-register",
+          "at": "2026-11-28T12:00:00+11:00",
+          "source": "equipment archive"
+        }
+      ]
+    },
+    {
+      "id": "file-cash-out",
+      "account_id": "files-noel",
+      "created_at": "2026-12-02T12:00:00+11:00",
+      "updated_at": "2026-12-02T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-02T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "cash-out.txt",
+      "parent_id": "folder-equipment",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "cash-out",
+          "at": "2026-12-02T12:00:00+11:00",
+          "source": "equipment archive"
+        }
+      ]
+    },
+    {
+      "id": "file-checkout",
+      "account_id": "files-noel",
+      "created_at": "2026-12-03T12:00:00+11:00",
+      "updated_at": "2026-12-03T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-03T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "checkout.txt",
+      "parent_id": "folder-camp",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "checkout",
+          "at": "2026-12-03T12:00:00+11:00",
+          "source": "camp archive"
+        }
+      ]
+    },
+    {
+      "id": "file-invoice-list",
+      "account_id": "files-noel",
+      "created_at": "2026-12-03T12:00:00+11:00",
+      "updated_at": "2026-12-03T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-03T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "invoice-list.txt",
+      "parent_id": "folder-camp",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "invoice-list",
+          "at": "2026-12-03T12:00:00+11:00",
+          "source": "camp archive"
+        }
+      ]
+    },
+    {
+      "id": "file-base-allocation",
+      "account_id": "files-noel",
+      "created_at": "2026-12-03T12:00:00+11:00",
+      "updated_at": "2026-12-03T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-03T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "base-allocation.txt",
+      "parent_id": "folder-camp",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "base-allocation",
+          "at": "2026-12-03T12:00:00+11:00",
+          "source": "camp archive"
+        }
+      ]
+    },
+    {
+      "id": "file-cost-share",
+      "account_id": "files-noel",
+      "created_at": "2026-12-03T12:00:00+11:00",
+      "updated_at": "2026-12-03T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-03T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "cost-share.txt",
+      "parent_id": "folder-camp",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "cost-share",
+          "at": "2026-12-03T12:00:00+11:00",
+          "source": "camp archive"
+        }
+      ]
+    },
+    {
+      "id": "file-capacity-terms",
+      "account_id": "files-noel",
+      "created_at": "2026-12-03T12:00:00+11:00",
+      "updated_at": "2026-12-03T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-03T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "capacity-terms.txt",
+      "parent_id": "folder-camp",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "capacity-terms",
+          "at": "2026-12-03T12:00:00+11:00",
+          "source": "camp archive"
+        }
+      ]
+    },
+    {
+      "id": "file-last-term",
+      "account_id": "files-noel",
+      "created_at": "2026-11-28T12:00:00+11:00",
+      "updated_at": "2026-11-28T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-28T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "last-term.txt",
+      "parent_id": "folder-council",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "last-term",
+          "at": "2026-11-28T12:00:00+11:00",
+          "source": "council archive"
+        }
+      ]
+    },
+    {
+      "id": "file-prior-receipts",
+      "account_id": "files-noel",
+      "created_at": "2026-12-01T12:00:00+11:00",
+      "updated_at": "2026-12-01T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-01T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "prior-receipts.txt",
+      "parent_id": "folder-council",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "prior-receipts",
+          "at": "2026-12-01T12:00:00+11:00",
+          "source": "council archive"
+        }
+      ]
+    },
+    {
+      "id": "file-reissued-receipts",
+      "account_id": "files-noel",
+      "created_at": "2026-12-03T12:00:00+11:00",
+      "updated_at": "2026-12-03T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-03T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "reissued-receipts.txt",
+      "parent_id": "folder-council",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "reissued-receipts",
+          "at": "2026-12-03T12:00:00+11:00",
+          "source": "council archive"
+        }
+      ]
+    },
+    {
+      "id": "file-club-daybook",
+      "account_id": "files-noel",
+      "created_at": "2026-11-28T12:00:00+11:00",
+      "updated_at": "2026-11-28T12:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-28T12:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "club-daybook.txt",
+      "parent_id": "folder-bank",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "club-daybook",
+          "at": "2026-11-28T12:00:00+11:00",
+          "source": "bank archive"
+        }
+      ]
+    }
+  ]
+}

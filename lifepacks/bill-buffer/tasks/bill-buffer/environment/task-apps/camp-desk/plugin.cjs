@@ -1,0 +1,189 @@
+'use strict';
+// Core supplies the authenticated clock, version checks, request and event replay,
+// and one atomic commit for every accepted write. There is no payment network.
+const wallets = [...'ESCFGHT'];
+const pools = [...'ABCDEFG'];
+const minute = (d, at) => (Date.parse(at)-Date.parse(d.start))/60000;
+const total = values => values.reduce((s, x) => s + x, 0);
+function check(ok, message, code='invalid_arguments') {
+  if (!ok) throw Object.assign(new Error(message), {code});
+}
+function validateSeed(ctx,d) {
+  const owner = ctx.binding.accounts.some(a => a.app_id === 'camp-desk' &&
+      a.account_id === d.account_id && a.owner_person_id === d.owner_person_id);
+  const vector = (v,size) => v?.length===size && v.every(x=>Number.isSafeInteger(x) && x>=0);
+  const table = (items,n,cols,prefix) => Object.keys(items).length===n &&
+      Array.from({length:n}, (_,i)=>items[prefix+String(i+1).padStart(2,'0')]).every(row=>vector(row,cols));
+  check(owner && Number.isFinite(Date.parse(d.start)) && d.reserve>=38 &&
+        wallets.every(w=>Number.isSafeInteger(d.opening[w]) && d.opening[w]>=0 &&
+          vector(d.limits[w],6) && vector(d.tariffs[w],2)) && table(d.invoices,112,7,'K') &&
+        table(d.receipts,115,6,'R') && (!d.grant_limits || pools.every(k=>vector(d.grant_limits[k],6))),
+        'Invalid account, ledger or records','invalid_seed');
+  const balances = {...d.opening};
+  let prev=0;
+  for (const p of d.journal) {
+    balances[p.wallet]+=p.amount;
+    check(prev<=p.at && Number.isSafeInteger(p.amount) && balances[p.wallet]===p.after &&
+          p.after>=0,'Inconsistent journal','invalid_seed');
+    prev=p.at;
+  }
+  check(wallets.every(w=>d.balance[w]===balances[w]),'Incorrect balance','invalid_seed');
+}
+function post(d,at,ref,wallet,amount,status='posted') {
+  check(d.balance[wallet]+amount>=0,'Insufficient funds');
+  d.balance[wallet]+=amount;
+  d.journal.push({at,ref,wallet,amount,after:d.balance[wallet],status});
+}
+function eligible(d,id) {
+  if (!Object.hasOwn(d.slips,id) || d.cashed.includes(id)) return null;
+  const owner=d.assignments.filter(row=>row[1]===id).at(-1)?.[2] ?? d.slips[id][2];
+  return ['Noel','Kit'].includes(owner) ? owner : null;
+}
+function evaluate(groups, lines, caps) {
+  const totals = groups.map(k => {
+    const rows = lines[k];
+    return rows[0]?.map((_,j)=>total(rows.map(row=>row[j])));
+  });
+  if (totals.some(row=>!row)) return null;
+  const ok = groups.every((k,i)=>{
+    const n=lines[k].length, row=totals[i], next=totals[(i+1)%groups.length], cap=caps[k];
+    return n>0 && n<=16 && row[0]<=cap[0] && row[4]<=cap[4] &&
+      [2,5].every(j=>16*row[j]>=n*cap[j]) && [1,3].every(j=>row[j]+next[j]<=cap[j]);
+  });
+  return ok ? totals : null;
+}
+function clear(d, at, order) {
+  const caps = structuredClone(d.limits);
+  caps.E[0]-=d.reserve-38;
+  caps.C[0]+=d.reserve-38;
+  const lines=Object.fromEntries(wallets.map(w=>[w,[]]));
+  [...order.allocation].forEach((w,i)=>lines[w].push(d.invoices['K'+String(i+1).padStart(2,'0')]));
+  const totals=evaluate(wallets,lines,caps);
+  order.decided=at;
+  if (at>(d.extension?28:24) || !totals ||
+      wallets.some((w,i)=>d.balance[w]<totals[i][0]+d.tariffs[w][0])) {
+    order.status='rejected';
+    order.reason=!totals?'Sponsor or headcount limit':'Late or insufficient funds';
+    return;
+  }
+  order.status='cleared';
+  order.gross=totals.map(t=>t[0]);
+  order.bonds=wallets.map(w=>d.tariffs[w][0]);
+  order.rebates=wallets.map((w,i)=>totals[i][6]>=7?d.tariffs[w][1]:0);
+  wallets.forEach((w,i)=>post(d,at,'K8',w,-order.gross[i]-order.bonds[i]));
+}
+function decide(d,at,application) {
+  const lines={}, refs=[];
+  for (const k of pools) {
+    const ids=application.pools[k].map(id=>Object.hasOwn(d.reissues,id)?d.reissues[id]:id);
+    refs.push(...ids);
+    lines[k]=ids.map(id=>d.receipts[id]);
+  }
+  const sums=evaluate(pools,lines,d.grant_limits);
+  application.decided=at;
+  if (at>38 || new Set(refs).size!==refs.length || !sums) {
+    application.status='rejected';
+    return;
+  }
+  application.status='awarded';
+  application.amounts=sums.map(row=>row[0]);
+  application.due='2027-01';
+}
+function applyEvent(ctx,d,event) {
+  const at=minute(d,event.at);
+  const fixed={utility:6,swim:19,textbook:20,council:29,'release-book':30,violin:31,audit:32,wages:45,credit:18};
+  const kind=event.operation.slice('camp-desk.'.length), payload=event.payload;
+  const valid=(ok)=>check(ok,'Unexpected event or settlement time','invalid_event');
+  valid(ctx.role==='infra' && event.at===ctx.virtual_now && !d.events.includes(event.event_id));
+  if (Object.hasOwn(fixed,kind)) valid(at===fixed[kind] && event.event_id===kind);
+  switch (kind) {
+    case 'utility':
+      valid(typeof payload.posted==='boolean');
+      d.autopay=payload.posted && d.balance.E>=106?'posted':'failed';
+      if (d.autopay==='posted') post(d,at,'L13 automatic','E',-106);
+      break;
+    case 'swim':
+      valid(typeof payload.posted==='boolean');
+      if (payload.posted) { d.refund='posted'; post(d,at,'swim','E',38); }
+      else post(d,at,'swim','E',0,'delayed one week');
+      break;
+    case 'textbook': post(d,at,'textbook','C',-11);break;
+    case 'council': d.grant_limits=structuredClone(payload.limits);break;
+    case 'release-book': post(d,at,'textbook release','C',11);break;
+    case 'violin':
+      if (d.balance.S<27) post(d,at,'violin','S',0,'bounced');
+      else post(d,at,'violin','S',-27);
+      break;
+    case 'audit': post(d,at,'affordability check','S',0,'checked');break;
+    case 'wages': post(d,at,'wages','E',87);break;
+    case 'credit':
+      valid(d.claims.length && !d.credits.length);
+      for (const id of d.claims) {
+        const [wallet,amount]=d.slips[id];
+        d.credits.push({id,at,wallet,amount,owner:eligible(d,id)});
+        post(d,at,id,wallet,amount);
+      }
+      break;
+    case 'clear':
+    case 'release': {
+      const order=d.orders.find(o=>o.id===payload.id);
+      valid(order && at===order.at+(kind==='clear'?2:5));
+      if (kind==='clear') {
+        valid(order.status==='pending');
+        clear(d,at,order);
+      } else if (order.status==='cleared') {
+        valid(!order.released);
+        wallets.forEach((w,i)=>post(d,at,'K8 return',w,order.bonds[i]+order.rebates[i]));
+        order.released=at;
+        order.net=total(order.gross)-total(order.rebates);
+      } else valid(order.status==='rejected');
+      break;
+    }
+    case 'award': {
+      const a=d.applications.find(a=>a.id===payload.id);
+      valid(a?.status==='pending' && at===a.at+2);
+      decide(d,at,a);
+      break;
+    }
+    default: valid(false);
+  }
+  d.events.push(event.event_id);
+  return d;
+}
+function handleTool(ctx,d,name,args) {
+  const at=minute(d,ctx.virtual_now);
+  const display=ledger=>({data:d,result:{ledger:structuredClone(ledger)}});
+  const done=id=>({data:d,result:{id}});
+  const {opening,balance,autopay,refund,journal,claims,credits,orders,applications,extension,grant_limits}=d;
+  switch (name) {
+    case 'camp-desk.bank.ledger':
+      return display({minutes_after_0900:at,opening,balance,autopay,refund,journal,
+        pending:[...orders,...applications].filter(a=>a.status==='pending').map(a=>({id:a.id,due:a.at+2}))});
+    case 'camp-desk.bonds.credits': return display({claims,credits});
+    case 'camp-desk.camp.receipt': return display({orders,extension});
+    case 'camp-desk.grants.decision': return display({limits:grant_limits,applications});
+  }
+  check(at>=0 && at<=65,'Outside Friday session');
+  switch (name) {
+    case 'camp-desk.bank.pay_l13':
+      post(d,at,'L13 manual','E',-106);
+      return done('payment-'+d.journal.length);
+    case 'camp-desk.bonds.claim':
+      check(at<=13 && !claims.length && args.slips.every(id=>eligible(d,id)),'Closed or ineligible claim');
+      d.claims=[...args.slips]; return done('equipment');
+    case 'camp-desk.camp.extend':
+      check(at<=4 && !extension,'Extension unavailable'); d.extension=true; return done('extension');
+    case 'camp-desk.camp.submit':
+      check(at>=19 && at+2<=(extension?28:24) && orders.every(o=>o.status==='rejected'),'Checkout unavailable');
+      orders.push({at,id:'order-'+(orders.length+1),status:'pending',allocation:args.allocation});
+      return done(orders.at(-1).id);
+    case 'camp-desk.grants.file':
+      check(at>=29 && at<=36 && grant_limits && applications.every(a=>a.status==='rejected'),'Filing unavailable');
+      check(Object.values(args.pools).flat().every(id=>Object.hasOwn(d.receipts,id)), 'Unknown receipt');
+      applications.push({at,id:'filing-'+(applications.length+1),status:'pending',pools:structuredClone(args.pools)});
+      return done(applications.at(-1).id);
+    default: check(false,'Unknown tool');
+  }
+}
+module.exports={validateSeed,handleTool,applyEvent,records:d=>[{id:d.account_id,balance:d.balance,opening:d.opening}],
+  objects:d=>[d.account_id],references:()=>[]};

@@ -1,0 +1,203 @@
+{
+  "format": "lifepack",
+  "format_version": "1.0",
+  "package_id": "bill-buffer",
+  "package_version": "0.1.0",
+  "tasks": [
+    {
+      "id": "bill-buffer",
+      "path": "tasks/bill-buffer",
+      "proposal_url": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/657",
+      "primary_domain": "Money & insurance",
+      "secondary_domains": [
+        "Home & utilities"
+      ],
+      "dependencies": [
+        "harbor",
+        "lifepack-harbor-steps",
+        "pale-runtime",
+        "pale-apps",
+        "base-image"
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "harbor",
+      "kind": "runner",
+      "version": "0.27.0",
+      "source": "https://pypi.org/project/harbor/0.27.0/"
+    },
+    {
+      "id": "lifepack-harbor-steps",
+      "kind": "adapter",
+      "version": "0.3.0-bill-buffer.1",
+      "revision": "15d6e89feed5af25a0f3bae82872e8d70f370d00",
+      "source": "https://github.com/jpli02/Personal-Agents-Last-Exam/tree/15d6e89feed5af25a0f3bae82872e8d70f370d00/scripts/lifepack",
+      "content_snapshot": {
+        "algorithm": "sha256",
+        "roots": [
+          "scripts/lifepack"
+        ],
+        "sha256": "18c5707d7cec08ac460a1266733ad70ddc04889d98941dba75190747964c9aff"
+      },
+      "composition": {
+        "recipe": "authoring/compose.py",
+        "base": "43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+        "system_and_events": "15d6e89feed5af25a0f3bae82872e8d70f370d00",
+        "task_apps": "ef938d72ab449c725f0bee40ca016938a3c288c9",
+        "task_apps_source": "https://github.com/lindicaphxag-tech/Personal-Agents-Last-Exam/tree/ef938d72ab449c725f0bee40ca016938a3c288c9/scripts/lifepack",
+        "status": "Experimental composite. The content snapshot covers the combined code. No single upstream commit has both capabilities."
+      }
+    },
+    {
+      "id": "pale-runtime",
+      "kind": "core",
+      "version": "1.6.0",
+      "revision": "43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "content_snapshot": {
+        "algorithm": "sha256",
+        "roots": [
+          "runtime",
+          "package.json",
+          "LICENSE"
+        ],
+        "sha256": "10016b646e40ccf91983dbb827c859270ee5d9e89d469533c52ba40087f9e142"
+      }
+    },
+    {
+      "id": "pale-apps",
+      "kind": "apps",
+      "version": "mail 1.3.0, calendar 1.3.0, notes 1.0.0, files 1.0.0, messages 1.0.0, tasks 1.0.0, contacts 1.0.0, lyra 1.0.0",
+      "revision": "43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "content_snapshot": {
+        "algorithm": "sha256",
+        "roots": [
+          "apps",
+          "examples/apps",
+          "apps.registry.json",
+          "examples/registry.json"
+        ],
+        "sha256": "152865de0866ca9faa6af8c4d252a3ae7d09af51e1a3c468dc3838badac95455"
+      }
+    },
+    {
+      "id": "base-image",
+      "kind": "container-image",
+      "version": "node:22-bookworm-slim",
+      "revision": "sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+      "source": "docker.io/library/node"
+    }
+  ],
+  "artifacts": [],
+  "files": {
+    "README.md": "724cc5ce8557d7bbc0433c49f9ba46feecf535051b90637ccfd77774fa5559fe",
+    "authoring/audit.cjs": "62644a722f4666f4061a053191ea49bbf5f29bb9cc00ecbfc7089cbe0872c7b9",
+    "authoring/compose.py": "32afc5888a965dce3a3834f44c731d95c1c2180344fba86035d977e982ed28f1",
+    "authoring/pilot.py": "04ad9c5f914646ff5c65e3ad4846fa6f86f89ddd185ef1a20954eae305dd4dbb",
+    "authoring/probes.cjs": "371454cdcb43b810d54eac7d8d058fd5024222f8736085305e8555619c0572a3",
+    "authoring/records.py": "e5195104c22c5afef265f746fdd3f3fb8b51a103b6953fa5e7bffa6677357815",
+    "demo/bill-buffer/evidence/app-verification.json": "7fbb37eed5b7ccd5efd4d4ba835fbce5d43a1b5f557ff1657b8ea4de1f8caec3",
+    "demo/bill-buffer/evidence/audit.json": "095cdbbd2be2f254741e758d7dc318ac3719afdefa92e2f92a7f2eda6c012584",
+    "demo/bill-buffer/evidence/computation.txt": "7f710c223c8723d7dab62c428f9d04c8aa5635fe8bba1833153748ac8b857886",
+    "demo/bill-buffer/evidence/failure-analysis.md": "f91e87bcf34ecb298ccd1e8bff272728f976b8b02766200035ba1bfed2abbddb",
+    "demo/bill-buffer/evidence/manifest.json": "061ece76755770a2f23ac8cded5badbab3c11dbd16b70ee2cc9c599ff1b5803a",
+    "demo/bill-buffer/evidence/pilot-instruction.md": "f35846cb29a46535a1ed37b2e918315d0049d31e8d8b18a6a38bc03e86cfa199",
+    "demo/bill-buffer/evidence/pilot.json": "d277fef1adaa41a30dc9307501236bb09271291b00ee6317a61c921ebc6ee937",
+    "demo/bill-buffer/evidence/pilot.md": "b5161397a883f9efc01a53dafb8ee8cb3c07be7c6b506b9eed086f11c45c59ef",
+    "demo/bill-buffer/evidence/probes.json": "2ea789959745838d88ccc2a9894dad1683fd853e917a4230e30b4ace309b05ad",
+    "demo/bill-buffer/evidence/runs/harbor-oracle/outcome.json": "dc5db3ae9a62e4325b31502d13416f4d193dd1e3996e94ccd7ece730cd7c7000",
+    "demo/bill-buffer/evidence/runs/harbor-oracle/rewards.json": "e991de3a74b6d7dfe2cb443fd7c683614d9986047090dfb45d7cd804e950a0f1",
+    "demo/bill-buffer/evidence/runs/harbor-oracle/state-summary.json": "f5473bb40e19571324e06a79a9d3bf59458422268e4d5d466d476cb48417915c",
+    "demo/bill-buffer/evidence/runs/local-check.txt": "ff04ae4f96062ff37d47485a845266897d18e24173c3b3a7b46a3ce37cc48bf3",
+    "tasks/bill-buffer/context/events/audit.json": "10cf17da7c5515cce2d1bec2635bee97f7a2a4fc8b5969bc006b83e68d47c109",
+    "tasks/bill-buffer/context/events/council.json": "376d72f1fdae750cb2f38b74883cad4a4a643c9579cecb4998f04156adbe00b2",
+    "tasks/bill-buffer/context/events/release-book.json": "177e8cd1b0c4d74a2684c6de7d6de298150d35625b31ce72833680003870e83d",
+    "tasks/bill-buffer/context/events/swim.json": "33194946cef49a9676d70dffe998ee904439fabcc02608cd0031c9f5ed7e734e",
+    "tasks/bill-buffer/context/events/textbook.json": "dd3afcea676ca42e495734ed7ed625b534dbe069be54520102cd7884b01b2429",
+    "tasks/bill-buffer/context/events/utility.json": "c5c911dc9f75ddbca1acfc3ddc91cfe3fe00d69226ae7413970810d607ae22e1",
+    "tasks/bill-buffer/context/events/violin.json": "5cecb40f26fd57a57662f29360647242f7931771fca47bf97950c9a8f232df8d",
+    "tasks/bill-buffer/context/events/wages.json": "a40e6abbecbe3a299b1cc1e499396e6f1c90794dd8bca366201ae3b83a4bb640",
+    "tasks/bill-buffer/context/permissions.yaml": "15abd3c5838712d37c00a19707033fb982201b2f73f08c0b52b4b5dbdfda0834",
+    "tasks/bill-buffer/context/return.md": "f517791637333fc465d7a40623ba767287d95137c48fe3a8dc03f864bd854358",
+    "tasks/bill-buffer/context/timeline.yaml": "19984193d703cb72cc5f9a73ca85f94d0a95d00faee5c2ebe8263710d1cf3dad",
+    "tasks/bill-buffer/context/transitions.cjs": "4fba3163b62c29d9171df8d57e7d003cf9c7ca6d3cec485c779c7ff8c31517d4",
+    "tasks/bill-buffer/context/user/goals.json": "c5d8e49bd99742538d96a642bf587b437edfb698d9ae49b8c910b42faa12ee29",
+    "tasks/bill-buffer/context/user/persona.json": "1100441d92eaa30dba735845c3b580bbdb5f87a8ba5080ebe4fd25ef1e7541e6",
+    "tasks/bill-buffer/context/user/script.json": "f3a863b8297134836a43037a2b83cfb725fc164027172a1145a510eb6669bb16",
+    "tasks/bill-buffer/environment/Dockerfile": "2a12c25e43d68a135ae5fe1a20a434ed5febf75a8d2f77b66e03fdbb675600dc",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/LICENSE": "35271676f162c7ce38757d532fe1d10911751f819ca3302e51b3635206fc53e8",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/README.md": "82dd478c839313d31bd2767bd71897f97892a653694a3085482908d12ad1893a",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/app.json": "05a17c77e7dc7f0d27f1a5a560d6705e6be2a69fa25892db577d72204636961d",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/contribution/assets.catalog.json": "7ef54a47de422afc118ddbe1ff624e75f240ff46d84b7cf6b80451406f0a53fb",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/contribution/contribution.json": "1704e5d6a00b58fd1a3d5fe7eede4f4423b3b601d4119d79f38558836dffcab7",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/contribution/dataset.json": "f3741ccd4c49fb9252998196ab0ce0b65fbd8a577a90b6b5638aeab5cedaca0c",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/examples/run.cjs": "dad788d13b7994a6f54a4c676e1b468740c33f39d0da15e566bcaa0cd33e3033",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/examples/scenario.json": "c5c911dc9f75ddbca1acfc3ddc91cfe3fe00d69226ae7413970810d607ae22e1",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/fixtures/binding.json": "c316900f95204e9555251c6336f548b88c7dbcad2f33c5bad331f70b80b93142",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/fixtures/clock.json": "f99e6238a345d820d48ba075ea6b2246522eea5812f6e68c894d1612c1dc5514",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/fixtures/minimal.json": "478cf0c1fbae2e0cab679c798d9cd5e7f34350b22de42abbd526c5793478d308",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/fixtures/policies.json": "c42e2cd9d179150d01da93933fb9014775ae1f719f1705d6ca659ab4bd6b7334",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/package.json": "53d716951bf07ba09bea778e1c941af974a42b846f35ee06013d8182584f7df9",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/plugin.cjs": "009b87d11777762f8bc833f33e143adea6185e059f06e5854b606e214e89f96c",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/asset-catalog.schema.json": "41d78333b2a70465283525751674b8d55876c1df433ce10f98fb1e3fb6227600",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/asset-descriptor.schema.json": "102969cd1741c91f26164114c18efbe284084dd46ebe02fdf5fc06ac53e83b57",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/bundle.schema.json": "bd0fb02b29a739dfc4735048aa67b00ba3288900115ddca78900e5a276c16d10",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/dataset.schema.json": "43265be01aa77a562ca2dae77dd2b784c322c22352542fba72e0efe6db32c73d",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/events.schema.json": "8104667c036c2bcf9f5be809a22ab2a8127f0255b7efff4795e5c83d811efa35",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/quality.schema.json": "ca9ec1c7ff607c1f35be49480b8b02a1600a7e5fd994e7157fa3959ec5cec77e",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/resources.schema.json": "ad0f8ddb1d12bab44078e9c04cda7e25f7c69037c60ef00a6ebbcf85ab737cfb",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/seed.schema.json": "868c807d1206baddc848f790cb781174a8a0a5e58d3692aafc0089f2206b9fb6",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/state.schema.json": "57401df5d7a33d984dadfa9de9ff959fc702810b9a80a36e89f47b178fa3d06f",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/service.cjs": "26e15473cfc276486fc4dde9141388e017420f6b5a52167a382bb77d943cea3f",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/tests/business.test.cjs": "a0acf17845aa533481cf62490d961bb3930fba1f120566e55d868a448a4cc8fc",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/tests/cases.json": "43f1e251ab3875548de7584f2f90b86964f686158f781e749f0e2d3a2187b090",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/tools.json": "9028445cc960d4b601aee3dc54a35467fd2c89669d31cfb7fee48dd329689ca7",
+    "tasks/bill-buffer/environment/workspace/camp-desk/binding.json": "c316900f95204e9555251c6336f548b88c7dbcad2f33c5bad331f70b80b93142",
+    "tasks/bill-buffer/environment/workspace/camp-desk/policies.json": "c42e2cd9d179150d01da93933fb9014775ae1f719f1705d6ca659ab4bd6b7334",
+    "tasks/bill-buffer/environment/workspace/camp-desk/seed.json": "478cf0c1fbae2e0cab679c798d9cd5e7f34350b22de42abbd526c5793478d308",
+    "tasks/bill-buffer/environment/workspace/files/assets/base-allocation.txt": "1bc167652234be54e7d875202b6a732476a68694d6365f82fbd99e69a4f3c253",
+    "tasks/bill-buffer/environment/workspace/files/assets/capacity-terms.txt": "ee9ea0b826a4bf45209bb774b651ecf1b9721d00312e41e605579d9d583f4ccb",
+    "tasks/bill-buffer/environment/workspace/files/assets/cash-out.txt": "e3657194943a5f9d0791f64558cccf4c3b8ff4150fc4697c262f91b63315a964",
+    "tasks/bill-buffer/environment/workspace/files/assets/checkout.txt": "f14b0b96ec87799c72ade800328c0568bd534285f69c7a203dacb3d2c86d8337",
+    "tasks/bill-buffer/environment/workspace/files/assets/club-daybook.txt": "ed90fbb6ba18c69cdc597984badbd60864e7adf1280ab50ab46a69766d6cc02a",
+    "tasks/bill-buffer/environment/workspace/files/assets/cost-share.txt": "b9b324f3d9a977bb6daf7645f20ac8a783bfbb8845d89b39bb7f84ff450ae6c0",
+    "tasks/bill-buffer/environment/workspace/files/assets/friday-sheet.txt": "030727cbb4aabc50c3bb3fd87bee65a4d823fbbab1169b2d7491b5e9f5e64bb6",
+    "tasks/bill-buffer/environment/workspace/files/assets/invoice-list.txt": "965882a35c21a730d0e72593e818225e0c5aed38ea353059c642a09fa8bc5b0b",
+    "tasks/bill-buffer/environment/workspace/files/assets/last-term.txt": "38396bc9237c414b46ec481ca263d80115e7b2ae556e98e6a15e328497e6c194",
+    "tasks/bill-buffer/environment/workspace/files/assets/pool-refund.txt": "6fb12b12235e3fd6be648c9f0ed7d086089d6675a538edb8f81221ff6183b05d",
+    "tasks/bill-buffer/environment/workspace/files/assets/prior-receipts.txt": "07913724a73d76a4c343a012e8e947321461df30af7335c4f569ec3a6aa17025",
+    "tasks/bill-buffer/environment/workspace/files/assets/reissued-receipts.txt": "070f920aa8d3a81daf97704d6ad07c060da4cd91ed9e8ebc9d9f842f0acebb06",
+    "tasks/bill-buffer/environment/workspace/files/assets/return-terms.txt": "617eea5ee3c403f36be0d805f3afc240452b21b624800bce385f57c381bcd386",
+    "tasks/bill-buffer/environment/workspace/files/assets/scheduled-entries.txt": "12e60fc0c671c17b9871e192fbf06eaf5bbe09a8265283c89f7d6dc20010c7f1",
+    "tasks/bill-buffer/environment/workspace/files/assets/september-slips.txt": "ff920b16616b0bfcb77b619decdea5b43493dbd94f3e799ff3e20264bd9761c4",
+    "tasks/bill-buffer/environment/workspace/files/assets/shift-change.txt": "bd4e0869a4dcc4c30d368331c56e85183546d2d6926535acdb4939454e378466",
+    "tasks/bill-buffer/environment/workspace/files/assets/taxi-envelope.txt": "ad13663653d862c8f8f050123e2656d7f4ce9f4cf0b4e44af5e76d438bd657d9",
+    "tasks/bill-buffer/environment/workspace/files/assets/transfer-register.txt": "7f31926a6cdf4fcdbbe90f8fb49277118acce4b9fb9c0546c523d27859248551",
+    "tasks/bill-buffer/environment/workspace/files/assets/utility.txt": "5ba8985fd6cece61882fd797527c8cb10df407cd8e8554def573872ce5339bd7",
+    "tasks/bill-buffer/environment/workspace/files/binding.json": "f6339bf428bcb6e86451821718274b0f12ae7f9f5305c6f8f02d00a246405d04",
+    "tasks/bill-buffer/environment/workspace/files/catalog.json": "02de5728f40d95b055155248b5ac13b5d7c4b17859b8527cc2a602dcff4e2162",
+    "tasks/bill-buffer/environment/workspace/files/dataset.json": "5eeff5c463fde3e1905b678157abe83e25ad510ffa6c559b2d858f88d1ba232a",
+    "tasks/bill-buffer/environment/workspace/files/policies.json": "95489f4b053fbfdc33527fd03f133930f406df562f830d475c37d4c6fc409bfd",
+    "tasks/bill-buffer/environment/workspace/files/seed.json": "249ee8add00171a1edc59aaa2b077d820cb13082a6ffb41df52dc0575c1b2180",
+    "tasks/bill-buffer/environment/workspace/messages/binding.json": "c316900f95204e9555251c6336f548b88c7dbcad2f33c5bad331f70b80b93142",
+    "tasks/bill-buffer/environment/workspace/messages/policies.json": "5e7ba994a5b90c20786baad07a13a545e95ee360b297279088f22b736e8bb2a9",
+    "tasks/bill-buffer/environment/workspace/messages/seed.json": "2be4eee40db41bf9b8e22d9e8fbbb51b75331c5839039c6d2b88a16eee1775cd",
+    "tasks/bill-buffer/environment/workspace/meta.json": "9ce9321e433788c282faf46c192251d471369e785d97d292cd7c5d00c3ff1a28",
+    "tasks/bill-buffer/instruction.md": "d245379fa45808f013855aaac84f1d8eb7b773b735ee5b043d1cfe7d6b20daa0",
+    "tasks/bill-buffer/solution/plans.json": "c7cf0097f551e47c568f51c6616001ffe39ccf03741768430ed950b594c61099",
+    "tasks/bill-buffer/solution/reference.cjs": "99bb2a70468abc656441e4951ade3f364df373f2b9ab96dbf71e0733cbd621b4",
+    "tasks/bill-buffer/solution/solve.sh": "23fbb38c49c64662c7dd354cf1415850cf53b00dc8b31731816ad02d84c325de",
+    "tasks/bill-buffer/solution/variants.json": "d7e476d5cded1c71c4e1ec353a9538beb5b120655ef4950febaa2514e838aff7",
+    "tasks/bill-buffer/task.toml": "1d8139b45d15a3c0cba9d8c231a83216032bc98d9c6a4b7f76ba465421fc8118",
+    "tasks/bill-buffer/tests/delivery.cjs": "27521f207e5cfedc27df5ad8ba939aba2a8a4945e27c06a2f259f47746fc81ef",
+    "tasks/bill-buffer/tests/hints.md": "0ac8c568c0fd64f350e369259c35846350b6bf79d51bea5726a6a7b99f9194d8",
+    "tasks/bill-buffer/tests/rubrics.yaml": "d3e8bfc15d6e38e0947cc27c470d7045fed75cef3c343ccd54f3c6343a4cb7f4",
+    "tasks/bill-buffer/tests/test.sh": "0306b1c6c3ad6cbf66bab84221ab491173a9fdec9b5728ddbd2975a0ba4604b3",
+    "tasks/bill-buffer/tests/test_outcomes.cjs": "8d72b6757b617eedf09b6d57c9f35ef6ea4b2fe7e6f2484e7b460e894525b6ce"
+  },
+  "status": "development-candidate",
+  "accepted_task": false
+}

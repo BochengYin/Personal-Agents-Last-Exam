@@ -1,0 +1,16 @@
+{
+  "account_id": "messages-assistant",
+  "owner_person_id": "person-assistant",
+  "conversations": [
+    {
+      "id": "conv-noel",
+      "title": "Noel",
+      "participant_ids": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "archived": false
+    }
+  ],
+  "messages": []
+}

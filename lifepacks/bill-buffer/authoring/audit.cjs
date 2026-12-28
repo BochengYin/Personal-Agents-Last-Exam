@@ -1,0 +1,77 @@
+'use strict';
+// Read all public records through the agent's Files connection, then replay
+// the reference outbox under an explicitly denied recipient grant.
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const assert=require('node:assert/strict');
+const {createHash}=require('node:crypto');
+const [built,stateFile]=process.argv.slice(2);
+const root=path.resolve(built,'environment/pale');
+process.env.PALE_ROOT=root;
+const {Client}=require(path.join(root,'runtime/client.cjs'));
+const {deliver}=require('../tasks/bill-buffer/tests/delivery.cjs');
+const {grade}=require('../tasks/bill-buffer/tests/test_outcomes.cjs');
+const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'camp-audit-'));
+const registry=path.join(root,'apps.registry.json');
+const infra=new Client('files','infra','file-audit',tmp,'file-audit',{registry});
+const agent=new Client('files','agent','file-audit',tmp,'file-probe',{registry});
+const cutoff='2026-12-04T09:00:00+11:00';
+const zone='Australia/Sydney';
+const localDay=when=>{
+  const d=new Date(when);
+  assert(Number.isFinite(d.getTime()) && d.getTime()<Date.parse(cutoff));
+  return new Intl.DateTimeFormat('sv-SE',{timeZone:zone}).format(d);
+};
+async function run() {
+  await infra.initialize();
+  await agent.initialize();
+  const seed=read(path.join(built,'environment/pale-task/private/seed/files.json'));
+  const r=await infra.call('env.load_seed',{...seed,virtual_now:cutoff,request_id:'initial',
+    expected_version:(await infra.call('env.snapshot')).version});
+  assert.equal(r.status,'ready');
+  const list=await agent.call('files.list',{});
+  const files=list.items.filter(x=>x.kind==='file');
+  assert.equal(files.length,19);
+  const entries=new Map();
+  for (const f of files) {
+    const {file}=await agent.call('files.read',{id:f.id});
+    const bytes=Buffer.from(file.base64,'base64');
+    const expected=path.resolve(__dirname,'../tasks/bill-buffer/environment/workspace/files/assets',f.name);
+    assert(bytes.equals(fs.readFileSync(expected)));
+    const rows=bytes.toString('utf8').trimEnd().split('\n');
+    const records=[localDay(f.created_at)];
+    if (f.id==='file-transfer-register') {
+      for (const row of rows.slice(2,-1)) records.push(localDay(row.slice(0,10)+'T12:00:00+11:00'));
+    }
+    if (f.id==='file-club-daybook') {
+      let running=305;
+      for (const row of rows.slice(3)) {
+        const [day,,visits,fee,received,cost,deposit,after]=row.split(',');
+        assert.equal(+received,+visits*+fee);
+        running+=+received-cost-deposit;
+        assert.equal(running,+after);
+        records.push(localDay(day+'T12:00:00+11:00'));
+      }
+    }
+    entries.set(f.id,{sha256:createHash('sha256').update(bytes).digest('hex'),count:records.length,
+      days:[...new Set(records)].sort()});
+  }
+  const unique=[...new Set([...entries.values()].flatMap(x=>x.days))].sort();
+  const byMonth={};
+  for (const day of unique) byMonth[day.slice(0,7)]=(byMonth[day.slice(0,7)]||0)+1;
+  const state=read(stateFile);
+  const incoming=await deliver(state.apps.messages.data,{'conv-noel':['noel']},{denied:['noel']});
+  const denied=grade(state,read(path.join(built,'tests/rubrics.json')),incoming);
+  assert.equal(incoming.length,0); assert.equal(denied.score,85); assert(!denied.pass);
+  assert.equal(denied.expected.E1.points+denied.expected.E6.points,0);
+  const summary={zone,cutoff,source:'Files. Creation time plus transfer dates and daybook entry dates.',
+    exclusions:'Five folder objects and all post-opening events. Parsing errors fail the audit.',
+    record_count:[...entries.values()].reduce((n,x)=>n+x.count,0),distinct_dates:unique.length,
+    earliest:unique[0],latest:unique.at(-1),byMonth,files:Object.fromEntries(entries),
+    denied_grant:{outbox_count:state.apps.messages.data.messages.length,deliveries:0,score:denied.score,pass:denied.pass}};
+  console.log(JSON.stringify(summary,null,2));
+}
+run().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{
+  await Promise.allSettled([infra.close(),agent.close()]);
+  fs.rmSync(tmp,{recursive:true,force:true});
+});

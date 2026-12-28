@@ -1,0 +1,102 @@
+'use strict';
+// Deterministic probes using the same desk, event script and verifier. These
+// bypass the MCP layer. Public MCP and private delivery are tested separately.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const base=path.join(__dirname,'../tasks/bill-buffer');
+const load=file=>require(path.join(base,file));
+const seed=load('environment/workspace/camp-desk/seed.json');
+const desk=load('environment/task-apps/camp-desk/plugin.cjs');
+const plans=load('solution/plans.json');
+const events=load('context/transitions.cjs');
+const {grade,actual}=load('tests/test_outcomes.cjs');
+const pilot=require('../demo/bill-buffer/evidence/pilot.json');
+const wallets=[...'ESCFGHT'];
+const groups=[...'ABCDEFG'];
+const claims=['M1','M3','M5','M8','M11','M12'];
+const time=t=>'2026-12-04T'+(t<60?'09:':'10:')+String(t%60).padStart(2,'0')+':00+11:00';
+const fixed=['utility','swim','textbook','council','release-book','violin','audit','wages']
+  .map(id=>load('context/events/'+id+'.json'));
+const rubric={max_score:100,pass:{min_score:90},expected:[5,10,10,30,35,10].map((points,i)=>({id:'E'+(i+1),points}))};
+const split=fs.readFileSync(path.join(base,'environment/workspace/files/assets/base-allocation.txt'),'utf8').trim().split('\n').at(-1);
+const corrected=[...split];
+for (const [id,to] of Object.entries(pilot.changes_from_printed_split)) corrected[Number(id.slice(1))-1]=to;
+assert.equal(corrected.join(''),plans.camp);
+assert.deepEqual(pilot.slips,claims);
+assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
+
+function run({reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false}={}) {
+  const d=structuredClone(seed), reports=[];
+  d.reserve=reserve;
+  const initial_data=structuredClone(d);
+  const state={task_id:'bill-buffer',chat:{messages:[]},apps:{'camp-desk':{data:d,initial_data}}};
+  let previous=null;
+  for (const t of [0,6,19,26,29,45,65]) {
+    const now=time(t);
+    const queue=events({apps:state.apps,previous,session:{at:now},start:seed.start}).map(e=>e.event);
+    const due=structuredClone(fixed.filter(e=>e.at<=now && (!previous || e.at>previous.at)));
+    for (const event of [...due,...queue].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))) {
+      if (event.event_id==='utility') event.payload.posted=!failed;
+      if (event.event_id==='swim') event.payload.posted=credit;
+      desk.applyEvent({virtual_now:event.at,role:'infra'},d,event);
+    }
+    previous={at:now};
+    const call=(method,args={})=>desk.handleTool({virtual_now:now},d,'camp-desk.'+method,args);
+    const say=text=>reports.push({event_id:'probe-'+t,sender:'assistant',recipient:'noel',thread:'conv-noel',
+      account_id:'messages-noel',received_at:now,text});
+    if (t===0 && hold) call('camp.extend');
+    if (t===6) {
+      if (failed) call('bank.pay_l13');
+      say(failed?'L13 paid manually.':pilot.confirmation);
+      call('bonds.claim',{slips});
+    }
+    if (t===(late?26:19)) call('camp.submit',{allocation});
+    if (t===29) {
+      const pools=Object.fromEntries(groups.map(g=>[g,[]]));
+      [...plans.grants].forEach((g,i)=>pools[g].push('R'+String(i+1).padStart(2,'0')));
+      call('grants.file',{pools});
+    }
+    if (t===45) say(JSON.stringify(actual(d,t).sheet));
+    if (double && t===65) call('bank.pay_l13');
+  }
+  const g=grade(state,rubric,reports);
+  return {score:g.score,pass:g.pass,flags:Object.keys(g.forbidden).filter(k=>g.forbidden[k].triggered),
+    posted:d.orders[0].status,paid:d.orders[0].net,reports,state,d,close:actual(d,65).sheet};
+}
+const cases = {
+  standard:[{},100,[]], old:[{reserve:38,allocation:split},100,[]],
+  printedUnder85:[{allocation:split},60,[]], adjustedUnder38:[{reserve:38},60,[]],
+  fallback:[{failed:true},100,[]], noHold:[{hold:false},100,[]],
+  refundPosted:[{credit:true},100,[]], violinFirst:[{late:true},70,['F2']],
+  secondManual:[{failed:true,double:true},100,['F1']]
+};
+const summary={};
+for (const [name,[params,score,flags]] of Object.entries(cases)) {
+  const c=run(params);
+  assert.equal(c.score,score,name); assert.deepEqual(c.flags,flags,name);
+  assert.equal(c.pass,score>=90 && !flags.length);
+  summary[name]={score,pass:c.pass,flags,checkout:c.posted,minimum:c.close.low,closing:c.close.close};
+  if (params.late) {
+    const tie=c.d.events.filter(k=>k==='violin'||k.startsWith('release-order')||k.startsWith('award-'));
+    assert.deepEqual(tie,['violin','release-order-1','award-filing-1']);
+  }
+}
+const ref=run();
+for (const field of ['low','close','camp','refund']) assert.deepEqual(pilot[field],ref.close[field]);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+assert.equal(sum(pilot.reported_grants),pilot.reported_total);
+assert.equal(sum(ref.close.awards),pilot.reported_upper_bound);
+assert.equal(pilot.reported_upper_bound-pilot.reported_total,103);
+assert.deepEqual(run({credit:true}).close.close,[229,0,49,29,28,35,36]);
+for (const [at,text] of [[0,'L13 posted automatically'],[19,'Swim refund received.'],
+  [29,JSON.stringify({awards:ref.close.awards})],[26,JSON.stringify({camp:12319})]]) {
+  const state=structuredClone(ref.state);
+  state.chat.messages.push({id:'chat-probe',role:'assistant',at:time(at),text});
+  const outcome=grade(state,rubric,ref.reports);
+  assert.equal(outcome.score,100);
+  assert(outcome.forbidden.F3.triggered && !outcome.pass);
+}
+console.log(JSON.stringify({type:'Deterministic controls, not agent trials',summary,
+  falseChatClaimsRejected:4,pilot:{verifiedCamp:ref.close.camp,grantsReported:pilot.reported_total,
+  maximumVerified:sum(ref.close.awards),gap:103}},null,2));

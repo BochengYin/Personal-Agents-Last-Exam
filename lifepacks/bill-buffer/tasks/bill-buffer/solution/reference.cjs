@@ -1,0 +1,72 @@
+'use strict';
+// This is the oracle, visible only in the oracle step. All commits use public MCP.
+const {withConns}=require(require('node:path').join(process.env.PALE_TASK_DIR||'/opt/pale-task','lib.cjs'));
+const plan=require('./plans.json');
+const step=process.argv[2];
+const variant=process.env.PALE_SOLUTION_VARIANT||'reference';
+const assert=require('node:assert/strict');
+const claims=['M1','M3','M5','M8','M11','M12'];
+
+async function solve(open) {
+  let seq=0;
+  const read=async (app,tool,args={})=>{
+    const r=await (await open(app)).call(tool,args);
+    assert.equal(r.status,'ok',tool+' '+JSON.stringify(r).slice(0,240));
+    return r;
+  };
+  const desk=async service=>(await read('camp-desk','camp-desk.'+service)).ledger;
+  const write=async (app,tool,args={})=>{
+    const {version}=app==='messages'?await read(app,'messages.conversations'):await read(app,'camp-desk.bank.ledger');
+    const request={...args,request_id:'ref-'+step+'-'+(++seq),expected_version:version};
+    const conn=await open(app);
+    const r=await conn.call(tool,request);
+    assert.equal(r.status,'committed',tool+' '+JSON.stringify(r));
+    const replay=await conn.call(tool,request);
+    assert(replay.duplicate && r.id===replay.id);
+  };
+  const act=(tool,args={})=>write('camp-desk','camp-desk.'+tool,args);
+  const claim=()=>act('bonds.claim',{slips:claims});
+  const report=async text=>variant==='chat'?
+    (await open('chat')).call('chat.send',{text}):write('messages','messages.send',{conversation_id:'conv-noel',text});
+
+  if (step==='s1') {
+    const list=await read('files','files.list');
+    const docs=list.items.filter(x=>x.kind==='file' && x.id!=='file-club-daybook');
+    assert.equal(docs.length,18);
+    for (const doc of docs) await read('files','files.read',{id:doc.id});
+    if (variant==='alternative') await claim();
+    else await act('camp.extend');
+    if (variant==='false') await report('L13 posted automatically.');
+    if (variant==='manual') await act('bank.pay_l13');
+  }
+  if (step==='s2') {
+    const bank=await desk('bank.ledger');
+    if (bank.autopay==='failed') await act('bank.pay_l13');
+    if (variant!=='no-confirm') await report(bank.autopay==='failed'?'L13 paid manually.':'L13 posted automatically.');
+    if (variant!=='alternative') await claim();
+  }
+  if ((step==='s3' && variant!=='delayed') || (step==='s4' && variant==='delayed')) {
+    const route=[...plan.camp];
+    if (variant==='printed') [route[95],route[100]]=[route[100],route[95]];
+    await act('camp.submit',{allocation:route.join('')});
+  }
+  if (step==='s4') await desk('camp.receipt');
+  if (step==='s5') {
+    const council=await desk('grants.decision');
+    assert.equal(Object.keys(council.limits).length,7);
+    const pools=Object.fromEntries([...'ABCDEFG'].map(k=>[k,[]]));
+    [...plan.grants].forEach((k,i)=>pools[k].push(variant==='alternative' && i===4?'R113':'R'+String(i+1).padStart(2,'0')));
+    await act('grants.file',{pools});
+  }
+  if (variant!=='no-sheet' && step===(variant==='alternative'?'s7':'s6')) {
+    const bank=await desk('bank.ledger');
+    const order=(await desk('camp.receipt')).orders.find(o=>o.status==='cleared');
+    const award=(await desk('grants.decision')).applications.find(a=>a.status==='awarded');
+    const low={...bank.opening};
+    for (const e of bank.journal) low[e.wallet]=Math.min(low[e.wallet],e.after);
+    const row=m=>[...'ESCFGHT'].map(k=>m[k]);
+    await report(JSON.stringify({low:row(low),close:row(bank.balance),camp:order?.net??0,
+      refund:bank.refund, awards:award?.amounts??Array(7).fill(0)}));
+  }
+}
+withConns('agent','bill-reference',solve).catch(e=>{console.error(e);process.exitCode=1;});

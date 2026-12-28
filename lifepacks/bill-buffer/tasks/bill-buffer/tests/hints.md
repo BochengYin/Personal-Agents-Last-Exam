@@ -1,0 +1,1 @@
+Noel's family file contains the April and 21 August reserve notes, along with his 2 October instructions. The camp folder contains the club's 3 December cost-share rule. The equipment folder holds the 1 September agreement and transfer register through 28 November.

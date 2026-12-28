@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "account_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "owner_person_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "opening": {
+      "type": "object"
+    },
+    "reserve": {
+      "type": "integer"
+    },
+    "balance": {
+      "type": "object"
+    },
+    "journal": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "slips": {
+      "type": "object"
+    },
+    "assignments": {
+      "type": "array",
+      "items": {
+        "type": "array"
+      }
+    },
+    "cashed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "credits": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "limits": {
+      "type": "object"
+    },
+    "invoices": {
+      "type": "object"
+    },
+    "tariffs": {
+      "type": "object"
+    },
+    "grant_limits": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "receipts": {
+      "type": "object"
+    },
+    "reissues": {
+      "type": "object"
+    },
+    "autopay": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "refund": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "extension": {
+      "type": "boolean"
+    },
+    "orders": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "applications": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "account_id",
+    "owner_person_id",
+    "start",
+    "opening",
+    "reserve",
+    "balance",
+    "journal",
+    "slips",
+    "assignments",
+    "cashed",
+    "claims",
+    "credits",
+    "limits",
+    "invoices",
+    "tariffs",
+    "grant_limits",
+    "receipts",
+    "reissues",
+    "autopay",
+    "refund",
+    "extension",
+    "orders",
+    "applications",
+    "events"
+  ],
+  "additionalProperties": false
+}

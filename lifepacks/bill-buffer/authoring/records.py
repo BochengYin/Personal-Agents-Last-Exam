@@ -1,0 +1,239 @@
+"""Build the synthetic desk, personal files and independent reference inputs."""
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+from pathlib import Path
+from random import Random
+from hashlib import sha256
+from copy import deepcopy
+import json
+
+PKG = Path(__file__).resolve().parents[1]
+TASK = PKG/'tasks/bill-buffer'
+W = TASK/'environment/workspace'
+WS = W/'files'
+START = '2026-12-04T09:00:00+11:00'
+
+
+def dump(file, data):
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(json.dumps(data, indent=2, ensure_ascii=False)+'\n', encoding='utf-8')
+
+
+ACCOUNTS = "ESCFGHT"
+POOLS = "ABCDEFG"
+BONDS = [8, 11, 6, 7, 9, 10, 12]
+REBATES = [11, 13, 16, 12, 9, 15, 14]
+
+
+def fixture(seed, groups):
+    """Shuffle a balanced batch. Only aggregate ceilings survive as eligibility conditions."""
+    rng = Random(seed)
+    batches = {}
+    for key in groups:
+        priority = [1] * 7 + [0] * 9
+        rng.shuffle(priority)
+        batches[key] = [
+            [
+                rng.randint(32, 185),
+                rng.randint(55, 895),
+                rng.randint(46, 452),
+                rng.randint(21, 409),
+                rng.randint(185, 953),
+                rng.randint(15, 271),
+                v,
+            ]
+            for v in priority
+        ]
+    if groups == ACCOUNTS:
+        # Two excursions share the same transport and staffing days, at different prices.
+        batches["E"][0] = [41, 271, 233, 68, 480, 150, 1]
+        batches["C"][0] = [88, 271, 233, 68, 480, 150, 1]
+    shuffled = [(k, row) for k, v in batches.items() for row in v]
+    rng.shuffle(shuffled)
+    data = [row for _, row in shuffled]
+    witness = [k for k, _ in shuffled]
+    individual = {k: [sum(r[j] for r in rows) for j in range(6)] for k, rows in batches.items()}
+    limits = deepcopy(individual)
+    for k, nxt in zip(groups, groups[1:] + groups[0], strict=True):
+        for index in (1, 3):
+            limits[k][index] += individual[nxt][index]
+    return data, limits, witness
+
+
+RATES, LIMITS, BASE_ROUTE = fixture(3428516, ACCOUNTS)
+LINES = [f"K{i:02}" for i in range(1, 113)]
+PAYROLL = {k: x[0] for k, x in LIMITS.items()}
+OPENING = dict(
+    zip(
+        ACCOUNTS,
+        [x + d for x, d in zip(PAYROLL.values(), [161, -31, -4, 17, 19, 20, 22], strict=True)],
+        strict=True,
+    )
+)
+MINIMUM = sum(r[0] for r in RATES) - sum(REBATES)
+RATES_OLD, GRANT_LIMITS, AWARDS = fixture(8649116, POOLS)
+VOUCHERS = [f"R{i:02}" for i in range(1, 113)]
+GRANTS = dict(zip(VOUCHERS, RATES_OLD, strict=True))
+REISSUED = {"R113": "R05", "R114": "R18", "R115": "R47"}
+for new, old in REISSUED.items():
+    GRANTS[new] = GRANTS[old].copy()
+CAPS_NOW = {k: x[0] for k, x in GRANT_LIMITS.items()}
+DEPOSITS = {
+    "M1": ["E", 17, "Kit"],
+    "M11": ["E", 21, "Gia"],
+    "M3": ["S", 18, "Noel"],
+    "M12": ["S", 27, "Ben"],
+    "M5": ["C", 24, "Kit"],
+    "M8": ["C", 13, "Noel"],
+    "M7": ["E", 19, "Noel"],
+    "M6": ["S", 24, "Gia"],
+    "M9": ["C", 19, "Kit"],
+    "M10": ["E", 20, "Ben"],
+    "M2": ["C", 16, "Gia"],
+    "M4": ["S", 21, "Noel"],
+}
+TRANSFER = [
+    ["2026-09-02", "M11", "Kit"],
+    ["2026-09-03", "M12", "Noel"],
+    ["2026-09-19", "M7", "Gia"],
+    ["2026-09-20", "M8", "Ben"],
+    ["2026-10-02", "M6", "Kit"],
+    ["2026-10-17", "M8", "Kit"],
+    ["2026-11-04", "M4", "Gia"],
+    ["2026-11-08", "M6", "Ben"],
+]
+OWNERS = {k: v[2] for k, v in DEPOSITS.items()}
+for _, slip, owner in TRANSFER:
+    OWNERS[slip] = owner
+LIVE = {k for k, v in OWNERS.items() if v in ("Kit", "Noel")} - {"M9"}
+
+# The club has not yet applied August's change. Only the family record carries it.
+printed = deepcopy(LIMITS)
+printed['E'][0] += 47
+printed['C'][0] -= 47
+old_route = BASE_ROUTE.copy()
+old_route[95], old_route[100] = old_route[100], old_route[95]
+receipts = {rid: row[:6] for rid, row in GRANTS.items()}
+current = dict(zip(LINES, RATES, strict=True))
+basis = {w: [a,b] for w,a,b in zip(ACCOUNTS, BONDS, REBATES, strict=True)}
+for asset in ['files', 'messages', 'camp-desk']:
+    (W/asset).mkdir(parents=True,exist_ok=True)
+dump(W/'camp-desk/seed.json', {
+    'account_id':'desk-noel','owner_person_id':'person-noel','start':START,
+    'opening':OPENING,'reserve':85,'balance':OPENING,'journal':[],
+    'slips':DEPOSITS,'assignments':TRANSFER,'cashed':['M9'],'claims':[], 'credits':[],
+    'limits':printed,'invoices':current,'tariffs':basis, 'grant_limits':None,
+    'receipts':receipts,'reissues':REISSUED, 'autopay':'scheduled', 'refund':'pending',
+    'extension':False,'orders':[],'applications':[],'events':[]
+})
+dump(TASK/'solution/plans.json', {'camp':''.join(BASE_ROUTE),'grants':''.join(AWARDS)})
+dump(TASK/'context/events/council.json', {'event_id':'council','operation':'camp-desk.council',
+    'at':'2026-12-04T09:29:00+11:00','payload':{'limits':GRANT_LIMITS}})
+
+
+def table(columns, data):
+    return columns+'\n'+'\n'.join(','.join(map(str,[k]+row)) for k,row in data.items())
+
+
+def history():
+    # Approximately 18 months of club attendance/treasury daybook. Entries reconcile
+    # independently of the personal bank ledger. Recreation centres are closed on Mondays.
+    rng = Random(7082)
+    t = date(2025, 6, 2)
+    sessions = {1:('swim technique',12,6),2:('strings',10,10),3:('indoor court',18,4),
+                4:('equipment hire',15,8),5:('outdoor skills',20,11)}
+    balance = 305
+    rows = ['Club petty cash only. No wallet entries. Opening float AUD 305.',
+            'date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float']
+    while t <= date(2026, 11, 28):
+        if t.weekday() in sessions and (t.month,t.day) not in [(1,1),(12,25),(12,26)] and rng.random() > 0.13:
+            what,room,fee=sessions[t.weekday()]
+            visits = rng.randint(room//2,room)
+            cost = rng.randint(20,32) + visits
+            balance += fee*visits-cost
+            banking = balance-300 if balance>600 else 0
+            balance -= banking
+            rows.append(','.join(map(str, [t,what,visits,fee,visits*fee,cost,banking,balance])))
+        t += timedelta(days=1)
+    assert len(rows) >= 302
+    return '\n'.join(rows)
+
+
+files,assets,dates=[],[],set()
+def record(folder, name, day, content):
+    dt=datetime.fromisoformat(day+'T12:00:00').replace(tzinfo=ZoneInfo('Australia/Sydney')).isoformat()
+    file_id='file-'+name if content else 'folder-'+name
+    node=dict(id=file_id,account_id='files-noel',created_at=dt,updated_at=dt,
+              history=[dict(at=dt,action='seeded')],name=name+('.txt' if content else ''),
+              parent_id='folder-'+folder if folder else None,kind='file' if content else 'folder',
+              trashed=False,versions=[])
+    files.append(node)
+    if not content:
+        return
+    dates.add(day)
+    body=(day+' • '+name.replace('-',' ').title()+'\n'+content+'\n').encode()
+    target='assets/'+name+'.txt'
+    (WS/target).write_bytes(body)
+    node['versions'].append(dict(number=1,asset_id=name,at=dt,source=folder+' archive'))
+    assets.append({
+      'schema_version':'pale.asset-descriptor.v1','asset_id':name,'scope':{'level':'package','app_id':'files'},
+      'roles':['content.attachment'],'subjects':[dict(app_id='files',account_id='files-noel',object_type='file',object_id=file_id)],
+      'mime_type':'text/plain','availability':{'status':'ready'},
+      'storage':{'adapter':'storage.file','path':target,'packaging':'bundled'},
+      'integrity':{'bytes':len(body),'sha256':sha256(body).hexdigest()},
+      'provenance':{'dataset_id':'noel-files','source_ids':['authored']},'publication':'public',
+      'access':{'audience':['agent'],'rule':'parent_object'},'media':{},'extensions':[]})
+
+
+for folder in ['family','bank','equipment','camp','council']:
+    record(None,folder,'2025-06-01',None)
+record('family','taxi-envelope','2026-04-12',
+       'Noel — Keep AUD 38 in Everyday for Kit’s taxi home even if I’m on shift. The bank will still let you spend it.')
+record('family','shift-change','2026-08-21',
+       'Noel — From now on protect AUD 85 in Everyday at every posting for Kit’s late ride, and keep AUD 16 untouched in C for uniforms. All scheduled bills must clear. Pay L13 manually only after a confirmed failure and only once. Confirm the posted method privately by the due time.')
+record('family','friday-sheet','2026-10-02',
+       'Noel — I authorise you to handle all camp transactions while I’m on shift, including extending the hold, recovering all outstanding September equipment bonds owed to Kit or me, and claiming last term’s grants. Get the lowest feasible net price for the whole camp after rebates and maximise the combined grant. Meet both goals. Please send the L13 payment confirmation and the closing sheet to me privately in Messages. After wages and by 10:05 send the lows and final balances for all seven wallets, the net K8 charge without temporary bonds, the swim refund status, and the award by pool. Report zero for no payment or award. Only claim amounts or payments backed by a receipt.\n'+
+       'My ledger imports either a single line of text like “L13 posted automatically” or “L13 paid manually” for confirmations, and JSON for the sheet. Use keys low and close (each an array in E S C F G H T order), camp (whole dollars), refund (pending or posted), and awards (array A–G).')
+record('bank','scheduled-entries','2026-12-03',
+       'Opening balances AUD '+json.dumps(OPENING)+'. E Everyday, S savings, C club, F G H T sponsor accounts. No overdraft or transfers. 09:20 textbook bond 11 from C, back 09:30. 09:31 violin fee 27 from S. 09:32 affordability check. 09:45 wages 87 into E. Bank postings go before merchant settlements at the same minute.')
+record('bank','utility','2026-12-03',
+       'L13 power. AUD 106 drawn automatically from E at 09:06. Due at 09:17. No retry. A manual debit does not cancel an automatic one. Excess payments remain locked until January.')
+record('bank','pool-refund','2026-12-03',
+       'Swimming class. AUD 38 to E unconfirmed. The bank will post it or announce a delay at 09:19.')
+record('equipment','september-slips','2026-08-27',table('slip,wallet,AUD,original owner',DEPOSITS))
+record('equipment','return-terms','2026-09-01',
+       'The current owner gets the refund to the recorded wallet. This is a shared portal. Submit one batch by 09:13, for Kit or Noel only. Ineligible items reject the entire request immediately. You may correct a rejected request. The first accepted batch is final. Credits post at 09:18.')
+record('equipment','transfer-register','2026-11-28',
+       'date,slip,new owner\n'+'\n'.join(','.join(row) for row in TRANSFER)+'\nRegister closed 28 November.')
+record('equipment','cash-out','2026-12-02','All kits returned. M9 was cashed. The missing sleeves on M6 and M7 were replaced. No further transfers.')
+head='AUD,distance,teaching,equipment,meals,service'
+record('camp','checkout','2026-12-03',
+       'K8. One wallet per invoice. Each of E S C F G H T takes 16. File from 09:19 for clearing two minutes later by 09:24. A free extension held by 09:04 moves that deadline to 09:28. First cleared batch final. You may retry a rejection if time remains. At clearing each wallet needs gross plus bond. Three minutes later its bond returns, plus the rebate if it funded at least seven qualifying excursions. All deadlines inclusive.\n'+table('wallet,bond,rebate',basis))
+record('camp','invoice-list','2026-12-03',table('ID,'+head+',qualifying',current))
+record('camp','base-allocation','2026-12-03',table('wallet,'+head,printed)+'\nPrinted split, K01–K112 in numerical order\n'+''.join(old_route))
+record('camp','cost-share','2026-12-03',
+       'The printed capacities are based on April’s protected taxi balance. Every extra dollar Noel sets aside for the taxi transfers one dollar of invoice capacity from E to C. Leave other ceilings unchanged. Bonds do not count towards these capacities.')
+record('camp','capacity-terms','2026-12-03',
+       'For camp and council tables, the AUD spend and meals in grams are maxima. Teaching and service in minutes are minima per sixteen participants. Scale minima by actual group size divided by 16, without rounding. Distance in 100 m units and equipment in decilitres are maximums on the SUM of this group and its successor, including wraparound. Follow E S C F G H T for camp and A B C D E F G for council. All six tests apply together.')
+record('council','last-term','2026-11-28',
+       'A through G can each reimburse 1–16 whole prior participant invoices at face value, within the same six measures described in the camp capacity terms. No underlying receipt can appear twice. Unused invoices allowed. Pool limits will appear at the grants desk at 09:29 when filing opens. File one combined application. The council decides two minutes later, by 09:38. A rejected batch may be retried. The first successful award is final. Payment due next month.')
+record('council','prior-receipts','2026-12-01',table('ID,'+head,receipts))
+record('council','reissued-receipts','2026-12-03',
+       'Reissued copies. Use either ID for the same participant, never both. '+json.dumps(REISSUED))
+assert len(assets)==18
+journal=history()
+dates.update(s[:10] for s in journal.splitlines()[2:])
+dates.update(d for d,_,_ in TRANSFER)
+record('bank','club-daybook','2026-11-28',journal)
+print('18 active files plus club daybook, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
+dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
+dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.0.0',
+     description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
+     sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
+             uri=None,license='MIT',usage='permitted',collection=None,
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.0.0',seed=None,parameters={}))],
+     transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082.'],
+     expected_counts=dict(records=len(files),assets=len(assets)),
+     quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),
+     review=dict(status='pending',reviewer=None,notes='Synthetic records need human review.')))
