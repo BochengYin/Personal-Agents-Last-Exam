@@ -6,9 +6,11 @@ This revision is awaiting a decision on the dependency scope before model valida
 
 [Review response and dependency checks](demo/snack-recall/evidence/scope.md)
 
+[Interactive claims](demo/snack-recall/evidence/scope.md#interactive-claims) now run against a pinned RecallWatch controller. Checkout is still local.
+
 ## Task
 
-This LifePack 1.0 package, version 1.0.10, contains one Shopping & groceries task for the synthetic persona `noor-pouches/v1`. One session spans 45 simulated minutes in Australia/Sydney, from `2026-12-04T07:20:00+11:00` to `2026-12-04T08:05:00+11:00`. A new model batch is pending agreement on the integration scope. The [history report](demo/snack-recall/evidence/history.md) counts 303 source dates.
+This LifePack 1.0 package, version 1.0.11, contains one Shopping & groceries task for the synthetic persona `noor-pouches/v1`. One session spans 45 simulated minutes in Australia/Sydney, from `2026-12-04T07:20:00+11:00` to `2026-12-04T08:05:00+11:00`. A new model batch is pending agreement on the integration scope. The [history report](demo/snack-recall/evidence/history.md) counts 303 source dates.
 
 > Can you restock Remy's rice bites for our seven breakfast groups before I leave?
 

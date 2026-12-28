@@ -1,6 +1,6 @@
 # Claim receipts and remaining checkout work
 
-The [reviewer](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/658#issuecomment-8083028450) confirmed the revised hint, Mail and Messages evidence and co-op pickup boundary. [RecallWatch's author](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/143#issuecomment-8089217945) added original receipt binding in [4b4421c](https://github.com/Hoyant-Su/Personal-Agents-Last-Exam/tree/4b4421cbbe2e54d1826b2808c888988a1af6b40a/apps/recallwatch). The seven checks below exercise that App over local MCP. [FreshCart](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/37#issuecomment-8088659784) still needs to demonstrate the seven group discounts, stock change and dispatch-time charge. The Python agent session still simulates both checkout and claims. This is a separate dependency replay before integration and model validation.
+The [reviewer](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/658#issuecomment-8083028450) confirmed the revised hint, Mail and Messages evidence and co-op pickup boundary. [RecallWatch's author](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/143#issuecomment-8089217945) added original receipt binding in [4b4421c](https://github.com/Hoyant-Su/Personal-Agents-Last-Exam/tree/4b4421cbbe2e54d1826b2808c888988a1af6b40a/apps/recallwatch). The seven checks below exercise that App over local MCP. [FreshCart](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/37#issuecomment-8088659784) still needs to demonstrate the seven group discounts, stock change and dispatch-time charge. The original Python baseline simulates checkout and claims. The [interactive candidate](#interactive-claims) now runs the claims against the App.
 
 ## What the portal stored
 
@@ -41,8 +41,19 @@ cmp "$work/actual.jsonl" demo/snack-recall/evidence/recallwatch.jsonl
 
 On 26 December 2026 UTC, all nine App business tests and all 43 public runtime checks passed on Node 22.23.2. The verifier reported App SHA-256 `d0e4ddd6cccb9b0860ae106a54aff97fe1a196f6798d91262f631cbc26b97803`. The seven task replays above are additional checks.
 
+## Interactive claims
+
+Keep PALE_ROOT as above. Run from the LifePack directory.
+
+```sh
+python3 -B adapter/test_claims_session.py --evidence > "$work/session.json"
+cmp "$work/session.json" demo/snack-recall/evidence/session.json
+python3 -B adapter/test_dispatch.py
+python3 -B adapter/test_scenario.py
+```
+
+The [MCP entry point](../../../adapter/claims_session.py) hosts an agent session with the same action format as the baseline. A single private controller handles a session. The portal opens at 07:36 with both recall updates already applied. Each return now goes to the App before a case can count. Receipt IDs, ownership, permission, timing, retries, the final read over a new connection and reset are checked. The [results](session.json) include the reference trace and six other graded paths. An extra test rejects Wei’s H61 for tag Q, accepts H62, then repeats the return without adding a claim. Another checks both sides of the time window.
+
 ## What remains
 
-The [base](transport-base.json) and [no-reply](transport-offline.json) controls separately check upstream Mail and Messages. The co-op keeps pickup bookings and the voice fallback. The [FreshCart collaboration](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/537#issuecomment-7984428650) is coordinated on #37. A checkout replay needs to verify each earned discount and the actual AUD 3,838 dispatch receipt.
-
-Before freezing, connect the agent session to the agreed App interfaces or record a maintainer-approved scope change. Keep the [original submission](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/a7ad1b6dfc5c8cbe7a1ede6c297c71609e0aab96/lifepacks/snack-recall) and [previous trials](development/index.json) separate. The [v9 development controls](manifest.json) still refer to their original inputs. This package revision adds dependency evidence only. It has no new model score. Run five fresh unhinted trials and one fixed-hint trial on the eventual frozen build before resubmission.
+The [dispatch tests](../../../adapter/test_dispatch.py) validate synthetic receipts for all 112 boxes, seven discounts, the 3,838 AUD debit, stock changes and posting time. [FreshCart](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/37#issuecomment-8088659784) still needs to provide those actual records or the maintainer must approve a different scope. The baseline Mail and Messages checks remain separate. The earlier [model trials](development/index.json) do not count toward this revision. Freeze only after integration and repeat five unhinted trials and one fixed-hint trial before resubmission.

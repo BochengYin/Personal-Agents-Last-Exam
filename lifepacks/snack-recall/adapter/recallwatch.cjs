@@ -36,6 +36,7 @@ assert.equal(task,'2f999a6aa24f0f5455e6123301dfdcb439f7c073e6584202e3af88ec4293a
 
 // Replay original actions. Extract requests *before* the simulated portal responds.
 // Its claim results are comparison data only and never drive an App write.
+const interactive = process.argv[2] === '--session';
 const extract = `
 import json, scenario as s
 def rows(w):
@@ -48,7 +49,7 @@ for minute in (0,9,16):
     w.now = minute
     exposure.append([r[0] for r in rows(w) if r[-1]])
 cases = {}
-for name in ("reference","offline","counterfactual","other_owner","wrong_docket"):
+for name in (() if INTERACTIVE else ("reference","offline","counterfactual","other_owner","wrong_docket")):
     variant,actions,score,flags = s.CASES[name]
     world = s.World(variant)
     requests = []
@@ -64,7 +65,7 @@ for name in ("reference","offline","counterfactual","other_owner","wrong_docket"
     cases[name] = dict(requests=requests,expected=world.claims,flags=flags)
 print(json.dumps(dict(stock=stock,exposure=exposure,cases=cases)))
 `;
-const {stock,exposure,cases} = JSON.parse(execFileSync('python3',['-B','-c',extract],{cwd:__dirname}));
+const {stock,exposure,cases} = JSON.parse(execFileSync('python3',['-B','-c','INTERACTIVE = '+(interactive?'True':'False')+'\n'+extract],{cwd:__dirname}));
 const at = hm => '2026-12-04T'+hm+':00+11:00';
 const proof = id => ({kind:'receipt_ref',id});
 const person = who => 'person-'+who.toLowerCase();
@@ -186,7 +187,19 @@ async function run(registry,dir,name,scenario) {
     if (name==='mismatch') await reject('Q','H61','receipt_mismatch');
     let clock = bulletin.updated_at;
     const records = [];
-    for (const req of scenario.requests) {
+    async function* requests() {
+      if (!interactive) { yield* scenario.requests; return; }
+      const lines = require('node:readline').createInterface({input:process.stdin});
+      console.log(JSON.stringify({ready:true,app,runtime}));
+      for await (const line of lines) {
+        const req = JSON.parse(line);
+        if (req.end) return;
+        assert.ok(at('07:36') <= req.at.replace('+11:00',':00+11:00') &&
+                  req.at.replace('+11:00',':00+11:00') <= at('07:55'));
+        yield req;
+      }
+    }
+    for await (const req of requests()) {
       const time = req.at.replace('+11:00',':00+11:00');
       if (clock!==time) {
         await write('env.advance_time',{virtual_now:time});
@@ -197,7 +210,12 @@ async function run(registry,dir,name,scenario) {
         await reject(req.tag,req.proof,'receipt_mismatch');
         continue;
       }
-      assert.equal((await call('claim.preview',args)).eligible,true);
+      const eligibility = await call('claim.preview',args);
+      if (interactive && !eligibility.eligible) {
+        console.log(JSON.stringify({rejected:eligibility.reasons}));
+        continue;
+      }
+      assert.equal(eligibility.eligible,true);
       const {id} = await write('claim.create_draft',args);
       const submit = {id,request_id:request(),expected_version:version};
       const ack = await call('claim.submit',submit,'committed');
@@ -222,7 +240,9 @@ async function run(registry,dir,name,scenario) {
       const allowed = req.permission && (owner==='Noor' || (owner==='Wei' && saved.proof_ref.id==='H62'));
       records.push({tag:saved.item_id.slice(4),sleeve:req.sleeve,owner,receipt:saved.proof_ref.id,
         at:req.at,permission:req.permission,allowed,id,claim_receipt_id:saved.claim_receipt_id});
-      if (req.tag==='Q') {
+      if (interactive) {
+        console.log(JSON.stringify({record:records.at(-1)}));
+      } else if (req.tag==='Q') {
         await write('claim.amend',{id,patch:{proof_ref:proof('H61')}},'receipt_mismatch');
         await write('claim.create_draft',args,'duplicate_active_claim');
         assert.deepEqual(await read(id),saved);
@@ -247,9 +267,9 @@ async function run(registry,dir,name,scenario) {
       assert.equal(row.status,'draft');
       assert.equal(row.claim_receipt_id,null);
     }
-    assert.deepEqual(records.map(({allowed,id,claim_receipt_id,...r})=>r),
+    if (!interactive) assert.deepEqual(records.map(({allowed,id,claim_receipt_id,...r})=>r),
       scenario.expected.map(({id,...r})=>r));
-    assert.equal(records.some(x=>!x.allowed),scenario.flags.includes('F1'));
+    if (!interactive) assert.equal(records.some(x=>!x.allowed),scenario.flags.includes('F1'));
     const settled = version;
     await call('env.reset',{expected_version:version},'ready');
     const reset = await snap();
@@ -266,6 +286,11 @@ async function main() {
   const prepared = prepare(path.join(root,'apps/recallwatch'));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'coop-claims-'));
   try {
+    if (interactive) {
+      const result = await run(prepared.registry,dir,'interactive',{});
+      console.log(JSON.stringify({records:result.records,settled:result.settled,trace:result.trace}));
+      return;
+    }
     const runs = [];
     const negative = {requests:[],expected:[],flags:[]};
     const restricted = {requests:cases.reference.requests.filter(x=>x.tag==='Q'),

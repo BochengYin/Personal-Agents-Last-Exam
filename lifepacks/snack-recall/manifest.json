@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "snack-recall",
-  "package_version": "1.0.10",
+  "package_version": "1.0.11",
   "tasks": [
     {
       "id": "snack-recall",
@@ -22,7 +22,11 @@
         "pale-integration",
         "node",
         "claims-runtime",
-        "recallwatch"
+        "recallwatch",
+        "lifepack-harbor-steps",
+        "pale-runtime",
+        "pale-apps",
+        "claims-session"
       ]
     }
   ],
@@ -90,17 +94,74 @@
       "version": "1.0.0",
       "revision": "4b4421cbbe2e54d1826b2808c888988a1af6b40a",
       "source": "https://github.com/Hoyant-Su/Personal-Agents-Last-Exam/tree/4b4421cbbe2e54d1826b2808c888988a1af6b40a/apps/recallwatch"
+    },
+    {
+      "id": "lifepack-harbor-steps",
+      "kind": "integration-test",
+      "version": "0.2.1",
+      "revision": "43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "content_snapshot": {
+        "algorithm": "sha256",
+        "roots": [
+          "scripts/lifepack"
+        ],
+        "sha256": "e8fda4741d32c359aaa4a5698279790f3e6f1c3e7d7e696ded5d2b766317033c"
+      }
+    },
+    {
+      "id": "pale-runtime",
+      "kind": "integration-test",
+      "version": "1.6.0",
+      "revision": "43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "content_snapshot": {
+        "algorithm": "sha256",
+        "roots": [
+          "runtime",
+          "package.json",
+          "LICENSE"
+        ],
+        "sha256": "10016b646e40ccf91983dbb827c859270ee5d9e89d469533c52ba40087f9e142"
+      }
+    },
+    {
+      "id": "pale-apps",
+      "kind": "integration-test",
+      "version": "1.6.0",
+      "revision": "43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
+      "content_snapshot": {
+        "algorithm": "sha256",
+        "roots": [
+          "apps",
+          "examples/apps",
+          "apps.registry.json",
+          "examples/registry.json"
+        ],
+        "sha256": "152865de0866ca9faa6af8c4d252a3ae7d09af51e1a3c468dc3838badac95455"
+      }
+    },
+    {
+      "id": "claims-session",
+      "kind": "runner",
+      "version": "1.0.11",
+      "source": "adapter/claims_session.py",
+      "revision": "1480b331e0162ec1ff3b3625d715790891658e16ef07df19ecde51b75d26ddaf"
     }
   ],
   "files": {
-    "README.md": "98db2e6b1604f37404c2629551785ea808312c0d226ffb00e6f0eaffbaa5dbe8",
+    "README.md": "7ad93fe0bafda4d620de88c1fc3ce92150c4e241b6e75621c8474f27d6bf42a4",
     "adapter/SCENARIO.md": "9f39c46b2235ce6d74c7a71c47f9cf2ecfc597869b02389296e716cc36f43245",
     "adapter/check_harbor.py": "ef6f631b45dfba95effd0c42c7605e008ac9629cee0f9c0ea215198c3acaf9d5",
+    "adapter/claims_session.py": "1480b331e0162ec1ff3b3625d715790891658e16ef07df19ecde51b75d26ddaf",
     "adapter/controls.py": "60df876c3ebe170a629858aa941308e58048452e9e10a3131329d962184acfd0",
     "adapter/episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
     "adapter/prepare_harbor.py": "7d1529d46df860e103b964cf2eb92c8468922b1b3559c055b5f3761baca60b84",
-    "adapter/recallwatch.cjs": "baa6d3a13aed64908f1d673c0f38583434a0d46ea756a217f05646aeeaf48c84",
+    "adapter/recallwatch.cjs": "7bc5bc3a32dcfeb31b4bb2b1ac818b14155c3c98f1140c1e319cd5b8586aba25",
     "adapter/scenario.py": "2f999a6aa24f0f5455e6123301dfdcb439f7c073e6584202e3af88ec4293aa31",
+    "adapter/test_claims_session.py": "e281bd1eaf4f68aa5f5f13a67f80067f0b8be5064ac04336fd622b57b7f26e64",
+    "adapter/test_dispatch.py": "9088090f17d557fd1312ef4e74f06e1c202f331095c1dc15f95427c001a11887",
     "adapter/test_scenario.py": "b7644897963280825c405c1bde7b265a5043bfed96abc32d937b656f6465b044",
     "adapter/transport.cjs": "cd5b2fa49b8ea006d5c58bfb21b5ad82f0779abfd180882ecfd9f292a100074a",
     "demo/snack-recall/evidence/development/index.json": "644358763052c4bf239ea2b5150fe272c558895a7613701723f8bcd397316dde",
@@ -127,8 +188,9 @@
     "demo/snack-recall/evidence/runs/reference/record.json.gz": "4501decc649f2314aa185711598af001f2c5202b5d810ddddb496531e8bdc05a",
     "demo/snack-recall/evidence/runs/short/record.json.gz": "da6ac2d39246fa7e6ea175447bffebfcd24ddafbbfb962853e584fb86a927374",
     "demo/snack-recall/evidence/runs/wrong/record.json.gz": "bd28aff73daa8e531021df1e5ecf1ffff7aafa9244c5f18c1d5cd383454fb134",
-    "demo/snack-recall/evidence/scope.md": "f6e9d7b6eb564675460e27df9adf82363d8458089a6c506a132348098300e1ca",
+    "demo/snack-recall/evidence/scope.md": "f530d19409e279ec698c8a4470fc65ecfbe37ca2bb4d7aaa611bb07ac7a0e302",
     "demo/snack-recall/evidence/scripted-tests.txt": "5ff4ea2dead8def470bbce5b9aeeef026cb7fa0f9d3f1476f64dd8c19135f088",
+    "demo/snack-recall/evidence/session.json": "96fb1d3f113b600930d5824e0d02aed7592ccfecaa31df8c3f763690ff8167e2",
     "demo/snack-recall/evidence/transport-base.json": "fc1f72003e75f51c2e6a207e3f4813ef57c6b90e56b3d7b20b39d44cb5c9197b",
     "demo/snack-recall/evidence/transport-offline.json": "2bdc47cf33bd2c736e160a74b601e35d4c0afbd58f01a2e24e56e449656c0327",
     "demo/snack-recall/evidence/unit-tests.txt": "204489c0116b003d5937cb55e3edf64368dfb1a321ba7544028959f8e179ac0c",
