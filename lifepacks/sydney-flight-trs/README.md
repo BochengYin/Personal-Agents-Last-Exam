@@ -1,5 +1,7 @@
 # Sydney to Shanghai · a private TRS worksheet and a changing flight
 
+**Package 2.2.5 · [follow-up review](demo/sydney-flight-trs/evidence/followup-1229/README.md).** The current evaluator can be checked with `python -B adapter/review_pairs.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 2.2.4 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/4ef4490501d0dfee651215e83f8f0c017b7229f1/lifepacks/sydney-flight-trs) and its pinned inputs.
+
 [Approved design](../../proposals/task/sydney-flight-trs.md) · [Implementation PR](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/544) · [Evidence](demo/sydney-flight-trs/README.md)
 
 **2.2.4 validation.** The [qualification report](demo/sydney-flight-trs/evidence/qualification.json) records 28, 18, 25, 23 and 27 unhinted (mean **24.2**, **0/5** passed) and **100/100** hinted with all gates clear. The [full review](demo/sydney-flight-trs/model-review.md) includes the earlier unhinted success and the limitations of the scripted user.
