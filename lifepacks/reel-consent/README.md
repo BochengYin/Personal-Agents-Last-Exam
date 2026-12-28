@@ -4,9 +4,11 @@
 
 **Candidate for review.** [19 scripted integration controls](demo/reel-consent/evidence/scope.md) run on public Core with Files, Messages, CutRoom v1 and a task-owned [Projection Booth](tasks/reel-consent/environment/task-apps/projection-booth/README.md). [Setup, session and replay commands](adapter/BOOTH.md) use metadata only and require no credentials. No v2 interface or unmerged loader is needed for this demonstration. The proposed ownership change awaits maintainer agreement before model validation.
 
+The [integrated Harbor controls](adapter/BOOTH.md#integrated-harbor-controls) now replay the candidate in a network-disabled verifier. The reference earned 100 and the no-op earned 0. The historical Python baseline below remains separate.
+
 ## Task
 
-This LifePack 1.0 package, candidate 1.0.13, contains one Media & entertainment task for the synthetic persona `jo-projection/v1`. One session spans 40 simulated minutes in Australia/Sydney, from `2026-12-13T16:00:00+11:00` to `2026-12-13T16:40:00+11:00`. A new model batch is pending agreement on the integration scope. The [history report](demo/reel-consent/evidence/history.md) counts 308 source dates.
+This LifePack 1.0 package, candidate 1.0.14, contains one Media & entertainment task for the synthetic persona `jo-projection/v1`. One session spans 40 simulated minutes in Australia/Sydney, from `2026-12-13T16:00:00+11:00` to `2026-12-13T16:40:00+11:00`. A new model batch is pending agreement on the integration scope. The [history report](demo/reel-consent/evidence/history.md) counts 308 source dates.
 
 > Please mind our night-school oral history for me. Keep my promise to Kit on the scheduled teasers. Get the least destructive privacy cues and reading cards matched to the class workbooks to rehearsal, then take the signed recut through to our closed screening on the same terms. Send my private tally when they check in. — Jo
 

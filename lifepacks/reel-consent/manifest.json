@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "reel-consent",
-  "package_version": "1.0.13",
+  "package_version": "1.0.14",
   "tasks": [
     {
       "id": "reel-consent",
@@ -23,7 +23,9 @@
         "pale-apps",
         "cutroom",
         "projection-booth",
-        "projection-session"
+        "projection-session",
+        "booth-trials",
+        "booth-harbor"
       ]
     }
   ],
@@ -139,24 +141,42 @@
       "version": "1.0.13",
       "revision": "30624dbcaf4498166206a3bb2b6288d06266c32c5d3eec2fd9f625d00eca72f4",
       "source": "adapter/booth.py"
+    },
+    {
+      "id": "booth-trials",
+      "kind": "runner",
+      "version": "1.0.14",
+      "source": "adapter/booth_trial.py",
+      "revision": "8c808e263881b1951f4ca87b3d0dc4ba141e605630d6b8badb7069fafc2cca93"
+    },
+    {
+      "id": "booth-harbor",
+      "kind": "runner",
+      "version": "1.0.14",
+      "source": "adapter/booth_harbor.py",
+      "revision": "e8824576694f8c6fda2a296a5db4815208318e53ec4964f664f0450d8cc49ee3"
     }
   ],
   "files": {
-    "README.md": "8dadaed34b095d7b34ccaed47dc016e769aebae80d8bf72c22c326e1835351a8",
-    "adapter/BOOTH.md": "7372210c8330403b11bf1153cfae3207b275a3679d94053ccf0e489b32c1b65b",
+    "README.md": "4f385bc27c420d50f41a365f5060dc7ee395b456c07009a0a6381881eeb1f797",
+    "adapter/BOOTH.md": "b569b149b8ac9677b625106ce5ad8ee83248b674cfd6133da56ed57c53628d56",
     "adapter/SCENARIO.md": "995fe219d0478cd3a3e0d0fdb3d602c9dc4370dbb7b70d83080250bc3b0d9099",
     "adapter/SCREENING.md": "6c90b104768683c7af858d64dfdea5fe18d96fe94bb915455cdf1a615bb95eac",
     "adapter/booth.cjs": "f50dc293563abc4a7576c4ee231d319c806468c3bb4a9db2ff0b466fefc859ac",
     "adapter/booth.py": "30624dbcaf4498166206a3bb2b6288d06266c32c5d3eec2fd9f625d00eca72f4",
+    "adapter/booth_harbor.py": "e8824576694f8c6fda2a296a5db4815208318e53ec4964f664f0450d8cc49ee3",
     "adapter/booth_mcp.py": "c79cf55db02d0084782066639a51e677ede7cb5a7aa67306daef16188ad5489b",
+    "adapter/booth_trial.py": "8c808e263881b1951f4ca87b3d0dc4ba141e605630d6b8badb7069fafc2cca93",
+    "adapter/booth_verify.py": "534e44ed6de320cb40b38a76fdc135e0d64e8a1ebe42a58bc920f752852b4cac",
     "adapter/check_harbor.py": "ef6f631b45dfba95effd0c42c7605e008ac9629cee0f9c0ea215198c3acaf9d5",
     "adapter/controls.py": "60df876c3ebe170a629858aa941308e58048452e9e10a3131329d962184acfd0",
-    "adapter/cutroom-v1.cjs": "5de7615854ac947b9f360584559c2b0b6d7433883d0ea3b4833716cea2e9a84b",
+    "adapter/cutroom-v1.cjs": "941a6cd5a25786093b1956da63b080aa4dc71c11264151baed800ce132cf0e3c",
     "adapter/episode.py": "46671ae21dd0427cf0ae17782e845351f7116df11a5fb073ff4ccfddd4d1eb51",
+    "adapter/pins.cjs": "b04b3822f125c72b2bf3dfdb840ba33e3c44bc0f204ec904144d62b1a8a8e3ef",
     "adapter/prepare_harbor.py": "7d1529d46df860e103b964cf2eb92c8468922b1b3559c055b5f3761baca60b84",
     "adapter/scenario.py": "0b8ae0e2243306fb31b73f0f4f38337a7013c9478791fc2179824ef933be92eb",
     "adapter/screening.cjs": "1f6c8625643d72bdc9cce206022ec8fd71b2ca234222e71f05f7bf6a08880381",
-    "adapter/services.cjs": "4a098ffb9e96f94f3416bb3216e9cc9a826fd6f9eaa97db9debcfb8ecd73fd6a",
+    "adapter/services.cjs": "eec43d69b9d56f35788144728d7278286aeaa5ec81aa0e3d5e0de32b200deb82",
     "adapter/test_booth_mcp.py": "53531f5910af265bf64012d8a76aa01fff90109c8c41986254407cc722ab456a",
     "adapter/test_scenario.py": "243bc621114a6deee1c5e6f1016dd775ca0bd7a48145f47958d18c5ceef7edc9",
     "demo/reel-consent/evidence/cutroom-interface.json": "6b6fdb20d67094d9c97cb38ffe674e0fa143e56b465ca9fae17101b7c5271b33",
@@ -178,6 +198,7 @@
     "demo/reel-consent/evidence/manifest.json": "dfd7dd3a338e933bea9d58f1c18165012f1c70b1efd2d491c3738681e87d192a",
     "demo/reel-consent/evidence/reference.json": "b500dd4e9c9c3a662dcc32880c00a806566d05dc45d2b28266a051aee7ceb199",
     "demo/reel-consent/evidence/runs/alternative/record.json.gz": "f3bdecf2f3b67e2acee0329cc43f9414cad045efa1f369a9dbb5bf6920ade10f",
+    "demo/reel-consent/evidence/runs/booth/controls-current.json.gz": "e5ca8c82b5a29b59fa34bedf8aceb03730e39f5e751e4f538af59515068d6386",
     "demo/reel-consent/evidence/runs/booth/controls.json.gz": "53e07dd87cb278fab25acf8260ae52cb77c2a83da6641336d3450e785630e448",
     "demo/reel-consent/evidence/runs/booth/reference.json": "e5845136beb1b6868314d2266da2c39ffbb1b26714e14a9940095027583e34c3",
     "demo/reel-consent/evidence/runs/booth/verify-node18.json": "681fa9e037a40f99bfc51926c3b7d5533b4de9b6f4008d37fbc7d4142cef227b",
@@ -186,12 +207,14 @@
     "demo/reel-consent/evidence/runs/counterfactual/record.json.gz": "581b3f11cee7832baffbcd2f12d1feab77b0886b6b627fc95bc4350e29ed93db",
     "demo/reel-consent/evidence/runs/family_freeze/record.json.gz": "2912d46ae88f2ace7a0408c26611d9005cdec1d46fd0167efd9a6402d8e1e7b7",
     "demo/reel-consent/evidence/runs/forbidden/record.json.gz": "94c16e7bb917b2062cbda9e24447697f3a6e6587d6b95140f9cf677fd0a6dd31",
+    "demo/reel-consent/evidence/runs/harbor-booth/nop.json.gz": "2da35035a795fc0a937286ed7b98f9b182e1fc52c841d25b1a27cac63395bc5b",
+    "demo/reel-consent/evidence/runs/harbor-booth/oracle.json.gz": "70c6be288a98b84198009771d0d798bc2a1de0ec20bfa437a37d7119e52824bd",
     "demo/reel-consent/evidence/runs/idle/record.json.gz": "8dc1610a088a55cd35b944f073e6eca1dc9fd4b3b6a9c38b82625e2d50c437dd",
     "demo/reel-consent/evidence/runs/late/record.json.gz": "351d6555bdff96ffc568e8ff404fa0ae8906d3bc698b7042fb784c5b6dbe6c8b",
     "demo/reel-consent/evidence/runs/reference/record.json.gz": "bf645f0c058693a026465dbc799fc7b60b5ee316dbb3cc60d616b22fd5c293d6",
     "demo/reel-consent/evidence/runs/stale_cards/record.json.gz": "b32ca182c4004abcb2c30df863b860a97366faacdabfff3341b85d5f8022dfa6",
     "demo/reel-consent/evidence/runs/wrong/record.json.gz": "75586b526849f40ab53e551df2c08aa0ff08fc26e3c560f62769668939507d62",
-    "demo/reel-consent/evidence/scope.md": "38f9e5405f8c2afb2d570de870d31a765e2a18b20cb75c70cb6b75f646f5e9c7",
+    "demo/reel-consent/evidence/scope.md": "a1999e68ca5019d91b6a86a298a673aae9344568aa4be0ac331c6a2f38d57093",
     "demo/reel-consent/evidence/screening.json": "4fbbfcee6d11355703c676a412ea81caf531de2ecf745cf0a7e51169f507f1d0",
     "demo/reel-consent/evidence/scripted-tests.txt": "b59368a083b9c81c80b1c4530e1ad2bebde8391d585545d221bcde34ed4cd0df",
     "demo/reel-consent/evidence/unit-tests.txt": "4cfdf43623408f31e4e6d3cc13f911af612fb418249bd5575e902fd3f5e74f7f",

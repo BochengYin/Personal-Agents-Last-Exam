@@ -3,7 +3,6 @@
 // CutRoom v1 owns project clearance and visibility only. A private, cleared
 // project alone establishes neither Jo's consent rules nor a Room 6 receipt.
 const assert = require('node:assert/strict');
-const {execFileSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -15,9 +14,7 @@ const at = '2026-12-13T16:12:00+11:00';
 function pinnedApp() {
   assert.ok(process.env.CUTROOM_ROOT, 'Set CUTROOM_ROOT to the pinned CutRoom checkout');
   const checkout = fs.realpathSync(process.env.CUTROOM_ROOT);
-  const git = (...args) => execFileSync('git', ['-C', checkout, ...args], {encoding:'utf8'}).trim();
-  assert.equal(git('rev-parse', 'HEAD'), sha);
-  assert.equal(git('status', '--porcelain', '--ignored', '-uall', '--', 'apps/cutroom'), '');
+  require('./pins.cjs').verify(checkout, sha, ['apps/cutroom']);
   const app = path.join(checkout, 'apps/cutroom');
   // The reviewed entrypoint is self-contained. Run it through the trusted
   // public runtime, never the contributor's runtime, scripts or launcher.

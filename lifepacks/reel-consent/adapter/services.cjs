@@ -3,15 +3,12 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const {execFileSync} = require('node:child_process');
 
 function services(upstream) {
 
   assert.ok(process.env.PALE_ROOT, 'Set PALE_ROOT to the pinned public checkout');
   const root = fs.realpathSync(process.env.PALE_ROOT);
-  const git = (...args) => execFileSync('git', ['-C', root, ...args], {encoding:'utf8'}).trim();
-  assert.equal(git('rev-parse', 'HEAD'), upstream);
-  assert.equal(git('status','--porcelain','--ignored','-uall','--','runtime','apps','examples/apps','apps.registry.json'), '');
+  require('./pins.cjs').verify(root, upstream, ['runtime', 'apps', 'examples/apps', 'apps.registry.json']);
   const {Client} = require(path.join(root, 'runtime/client.cjs'));
   const registry = path.join(root,'apps.registry.json');
   const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');

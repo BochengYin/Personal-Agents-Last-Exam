@@ -36,6 +36,21 @@ Use Bash or Zsh for the final comparison. The App-only verifier was also run on 
 - Messages 1.0.0 starts with empty accounts and bound threads. `messages-assistant` sends the booth payload or tally. The controller calls `messages.outbound` and publishes via the local router under explicit grants. Room 6 binds to `messages-Room6`, staff to separate `messages-mentor` and `messages-clerk` accounts and Jo to `messages-Jo`. Only after a committed router acknowledgement and matching destination `messages.get` can the host submit a check-in. It compares sender, source object, target, thread, send/receive times, event ID and payload. A duplicate publication must leave the destination version unchanged.
 - The Python verifier checks the actual batches, releases, private records and dispatches against the independent scenario. It rebuilds inboxes from confirmed receiver copies and checks every film receipt against the separate booth ledger before grading. The denied controls revoke a complete single-recipient grant. The raw score and forbidden gates remain distinct.
 
+## Integrated Harbor controls
+
+Use the two clean checkouts above. Cache Harbor 0.27.0 (uv with Python 3.12) and the digest-pinned Python and Node 24 Bookworm images in the two staging files before running. The following checks require no model or account.
+
+```sh
+python3 -B adapter/booth_trial.py --check
+python3 -B adapter/booth_harbor.py "$work/booth-results"
+```
+
+The Docker build receives no solution or verifier. Only an action array crosses from the oracle to the verifier. In a fresh offline environment the verifier runs the actual projection desk, CutRoom v1 clearance, Files and Messages, reconciles the receipts and checks restart and reset. The exports use only the reviewed source subtrees, checked against the digests in [pins.cjs](pins.cjs). The same code checks Git revisions and clean source paths outside Docker.
+
+[Oracle](../demo/reel-consent/evidence/runs/harbor-booth/oracle.json.gz) returned 100 with all five outcomes and no forbidden event. [No-op](../demo/reel-consent/evidence/runs/harbor-booth/nop.json.gz) returned 0. Both include the input hashes, grade, ledger and delivery records. [19 scenario checks](../demo/reel-consent/evidence/runs/booth/controls-current.json.gz) include a revoked delivery, a replacement in transit and an otherwise correct staff disclosure that fails F2.
+
 ## What is still pending
 
-The [reviewer](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/671#issuecomment-8083028966) requested agreement before freezing revised ownership. This direct Core demonstration uses `runtime/prepare.cjs` in a disposable registry. It exercises neither pending LifePack loader proposal. The existing Harbor oracle/no-op evidence and `episode.py --live` path belong to the Python baseline only. They do not run this integration. Freeze, full Harbor and model validation of the agreed path, and submission remain pending.
+[Approval of the revised ownership](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/671#issuecomment-8112715392) remains open. The candidate uses public Core through a private host adapter. An official task-App loader was not tested. The previous Python controls and model runs do not qualify as results on this path.
+
+After agreement, the subscription-only runner is `python3 -B adapter/booth_trial.py --live <fresh-path.json.gz>` with the same two environment variables set. Use `--hinted` only for the separate fixed-hint run. Use `--verify <path.json.gz>` to replay a completed run. This revision checks the tool and deterministic replay, with no live model score.
