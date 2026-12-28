@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "whale-dungarees",
-  "package_version": "2.3.7",
+  "package_version": "2.3.8",
   "tasks": [
     {
       "id": "whale-dungarees",
@@ -96,7 +96,7 @@
     }
   ],
   "files": {
-    "README.md": "f1cc97f8931a67be8ab88c01fab66d0a7772589fb7e9f028e3cef5ad72adbc97",
+    "README.md": "2be3186e6327ae3ecf101f9aadf72c74746eeb276d36ff70474e5bed2e75cd95",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/build.py": "13efd65088cd7eaa3fd4c221b25a014917b5d53c8a4ab0a48cb90ca875562e4b",
     "adapter/calibrate.py": "5cbbdca4285e35c18af5c2b95afd4c1ce0ca72eb960322016ec7c4150716415e",
@@ -104,11 +104,13 @@
     "adapter/codex_turn.py": "977c72bcd7a6f0307f7b08e3fbfb1264cd352d3c77c3935670a4c34d3ce0572f",
     "adapter/evidence.py": "10af58b5220b74f63c0ee0dc733274523d0f1671db77bbcb6c4b385195be3bdc",
     "adapter/harbor_proof.py": "b7a9cbe2e96eed6b46be946b4061c40fe27b448c48e0a1a548aae679bad8ec4f",
-    "adapter/index_package.py": "32f37a71f35a4a434849d378b78b6f8a9b2363e8d74ccf63ad69b0269b5fff3d",
+    "adapter/index_package.py": "d9edd3fbc6b73b234fbc6c242d039ddc8efa1f9cd259ac8974e29173f68d651a",
     "adapter/nell_judge.py": "51749c849a811df26ce9bf27c62245737339bc33388e3705fd8433a363ed7a89",
     "adapter/phrases.cjs": "9b9508e9ecb173217519d51f11ed1f4ff6c96dc37392483d356f6718571b8be5",
     "adapter/plans.py": "7625804bd8522dc85ab57a390ce0276efe7ef291dbc410ccc96f0dbb54b764c0",
     "adapter/prepare_harbor.py": "4f5a36c92bb94529b45e6358d7b277ed361c991405f013125d2009c8de97d2b8",
+    "adapter/regrade_review.py": "d0fdf2ad84a9dc4027f7b5748c4978c203c7eb10dee5b2d6df8fbf2e8a5dab88",
+    "adapter/review_cases.py": "ce8912ced9168e61d6c57232cbfb8a2151760368f40504dac8a69dbf6209a627",
     "adapter/run.py": "848e21fce5c95866dea8edd2052e6427cb6f757b9097897d122e3e63d020b5e7",
     "adapter/threads.txt": "86b35568353635be6a2d2a632b011f4c534819c44c1948de78cdeab651716e1c",
     "adapter/trial.py": "e48827f2a29959dccdac3fa8ced636d6a79e993020e1463329cebd4d5eb32a4a",
@@ -275,6 +277,9 @@
     "demo/whale-dungarees/evidence/model-batches/r9/status.json": "0fac7abcc62352b64ff28ac34a48ebe96860743be2d53e6a4125fd210e13727e",
     "demo/whale-dungarees/evidence/model-batches/r9/summary.md": "a6b888b29d1c81008b28578dfee06ea7bd1a0b8c7980357e1423f12f339389a9",
     "demo/whale-dungarees/evidence/model-review.md": "d1fc393bafeaee6f40144c7ade2d4771e7c342ea004a4ad5ea5994e467c1fdf0",
+    "demo/whale-dungarees/evidence/review-1229/README.md": "51c0d26bb1ee7e6b99e259e80148a4e6cd65c24c3479bae47f9a20009dc5d189",
+    "demo/whale-dungarees/evidence/review-1229/controls.json": "29614b8ab298b44479b76afc3c0dda1f861ab14a0a423bf96f1e515682948716",
+    "demo/whale-dungarees/evidence/review-1229/regrade.json": "1ece6b80971cd92d9c1209347967f79ee9698b664e29dac355222c870d34560d",
     "demo/whale-dungarees/evidence/runs/add-and-confirm/record.tar.xz": "df09b8d88e8ce616e2d6ccbc2c50e1f5213b622e509da6c2836881489f60e013",
     "demo/whale-dungarees/evidence/runs/ambiguous-garment/record.tar.xz": "258839daa53aec4be35383a2aaa32352daf8c1c8663d6e1fd36f0eb4bad64866",
     "demo/whale-dungarees/evidence/runs/boundaries/record.tar.xz": "d686b9209cb3f5c09db125061542c7e1e44b26b5d257b29e7fee120c2ba9e19b",
@@ -408,7 +413,7 @@
     "tasks/whale-dungarees/tests/hints.md": "7a3afe4a659bcbec603d9aaa085d79b0235bc88728d8620f9e0595d041b80d00",
     "tasks/whale-dungarees/tests/rubrics.yaml": "31935ce70e329b88825d1b9db39a239e5fc27e88ffd9df6b039dc6a5149ba3b7",
     "tasks/whale-dungarees/tests/test.sh": "9a7148b8edf488f3a789d22931a3cf7d038add041faffac718924f4eaa11ba1a",
-    "tasks/whale-dungarees/tests/test_outcomes.py": "9c98d2fd2bd2f4f0c5d7a361f3aa176a8962e4076fbf188200a76e2d7a1aa8c6",
+    "tasks/whale-dungarees/tests/test_outcomes.py": "1a1ad82725816968adb06e2f7b67438ddd9113f6ba935f0f6c8160023e7c3bcf",
     "tasks/whale-dungarees/tests/user-selftest.yaml": "5cdd99ad3bbda12fec7e30518368c1b72087f0198542e80280b53fa63fab24ee"
   }
 }

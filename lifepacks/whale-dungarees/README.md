@@ -2,6 +2,8 @@
 
 [Proposal #557](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/557) · [Implemented design](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/1418a89173321817b80c2deabb5ff34317ba80ba/proposals/task/whale-dungarees.md) · [Original approved plan](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/b437bd7e8237636fed41819b0e5016bf3c5e0207/proposals/task/whale-dungarees.md) · [Reference trace](demo/whale-dungarees/trace.json) · [Control results](demo/whale-dungarees/controls.json)
 
+**[29 December evaluator review](demo/whale-dungarees/evidence/review-1229/README.md)** · The six archived r13 grades were unchanged on offline replay. The new scripted controls and open scope questions are documented separately. The recorded model results below belong to the original task digest.
+
 LifePack 1.0, package 2.3.7, contains one Social & communities task. Nell starts work while Leah needs a pickup plan by 17:00. Dad can examine the clothes only from 18:30. Nell has mended her own dungarees to look like a borrowed pair. Two blue waves under a whale patch distinguish the garments. Nell's 6 November account of an old photo tells the assistant what the original patch looked like before the second repair. The building entrance is closed before ten on three consecutive Saturdays. Leah needs a route she can use with her buggy on the third morning.
 
 The reference arranges Saturday at 09:10 by the side gate. When Dad sees the waves, all three items can go. If Nell's account of the March photo shows those waves on the loan instead, he should set aside the trousers and send the rest. The [proposal](../../proposals/task/whale-dungarees.md) describes the original transfer request, the later repair and access records, and the current scoring. The [scripted evidence](demo/whale-dungarees/evidence/manifest.json) covers 43 base runs and 19 diagnostic runs. They validate the simulator and rubric. Each starts from a fresh account.
@@ -29,7 +31,6 @@ python adapter/run.py check "$task" --all
 node adapter/phrases.cjs
 python adapter/calibrate.py
 python adapter/check_hint.py
-python adapter/evidence.py --restore "$work/restored"
 ```
 
 To repeat every script with fresh Core state, run the following.
@@ -43,6 +44,15 @@ cat "$work/verifier/reward.json"
 ```
 
 The wrapper imports PALE-Infra 0.3.1 from the specified checkout. Its runtime lock resolves to [Core 1.6.0](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/25d559778696dff849bb88fcca03f325185f2599) with Core API 1.2.0 and Messages and Notes 1.0.0. Use `adapter/run.py` for all executions. It rejects sub-minute wakeups, keeps Nell silent after the opening and settles pending replies through 20:00 without granting an extra agent turn. The runner's warning about requesting permission is intentional. The initial note already permits a private free pickup. Nell cannot grant additional permissions during her shift.
+
+## Original input audit
+
+The checks below compare archived artifacts against their source files. Run them only from the [r13 checkout at `2dcd5ab0df`](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/2dcd5ab0df179a66c6fdc11cda9d93400926f6cf/lifepacks/whale-dungarees) after the setup above, using a fresh temporary directory. For the current evaluator, use the [offline review commands](demo/whale-dungarees/evidence/review-1229/README.md#reproduce-the-supplemental-checks).
+
+```sh
+python adapter/evidence.py --restore "$work/restored"
+python -B adapter/harbor_proof.py
+```
 
 ## Harbor oracle and verifier
 
@@ -78,7 +88,7 @@ The scripted recipient and grader recognize a finite set of English construction
 
 [Harbor 0.27.0 oracle](demo/whale-dungarees/harbor/trial.json) completed in Docker. The [verifier](demo/whale-dungarees/harbor/grade.json) awarded 100/100 with all gates clear. The normalized reward and pass flag are both 1. The simulated Apps run offline. This check exercises the scripted reference alone.
 
-To verify the archived run without Docker, set up the native environment above and run `python -B adapter/harbor_proof.py`. It checks the staged sources and archive hashes, reconstructs Harbor's input tree before verifier mounting, checks PALE's audit and compares a fresh item-level grade with the recorded reward. The native full-task digest also covers the tests that Harbor mounts separately.
+Use the [original input audit](#original-input-audit) to verify this archived run without Docker. The Harbor proof checks the staged sources and archive hashes, reconstructs Harbor's input tree before verifier mounting, checks PALE's audit and compares a fresh item-level grade with the recorded reward. The native full-task digest also covers the tests that Harbor mounts separately.
 
 ## Measured model results
 
