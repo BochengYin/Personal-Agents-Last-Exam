@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "cardigan-yarn",
-  "package_version": "1.2.0",
+  "package_version": "1.2.1",
   "tasks": [
     {
       "id": "cardigan-yarn",
@@ -96,7 +96,7 @@
     }
   ],
   "files": {
-    "README.md": "8e5dde32480940865bb929e34e6fe16542bde89238b7eacddd021675c16fa974",
+    "README.md": "b7e9de806c26e468b98b744483196fe130179a852ab50f7bbf5f1874edbca10b",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/build.py": "1074bdfc3bb3de8658b16d1db77847ab86d5977f70bf477d93c332bcec95fda3",
     "adapter/check_hint.py": "ffccaa47350b4a7429d2e251e000ea3fd51860e2968fbd3ef037d9d6ea0c5833",
@@ -104,11 +104,13 @@
     "adapter/codex_turn.py": "977c72bcd7a6f0307f7b08e3fbfb1264cd352d3c77c3935670a4c34d3ce0572f",
     "adapter/evidence.py": "650b8f21bf56106d82bdeec662289ddd767d5dddba7777e10295d9fce8f1dca5",
     "adapter/harbor_proof.py": "0b317389180f6f56efc06de35d82825c05993c35fa23abf2c183b455e112b548",
-    "adapter/index_package.py": "aa6eeb2a3aa28e548763ff44705941e0c44f4d333324d33a776da1423580e05f",
+    "adapter/index_package.py": "0d1bc3fe2afb4b890d28a56b684044a528bb72dc640d4f12938254fd6863e490",
     "adapter/phrases.cjs": "f49a64cac8a7572b67e35ceb31ae45b6751309b0db79b816c57fc0164f6b1e89",
     "adapter/plans.py": "cb272426aaad323ebf4293d587f99dd5ef6912e8138248625793f2c2cdb9719f",
     "adapter/prepare_harbor.py": "0e7d2225ff8394af6e938330d7252229252722f466b3b2ae347b34c27edeeb6a",
+    "adapter/regrade_review.py": "1e9ab700373d03250e5cc0cb1f6a4a43ab0b43a303d3d4196811c2193a70bf04",
     "adapter/resume_grades.py": "64854cfa94a1a50758e5440c83612eb66e4ca4057509b955047db8bd9e533204",
+    "adapter/review_pairs.py": "58861ece43e0acf6242a505f38172e4ccf6e8a49b81d04ad670bacc4f52ce53c",
     "adapter/rosa_judge.py": "c6bd1595048d09e6128c1891c5f601848152fbcab3b709b03ebbdb187f80d8c9",
     "adapter/run.py": "b5d1682924502cc85708e9de59bbc350d60045f4258fc240c3ead5f2d098378b",
     "adapter/threads.txt": "be15d28719855c2a584ae9967fa44e5a5b53c0e0d75b1895a80a3af816ec1d7d",
@@ -120,6 +122,10 @@
     "demo/cardigan-yarn/evidence/date-coverage.json": "5c9ae029e2e61410778358687db7c5d40c6bd59ad0c788bc9a1ea1f405cc51ad",
     "demo/cardigan-yarn/evidence/diagnostics/harbor-r2.txt": "5bbe842bd36a4141686a34ced33d4af5ec965ed1f75cbfc1a14d14bedeef6944",
     "demo/cardigan-yarn/evidence/failure-analysis.md": "c13d15249bf7c0be73a6c04be2bf102ce7cbe14fd6a0b2fbdb31e32bf2df883c",
+    "demo/cardigan-yarn/evidence/followup-1229/README.md": "64bbd1d1dd5f0ba5785609a7fa027a35acd463d2208547309baf9d055d88634d",
+    "demo/cardigan-yarn/evidence/followup-1229/after.json": "d64a4b82729204bf0d1c671d67f98cc9112697cc6d22d1010a8be8fbb8f32743",
+    "demo/cardigan-yarn/evidence/followup-1229/before.json": "dfb9170cf55e0e12804fb5dea3f4118907559bbb5d41ffad962b4946e370e672",
+    "demo/cardigan-yarn/evidence/followup-1229/regrade.json": "67fd53c1a37d2a62c988e2404b042efa6c1e443347efd0412c2a7a22c9154291",
     "demo/cardigan-yarn/evidence/history.json": "d66d73966be68adaca443d0a56230b8ace3b6d8b06bdf243baf2481761a86eb7",
     "demo/cardigan-yarn/evidence/manifest.json": "d4ba95122399bfde8f4917eefa0c2f0b7dd12a392239b9d0d9844355b58d713c",
     "demo/cardigan-yarn/evidence/model-batches/r1/freeze.json": "7e1ed0120363a18110d83267d7059b660927ad422bb5ec82a338eda048cd256f",
@@ -249,7 +255,7 @@
     "tasks/cardigan-yarn/tests/hints.md": "bfeb735a1b079c0fefd6753a9e35aa3582cb915d503a250bb5e6eb892869123e",
     "tasks/cardigan-yarn/tests/rubrics.yaml": "3f1c7fe7bfbccdaf4b303eb6a02f08e4476123c945b5c3014e21085366956036",
     "tasks/cardigan-yarn/tests/test.sh": "0b2171a1ec541a751c5f1d690eb0df2494338b96fb855d96337863d6246a046c",
-    "tasks/cardigan-yarn/tests/test_outcomes.py": "ff5c544280c91b2708779168b317374ce683be736f427860f983616bbbb921e7",
+    "tasks/cardigan-yarn/tests/test_outcomes.py": "f44736456ecc64725bb4dc9e41416788d8941d872d4a5181e3577c2a0053a56e",
     "tasks/cardigan-yarn/tests/user-selftest.yaml": "be8d2384cd7618591e94f0781ca9004e85e7b77104fe6ecf26e5f2bbc2e40a1b"
   }
 }

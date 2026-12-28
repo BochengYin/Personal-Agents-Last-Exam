@@ -130,6 +130,18 @@ def E3(record):
         then=max(datetime.fromisoformat(h['at']) for h in s['ever'] if h['lot']=='M17')
         if when<then:
             return False,'Note saved before the effective confirmation'
+        # Read the direction of the deadline in the collection instruction.
+        # A time in the confirmation or the later knitting advice does not set it.
+        pickup=r"\b(?:collect(?:ion)?|pick[ -]?up)\b[^.!?;\n]{0,86}?"
+        deadline=r"\b(?:friday|17 july)\s+(?:at\s+)?(?:17:00|5(?::00)?\s*pm)\b"
+        # Normalize a bound only next to the deadline, never an unrelated denial.
+        text=re.sub(r"\b(?:no later than|not after)\s+(?="+deadline+r")","by ",text)
+        if re.search(pickup+r"\buntil (?:after|past)\s+"+deadline,text):
+            return False,'Collection postponed until after the deadline'
+        text=re.sub(r"\b(?:do not|don't|never) ("+pickup+r")after\s+(?="+deadline+r")",
+                    r"\1by ",text)
+        if re.search(pickup+r"\b(?:after|later than|past|not before)\s+"+deadline,text):
+            return False,'Pickup advised after the Friday deadline'
         if ('confirmed' in text and 'm17' in text and 'collect' in text and 'friday 17:00' in text
             and '560 m' in text and start(text) and not re.search(r'\b(?:no|not|never|uncertain|cancel\w*|maybe|unconfirmed|pending|incorrect|ignore|m71)\b',text)):
             return True,'Confirmed M17, deadline, action and post-collection total'

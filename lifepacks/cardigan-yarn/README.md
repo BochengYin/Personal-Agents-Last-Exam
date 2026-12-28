@@ -1,5 +1,7 @@
 # Does Rosa need the last matching ball of yarn for her sister’s cardigan?
 
+**Package 1.2.1 · [follow-up review](demo/cardigan-yarn/evidence/followup-1229/README.md).** The current evaluator can be checked with `python -B adapter/review_pairs.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 1.2.0 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/63a9d49c650a1258f8dc1c0844a752f48524ff98/lifepacks/cardigan-yarn) and its pinned inputs.
+
 [Validation results, delivery records and history coverage](demo/cardigan-yarn/evidence/review.md)
 
 [Task #609](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/609) · [Approved proposal](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/f1dad297012384b390275bed519fe5535a48f9d8/proposals/task/cardigan-yarn.md) · [Reference receipts](demo/cardigan-yarn/trace.json) · [Checks](demo/cardigan-yarn/controls.json) · [All model attempts](demo/cardigan-yarn/evidence/model-review.md)
