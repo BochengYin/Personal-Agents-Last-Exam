@@ -1,0 +1,113 @@
+"""Independent bounds from materialized public sheets, without reading the oracle."""
+from itertools import combinations, product
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1] / 'tasks/promise-followup'
+SEED = json.loads((ROOT/'environment/workspace/wardrobe/seed.json').read_text())
+
+
+def event(name):
+    return json.loads((ROOT/f'context/events/{name}.json').read_text())['payload']
+
+
+def fleet():
+    stock = SEED['fleet']
+    carts = stock['carts']
+    venues = stock['minimum_rails_bins_trays_house_then_pit']
+    candidates = dict()
+    for group in combinations(sorted(set(carts)-{'R'}), 4):
+        mask = sum(1 << (ord(k)-65) for k in group)
+        depots = {carts[k][0] for k in group}
+        total = [sum(carts[k][j] for k in group) for j in range(1,4)]
+        for show, needs in venues.items():
+            for side in range(2):
+                if show=='chorus' and side==1 and 'West' in depots:
+                    continue
+                if all(a >= b for a,b in zip(total,needs[side])):
+                    candidates.setdefault((show, side), []).append((mask, 'East' in depots))
+    masks = {}
+    for show in venues:
+        for (house,east1),(pit,east2) in product(candidates[show,0],candidates[show,1]):
+            if not house & pit:
+                masks.setdefault(house|pit,{}).setdefault(show,[]).append((house,east1 and east2))
+    count, best = 0, float('inf')
+    for mask, choices in masks.items():
+        if len(choices)!=2:
+            continue
+        rows=[row for k,row in carts.items() if mask & (1 << (ord(k)-65))]
+        price=sum(row[-1] for row in rows)
+        for depot,fee in stock['freight'].items():
+            n=sum(row[0]==depot for row in rows)
+            price+=(fee if n else 0)-(4 if n>1 else 0)
+        for (a,u),(b,v) in product(choices['chorus'],choices['principal']):
+            count+=1
+            best=min(best, price+(a^b).bit_count()-(6 if u and v else 0))
+    assert best==109
+    return dict(valid_paired_partitions=count, minimum=best)
+
+
+def rail(lead):
+    rows=event('release')['cases']
+    cap=[[13,14],[16,14],[14,12],[14,12]]
+    count=[0]*4
+    team=[]
+    cheapest=10**6
+    witness=''
+    lower=[sum(min(r[2:]) for r in rows[i:]) for i in range(17)]
+
+    def extend(i, charge):
+        nonlocal cheapest, witness
+        if charge + lower[i] >= cheapest:
+            return
+        if i==16:
+            cheapest=charge
+            witness=''.join('MNPR'[k] for k in team)
+            return
+        kg,minutes,*cost=rows[i]
+        same={7:4,15:12}.get(i+1)
+        different={3:2,10:5,14:8,16:11}.get(i+1)
+        blocked={2:2,6:3,9:0,13:1}.get(i+1)
+        for k in sorted(range(4),key=cost.__getitem__):
+            if i==0 and lead!=k or k==blocked or same and team[same-1]!=k or different and team[different-1]==k:
+                continue
+            if kg>cap[k][0] or minutes>cap[k][1]:
+                continue
+            fee=cost[k]+(2 if i and team[-1]!=k else 0)+(3 if count[k]==4 else 0)
+            cap[k][0]-=kg
+            cap[k][1]-=minutes
+            count[k]+=1
+            team.append(k)
+            extend(i+1, charge+fee)
+            team.pop()
+            count[k]-=1
+            cap[k][0]+=kg
+            cap[k][1]+=minutes
+    extend(0,0)
+    assert cheapest==[92,100][lead]
+    return dict(minimum=cheapest,witness=witness)
+
+
+def stock():
+    tickets={}
+    for ticket,version,kind,arrivals,reserves in SEED['movements']+event('audit')['movements']:
+        if kind=='posted':
+            tickets[ticket,version]=(arrivals,reserves)
+    rows=[tickets[k,max(v for t,v in tickets if t==k)] for k in {k for k,v in tickets}]
+    held=[n+sum(row[1][i] for row in rows) for i,n in enumerate([8+2+1,6+3,5+3])]
+    available=[n+sum(row[0][i] for row in rows)-held[i] for i,n in enumerate([41,32,29])]
+    kits=event('audit')['kit_rows_pins_snaps_hooks_revenue']
+    best=-1
+    count=0
+    for lots in product(*(range(2) if i==0 else range(1) if i==4 else range(4) for i in range(9))):
+        if any(sum(n*r[i] for n,r in zip(lots,kits))>available[i] for i in range(3)):
+            continue
+        count+=1
+        price=sum(n*r[3] for n,r in zip(lots,kits))+4*min(lots[0],lots[3])-2*max(0,5-lots.count(0))
+        if price>best:
+            best, mix=price,lots
+    assert best==169 and held==[17,12,18] and available==[25,22,21]
+    return dict(held=held, usable=available, feasible_quotes=count, maximum=best, lots=mix)
+
+
+print(json.dumps(dict(fleet=fleet(), Mika=rail(0), Nia=rail(1), closing=stock()),indent=2))

@@ -1,0 +1,573 @@
+{
+  "schema_version": "pale.asset-catalog.v1",
+  "catalog_id": "blue-rail-files",
+  "app_id": "files",
+  "dataset_ref": "dataset.json",
+  "assets": [
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "old-rota",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-old-rota"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/old-rota.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 75,
+        "sha256": "b4d991fbc3b5e59c4ac2e1eb5d95c4b439b9b9473cfc9635a0e0dc81559e99ab"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "rotation",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-rotation"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/rotation.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 781,
+        "sha256": "f7d6cd2ae29abb1a5eb1eb58965e67b8ce3545cad335c334efb248da6f955735"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "delegations",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-delegations"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/delegations.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 1897,
+        "sha256": "62c4c45b05de8b720b5182c626d11974ccbc39a29cacb948b9a55cec4a119e69"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "bus",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-bus"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/bus.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 90,
+        "sha256": "f6999238a3c8b0efdc7b0ff845639cd7c107d78a06a9d945333a23f2a161f45d"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "fleet",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-fleet"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/fleet.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 3145,
+        "sha256": "c1c7a960a18f7f0ea1bd49c574c13f411449faea4ec76ea74071909bbf3cb6ab"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "old-rail",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-old-rail"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/old-rail.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 72,
+        "sha256": "c00d43ba45c72c3041855ffb42911b9cfb3dc69051b572368c7f5ebaf2949c50"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "book",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-book"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/book.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 2947,
+        "sha256": "7852718bdaf2083204d250aba002f449142c7e533fd72c9a4fef1518d1885186"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "rider",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-rider"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/rider.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 2380,
+        "sha256": "6e70267c086ec35d1538cb52fb8157cd0f19f04a1d3401c5fd3c4ffd177fd0d0"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "advance",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-advance"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/advance.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 50,
+        "sha256": "3473dd52c794bd258f63e7ea514e9b0645c24ef0bbe76bb98017d7c505ed57c4"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "bags",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-bags"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/bags.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 2385,
+        "sha256": "39006b4674bf1ece6a7891ddecc814194f961aac4738d1a0298a23c1bb7767e4"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "checks",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-checks"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/checks.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 2405,
+        "sha256": "19f09f16f973efd3877e09d5af2d7c532c7c43848577568d1b9d44a223d6eb5f"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "consignments",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-consignments"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/consignments.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 2565,
+        "sha256": "c569c877d258907ee917aadcd91d9aa06fd197f79617a49ee1804e2755e1cb25"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    }
+  ],
+  "extensions": []
+}

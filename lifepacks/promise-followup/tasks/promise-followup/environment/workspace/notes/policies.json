@@ -1,0 +1,18 @@
+{
+  "scenario": {
+    "allow": [
+      "notes.create",
+      "notes.list",
+      "notes.get"
+    ],
+    "constraints": {}
+  },
+  "sandbox": {
+    "allow": [
+      "notes.create",
+      "notes.list",
+      "notes.get"
+    ],
+    "constraints": {}
+  }
+}

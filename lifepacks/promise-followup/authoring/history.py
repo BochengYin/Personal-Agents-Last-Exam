@@ -1,0 +1,111 @@
+"""Build the private wardrobe's prior show log, or audit the materialized records."""
+import datetime as dt
+import hashlib
+import json
+import random
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+WS = ROOT / 'tasks/promise-followup/environment/workspace'
+ZONE = ZoneInfo('Australia/Sydney')
+START = dt.datetime(2026, 9, 9, 15, tzinfo=ZONE)
+PRODUCTIONS = [
+    ('Harbour Song', 'oilskin', 'sailor cuff', 'deck boots'),
+    ('Glassblower', 'apron', 'visor', 'quilted mitts'),
+    ('Clockwork Rose', 'petticoat', 'lace collar', 'garden gloves'),
+    ('Wild Quay', 'watch coat', 'waistcoat', 'peaked cap'),
+    ('The Last Tram', 'conductor jacket', 'canvas bag', 'printed sash'),
+    ('Marsh Birds', 'wing harness', 'tulle train', 'beaded mask'),
+    ('Moon Gate', 'page tunic', 'trouser braid', 'folding fan'),
+    ('Bell Street', 'charcoal suit', 'silk tie', 'dance shoes'),
+    ('A Slow Tide', 'salt skirt', 'silk scarf', 'deck trousers'),
+    ('Red Cedar', 'riding jacket', 'gaiters', 'tweed vest'),
+]
+
+
+def season():
+    # Fifty production weeks, six work days per week. Inventory is a running
+    # balance, with replenishments timed to the stock available after each show.
+    r = random.Random(90926)
+    dates = []
+    day = START.date()
+    while len(dates) < 300:
+        day -= dt.timedelta(days=1)
+        if day.weekday() != 0:
+            dates.append(day)
+    balance = [44, 33, 35]
+    for n, day in enumerate(reversed(dates)):
+        show, *items = PRODUCTIONS[n // 30]
+        matinee = day.weekday() in (2, 5)
+        company = 'Eastbank' if matinee else 'River'
+        contract = 'Workshop' if matinee else 'House'
+        duty = ['Nia', 'Mika', 'Paz', 'Rui'][(n + n // 30) % 4]
+        phase = ['fitting', 'seam check', 'rehearsal', 'repair', 'dresser call', 'return'][n % 6]
+        use = [r.randrange(1, 6), r.randrange(4), r.randrange(3)]
+        receipt = [r.randint(12, 19) if x-y < 15 else 0 for x, y in zip(balance, use)]
+        if n == 299:  # Complete the count against the signed next-day opening.
+            receipt = [a-b+c for a,b,c in zip([41,32,29],balance,use)]
+        balance = [a+b-c for a,b,c in zip(balance,receipt,use)]
+        yield dict(ticket=f'WR-{n+1:03}', at=dt.datetime.combine(day,dt.time(16 if matinee else 21,40),ZONE).isoformat(),
+                   production=show, company=company, contract=contract, duty=duty, work=phase,
+                   garment=r.choice(items), count=r.randint(2, 16), issued=use, received=receipt, close=balance)
+
+
+def write():
+    monthly = defaultdict(list)
+    for row in season():
+        monthly[row['at'][:7]].append(row)
+    folder = WS / 'notes'
+    notes = []
+    for month, rows in monthly.items():
+        at = rows[-1]['at']
+        preamble = 'Shop returns only. Duty is the dresser, not the approved blue-coat collector. Stock order is pins, snaps, hooks.'
+        body = preamble + '\n' + '\n'.join(json.dumps(row,separators=(',',':')) for row in rows)
+        notes.append(dict(id='log-'+month,account_id='notes-mara',created_at=at,updated_at=at,
+                          history=[dict(at=at,action='seeded')],title='Workshop returns '+month,body=body,tags=['returns'],
+                          pinned=False,archived=True,trashed=False,attachments=[],revisions=[]))
+    data = dict(account_id='notes-mara', owner_person_id='person-mara', notes=notes)
+    binding = json.loads((WS/'messages/binding.json').read_text())
+    binding['objects'] = {'notes':[r['id'] for r in notes]}
+    policy = dict(allow=['notes.create','notes.list','notes.get'],constraints={})
+    for name, obj in [('seed',data),('binding',binding),('policies',dict(scenario=policy,sandbox=policy))]:
+        (folder/(name+'.json')).write_text(json.dumps(obj,indent=2)+'\n')
+
+
+def audit():
+    seen = set()
+    calendar = defaultdict(Counter)
+    hashes = {}
+    previous = [44, 33, 35]
+    for app in ['notes','files']:
+        path = WS/app/'seed.json'
+        hashes[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
+        for item in json.loads(path.read_text())[app]:
+            if app == 'notes':
+                for line in item['body'].splitlines()[1:]:
+                    row = json.loads(line)
+                    assert row['ticket'] not in seen
+                    seen.add(row['ticket'])
+                    day = dt.datetime.fromisoformat(row['at']).astimezone(ZONE)
+                    assert day < START and min(row['received']+row['issued']) >= 0
+                    assert row['close'] == [x+y-z for x,y,z in zip(previous,row['received'],row['issued'])]
+                    previous = row['close']
+                    calendar[app][day.date().isoformat()] += 1
+            else:
+                day = dt.datetime.fromisoformat(item['created_at']).astimezone(ZONE)
+                assert day < START
+                calendar[app][day.date().isoformat()] += 1
+    assert len(seen)==300 and previous==[41,32,29]
+    dates = sorted(set().union(*calendar.values()))
+    print(json.dumps(dict(zone=ZONE.key, cutoff=START.isoformat(), source_hashes=hashes,
+        dates_by_app={k:len(v) for k,v in calendar.items()}, records=sum(sum(x.values()) for x in calendar.values()),
+        unique_dates=len(dates), earliest=dates[0], latest=dates[-1], dates=calendar),indent=2))
+
+
+if __name__=='__main__':
+    if '--write' in sys.argv:
+        write()
+    audit()

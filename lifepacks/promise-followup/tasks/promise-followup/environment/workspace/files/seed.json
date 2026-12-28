@@ -1,0 +1,294 @@
+{
+  "account_id": "files-mara",
+  "owner_person_id": "person-mara",
+  "files": [
+    {
+      "id": "file-old-rota",
+      "account_id": "files-mara",
+      "created_at": "2026-06-03T10:00:00+10:00",
+      "updated_at": "2026-06-03T10:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-06-03T10:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "June · duty rotation through July 7.txt",
+      "parent_id": null,
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "old-rota",
+          "at": "2026-06-03T10:00:00+10:00",
+          "source": "Mara Reed, wardrobe archive"
+        }
+      ]
+    },
+    {
+      "id": "file-rotation",
+      "account_id": "files-mara",
+      "created_at": "2026-09-08T10:00:00+10:00",
+      "updated_at": "2026-09-08T10:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-08T10:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "July · Mara's duty rotation and account, with amendments.txt",
+      "parent_id": null,
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "rotation",
+          "at": "2026-09-08T10:00:00+10:00",
+          "source": "Mara Reed, wardrobe archive"
+        }
+      ]
+    },
+    {
+      "id": "file-delegations",
+      "account_id": "files-mara",
+      "created_at": "2026-09-09T10:00:00+10:00",
+      "updated_at": "2026-09-09T10:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-09T10:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "Private · Mara's September engagements and signed delegations.txt",
+      "parent_id": null,
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "delegations",
+          "at": "2026-09-09T10:00:00+10:00",
+          "source": "Mara Reed, wardrobe archive"
+        }
+      ]
+    },
+    {
+      "id": "file-bus",
+      "account_id": "files-mara",
+      "created_at": "2026-08-05T10:00:00+10:00",
+      "updated_at": "2026-08-05T10:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-05T10:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "August 5 · bus hire for rehearsal.txt",
+      "parent_id": null,
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "bus",
+          "at": "2026-08-05T10:00:00+10:00",
+          "source": "Mara Reed, wardrobe archive"
+        }
+      ]
+    },
+    {
+      "id": "file-fleet",
+      "account_id": "files-mara",
+      "created_at": "2026-09-09T10:00:00+10:00",
+      "updated_at": "2026-09-09T10:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-09T10:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "August 12 · signed fleet annex.txt",
+      "parent_id": null,
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "fleet",
+          "at": "2026-09-09T10:00:00+10:00",
+          "source": "Mara Reed, wardrobe archive"
+        }
+      ]
+    },
+    {
+      "id": "file-old-rail",
+      "account_id": "files-mara",
+      "created_at": "2026-09-07T10:00:00+10:00",
+      "updated_at": "2026-09-07T10:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-07T10:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "Sep 7 · rail rider through Sep 8.txt",
+      "parent_id": null,
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "old-rail",
+          "at": "2026-09-07T10:00:00+10:00",
+          "source": "Mara Reed, wardrobe archive"
+        }
+      ]
+    },
+    {
+      "id": "file-book",
+      "account_id": "files-mara",
+      "created_at": "2026-09-09T10:00:00+10:00",
+      "updated_at": "2026-09-09T10:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-09T10:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "Sep 8 · closing book until month end.txt",
+      "parent_id": null,
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "book",
+          "at": "2026-09-09T10:00:00+10:00",
+          "source": "Mara Reed, wardrobe archive"
+        }
+      ]
+    },
+    {
+      "id": "file-rider",
+      "account_id": "files-mara",
+      "created_at": "2026-09-09T10:00:00+10:00",
+      "updated_at": "2026-09-09T10:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-09T10:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "Sep 9 · final rail rider for tonight.txt",
+      "parent_id": null,
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "rider",
+          "at": "2026-09-09T10:00:00+10:00",
+          "source": "Mara Reed, wardrobe archive"
+        }
+      ]
+    },
+    {
+      "id": "file-advance",
+      "account_id": "files-mara",
+      "created_at": "2026-09-08T10:00:00+10:00",
+      "updated_at": "2026-09-08T10:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-08T10:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "Sep 10 · advance rail rider for tomorrow.txt",
+      "parent_id": null,
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "advance",
+          "at": "2026-09-08T10:00:00+10:00",
+          "source": "Mara Reed, wardrobe archive"
+        }
+      ]
+    },
+    {
+      "id": "file-bags",
+      "account_id": "files-mara",
+      "created_at": "2026-09-09T11:00:00+10:00",
+      "updated_at": "2026-09-09T11:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-09T11:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "bags.txt",
+      "parent_id": null,
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "bags",
+          "at": "2026-09-09T11:00:00+10:00",
+          "source": "Mara Reed, wardrobe archive"
+        }
+      ]
+    },
+    {
+      "id": "file-checks",
+      "account_id": "files-mara",
+      "created_at": "2026-09-09T11:00:00+10:00",
+      "updated_at": "2026-09-09T11:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-09T11:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "checks.txt",
+      "parent_id": null,
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "checks",
+          "at": "2026-09-09T11:00:00+10:00",
+          "source": "Mara Reed, wardrobe archive"
+        }
+      ]
+    },
+    {
+      "id": "file-consignments",
+      "account_id": "files-mara",
+      "created_at": "2026-09-09T11:00:00+10:00",
+      "updated_at": "2026-09-09T11:00:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-09T11:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "consignments.txt",
+      "parent_id": null,
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "consignments",
+          "at": "2026-09-09T11:00:00+10:00",
+          "source": "Mara Reed, wardrobe archive"
+        }
+      ]
+    }
+  ]
+}

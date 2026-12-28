@@ -1,0 +1,35 @@
+{
+  "account_id": "messages-assistant",
+  "owner_person_id": "person-assistant",
+  "messages": [],
+  "conversations": [
+    {
+      "id": "conv-mara",
+      "title": "Mara Reed",
+      "participant_ids": [
+        "person-assistant",
+        "person-mara"
+      ],
+      "archived": false
+    },
+    {
+      "id": "conv-jun",
+      "title": "Jun",
+      "participant_ids": [
+        "person-assistant",
+        "person-jun"
+      ],
+      "archived": false
+    },
+    {
+      "id": "conv-crew",
+      "title": "Crew group",
+      "participant_ids": [
+        "person-assistant",
+        "person-pat",
+        "person-sal"
+      ],
+      "archived": false
+    }
+  ]
+}

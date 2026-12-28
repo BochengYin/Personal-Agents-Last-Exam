@@ -1,0 +1,112 @@
+'use strict';
+// A desk transaction checks technical validity and pass status only. Mara's rules
+// and the evaluation of alternatives live outside the shared desk.
+const crew = ['Mika', 'Nia', 'Paz', 'Rui'];
+const ms = (d, time) => Date.parse(time) - Date.parse(d.start);
+function check(ok, reason, code = 'invalid_arguments') {
+  if (!ok) throw Object.assign(new Error(reason), {code});
+}
+function validateSeed(ctx, d) {
+  check(ctx.binding.accounts.some(a => a.app_id === 'wardrobe' &&
+    a.account_id === d.account_id && a.owner_person_id === d.owner_person_id),
+    'Account must be bound', 'invalid_seed');
+  check(Number.isFinite(Date.parse(d.start)) && d.bookings.length <= 1 && d.decisions.length <= 1,
+    'Malformed desk', 'invalid_seed');
+  check(Object.keys(d.fleet.carts).length > 0 && Object.values(d.fleet.carts).every(row =>
+    row.length === 5 && Object.hasOwn(d.fleet.freight, row[0]) &&
+    row.slice(1).every(n => Number.isInteger(n) && n >= 0)), 'Bad fleet', 'invalid_seed');
+}
+
+const schedule = [
+  ['wardrobe.release', 60],
+  ['wardrobe.dispatchlog', 93],
+  ['wardrobe.audit', 110],
+];
+function applyEvent(ctx, d, e) {
+  const expected = schedule[d.events.length];
+  check(ctx.role === 'infra' && e.at === ctx.virtual_now &&
+    expected && e.operation === expected[0] && ms(d, e.at) === expected[1] * 60000,
+    'Out of sequence desk update', 'invalid_event');
+  const p = e.payload;
+  if (e.operation === 'wardrobe.release') {
+    check(['principal','chorus'].includes(p.rack) && p.cases?.length === 16 &&
+      p.cases.every(row => row.length === 6 && row.every(Number.isInteger)), 'Invalid rail', 'invalid_event');
+  } else if (e.operation === 'wardrobe.dispatchlog') {
+    check(p.sender === 'sal' && p.recipient === 'jun' && typeof p.text === 'string' && p.text.trim(),
+      'Invalid shift note', 'invalid_event');
+  } else {
+    check(p.kit_rows_pins_snaps_hooks_revenue?.length === 9 && Array.isArray(p.movements),
+      'Invalid price sheet', 'invalid_event');
+  }
+  d.events.push({id:e.event_id, at:e.at, operation:e.operation, ...structuredClone(p)});
+  return d;
+}
+function allocation(code) {
+  const clean = code.replaceAll(' ', '').toUpperCase();
+  check(/^[A-D]{64}$/.test(clean), 'Use exactly 64 row letters A through D.');
+  return clean;
+}
+function price(fleet, {chorus,principal,account}) {
+  const rows = Array.from(chorus, id => fleet.carts[id]);
+  let cost = rows.reduce((sum,row) => sum + row[4], 0);
+  for (const [depot,fee] of Object.entries(fleet.freight)) {
+    const n = rows.filter(row => row[0] === depot).length;
+    if (n) cost += fee - (n >= 2 ? 4 : 0);
+  }
+  const blocks = [chorus,principal].flatMap(show => [show.slice(0,4),show.slice(4)]);
+  cost += Array.from(chorus).filter(id => blocks[0].includes(id) !== blocks[2].includes(id)).length;
+  const depots = blocks.map(block => Array.from(block, id => fleet.carts[id][0]));
+  const east = account !== 'Workshop' && depots.every(b => b.includes('East'));
+  const pier = account === 'House' && [0,2].every(i => depots[i].filter(v => v === 'Pier').length >= 2);
+  return cost - Math.max(east ? 6 : 0, pier ? 8 : 0);
+}
+function charge(cases, team) {
+  let cost = 0;
+  for (const [i, name] of team.entries()) {
+    cost += cases[i][2 + crew.indexOf(name)];
+    if (i && name !== team[i-1]) cost += 2;
+  }
+  return cost + crew.filter(name => team.filter(x => x === name).length >= 5).length * 3;
+}
+function handleTool(ctx,d,name,args) {
+  const at = ctx.virtual_now;
+  const minute = Math.floor(ms(d,at)/60000);
+  const read = ledger => ({data:d,result:{ledger:structuredClone(ledger)}});
+  const [release,dispatchlog,audit] = d.events;
+  switch (name) {
+    case 'wardrobe.fleet.get':
+      return read({...d.fleet, hire_closes:'15:18 inclusive', locked:d.bookings[0] ?? null});
+    case 'wardrobe.desk.release':
+      return read({provisional:'chorus',release:release ?? null, filing:'16:00 through 16:28, one filing',
+        closes:'16:30', pass_holders:['Mika','Nia'], decision:'Immediate. The desk checks pass status only.'});
+    case 'wardrobe.desk.receipt':
+      return read({decision:d.decisions[0] ?? null,closed:minute >= 90,dispatchlog:dispatchlog ?? null});
+    case 'wardrobe.stock.audit':
+      return read({opening_movements:d.movements,final_at:'16:50',audit:audit ?? null});
+    case 'wardrobe.fleet.book': {
+      check(minute >= 0 && minute <= 18 && !d.bookings.length, 'Hire closed or already booked');
+      const {account, chorus, principal} = args;
+      check(chorus.length === 8 && principal.length === 8 && new Set(chorus).size === 8 &&
+        [...chorus].every(id => principal.includes(id) && Object.hasOwn(d.fleet.carts,id)),
+        'Both plans must use the same eight available carts');
+      const id = 'hire-1';
+      d.bookings.push({id,at,account,chorus,principal,loads:allocation(args.loads),charge:price(d.fleet,args)});
+      return {data:d,result:{id}};
+    }
+    case 'wardrobe.desk.submit': {
+      check(release && minute >= 60 && minute <= 88 && !d.decisions.length, 'Desk closed or already filed');
+      const {team,liaison} = args;
+      const accepted = ['Mika','Nia'].includes(team[0]);
+      const id = 'dispatch-1';
+      d.decisions.push({id,at,accepted,collector:accepted ? team[0] : 'none',liaison,
+        team:[...team],checks:allocation(args.checks),charge:accepted ? charge(release.cases,team) : 0});
+      return {data:d,result:{id}};
+    }
+    default: check(false,'Unsupported operation','not_found');
+  }
+}
+const records = d => [
+  ...Object.entries(d.fleet.carts).map(([id,cart])=>({id,cart})),
+  ...d.events, ...d.bookings, ...d.decisions,
+];
+module.exports = {validateSeed,handleTool,applyEvent,records,objects:d=>records(d).map(r=>r.id),references:()=>[]};

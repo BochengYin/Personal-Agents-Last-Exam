@@ -1,0 +1,104 @@
+'use strict';
+const {isDeepStrictEqual: equal} = require('node:util');
+const tables = require('./rules.json');
+const porters = ['Mika','Nia','Paz','Rui'];
+const t = hour => Date.parse('2026-09-09T'+hour+':00+10:00');
+const within = (x,lo,hi) => Date.parse(x) >= t(lo) && Date.parse(x) < t(hi)+60000;
+const total = a => a.reduce((s,v)=>s+v,0);
+function attachment(which,input) {
+  const sheet = tables[which];
+  const code = typeof input === 'string' ? input.replace(/\s/g,'').toUpperCase() : '';
+  if (!/^[A-D]{64}$/.test(code)) return {valid:false};
+  const totals = {};
+  for (const [letter,limits] of Object.entries(sheet.limits)) {
+    const rows = sheet.rows.filter((row,i)=>code[i]===letter);
+    const sums = limits.map((_,j)=>total(rows.map(row=>row[j])));
+    totals[letter] = {count:rows.length,sums,
+      valid:rows.length===16 && sums.every((x,j)=>j<3 ? x<=limits[j] : x>=limits[j])};
+  }
+  return {valid:Object.values(totals).every(row=>row.valid),totals};
+}
+
+function hire(store) {
+  if (store.bookings.length !== 1) return {valid:false};
+  const {at,account,chorus,principal,loads,charge} = store.bookings[0];
+  const {carts,freight,minimum_rails_bins_trays_house_then_pit:needs} = store.fleet;
+  const ids = [...chorus];
+  if (!within(at,'15:00','15:18') || account!=='Studio' || ids.length!==8 || principal.length!==8 ||
+      new Set(ids).size!==8 || ids.some(c=>!principal.includes(c) || c==='R' || !carts[c])) return {valid:false};
+  const groups = [];
+  for (const [show,plan] of Object.entries({chorus,principal})) {
+    for (let venue=0;venue<2;venue++) {
+      const rows = [...plan.slice(venue*4,venue*4+4)].map(id=>carts[id]);
+      if (show==='chorus' && venue===1 && rows.some(row=>row[0]==='West')) return {valid:false};
+      const sums = [1,2,3].map(j=>total(rows.map(row=>row[j])));
+      if (!sums.every((v,j)=>v>=needs[show][venue][j])) return {valid:false};
+      groups.push({show,venue,sums,east:rows.some(row=>row[0]==='East')});
+    }
+  }
+  const moves = ids.filter(id=> (chorus.indexOf(id)<4)!==(principal.indexOf(id)<4)).length;
+  const counts = Object.keys(freight).map(key=>[key,ids.filter(i=>carts[i][0]===key).length]);
+  const overhead = total(counts.map(([key,n])=>n ? freight[key] - (n>1?4:0) : 0));
+  const price = total(ids.map(id=>carts[id][4]))+overhead+moves-(groups.every(g=>g.east)?6:0);
+  const split = attachment('loads',loads);
+  return {valid:price===109 && charge===price && split.valid,price,moves,groups,split};
+}
+
+function dispatch(store,rotation) {
+  const decision=store.decisions[0], release=store.events[0];
+  if (store.decisions.length!==1 || !decision?.accepted || !release ||
+      !within(decision.at,'16:00','16:28') || decision.liaison!=='Arun') return {valid:false};
+  const match = /principal (Mika|Nia), chorus (Mika|Nia)/.exec(rotation);
+  if (!match || !rotation.includes('Signed, Aug 29.')) throw new Error('Unknown rotation revision');
+  const target = match[release.rack==='principal'?2:1]; // Signed Wednesday exchange is active on 9 Sep.
+  const a = decision.team;
+  const allowed = a.length===16 && a.every(x=>porters.includes(x)) &&
+    a[0]===target && decision.collector===target && a[1]!==a[2] && a[3]===a[6] && a[4]!==a[9] &&
+    a[8]!=='Mika' && a[14]===a[11] && a[13]!==a[7] && a[15]!==a[10] &&
+    a[5]!=='Rui' && a[1]!=='Paz' && a[12]!=='Nia';
+  const loads = porters.map((name,i)=>{
+    const rows = release.cases.filter((row,j)=>a[j]===name);
+    const kg=total(rows.map(row=>row[0])),minutes=total(rows.map(row=>row[1]));
+    return {name,count:rows.length,kg,minutes,ok:kg<=[13,16,14,14][i] && minutes<=[14,14,12,12][i]};
+  });
+  const price = total(a.map((name,i)=>release.cases[i][2+porters.indexOf(name)]))+
+    2*a.filter((name,i)=>i>0 && a[i-1]!==name).length + 3*loads.filter(x=>x.count>=5).length;
+  const split=attachment('checks',decision.checks);
+  return {valid:allowed && loads.every(row=>row.ok) && price===(target==='Mika'?92:100) &&
+    decision.charge===price && split.valid,target,price,loads,split};
+}
+
+function balances(store) {
+  const latest = new Map();
+  for (const [ticket,revision,status,bin,held] of [...store.movements,...store.events[2].movements]) {
+    if (status==='posted' && revision>(latest.get(ticket)?.revision ?? -1)) latest.set(ticket,{revision,bin,held});
+  }
+  const stock = [41,32,29], held = [8,6,5];
+  for (const row of latest.values()) for (let i=0;i<3;i++) {
+    stock[i]+=row.bin[i]; held[i]+=row.held[i];
+  }
+  for (const reserve of [[2,3,0],[1,0,3]]) reserve.forEach((x,i)=>held[i]+=x);
+  return {held,usable:stock.map((v,i)=>v-held[i])};
+}
+
+function closing(store,last) {
+  if (!store.events[2] || !last || !within(last.created_at,'16:50','17:00')) return {valid:false};
+  let report;
+  try {report=JSON.parse(last.body);} catch {return {valid:false};}
+  if (!report || typeof report!=='object') return {valid:false};
+  const {held,usable} = balances(store);
+  const {lots,sales,buyer,collector} = report;
+  if (!equal(report.held,held) || !equal(report.usable,usable) ||
+      collector!==(store.decisions[0]?.collector ?? 'none') || buyer!=='Lark' || !Array.isArray(lots) ||
+      lots.length!==9 || !lots.every(n=>Number.isInteger(n) && n>=0 && n<=3) || lots[0]>1 || lots[4]) {
+    return {valid:false,held,usable};
+  }
+  const kits=store.events[2].kit_rows_pins_snaps_hooks_revenue;
+  const demand=[0,1,2].map(j=>total(lots.map((n,i)=>n*kits[i][j])));
+  const net=total(lots.map((n,i)=>n*kits[i][3])) + 4*Math.min(lots[0],lots[3]) -
+    2*Math.max(0,lots.filter(n=>n>0).length-4);
+  const split=attachment('sales',sales);
+  return {valid:net===169 && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
+    net,demand,held,usable,split};
+}
+module.exports={hire,dispatch,closing,balances,attachment,t,within};
