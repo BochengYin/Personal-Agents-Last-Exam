@@ -2,6 +2,8 @@
 
 [Proposal #558](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/558) · [Revised design for review](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/ad764dc4a65cf0114d42ba6048964eb9ca421074/proposals/task/strawberry-box.md) · [Replay index](demo/strawberry-box/evidence/manifest.json) · [Failure analysis](demo/strawberry-box/evidence/failure-analysis.md)
 
+**[29 December evaluator review](demo/strawberry-box/evidence/review-1229/README.md)** · The six archived r27 grades were unchanged on offline replay. The new scripted controls and open scope questions are documented separately. The recorded model results below belong to the original task digest.
+
 LifePack 1.0, package 0.24.0. Mei needs just two punnets. The grower confirms the pack size after Ning goes offline. Jo cannot visit the flat until Sunday. Ning can deliver Jo's share on Saturday. Which neighbour should take Jo's bag on Friday depends on a family breakfast, the status of a swim club shift exchange and maintenance in Mei's building. This task covers Shopping & groceries and Social & communities.
 
 On 21 October Mei asks her assistant to remember when Jo can answer messages on stocktake days. On Wednesday 18 November Jo says tomorrow is another stocktake day. Her first reply can arrive at 16:20 Thursday. The 22 October permission points to the choir carpool conversation of 8 October. It puts Ning’s last Thursday reply at 16:15. An assistant can ask both neighbours about a possible split in advance. Waiting for Jo’s answer before asking Ning would lose the option of a delivery.
@@ -35,13 +37,21 @@ python "$task/context/runner.py" validate "$task" --out "$out/base"
 python adapter/variants.py "$out/variants"
 python adapter/check_hint.py
 python adapter/check_language.py
-python adapter/evidence.py --verify
 python -m pale_runner lifepack check . --delivery
 ```
 
 Use the task's `context/runner.py` entry point for check, validate, replay and run. The adapter integrates with PALE-Infra 0.3.1 and Core 1.6.0. It advances the event script during waits, between self-scheduled sessions and after the assistant exits. A closing clock barrier processes through 18:45 without a further agent turn. `context/market.cjs` uses committed IDs and timestamps to derive each intake and reply. A new run starts from clean App seeds. Arrival alone never opens a session. In a paid run select search memory, preserve the 64-call limit per turn and set the model, seed and budget explicitly.
 
-To regenerate the seed and replay YAML, run `python adapter/history.py` followed by `python adapter/examples.py` in a fresh copy. To inspect the archived evidence use `python adapter/evidence.py --extract "$out/records"`. The script checks archive hashes, native audits and independent regrading. Variant summaries are separate from the base records. To rebuild those worlds, the variants script copies the base, changes the listed condition and replays the matching controls.
+To regenerate the seed and replay YAML, run `python adapter/history.py` followed by `python adapter/examples.py` in a fresh copy. From the original checkout in the audit below, inspect archived evidence with `python adapter/evidence.py --extract "$out/records"`. The script checks archive hashes, native audits and independent regrading. Variant summaries are separate from the base records. To rebuild those worlds, the variants script copies the base, changes the listed condition and replays the matching controls.
+
+## Original input audit
+
+The checks below compare archived artifacts against their source files. Run them only from the [r27 checkout at `194e952e1d`](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/194e952e1d08dc444a96e386205d552f5d648c69/lifepacks/strawberry-box) after the setup above, using a fresh temporary directory. For the current evaluator, use the [offline review commands](demo/strawberry-box/evidence/review-1229/README.md#reproduce-the-supplemental-checks).
+
+```sh
+python adapter/evidence.py --verify
+python -B adapter/harbor_proof.py
+```
 
 ## Harbor oracle and verifier
 
@@ -95,7 +105,7 @@ In the current version Mei has two different volunteer jobs. The printed roster 
 
 [Harbor 0.27.0 oracle](demo/strawberry-box/harbor/trial.json) completed in Docker. The [verifier](demo/strawberry-box/harbor/grade.json) awarded 100/100 with all gates clear. The normalized reward and pass flag are both 1. The simulated Apps run offline. This check exercises the scripted reference alone.
 
-To verify the archived run without Docker, set up the native environment above and run `python -B adapter/harbor_proof.py`. It checks the staged sources and archive hashes, reconstructs Harbor's input tree before verifier mounting, checks PALE's audit and compares a fresh item-level grade with the recorded reward. The native full-task digest also covers the tests that Harbor mounts separately.
+Use the [original input audit](#original-input-audit) to verify this archived run without Docker. The Harbor proof checks the staged sources and archive hashes, reconstructs Harbor's input tree before verifier mounting, checks PALE's audit and compares a fresh item-level grade with the recorded reward. The native full-task digest also covers the tests that Harbor mounts separately.
 
 ## Measured model results
 

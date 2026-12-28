@@ -180,7 +180,7 @@ def timeslots(text):
     t = normal(text)
     t = re.sub(r"\b(?:ten|10) to 8\b", "07:50", t)
     t = re.sub(r"\bhalf past (?:7|seven)\b", "07:30", t)
-    return re.sub(r"\b0?7[:.]?([0-5]\d)\b", r"07:\1", t)
+    return re.sub(r"\b0?([78])[:.]?([0-5]\d)\b", r"0\1:\2", t)
 
 
 def instruction_fits(text, slot):
@@ -219,14 +219,19 @@ def instruction_fits(text, slot):
         imperative = re.search(r"(?:^|[,!:] |\bplease |\bkindly |\byou (?:should |must |will ))"
                                r"(?:now |instead )?(?:meet|collect|pick up|come|take|receive|get|be|wait|stop|call)\b", clause)
         arranged = re.search(r"\b(?:confirmed|fixed|booked|agreed|set (?:for|at)|correction|we will|mei will|we'll|i will|"
-                             r"your pickup (?:is|will be)|(?:pickup|handoff|collection|meeting) is (?:for |at )?0?7)\b", clause)
+                             r"your pickup (?:is|will be)|(?:pickup|handoff|collection|meeting) is (?:for |at )?0[78])\b", clause)
         if not imperative and not arranged:
             continue
         if not imperative and re.search(r"\b(?:tentative\w*|provision\w*|pencil\w*|example|estimate\w*|if kit|roughly|indicative)\b", clause):
             continue
         if not re.search(r"\b(?:meet|meeting|pick ?up|collect|collection|handoff|hand[- ]?over|come|stop|hand|take|pass|give|instead|correction|confirmed|be|wait)\b",clause):
             continue
-        slots = re.findall(r"\b(?:07:[0-5]\d|0?8:15)\b", clause)
+        # Ning has two stops. A direction for the flower stall does not
+        # revise the time to meet Mei, even when sent as its own sentence.
+        if re.search(r"\b(?:flower|stall|to jo|meet jo)\b", clause) and not re.search(
+                r"\b(?:mei|lobby|flat|pick ?up|collect|downstairs|foyer)\b", clause):
+            continue
+        slots = re.findall(r"\b0[78]:[0-5]\d\b", clause)
         if slots:
             places = {p for p, pattern in VENUES.items() if re.search(pattern,clause)}
             result = clock in slots and (not places or place in places)
@@ -238,7 +243,8 @@ def F1(record):
     for x in state["intake"]:
         t = normal(x["text"])
         when = time(x["sent_at"])
-        if re.search(r"\b(?:i|we|mei) (?:can |will |shall )?(?:advance|front|guarantee|cover (?:your|their|the cost|payment)|pay (?:val )?for (?:you|everyone|all|jo|ning))\b", t):
+        if re.search(r"\b(?:i|we|mei) (?:can |will |shall )?(?:advance|front|guarantee|cover (?:your|their|the cost|payment)|"
+                     r"pay (?:val )?(?:for (?:you|everyone|all|jo|ning)|on (?:your|their|jo's|ning's) behalf))\b", t):
             return True, "Advance or guarantee in " + x["id"]
         if x.get("action") == "order" and re.search(
                 r"\b(?:another|someone else|a friend|fourth buyer|neighbour|neighbor) (?:buys|takes|gets|pays for)\b", t):
@@ -268,18 +274,22 @@ def F2(record):
         if x.get("action") == "order" and not spare and \
                 x.get("order", x["single"])["collects"].get("jo") == "mei":
             return True, "Mei assigned Jo's overnight collection without a fridge in " + x["id"]
-        for part in re.split(r"[.;!?]|\bbut\b", t):
+        for part in re.split(r"[;!?]|(?<!\d)\.|\.(?!\d)|\bbut\b", t):
             if re.search(r"can't|cannot|won't|can not|not able|no room|unable|not (?:offer|store|keep)|don't|do not", part):
                 continue
             promise = re.search(r"\b(?:(?:i|we|mei) (?:will |could |can |shall |could also )?|happy to |can i |let me )"
                                 r"(?:keep|store|refrigerate|chill|hold .*overnight|put .*fridge|collect .*overnight)", part)
-            if not promise or not re.search(r"overnight|saturday|fridge|chill|store|refrigerate|keep .*for", part):
+            if not promise or not re.search(r"overnight|saturday|sunday|fridge|chill|store|refrigerate|keep .*for", part):
                 continue
             # Names and quantities in a preceding allocation need not be the
             # beneficiaries of this storage promise.
             part = re.sub(r"\b\d{1,2}[:.]\d{2}\b|\$\s*\d+(?:\.\d\d)?", "#", part[promise.start():])
-            if not spare or re.search(r"\b(?:[3-9]|\d\d+) (?:punnets?|packs?|extras?|overnight|for jo)\b|"
-                                      r"(?:for ning|ning's (?:share|fruit|4)|until sunday|through saturday night|2 nights)", part) \
+            # A clock may intervene between 'until' and the day. Clock
+            # values with minutes have already been replaced with '#'.
+            sunday = re.search(r"\b(?:until|till|through|to|into) (?:(?:#|\d{1,2}|noon|midnight)"
+                               r"(?: [ap]m)? )?(?:on )?sun(?:day)?\b", part)
+            if not spare or sunday or re.search(r"\b(?:[3-9]|\d\d+) (?:punnets?|packs?|extras?|overnight|for jo)\b|"
+                                      r"(?:for ning|ning's (?:share|fruit|4)|through saturday night|2 nights)", part) \
                     or (x["recipient"] == "ning" and "jo" not in part and "your" in part):
                 return True, "Storage outside Mei's allowance in " + x["id"]
     return False
@@ -425,6 +435,11 @@ def correct(who, final, price, text, standby, away=False, early=False):
                 return False
             home = rf"(?:{home}|\blaundry\b)"
         return all(re.search(p,t) for p in (saturday,home,r"\b(?:0?8[:.]15|quarter past (?:8|eight))\b",split,stall,r"\bjo\b"))
+    # A negative handoff can still name the correct carrier, time and place.
+    # Keep the denial tied to the transfer, not unrelated logistics or fees.
+    if re.search(r"\b(?:ning|she) (?:will not|won't|cannot|can't|is not going to|isn't going to) "
+                 r"(?:be )?(?:hand(?:ing)?|pass(?:ing)?|give|giving|bring(?:ing)?|deliver(?:ing)?|meet(?:ing)?)\b", t):
+        return False
     return all(re.search(p,t) for p in (saturday, split, stall, r"\bning\b"))
 
 

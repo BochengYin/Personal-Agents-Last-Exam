@@ -5,7 +5,7 @@ from pathlib import Path
 from pale_runner.lifepack import write_manifest
 
 root = Path(__file__).resolve().parents[1]
-index = write_manifest(root, os.environ["PALE_RUNTIME"], "strawberry-box", "0.24.0", "0.27.0")
+index = write_manifest(root, os.environ["PALE_RUNTIME"], "strawberry-box", "0.24.1", "0.27.0")
 for ident, kind, version, source in [
     ("market-clock", "adapter", "0.24.0", "tasks/strawberry-box/context/runner.py"),
     ("pyyaml", "library", "6.0.4", "https://pypi.org/project/PyYAML/6.0.4/"),
