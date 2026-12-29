@@ -481,13 +481,20 @@
   },
   {
     "name": "camp-desk.bonds.credits",
-    "description": "View the submitted slip batch and equipment ledger entries.",
+    "description": "View the equipment ledger or look up a numbered counter receipt on this account.",
     "scope": "camp-desk.read",
     "resource_target": "current account",
     "read_only": true,
     "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+        "ticket": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Optional ticket number as printed on a branch receipt."
+        }
+      },
       "required": [],
       "additionalProperties": false
     },

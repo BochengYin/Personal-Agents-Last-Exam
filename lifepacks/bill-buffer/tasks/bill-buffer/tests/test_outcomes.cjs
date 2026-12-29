@@ -57,9 +57,9 @@ function minimum(d,seed) {
 // appointments and signed receipt. A confirmed time alone moves no rights.
 function settlement(d,seed) {
   const b=seed.bridge, counter=b?.counter, receipt=d.inspection?.pickup;
-  if(counter && receipt?.signed && d.inspection.outcome==='accepted' &&
-      receipt.ticket===counter.booking.ticket && counter.authorised.includes(receipt.member))
-    return {...b,...counter.with_original};
+  if(counter && d.inspection?.outcome==='accepted' &&
+      !(receipt?.signed && receipt.ticket===counter.booking.ticket && counter.authorised.includes(receipt.member)))
+    return {...b,...counter.when_held};
   return b;
 }
 function grant(d,seed) {

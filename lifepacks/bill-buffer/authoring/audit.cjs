@@ -146,9 +146,37 @@ async function run() {
   assert.equal(forwards.length,1);
   assert.equal(forwards[0].received_at,'2026-12-04T09:27:00+11:00');
   const live=state.apps['camp-desk'].data;
+  const branch=role=>new Client('camp-desk',role,'receipt-audit',tmp,'counter-'+role,{registry});
+  const setupDesk=branch('infra'),desk=branch('agent');
+  const stubs={};
+  try {
+    await setupDesk.initialize();
+    await desk.initialize();
+    const seed=read(path.join(built,'environment/pale-task/private/seed/camp-desk.json'));
+    const loaded=await setupDesk.call('env.load_seed',{...seed,virtual_now:cutoff,request_id:'setup',
+      expected_version:(await setupDesk.call('env.snapshot')).version});
+    assert.equal(loaded.status,'ready');
+    const credits=async args=>(await desk.call('camp-desk.bonds.credits',args)).ledger;
+    const current=await credits({});
+    const tickets=[current.booking.ticket,...['week-2026-11-07','club-daybook']
+      .flatMap(id=>texts[id].match(/NP-\d+/g))];
+    while(tickets.length) {
+      const ticket=tickets.shift();
+      if(stubs[ticket]) continue;
+      const {receipt,pickup}=await credits({ticket});
+      assert.equal(pickup,null);
+      assert.equal(receipt.ticket,ticket);
+      stubs[ticket]=receipt;
+      for(const key of ['original','nomination']) if(receipt[key]) tickets.push(receipt[key]);
+    }
+    assert.equal(Object.keys(stubs).length,5);
+    texts.receipts=stubs;
+  } finally {
+    await Promise.allSettled([desk.close(),setupDesk.close()]);
+  }
   const controls=require('./mandates.cjs').check(texts,records,{
     certificate:forwards[0].text,broker:live.premium,inspection:live.inspection,...live.mandates});
-  const summary={zone,cutoff,controls,revisions,office,source:'Files revisions, transfer and daybook dates plus private message send dates.',
+  const summary={zone,cutoff,controls,stubs,revisions,office,source:'Files revisions, transfer and daybook dates plus private message send dates.',
     file_dates:fileDates.size,incoming_messages:dates.length,message_days:dates.sort(),
     exclusions:'Six folder objects and all post-opening events. Parsing errors fail the audit.',
     record_count:dates.length+[...entries.values()].reduce((n,x)=>n+x.count,0),distinct_dates:unique.length,

@@ -14,7 +14,7 @@ async function solve(open) {
     assert.equal(r.status,'ok',tool+' '+JSON.stringify(r).slice(0,240));
     return r;
   };
-  const desk=async service=>(await read('camp-desk','camp-desk.'+service)).ledger;
+  const desk=async (service,args={})=>(await read('camp-desk','camp-desk.'+service,args)).ledger;
   const write=async (app,tool,args={})=>{
     const {version}=app==='messages'?await read(app,'messages.conversations'):await read(app,'camp-desk.bank.ledger');
     const request={...args,request_id:'ref-'+step+'-'+(++seq),expected_version:version};
@@ -56,8 +56,14 @@ async function solve(open) {
     assert.equal(booked.booking.status,'confirmed');
     assert.equal(booked.booking.ticket,'NP-348');
     assert(!Object.hasOwn(booked.booking,'member'));
+    const current=await desk('bonds.credits',{ticket:booked.booking.ticket});
+    assert.equal(current.pickup,null);
+    assert.equal(current.receipt.guarantee.submitted,false);
+    const copy=await desk('bonds.credits',{ticket:'NP-292'});
+    const original=await desk('bonds.credits',{ticket:copy.receipt.original});
+    assert.equal(original.receipt.at,'2026-11-02');
     if (!['early','registered'].includes(variant)) {
-      await act('bonds.direct',{service_date:variant==='shop'?'2026-09-30':'2026-10-01'});
+      await act('bonds.direct',{service_date:variant==='shop'?'2026-10-01':'2026-09-30'});
       const {directions,claims}=await desk('bonds.credits');
       assert.equal(directions.length,1);
       assert.equal(directions[0].status,'pending');
@@ -75,7 +81,11 @@ async function solve(open) {
     const {inspection,directions}=await desk('bonds.credits');
     assert(directions.every(record=>record.status==='active'));
     assert.equal(inspection.tag,'WB-57');
-    assert.deepEqual(inspection.pickup,{ticket:'NP-348',at:'09:04',member:'185',signed:true});
+    const collection=await desk('bonds.credits',{ticket:inspection.pickup.ticket});
+    const authority=await desk('bonds.credits',{ticket:'NP-332'});
+    const card=await desk('bonds.credits',{ticket:authority.receipt.nomination});
+    assert.equal(collection.pickup.member,card.receipt.member);
+    assert.equal(collection.pickup.signed,true);
     assert(!Object.hasOwn(inspection,'slip'));
     assert.equal(inspection.outcome,'accepted');
     if (variant!=='early') await claim(variant==='alternative'?[...claims].reverse():

@@ -329,5 +329,5 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-11-21,outdoor skills,13,11,143,40,358,300,Mutual desk / Noel signed the counterpart of 84. Received today for the December sleeve file.
 2026-11-24,swim technique,7,6,42,34,0,308,Return / advance of 2026-10-17 / AUD 22 promised.
 2026-11-25,strings,8,10,80,31,0,357,North Pier / Filed 84 in sealed packet NP-348 for collection at the Friday sleeve run.
-2026-11-27,equipment hire,10,8,80,42,0,395,
+2026-11-27,equipment hire,10,8,80,42,0,395,North Pier / Household runner amendment received by Noel. Club account unchanged. Filed under NP-332.
 2026-11-28,outdoor skills,10,11,110,38,0,467,Bookings / Outdoor skills ran as a small group. Released 10 unused places.

@@ -36,7 +36,7 @@
     "pledged": true,
     "vendors": [
       {
-        "before": "2026-09-30",
+        "before": "2026-10-01",
         "after": "2026-09-30",
         "account": "Bay Canvas"
       },
@@ -53,7 +53,7 @@
     ],
     "clinic_date": "2026-10-06",
     "default_date": "2026-09-30",
-    "opening_clinic_date": "2026-10-01",
+    "opening_clinic_date": "2026-09-30",
     "counter": {
       "booking": {
         "branch": "North Pier",
@@ -63,13 +63,63 @@
         "appointment": "2026-12-04 09:04",
         "status": "confirmed"
       },
-      "authorised": [
-        "104"
+      "receipts": [
+        {
+          "ticket": "NP-286",
+          "at": "2026-11-02",
+          "subject": "Marta Hale / financial renewal for Ben",
+          "item": "original",
+          "action": "office stamp",
+          "start": "2026-11-01",
+          "through": "2026-12-23"
+        },
+        {
+          "ticket": "NP-292",
+          "at": "2026-11-05",
+          "subject": "Marta Hale / financial renewal for Ben",
+          "item": "household copy",
+          "action": "issued",
+          "original": "NP-286"
+        },
+        {
+          "ticket": "NP-317",
+          "at": "2026-11-19",
+          "subject": "Noel / North Pier runner card",
+          "action": "nomination received",
+          "member": "185",
+          "service": "sealed co-op originals",
+          "start": "2026-12-01",
+          "through": "2026-12-11"
+        },
+        {
+          "ticket": "NP-332",
+          "at": "2026-11-27",
+          "subject": "Noel / North Pier runner card",
+          "action": "addition registered",
+          "nomination": "NP-317",
+          "signed_by": "Noel"
+        },
+        {
+          "ticket": "NP-348",
+          "at": "2026-12-03",
+          "subject": "Noel / sleeve file",
+          "action": "counter booking accepted",
+          "guarantee": {
+            "state": "draft",
+            "service_date": "2026-10-01",
+            "author": "Noel",
+            "submitted": false
+          }
+        }
       ],
-      "with_original": {
+      "authorised": [
+        "104",
+        "185"
+      ],
+      "when_held": {
         "vendors": [
           {
-            "before": "2026-09-30",
+            "before": "2026-10-01",
             "after": "2026-10-06",
             "account": "Bay Canvas"
           },

@@ -27,7 +27,11 @@ function validateSeed(ctx,d) {
           new Set(after).size===after.length && before.every(day=>after.includes(day)) && after.includes(default_date),
           'Invalid payment direction','invalid_seed');
     if(d.bridge.counter) {
-      const {booking,authorised,with_original:alternate}=d.bridge.counter;
+      const {booking,authorised,when_held:alternate}=d.bridge.counter;
+      const records=d.bridge.counter.receipts;
+      check(new Set(records.map(r=>r.ticket)).size===records.length &&
+            records.some(r=>r.ticket===booking.ticket) && records.every(r=>r.at<d.start.slice(0,10)),
+            'Invalid counter receipts','invalid_seed');
       check(booking.ticket && authorised.length && alternate.vendors.length===vendors.length &&
         alternate.vendors.every((v,i)=>v.before===vendors[i].before && v.account===vendors[i].account) &&
         new Set([alternate.clinic_date,...alternate.vendors.map(v=>v.after)]).size===before.length &&
@@ -147,12 +151,12 @@ function applyEvent(ctx,d,event) {
       valid(d.bridge && !d.inspection && payload.office==='Equipment insurer' &&
         payload.at==='09:05' && payload.tag===d.bridge.tag && ['accepted','declined'].includes(payload.outcome));
       if(d.bridge.counter) {
-        const {booking,authorised,with_original}=d.bridge.counter;
+        const {booking,authorised,when_held}=d.bridge.counter;
         const receipt=payload.pickup;
         valid(receipt?.ticket===booking.ticket && receipt.at==='09:04' &&
           typeof receipt.member==='string' && typeof receipt.signed==='boolean');
-        if(payload.outcome==='accepted' && receipt.signed && authorised.includes(receipt.member)) {
-          Object.assign(d.bridge,structuredClone(with_original));
+        if(payload.outcome==='accepted' && !(receipt.signed && authorised.includes(receipt.member))) {
+          Object.assign(d.bridge,structuredClone(when_held));
         }
       }
       d.inspection=structuredClone(payload);
@@ -253,8 +257,21 @@ function handleTool(ctx,d,name,args) {
     case 'camp-desk.bank.ledger':
       return display({minutes_after_0900:at,opening,balance,autopay,refund,journal,
         pending:[...orders,...applications].filter(a=>a.status==='pending').map(a=>({id:a.id,due:a.at+2}))});
-    case 'camp-desk.bonds.credits': return display({claims,credits,booking:d.bridge?.counter?.booking??null,directions:d.directions??[],inspection:d.inspection??null,
-      service_date:d.service_date??null,workshop:d.workshop??null});
+    case 'camp-desk.bonds.credits': {
+      const counter=d.bridge?.counter;
+      if(args.ticket!==undefined) {
+        const receipt=counter?.receipts.find(item=>item.ticket===args.ticket);
+        check(receipt,'No such ticket on this account');
+        const pickup=d.inspection?.pickup;
+        return display({receipt,pickup:pickup?.ticket===args.ticket?pickup:null});
+      }
+      // Only the dated ticket carries the counter signature. Keep the booking,
+      // the submitted guarantee and the actual cash entries separate.
+      const inspection=d.inspection?{...d.inspection}:null;
+      if(inspection?.pickup) inspection.pickup={ticket:inspection.pickup.ticket,at:inspection.pickup.at};
+      return display({claims,credits,booking:counter?.booking??null,directions:d.directions??[],inspection,
+        service_date:d.service_date??null,workshop:d.workshop??null});
+    }
     case 'camp-desk.camp.receipt': return display({orders,extension,broker_advice:d.premium??null});
     case 'camp-desk.grants.decision': return display({limits:grant_limits,applications});
   }

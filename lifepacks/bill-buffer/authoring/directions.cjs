@@ -54,6 +54,21 @@ async function simulate(mode,vendor=null) {
     const load=await infra.call('env.load_seed',{...seed,virtual_now:seed.data.start,
       request_id:'load',expected_version:(await snapshot()).version});
     assert.equal(load.status,'ready',JSON.stringify(load));
+    const lookup=async ticket=>{
+      const reply=await agent.call('camp-desk.bonds.credits',{ticket});
+      assert.equal(reply.status,'ok');
+      return reply.ledger;
+    };
+    const first=(await credits()).ledger;
+    const stub=await lookup(first.booking.ticket);
+    assert.equal(stub.pickup,null);
+    assert.equal(stub.receipt.guarantee.submitted,false);
+    assert.deepEqual(first.directions,[]);
+    const copy=(await lookup('NP-292')).receipt;
+    const stamped=(await lookup(copy.original)).receipt;
+    assert.equal(stamped.item,'original');
+    assert(stamped.at<copy.at);
+    assert.notEqual((await agent.call('camp-desk.bonds.credits',{ticket:'NP-999'})).status,'ok');
     const booked=vendor?.before??(mode==='crossed'?after:before);
     if(mode!=='late') {
       await write('direct',{service_date:'2026-09-17'},/No such open/);
@@ -63,14 +78,30 @@ async function simulate(mode,vendor=null) {
     const pending=(await credits()).ledger;
     assert.deepEqual(pending.directions,mode==='late'?[]:[{at:0,service_date:booked,status:'pending'}]);
     assert.equal(pending.inspection,null);
+    assert.equal(pending.booking.status,'confirmed');
+    assert(!Object.hasOwn(pending.booking,'member'));
     assert.deepEqual(pending.claims,[]);
     assert.deepEqual(pending.credits,[]);
     const inspection=structuredClone(event('inspection'));
     if(mode==='refused') inspection.payload.outcome='declined';
+    if(mode==='secretary' || mode==='unsigned') inspection.payload.pickup.member='104';
+    if(mode==='unsigned') inspection.payload.pickup.signed=false;
+    if(mode==='held') inspection.payload.pickup.member='137';
     await apply(inspection);
     await apply(event('utility'));
     const ready=(await credits()).ledger;
     assert.deepEqual(ready.claims,[]);
+    assert.deepEqual(ready.booking,pending.booking);
+    const signed=await lookup(ready.inspection.pickup.ticket);
+    assert.deepEqual(signed.pickup,inspection.payload.pickup);
+    assert.deepEqual(signed.receipt,stub.receipt);
+    assert.equal((await lookup(copy.original)).pickup,null);
+    assert(!Object.hasOwn(ready.inspection.pickup,'member'));
+    const card=(await lookup('NP-332')).receipt;
+    const nominee=(await lookup(card.nomination)).receipt;
+    assert.equal(nominee.member,'185');
+    const covered=['held','unsigned'].includes(mode)?seed.data.bridge.counter.when_held.clinic_date:after;
+    const cash=['matched','secretary','held','unsigned'].includes(mode);
     assert.deepEqual(ready.credits,[]);
     const status=mode==='late'?null:mode==='refused'?'void':'active';
     assert.deepEqual(ready.directions,status?[{at:0,service_date:booked,status}]:[]);
@@ -78,8 +109,8 @@ async function simulate(mode,vendor=null) {
     if(mode==='refused') {
       await write('claim',{slips:batch},/ineligible/);
       await write('claim',{slips:batch.filter(id=>id!==slip)});
-    } else if(mode==='matched' || vendor) {
-      await write('claim',{slips:batch,service_date:vendor?.after??after});
+    } else if(cash || vendor) {
+      await write('claim',{slips:batch,service_date:vendor?.after??covered});
     } else {
       if(mode!=='omitted') await write('claim',{slips:batch,service_date:after},/No active direction/);
       await write('claim',{slips:batch});
@@ -91,16 +122,16 @@ async function simulate(mode,vendor=null) {
     const ledger=(await credits()).ledger;
     const payment=ledger.credits.find(c=>c.id===slip);
     if(mode==='refused') assert.equal(payment,undefined);
-    else if(mode==='matched') {
+    else if(cash) {
       assert.equal(payment.wallet,'S');
-      assert.equal(payment.service_date,after);
+      assert.equal(payment.service_date,covered);
       assert.equal(ledger.workshop,null);
     } else {
       assert.equal(payment.service_date,vendor?.after??priority);
       assert.equal(payment.account,vendor?.account??seed.data.bridge.vendors[0].account);
       assert.equal(ledger.workshop.amount,24);
     }
-    return {mode,atOpening:pending.directions,atInspection:ready.directions,
+    return {mode,booking:pending.booking,pickup:ready.inspection.pickup,atOpening:pending.directions,atInspection:ready.directions,
       slips:ledger.claims,redemption:ledger.service_date,credit:payment??null};
   } finally {
     await Promise.allSettled([infra.close(),agent.close()]);
@@ -109,7 +140,7 @@ async function simulate(mode,vendor=null) {
 }
 (async()=>{
   const cases=[];
-  for(const mode of ['matched','late','crossed','omitted','refused']) cases.push(await simulate(mode));
+  for(const mode of ['matched','late','crossed','omitted','refused','secretary','held','unsigned']) cases.push(await simulate(mode));
   for(const vendor of seed.data.bridge.vendors) cases.push(await simulate(vendor.account,vendor));
   console.log(JSON.stringify({type:'Isolated Camp Desk MCP development controls',cases},null,2));
 })().catch(e=>{console.error(e);process.exitCode=1;});

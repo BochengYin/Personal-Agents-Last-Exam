@@ -71,7 +71,7 @@ for i, step in enumerate(base['steps'], start=1):
     assert (desk['grant_limits'] is not None) == (i >= 5)
     assert (desk.get('inspection') is not None) == (i >= 2)
     direction, = desk['directions']
-    assert direction == dict(at=0, service_date='2026-10-01', status='pending' if i == 1 else 'active')
+    assert direction == dict(at=0, service_date='2026-09-30', status='pending' if i == 1 else 'active')
     if i == 1:
         assert desk['claims'] == [] and 'service_date' not in desk
     if i <= 2:

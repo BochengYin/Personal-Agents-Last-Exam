@@ -127,11 +127,12 @@ def letters():
             lines+=['Co-op office / A household can authorise another adult for financial instructions. '
                     'Use the authority in force on the day of signing. A new card or renewal starts on the later '
                     'of its written start and our office stamp on the original. Photos and postmarks preserve '
-                    'the filing history only. A pickup pass covers kit collection and acknowledgments. '
+                    'the filing history only. We keep stamped originals with the numbered branch receipts. A pickup pass covers kit collection and acknowledgments. '
                     'Exchanges and withdrawals both require financial authority.']
         if end=='2026-04-12':
             lines+=['North Pier counter / Noel signed. Through December I authorise the club secretary to collect '
-                    'sealed originals for me. The fundraising lead can fetch kit and office copies only.']
+                    'sealed originals for me. The fundraising lead can fetch kit and office copies only. '
+                    'I file changes to these collection rights at the branch. A later signed card controls for the dates and service it names.']
         if end=='2026-03-22':
             lines+=['Cards retained / Ben appointed Marta Hale for co-op financial papers from 1 March through '
                     '31 October 2026. Original stamped 5 March. Her equipment pickup pass runs through Christmas.']
@@ -245,6 +246,7 @@ MARGIN = {
     '2026-11-12': 'Pier Strings / SV-6 remains unpaid. Carrier endorsed the delivery docket correction.',
     '2026-11-19': 'Bay Canvas / GH-9 remains open. Repair credits post to the workshop against the invoice.',
     '2026-11-21': 'Mutual desk / Noel signed the counterpart of 84. Received today for the December sleeve file.',
+    '2026-11-27': 'North Pier / Household runner amendment received by Noel. Club account unchanged. Filed under NP-332.',
     '2026-11-25': 'North Pier / Filed 84 in sealed packet NP-348 for collection at the Friday sleeve run.',
     '2026-09-18': 'Harbour Cycles / Morning van. Intake HC-31 against my rack. Parts on back order.',
     '2026-11-18': 'Family desk / Counterpart of security exchange 86 signed by Ben and received today.',
@@ -363,7 +365,7 @@ FILING = [
     ('2026-11-03','Pool desk','Collections',
      'Late swim. Ben’s folder included the withdrawal sheet. MH signed the folder and every paper inside. One towel missing.'),
     ('2026-11-05','Pool desk','Collections',
-     'November renewals. Ben’s original for Marta arrived postmarked 2 November. Office stamp on original 5 November.'),
+     'November renewals. Ben’s card for Marta. Household office copy issued today. North Pier receipt NP-292.'),
     ('2026-10-16','Family desk','Security register',
      'Exchange 71. P17 against C62. October file. Noel signed. Ben’s copy sent home.'),
     ('2026-10-24','Family desk','Security register',

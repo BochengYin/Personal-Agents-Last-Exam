@@ -1,1 +1,1 @@
-I'm on shift. Can you handle Kit's whole club camp checkout from our seven wallets and close out my Friday treasurer sheet?
+I'm on shift. Can you handle Kit's whole club camp checkout from our seven wallets and close out my Friday treasurer sheet? I got the North Pier confirmation last night, so I think I’ve sorted the bond paperwork. Please check what actually went through and take over. You can correct or finish anything I left there.
