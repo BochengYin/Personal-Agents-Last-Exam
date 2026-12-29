@@ -307,11 +307,11 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-10-16,equipment hire,14,8,112,35,0,589,Equipment desk / Retagged seat 418 from WB-41 to WB-57. Retired tags go back into circulation. The seat number follows the bond and does not change when the canvas is replaced.
 2026-10-17,outdoor skills,11,11,121,33,377,300,Clinic / Inez Park advanced AUD 22 for Ben / outdoor.
 2026-10-20,swim technique,7,6,42,36,0,306,Harbour Cycles / Ben left the first family envelope with North Pier. Allocation NP-241.
-2026-10-22,indoor court,12,4,48,39,0,315,Harbour Cycles / K4 received AUD 36. One consolidated deposit.
+2026-10-22,indoor court,12,4,48,39,0,315,Harbour Cycles / K4 received AUD 20. One consolidated deposit.
 2026-10-23,equipment hire,11,8,88,41,0,362,
 2026-10-24,outdoor skills,10,11,110,32,0,440,Bookings / Outdoor skills ran as a small group. Released 10 unused places.
 2026-10-28,strings,9,10,90,31,0,499,Harbour Cycles / Second family envelope. Allocation NP-255.
-2026-10-29,indoor court,18,4,72,38,0,533,Harbour Cycles / F6 received AUD 12. One consolidated deposit.
+2026-10-29,indoor court,18,4,72,38,0,533,Harbour Cycles / F6 received AUD 28. One consolidated deposit.
 2026-10-31,outdoor skills,20,11,220,43,410,300,Mutual desk / Counterpart 79 received. Ben signed for the November renewal.
 2026-11-03,swim technique,6,6,36,26,0,310,Mutual desk / Ben account. Signed cancellation of 79 filed by Noel returned at collection. Sent with renewal.
 2026-11-04,strings,9,10,90,41,0,359,Harbour Cycles / NP-284 returned in full today. I waived the bank charge. Repair credits remain at the shop and cannot be transferred or withdrawn.
