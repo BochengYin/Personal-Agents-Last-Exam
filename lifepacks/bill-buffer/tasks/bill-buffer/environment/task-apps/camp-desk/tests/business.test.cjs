@@ -204,6 +204,15 @@ test('a confirmed collection and the actual release are distinct',()=>{
     event(d,18,'credit');
     assert.equal(d.balance.S,seed.balance.S+(cleared?0:24));
     assert.equal(d.workshop?.account,cleared?account:undefined);
+    // Runtime checks both schedules again on commit. The held schedule
+    // keeps the original bill while the live ledger reflects the credit.
+    app.validateSeed(context(18),d);
+    if(cleared) {
+      assert.equal(d.bridge.vendors[0].due,0);
+      assert.equal(d.bridge.counter.when_held.vendors[0].due,24);
+      d.workshop.remaining=1;
+      assert.throws(()=>app.validateSeed(context(18),d),/Invalid merchant/);
+    }
   }
 });
 

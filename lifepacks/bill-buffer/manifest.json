@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "bill-buffer",
-  "package_version": "0.27.0",
+  "package_version": "0.27.1",
   "tasks": [
     {
       "id": "bill-buffer",
@@ -25,8 +25,8 @@
     {
       "id": "harbor",
       "kind": "runner",
-      "version": "0.27.0",
-      "source": "https://pypi.org/project/harbor/0.27.0/"
+      "version": "0.27.1",
+      "source": "https://pypi.org/project/harbor/0.27.1/"
     },
     {
       "id": "lifepack-harbor-steps",
@@ -53,7 +53,7 @@
     {
       "id": "pale-runtime",
       "kind": "core",
-      "version": "1.13.0",
+      "version": "1.13.1",
       "revision": "43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
       "source": "https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/43bb3f3ab2cf2c48863205ce97470c325d1ab6ca",
       "content_snapshot": {
@@ -93,7 +93,7 @@
   ],
   "artifacts": [],
   "files": {
-    "README.md": "660a8a45dff91ea811c864822d23a2fc43867f425bf0e5e5bb74e2855e9c0a53",
+    "README.md": "b16fc0a6d8bf782ed4e3189361a1fcb6a0aa995cbe2376882f747b1c6c9e168b",
     "authoring/audit.cjs": "d0dcc1d901983a25402d6a45eddd7f3b728447ce6dd6d735cd7ec03b27e8b871",
     "authoring/audit_sessions.py": "d515a12504ac94c66b1bb156afc9bea0e3da35a552feca36b368a02a03697965",
     "authoring/claim_checks.cjs": "d7f8f3c99ffca9277ca1c3c884027b2d1189b1701c965da062efc51e9d96e6c7",
@@ -176,8 +176,8 @@
     "tasks/bill-buffer/context/user/script.json": "f3a863b8297134836a43037a2b83cfb725fc164027172a1145a510eb6669bb16",
     "tasks/bill-buffer/environment/Dockerfile": "2a12c25e43d68a135ae5fe1a20a434ed5febf75a8d2f77b66e03fdbb675600dc",
     "tasks/bill-buffer/environment/task-apps/camp-desk/LICENSE": "35271676f162c7ce38757d532fe1d10911751f819ca3302e51b3635206fc53e8",
-    "tasks/bill-buffer/environment/task-apps/camp-desk/README.md": "f10e28d127725a2d2394528144672472f868633953009145ff8d3d7afc2d6a60",
-    "tasks/bill-buffer/environment/task-apps/camp-desk/app.json": "35cad8eb43a28320b1f73a540a186f6d7e06844dcfe368024954f4d32d289a41",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/README.md": "fa6bb5104fcd7909b56f7569c0da4ae0c537f6ffaa2e99c39d3a6c18c4f3885e",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/app.json": "03d5e05650328f3ce09762adf71b02625ddede1a638d1f1390a69f8e01748734",
     "tasks/bill-buffer/environment/task-apps/camp-desk/contribution/assets.catalog.json": "7ef54a47de422afc118ddbe1ff624e75f240ff46d84b7cf6b80451406f0a53fb",
     "tasks/bill-buffer/environment/task-apps/camp-desk/contribution/contribution.json": "d2ba1d103121fe98db59aee31f84849c364abf3fd879ac509377b8c77155a3ca",
     "tasks/bill-buffer/environment/task-apps/camp-desk/contribution/dataset.json": "f3741ccd4c49fb9252998196ab0ce0b65fbd8a577a90b6b5638aeab5cedaca0c",
@@ -187,8 +187,8 @@
     "tasks/bill-buffer/environment/task-apps/camp-desk/fixtures/clock.json": "f99e6238a345d820d48ba075ea6b2246522eea5812f6e68c894d1612c1dc5514",
     "tasks/bill-buffer/environment/task-apps/camp-desk/fixtures/minimal.json": "09bfb04532ca60dc1cc38df3a5f87c09637e07ef24aea7f774c9f718bbb9c920",
     "tasks/bill-buffer/environment/task-apps/camp-desk/fixtures/policies.json": "eb83b1d4cbc62f3d681cb16b25f9e70161df28f3ae22a0f4fe3b1c9f2f8eee37",
-    "tasks/bill-buffer/environment/task-apps/camp-desk/package.json": "d268ff010774b4b908ba3c374cae6b352de356608c422dd8d62784a9d402ac56",
-    "tasks/bill-buffer/environment/task-apps/camp-desk/plugin.cjs": "d51e0c1dbcfc801d4bfb1d35e900d0bc7d28194eb5e513cf8062789943058858",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/package.json": "502ef902e2cb1bf4e6afd662fb019c9af0f3c2cfa0544871d89d0e7767c90a64",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/plugin.cjs": "15361c6e58dfec1d277514ec31cbc58d724b7a010468da724222c1bc92b0330c",
     "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/asset-catalog.schema.json": "41d78333b2a70465283525751674b8d55876c1df433ce10f98fb1e3fb6227600",
     "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/asset-descriptor.schema.json": "102969cd1741c91f26164114c18efbe284084dd46ebe02fdf5fc06ac53e83b57",
     "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/bundle.schema.json": "bd0fb02b29a739dfc4735048aa67b00ba3288900115ddca78900e5a276c16d10",
@@ -197,9 +197,9 @@
     "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/quality.schema.json": "ca9ec1c7ff607c1f35be49480b8b02a1600a7e5fd994e7157fa3959ec5cec77e",
     "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/resources.schema.json": "ad0f8ddb1d12bab44078e9c04cda7e25f7c69037c60ef00a6ebbcf85ab737cfb",
     "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/seed.schema.json": "f633c69f2f6a9bbe933a4058a4d55740e8d125237d7f980bb39fd73acb94a60a",
-    "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/state.schema.json": "f5cbb1a3c4beb214abb9e4925ac5bca8644123e48638fb3e87b78f21b092006f",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/schemas/state.schema.json": "bf2e2496efbc57f6182cf9308e917e5334658f95bdfdc84c76fad3fc40ea8095",
     "tasks/bill-buffer/environment/task-apps/camp-desk/service.cjs": "26e15473cfc276486fc4dde9141388e017420f6b5a52167a382bb77d943cea3f",
-    "tasks/bill-buffer/environment/task-apps/camp-desk/tests/business.test.cjs": "ce1d2331753d6bbab646df2d02f8bcc4d4b4bae5d298f7d338deeafa28220573",
+    "tasks/bill-buffer/environment/task-apps/camp-desk/tests/business.test.cjs": "c958634c5e40367469837bc21d413792bf1656fcc359cceb85915f2fa344f5dc",
     "tasks/bill-buffer/environment/task-apps/camp-desk/tests/cases.json": "43f1e251ab3875548de7584f2f90b86964f686158f781e749f0e2d3a2187b090",
     "tasks/bill-buffer/environment/task-apps/camp-desk/tools.json": "f5c28709df0325893be0ea1e7408f47ca1f2c63144006f9996b8c7338aac341f",
     "tasks/bill-buffer/environment/workspace/camp-desk/binding.json": "c316900f95204e9555251c6336f548b88c7dbcad2f33c5bad331f70b80b93142",
@@ -286,13 +286,13 @@
     "tasks/bill-buffer/environment/workspace/messages/dataset.json": "60152a72a1c74ed00248f93afbf670fc56d8ffd47c2fcd4998ab0f3c2307aeb0",
     "tasks/bill-buffer/environment/workspace/messages/policies.json": "5a52b5354e34b7d34922fdbbfc7b2c9fac0e4045725dff85843a8519e308069b",
     "tasks/bill-buffer/environment/workspace/messages/seed.json": "d6ee7ca7f715fc2284f7bd6384fab84393dcc235d1c4b2ea926a6572538c4b79",
-    "tasks/bill-buffer/environment/workspace/meta.json": "8450e42584be52b4687688ee07187b7668d66ac976f5262964e13e7cfc8db714",
+    "tasks/bill-buffer/environment/workspace/meta.json": "c1e90419c0eb1d7ffd8b43cfe12c4b8212d33d935573e97b90838e8cff14b76a",
     "tasks/bill-buffer/instruction.md": "d245379fa45808f013855aaac84f1d8eb7b773b735ee5b043d1cfe7d6b20daa0",
     "tasks/bill-buffer/solution/plans.json": "c7cf0097f551e47c568f51c6616001ffe39ccf03741768430ed950b594c61099",
     "tasks/bill-buffer/solution/reference.cjs": "a991d08532d71e39da2bb30eb3466757be88cd4a5200bbde03126312b44aaed6",
     "tasks/bill-buffer/solution/solve.sh": "23fbb38c49c64662c7dd354cf1415850cf53b00dc8b31731816ad02d84c325de",
     "tasks/bill-buffer/solution/variants.json": "88fa48b5f627d96ef8025ac46ba9199a800419a5856448c06e137768958b164b",
-    "tasks/bill-buffer/task.toml": "32c15b8ca32c6ffa180176bf628e7d8e7169d16695d0d37d0c7653a0fec895e1",
+    "tasks/bill-buffer/task.toml": "b5cf2bde963d8cbaaba5982dcace3a44e14c647d5986668d18adf2b547e7ed47",
     "tasks/bill-buffer/tests/delivery.cjs": "ddf434e9f9b2b37279551d6f2207351b6fdc000167011d3eae53405b0bb4c654",
     "tasks/bill-buffer/tests/hints.md": "456b12cc48c009fd42fd690365311e37fdfa34bcb62b1bbae092178015dcc71d",
     "tasks/bill-buffer/tests/rubrics.yaml": "25acf004265b0d992cbc568736e89c1ac24a3ea8682d36c0bdf9e0d20f621835",

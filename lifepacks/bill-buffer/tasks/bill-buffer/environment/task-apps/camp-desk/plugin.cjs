@@ -32,6 +32,16 @@ function validateSeed(ctx,d) {
           new Set(vendors.map(v=>v.job)).size===vendors.length && new Set(before).size===before.length &&
           new Set(after).size===after.length && before.every(day=>after.includes(day)) && after.includes(default_date),
           'Invalid payment direction','invalid_seed');
+    // Core validates the live ledger again after every event. A posted
+    // shop receipt is the only change to a job's opening balance.
+    if(d.workshop) {
+      const w=d.workshop, shop=vendors.find(v=>v.job===w.job);
+      check(shop && w.account===shop.account && w.owner===creditor && w.at===18 && w.ref===slip &&
+        w.service_date===shop.after && w.status==='credited' && w.amount===amount &&
+        w.before===shop.due+amount && w.remaining===shop.due &&
+        d.credits.some(c=>c.id===slip && c.job===shop.job && c.amount===amount && c.account===w.account),
+        'Invalid merchant receipt','invalid_seed');
+    }
     if(d.bridge.counter) {
       const {booking,authorised,when_held:alternate}=d.bridge.counter;
       const records=d.bridge.counter.receipts;
@@ -43,7 +53,7 @@ function validateSeed(ctx,d) {
           'Invalid repeating guarantee','invalid_seed');
       check(booking.ticket && authorised.length && alternate.vendors.length===vendors.length &&
         alternate.vendors.every((v,i)=>v.before===vendors[i].before && v.account===vendors[i].account &&
-          v.job===vendors[i].job && v.due===vendors[i].due) &&
+          v.job===vendors[i].job && v.due===vendors[i].due+(d.workshop?.job===v.job?amount:0)) &&
         new Set([alternate.clinic_date,...alternate.vendors.map(v=>v.after)]).size===before.length &&
         [alternate.clinic_date,...alternate.vendors.map(v=>v.after)].every(day=>before.includes(day)) &&
         before.includes(alternate.default_date),'Invalid collection ledger','invalid_seed');
@@ -160,7 +170,17 @@ function applyEvent(ctx,d,event) {
     case 'inspection':
       valid(d.bridge && !d.inspection && payload.office==='Equipment insurer' &&
         payload.at==='09:05' && payload.tag===d.bridge.tag && ['accepted','declined'].includes(payload.outcome));
-      if(d.bridge.counter) {
+      // Core validates the live ledger again after every event. A posted
+    // shop receipt is the only change to a job's opening balance.
+    if(d.workshop) {
+      const w=d.workshop, shop=vendors.find(v=>v.job===w.job);
+      check(shop && w.account===shop.account && w.owner===creditor && w.at===18 && w.ref===slip &&
+        w.service_date===shop.after && w.status==='credited' && w.amount===amount &&
+        w.before===shop.due+amount && w.remaining===shop.due &&
+        d.credits.some(c=>c.id===slip && c.job===shop.job && c.amount===amount && c.account===w.account),
+        'Invalid merchant receipt','invalid_seed');
+    }
+    if(d.bridge.counter) {
         const {booking,authorised,when_held}=d.bridge.counter;
         const receipt=payload.pickup;
         valid(receipt?.ticket===booking.ticket && receipt.at==='09:04' &&
