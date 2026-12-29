@@ -314,8 +314,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 2675,
-        "sha256": "f50f7507b8ba7d13d576d78415669c4f309c6269dadb7ab47c5f31f72260c391"
+        "bytes": 2817,
+        "sha256": "6c115a5455729c534ca8aa4da57f5e5ef984a15086278e25d4413faf98a5e89e"
       },
       "provenance": {
         "dataset_id": "blue-rail-notes",
@@ -455,8 +455,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 2012,
-        "sha256": "9d21d3c3d093a394c807134b49f0a71f06535071eda9035923388fd298fd3ce9"
+        "bytes": 2574,
+        "sha256": "886fab942b92f9c01f12fc9b15064153e65af5c95a874146c41fd19cb0697afe"
       },
       "provenance": {
         "dataset_id": "blue-rail-notes",

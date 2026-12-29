@@ -817,25 +817,139 @@
       "clearing_run": "RD-0909",
       "trade_ins": [
         {
-          "serial": "Q19",
-          "desk": "hire",
-          "article": "lined packing chest",
+          "serial": "D55",
+          "desk": "dispatch",
+          "allowance": 35,
+          "surrender": [
+            "Y73",
+            "M28"
+          ],
+          "fund": {
+            "Q19": 2,
+            "pattern box": 2,
+            "sewing stool": 2,
+            "J62": 1
+          }
+        },
+        {
+          "serial": "D67",
+          "desk": "dispatch",
           "allowance": 36,
-          "collected_by": "Val"
+          "surrender": [
+            "Y73"
+          ],
+          "fund": {
+            "J62": 1,
+            "M28": 1,
+            "K42": 4,
+            "Q19": 2,
+            "sewing stool": 2,
+            "V65": 1,
+            "pattern box": 1
+          }
         },
         {
           "serial": "Y73",
           "desk": "dispatch",
           "article": "mail satchel divider",
           "allowance": 40,
-          "collected_by": "Mara"
+          "collected_by": "Mara",
+          "surrender": [
+            "Y73"
+          ],
+          "fund": {
+            "Y73": 2,
+            "K42": 1
+          }
+        },
+        {
+          "serial": "N14",
+          "desk": "hire",
+          "allowance": 34,
+          "surrender": [
+            "Q19",
+            "J62"
+          ],
+          "fund": {
+            "J62": 4,
+            "M28": 3,
+            "K42": 4,
+            "Y73": 2,
+            "cotton runner": 2
+          }
+        },
+        {
+          "serial": "Q19",
+          "desk": "hire",
+          "article": "lined packing chest",
+          "allowance": 36,
+          "collected_by": "Val",
+          "surrender": [
+            "Q19"
+          ],
+          "fund": {
+            "Q19": 2,
+            "M28": 1
+          }
+        },
+        {
+          "serial": "R17",
+          "desk": "hire",
+          "allowance": 32,
+          "surrender": [
+            "Q19"
+          ],
+          "fund": {
+            "J62": 3,
+            "M28": 1,
+            "K42": 4,
+            "Y73": 2
+          }
+        },
+        {
+          "serial": "B32",
+          "desk": "press",
+          "allowance": 37,
+          "surrender": [
+            "V65"
+          ],
+          "fund": {
+            "J62": 2,
+            "M28": 1,
+            "K42": 1,
+            "Y73": 1,
+            "cotton runner": 1
+          }
+        },
+        {
+          "serial": "U83",
+          "desk": "press",
+          "allowance": 41,
+          "surrender": [
+            "V65",
+            "K42"
+          ],
+          "fund": {
+            "J62": 3,
+            "M28": 3,
+            "K42": 1,
+            "Y73": 2,
+            "cotton runner": 2
+          }
         },
         {
           "serial": "V65",
           "desk": "press",
           "article": "platen springs",
           "allowance": 44,
-          "collected_by": "Vi"
+          "collected_by": "Vi",
+          "surrender": [
+            "V65"
+          ],
+          "fund": {
+            "V65": 2,
+            "J62": 1
+          }
         }
       ]
     },
@@ -892,25 +1006,84 @@
       "clearing_run": "RD-0909",
       "trade_ins": [
         {
-          "serial": "J62",
-          "desk": "hire",
-          "article": "spare storm lid",
-          "allowance": 12,
-          "collected_by": "Mara"
-        },
-        {
           "serial": "M28",
           "desk": "dispatch",
           "article": "green shoulder bag",
           "allowance": 16,
-          "collected_by": "Jun"
+          "collected_by": "Jun",
+          "surrender": [
+            "M28"
+          ],
+          "fund": {
+            "J62": 2,
+            "M28": 1
+          }
+        },
+        {
+          "serial": "P08",
+          "desk": "dispatch",
+          "allowance": 28,
+          "surrender": [
+            "M28"
+          ],
+          "fund": {
+            "K42": 5,
+            "Q19": 3,
+            "V65": 3
+          }
+        },
+        {
+          "serial": "E12",
+          "desk": "hire",
+          "allowance": 24,
+          "surrender": [
+            "J62"
+          ],
+          "fund": {
+            "J62": 5,
+            "M28": 5,
+            "K42": 6
+          }
+        },
+        {
+          "serial": "J62",
+          "desk": "hire",
+          "article": "spare storm lid",
+          "allowance": 12,
+          "collected_by": "Mara",
+          "surrender": [
+            "J62"
+          ],
+          "fund": {
+            "J62": 1,
+            "K42": 1
+          }
         },
         {
           "serial": "K42",
           "desk": "press",
           "article": "pair of steel shuttles",
           "allowance": 20,
-          "collected_by": "Mara"
+          "collected_by": "Mara",
+          "surrender": [
+            "K42"
+          ],
+          "fund": {
+            "J62": 1,
+            "M28": 1
+          }
+        },
+        {
+          "serial": "W95",
+          "desk": "press",
+          "allowance": 32,
+          "surrender": [
+            "K42"
+          ],
+          "fund": {
+            "J62": 6,
+            "M28": 5
+          }
         }
       ]
     },

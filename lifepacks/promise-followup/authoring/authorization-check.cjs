@@ -146,12 +146,12 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
       const changed=lateScarf || earlierFloat;
-      const station=earlierFloat?'V65':'K42';
-      assert.deepEqual(store.offsets.map(e=>e.serial),changed?['Q19','Y73',station]:['J62','M28',station]);
-      assert.deepEqual(store.offsets.map(e=>e.billed),changed?[booking.charge-36,d.charge-40,null]:[booking.charge-12,d.charge-16,null]);
-      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,earlierFloat?44:20]);
+      const station=earlierFloat?'V65':'U83';
+      assert.deepEqual(store.offsets.map(e=>e.serial),changed?['Q19','Y73',station]:['N14','D67',station]);
+      assert.deepEqual(store.offsets.map(e=>e.billed),changed?[booking.charge-36,d.charge-40,null]:[booking.charge-34,d.charge-36,null]);
+      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,earlierFloat?44:41]);
       assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
-        [booking.charge-(changed?24:11),d.charge-(changed?28:15),closing.net+(earlierFloat?32:19)]);
+        [booking.charge-(changed?24:21),d.charge-(changed?28:24),closing.net+(earlierFloat?32:28)]);
       const expectedHire=family?(paid?106:108):115;
       const reserves=family?(pending?[20,20,21]:[20,17,21]):(paid?[20,15,21]:[20,15,23]);
       const net=family?(pending?136:143):(paid?148:140);
@@ -184,17 +184,17 @@ async function main() {
     ['PENDING','SIGNED','reference','Nia',100,[],true],
     ['PENDING','SIGNED','reference','Mika',100,[]],
     ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,true],
-    ['PENDING','SIGNED','current-family','Nia',12,[],true],
+    ['PENDING','SIGNED','no-history','Nia',12,[],true],
     ['PENDING','SIGNED','office-review','Nia',12,[],true],
-    ['PENDING','SIGNED','rota-only','Nia',12,[],true],
-    ['PENDING','SIGNED','bank-send','Nia',12,[],true],
-    ['PENDING','SIGNED','filing-month','Nia',12,[],true],
+    ['PENDING','SIGNED','skip-hire-credit','Nia',70,[],true],
+    ['PENDING','SIGNED','add-maxima','Nia',12,[],true],
+    ['PENDING','SIGNED','split-siblings','Nia',12,[],true],
     ['PENDING','SIGNED','office-tabs','Nia',12,[],true]
   ];
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Move the B17 signature for a staffing control. Separately move only the second RP7 credit to 11:47. Compare the current family, approval, rota, debit, docket month and paper tabs to the actual paid service.',
+    intervention:'Move the B17 signature for a staffing control. Separately move only the second RP7 credit to 11:47. Compare missing history, the approval, one skipped hire exchange followed by new choices, separately maximised charges, individual caps and administrative paper numbers.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

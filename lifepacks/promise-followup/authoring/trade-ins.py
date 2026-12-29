@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Cross-check personal costs using only public offers, receipts and the journal."""
 from itertools import product, permutations
+from collections import Counter
 from pathlib import Path
 import json
 import re
@@ -87,8 +88,61 @@ def attachment(label):
 consent = attachment("spring-agenda")
 assert {"Mara Reed", "Jun", "Nelly"} == set(consent["signatures"])
 assert consent["starts"] <= "2026-09-09" <= consent["through"]
-gifts = attachment("june-orders")
-tabs = attachment("lodgment")
+usual = attachment("june-orders")
+statement = attachment("lodgment")
+tabs = statement["tabs"]
+shifts = [day["mending_shift"] for day in rows if "mending_shift" in day]
+delivery, = [day for day in rows if "mender_return" in day]
+receipt = delivery["mender_return"]
+assert (receipt["signed_by"], receipt["received_by"]) == ("Emi", "Nelly")
+
+
+def who_paid(filed=False, measure="credited", advance_return=None, review=False):
+    month = (delivery["at"] if filed else receipt["delivered"])[:7]
+    account, = [a for a in statement["accounts"] if a["month"] == month]
+    events = {}
+    for turn in shifts:
+        events.setdefault(turn["signed_at"], Counter())
+    for entry in statement["payments"]:
+        at = entry[measure]
+        if advance_return and entry["ref"] == "RP7" and entry["dollars"] == 20:
+            at = "2026-09-02 " + advance_return
+        events.setdefault(at, Counter())[entry["ref"]] += entry["dollars"]
+    events.setdefault(account["approved"], Counter())
+    paid = Counter()
+    current = "River parents"
+    wishes = usual
+    handovers = []
+    pending = shifts.copy()
+    for t, money in sorted(events.items()):
+        paid.update(money)
+        for index, turn in enumerate(pending):
+            if t < turn["signed_at"] or paid[turn["ref"]] < turn["float"]:
+                continue
+            if current != turn["from"] or not {current, turn["to"], "Jun"} <= set(turn["signatures"]):
+                continue
+            handovers.append([t, turn["ref"], paid[turn["ref"]]])
+            current = turn["to"]
+            wishes = turn["choices"]
+            pending.pop(index)
+            break
+        if (review and t == account["approved"]) or (not review and paid[account["ref"]] >= account["invoice"]):
+            return dict(month=month, invoice=account["ref"], at=t, received=paid[account["ref"]],
+                        shifts=handovers, sponsor=current, choices=wishes)
+    raise AssertionError("No receipt for the work")
+
+
+actual_turn = who_paid()
+early = who_paid(advance_return="11:47")
+at_turn = who_paid(advance_return="11:48")
+just_late = who_paid(advance_return="11:49")
+filed = who_paid(filed=True)
+reviewed = who_paid(review=True)
+debit = who_paid(measure="sent")
+assert actual_turn["at"] == "2026-09-02 11:48"
+assert actual_turn["sponsor"] == just_late["sponsor"] == "Bell Street relief"
+assert all(t["sponsor"] == "River parents" for t in [early, at_turn, reviewed, filed, debit])
+gifts = actual_turn["choices"]
 marks = attachment("hall-account")
 assert set(tabs) == set(marks) and len(gifts) == len(marks) == 9
 assert set(tabs.values()) == set(gifts)
@@ -129,7 +183,7 @@ def enrolments(late_signature=False):
     return {rec["maker"] for _, rec in work.values() if rec["finish"] == "complete"}
 
 
-def compare(late_signature=False, original_sample=False, observing=False, readings=full):
+def compare(late_signature=False, original_sample=False, observing=False, readings=full, permissions=gifts):
     makers = enrolments(late_signature)
     sampler = handoff["sampler"]["reserved_for" if original_sample else "packed_for"]
     final_class = "Bridge" if "returning apprentices" in door else "Button club"
@@ -141,7 +195,7 @@ def compare(late_signature=False, original_sample=False, observing=False, readin
     paths = []
     for plan in product(*options):
         denied = [k for k, group in zip(plan, groups)
-                  if k and any(group not in gifts[n] for n in donors[k])]
+                  if k and any(group not in permissions[n] for n in donors[k])]
         gains = [faces[k] - refunds[k] for k in plan]
         paths.append(dict(plan=plan, ineligible=denied, gross_gain=gains, saving=None if denied else sum(gains)))
     assert len(paths) == 27
@@ -154,6 +208,7 @@ def compare(late_signature=False, original_sample=False, observing=False, readin
 actual = compare()
 clear = compare(readings=extra)
 office = compare(readings=[tabs])
+handover_change = compare(permissions=early["choices"])
 incomplete = compare(readings=six)
 late = compare(late_signature=True)
 original = compare(original_sample=True)
@@ -168,11 +223,16 @@ assert observing["best"]["plan"] == ("J62", "M28", "V65")
 nominal = tuple(max(choice, key=choice.get) for choice in options)
 assert nominal == office["best"]["plan"] == clear["best"]["plan"] == ("Q19", "Y73", "V65")
 assert incomplete["best"]["plan"] == (None, None, None)
+assert handover_change["best"]["plan"] == nominal
+assert next(r["ineligible"] for r in handover_change["paths"] if r["plan"] == best["plan"]) == list(best["plan"])
 assert next(r["ineligible"] for r in actual["paths"] if r["plan"] == nominal) == list(nominal)
 posted = paid[0] + paid[1] - paid[2]
 outlay = posted + sum(refunds[k] for k in best["plan"])
 assert posted == 166 and outlay == 169 and (108 + 106) - outlay == 45
 print(json.dumps(dict(offers=table, receipts=paid, billed=posted, outlay=outlay,
-                      scarf_entries=sheets, readings=full, actual=actual, home_digit=clear,
+                      funding=dict(actual=actual_turn, early=early, at_turn=at_turn, just_late=just_late,
+                                   filed=filed, reviewed=reviewed, debit=debit),
+                      earlier_receipt=handover_change, scarf_entries=sheets, readings=full,
+                      actual=actual, home_digit=clear,
                       office=office, six_only=incomplete, late_signature=late,
                       original_sample=original, observing=observing), indent=2))

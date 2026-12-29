@@ -339,15 +339,7 @@
     {
       "id": "local-marks",
       "expect": {
-        "score": 12,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "six-slips",
-      "expect": {
-        "score": 12,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
@@ -402,6 +394,46 @@
     },
     {
       "id": "current-family",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "fresh-each",
+      "expect": {
+        "score": 42,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "no-history",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "use-reserves",
+      "expect": {
+        "score": 37,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "add-maxima",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "split-siblings",
       "expect": {
         "score": 12,
         "pass": false,

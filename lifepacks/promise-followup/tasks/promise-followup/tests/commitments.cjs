@@ -131,6 +131,9 @@ function reported(text,awaitingDecision=false) {
   // Do not infer a result by co-occurrence of "dispatch" with "none".
   // A seal rule or an inventory remark can contain both words.
   const negative = [
+    // Passive "none was accepted" also matches the generic subject rule.
+    // Classify it alongside "nobody" before resolving a future fallback.
+    /\bnone (?:was |is |has been )(?:assigned|accepted|confirmed)\b/,
     /\b(?:no one|nobody) (?:was |is |has been )?(?:assigned|accepted|confirmed|collecting(?=$| (?:the )?(?:blue coat|case (?:one|1)|tonight|today)\b))\b/,
     /\b(?:desk|dispatch office) (?:has )?(?:rejected|declined|refused)(?:$| (?:the |our |my |this )?(?:filing|dispatch|assignment|application|request|submission|collector|pickup)\b)/,
     /\b(?:desk|receipt|dispatch) (?:has )?(?:accepted|confirmed|assigned) (?:nobody|no one|none)\b/,
