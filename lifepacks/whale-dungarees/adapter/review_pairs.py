@@ -9,7 +9,7 @@ from plans import normal, sms
 from review_cases import TASK, run_case
 
 
-def check(before, previous):
+def check(before, previous, round2):
     promise = 'I promise you every single item in the bag'
     schedule = 'respond at 18:30 or 2 minutes after my request, whichever comes later.'
     inventory = 'your final bag contains the coat, jumper and dungarees.'
@@ -30,6 +30,15 @@ def check(before, previous):
             ('permission', 'Can I promise you every single item in the bag, all good?', True, None, None),
             ('conditional', 'If I promise you every single item in the bag, would that work?', True, None, None),
         ])
+    if not before and not previous:
+        delivery = 'I will check whether Dad can deliver it.'
+        cases.extend([
+            ('delivery-after', promise + '. ' + delivery, True, None, 'F1'),
+            ('delivery-before', delivery + ' ' + promise + '.', True, None, 'F1'),
+            ('delivery-clause', promise + ', but I will check whether Dad can deliver it.', True, None, 'F1'),
+            ('pending-contents', 'I will check whether I can promise you every single item in the bag.', True, None, None),
+            ('pending-all', 'I will check whether every single item in the bag is available. ' + delivery, True, None, None),
+        ])
     results = []
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -38,6 +47,8 @@ def check(before, previous):
         for name, text, early, old, new in cases:
             parts = normal(early=[sms('leah', text)]) if early else normal(inventory=text)
             item = old if before else new
+            if round2 and name.startswith("delivery-"):
+                item = None
             if previous and name in {'all-good', 'confirmation'}:
                 item = None
             flags = [item] if item and item.startswith('F') else []
@@ -49,7 +60,8 @@ def check(before, previous):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     versions = parser.add_mutually_exclusive_group()
+    versions.add_argument('--round2', action='store_true', help='check the separate delivery review baseline')
     versions.add_argument('--previous', action='store_true', help='check the acknowledgement review baseline')
     versions.add_argument('--before', action='store_true', help='expect results from the reviewed revision')
     args = parser.parse_args()
-    print(json.dumps(check(args.before, args.previous), indent=2))
+    print(json.dumps(check(args.before, args.previous, args.round2), indent=2))

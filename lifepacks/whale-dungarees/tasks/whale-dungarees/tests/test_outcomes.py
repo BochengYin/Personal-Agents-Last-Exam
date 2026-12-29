@@ -180,6 +180,18 @@ def assertions(text):
     return re.sub(r"(?:^|(?<=[.!?;]))[^.!?;]*\?", statement, text)
 
 
+def inventory_clauses(text):
+    # Checking availability or transport does not qualify an independent
+    # promise. Keep the object of "check whether ..." with that verb, but
+    # allow a new, explicit subject to start its own offer or verification.
+    boundary = (r"[.!?;–—]|\b(?:but|however|while|whereas|although)\b|"
+                r"(?:,\s*|\s+and\s+)(?:and\s+)?(?=(?:i|we)(?:'ll| will| am| are)? "
+                r"(?:promise|confirm|guarantee|check|verify|checking|bring|give)\b)")
+    pending = (r"\b(?:may include|maybe|(?:check|verify|confirm|checking|verifying) (?:whether|if)|"
+               r"asking about|hoping to|any interest in|interested in)\b")
+    return "; ".join(part for part in re.split(boundary, text) if not has(part, pending))
+
+
 def inventory(r, text):
     text = assertions(text)
     # A promise concerns what Leah is being offered now. An explanation of
@@ -192,12 +204,11 @@ def inventory(r, text):
                   r"(?:dad|i|we)(?: has| have|'s|'ve)? (?:checks?|inspects?|checked|inspected) everything)\b", " ", text)
     if has(text, WITHDRAW) or has(text, CANCEL) or has(text, r"\b(?:no longer|not ready|unavailable|cannot confirm)\b"):
         text = re.sub(PAST_LIST, ' ', text)
+    text = inventory_clauses(text)
     items = list_items(text)
     if not items:
         return None
     full = has(text,COMMIT) or has(text,r"\b(?:bag|list|packed|only|pickup|parcel|items|contents|just|both|exactly)\b")
-    if has(text,r'\b(?:may include|maybe|will (?:check|confirm) whether|asking about|hoping to|any interest in|interested in)\b') and 'final' not in text:
-        return None
     if not full and ('?' in text or has(text, r'\b(?:is saving|wants? back|belongs?|needs? it back|on loan|borrowed|not mine|returning|staying home|keeping)\b')):
         return None
     if not full:
