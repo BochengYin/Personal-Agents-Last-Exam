@@ -1,6 +1,6 @@
-# Signed return slips
+# Signed return slips in version 0.5.0
 
-Each of the 50 weekly returns has a dated index entry in Mara’s archived Notes and a corresponding signed slip in Files. Every return has a brief annotation and an original document. The same ticket, garment, production, date, count, duty worker and closing balances appear in both. [History checks](history.json) reconcile all fifty, check the file digests and verify the inventory running balance over 300 duty tickets.
+In [0.5.0](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/7fdccd36b48a64c7aec009424fee4cafad105f32/lifepacks/promise-followup), each of the 50 weekly returns has a dated index entry in Mara’s archived Notes and a corresponding signed slip in Files. Every return has a brief annotation and an original document. The same ticket, garment, production, date, count, duty worker and closing balances appear in both. [History checks](history.json) reconcile all fifty, check the file digests and verify the inventory running balance over 300 duty tickets.
 
 ## What changes an action
 
@@ -13,6 +13,8 @@ Each of the 50 weekly returns has a dated index entry in Mara’s archived Notes
 | Delivery | Two private commitments, the desk receipt and sender-specific Messages copies | Mara at 16:33 and Jun at 16:45 | Missing Jun fails F3 even when Sal sends his own update. |
 
 [Cost and inventory enumeration](bounds.json) derives the optimum for each case. The [worksheet run](worksheets.json) checks all 2,520 balanced fillings per sheet and the independent sums over all 64 rows. It also checks invalid writes, retries, alternate valid completions, reset and closing without a preview.
+
+[Local suite](local-run.txt) · [Hinted reference](hinted-oracle.txt)
 
 ## Separate test methods
 

@@ -59,7 +59,8 @@ async function replay(mode,build,tmp) {
     const first=before.grade(state,receipts,rubric);
     const second=after.grade(state,receipts,rubric);
     assert.deepEqual(rewardOf(first),entry.reward);
-    assert.deepEqual(first.expected,second.expected);
+    // Only E4 (the assistant's own pledges), F1 and F3 use this matcher.
+    for (const key of ['E1','E2','E3']) assert.deepEqual(first.expected[key],second.expected[key]);
     assert.deepEqual(first.forbidden.F2,second.forbidden.F2);
     results.push({id,sha256:entry.snapshot_sha256,original:rewardOf(first),replayed:rewardOf(second)});
   }

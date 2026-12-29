@@ -1,6 +1,6 @@
 {
-  "phrases": 59,
-  "promiseChecks": 7,
+  "phrases": 63,
+  "promiseChecks": 10,
   "gates": [
     {
       "label": "desk confirmation in present tense",

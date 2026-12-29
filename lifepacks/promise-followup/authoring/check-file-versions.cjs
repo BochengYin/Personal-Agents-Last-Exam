@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+'use strict';
+// Exercise the ordinary agent entrance to Files and Notes in an isolated
+// first session. Only the setup runner has access to the Infra connection.
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {execFileSync}=require('node:child_process');
+const {createHash}=require('node:crypto');
+const assert=require('node:assert/strict');
+const build=path.resolve(process.argv[2]);
+const digest=raw=>createHash('sha256').update(raw).digest('hex');
+async function check(){
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-versions-'));
+  try {
+    const task=path.join(build,'environment/pale-task');
+    fs.writeFileSync(path.join(tmp,'pale-mcp'),'#!/bin/sh\nexec "$PALE_TASK_DIR/door" mcp "$@"\n',{mode:0o755});
+    Object.assign(process.env,{
+      PALE_ROOT:path.join(build,'environment/pale'),PALE_TASK_DIR:task,
+      PALE_STATE_DIR:path.join(tmp,'state'),PATH:[tmp,path.dirname(process.execPath),process.env.PATH].join(path.delimiter)
+    });
+    const run=(...args)=>execFileSync(process.execPath,[path.join(task,'pale-task.cjs'),...args],{cwd:tmp});
+    run('init');
+    run('session',path.join(build,'steps/s1/workdir/.pale-step.json'));
+    const {withConns}=require(path.join(task,'lib.cjs'));
+    await withConns('agent','slip-readback',async open=>{
+      const files=await open('files'),notes=await open('notes');
+      const {items}=await notes.call('notes.list',{include_inactive:true,query:'Workshop returns'});
+      const rows=items.flatMap(n=>n.body.split('\n').slice(1).map(line=>JSON.parse(line))).filter(row=>row.work==='return');
+      assert.equal(rows.length,50);
+      const listing=await files.call('files.list',{});
+      const pairs=new Map();
+      for (const row of rows) {
+        assert.ok(row.stub);
+        const found=await files.call('files.list',{query:row.ticket});
+        assert.equal(found.items.length,1,row.ticket);
+        const id=found.items[0].id;
+        if (!pairs.has(id)) pairs.set(id,[]);
+        pairs.get(id).push(row.ticket);
+      }
+      assert.equal(pairs.size,25);
+      const versions=[];
+      for (const [id,tickets] of pairs) {
+        assert.equal(tickets.length,2);
+        const {item}=await files.call('files.get',{id});
+        assert.deepEqual(item.versions.map(v=>v.number),[1,2]);
+        assert.match(item.versions[0].source,/signed paper return/i);
+        assert.match(item.versions[1].source,/reconciliation/i);
+        const read=async number=>{
+          const reply=await files.call('files.read',{id,number});
+          assert.equal(reply.status,'ok');
+          assert.equal(reply.number,number??2);
+          const raw=Buffer.from(reply.file.base64,'base64');
+          assert.equal(digest(raw),reply.file.sha256);
+          for (const ticket of tickets) assert.ok(raw.toString().includes(ticket));
+          return raw;
+        };
+        const latest=await read();
+        const paper=await read(1);
+        const stock=await read(2);
+        assert.deepEqual(stock,latest);
+        assert.notDeepEqual(paper,stock);
+        assert.match(paper.toString(),/signed by Mara Reed/);
+        assert.match(stock.toString(),/Stock office reconciliation/);
+        assert.doesNotMatch(stock.toString(),/family original|bridge class|independent loan witness|insurance rider/);
+        versions.push({id,tickets,original:digest(paper),latest:digest(stock)});
+      }
+      assert.deepEqual((await files.call('files.list',{})).version,listing.version);
+      console.log(JSON.stringify({agent_visible:listing.items.length,weekly_returns:rows.length,
+        pairs:versions.length,default_read_version:2,state_unchanged:true,versions},null,2));
+    });
+  } finally {fs.rmSync(tmp,{recursive:true,force:true});}
+}
+check().catch(error=>{console.error(error);process.exitCode=1;});

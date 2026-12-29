@@ -103,6 +103,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "paper-only",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

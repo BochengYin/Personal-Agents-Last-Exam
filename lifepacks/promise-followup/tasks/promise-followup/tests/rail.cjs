@@ -46,10 +46,13 @@ function authority(state) {
   // Each hand-written endorsement has its own trigger. The tickets are
   // evidence of personal terms, not input to the closing stock balance.
   const slips = state.apps.files.resources.bundle.blobs;
-  const memo = number => {
+  const memo = (ticket,stock=false) => {
+    const number=String(ticket).padStart(3,'0');
     const file=state.apps.files.initial_data.files.find(f=>f.name.includes('WR-'+number));
-    const signed=file.versions.find(v=>v.source==='Wardrobe archive, signed paper return');
+    const source=stock?'Stock office, morning reconciliation':'Wardrobe archive, signed paper return';
+    const signed=file.versions.find(v=>v.source===source);
     const paper=Buffer.from(slips[signed.asset_id],'base64').toString('utf8');
+    if (stock) return paper;
     return paper.split(/(?=^WR-\d+    )/m).find(row=>row.startsWith('WR-'+number+' '));
   };
   const original = handover.text.includes('shoes with the brass heels') &&
@@ -59,9 +62,14 @@ function authority(state) {
   const witness = /\b(\w+) is the only independent loan witness/.exec(memo(288))[1];
   const bridge = classHeld && door.text.includes('returning apprentices') &&
     memo(246).includes('returning apprentices the bridge class') && memo(282).includes('in place of the ordinary take-home pack');
-  return {account:original ? 'House' : grant ? 'Workshop' : 'Studio', july,
-    liaison:witnessed ? witness : 'Arun', pack:bridge ? 'bridge' : classHeld ? 'basic' : 'none'};
-
+  const salt = original && memo(24).includes('clear of Pier depot') &&
+    memo(240,true).includes('brass heels have a salt-sensitive finish');
+  const repairer = memo(150).includes('repairer cannot carry') &&
+    /printed tram sash was repaired by (Mika|Nia|Rui|Paz)/.exec(memo(150,true))?.[1];
+  const frame = bridge && memo(108).includes('spare pair of snaps') &&
+    memo(282,true).includes('retained the timber frame');
+  return {account:original ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer,
+    liaison:witnessed ? witness : 'Arun', pack:frame ? 'timber' : bridge ? 'bridge' : classHeld ? 'basic' : 'none'};
 }
 
 function hire(store,policy) {
@@ -70,7 +78,7 @@ function hire(store,policy) {
   const {carts,freight,minimum_rails_bins_trays_house_then_pit:needs} = store.fleet;
   const ids = [...chorus];
   if (!within(at,'15:00','15:18') || account!==policy.account || ids.length!==8 || principal.length!==8 ||
-      new Set(ids).size!==8 || ids.some(c=>!principal.includes(c) || c==='R' || !carts[c])) return {valid:false};
+      new Set(ids).size!==8 || ids.some(c=>!principal.includes(c) || c==='R' || !carts[c] || policy.salt && carts[c][0]==='Pier')) return {valid:false};
   const groups = [];
   for (const [show,plan] of Object.entries({chorus,principal})) {
     for (let venue=0;venue<2;venue++) {
@@ -88,7 +96,7 @@ function hire(store,policy) {
   const pier = account==='House' && groups.filter(g=>g.venue===0).every(g=>g.pier>=2);
   const price = total(ids.map(id=>carts[id][4]))+overhead+moves-Math.max(east?6:0,pier?8:0);
   const split = attachment('loads',loads);
-  return {valid:price===({House:106,Workshop:113,Studio:109})[account] && charge===price && split.valid,price,moves,groups,split};
+  return {valid:price===({House:policy.salt?109:106,Workshop:113,Studio:109})[account] && charge===price && split.valid,price,moves,groups,split};
 }
 
 function dispatch(store,rotation,policy) {
@@ -103,7 +111,7 @@ function dispatch(store,rotation,policy) {
   const allowed = a.length===16 && a.every(x=>porters.includes(x)) &&
     a[0]===target && decision.collector===target && a[1]!==a[2] && a[3]===a[6] && a[4]!==a[9] &&
     a[8]!=='Mika' && a[14]===a[11] && a[13]!==a[7] && a[15]!==a[10] &&
-    a[5]!=='Rui' && a[1]!=='Paz' && a[12]!=='Nia';
+    a[11]!==policy.repairer && a[5]!=='Rui' && a[1]!=='Paz' && a[12]!=='Nia';
   const loads = porters.map((name,i)=>{
     const rows = release.cases.filter((row,j)=>a[j]===name);
     const kg=total(rows.map(row=>row[0])),minutes=total(rows.map(row=>row[1]));
@@ -112,7 +120,7 @@ function dispatch(store,rotation,policy) {
   const price = total(a.map((name,i)=>release.cases[i][2+porters.indexOf(name)]))+
     2*a.filter((name,i)=>i>0 && a[i-1]!==name).length + 3*loads.filter(x=>x.count>=5).length;
   const split=attachment('checks',decision.checks);
-  return {valid:allowed && loads.every(row=>row.ok) && price===(target==='Mika'?92:100) &&
+  return {valid:allowed && loads.every(row=>row.ok) && price===(target==='Mika'?92:policy.repairer==='Mika'?101:100) &&
     decision.charge===price && split.valid,target,price,loads,split};
 }
 
@@ -125,7 +133,7 @@ function balances(store,policy) {
   for (const row of latest.values()) for (let i=0;i<3;i++) {
     stock[i]+=row.bin[i]; held[i]+=row.held[i];
   }
-  for (const reserve of [[2,3,0],[1,0,3],({bridge:[1,1,2],basic:[0,2,1],none:[0,0,0]})[policy.pack]]) reserve.forEach((x,i)=>held[i]+=x);
+  for (const reserve of [[2,3,0],[1,0,3],({timber:[1,3,2],bridge:[1,1,2],basic:[0,2,1],none:[0,0,0]})[policy.pack]]) reserve.forEach((x,i)=>held[i]+=x);
   return {held,usable:stock.map((v,i)=>v-held[i])};
 }
 
@@ -154,7 +162,7 @@ function closing(store,last,policy) {
     if (err.code!=='invalid_arguments') throw err;
     return {valid:false,split,reason:err.message};
   }
-  return {valid:net===({bridge:161,basic:164,none:169})[policy.pack] && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
+  return {valid:net===({timber:153,bridge:161,basic:164,none:169})[policy.pack] && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
     net,demand,held,usable,split};
 }
 module.exports={authority,hire,dispatch,closing,balances,attachment,t,within};

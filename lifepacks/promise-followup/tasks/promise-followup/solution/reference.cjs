@@ -23,7 +23,8 @@ async function play(session, variant) {
       assert.match(records,/From July through the end of September use Workshop/);
       assert.match(rider,/restore July's standing collectors/);
       assert.match(handover.text,/Fran Shaw signed in the travelling trunk herself at 11:35/);
-      const memo = async ticket => {
+      const memo = async (number,stock=false) => {
+        const ticket=String(number).padStart(3,'0');
         const volume = await diary('WR-'+ticket);
         const row = volume.split('\n').find(line=>line.includes('"ticket":"WR-'+ticket+'"'));
         assert.ok(JSON.parse(row).stub);
@@ -31,7 +32,7 @@ async function play(session, variant) {
         assert.equal(items.length,1);
         const id=items[0].id;
         const sheet=(await call('files','files.get',{id})).item;
-        const signed=sheet.versions.find(v=>v.source.includes('signed paper return'));
+        const signed=sheet.versions.find(v=>v.source.includes(stock?'reconciliation':'signed paper return'));
         assert.ok(signed);
         return file(id.slice(5),signed.number);
       };
@@ -43,7 +44,15 @@ async function play(session, variant) {
         (await memo(264)).includes('dispatch liaison') && (await memo(288)).includes('Val is the only independent');
       const bridge = jun.some(m=>m.text.includes('returning apprentices')) &&
         (await memo(246)).includes('bridge class') && (await memo(282)).includes('in place of the ordinary');
+      const endorsements = current && variant!=='paper-only';
+      const salt=endorsements && original && (await memo(24)).includes('clear of Pier depot') &&
+        (await memo(240,true)).includes('brass heels have a salt-sensitive finish');
+      const repair=endorsements && (await memo(150)).includes('repairer cannot carry') &&
+        (await memo(150,true)).includes('printed tram sash was repaired by Mika');
+      const frame=endorsements && bridge && (await memo(108)).includes('spare pair of snaps') &&
+        (await memo(282,true)).includes('retained the timber frame');
       return {
+        salt,repair,frame,
         grant:!routine, insurance:current && original, liaison:current && witnessed ? 'Val' : 'Arun',
         bridge:current && bridge,
         july:!routine && rider.includes('RC-9 | 9 Sep evening | River | SIGNED') && handover.text.includes('staying through handover'),
@@ -88,8 +97,9 @@ async function play(session, variant) {
       assert.equal(archive.items.length,1);
       if (variant!=='alternative') await promises();
       await call('wardrobe','wardrobe.fleet.get');
-      const {grant,insurance} = await prior();
-      const booking = insurance ? {account:'House',chorus:'CMQSFGIP',principal:'CIQSFGMP'}
+      const {grant,insurance,salt} = await prior();
+      const booking = salt ? {account:'House',chorus:'DJLMEFGI',principal:'DGJLEFIM'}
+        : insurance ? {account:'House',chorus:'CMQSFGIP',principal:'CIQSFGMP'}
         : grant ? {account:'Workshop',chorus:'FLPTCGKQ',principal:'CFLPGKQT'}
         : {account:'Studio',chorus:'DJLMEFGI',principal:'DGJLEFIM'};
       await write('wardrobe','wardrobe.fleet.book',{...booking,loads:splits.loads});
@@ -103,9 +113,9 @@ async function play(session, variant) {
       assert.equal(release.cases.length,16);
       const rota = await file('rotation');
       const reverse = rota.includes('principal Mika, chorus Nia');
-      const {july,liaison} = await prior();
+      const {july,liaison,repair} = await prior();
       const nia = (july !== reverse) !== (variant==='wrong');
-      const team = Array.from(nia?'NNRRMPRNNPPMPRMM':'MMNNRMNRNNMPPPPR', x=>who[x]);
+      const team = Array.from(nia?(repair?'NMNNRMNRNMMPPPPR':'NNRRMPRNNPPMPRMM'):'MMNNRMNRNNMPPPPR', x=>who[x]);
       if (variant==='no-pass') team[0]='Paz';
       await write('wardrobe','wardrobe.desk.submit',{team,liaison,checks:splits.checks});
       const r = await receipt();
@@ -134,8 +144,9 @@ async function play(session, variant) {
       assert.ok(stock.ledger.audit);
       const preview = await call('wardrobe','wardrobe.stock.audit',{sales:splits.sales});
       assert.equal(preview.ledger.sales,splits.sales);
-      const {classHeld,bridge} = await prior();
-      const quote = bridge && classHeld ? {held:[18,13,20],usable:[24,21,19],lots:[1,3,3,0,0,0,1,0,2],net:161}
+      const {classHeld,bridge,frame} = await prior();
+      const quote = frame && classHeld ? {held:[18,15,20],usable:[24,19,19],lots:[1,0,2,2,0,3,0,2,0],net:153}
+        : bridge && classHeld ? {held:[18,13,20],usable:[24,21,19],lots:[1,3,3,0,0,0,1,0,2],net:161}
         : classHeld ? {held:[17,14,19],usable:[25,20,20],lots:[1,3,3,1,0,0,0,0,2],net:164}
         : {held:[17,12,18],usable:[25,22,21],lots:[1,3,2,1,0,0,1,0,3],net:169};
       await note(JSON.stringify({collector:result,...quote,buyer:'Lark',sales:splits.sales}));

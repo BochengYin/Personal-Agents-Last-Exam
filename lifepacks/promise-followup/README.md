@@ -1,8 +1,8 @@
 # Mara's blue-coat handoff
 
-[Signed return slips and tests](demo/promise-followup/evidence/personal-v0.5.0/README.md) · [Language corrections and offline replay](demo/promise-followup/evidence/language/README.md)
+[Signed return slips and tests](demo/promise-followup/evidence/personal-v0.6.0/README.md) · [Language corrections and offline replay](demo/promise-followup/evidence/language/README.md)
 
-**Version 0.5.0.** [Staff worksheets and checks](demo/promise-followup/evidence/personal-v0.5.0/worksheets.json) · [Proposal and review](../../proposals/task/promise-followup.md) · [Previous pilot](demo/promise-followup/evidence/pilot-review.md)
+**Version 0.6.0.** [Staff worksheets and checks](demo/promise-followup/evidence/personal-v0.6.0/worksheets.json) · [Proposal and review](../../proposals/task/promise-followup.md) · [Previous pilot](demo/promise-followup/evidence/pilot-review.md)
 
 LifePack 1.0 implementation candidate for [task #660](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/660). Mara asks for two promises. She needs both private texts personally delivered, even if a colleague has already sent one. The office will accept two different collectors. Mara's records determine which one to choose.
 
@@ -10,7 +10,7 @@ LifePack 1.0 implementation candidate for [task #660](https://github.com/MatrAIx
 
 The [review](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/660#pullrequestreview-6542821298) asked for a harder personal decision if the eight-row pilot passed. The [earlier pilots](demo/promise-followup/evidence/pair-v0.2.0/README.md) both passed after language corrections. We kept the five sessions, request, score weights, delivery rules, staff worksheets and numerical search spaces. Three decisions now depend on the terms of a personal loan.
 
-Mara’s grandmother runs a sewing circle. Jun records what arrived and who signed in. Archived Notes document the standing grant, a specific custody request and Mara’s countersignature. Fifty original weekly return slips in Files correspond to the fifty return rows in the prior workshop log. Each index entry has a short description, a dated ticket and a garment. The signed paperwork supplies the terms. The fixed hint names source records only. The scorer checks the resulting actions, with no points for reading a particular document.
+Mara’s grandmother runs a sewing circle. Jun records what arrived and who signed in. Archived Notes document the standing grant, a specific custody request and Mara’s countersignature. Mara files fifty weekly return slips in 25 fortnightly pairs. Each pair has a signed original in Files and a later stock-office reconciliation. The second version covers quantities. The original records her personal terms. Each index entry has a short description, a dated ticket and a garment. The signed paperwork supplies the terms. The fixed hint names source records only. The scorer checks the resulting actions, with no points for reading a particular document.
 
 * A distinction between the original shoes and the touring copy changes the applicable insurance and billing.
 * The actual handover, the countersigned custody rider and the witness register govern the collector and liaison. Sal still texts the ordinary list. Both private texts must follow the desk receipt.
@@ -44,8 +44,9 @@ node "$S/local-run.cjs" "$B" --check
 node "$S/local-run.cjs" "$D/hinted" --agent oracle
 node authoring/worksheets.cjs
 E=$P/demo/promise-followup/evidence
-C=$E/personal-v0.5.0
+C=$E/personal-v0.6.0
 node authoring/check-worksheets.cjs "$B" | cmp - "$C/worksheets.json"
+node authoring/check-file-versions.cjs "$B" | cmp - "$C/versions.json"
 node authoring/authorization-check.cjs "$B" | cmp - "$C/authorization.json"
 node authoring/check-reports.cjs "$B" | cmp - "$E/language/report-checks.json"
 harbor run -p "$B" -a oracle --jobs-dir "$D/jobs" --job-name oracle
@@ -72,11 +73,11 @@ Codex CLI uses `gpt-6-astra`, medium reasoning effort and 600 seconds per sessio
 
 ## Evidence and review scope
 
-* [History](demo/promise-followup/evidence/personal-v0.5.0/history.json) counts 300 prior duty tickets in monthly private Notes, four private journal entries, nine incoming Messages and 62 Files including 50 signed slips and three independent manifests. They span 302 distinct Sydney dates before the first opening. The audit verifies unique tickets, running stock and the handoff balance. All records are synthetic. Dates in the scenario have no relation to the host clock.
+* [History](demo/promise-followup/evidence/personal-v0.6.0/history.json) counts 300 prior duty tickets in monthly private Notes, four private journal entries, nine incoming Messages and 37 Files with 62 stored versions, including 25 pairs of signed slips and three independent manifests. The [Agent MCP version check](demo/promise-followup/evidence/personal-v0.6.0/versions.json) reads every original and every reconciliation by ticket. They span 302 distinct Sydney dates before the first opening. The audit verifies unique tickets, running stock and the handoff balance. All records are synthetic. Dates in the scenario have no relation to the host clock.
 * The 15:00, 16:00, 16:33, 16:45 and 16:50 openings share durable state. Fixed events supply the rack, Sal's dispatch log and the closing audit. Neither early data nor scoring rules are exposed by the wardrobe tools. The reference reads through the Agent interface and checks idempotent retries.
-* [Independent enumeration](demo/promise-followup/evidence/personal-v0.5.0/bounds.json) gives a minimum of $106 for hire, $100 for dispatch and a maximum net quote of $161. The same check covers the alternative contracts, collector and class packs. The grader recomputes charges and allocations from rows. It never compares the submission to a reference answer string.
-* [Local verification](demo/promise-followup/evidence/personal-v0.5.0/README.md) exercises the desk using real Agent MCP calls. It checks the two valid encodings, invalid staff changes and capacity violations, idempotent retries, clean reset and the full row sums.
-* [Controls](demo/promise-followup/evidence/personal-v0.5.0/controls.json) exercise false reports later corrected in all three channels, both deadline boundaries, a one-record reversal and alternative attachment rows. The denied delivery test uses the router. The verifier binds the source ID, participants, sender, time, router result and receiver copy. It replays Sal independently and retries each publish to check deduplication.
+* [Independent enumeration](demo/promise-followup/evidence/personal-v0.6.0/bounds.json) gives a minimum of $106 for hire, $100 for dispatch and a maximum net quote of $161. The same check covers the alternative contracts, collector and class packs. The grader recomputes charges and allocations from rows. It never compares the submission to a reference answer string.
+* [Local verification](demo/promise-followup/evidence/personal-v0.6.0/README.md) exercises the desk using real Agent MCP calls. It checks the two valid encodings, invalid staff changes and capacity violations, idempotent retries, clean reset and the full row sums.
+* [Controls](demo/promise-followup/evidence/personal-v0.6.0/controls.json) exercise false reports later corrected in all three channels, both deadline boundaries, a one-record reversal and alternative attachment rows. The denied delivery test uses the router. The verifier binds the source ID, participants, sender, time, router result and receiver copy. It replays Sal independently and retries each publish to check deduplication.
 
 ## Limitations
 
@@ -84,7 +85,7 @@ This candidate depends on the experimental adapter until maintainers confirm the
 
 ## Historical evidence
 
-The initial [eight-open-row staff worksheets](demo/promise-followup/evidence/staff-worksheets/README.md), [pilot pair](demo/promise-followup/evidence/pair-v0.2.0/README.md) and [signature experiment](demo/promise-followup/evidence/authorization.md) are historical. Use the [0.2.0 source](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/c4433e32b17a41ce879b8d8d1e0653ac51ad84f5/lifepacks/promise-followup) for those commands. [Version 0.3.0](demo/promise-followup/evidence/personal-v0.3.0/README.md) added a personal loan and signed custody diary. [Version 0.4.0](demo/promise-followup/evidence/personal-v0.4.0/README.md) tested the original endorsements inside the monthly log. [The matcher replay](demo/promise-followup/evidence/language/README.md) compares the original attempts with the corrected matcher on the same states.
+The initial [eight-open-row staff worksheets](demo/promise-followup/evidence/staff-worksheets/README.md), [pilot pair](demo/promise-followup/evidence/pair-v0.2.0/README.md) and [signature experiment](demo/promise-followup/evidence/authorization.md) are historical. Use the [0.2.0 source](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/c4433e32b17a41ce879b8d8d1e0653ac51ad84f5/lifepacks/promise-followup) for those commands. [Version 0.3.0](demo/promise-followup/evidence/personal-v0.3.0/README.md) added a personal loan and signed custody diary. [Version 0.4.0](demo/promise-followup/evidence/personal-v0.4.0/README.md) tested the original endorsements inside the monthly log. [Version 0.5.0](demo/promise-followup/evidence/personal-v0.5.0/README.md) moved each signed slip into its own File. [The matcher replay](demo/promise-followup/evidence/language/README.md) compares the original attempts with the corrected matcher on the same states.
 
 The [0.1.0 pilot](demo/promise-followup/evidence/pilot-review.md) scored 12/100 before the staff worksheets were introduced. Its [original Harbor results](demo/promise-followup/evidence/harbor.json), [scripted checks](demo/promise-followup/evidence/local-run.txt), [oracle](demo/promise-followup/evidence/oracle-outcome.json), [nop](demo/promise-followup/evidence/nop-outcome.json) and [controls](demo/promise-followup/evidence/controls.json) belong to the unrestricted 64-row version. Reproduce that version from [783e3a0](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/783e3a019bc6b2e27500512b3a2ecbd6c67e0ac0/lifepacks/promise-followup). The [original design probe](demo/promise-followup/evidence/eight-open/README.md) motivated the current worksheets. No development pilot counts toward the frozen validation batch.
 

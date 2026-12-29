@@ -70,7 +70,7 @@ def write():
             if row['ticket'] in stubs:
                 row['stub'] = stubs.pop(row['ticket'])
         at = rows[-1]['at']
-        preamble = 'Shop returns only. Duty is the dresser, not the approved blue-coat collector. Stock order is pins, snaps, hooks. Signed return slips in Files use the same WR numbers.'
+        preamble = 'Shop returns only. Duty is the dresser, not the approved blue-coat collector. Stock order is pins, snaps, hooks. Files groups WR slips by fortnight. We kept the paper slips when the counts were typed up.'
         body = preamble + '\n' + '\n'.join(json.dumps(row,separators=(',',':'),ensure_ascii=False) for row in rows)
         notes.append(dict(id='log-'+month,account_id='notes-mara',created_at=at,updated_at=at,
                           history=[dict(at=at,action='seeded')],title='Workshop returns '+month,body=body,tags=['returns'],
@@ -89,16 +89,20 @@ def write():
 def audit():
     seen = set()
     slips = {}
+    stock = {}
     files = WS/'files'
     catalog = json.loads((files/'catalog.json').read_text())['assets']
     assert len(catalog)==len(set(a['asset_id'] for a in catalog))==62
-    assert json.loads((files/'dataset.json').read_text())['expected_counts']==dict(records=62,assets=62)
+    assert json.loads((files/'dataset.json').read_text())['expected_counts']==dict(records=37,assets=62)
     for a in catalog:
         raw = (files/a['storage']['path']).read_bytes()
         assert a['integrity']==dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
-        if a['asset_id'].startswith('slip-'):
-            slips['WR-'+a['asset_id'][5:]]=raw.decode()
-    assert len(slips)==50
+        if a['asset_id'].startswith(('slip-','count-')):
+            sheet = slips if a['asset_id'].startswith('slip-') else stock
+            for part in raw.decode().strip().split('\nWR-'):
+                item=part if part.startswith('WR-') else 'WR-'+part
+                sheet[item[:6]]=item
+    assert len(slips)==50 and set(stock)==set(slips)
     annotations = []
     calendar = defaultdict(Counter)
     hashes = {}
@@ -116,6 +120,10 @@ def audit():
                     if 'stub' in row:
                         slip = slips.pop(row['ticket'])
                         annotations.append(slip.split('\n\n',1)[1].strip())
+                        check=stock.pop(row['ticket'])
+                        for i,line in enumerate(check.splitlines()[4:7]):
+                            assert list(map(int,line.split()[1:]))==[
+                                previous[i],row['issued'][i],row['received'][i],row['close'][i]]
                         assert row['stub'] and all(field in slip for field in
                             [row['ticket'],row['at'][:10],row['production'],row['company'],row['contract'],
                              row['duty'],row['garment'],str(row['count'])+' units',', '.join(map(str,row['close']))])
@@ -128,7 +136,7 @@ def audit():
                 day = dt.datetime.fromisoformat(item['created_at']).astimezone(ZONE)
                 assert day < START
                 calendar[app][day.date().isoformat()] += 1
-    assert not slips and len(set(annotations))==50 and all(annotations)
+    assert not slips and not stock and len(set(annotations))==50 and all(annotations)
     assert len(seen)==300 and previous==[41,32,29]
     dates = sorted(set().union(*calendar.values()))
     print(json.dumps(dict(zone=ZONE.key, cutoff=START.isoformat(), source_hashes=hashes, matched_signed_slips=len(annotations),

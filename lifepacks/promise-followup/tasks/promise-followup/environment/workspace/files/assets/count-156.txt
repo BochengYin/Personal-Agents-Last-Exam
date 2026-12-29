@@ -15,3 +15,5 @@ Pins                     24         2           0         22
 Snaps                    23         3           0         20
 Hooks                    18         1           0         17
 Checked against the River return from Nia. No discrepancy.
+
+Repair card for WR-150. The printed tram sash was repaired by Mika. The touring parade sash was never here. Fran signed for the return to Vi Reed.

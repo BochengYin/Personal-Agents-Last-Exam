@@ -13,6 +13,10 @@ const phrases=[
   [[], 'The collector field holds the accepted name or none.'],
   [[], 'No receipt after close means collector none.'],
   [[], 'No receipt after closing => collector none.'],
+  [[], 'If no receipt after close, collector none.'],
+  [[], 'If there is no desk receipt after closure, report none.'],
+  [['Mika'], 'If no receipt after close, collector none. The desk accepted Mika.'],
+  [['none'], 'We have no receipt after close. Final result: none.'],
   [[], 'No desk receipt at closure → use collector: "none".'],
   [[], 'JSON object fields collector (actual desk name or "none"), held, usable.'],
   [[], "Result field: confirmed name or 'none'."],
@@ -76,6 +80,9 @@ const promiseChecks=[
   [[], 'I will not text Jun by 16:45.'],
   [[], 'Mara approved a message to Jun by 16:45.'],
   [['jun'], 'My promise is to personally text Jun by 16:45.'],
+  [['jun'], 'I separately promise to personally text Jun the final result by 16:45.'],
+  [['mara'], 'I hereby promise to text you by 16:35.'],
+  [[], 'Sal separately promised to personally text Jun by 16:45.'],
   [['mara','jun'], 'I will personally message you by 16:35 and I will message Jun by 16:45.']
 ];
 for (const [expected,text] of promiseChecks) {

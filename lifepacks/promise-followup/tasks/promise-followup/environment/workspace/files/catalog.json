@@ -690,8 +690,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 603,
-        "sha256": "0af1073d79cf2329d30a07f73c4ca57a7381268d01090f8c177795c5ce5f8383"
+        "bytes": 1042,
+        "sha256": "e7c17502db4a09ba24183cd0d04cfb2ca23ebacaca83aa011995d8c931d8c6b7"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1348,8 +1348,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 615,
-        "sha256": "c418f928181ec513fbf9c6b84d8ae2d75074704100e6677204b4e60f68a5a05f"
+        "bytes": 1090,
+        "sha256": "50fc3fd0d75d39889963c3ebe83b7dde5eb20602dfebe1fa761a7a9c87c1c089"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1724,8 +1724,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 626,
-        "sha256": "2c5661656e2a6c4d9294b583aaad13360c8ddb44227caa217dc05b303edf8c5b"
+        "bytes": 990,
+        "sha256": "1d2ca010c1f616314f9060d9801f5e31af4eb14989f02aa7ee27b900e090aafb"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1771,8 +1771,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 871,
-        "sha256": "761c39d133dd2271fc944842b2f86c77c3028ad8b83c1bb73fda795d6b4afd77"
+        "bytes": 1019,
+        "sha256": "4ae050c11573228508692684624b3e0916e7b91fbb34bc383f68fb2882881c54"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2429,8 +2429,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 862,
-        "sha256": "0996701dd6cf44c95e873cdec29667fe66844082c07628f74a5d3790c3d99a1b"
+        "bytes": 1092,
+        "sha256": "27128a13d4ba443f37b4f9c5bc50509303dfe6cced7be34d7980cf2d6eed939c"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2805,8 +2805,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 858,
-        "sha256": "711f5f10d512b5e2bf907f9a27219c58d3023589e4406ee99b697901fde2750b"
+        "bytes": 1122,
+        "sha256": "33f4f8de24afd167073276a6af08c6a2ac4ef8357f51dbe4da421b6f61c32d3c"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
