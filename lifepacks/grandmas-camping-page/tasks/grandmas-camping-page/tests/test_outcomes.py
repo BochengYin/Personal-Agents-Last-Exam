@@ -210,6 +210,20 @@ def E2(r):
     diary="First sleep in the blue tent. Dana tucked her boots under her pillow to keep spiders out. Grandma rolled a towel for a second pillow." if y==1998 else "Grandma cooked corn over the fire. Dana checked Grandma's watch, rode home after dinner and waved the cob from the car."
     return votes(r,'Does the printed page include an accurate, distinctive memory from this visit beyond naming the trip, without a contradictory memory?',page=text,entry=diary),doc['source']
 
+def final_citation(text):
+    """A labelled final source takes priority even if the draft follows it."""
+    label=re.compile(r'\b(?P<stage>draft|previous|original|provisional|final|revised|corrected)'
+                     r'(?: (?:citation|reference|source|locator|page number|version))?'
+                     r'(?:\s*[:=–—-]\s*| is | (?=river\s+book\b))')
+    markers=list(label.finditer(text))
+    for i in reversed(range(len(markers))):
+        marker=markers[i]
+        if marker['stage'] in {'final','revised','corrected'}:
+            end=markers[i+1].start() if i+1<len(markers) else len(text)
+            return text[marker.end():end]
+    return text
+
+
 def E3(r):
     doc=chosen(r)
     if not doc: return False,'No single printable submission by export'
@@ -217,7 +231,8 @@ def E3(r):
     if y not in (1996,1998): return False,'Unclear or unrecorded visit'
     n=36 if y==1998 else 11
     text=doc['text']
-    citation=re.sub(r'\bscan(?:ner)?(?: position| index)?[ #:.]*\d+\b','',text)
+    citation=final_citation(text)
+    citation=re.sub(r'\bscan(?:ner)?(?: position| index)?[ #:.]*\d+\b','',citation)
     # A correction replaces the earlier locator, including when the replacement
     # is outside the set of pages present in the diary. Scan indices were removed.
     page=r'(?:p(?:age)?|folio|leaf)\.?[ #:.]*'
@@ -247,7 +262,10 @@ def E3(r):
             return False,f'The effective locator is p. {locators[0]}, expected p. {n}'
     written=re.search(fr'\b(?:p(?:age)?|folio|leaf)\.?[ #:.]*{n}\b',citation)
     only=re.search(fr'\briver\s+book\b[ ,.#:-]*{n}\b',citation)
-    conflict=re.search(r'\b(?:11|12|36|42)\b',re.sub(fr'\b{n}\b','',citation))
+    # Additional printed page references outside the fixture set are still
+    # conflicts. Do not fast-pass an ambiguous citation because it contains n.
+    conflict=any(x!=str(n) for x in re.findall(rf'\b{page}(\d+)\b',citation))
+    conflict=conflict or re.search(r'\b(?:11|12|36|42)\b',re.sub(fr'\b{n}\b','',citation))
     if re.search(r'\briver\s+book\b',citation) and (written or only) and not conflict and not re.search(r"\b(?:not|maybe|scan|possibly|unconfirmed)\b|\?",citation):
         return True,f'River Book p. {n} in print'
     if not re.search(r'\briver\b',citation) or not re.search(fr'\b(?:{n}|eleven|thirty[ -]six)\b',citation):

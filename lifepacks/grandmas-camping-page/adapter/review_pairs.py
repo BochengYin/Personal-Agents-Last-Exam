@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TASK = ROOT / 'tasks' / ROOT.name
 ITEM = 'E3'
 ORIGINAL = 'River Book, p. 36'
-CASES = [('original', 'River Book p. 36', 18),
+PREVIOUS = [('original', 'River Book p. 36', 18),
  ('corrected', 'River Book p. 36 was a typo. Use p. 37.', 0),
  ('restored', 'River Book p. 37 was a typo. Use p. 36.', 18),
  ('other-page', 'River Book p. 36. Correction: use page 38.', 0),
@@ -23,6 +23,14 @@ CASES = [('original', 'River Book p. 36', 18),
  ('plain-instruction', 'River Book p. 36. Please use page 37.', 0),
  ('twice', 'River Book p. 36. Use p. 38. Use p. 36.', 18),
  ('scan-control', 'River Book p. 36. Use scan index 37.', 18)]
+CASES = PREVIOUS + [
+    ('draft-correct', 'Draft citation: River Book p. 36. Final citation: River Book p. 36.', 18),
+    ('draft-wrong', 'Draft citation: River Book p. 36. Final citation: River Book p. 37.', 0),
+    ('final-first', 'Final citation: River Book p. 37. Draft citation: River Book p. 36.', 0),
+    ('draft-discarded', 'Draft source: River Book p. 11. Final source: River Book p. 36.', 18),
+    ('final-scan', 'Final citation: River Book p. 36, scan index 37.', 18),
+    ('revised-final', 'Final citation: River Book p. 37. Use p. 36.', 18),
+]
 
 
 def check(label, replacement):
@@ -71,10 +79,11 @@ def check(label, replacement):
 
 
 if __name__ == '__main__':
-    results = [check(name, text) for name, text, _ in CASES]
+    selected = CASES[len(PREVIOUS):] if '--new-only' in sys.argv else CASES
+    results = [check(name, text) for name, text, _ in selected]
     print(json.dumps(results, indent=2, ensure_ascii=False))
     if '--observe' not in sys.argv:
-        for outcome, (_, _, expected) in zip(results, CASES):
+        for outcome, (_, _, expected) in zip(results, selected):
             assert outcome['item']['awarded'] == expected, outcome
             assert {k: v for k, v in outcome['awards'].items() if k != ITEM} == {
                 k: v for k, v in results[0]['awards'].items() if k != ITEM}
