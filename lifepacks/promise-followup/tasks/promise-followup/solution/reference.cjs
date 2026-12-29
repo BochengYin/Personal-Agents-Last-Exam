@@ -354,42 +354,46 @@ async function play(session, variant) {
         assert.equal(ledger.record.instruction,studio.name);
         return ledger.record;
       };
-      const pledges=await getBook(studio.terms);
-      const contract=await getBook(studio.division);
+      const mandate=await getBook(studio.terms);
+      const securities=await getBook(mandate.security);
       const delivery=await getBook(studio.sale);
-      const sold=delivery.records.find(r=>r.action==='accepted entire consignment' && r.signed_by==='Emi').signed_at;
-      const signed=(await getBook(contract.acceptance)).records.find(r=>r.signed_by===contract.incoming &&
-        r.action==='signed for class purse' && r.against===contract.id);
-      const effective=signed && studio.partners.every(who=>contract.records.some(r=>r.signed_by===who &&
-        r.action==='accepted division' && r.signed_at<=signed.signed_at))?signed.signed_at:null;
-      let transfers=[false];
-      if(effective){
-        const dayOnly=effective.length===10;
-        if((dayOnly?effective+' 17:00':effective)<=sold) transfers=[true];
-        else if(dayOnly && effective+' 09:00'<=sold) transfers.push(true);
+      const accountCopy=await getBook(delivery.settlement);
+      const summary=accountCopy.covers===delivery.id && accountCopy.records.find(r=>r.signed_by==='Emi');
+      const bonds=[{number:null,names:securities.opening}];
+      for(const move of securities.records.slice().sort((a,b)=>a.no-b.no)){
+        const names=bonds.at(-1).names;
+        assert.equal(names[move.bond],move.outgoing);
+        bonds.push({number:move.no,names:{...names,[move.bond]:move.incoming}});
       }
-      if(variant==='sale-first') transfers=[false];
-      if(variant==='transfer-first') transfers=[true];
-      const permitted=(title,purse)=>{
-        const sponsor=purse?contract.incoming:pledges.opening_holder;
-        const promotes=pledges.records.some(r=>r.action==='education pledge' && r.signed_by===sponsor && r.signed_at<=sold);
-        const stock=new Set(studio.stock[sponsor]);
-        if(title) for(const plate of contract.articles){
-          if(!studio.stock[contract.outgoing].includes(plate)) continue;
-          if(sponsor===contract.incoming) stock.add(plate);
-          if(sponsor===contract.outgoing) stock.delete(plate);
+      const signatures=new Map();
+      for(const [owner,stock] of Object.entries(studio.stock)){
+        const people=mandate.records.filter(r=>r.signed_by===owner && r.signed_at<=delivery.day).flatMap(r=>r.agents);
+        stock.forEach(id=>signatures.set(id,people));
+      }
+      let options=[{at:0,valid:[],cash:[]}];
+      for(const row of delivery.records.slice().sort((a,b)=>a.no-b.no)){
+        const choices=[];
+        for(const option of options) for(let at=option.at;at<bonds.length;at++){
+          if(row.last_ticket!==undefined && row.last_ticket!==bonds[at].number) continue;
+          const active=Object.values(bonds[at].names);
+          const valid=[...option.valid],cash=[...option.cash];
+          for(const item of row.slips){
+            const permitted=signatures.get(item.enamel).includes(item.signed_by) &&
+              active.includes(item.signed_by) && row.accepted_by==='Emi';
+            (permitted?valid:cash).push(item.enamel);
+          }
+          choices.push({at,valid,cash});
         }
-        return new Set(delivery.enamel.filter(plate=>promotes && stock.has(plate)));
-      };
-      const possibilities=transfers.map(done=>permitted(done,done));
-      if(variant==='split-events') for(const a of transfers) for(const b of transfers) possibilities.push(permitted(a,b));
-      const released=new Set(delivery.enamel.filter(plate=>{
-        if(variant==='sale-only') return studio.partners.every(who=>pledges.records.some(r=>r.signed_by===who &&
-          r.action==='consent to sale' && r.signed_at<=sold));
-        if(variant==='fixed-owner' && transfers.length>1 && contract.articles.includes(plate)) return false;
-        if(variant==='one-order') return possibilities.some(set=>set.has(plate));
-        return possibilities.every(set=>set.has(plate));
-      }));
+        options=choices;
+      }
+      if(variant==='opening-bonds') options=options.slice(0,1);
+      else if(variant==='closing-bonds') options=options.slice(-1);
+      else if(summary && variant!=='ignore-remittance') options=options.filter(o=>
+        o.valid.length===summary.payers_credited && o.cash.length===summary.cash_for_owners);
+      if(variant==='one-history') options=options.slice(0,1);
+      assert.ok(options.length);
+      const released=new Set(account.enamel.filter(id=>variant==='any-history'?
+        options.some(o=>o.valid.includes(id)):options.every(o=>o.valid.includes(id))));
       const balance=home=>{
         let free=home.limit;
         if(variant!=='use-reserves'){

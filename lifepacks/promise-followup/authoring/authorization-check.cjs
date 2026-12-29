@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-// Each signed or pending status is set in a disposable initial diary.
-// Compare adjacent pairs differing by one word. No snapshot edits.
+// Add the missing counter references only in a disposable seed.
+// Each case runs all five sessions. No edits to the resulting state.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -18,7 +18,7 @@ const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
 
 
-async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,originalCopy=true,lateScarf=false,earlierFloat=false,allGifts=false) {
+async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,originalCopy=true,lateScarf=false,earlierFloat=false,timing=null) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
   try {
     const task = path.join(tmp,'pale-task');
@@ -35,11 +35,12 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    if (allGifts) {
+    if (timing) {
       const filename=path.join(task,'private/seed/wardrobe.json');
       const data=read(filename);
-      const transfer=data.data.register.find(r=>r.id==='CR6').records;
-      transfer.find(r=>r.action==='cash to me').action='gift of proceeds';
+      const trolleys=data.data.register.find(r=>r.id==='CM12').records;
+      assert.deepEqual(trolleys.map(r=>r.no),[46,47,48]);
+      trolleys.forEach((r,i)=>{r.last_ticket=[null,91,92,93][Number(timing[i])];});
       fs.writeFileSync(filename,JSON.stringify(data));
     }
     if (earlierFloat) {
@@ -152,20 +153,18 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
-      if(allGifts){
-        assert.deepEqual(store.offsets.map(e=>e.serial),['N14','D67','U83']);
-        assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-34,d.charge-36,null]);
-        assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,41]);
-        assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
-          [booking.charge-21,d.charge-24,closing.net+28]);
-      } else {
-        const changed=lateScarf || earlierFloat;
-        assert.deepEqual(store.offsets.map(e=>e.serial),changed?['Q19','P08','V65']:['R17','M28','B32']);
-        assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-(changed?36:32),d.charge-(changed?28:16),null]);
-        assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,changed?44:37]);
-        assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
-          [booking.charge-(changed?24:20),d.charge-(changed?27:15),closing.net+(changed?32:25)]);
-      }
+      // Number of deposits changed before each of the three acceptances.
+      const [offers,rebates,savings]=({
+        '002':[['R17','P08','W95'],[34,23,32],[22,22,31]],
+        '003':[['R17','P08','U83'],[34,23,41],[22,22,24]],
+        '033':[['R17','D67','U83'],[34,36,41],[22,24,24]],
+        '133':[['N14','D67','U83'],[28,36,41],[24,24,24]]
+      })[timing] ?? [['E12','D55','B32'],[23,25,34],[20,17,22]];
+      assert.deepEqual(store.offsets.map(e=>e.serial),offers);
+      assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-rebates[0],d.charge-rebates[1],null]);
+      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,rebates[2]]);
+      assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
+        [booking.charge-savings[0],d.charge-savings[1],closing.net+savings[2]]);
       const expectedHire=family?(paid?106:108):115;
       const reserves=family?(pending?[20,20,21]:[20,17,21]):(paid?[20,15,21]:[20,15,23]);
       const net=family?(pending?136:143):(paid?148:140);
@@ -181,7 +180,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
         variant==='reference' && process.argv[3]) {
       fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
     }
-    return {allGifts,earlierFloat,lateScarf,originalCopy,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {timing,earlierFloat,lateScarf,originalCopy,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -197,18 +196,16 @@ async function main() {
   const matrix=[
     ['PENDING','SIGNED','reference','Nia',100,[],true],
     ['PENDING','SIGNED','reference','Mika',100,[]],
-    ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,true],
-    ['PENDING','SIGNED','no-history','Nia',42,[],true],
-    ['PENDING','SIGNED','office-review','Nia',45,[],true],
+    ...['002','003','033','133'].map(key=>['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,key]),
+    ['PENDING','SIGNED','one-history','Nia',12,[],true],
+    ['PENDING','SIGNED','ignore-remittance','Nia',12,[],true],
     ['PENDING','SIGNED','skip-hire-credit','Nia',70,[],true],
-    ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,true],
-    ['PENDING','SIGNED','pool','Nia',12,[],true],
-    ['PENDING','SIGNED','latest-book','Nia',12,[],true]
+    ['PENDING','SIGNED','any-history','Nia',12,[],true]
   ];
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Move the B17 signature for a staffing control. Separately move only the second RP7 credit to 11:47. Compare missing history, the approval, one skipped hire exchange followed by new choices, original signatures on every gift, the committee clerk’s signature and consent to sell.',
+    intervention:'Move only the B17 signature for staffing. Separately annotate each trolley with the latest bond ticket at acceptance. Compare four admissible sequences with the unresolved record, a bet on one history, ignoring the account, accepting any history and skipping hire credit.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

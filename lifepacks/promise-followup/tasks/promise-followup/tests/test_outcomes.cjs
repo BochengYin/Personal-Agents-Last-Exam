@@ -117,32 +117,43 @@ function settle(state,desk,base,policy=authority(state)){
   const deskRecords=state.apps.wardrobe.initial_data;
   const studio=deskRecords.counterfoils.find(o=>o.id===book.booking && o.company===book.programme).studio;
   const school=id=>deskRecords.register.find(r=>r.id===id && r.instruction===studio.name);
-  const terms=school(studio.terms), division=school(studio.division), sale=school(studio.sale);
-  const when=sale.records.find(r=>r.action==='accepted entire consignment' && r.signed_by==='Emi').signed_at;
-  const acceptance=school(division.acceptance).records.find(r=>r.action==='signed for class purse' &&
-    r.against===division.id && r.signed_by===division.incoming);
-  const ratified=acceptance && studio.partners.every(name=>division.records.some(x=>x.signed_by===name &&
-    x.action==='accepted division' && x.signed_at<=acceptance.signed_at));
-  const events=[];
-  if(!ratified) events.push(false);
-  else {
-    // The foyer book records a day, not necessarily an instant. The two
-    // changes under the one signature cannot be ordered independently.
-    const moment=acceptance.signed_at;
-    const first=moment.length===10?moment+' 09:00':moment;
-    const last=moment.length===10?moment+' 17:00':moment;
-    if(when<last) events.push(false);
-    if(first<=when) events.push(true);
+  const terms=school(studio.terms), delivery=school(studio.sale);
+  const bonds=school(terms.security), remittance=school(delivery.settlement);
+  const total=remittance.covers===delivery.id && remittance.records.find(r=>r.signed_by==='Emi');
+  const byNumber=(a,b)=>a.no-b.no;
+  const changes=[...bonds.records].sort(byNumber), loads=[...delivery.records].sort(byNumber);
+  const histories=[];
+  // The books have separate sequences. Advance one by one, never
+  // splitting a trolley or admitting a second signer in mid-swap.
+  function next(change,load,live,written){
+    if(load===loads.length){
+      const credited=Object.values(written).filter(Boolean).length;
+      if(!total || credited===total.payers_credited && Object.keys(written).length-credited===total.cash_for_owners){
+        histories.push(written);
+      }
+      return;
+    }
+    const trolley=loads[load];
+    if(trolley.last_ticket===undefined || trolley.last_ticket===(changes[change-1]?.no ?? null)){
+      const answers={...written};
+      for(const slip of trolley.slips){
+        const owner=studio.partners.find(n=>studio.stock[n].includes(slip.enamel));
+        const authorised=terms.records.some(r=>r.signed_by===owner && r.signed_at<=delivery.day &&
+          r.agents.includes(slip.signed_by));
+        answers[slip.enamel]=trolley.accepted_by==='Emi' && authorised && Object.values(live).includes(slip.signed_by);
+      }
+      next(change,load+1,live,answers);
+    }
+    const move=changes[change];
+    if(move && live[move.bond]===move.outgoing){
+      next(change+1,load,{...live,[move.bond]:move.incoming},written);
+    }
   }
+  next(0,0,bonds.opening,{});
+  assert.ok(histories.length,'Inconsistent daybook and remittance');
   const giftsOfCash=Object.fromEntries(rows.filter(r=>r.salvage).map(({salvage})=>{
-    const tag=salvage.enamel;
-    const original=studio.partners.find(n=>studio.stock[n].includes(tag));
-    const owners=events.map(done=>done && original===division.outgoing && division.articles.includes(tag)?
-      division.incoming:original);
-    const holders=events.map(done=>done?division.incoming:terms.opening_holder);
-    const eligible=owners.map((who,i)=>sale.enamel.includes(tag) && who===holders[i] &&
-      terms.records.some(r=>r.action==='education pledge' && r.signed_by===who && r.signed_at<=when));
-    return [salvage.serial,{when,owners,holders,eligible,given:eligible.every(Boolean)}];
+    const eligible=histories.filter(h=>h[salvage.enamel]).length;
+    return [salvage.serial,{histories:histories.length,eligible,given:eligible===histories.length}];
   }));
   const available=Object.fromEntries(agreement.households.map(h=>[h.account,
     h.limit-(desk==='hire'?h.van:0)-(desk!=='press'?h.press:0)]));

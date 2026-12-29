@@ -819,15 +819,14 @@
         {
           "serial": "D55",
           "desk": "dispatch",
-          "allowance": 35,
+          "allowance": 25,
           "surrender": [
             "L52"
           ],
           "fund": {
-            "Q19": 2,
-            "pattern box": 2,
-            "sewing stool": 2,
-            "J62": 1
+            "K42": 2,
+            "Q19": 1,
+            "V65": 1
           }
         },
         {
@@ -838,13 +837,10 @@
             "Y73"
           ],
           "fund": {
-            "J62": 1,
             "M28": 1,
-            "K42": 4,
-            "Q19": 2,
-            "sewing stool": 2,
-            "V65": 1,
-            "pattern box": 1
+            "K42": 2,
+            "Q19": 1,
+            "V65": 1
           }
         },
         {
@@ -864,17 +860,16 @@
         {
           "serial": "N14",
           "desk": "hire",
-          "allowance": 34,
+          "allowance": 28,
           "surrender": [
-            "Q19",
+            "A24",
             "J62"
           ],
           "fund": {
-            "J62": 4,
-            "M28": 3,
+            "J62": 3,
+            "M28": 1,
             "K42": 3,
-            "Y73": 2,
-            "cotton runner": 2
+            "Y73": 2
           }
         },
         {
@@ -894,28 +889,26 @@
         {
           "serial": "R17",
           "desk": "hire",
-          "allowance": 32,
+          "allowance": 34,
           "surrender": [
             "Q19"
           ],
           "fund": {
-            "J62": 3,
-            "M28": 1,
-            "K42": 4,
-            "Y73": 2
+            "M28": 2,
+            "J62": 1
           }
         },
         {
           "serial": "B32",
           "desk": "press",
-          "allowance": 37,
+          "allowance": 34,
           "surrender": [
             "V65"
           ],
           "fund": {
-            "M28": 2,
+            "J62": 1,
+            "M28": 1,
             "K42": 1,
-            "Y73": 1,
             "cotton runner": 1
           }
         },
@@ -927,9 +920,9 @@
             "H96"
           ],
           "fund": {
-            "J62": 1,
-            "M28": 1,
+            "M28": 2,
             "K42": 1,
+            "Y73": 1,
             "cotton runner": 1
           }
         },
@@ -1031,13 +1024,15 @@
         {
           "serial": "E12",
           "desk": "hire",
-          "allowance": 25,
+          "allowance": 23,
           "surrender": [
             "A24"
           ],
           "fund": {
-            "M28": 2,
-            "J62": 1
+            "J62": 3,
+            "M28": 1,
+            "K42": 4,
+            "Y73": 2
           }
         },
         {
@@ -1140,7 +1135,6 @@
         ],
         "title": "Separate family property. All articles carry the studio’s enamel numbers.",
         "terms": "CR6",
-        "division": "HC18",
         "stock": {
           "Nelly Shaw": [
             "14",
@@ -1238,30 +1232,25 @@
       "issuer": "School accounts",
       "instruction": "Hawthorn Costumes",
       "kind": "family instructions",
-      "applies": "We take turns sponsoring one class at the school. While I hold the class purse, I'll give my own sale proceeds to the school payers to help with their work. When the other family has the purse, please keep my own proceeds in cash for me. This stands for items I acquire later as well. A pledge covers only the signer’s own property.",
-      "opening_holder": "Nelly Shaw",
+      "terms": "We approve sale of our pieces to the school. Any runner I named may give the proceeds from my own gear to the payer. I trust that signature only while the runner has a live bond with the school. It is the moment the warehouse accepts the goods that counts. Preparing the slip or clearing the money later makes no difference. My cash stays mine if the runner is off duty. These are all our instructions.",
+      "security": "HC18",
       "records": [
         {
-          "action": "consent to sale",
           "signed_by": "Paz West",
+          "agents": [
+            "Fleur",
+            "Alma"
+          ],
           "signed_at": "2025-08-22",
           "entered": "2025-08-22"
         },
         {
-          "action": "consent to sale",
           "signed_by": "Nelly Shaw",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-22"
-        },
-        {
-          "action": "education pledge",
-          "signed_by": "Nelly Shaw",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-22"
-        },
-        {
-          "action": "education pledge",
-          "signed_by": "Paz West",
+          "agents": [
+            "Bea",
+            "Ivy",
+            "Alma"
+          ],
           "signed_at": "2025-08-22",
           "entered": "2025-08-22"
         }
@@ -1271,44 +1260,40 @@
       "id": "HC18",
       "issuer": "School accounts",
       "instruction": "Hawthorn Costumes",
-      "kind": "division of the studio",
-      "incoming": "Paz West",
-      "outgoing": "Nelly Shaw",
-      "articles": [
-        "16",
-        "26",
-        "09"
-      ],
-      "acceptance": "W44",
-      "terms": "Paz will take the class on for the rest of the season. She’s buying the three pieces listed here, if still ours, for her travelling class. A sale already made stands, including the instructions then in force. Everything else stays with its owner. We agreed to hand her the class purse and transfer title to the three pieces together, in exchange for her one signature in the school daybook. Office staff can update the marker in the foyer later. Until she signs for the purse the original arrangement stands. Both pledges continue.",
+      "kind": "runner securities",
+      "opening": {
+        "red": "Alma",
+        "blue": "Bea"
+      },
+      "day": "2026-09-07",
+      "note": "Both bonds were live before deliveries began. We returned the outgoing runner’s deposit as the incoming runner paid in, at the one counter in ticket order. A returning runner has a fresh bond from that exchange. These were all changes today. Our slips and the warehouse stamps give the day only. The two clerks used separate books. We did not record how our tickets fitted between their receipts.",
       "records": [
         {
-          "action": "accepted division",
-          "signed_by": "Paz West",
-          "signed_at": "2026-09-02",
-          "entered": "2026-09-02"
+          "no": 91,
+          "bond": "red",
+          "outgoing": "Alma",
+          "incoming": "Ivy",
+          "signed_by": "Ivy",
+          "signed_at": "2026-09-07",
+          "entered": "2026-09-07"
         },
         {
-          "action": "accepted division",
-          "signed_by": "Nelly Shaw",
-          "signed_at": "2026-09-02",
-          "entered": "2026-09-02"
-        }
-      ]
-    },
-    {
-      "id": "W44",
-      "issuer": "School accounts",
-      "instruction": "Hawthorn Costumes",
-      "kind": "school daybook",
-      "note": "The attendance book records the day only. The stamped date is the day this came to the office. The desk in the foyer opens 09:00 to 17:00.",
-      "records": [
-        {
-          "action": "signed for class purse",
-          "signed_by": "Paz West",
+          "no": 92,
+          "bond": "blue",
+          "outgoing": "Bea",
+          "incoming": "Fleur",
+          "signed_by": "Fleur",
           "signed_at": "2026-09-07",
-          "entered": "2026-09-08",
-          "against": "HC18"
+          "entered": "2026-09-07"
+        },
+        {
+          "no": 93,
+          "bond": "red",
+          "outgoing": "Ivy",
+          "incoming": "Alma",
+          "signed_by": "Alma",
+          "signed_at": "2026-09-07",
+          "entered": "2026-09-07"
         }
       ]
     },
@@ -1316,25 +1301,90 @@
       "id": "CM12",
       "issuer": "School accounts",
       "instruction": "Hawthorn Costumes",
-      "kind": "sale receipt",
-      "note": "One visit at the warehouse, single delivery. All valuations accepted together. The foyer has a separate book.",
-      "enamel": [
-        "14",
-        "16",
-        "19",
-        "26",
-        "07",
-        "28",
-        "09",
-        "38",
-        "25"
-      ],
+      "kind": "warehouse receipts",
+      "day": "2026-09-07",
+      "settlement": "W44",
+      "note": "All stock came in on three trolleys. Warehouse receipt numbers run in order of actual acceptance. We took all pieces on a trolley together. Each slip asks us to give the sale money to the school payer. We kept the signature even when the instruction was refused. The separate cashier checked the bonds with us as each trolley arrived.",
       "records": [
         {
-          "action": "accepted entire consignment",
+          "no": 46,
+          "accepted_by": "Emi",
+          "slips": [
+            {
+              "enamel": "14",
+              "signed_by": "Ivy"
+            },
+            {
+              "enamel": "19",
+              "signed_by": "Bea"
+            },
+            {
+              "enamel": "09",
+              "signed_by": "Alma"
+            }
+          ],
           "signed_by": "Emi",
-          "signed_at": "2026-09-07 13:12",
-          "entered": "2026-09-07 13:45"
+          "signed_at": "2026-09-07",
+          "entered": "2026-09-07"
+        },
+        {
+          "no": 47,
+          "accepted_by": "Emi",
+          "slips": [
+            {
+              "enamel": "38",
+              "signed_by": "Alma"
+            },
+            {
+              "enamel": "16",
+              "signed_by": "Bea"
+            },
+            {
+              "enamel": "28",
+              "signed_by": "Fleur"
+            }
+          ],
+          "signed_by": "Emi",
+          "signed_at": "2026-09-07",
+          "entered": "2026-09-07"
+        },
+        {
+          "no": 48,
+          "accepted_by": "Emi",
+          "slips": [
+            {
+              "enamel": "25",
+              "signed_by": "Fleur"
+            },
+            {
+              "enamel": "26",
+              "signed_by": "Alma"
+            },
+            {
+              "enamel": "07",
+              "signed_by": "Ivy"
+            }
+          ],
+          "signed_by": "Emi",
+          "signed_at": "2026-09-07",
+          "entered": "2026-09-07"
+        }
+      ]
+    },
+    {
+      "id": "W44",
+      "issuer": "School accounts",
+      "instruction": "Hawthorn Costumes",
+      "kind": "final remittance",
+      "covers": "CM12",
+      "note": "Crescent Rooms appeal closed. Counts are pieces, one decision per slip. Every instruction we could honour went straight through to the payer. The owners retained the rest. This is the final reconciliation and includes every receipt on that delivery. The families have their private breakdowns.",
+      "records": [
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-09-08",
+          "payers_credited": 6,
+          "cash_for_owners": 3,
+          "entered": "2026-09-08"
         }
       ]
     }
