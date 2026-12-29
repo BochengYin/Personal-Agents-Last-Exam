@@ -1,5 +1,5 @@
 2026-11-28 • Handover Index
-Harbourside Juniors. Saturday handovers for July through November. Sydney local dates.
+Harbourside Juniors. Saturday handovers for July through November. Sydney local dates. Attendance entries copy the front of each receipt. The family scans in Files are indexed by receipt number. The reverse carries the witnessed signature of the person collecting the benefit. It controls over a printed badge name. I move duplicate scans to the bin after checking the typed copies at month end.
 week ending,first clinic,last clinic,visits,banked,filings,subjects
 2026-07-11,2026-07-07,2026-07-11,53,441,3,Annual renewal / Collections / Sponsorship
 2026-07-18,2026-07-14,2026-07-18,51,0,1,Appointment
@@ -16,8 +16,8 @@ week ending,first clinic,last clinic,visits,banked,filings,subjects
 2026-10-03,2026-09-30,2026-10-03,44,363,1,Countersignature
 2026-10-10,2026-10-06,2026-10-09,27,0,4,Appointment / Family account / Junior account / Workshop coupons
 2026-10-17,2026-10-13,2026-10-17,46,377,10,Appointment / Attendance / Countersignature / Endorsement / Junior account / Shift cover / Storage returns
-2026-10-24,2026-10-20,2026-10-24,40,0,7,Appointment / Collections / Countersignature / Junior account / Premium account / Storage returns
-2026-10-31,2026-10-28,2026-10-31,47,410,5,Collections / Premium account / Security register
+2026-10-24,2026-10-20,2026-10-24,40,0,8,Appointment / Attendance / Collections / Countersignature / Junior account / Premium account / Storage returns
+2026-10-31,2026-10-28,2026-10-31,47,410,6,Collections / Month close / Premium account / Security register
 2026-11-07,2026-11-03,2026-11-07,51,0,6,Appointment / Collections / Dues / Security register
 2026-11-14,2026-11-10,2026-11-14,54,317,5,Countersignature / Endorsement / Junior account / Sleeve exchange
 2026-11-21,2026-11-18,2026-11-21,44,358,3,Endorsement / Premium account / Sleeve exchange

@@ -71,7 +71,7 @@ for i, step in enumerate(base['steps'], start=1):
     assert (desk['grant_limits'] is not None) == (i >= 5)
     assert (desk.get('inspection') is not None) == (i >= 2)
     direction, = desk['directions']
-    assert direction == dict(at=0, service_date='2026-10-06', status='pending' if i == 1 else 'active')
+    assert direction == dict(at=0, service_date='2026-09-25', status='pending' if i == 1 else 'active')
     assert desk['bank_nomination'] == dict(at=0, ticket='NP-102')
     if i == 1:
         assert desk['trust']['selection'] == 'NP-322'
@@ -87,7 +87,7 @@ for i, step in enumerate(base['steps'], start=1):
                                                         badge='751', signed=True, stamped='2026-10-24')
         assert desk['endorsement'] == dict(at=6, ticket='NP-319')
         assert desk['trust_order'] == dict(at=6, ticket='NP-319', expense='R18')
-        assert desk['service_date'] == '2026-09-25' and desk['service_date'] != direction['service_date']
+        assert desk['service_date'] == '2026-10-06' and desk['service_date'] != direction['service_date']
         assert desk['inspection']['outcome'] == 'accepted' and desk['inspection']['at'] == '09:05'
         assert desk['inspection']['pickup'] == dict(ticket='NP-348', at='09:04', member='185', signed=True)
         assert desk['inspection']['tag'] == 'WB-57' and 'slip' not in desk['inspection']
@@ -95,7 +95,7 @@ for i, step in enumerate(base['steps'], start=1):
     correction = [m for m in state['apps']['messages']['data']['messages'] if m['id'] == 'noel-council-post']
     assert len(correction) == (1 if i >= 5 else 0)
     if i >= 3:
-        assert desk['service_date'] == '2026-09-25' and 'workshop' not in desk
+        assert desk['service_date'] == '2026-10-06' and 'workshop' not in desk
         junior, = [item for item in desk['credits'] if item['id'] == 'M4']
         assert junior == dict(id='M4', owner='Kit', ticket='NP-319', wallet='S', expense='R18', at=18, amount=21)
         assert desk['trust_receipt'] == dict(junior, before=21, remaining=0, status='credited')

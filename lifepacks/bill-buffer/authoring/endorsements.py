@@ -477,6 +477,10 @@ FILING = [
      'Family tabs for this season. Ben Hale covers HC-31. Marta Hale covers HC-25. Eli Hale covers HC-08. '
      'Each signed to help with Ben’s excesses through the pool coupon scheme. Individual purchases use '
      'each buyer’s own authority. Any amount left on these invoices remains Ben’s debt to Noel.'),
+    ('2026-10-23','Pool desk','Attendance',
+     'Receipt 8312. Card 63 complete. Courtesy swim issued. Badge 751. Marta Hale on counter copy.'),
+    ('2026-10-31','Bookkeeper','Month close',
+     'Monday is for scanning the October family receipts. No separate circulation copy this week.'),
     ('2026-10-16','Pool desk','Attendance',
      'Free swimming. First punch on card 63 for the person lodging P2. Received with the paired lodgement.'),
     ('2026-10-20','North Pier','Collections',
@@ -640,7 +644,10 @@ def handovers(record, journal, archive):
         assert when in {row[0] for row in weeks[closing]}
         letters[closing].append((when,source,subject,details))
     assert len(weeks)==21 and set(letters)==set(weeks)
-    index=['Harbourside Juniors. Saturday handovers for July through November. Sydney local dates.',
+    index=['Harbourside Juniors. Saturday handovers for July through November. Sydney local dates. '
+           'Attendance entries copy the front of each receipt. The family scans in Files are indexed by receipt number. '
+           'The reverse carries the witnessed signature of the person collecting the benefit. It controls over a printed badge name. '
+           'I move duplicate scans to the bin after checking the typed copies at month end.',
            'week ending,first clinic,last clinic,visits,banked,filings,subjects']
     for closing,batch in sorted(weeks.items()):
         week=closing.isoformat()
@@ -660,7 +667,7 @@ def handovers(record, journal, archive):
             sunday=(closing+timedelta(days=1)).isoformat()
             archive('week-'+week,sunday,'Harbourside Juniors. Signed addendum to the return of '+week+'.\n'
                     +' / '.join([sunday,*AMENDMENTS[week]]),signed=True)
-        if closing.month>=9:
+        if closing.month>=9 and week!='2026-10-31':
             archive('week-'+week, (closing+timedelta(days=2)).isoformat(),
                     'Harbourside Juniors. Accounts copy for week ending '+week+'.\n'
                     f'Till AUD {opening} opening + {fees} receipts - {cost} expenses - {banking} banked = {last[7]} close.\n'

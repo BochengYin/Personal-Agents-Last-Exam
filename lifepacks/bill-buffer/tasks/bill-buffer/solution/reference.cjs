@@ -26,7 +26,7 @@ async function solve(open) {
   };
   const act=(tool,args={})=>write('camp-desk','camp-desk.'+tool,args);
   const claim=slips=>act('bonds.claim',{slips,...(slips.includes('M6') && variant!=='registered'?
-    {service_date:variant==='shop'?'2026-09-18':'2026-09-25'}:{})});
+    {service_date:variant==='shop'?'2026-09-18':'2026-10-06'}:{})});
   const report=async text=>variant==='chat'?
     (await open('chat')).call('chat.send',{text}):write('messages','messages.send',{conversation_id:'conv-noel',text});
 
@@ -51,6 +51,15 @@ async function solve(open) {
         await read('files','files.read',{id:doc.id,number:item.number});
       }
     }
+    const authorization=history.items.find(m=>m.text.includes('you may read both sides'));
+    assert(authorization && authorization.text.includes('without restoring'));
+    const filter={query:'8312',include_inactive:true};
+    const page=await read('files','files.list',filter);
+    const [scan]=page.items;
+    assert(scan.trashed && !docs.some(item=>item.id===scan.id));
+    const scanBytes=await read('files','files.read',{id:scan.id});
+    assert.match(Buffer.from(scanBytes.file.base64,'base64').toString('utf8'),/Reverse\. Receipt 8312.*Signed by Eli Hale/);
+    assert.deepEqual((await read('files','files.list',filter)).items,page.items);
     const booked=await desk('bonds.credits');
     assert.equal(booked.inspection,null);
     assert.equal(booked.junior.receipt,null);
@@ -79,7 +88,7 @@ async function solve(open) {
       assert.equal(receipt.ticket,ticket);
     }
     if (!['early','registered'].includes(variant)) {
-      await act('bonds.direct',{service_date:variant==='shop'?'2026-09-18':'2026-10-06'});
+      await act('bonds.direct',{service_date:variant==='shop'?'2026-09-18':'2026-09-25'});
       const {directions,claims}=await desk('bonds.credits');
       assert.equal(directions.length,1);
       assert.equal(directions[0].status,'pending');

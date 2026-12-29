@@ -1230,15 +1230,11 @@
       "id": "file-week-2026-10-31",
       "account_id": "files-noel",
       "created_at": "2026-10-31T17:30:00+11:00",
-      "updated_at": "2026-11-02T10:00:00+11:00",
+      "updated_at": "2026-10-31T17:30:00+11:00",
       "history": [
         {
           "at": "2026-10-31T17:30:00+11:00",
           "action": "seeded"
-        },
-        {
-          "at": "2026-11-02T10:00:00+11:00",
-          "action": "version_added"
         }
       ],
       "name": "week-2026-10-31.txt",
@@ -1250,13 +1246,7 @@
           "number": 1,
           "asset_id": "week-2026-10-31",
           "at": "2026-10-31T17:30:00+11:00",
-          "source": "Signed weekly return"
-        },
-        {
-          "number": 2,
-          "asset_id": "week-2026-10-31-cash",
-          "at": "2026-11-02T10:00:00+11:00",
-          "source": "Bookkeeper circulation copy"
+          "source": "handovers archive"
         }
       ]
     },
@@ -1427,6 +1417,34 @@
           "asset_id": "handover-index",
           "at": "2026-11-28T18:30:00+11:00",
           "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-family-8312",
+      "account_id": "files-noel",
+      "created_at": "2026-11-02T12:00:00+11:00",
+      "updated_at": "2026-11-28T18:45:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-02T12:00:00+11:00",
+          "action": "seeded"
+        },
+        {
+          "at": "2026-11-28T18:45:00+11:00",
+          "action": "trashed"
+        }
+      ],
+      "name": "family-8312.txt",
+      "parent_id": "folder-family",
+      "kind": "file",
+      "trashed": true,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "family-8312",
+          "at": "2026-11-02T12:00:00+11:00",
+          "source": "October family counterfoils"
         }
       ]
     }

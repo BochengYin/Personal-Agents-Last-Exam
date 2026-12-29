@@ -161,7 +161,11 @@ def allocations(bag):
             for item,amount,sold,a,lodged,b in DEPOSITS_BY_BAG[bag]]
 
 
+cardholder='Eli Hale'
+
+
 def workshop_due(day):
+    # The witnessed reverse identifies who completed the personal card.
     # Four possible orderings before checking the individual's two
     # punches. The card belongs to the presenter on the first Friday
     # and the buyer on the second. Both visits must agree on one adult.
@@ -170,7 +174,7 @@ def workshop_due(day):
         first=book.holders(presented)
         for bought in ('2026-10-22','2026-10-23'):
             second=book.holders(bought)
-            if first['751']!=second['751']:
+            if first['751']!=second['751'] or second['751']!=cardholder:
                 continue
             paid=[]
             for bag,rows in DEPOSITS_BY_BAG.items():
@@ -179,7 +183,7 @@ def workshop_due(day):
                     presenter=(first if lodged==16 else book.holders(october(lodged)))[b]
                     paid.append((item,TABS[presenter],amount,bag,ACCOUNTS[buyer]))
             possibilities.append((paid,None))
-    assert len(possibilities)==2
+    assert len(possibilities)==1
     for when,total,count,recall in [('2026-11-04',11,1,True),('2026-11-05',11,1,True),
                                     ('2026-11-19',10,1,False),('2026-11-28',36,3,False)]:
         if when>day:
@@ -208,7 +212,7 @@ collector,=[tag for tag,name in book.holders(handover).items() if name=='Gia']
 def backing(collect):
     at_renewal=workshop_due('2026-11-06')
     at_sealing=workshop_due('2026-11-25')
-    assert at_renewal==['L08'] and at_sealing==['B31','H25','L08']
+    assert at_renewal==['H25','L08'] and at_sealing==['B31','H25','L08']
     swaps=[] if withdrawn else [('P17',at_renewal[0])]
     if collect:
         swaps.append(tuple(at_sealing[-2:]))
@@ -506,16 +510,26 @@ dates.update(s[:10] for s in journal.splitlines()[2:])
 dates.update(d for d,_,_ in TRANSFER)
 record('bank','club-daybook','2026-11-28',journal,clock='17:00:00')
 book.handovers(record,journal,archive)
-assert len(files)==55 and len(assets)==64
+record('family','family-8312','2026-11-02',
+       'October returns. Two-sided family scan. Text transcription.\n'
+       'Front. Pool desk. 23 October 2026. Receipt 8312. Card 63 complete. Courtesy swim issued. Badge 751. Marta Hale on counter copy.\n'
+       'Reverse. Receipt 8312. I collected the swim earned by my two visits on card 63. Signed by '+cardholder+' at 17:40 on 23 October 2026. '
+       'J. Brooks, duty attendant. I witnessed this signature and verified both punches against the member record.')
+scan=files[-1]
+scan['versions'][0]['source']='October family counterfoils'
+scan['updated_at']='2026-11-28T18:45:00+11:00'
+scan['trashed']=True
+scan['history'].append(dict(at=scan['updated_at'],action='trashed'))
+assert len(files)==56 and len(assets)==64
 dates.update(m['sent_at'][:10] for m in inbox['messages'])
-print('49 files, 64 revisions and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
+print('49 active files, one removed duplicate, 64 revisions and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.32.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.33.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.32.0',seed=None,parameters={}))],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.33.0',seed=None,parameters={}))],
      transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082 with dated weekly handovers from authoring/endorsements.py. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),
