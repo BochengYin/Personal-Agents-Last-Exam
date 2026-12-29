@@ -15,7 +15,7 @@ const account = key => ({
 async function deliver(data, routes, {sender='assistant',denied=[]}={}) {
   assert.equal(data.owner_person_id, account(sender).owner_person_id);
   assert.equal(data.account_id, account(sender).account_id);
-  const copy = [...data.messages].sort((a,b)=> Date.parse(a.sent_at)-Date.parse(b.sent_at));
+  const copy = data.messages.filter(m=>m.author_person_id===data.owner_person_id).sort((a,b)=> Date.parse(a.sent_at)-Date.parse(b.sent_at));
   if (!copy.length) return [];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'messages-replay-'));
   const registry = path.join(root,'apps.registry.json');

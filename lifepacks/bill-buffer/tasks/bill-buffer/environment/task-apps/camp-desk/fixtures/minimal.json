@@ -2162,5 +2162,11 @@
   "extension": false,
   "orders": [],
   "applications": [],
-  "events": []
+  "events": [],
+  "mandates": {
+    "saved_delegate": "Morgan Lee",
+    "saved_payee": "Harbourside Juniors",
+    "delegate": "Inez Park",
+    "payee": "North Shore Union"
+  }
 }

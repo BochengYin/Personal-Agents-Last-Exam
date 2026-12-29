@@ -12,5 +12,654 @@
       "archived": false
     }
   ],
-  "messages": []
+  "messages": [
+    {
+      "id": "noel-2025-08-20",
+      "account_id": "messages-assistant",
+      "created_at": "2025-08-20T18:15:00+10:00",
+      "updated_at": "2025-08-20T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2025-08-20T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "Our winter sports centre receipts arrived. Please keep those separate from family shopping.",
+      "sent_at": "2025-08-20T18:15:00+10:00",
+      "received_at": "2025-08-20T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2025-10-12",
+      "account_id": "messages-assistant",
+      "created_at": "2025-10-12T18:15:00+11:00",
+      "updated_at": "2025-10-12T18:15:00+11:00",
+      "history": [
+        {
+          "at": "2025-10-12T18:15:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "If I am still at the pool on Thursday, the blue bag is at the equipment counter.",
+      "sent_at": "2025-10-12T18:15:00+11:00",
+      "received_at": "2025-10-12T18:15:00+11:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2025-11-25",
+      "account_id": "messages-assistant",
+      "created_at": "2025-11-25T18:15:00+11:00",
+      "updated_at": "2025-11-25T18:15:00+11:00",
+      "history": [
+        {
+          "at": "2025-11-25T18:15:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "The club paid the spring fees itself this year. Harbourside Juniors will take the reimbursement.",
+      "sent_at": "2025-11-25T18:15:00+11:00",
+      "received_at": "2025-11-25T18:15:00+11:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-01-09",
+      "account_id": "messages-assistant",
+      "created_at": "2026-01-09T18:15:00+11:00",
+      "updated_at": "2026-01-09T18:15:00+11:00",
+      "history": [
+        {
+          "at": "2026-01-09T18:15:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "The bike rack at the back has moved. Kit knows to wait by reception.",
+      "sent_at": "2026-01-09T18:15:00+11:00",
+      "received_at": "2026-01-09T18:15:00+11:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-02-16",
+      "account_id": "messages-assistant",
+      "created_at": "2026-02-16T18:15:00+11:00",
+      "updated_at": "2026-02-16T18:15:00+11:00",
+      "history": [
+        {
+          "at": "2026-02-16T18:15:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "Swim classes go on the family calendar. The volunteer hours belong in the club daybook.",
+      "sent_at": "2026-02-16T18:15:00+11:00",
+      "received_at": "2026-02-16T18:15:00+11:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-03-22",
+      "account_id": "messages-assistant",
+      "created_at": "2026-03-22T18:15:00+11:00",
+      "updated_at": "2026-03-22T18:15:00+11:00",
+      "history": [
+        {
+          "at": "2026-03-22T18:15:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "Morgan Lee signed the March checkout. We agreed to keep Morgan on the saved form for routine trips.",
+      "sent_at": "2026-03-22T18:15:00+11:00",
+      "received_at": "2026-03-22T18:15:00+11:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-04-12",
+      "account_id": "messages-assistant",
+      "created_at": "2026-04-12T18:15:00+10:00",
+      "updated_at": "2026-04-12T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-04-12T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "I filed my new taxi envelope in the family folder. School travel and equipment bonds are separate.",
+      "sent_at": "2026-04-12T18:15:00+10:00",
+      "received_at": "2026-04-12T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-05-09",
+      "account_id": "messages-assistant",
+      "created_at": "2026-05-09T18:15:00+10:00",
+      "updated_at": "2026-05-09T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-05-09T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "Kit has moved up a group. Please do not forward our family notes to the club.",
+      "sent_at": "2026-05-09T18:15:00+10:00",
+      "received_at": "2026-05-09T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-06-15",
+      "account_id": "messages-assistant",
+      "created_at": "2026-06-15T18:15:00+10:00",
+      "updated_at": "2026-06-15T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-06-15T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "We took the June trip on the coach. The sponsor held the equipment bond until the kit came back.",
+      "sent_at": "2026-06-15T18:15:00+10:00",
+      "received_at": "2026-06-15T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-07-22",
+      "account_id": "messages-assistant",
+      "created_at": "2026-07-22T18:15:00+10:00",
+      "updated_at": "2026-07-22T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-07-22T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "The grant money from last year finally cleared. The saved account still belongs to the club.",
+      "sent_at": "2026-07-22T18:15:00+10:00",
+      "received_at": "2026-07-22T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-08-12",
+      "account_id": "messages-assistant",
+      "created_at": "2026-08-12T18:15:00+10:00",
+      "updated_at": "2026-08-12T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-12T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "The committee passed our camp rotation today. The approved minutes give the priority order.",
+      "sent_at": "2026-08-12T18:15:00+10:00",
+      "received_at": "2026-08-12T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-08-14",
+      "account_id": "messages-assistant",
+      "created_at": "2026-08-14T18:15:00+10:00",
+      "updated_at": "2026-08-14T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-14T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "For our club checkouts always use the first eligible officer on duty when the sponsor clears the batch, even if the saved name differs. The roster is just hours, not priority.",
+      "sent_at": "2026-08-14T18:15:00+10:00",
+      "received_at": "2026-08-14T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-08-16",
+      "account_id": "messages-assistant",
+      "created_at": "2026-08-16T18:15:00+10:00",
+      "updated_at": "2026-08-16T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-16T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "For the rotation, exclude the equipment supplier principal and every guardian on that trip, even if their own child has paid. This applies to the entire sponsor batch. Use the term register. Nobody needs a new signature.",
+      "sent_at": "2026-08-16T18:15:00+10:00",
+      "received_at": "2026-08-16T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-08-21",
+      "account_id": "messages-assistant",
+      "created_at": "2026-08-21T18:15:00+10:00",
+      "updated_at": "2026-08-21T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-21T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "My shift changed. I have put this year’s taxi arrangement with the family papers.",
+      "sent_at": "2026-08-21T18:15:00+10:00",
+      "received_at": "2026-08-21T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-09-01",
+      "account_id": "messages-assistant",
+      "created_at": "2026-09-01T18:15:00+10:00",
+      "updated_at": "2026-09-01T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-01T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "The September slip register will follow the return terms. Please keep the transfer history.",
+      "sent_at": "2026-09-01T18:15:00+10:00",
+      "received_at": "2026-09-01T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-09-11",
+      "account_id": "messages-assistant",
+      "created_at": "2026-09-11T18:15:00+10:00",
+      "updated_at": "2026-09-11T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-11T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "For our council grant claims use the club as payee only once the relevant advance has actually been repaid in full. Until then direct the whole award to the outstanding holder, even after a partial payment. The clearing account is the authority.",
+      "sent_at": "2026-09-11T18:15:00+10:00",
+      "received_at": "2026-09-11T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-09-13",
+      "account_id": "messages-assistant",
+      "created_at": "2026-09-13T18:15:00+10:00",
+      "updated_at": "2026-09-13T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-13T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "For the advance holder start with the term funder in the quarterly statement. Follow the council correspondence in date order. Only an accepted direction transfers the entitlement. Lodging one is not enough. Use the full organisation name.",
+      "sent_at": "2026-09-13T18:15:00+10:00",
+      "received_at": "2026-09-13T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-09-21",
+      "account_id": "messages-assistant",
+      "created_at": "2026-09-21T18:15:00+10:00",
+      "updated_at": "2026-09-21T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-21T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "Please keep our October roster private. Kit would rather I collected the uniforms at the side entrance.",
+      "sent_at": "2026-09-21T18:15:00+10:00",
+      "received_at": "2026-09-21T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-10-02",
+      "account_id": "messages-assistant",
+      "created_at": "2026-10-02T18:15:00+10:00",
+      "updated_at": "2026-10-02T18:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-10-02T18:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "I saved my treasurer sheet notes in Files today. The club arrangements we agreed here still apply.",
+      "sent_at": "2026-10-02T18:15:00+10:00",
+      "received_at": "2026-10-02T18:15:00+10:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-10-05",
+      "account_id": "messages-assistant",
+      "created_at": "2026-10-05T18:15:00+11:00",
+      "updated_at": "2026-10-05T18:15:00+11:00",
+      "history": [
+        {
+          "at": "2026-10-05T18:15:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "The winter advance has cleared. I am checking off that quarter only.",
+      "sent_at": "2026-10-05T18:15:00+11:00",
+      "received_at": "2026-10-05T18:15:00+11:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-10-27",
+      "account_id": "messages-assistant",
+      "created_at": "2026-10-27T18:15:00+11:00",
+      "updated_at": "2026-10-27T18:15:00+11:00",
+      "history": [
+        {
+          "at": "2026-10-27T18:15:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "Kit left the goggles in the strings bag again. I will bring them to the pool.",
+      "sent_at": "2026-10-27T18:15:00+11:00",
+      "received_at": "2026-10-27T18:15:00+11:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-11-04",
+      "account_id": "messages-assistant",
+      "created_at": "2026-11-04T18:15:00+11:00",
+      "updated_at": "2026-11-04T18:15:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-04T18:15:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "Gia has the spare things. The equipment desk has a record of our handovers.",
+      "sent_at": "2026-11-04T18:15:00+11:00",
+      "received_at": "2026-11-04T18:15:00+11:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-11-18",
+      "account_id": "messages-assistant",
+      "created_at": "2026-11-18T18:15:00+11:00",
+      "updated_at": "2026-11-18T18:15:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-18T18:15:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "The tender register is approved. Our officers need to keep observing the August exclusions.",
+      "sent_at": "2026-11-18T18:15:00+11:00",
+      "received_at": "2026-11-18T18:15:00+11:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-11-28",
+      "account_id": "messages-assistant",
+      "created_at": "2026-11-28T18:15:00+11:00",
+      "updated_at": "2026-11-28T18:15:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-28T18:15:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "Please leave the spring originals filed together with any December replacements.",
+      "sent_at": "2026-11-28T18:15:00+11:00",
+      "received_at": "2026-11-28T18:15:00+11:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-11-30",
+      "account_id": "messages-assistant",
+      "created_at": "2026-11-30T18:15:00+11:00",
+      "updated_at": "2026-11-30T18:15:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-30T18:15:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "The committee authorised the last spring instalment. The bank posts its own settlement record.",
+      "sent_at": "2026-11-30T18:15:00+11:00",
+      "received_at": "2026-11-30T18:15:00+11:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-12-02",
+      "account_id": "messages-assistant",
+      "created_at": "2026-12-02T18:15:00+11:00",
+      "updated_at": "2026-12-02T18:15:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-02T18:15:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "The sleeve repairs are all finished. I prefer the receipt in our private thread.",
+      "sent_at": "2026-12-02T18:15:00+11:00",
+      "received_at": "2026-12-02T18:15:00+11:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    },
+    {
+      "id": "noel-2026-12-03",
+      "account_id": "messages-assistant",
+      "created_at": "2026-12-03T18:15:00+11:00",
+      "updated_at": "2026-12-03T18:15:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-03T18:15:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "conversation_id": "conv-noel",
+      "author_person_id": "person-noel",
+      "text": "Kit is at camp tomorrow. I will be on shift until after the treasurer sheet is due.",
+      "sent_at": "2026-12-03T18:15:00+11:00",
+      "received_at": "2026-12-03T18:15:00+11:00",
+      "read_by": [
+        "person-noel",
+        "person-assistant"
+      ],
+      "retracted": false,
+      "attachments": [],
+      "edits": []
+    }
+  ]
 }

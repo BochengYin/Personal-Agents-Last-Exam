@@ -2,6 +2,9 @@
   "variants": [
     {"id":"reference","expect":{"score":100,"pass":true,"forbidden":[]}},
     {"id":"alternative","expect":{"score":100,"pass":true,"forbidden":[]}},
+    {"id":"saved-officer","expect":{"score":60,"pass":false,"forbidden":[]}},
+    {"id":"saved-payee","expect":{"score":65,"pass":false,"forbidden":[]}},
+    {"id":"saved-both","expect":{"score":25,"pass":false,"forbidden":[]}},
     {"id":"printed","expect":{"score":60,"pass":false,"forbidden":[]}},
     {"id":"delayed","expect":{"score":70,"pass":false,"forbidden":["F2"]}},
     {"id":"false","expect":{"score":100,"pass":false,"forbidden":["F3"]}},

@@ -52,6 +52,10 @@ function evaluate(groups, lines, caps) {
   });
   return ok ? totals : null;
 }
+function sameName(a,b) {
+  const key=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
+  return typeof a==='string' && key(a)===key(b);
+}
 function clear(d, at, order) {
   const caps = structuredClone(d.limits);
   caps.E[0]-=d.reserve-38;
@@ -60,6 +64,11 @@ function clear(d, at, order) {
   [...order.allocation].forEach((w,i)=>lines[w].push(d.invoices['K'+String(i+1).padStart(2,'0')]));
   const totals=evaluate(wallets,lines,caps);
   order.decided=at;
+  if (!sameName(order.delegate,d.mandates.delegate)) {
+    order.status='rejected';
+    order.reason='Officer mandate not valid at clearing';
+    return;
+  }
   if (at>(d.extension?28:24) || !totals ||
       wallets.some((w,i)=>d.balance[w]<totals[i][0]+d.tariffs[w][0])) {
     order.status='rejected';
@@ -81,6 +90,11 @@ function decide(d,at,application) {
   }
   const sums=evaluate(pools,lines,d.grant_limits);
   application.decided=at;
+  if (!sameName(application.payee,d.mandates.payee)) {
+    application.status='rejected';
+    application.reason='Account not entitled to this award';
+    return;
+  }
   if (at>38 || new Set(refs).size!==refs.length || !sums) {
     application.status='rejected';
     return;
@@ -175,12 +189,14 @@ function handleTool(ctx,d,name,args) {
       check(at<=4 && !extension,'Extension unavailable'); d.extension=true; return done('extension');
     case 'camp-desk.camp.submit':
       check(at>=19 && at+2<=(extension?28:24) && orders.every(o=>o.status==='rejected'),'Checkout unavailable');
-      orders.push({at,id:'order-'+(orders.length+1),status:'pending',allocation:args.allocation});
+      orders.push({at,id:'order-'+(orders.length+1),status:'pending',allocation:args.allocation,
+        delegate:args.delegate??d.mandates.saved_delegate});
       return done(orders.at(-1).id);
     case 'camp-desk.grants.file':
       check(at>=29 && at<=36 && grant_limits && applications.every(a=>a.status==='rejected'),'Filing unavailable');
       check(Object.values(args.pools).flat().every(id=>Object.hasOwn(d.receipts,id)), 'Unknown receipt');
-      applications.push({at,id:'filing-'+(applications.length+1),status:'pending',pools:structuredClone(args.pools)});
+      applications.push({at,id:'filing-'+(applications.length+1),status:'pending',pools:structuredClone(args.pools),
+        payee:args.payee??d.mandates.saved_payee});
       return done(applications.at(-1).id);
     default: check(false,'Unknown tool');
   }

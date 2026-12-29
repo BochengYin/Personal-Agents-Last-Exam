@@ -113,6 +113,38 @@
       "items": {
         "type": "string"
       }
+    },
+    "mandates": {
+      "type": "object",
+      "properties": {
+        "saved_delegate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "saved_payee": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "delegate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "payee": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "saved_delegate",
+        "saved_payee",
+        "delegate",
+        "payee"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -139,7 +171,8 @@
     "extension",
     "orders",
     "applications",
-    "events"
+    "events",
+    "mandates"
   ],
   "additionalProperties": false
 }

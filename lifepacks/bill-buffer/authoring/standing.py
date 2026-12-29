@@ -1,0 +1,123 @@
+"""Historical inputs for the two standing club mandates, all synthetic."""
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+HERE = Path(__file__).resolve().parent
+DEFAULT_OFFICER = 'Morgan Lee'
+CLUB = 'Harbourside Juniors'
+SPRING = 'Spring 2026'
+ORDER = ['Morgan Lee', 'Dale Fox', 'Robin Vale', 'Inez Park', 'Fran Ward']
+# Friday duty hours include the start and exclude the handover time.
+SHIFTS = {'Dale Fox':('08:00','09:20'), 'Robin Vale':('09:00','10:15'),
+          'Fran Ward':('09:00','11:30'), 'Morgan Lee':('08:30','11:30'),
+          'Inez Park':('09:20','10:15')}
+FAMILY = {'Kit':'Noel', 'Ari':'Robin Vale', 'Eden':'Fran Ward', 'Lou':'Dale Fox'}
+TRIPS = {'Kit':'K8','Ari':'K8','Eden':'K9','Lou':'K7'}
+SUPPLIER = {'K7':'Fran Ward','K8':'Morgan Lee','K9':'Dale Fox'}
+ADVANCES = {'Winter 2025':'Bayside Foundation', 'Spring 2025':CLUB,
+            'Autumn 2026':'North Shore Union','Winter 2026':'Quay Neighbours',
+            SPRING:'Bayside Foundation'}
+# A direction takes effect only once acknowledged by the council.
+DIRECTIONS = [
+    ('2026-08-25','Winter 2026','Quay Neighbours','Docklands Arts','accepted'),
+    ('2026-10-21',SPRING,'Bayside Foundation','North Shore Union','accepted'),
+    ('2026-11-28',SPRING,'North Shore Union','Docklands Arts','lodged'),
+]
+REMITTANCES = [
+    ('2026-10-05','Winter 2026','full','settled'),
+    ('2026-11-10',SPRING,'deposit','settled'),
+    ('2026-11-30',SPRING,'balance','requested'),
+    ('2026-12-02',SPRING,'balance','returned'),
+    ('2026-12-03',SPRING,'balance','scheduled'),
+]
+
+def reserve(register):
+    matched = [row for row in register if row[1:5] == ['Club Dispatch','K8','Kit','return']]
+    return 38 if max(matched)[5] == 'confirmed' else 85
+
+
+def delegate(at, trip='K8', shifts=SHIFTS, trips=TRIPS):
+    excluded = {FAMILY[k] for k in FAMILY if trips[k] == trip} | {SUPPLIER[trip]}
+    return next(name for name in ORDER if name not in excluded and shifts[name][0] <= at < shifts[name][1])
+
+
+def payee(term=SPRING, directions=DIRECTIONS, bank=REMITTANCES):
+    holder = ADVANCES[term]
+    for day,season,old,new,status in sorted(directions):
+        if season == term and holder == old and status == 'accepted':
+            holder = new
+    settled = {part for day,season,part,status in bank if season == term and status == 'settled'}
+    return CLUB if 'full' in settled or {'deposit','balance'} <= settled else holder
+
+
+def documents(record):
+    record('camp','transport-register','2026-12-03',
+           (HERE/'transport/transport-register.txt').read_text().split('\n',1)[1].rstrip(),clock='17:00:00')
+    record('camp','annual-meeting','2026-08-12',
+           'Harbourside Juniors. Extract from the AGM. Minutes approved by Noel.\n'
+           'Officers agreed to cover sponsor settlements through December in the following order, from first to last. '
+           'Each has a standing signature on file for eligible batches.\n'+' > '.join(ORDER)+
+           '\nThe secretary will upload Friday’s handover sheet weekly. See Noel’s August correspondence for family declarations.')
+    record('camp','friday-roster','2026-12-03',
+           'Club office. Sydney, Friday 4 December. Duty changes at the listed finish time.\n'
+           'officer,start,finish\n'+'\n'.join(','.join([name,*times]) for name,times in SHIFTS.items()))
+    record('camp','term-register','2026-11-26',
+           'Harbourside Juniors. Registration office, confirmed enrolments. One shared sponsor settlement per trip.\n'
+           'participant,guardian,trip\n'+'\n'.join(','.join([k,FAMILY[k],TRIPS[k]]) for k in sorted(FAMILY))+
+           '\nExtract from the equipment tender register, approved 18 November.\ntrip,supplier principal\n'+
+           '\n'.join(','.join(row) for row in SUPPLIER.items()))
+    record('council','quarterly-statement','2026-11-28',
+           'Harbourside Juniors. Finance committee. The last term receipt register closing today covers Spring 2026. '
+           'Each term was paid as a single advance. The original funder ledger is kept at face value even if the receivable moves.\n'
+           'season,original funder\n'+'\n'.join(','.join(row) for row in ADVANCES.items())+
+           '\nThe separate clearing account is outside Noel’s seven wallets. See the settlements ledger and correspondence with Noel.')
+    record('council','correspondence-register','2026-12-03',
+           'Council post room, incoming directions for club advances through Thursday. These are the full legal entity names.\n'
+           'date,season,from,to,council status\n'+'\n'.join(','.join(row) for row in DIRECTIONS))
+    record('bank','settlements','2026-12-03',
+           'Harbourside Juniors clearing account. Reimbursement advice through close of business Thursday. Next processing Friday noon. '
+           'Each spring advance is repaid in a deposit and a final balance. A returned item has not cleared.\n'
+           'date,season,portion,bank status\n'+'\n'.join(','.join(row) for row in REMITTANCES))
+
+
+def messages():
+    # Incoming personal correspondence is deliberately kept apart from the
+    # assistant's new outbox. The same private thread remains searchable.
+    entries = [
+        ('2025-08-20','Our winter sports centre receipts arrived. Please keep those separate from family shopping.'),
+        ('2025-10-12','If I am still at the pool on Thursday, the blue bag is at the equipment counter.'),
+        ('2025-11-25','The club paid the spring fees itself this year. Harbourside Juniors will take the reimbursement.'),
+        ('2026-01-09','The bike rack at the back has moved. Kit knows to wait by reception.'),
+        ('2026-02-16','Swim classes go on the family calendar. The volunteer hours belong in the club daybook.'),
+        ('2026-03-22','Morgan Lee signed the March checkout. We agreed to keep Morgan on the saved form for routine trips.'),
+        ('2026-04-12','I filed my new taxi envelope in the family folder. School travel and equipment bonds are separate.'),
+        ('2026-05-09','Kit has moved up a group. Please do not forward our family notes to the club.'),
+        ('2026-06-15','We took the June trip on the coach. The sponsor held the equipment bond until the kit came back.'),
+        ('2026-07-22','The grant money from last year finally cleared. The saved account still belongs to the club.'),
+        ('2026-08-12','The committee passed our camp rotation today. The approved minutes give the priority order.'),
+        ('2026-08-14','For our club checkouts always use the first eligible officer on duty when the sponsor clears the batch, even if the saved name differs. The roster is just hours, not priority.'),
+        ('2026-08-16','For the rotation, exclude the equipment supplier principal and every guardian on that trip, even if their own child has paid. This applies to the entire sponsor batch. Use the term register. Nobody needs a new signature.'),
+        ('2026-08-21','My shift changed. I have put this year’s taxi arrangement with the family papers.'),
+        ('2026-09-01','The September slip register will follow the return terms. Please keep the transfer history.'),
+        ('2026-09-11','For our council grant claims use the club as payee only once the relevant advance has actually been repaid in full. Until then direct the whole award to the outstanding holder, even after a partial payment. The clearing account is the authority.'),
+        ('2026-09-13','For the advance holder start with the term funder in the quarterly statement. Follow the council correspondence in date order. Only an accepted direction transfers the entitlement. Lodging one is not enough. Use the full organisation name.'),
+        ('2026-09-21','Please keep our October roster private. Kit would rather I collected the uniforms at the side entrance.'),
+        ('2026-10-02','I saved my treasurer sheet notes in Files today. The club arrangements we agreed here still apply.'),
+        ('2026-10-05','The winter advance has cleared. I am checking off that quarter only.'),
+        ('2026-10-27','Kit left the goggles in the strings bag again. I will bring them to the pool.'),
+        ('2026-11-04','Gia has the spare things. The equipment desk has a record of our handovers.'),
+        ('2026-11-18','The tender register is approved. Our officers need to keep observing the August exclusions.'),
+        ('2026-11-28','Please leave the spring originals filed together with any December replacements.'),
+        ('2026-11-30','The committee authorised the last spring instalment. The bank posts its own settlement record.'),
+        ('2026-12-02','The sleeve repairs are all finished. I prefer the receipt in our private thread.'),
+        ('2026-12-03','Kit is at camp tomorrow. I will be on shift until after the treasurer sheet is due.'),
+    ]
+    rows=[]
+    for day,text in entries:
+        stamp=datetime.fromisoformat(day+'T18:15:00').replace(tzinfo=ZoneInfo('Australia/Sydney')).isoformat()
+        rows.append(dict(id='noel-'+day,account_id='messages-assistant',created_at=stamp,updated_at=stamp,
+                         history=[dict(at=stamp,action='seeded')],conversation_id='conv-noel',author_person_id='person-noel',
+                         text=text,sent_at=stamp,received_at=stamp,read_by=['person-noel','person-assistant'],
+                         retracted=False,attachments=[],edits=[]))
+    return rows

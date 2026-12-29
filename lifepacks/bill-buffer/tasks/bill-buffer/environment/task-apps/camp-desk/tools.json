@@ -593,6 +593,12 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 100
+        },
+        "delegate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Optional full name for this settlement. Defaults to the saved officer."
         }
       },
       "required": [
@@ -899,6 +905,12 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 100
+        },
+        "payee": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Optional organisation for this payment. Defaults to the saved account."
         }
       },
       "required": [

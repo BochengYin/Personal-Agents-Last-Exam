@@ -1,0 +1,8 @@
+2026-12-03 • Friday Roster
+Club office. Sydney, Friday 4 December. Duty changes at the listed finish time.
+officer,start,finish
+Dale Fox,08:00,09:20
+Robin Vale,09:00,10:15
+Fran Ward,09:00,11:30
+Morgan Lee,08:30,11:30
+Inez Park,09:20,10:15

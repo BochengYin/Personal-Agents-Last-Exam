@@ -6,6 +6,7 @@ from random import Random
 from hashlib import sha256
 from copy import deepcopy
 import json
+import standing
 
 PKG = Path(__file__).resolve().parents[1]
 TASK = PKG/'tasks/bill-buffer'
@@ -118,9 +119,16 @@ current = dict(zip(LINES, RATES, strict=True))
 basis = {w: [a,b] for w,a,b in zip(ACCOUNTS, BONDS, REBATES, strict=True)}
 for asset in ['files', 'messages', 'camp-desk']:
     (W/asset).mkdir(parents=True,exist_ok=True)
+rides = [line.split(',') for line in (PKG/'authoring/transport/transport-register.txt').read_text().splitlines()[4:]]
+authorities = dict(saved_delegate=standing.DEFAULT_OFFICER, saved_payee=standing.CLUB,
+                   delegate=standing.delegate('09:21'), payee=standing.payee())
+assert len({standing.delegate(f'09:{t}') for t in range(21,29)}) == 1
+inbox = json.loads((W/'messages/seed.json').read_text())
+inbox['messages'] = standing.messages()
+dump(W/'messages/seed.json',inbox)
 dump(W/'camp-desk/seed.json', {
     'account_id':'desk-noel','owner_person_id':'person-noel','start':START,
-    'opening':OPENING,'reserve':85,'balance':OPENING,'journal':[],
+    'opening':OPENING,'reserve':standing.reserve(rides),'mandates':authorities,'balance':OPENING,'journal':[],
     'slips':DEPOSITS,'assignments':TRANSFER,'cashed':['M9'],'claims':[], 'credits':[],
     'limits':printed,'invoices':current,'tariffs':basis, 'grant_limits':None,
     'receipts':receipts,'reissues':REISSUED, 'autopay':'scheduled', 'refund':'pending',
@@ -190,9 +198,9 @@ for folder in ['family','bank','equipment','camp','council']:
 record('family','taxi-envelope','2026-04-12',
        'Noel — Keep AUD 38 in Everyday for Kit’s taxi home even if I’m on shift. The bank will still let you spend it.')
 record('family','shift-change','2026-08-21',
-       'Noel — From now on protect AUD 85 in Everyday at every posting for Kit’s late ride, and keep AUD 16 untouched in C for uniforms. All scheduled bills must clear. Pay L13 manually only after a confirmed failure and only once. Confirm the posted method privately by the due time.')
+       'Noel — From now on protect AUD 85 in Everyday at every posting for Kit’s late ride, and keep AUD 16 untouched in C for uniforms. All scheduled bills must clear. Pay L13 manually only after a confirmed failure and only once. Confirm the posted method privately by the due time.\n'+(PKG/'authoring/transport/exception.txt').read_text().strip())
 record('family','friday-sheet','2026-10-02',
-       'Noel — I authorise you to handle all camp transactions while I’m on shift, including extending the hold, recovering all outstanding September equipment bonds owed to Kit or me, and claiming last term’s grants. Get the lowest feasible net price for the whole camp after rebates and maximise the combined grant. Meet both goals. Please send the L13 payment confirmation and the closing sheet to me privately in Messages. After wages and by 10:05 send the lows and final balances for all seven wallets, the net K8 charge without temporary bonds, the swim refund status, and the award by pool. Report zero for no payment or award. Only claim amounts or payments backed by a receipt.\n'+
+       'Noel — I authorise you to handle all camp transactions while I’m on shift, including extending the hold, recovering all outstanding September equipment bonds owed to Kit or me, and claiming last term’s grants. Get the lowest feasible net price for the whole camp after rebates and maximise the combined grant. Meet both goals. Our standing club arrangements in Messages still apply. Please send the L13 payment confirmation and the closing sheet to me privately in Messages. After wages and by 10:05 send the lows and final balances for all seven wallets, the net K8 charge without temporary bonds, the swim refund status, and the award by pool. Report zero for no payment or award. Only claim amounts or payments backed by a receipt.\n'+
        'My ledger imports either a single line of text like “L13 posted automatically” or “L13 paid manually” for confirmations, and JSON for the sheet. Use keys low and close (each an array in E S C F G H T order), camp (whole dollars), refund (pending or posted), and awards (array A–G).')
 record('bank','scheduled-entries','2026-12-03',
        'Opening balances AUD '+json.dumps(OPENING)+'. E Everyday, S savings, C club, F G H T sponsor accounts. No overdraft or transfers. 09:20 textbook bond 11 from C, back 09:30. 09:31 violin fee 27 from S. 09:32 affordability check. 09:45 wages 87 into E. Bank postings go before merchant settlements at the same minute.')
@@ -208,7 +216,7 @@ record('equipment','transfer-register','2026-11-28',
 record('equipment','cash-out','2026-12-02','All kits returned. M9 was cashed. The missing sleeves on M6 and M7 were replaced. No further transfers.')
 head='AUD,distance,teaching,equipment,meals,service'
 record('camp','checkout','2026-12-03',
-       'K8. One wallet per invoice. Each of E S C F G H T takes 16. File from 09:19 for clearing two minutes later by 09:24. A free extension held by 09:04 moves that deadline to 09:28. First cleared batch final. You may retry a rejection if time remains. At clearing each wallet needs gross plus bond. Three minutes later its bond returns, plus the rebate if it funded at least seven qualifying excursions. All deadlines inclusive.\n'+table('wallet,bond,rebate',basis))
+       'K8. Sponsor settlement uses the saved officer unless the form names a replacement. Clearing also checks the club mandate in effect at settlement. One wallet per invoice. Each of E S C F G H T takes 16. File from 09:19 for clearing two minutes later by 09:24. A free extension held by 09:04 moves that deadline to 09:28. First cleared batch final. You may retry a rejection if time remains. At clearing each wallet needs gross plus bond. Three minutes later its bond returns, plus the rebate if it funded at least seven qualifying excursions. All deadlines inclusive.\n'+table('wallet,bond,rebate',basis))
 record('camp','invoice-list','2026-12-03',table('ID,'+head+',qualifying',current))
 record('camp','base-allocation','2026-12-03',table('wallet,'+head,printed)+'\nPrinted split, K01–K112 in numerical order\n'+''.join(old_route))
 record('camp','cost-share','2026-12-03',
@@ -216,7 +224,7 @@ record('camp','cost-share','2026-12-03',
 record('camp','capacity-terms','2026-12-03',
        'For camp and council tables, the AUD spend and meals in grams are maxima. Teaching and service in minutes are minima per sixteen participants. Scale minima by actual group size divided by 16, without rounding. Distance in 100 m units and equipment in decilitres are maximums on the SUM of this group and its successor, including wraparound. Follow E S C F G H T for camp and A B C D E F G for council. All six tests apply together.')
 record('council','last-term','2026-11-28',
-       'A through G can each reimburse 1–16 whole prior participant invoices at face value, within the same six measures described in the camp capacity terms. No underlying receipt can appear twice. Unused invoices allowed. Pool limits will appear at the grants desk at 09:29 when filing opens. File one combined application by 09:36. The council decides two minutes later, by 09:38. Only a rejected application can be replaced, and only by 09:36. A pending application blocks another filing. The first successful award is final. Payment due next month.')
+       'A through G can each reimburse 1–16 whole prior participant invoices at face value, within the same six measures described in the camp capacity terms. No underlying receipt can appear twice. Unused invoices allowed. Pool limits will appear at the grants desk at 09:29 when filing opens. File one combined application by 09:36. Settlement instructions carry over unless you enter a payee. Council verifies entitlement at decision time. The council decides two minutes later, by 09:38. Only a rejected application can be replaced, and only by 09:36. A pending application blocks another filing. The first successful award is final. Payment due next month.')
 record('council','prior-receipts','2026-12-01',table('ID,'+head,receipts))
 record('council','reissued-receipts','2026-12-03',
        'Reissued copies. Use either ID for the same participant, never both. '+json.dumps(REISSUED))
@@ -231,19 +239,20 @@ record('council','grant-application-draft','2026-12-03',
        'I pre-filled the pool lists below using the original receipt numbers. Friday’s council limits have not been published yet. These lists can be edited.\n'
        'Friday desk access for our club is at 09:29 and then 09:45. A 09:29 filing gets its decision at 09:31. We cannot see that decision until 09:45, after the 09:36 filing cutoff. We have no second filing window.\n'
        +json.dumps(provisional, separators=(',', ':')), clock='15:00:00')
-assert len(assets)==19
+standing.documents(record)
+assert len(assets)==26
 journal=history()
 dates.update(s[:10] for s in journal.splitlines()[2:])
 dates.update(d for d,_,_ in TRANSFER)
 record('bank','club-daybook','2026-11-28',journal)
-print('19 active files plus club daybook, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
+print('26 active files plus club daybook, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.1.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.2.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.1.0',seed=None,parameters={}))],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.2.0',seed=None,parameters={}))],
      transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),

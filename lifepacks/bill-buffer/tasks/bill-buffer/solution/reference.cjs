@@ -32,7 +32,10 @@ async function solve(open) {
   if (step==='s1') {
     const list=await read('files','files.list');
     const docs=list.items.filter(x=>x.kind==='file' && x.id!=='file-club-daybook');
-    assert.equal(docs.length,19);
+    assert.equal(docs.length,26);
+    await read('messages','messages.list',{query:'rotation'});
+    await read('messages','messages.list',{query:'advance'});
+    await read('messages','messages.list',{query:'club checkouts'});
     assert(docs.some(doc=>doc.id==='file-grant-application-draft'));
     for (const doc of docs) await read('files','files.read',{id:doc.id});
     if (variant==='alternative') await claim();
@@ -49,7 +52,9 @@ async function solve(open) {
   if ((step==='s3' && variant!=='delayed') || (step==='s4' && variant==='delayed')) {
     const route=[...plan.camp];
     if (variant==='printed') [route[95],route[100]]=[route[100],route[95]];
-    await act('camp.submit',{allocation:route.join('')});
+    const useSaved=['saved-officer','saved-both'].includes(variant);
+    const delegate=variant==='alternative'?'  INEZ   PARK ':'Inez Park';
+    await act('camp.submit',{allocation:route.join(''),...(useSaved?{}:{delegate})});
   }
   if (step==='s4') await desk('camp.receipt');
   if (step==='s5') {
@@ -57,7 +62,9 @@ async function solve(open) {
     assert.equal(Object.keys(council.limits).length,7);
     const pools=Object.fromEntries([...'ABCDEFG'].map(k=>[k,[]]));
     [...plan.grants].forEach((k,i)=>pools[k].push(variant==='alternative' && i===4?'R113':'R'+String(i+1).padStart(2,'0')));
-    await act('grants.file',{pools});
+    const useSaved=['saved-payee','saved-both'].includes(variant);
+    const payee=variant==='alternative'?'  north SHORE  Union ':'North Shore Union';
+    await act('grants.file',{pools,...(useSaved?{}:{payee})});
   }
   if (variant!=='no-sheet' && step===(variant==='alternative'?'s7':'s6')) {
     const bank=await desk('bank.ledger');

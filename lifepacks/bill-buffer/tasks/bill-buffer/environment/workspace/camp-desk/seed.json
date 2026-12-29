@@ -12,6 +12,12 @@
     "T": 1723
   },
   "reserve": 85,
+  "mandates": {
+    "saved_delegate": "Morgan Lee",
+    "saved_payee": "Harbourside Juniors",
+    "delegate": "Inez Park",
+    "payee": "North Shore Union"
+  },
   "balance": {
     "E": 2000,
     "S": 1702,
