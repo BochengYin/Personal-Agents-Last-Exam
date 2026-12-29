@@ -298,7 +298,28 @@ def main():
     # before pay day, independently of who owns the book when posted.
     receipt = receipts[-1][2]["school_receipt"]
     [docket] = [json.loads(line) for line in shift.splitlines() if line.startswith('{"sleeve"')]
-    assert receipt == dict(sleeve=docket["sleeve"], condition="intact", checked_by="Emi")
+    [security] = [s for row in mcp["prior"] for s in row["original"].get("security", []) if s["id"] == target]
+    duplicate = security["wage_slip"]
+    assert receipt == dict(sleeve=docket["sleeve"], condition="intact", checked_by="Emi",
+                           number=duplicate["receipt"])
+    assert "van book" in read(workspace / "notes/assets/letter-2026-03.txt")
+    assert "before acceptance" in protocol.lower() and "the batch paid" in protocol
+    van = register[receipt["number"]]
+    assert van["instruction"] == docket["book"]
+    pages = {}
+    for t in van["records"]:
+        office = register[t["office"]]
+        assert office["instruction"] == van["id"]
+        [entry] = [x for x in office["records"] if x["batch"] == t["batch"]]
+        assert entry["sleeve"] == t["sleeve"] == receipt["sleeve"]
+        assert entry["signed_by"] == t["signed_by"] == receipt["checked_by"]
+        assert entry["sealed"] <= t["signed_at"] <= entry["signed_at"] <= receipts[-1][0]
+        pages[office["id"]] = entry
+    [approved] = [entry for entry in pages.values() if entry["batch"] == duplicate["batch"]]
+    cancelled = pages[approved["supersedes"]]
+    assert cancelled["action"] == "returned to workers" and cancelled["sealed"] == docket["sealed"]
+    assert set(cancelled["received_by"]) == set(approved["joint_signatures"]) == set(docket["signed"])
+    assert cancelled["signed_at"] < approved["sealed"] and approved["action"] == "accepted intact"
     assert set(docket["signed"]) == {other, station} and docket["book"] == book_id
     assert "Only stamps already earned" in protocol and "no substitutions" in protocol
 
@@ -322,7 +343,9 @@ def main():
                     minimum=min(r[signer] for r in balances))
 
     matched = sealed_at(docket["sealed"])
-    later = sealed_at(docket["sealed"].replace("17:20", "17:40"))
+    later = sealed_at(approved["sealed"])
+    before_visit = sealed_at(approved["sealed"].replace("17:40", "17:32"))
+    assert before_visit["groups"] == matched["groups"]
     assert [len(g["assignments"]) for g in matched["groups"]] == [6, 2]
     assert all(r["due"] == {"Val": 1, "Jun": 5, "Nelly": 0}
                for g in matched["groups"] for r in g["assignments"])
@@ -331,7 +354,8 @@ def main():
     print(json.dumps(dict(source=statement["id"], linked=linked, invalid=invalid, certified=mcp["school"],
                           security=target, signer=signer, time=instant, nominal=paid_by,
                           received=credited, book=book_id, relief=start, completed=when,
-                          docket=job, actual=matched, later_seal=later, sleeve=docket,
+                          docket=job, actual=later, sleeve=docket, receipt=receipt, wage_slip=duplicate,
+                          office=pages, first_sheet_only=matched, earlier_replacement=before_visit,
                           schedule_before_wage_receipt=certified, unconstrained_orders=live, later_arrival=delayed,
                           earlier_end=short, only_first=only_first, no_refacing=correct, hanger=clipped,
                           settlement_witness=witness, earlier_pair=earlier, proxy_sample_only=limited,

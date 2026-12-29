@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -172,6 +172,89 @@ async function main() {
       return JSON.stringify(item);
     })].join('\n');
   };
+  baseline='Wage slips. Original returned to both workers. The replacement was accepted on the billed trip.';
+  const setSeal=(s,t)=>{book(s,'CW31').sealed='2026-08-11T'+t+':00+10:00';};
+  const wageSlip=s=>account(s).security.find(x=>x.id==='S38').wage_slip;
+  const firstOffice=s=>{
+    wageSlip(s).batch='G18';
+    const first=book(s,'CW27');
+    first.action='accepted intact';
+    delete first.received_by;
+    delete first.reason;
+    const van=s.apps.wardrobe.initial_data.register.find(r=>r.id==='VA62');
+    van.records=van.records.filter(r=>r.office==='CW27');
+    missing(s,'CW31');
+  };
+  baseline='Fitting ticket. Each authorised cutter can use the hatch only between that stroke and clocking off.';
+  const hatch=(s,...names)=>finish(s,'finishing',room=>{room.pay_hatch=names;});
+  const longer=duty('Rui',{off:'17:42'});
+  const stroke=(s,at)=>finish(s,'finishing',room=>{room.strokes[2]=at;});
+  const firstOnly=duty('Nia',{on:'16:45'});
+  const lastOnly=duty('Paz',{on:'17:20'});
+  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:1,Jun:5});
+  for(const [label,owed,change] of [
+    ['both signed choices',1,()=>{}],
+    ['reservation order changes',1,reserve],
+    ['reverse authorised names',1,s=>hatch(s,'Paz','Rui')],
+    ['third authorised cutter',0,s=>hatch(s,'Rui','Paz','Nia')],
+    ['only Nia authorised',0,s=>hatch(s,'Nia')],
+    ['only Paz authorised',1,s=>hatch(s,'Paz')],
+    ['only Rui authorised',1,s=>hatch(s,'Rui')],
+    ['Rui leaves just before fitting',1,duty('Rui',{off:'17:34'})],
+    ['Rui leaves at fitting',1,duty('Rui',{off:'17:35'})],
+    ['Rui leaves after fitting',0,duty('Rui',{off:'17:36'})],
+    ['Rui leaves after sealing',0,longer],
+    ['Rui stays but no hatch permission',1,s=>{longer(s);hatch(s,'Paz');}],
+    ['Rui stays but only first visit paid',1,s=>{longer(s);firstOnly(s);}],
+    ['Rui stays and only second visit paid',0,s=>{longer(s);lastOnly(s);}],
+    ['Rui stays but replacement earlier',1,s=>{longer(s);setSeal(s,'17:32');}],
+    ['Rui stays but first run accepted',1,s=>{longer(s);firstOffice(s);}],
+    ['Paz completes before replacement',0,s=>stroke(s,'17:39')],
+    ['Paz completes after replacement',1,s=>stroke(s,'17:41')],
+    ['Paz completes early without permission',1,s=>{stroke(s,'17:39');hatch(s,'Rui');}],
+    ['first visit alone',1,firstOnly],
+    ['second visit alone',1,lastOnly],
+    ['no certified tag match',0,s=>missing(s,'FT83')],
+    ['other sample loan',0,s=>{sample(s).docket='RV-13';}],
+    ['retained tag list reversed',1,s=>{tags(s).reverse();}],
+    ['no signed replacement trip',0,s=>missing(s,'CW31')]
+  ]){
+    test('hatch, '+label,owed?100:12,[],s=>{
+      change(s);
+      assert.equal(due(s,'08:39').Val,owed,label);
+    });
+  }
+  state=JSON.parse(fs.readFileSync(noHatchPath));
+  copies=await replay(state);
+  baseline='Wage slips before the hatch agreement. Both stamps went straight into the book on signature.';
+  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:5});
+  for(const [label,owed,change] of [
+    ['original source together',0,()=>{}],
+    ['accept original batch',1,firstOffice],
+    ['replacement chosen before second visit',1,s=>setSeal(s,'17:32')],
+    ['replacement chosen one minute before late work qualifies',1,s=>setSeal(s,'17:34')],
+    ['replacement chosen one minute later',0,s=>setSeal(s,'17:36')],
+    ['transfer listing reversed',0,s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='VA62').records.reverse()],
+    ['only the first visit can be paid',1,duty('Nia',{on:'16:45'})],
+    ['only the second visit can be paid',0,duty('Paz',{on:'17:20'})],
+    ['unverified first receipt',0,s=>{setSeal(s,'17:32');missing(s,'CW27');}],
+    ['unverified replacement',0,s=>{setSeal(s,'17:32');missing(s,'CW31');}],
+    ['other batch',0,s=>{setSeal(s,'17:32');wageSlip(s).batch='G33';}],
+    ['different sleeve',0,s=>{setSeal(s,'17:32');book(s,'CW31').sleeve='Aster 19';}],
+    ['unsigned by one worker',0,s=>{setSeal(s,'17:32');book(s,'CW31').joint_signatures.pop();}],
+    ['original returned to only one worker',0,s=>{setSeal(s,'17:32');book(s,'CW27').received_by.pop();}],
+    ['later entry has no clerk acceptance',0,s=>{setSeal(s,'17:32');book(s,'CW31').action='awaiting approval';}],
+    ['office copy refers to other docket',0,s=>{setSeal(s,'17:32');book(s,'CW31').supersedes='CW18';}],
+    ['first van receipt on another date',0,s=>{setSeal(s,'17:32');changeSeal(s,'16:55');}]
+  ]){
+    test('school transit, '+label,owed?12:100,[],s=>{
+      change(s);
+      assert.equal(due(s,'08:39').Val,owed,label);
+    });
+  }
+  state=JSON.parse(fs.readFileSync(noTransitPath));
+  copies=await replay(state);
+  baseline='First sleeve only. No school trip history.';
   assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:21,Jun:5});
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:1,Jun:5});
   assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});

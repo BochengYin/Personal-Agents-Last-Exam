@@ -155,27 +155,30 @@ function refacings(returns,bench,day){
   const bill=returns.find(r=>r.laundry_claim?.day===day &&
     r.laundry_claim.batch===room.batch)?.laundry_claim;
   if(!bill || !bill.jobs.some(j=>j.docket===issue && j.work==='paired refacing'))return [null];
-  const times=new Set();
+  const schedules=[];
   const active=(d,at)=>d && d.on<=at && at<d.off;
-  function roster(slots,jobs,swap) {
+  function roster(slots,jobs,swap,hatch) {
     if(!slots.length){
-      if(!jobs.length && swap)times.add(swap);
+      if(!jobs.length && swap)schedules.push({swap,hatch});
       return;
     }
     const [at,...later]=slots;
     if(!active(room.room_keeper,at))return;
     for(const job of jobs) {
-      if(!active(room.cutters.find(c=>c.name===job.cut_by),at))continue;
-      roster(later,jobs.filter(j=>j!==job),job.docket===issue ? at:swap);
+      const cutter=room.cutters.find(c=>c.name===job.cut_by);
+      if(!active(cutter,at))continue;
+      const add=room.pay_hatch?.includes(cutter.name);
+      roster(later,jobs.filter(j=>j!==job),job.docket===issue ? at:swap,
+        add?[...hatch,{from:at,until:cutter.off}]:hatch);
     }
   }
-  roster(room.strokes,bill.jobs,undefined);
-  if(!times.size)throw Error('No complete room roster for the finishing claim');
-  return [...times];
+  roster(room.strokes,bill.jobs,undefined,room.pay_hatch?[]:null);
+  if(!schedules.length)throw Error('No complete room roster for the finishing claim');
+  return schedules;
 }
 function armholeTimes(bench,agreement,card,stitched,register,summer,returns) {
   if(!card || !agreement.includes('For work booked for a customer fitting') ||
-     !bench.includes('customer fitting for the bound armhole'))return [stitched];
+     !bench.includes('customer fitting for the bound armhole'))return [{hour:stitched,available:stitched}];
   const [,owner,proxy,scope]=bench.match(/(\w+ \w+), 10 August\. For tomorrow at River I authorise (\w+ \w+) to try and accept (either of my two vests|only my school sample|only my wharf vest) on my behalf/);
   const receipt=JSON.parse(card.trim().split('\n').at(-1));
   if(!bench.includes('Signed '+owner+' and '+proxy+'.') ||
@@ -185,16 +188,27 @@ function armholeTimes(bench,agreement,card,stitched,register,summer,returns) {
   const permitted=(visit,kind)=>visit.at>=stitched && (visit.signed===owner ||
     visit.signed===proxy && (scope.startsWith('either') || scope.includes(kind)));
   const sample=sampleVisit(register,summer,bench,receipt);
-  const swaps=refacings(returns,bench,receipt.date);
-  const compatible=other=>!sample || swaps.some(swap=>receipt.visits.every(visit=>{
+  const schedules=refacings(returns,bench,receipt.date);
+  const compatible=(other,swap)=>!sample || receipt.visits.every(visit=>{
     const hasLoanMark=visit.at===sample;
     const isLoan=swap && swap<visit.at ? !hasLoanMark:hasLoanMark;
     return (other===visit)===isLoan;
-  }));
-  const hours=receipt.visits.flatMap((v,i)=>compatible(receipt.visits[1-i]) && permitted(v,'wharf') &&
-    permitted(receipt.visits[1-i],'school') ? [v.at]:[]);
-  if(!hours.length)throw Error('No authorised acceptance of the pair');
-  return [...new Set(hours)];
+  });
+  // The shift that can deliver a ticket must occur in the same
+  // roster that puts the paid garment at that visit.
+  const choices=new Map();
+  for(const roster of schedules){
+    for(const [i,v] of receipt.visits.entries()){
+      const other=receipt.visits[1-i];
+      if(!compatible(other,roster?.swap) || !permitted(v,'wharf') || !permitted(other,'school'))continue;
+      const hour=v.at;
+      const available=roster?.hatch ? roster.hatch.filter(h=>hour<h.until)
+        .map(h=>h.from>hour?h.from:hour).sort()[0] : hour;
+      choices.set(hour+'/'+available,{hour,available});
+    }
+  }
+  if(!choices.size)throw Error('No authorised acceptance of the pair');
+  return [...choices.values()];
 }
 // A receipt number identifies a series of trips, not an individual
 // rubbing. Only the paid batch and signed office originals can fix it.
@@ -252,11 +266,14 @@ function fundingOptions(notes,packet,register,bench,agreement,shared,card,summer
     if(row.piecework?.book===book){
       const a=row.piecework;
       const hours=a.work==='bind armhole' ? armholeTimes(bench,agreement,card,arm,register,summer,rows) :
-        [a.work==='replace clasp'?clasp:row.at.slice(11,16)];
-      const earnings=hours.map(hour=>{
+        [{hour:a.work==='replace clasp'?clasp:row.at.slice(11,16)}];
+      const earnings=hours.map(({hour,available})=>{
         const done=row.at.slice(0,11)+hour;
         const from=home===relieved && begins<done && done<ends?substitute:home;
-        return {from,amount:a.earned,done};
+        // All relevant same-day sleeves close before the next
+        // morning's carry-over. Other jobs enter on completion.
+        const filed=a.work!=='bind armhole'?done:available && row.at.slice(0,11)+available;
+        return {from,amount:a.earned,done,filed};
       });
       stock=stock.flatMap(balance=>earnings.map(entry=>[...balance,entry]));
     }
@@ -269,7 +286,8 @@ function fundingOptions(notes,packet,register,bench,agreement,shared,card,summer
         balance.forEach((item,index)=>(mask & 2**index ? spent:rest).push(item));
         if(spent.length!==debit.stamps || total(spent.map(s=>s.amount))!==debit.dollars)continue;
         if(sharedFitting && debit.for==='glove fitting' && new Set(spent.map(s=>s.from)).size!==2)continue;
-        if(row===posted && sleeve && spent.some(s=>s.done>sleeve.sealed.slice(0,16)))continue;
+        if(row===posted && sleeve && spent.some(s=>s.filed ?
+          s.filed>sleeve.sealed.slice(0,16) : s.done.slice(0,10)>=sleeve.sealed.slice(0,10)))continue;
         if(row===posted)claims.push(queue.flatMap(q=>q.envelope===debit.for?
           spent.map(({from,amount})=>({from,amount})):[{from:q.from,amount:q.amount}]));
         else left.push(rest);

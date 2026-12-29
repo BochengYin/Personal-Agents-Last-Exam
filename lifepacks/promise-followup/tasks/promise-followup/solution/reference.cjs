@@ -208,7 +208,7 @@ async function play(session, variant) {
         const bill=workday && costs.find(r=>r.laundry_claim?.day===pair.date &&
           r.laundry_claim.batch===workday.batch)?.laundry_claim;
         const job=bill?.jobs.find(j=>j.work==='paired refacing' && j.docket===docket);
-        let choices=[null];
+        let choices=[null], rosters=[];
         if(job && variant!=='tag-only'){
           assert.ok(rule.includes('customer keeps the same outer coat'));
           const active=(shift,at)=>shift.on<=at && shift.off>at;
@@ -216,7 +216,8 @@ async function play(session, variant) {
             active(workday.room_keeper,at) && active(workday.cutters.find(c=>c.name===j.cut_by),at)));
           const fit=(i,times)=>i===options.length?[times]:options[i].flatMap(at=>
             times.includes(at)?[]:fit(i+1,[...times,at]));
-          choices=fit(0,[]).map(times=>times[bill.jobs.indexOf(job)]);
+          rosters=fit(0,[]);
+          choices=rosters.map(times=>times[bill.jobs.indexOf(job)]);
           if(variant==='booked-cycle')choices=[job.reserved];
           if(variant==='late-cycle')choices=[choices.sort().at(-1)];
         }
@@ -284,6 +285,23 @@ async function play(session, variant) {
         }
         const completed=(row,visit)=>row.at.slice(0,11)+(row.piecework.work==='bind armhole'?
           visit:row.piecework.work==='replace clasp'?clasp:row.at.slice(11,16));
+        const canFile=visit=>{
+          if(!workday?.pay_hatch || !rosters.length || variant==='earned-only')return true;
+          assert.ok(rule.includes('their own frame stroke'));
+          return rosters.some(times=>{
+            const swap=times[bill.jobs.indexOf(job)];
+            if(variant!=='separate-shifts' && marked && visits.some(v=>{
+              const sample=(v.at===marked)!==(swap<v.at);
+              return sample===(v.at===visit);
+            }))return false;
+            return times.some((time,i)=>{
+              const cutter=workday.cutters.find(c=>c.name===bill.jobs[i].cut_by);
+              if(!workday.pay_hatch.includes(cutter.name))return false;
+              const handoff=time<visit?visit:time;
+              return handoff<cutter.off && pair.date+'T'+handoff<=sealedAt.slice(0,16);
+            });
+          });
+        };
         const slips=costs.filter(row=>row.cash_out?.book===book && row.at<=deduction.at);
         const ends=[];
         function redeem(i,left,armhole){
@@ -294,7 +312,8 @@ async function play(session, variant) {
             if(rows[1].at>at || rows[0].piecework.earned+rows[1].piecework.earned!==receipt.dollars)continue;
             if(variant!=='unverified-share' && shared && receipt.for==='glove fitting' && earnedBy(rows[0],armhole)===earnedBy(rows[1],armhole))continue;
             if(receipt===deduction.cash_out && reserved && variant!=='payday-only' &&
-              rows.some(row=>completed(row,armhole)>sealedAt.slice(0,16)))continue;
+              rows.some(row=>completed(row,armhole)>sealedAt.slice(0,16) ||
+                row.piecework.work==='bind armhole' && !canFile(armhole)))continue;
             if(i+1<slips.length){
               redeem(i+1,left.filter(r=>!rows.includes(r)),armhole);
             } else {
