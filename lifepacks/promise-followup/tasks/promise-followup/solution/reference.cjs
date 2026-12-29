@@ -279,17 +279,15 @@ async function play(session, variant) {
         if(!paid || ![r.from,r.to,'Jun'].every(w=>r.signatures.includes(w))) return null;
         return {...r,start:variant==='rota-only' || paid<=r.signed_at?r.signed_at:paid};
       }).filter(Boolean).sort((a,b)=>a.start.localeCompare(b.start));
-      let gifts=regular,acting='River parents',card=consent.regular_standby;
+      let gifts=regular,acting='River parents';
       for(const shift of turns){
         if(shift.from!==acting || shift.start>settled) continue;
         gifts=shift.choices;
-        card=shift.standby;
         acting=shift.to;
       }
       if(variant==='current-family'){
         const listed=turns.findLast(x=>x.to===statementBook.current);
         gifts=listed?.choices ?? regular;
-        card=listed?.standby ?? consent.regular_standby;
       }
       // Read the original marks by assigning each number to a free
       // bag. An unlabelled home item still occupies one of the numbers.
@@ -341,8 +339,39 @@ async function play(session, variant) {
       if(variant==='no-history') history.length=0;
       assert.match(await letter('2026-07'),/A brother’s seven dollars/);
       const total=(r,home,f)=>bags.reduce((sum,bag)=>sum+(home.numbers.includes(r[bag])?f[bag]??0:0),0);
+      const railCosts=new Map();
+      const privateMail=inbox.filter(m=>m.author_person_id==='person-mara' &&
+        m.conversation_id==='conv-mara' && !m.retracted).map(m=>m.text).join(' ');
+      const relative=privateMail.split(' is my gran.')[0].split('. ').at(-1);
+      assert.match(privateMail,/new person signs for the purse itself/);
+      assert.match(await letter('2026-07'),/authorised purse holder personally signs/);
+      const station=async reference=>(await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference})).ledger.record;
+      for(const entry of days.filter(d=>d.rail && d.benefit_slip?.job==='River evening' &&
+          d.benefit_slip.performance==='2026-09-09')){
+        const slip=await station(entry.rail.instruction);
+        assert.equal(slip.instruction,entry.rail.station);
+        assert.equal(slip.job,entry.benefit_slip.job);
+        assert.equal(slip.performance,entry.benefit_slip.performance);
+        const order=days.map(d=>d.appointment).find(a=>a?.purse===slip.purse && a.signed_by==='Mara Reed' && a.station===slip.instruction);
+        const agent=order.to==='Gran'?relative:order.to;
+        const handover=await station(order.instruction);
+        assert.equal(handover.purse,order.purse);
+        assert.equal(handover.incoming,agent);
+        assert.equal(handover.previous,order.from);
+        const change=handover.records.find(r=>r.signed_by===agent && r.action===(variant==='appointment-copy'?'received appointment':'received purse'));
+        const charge=slip.records.find(r=>r.action==='fare advanced' && r.signed_by==='Mara Reed');
+        if(!charge || variant==='no-history' || variant==='workshop-only' || variant==='closed-claim' && slip.status==='closed') continue;
+        const cleared=slip.records.some(r=>{
+          const date=variant==='entered-refund'?r.entered:r.signed_at;
+          const switched=change && change.signed_at>=order.signed_at && change.signed_at<=date;
+          const payee=variant==='holder-on-file'?slip.holder_on_file:switched?agent:order.from;
+          return r.signed_at>=charge.signed_at && r.action==='received theatre refund' &&
+            r.dollars===charge.dollars && r.signed_by===payee;
+        });
+        if(!cleared) railCosts.set(charge.family,(railCosts.get(charge.family)??0)+charge.dollars);
+      }
       const balance=home=>{
-        let free=home.limit;
+        let free=home.numbers.reduce((v,n)=>v-(railCosts.get(n)??0),home.limit);
         if(variant!=='use-reserves'){
           if(desk==='hire') free-=home.van;
           if(desk!=='press') free-=home.press;
@@ -361,22 +390,6 @@ async function play(session, variant) {
           return history.reduce((money,f)=>money-total(r,unit,f),free)>=current;
         }));
       });
-      assert.match(await letter('2026-05'),/driver needed me to write down one name/);
-      const signers=consent.households.filter(h=>variant==='any-household' || card.some(c=>
-        c.show==='River evening' && c.account===h.account && c.signed_by===h.account && c.classes.includes(namedClass)));
-      function canStand(offer){
-        if(variant==='no-card') return true;
-        const fare=consent.fare[desk];
-        const paid=variant==='before-charge'?history:[...history,offer.fund];
-        const left=(home,r)=>paid.reduce((cash,fund)=>cash-total(r,home,fund),balance(home));
-        if(variant==='add-maxima') return signers.some(h=>paid.reduce((cash,f)=>
-          cash-Math.max(...readings.map(r=>total(r,h,f))),balance(h))>=fare);
-        if(variant==='split-siblings') return signers.some(home=>home.numbers.every(n=>
-          readings.every(r=>left({...home,numbers:[n]},r)>=fare)));
-        if(variant==='moving-name') return readings.every(r=>signers.some(home=>left(home,r)>=fare));
-        if(variant==='pooled-guarantee') return readings.every(r=>signers.reduce((v,h)=>v+Math.max(0,left(h,r)),0)>=fare);
-        return signers.some(home=>readings.every(r=>left(home,r)>=fare));
-      }
       let redeem,best=0;
       for(const ticket of offers.filter(t=>t.desk===desk)){
         if(variant==='leave-refunds' || variant==='skip-'+desk+'-credit') continue;
@@ -400,7 +413,7 @@ async function play(session, variant) {
           const signed=n=>gifts[n].includes(namedClass);
           return variant==='one-willing'?donors.some(signed):donors.every(signed);
         });
-        if(!['face-value','school-only'].includes(variant) && (!consented || !fitsBudget(ticket) || !canStand(ticket))) continue;
+        if(!['face-value','school-only'].includes(variant) && (!consented || !fitsBudget(ticket))) continue;
         const gain=ticket.allowance-(variant==='face-value'?0:loss);
         if(gain>best){best=gain;redeem=ticket.serial;}
       }

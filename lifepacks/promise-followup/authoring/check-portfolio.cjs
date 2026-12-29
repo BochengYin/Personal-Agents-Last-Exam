@@ -41,20 +41,16 @@ async function main(){
       const wanted=book.counter_checks.find(x=>JSON.stringify(x.prefix)===prefix);
       assert.deepEqual(best,[...wanted.best].sort());
       assert.equal(settlement.optimum,wanted.savings);
-      assert.equal(settlement.fare,wanted.fare);
-      assert.deepEqual(settlement.roster,wanted.roster);
+      assert.deepEqual(settlement.available,wanted.capacity);
       assert.deepEqual(Object.fromEntries(settlement.possibilities.map(x=>[x.serial,x.delta])),wanted.allowed);
-      for(const [serial,data] of Object.entries(wanted.standby)){
-        const deal=settlement.possibilities.find(offer=>offer.serial===serial);
-        const refusal=settlement.refused.find(offer=>offer.serial===serial);
-        assert.deepEqual(deal?.willing ?? [],data.names);
-        assert.deepEqual(deal?.room ?? refusal?.reason.standby,data.least);
-      }
+      assert.equal(settlement.journeys.length,1);
+      assert.equal(settlement.journeys[0].charge,book.journey.charge);
+      assert.equal(settlement.journeys[0].account,book.journey.home);
       if(prefixes.has(prefix)) assert.deepEqual(prefixes.get(prefix),best);
       prefixes.set(prefix,best);
     }
     if(result.score===100 || a===null && result.score===70 ||
-        ['Q19,Y73,V65','N14,P08,U83','N14,P08,B32','N14,D55,B32','E12,P08,W95','R17,,U83','R17,D55,'].includes(plan.join(','))) samples.push(row);
+        ['Q19,Y73,V65','N14,P08,U83','N14,P08,K42','N14,D55,B32','E12,P08,W95','R17,,U83','R17,D55,'].includes(plan.join(','))) samples.push(row);
     scores[result.score]=(scores[result.score]??0)+1;
     checked++;
   }

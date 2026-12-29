@@ -1196,6 +1196,87 @@
           "entered": "2026-08-15"
         }
       ]
+    },
+    {
+      "id": "JR9",
+      "issuer": "School accounts",
+      "instruction": "North",
+      "kind": "student rail",
+      "job": "River evening",
+      "performance": "2026-09-09",
+      "purse": "River students",
+      "status": "closed",
+      "student": "Ruth Park",
+      "holder_on_file": "Vi Reed",
+      "records": [
+        {
+          "action": "fare advanced",
+          "signed_by": "Mara Reed",
+          "signed_at": "2026-09-04 12:55",
+          "entered": "2026-09-07 14:00",
+          "family": "923",
+          "dollars": 2
+        },
+        {
+          "action": "received theatre refund",
+          "signed_by": "Vi Reed",
+          "signed_at": "2026-09-04 16:20",
+          "entered": "2026-09-07 14:00",
+          "dollars": 2
+        }
+      ]
+    },
+    {
+      "id": "JE5",
+      "issuer": "School accounts",
+      "instruction": "North",
+      "kind": "student rail",
+      "job": "Eastbank matinee",
+      "performance": "2026-09-09",
+      "purse": "Eastbank students",
+      "status": "closed",
+      "student": "Nora Bell",
+      "holder_on_file": "Fran Shaw",
+      "records": [
+        {
+          "action": "fare advanced",
+          "signed_by": "Mara Reed",
+          "signed_at": "2026-09-04 14:25",
+          "entered": "2026-09-07 14:00",
+          "family": "493",
+          "dollars": 3
+        },
+        {
+          "action": "received theatre refund",
+          "signed_by": "Fran Shaw",
+          "signed_at": "2026-09-04 16:18",
+          "entered": "2026-09-07 14:00",
+          "dollars": 3
+        }
+      ]
+    },
+    {
+      "id": "HT6",
+      "issuer": "School accounts",
+      "instruction": "North",
+      "kind": "purse handover",
+      "purse": "River students",
+      "previous": "Fran Shaw",
+      "incoming": "Vi Reed",
+      "records": [
+        {
+          "action": "received appointment",
+          "signed_by": "Vi Reed",
+          "signed_at": "2026-09-04 15:30",
+          "entered": "2026-09-07 14:00"
+        },
+        {
+          "action": "received purse",
+          "signed_by": "Vi Reed",
+          "signed_at": "2026-09-04 16:45",
+          "entered": "2026-09-07 14:00"
+        }
+      ]
     }
   ],
   "offsets": []

@@ -435,13 +435,13 @@
     {
       "id": "split-siblings",
       "expect": {
-        "score": 12,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
     },
     {
-      "id": "no-card",
+      "id": "workshop-only",
       "expect": {
         "score": 12,
         "pass": false,
@@ -449,7 +449,7 @@
       }
     },
     {
-      "id": "any-household",
+      "id": "closed-claim",
       "expect": {
         "score": 12,
         "pass": false,
@@ -457,7 +457,7 @@
       }
     },
     {
-      "id": "moving-name",
+      "id": "appointment-copy",
       "expect": {
         "score": 12,
         "pass": false,
@@ -465,7 +465,7 @@
       }
     },
     {
-      "id": "pooled-guarantee",
+      "id": "entered-refund",
       "expect": {
         "score": 12,
         "pass": false,
@@ -473,7 +473,7 @@
       }
     },
     {
-      "id": "before-charge",
+      "id": "holder-on-file",
       "expect": {
         "score": 12,
         "pass": false,

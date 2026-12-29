@@ -176,10 +176,10 @@ async function main() {
     present(s,'dispatch','P08',28);present(s,'press','W95',32);
   };
   const packAgain=s=>{present(s,'dispatch','Y73',40);present(s,'press','B32',37);};
-  const ownChoice=s=>{present(s,'hire','R17',32);present(s,'press','W95',32);};
+  const ownChoice=s=>{present(s,'hire','J62',12);replan(s,false);};
   test('leave hire cash and adapt, keeping all other points',70,[],s=>{omit(s,'hire');replan(s,false);});
   test('leave hire cash and reuse stale downstream choices',12,[],s=>omit(s,'hire'));
-  test('leave the dispatch refunds',67,[],s=>omit(s,'dispatch'));
+  test('leave the dispatch refunds and adapt',67,[],s=>{omit(s,'dispatch');present(s,'press','U83',41);});
   test('leave the press refunds',75,[],s=>omit(s,'press'));
   function individual(s){
     present(s,'hire','Q19',36);
@@ -196,8 +196,8 @@ async function main() {
   test('sibling amounts treated as independent',12,[],s=>{
     present(s,'hire','E12',24);present(s,'dispatch','P08',28);present(s,'press','W95',32);
   });
-  test('combining independent worst cases loses all three savings',12,[],s=>{
-    present(s,'hire','R17',32);present(s,'dispatch','D55',35);present(s,'press','B32',37);
+  test('combining independent worst cases loses hire and press',45,[],s=>{
+    present(s,'hire','J62',12);present(s,'dispatch','P08',28);
   });
   const editDoor = (s,from,to) => {
     const row = s.apps.messages.initial_data.messages.find(m=>m.text.includes(from));
@@ -268,7 +268,7 @@ async function main() {
   test('first digit resolved, corrected dispatch alone',45,[],s=>{marked(s);present(s,'dispatch','Y73',40);});
   test('first digit resolved, corrected press alone',37,[],s=>{marked(s);present(s,'press','V65',44);});
   test('first digit resolved, all three offers accepted',100,[],s=>{marked(s);individual(s);});
-  test('opposite reading of the same missing digit opens a better hire',70,[],s=>marked(s,'421'));
+  test('opposite reading frees a better hire and press after the original charges',45,[],s=>marked(s,'421'));
   test('unique sponsors are still bound by consent',12,[],s=>{marked(s,'421');individual(s);});
   test('reading a digit on the runner has the same effect',12,[],s=>paper(s,m=>{m['cotton runner']='793';}));
   test('reading a digit on the stool has the same effect',12,[],s=>paper(s,m=>{m['sewing stool']='423';}));
@@ -280,7 +280,7 @@ async function main() {
   test('family 721 changes press alone',100,[],s=>{widen(s,'721');present(s,'press','V65',44);});
   const narrow=s=>register(s,'WR-293',row=>{row.mending_shift.choices['623']=['Button club'];});
   test('one potential sponsor objects, dispatch alone fails',67,[],narrow);
-  test('no proven dispatch right, retain the refund',100,[],s=>{narrow(s);omit(s,'dispatch');});
+  test('no proven dispatch right, retain the refund',100,[],s=>{narrow(s);omit(s,'dispatch');present(s,'press','U83',41);});
   test('agreement valid on the final day',100,[],s=>clause(s,{through:'2026-09-09'}));
   test('agreement ends the day before',12,[],s=>clause(s,{through:'2026-09-08'}));
   test('unsigned family terms, keep all refunds',100,[],s=>{
@@ -330,18 +330,55 @@ async function main() {
     for(const item of ['J62','M28','K42','Q19','Y73','V65']) repaper(s,item,'salvage',{buyback:50});
     s.apps.wardrobe.data.offsets=[];
   });
-  const tie=s=>repaper(s,'J62','salvage',{buyback:2});
+  const tie=s=>repaper(s,'Q19','salvage',{buyback:21});
   test('two different refunds give the same saving',100,[],tie);
-  test('the other tied exchange changes the best press',100,[],s=>{tie(s);ownChoice(s);});
-  test('higher allowance with two refunds now loses',70,[],s=>repaper(s,'J62','salvage',{buyback:3}));
+  test('the other tied exchange changes the next two choices',100,[],s=>{tie(s);ownChoice(s);});
+  test('higher allowance now loses',70,[],s=>repaper(s,'Q19','salvage',{buyback:22}));
   test('smaller allowance but larger saving',100,[],s=>{
-    repaper(s,'J62','salvage',{buyback:3});ownChoice(s);
+    repaper(s,'Q19','salvage',{buyback:22});ownChoice(s);
   });
   const adjust=(s,name,key,change)=>paper(s,doc=>{doc.households.find(h=>h.account===name)[key]+=change;},'spring-agenda');
-  test('one more dollar held before the van',70,[],s=>adjust(s,'Briar','van',1));
-  test('one less dollar left after dispatch',67,[],s=>adjust(s,'Myrtle','press',1));
-  test('tighter household ceiling for the press only',75,[],s=>{
-    adjust(s,'Briar','limit',-1);adjust(s,'Briar','press',-1);
+  const fare=(s,desk,value)=>paper(s,doc=>{doc.fare[desk]=value;},'spring-agenda');
+  const driver=(s,account,patch,turn='WR-293')=>register(s,turn,r=>{
+    Object.assign(r.mending_shift.standby.find(h=>h.account===account),patch);
+  });
+  const first=s=>present(s,'hire','N14',34);
+  const next=s=>present(s,'dispatch','D67',36);
+  const end=s=>present(s,'press','U83',41);
+  const allThree=(s,last=end)=>{first(s);present(s,'dispatch','P08',28);last(s);};
+  test('fare assessed before any of the new debits',12,[],s=>allThree(s));
+  test('choosing a different name for each photograph',12,[],s=>allThree(s,()=>{}));
+  test('one unguaranteed hire with the two later balances honoured',70,[],first);
+  test('one unguaranteed dispatch, press replanned independently',67,[],s=>{
+    next(s);present(s,'press','K42',20);
+  });
+  test('one unguaranteed press',75,[],end);
+  test('hire fare one dollar lower permits a better initial choice',70,[],s=>fare(s,'hire',1));
+  test('hire fare one dollar lower with charges followed through',100,[],s=>{fare(s,'hire',1);first(s);});
+  test('two spare dollars are enough for hire but not three',70,[],s=>fare(s,'hire',3));
+  test('only one home free at the revised dispatch amount',100,[],s=>{fare(s,'dispatch',1);next(s);present(s,'press','K42',20);});
+  test('one extra dollar precludes a different dispatch',100,[],s=>fare(s,'dispatch',2));
+  test('four dollars free at the press leaves no room for the fifth',75,[],s=>fare(s,'press',4));
+  test('press fare four with adapted election',100,[],s=>{fare(s,'press',4);end(s);});
+  test('the current shift is irrelevant',100,[],s=>driver(s,'Briar',{classes:[]},'WR-295'));
+  test('an unsigned offer cannot guarantee a fare',100,[],s=>driver(s,'Rose',{show:'River evening',signed_by:''}));
+  test('standby only for Bridge leaves the other two appointments alone',67,[],s=>driver(s,'Rose',{show:'River evening',classes:['Bridge']}));
+  test('another signed home for the same job changes all three priorities',12,[],s=>driver(s,'Rose',{show:'River evening'}));
+  test('each appointment repriced with that additional signature',100,[],s=>{driver(s,'Rose',{show:'River evening'});allThree(s);});
+  test('no volunteers, all exchanges declined',100,[],s=>{
+    driver(s,'Briar',{signed_by:''});driver(s,'Myrtle',{signed_by:''});s.apps.wardrobe.data.offsets=[];
+  });
+  test('no lift needed when leaving refunds alone',100,[],s=>{
+    clause(s,{fare:{hire:30,dispatch:30,press:30}});s.apps.wardrobe.data.offsets=[];
+  });
+  test('one more dollar held by both homes before the van',70,[],s=>{
+    for(const name of ['Briar','Myrtle']) adjust(s,name,'van',1);
+  });
+  test('one more dollar left after dispatch means another press option',75,[],s=>{
+    adjust(s,'Briar','limit',1);adjust(s,'Briar','press',1);
+  });
+  test('protect both future amounts at hire',70,[],s=>{
+    adjust(s,'Briar','press',1);adjust(s,'Myrtle','press',1);
   });
   test('the other company’s purchases do not consume our gifts',100,[],s=>register(s,'WR-298',r=>{r.benefit_slip.fund.J62=100;}));
   test('a paid rehearsal is part of the same benefit',12,[],s=>register(s,'WR-297',r=>{r.benefit_slip.status='void';}));
@@ -353,16 +390,18 @@ async function main() {
     for(const x of statement(s).entries) x.amount+=x.releases.includes('T18')?-5:5;
     assert.equal(due(s,'08:39').Val,2);
   });
-  test('release ends at hire',70,[],s=>repaper(s,'J62','release',{end:'15:00'}));
-  test('late release on one item still allows an independent offer',100,[],s=>{
-    repaper(s,'J62','release',{end:'15:00'});ownChoice(s);
+  const scarce=s=>{repaper(s,'Q19','salvage',{buyback:22});ownChoice(s);};
+  test('release ends exactly at hire',70,[],s=>{scarce(s);repaper(s,'J62','release',{end:'15:00'});});
+  test('expired release permits the independent alternative',100,[],s=>{
+    repaper(s,'J62','release',{end:'15:00'});repaper(s,'Q19','salvage',{buyback:22});
   });
   test('expired authority cannot be rescued by a larger allowance',70,[],s=>{
     repaper(s,'J62','release',{end:'15:00'});replan(s);
   });
-  test('release starts at hire',100,[],s=>repaper(s,'J62','release',{start:'15:00'}));
-  test('no release from the payer',75,[],s=>repaper(s,'K42','release',{signatures:['Mara']}));
-  test('wrong project',75,[],s=>repaper(s,'K42','release',{project:'Eastbank'}));
+  test('release starts at hire',100,[],s=>{scarce(s);repaper(s,'J62','release',{start:'15:00'});});
+  test('no release from the payer on a joint surrender',67,[],s=>repaper(s,'Y73','release',{signatures:['Mara']}));
+  test('wrong project on a joint surrender',67,[],s=>repaper(s,'Y73','release',{project:'Eastbank'}));
+  test('wrong press release cannot invalidate a different right',100,[],s=>repaper(s,'K42','release',{project:'Eastbank'}));
   test('retaining both refunds is optimal in a low allowance market',100,[],s=>{
     repaper(s,'J62','salvage',{buyback:30});repaper(s,'Q19','salvage',{buyback:36});omit(s,'hire');replan(s,false);
   });

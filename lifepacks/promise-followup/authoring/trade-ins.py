@@ -101,7 +101,6 @@ def who_paid(filed=False, measure="credited", advance_return=None, review=False)
     events.setdefault(account["approved"], Counter())
     paid = Counter()
     current = "River parents"
-    roster = consent["regular_standby"]
     wishes = usual
     handovers = []
     pending = shifts.copy()
@@ -114,13 +113,12 @@ def who_paid(filed=False, measure="credited", advance_return=None, review=False)
                 continue
             handovers.append([t, turn["ref"], paid[turn["ref"]]])
             current = turn["to"]
-            roster = turn["standby"]
             wishes = turn["choices"]
             pending.pop(index)
             break
         if (review and t == account["approved"]) or (not review and paid[account["ref"]] >= account["invoice"]):
             return dict(month=month, invoice=account["ref"], at=t, received=paid[account["ref"]],
-                        shifts=handovers, sponsor=current, choices=wishes, roster=roster)
+                        shifts=handovers, sponsor=current, choices=wishes)
     raise AssertionError("No receipt for the work")
 
 
@@ -186,6 +184,55 @@ prior = [r["benefit_slip"]["fund"] for r in rows if r.get("benefit_slip", {}).ge
 assert len(prior) == 1
 
 
+def station(changed=None):
+    # Replay the certified window events in order. An appointment alone
+    # never transfers the purse. Use only the privately identified holder.
+    private = [m["text"] for m in messages if m["conversation_id"] == "conv-mara"
+               and m["author_person_id"] == "person-mara" and not m["retracted"]]
+    relative = re.search(r"([A-Z][a-z]+ [A-Z][a-z]+) is my gran", " ".join(private))[1]
+    assert "new person signs for the purse itself" in " ".join(private)
+    assert "authorised purse holder personally signs" in (workspace / "notes/assets/letter-2026-07.txt").read_text()
+    receipt, = [r["rail"] for r in rows if "rail" in r and r.get("benefit_slip", {}).get("job") == "River evening"
+                and r["benefit_slip"]["performance"] == "2026-09-09"]
+    copies = {r["id"]: r for r in mcp["school"] if r["issuer"] == "School accounts"
+              and r["instruction"] == receipt["station"]}
+    fare = copies[receipt["instruction"]]
+    assert fare["performance"] == "2026-09-09" and fare["job"] == "River evening"
+    assert fare["kind"] == "student rail"
+    order, = [r["appointment"] for r in rows if r.get("appointment", {}).get("purse") == fare["purse"]
+              and r["appointment"]["station"] == receipt["station"] and r["appointment"]["signed_by"] == "Mara Reed"]
+    hand = copies[order["instruction"]]
+    assert hand["kind"] == "purse handover" and hand["purse"] == fare["purse"]
+    assert order["to"] == "Gran" and relative == hand["incoming"]
+    current = order["from"]
+    assert current == hand["previous"]
+    cash, home = 0, None
+    ledger = []
+    events = hand["records"] + fare["records"]
+    def when(line):
+        return changed if changed and line["action"] == "received purse" else line["signed_at"]
+    for row in sorted(events, key=lambda item: (when(item), item["action"] != "received purse")):
+        action, signer = row["action"], row["signed_by"]
+        if action == "received purse" and signer == relative and when(row) >= order["signed_at"]:
+            current = relative
+        if action == "fare advanced" and signer == "Mara Reed":
+            cash += row["dollars"]
+            home = accounts[row["family"]]
+        if action == "received theatre refund" and signer == current and cash == row["dollars"]:
+            cash = 0
+        ledger.append(dict(at=when(row), action=action, holder=current, signed_by=signer, outstanding=cash))
+    return dict(home=home, charge=cash, events=ledger)
+
+
+journey = station()
+early_collection = station("2026-09-04 16:19")
+on_time = station("2026-09-04 16:20")
+late_collection = station("2026-09-04 16:21")
+assert journey["home"] == "Myrtle"
+assert early_collection["charge"] == on_time["charge"] == 0
+assert journey["charge"] == late_collection["charge"] == 2
+
+
 def classes(late=False, original=False, observing=False):
     makers = enrolments(late)
     sampler = handoff["sampler"]["reserved_for" if original else "packed_for"]
@@ -195,14 +242,11 @@ def classes(late=False, original=False, observing=False):
     return ["Bridge" if student in makers else "Button club" for student in (banner, sampler)] + [last]
 
 
-def inspect(prefix, groups, readings, turn):
+def inspect(prefix, groups, readings, turn, rail=None):
     i = len(prefix)
     grants = turn["choices"]
-    fare = consent["fare"][desks[i]]
-    names = [record["account"] for record in turn["roster"]
-             if record["show"] == "River evening" and groups[i] in record["classes"]
-             and record["signed_by"] == record["account"]]
-    guarantee = {}
+    fare = journey if rail is None else rail
+    capacity = {k: v - (fare["charge"] if k == fare["home"] else 0) for k, v in limits[i].items()}
     used = Counter()
     for record in prior + [offers[c]["fund"] for c in prefix if c]:
         used.update(record)
@@ -215,7 +259,7 @@ def inspect(prefix, groups, readings, turn):
             denied[code] = "class"
             continue
         worst = {}
-        for family, cap in limits[i].items():
+        for family, cap in capacity.items():
             sums = []
             for r in readings:
                 related = [k for k in after if accounts[r[k]] == family]
@@ -229,31 +273,17 @@ def inspect(prefix, groups, readings, turn):
         caps[code] = worst
         if code in denied:
             continue
-        # Draw up the driver’s card separately for every consistent reading.
-        # A real card needs a single name in the intersection of those lists.
-        room, candidates = [], []
-        for r in readings:
-            free = {home: limits[i][home] - sum(value for bag, value in after.items()
-                                                if accounts[r[bag]] == home) for home in names}
-            room.append(free)
-            candidates.append({home for home in names if free[home] >= fare})
-        fixed = sorted(set.intersection(*candidates))
-        guarantee[code] = dict(names=fixed, least={home: min(entry[home] for entry in room) for home in names},
-                               interchangeable=min(max(row.values(), default=0) for row in room))
-        if not fixed:
-            denied[code] = "no single standby home"
-            continue
         allowed[code] = cost[code]
     best = [c for c in allowed if allowed[c] == max(allowed.values())]
     return dict(prefix=prefix, best=best, savings=max(allowed.values()), denied=denied, total_if_charged=caps,
-                roster=names, fare=fare, standby=guarantee, allowed=allowed)
+                allowed=allowed, capacity=capacity)
 
 
-def run(groups, readings=full, turn=actual_turn):
+def run(groups, readings=full, turn=actual_turn, rail=None):
     path = []
     checks = []
     for _ in choices:
-        check = inspect(path.copy(), groups, readings, turn)
+        check = inspect(path.copy(), groups, readings, turn, rail)
         checks.append(check)
         winner, = check["best"]
         path.append(winner)
@@ -283,17 +313,19 @@ assert lookup[("R17", None, "U83")] == 67
 assert lookup[("R17", "D55", None)] == 75
 assert lookup[("Q19", "Y73", "V65")] == lookup[("E12", "P08", "W95")] == 12
 assert lookup[("N14", "P08", "U83")] == lookup[("N14", "P08", "B32")] == 12
-for line, trap in zip(actual["checks"], ("N14", "D67", "U83")):
-    assert line["roster"] == ["Briar", "Myrtle"]
-    case = line["standby"][trap]
-    assert case["interchangeable"] == line["fare"] > max(case["least"].values())
-    assert case["names"] == [] and line["denied"][trap] == "no single standby home"
-    assert line["standby"][line["best"][0]]["names"]
+repaid = run(classes(), rail=early_collection)
+assert repaid["plan"] == ["N14", "P08", "U83"]
+assert run(classes(), rail=on_time) == repaid
+assert run(classes(), rail=late_collection) == actual
+assert lookup[("N14", "D55", "B32")] == 70
+assert lookup[("N14", "P08", "K42")] == 37
 early_turn = run(classes(), turn=early)
 office = run(classes(), readings=[tabs])
 assert early_turn["plan"] == office["plan"] == ["Q19", "Y73", "V65"]
 assert sum(paid[:2]) - paid[2] + sum(offers[k]["allowance"] - cost[k] for k in actual["plan"]) == 147
 print(json.dumps(dict(offers=offers, actual=actual, receipts=paid, levels=limits, prior=prior, readings=full,
+                      journey=journey, theatre=repaid, earlier_purse=early_collection, equal_purse=on_time,
+                      later_purse=late_collection,
                       earlier_payment=early_turn, office=office, delayed_signature=run(classes(late=True)),
                       original_sampler=run(classes(original=True)), earlier_class=run(classes(observing=True)),
                       funding=dict(actual=actual_turn, early=early, at_turn=at_turn, just_late=just_late,
