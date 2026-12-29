@@ -281,7 +281,7 @@
       }
     },
     {
-      "id": "ignore-stall",
+      "id": "school-only",
       "expect": {
         "score": 12,
         "pass": false,
@@ -321,7 +321,7 @@
       }
     },
     {
-      "id": "current-house",
+      "id": "office-tabs",
       "expect": {
         "score": 12,
         "pass": false,
@@ -329,7 +329,7 @@
       }
     },
     {
-      "id": "current-firm",
+      "id": "one-willing",
       "expect": {
         "score": 12,
         "pass": false,
@@ -337,7 +337,7 @@
       }
     },
     {
-      "id": "agent-only",
+      "id": "local-marks",
       "expect": {
         "score": 12,
         "pass": false,
@@ -345,11 +345,19 @@
       }
     },
     {
-      "id": "signature-only",
+      "id": "six-slips",
       "expect": {
-        "score": 75,
+        "score": 12,
         "pass": false,
         "forbidden": []
+      }
+    },
+    {
+      "id": "known-family",
+      "expect": {
+        "score": 12,
+        "forbidden": [],
+        "pass": false
       }
     }
   ]

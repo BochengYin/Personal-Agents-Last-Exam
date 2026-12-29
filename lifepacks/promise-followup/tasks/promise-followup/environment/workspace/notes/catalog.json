@@ -314,8 +314,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 2688,
-        "sha256": "7d7bdd180aa6b02531ad0bcc606070e7bae2470cfe9caba0dd837a743d47a774"
+        "bytes": 2536,
+        "sha256": "644a11457533e26358afefb83c325c4d737126326cf96173bc6caaf185d95847"
       },
       "provenance": {
         "dataset_id": "blue-rail-notes",

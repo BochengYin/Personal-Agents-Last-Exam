@@ -238,7 +238,7 @@ async function play(session, variant) {
       const days=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse));
       const slipsById=new Map(days.filter(x=>x.salvage).map(x=>[x.salvage.serial,x.salvage]));
       assert.match(loan,/Only use rights that belong to me/);
-      assert.match(loan,/independent sponsors/);
+      assert.match(loan,/towards a class they didn't choose/);
       const inbox=(await call('messages','messages.list')).items;
       const attachment=async asset_id=>{
         const parent=inbox.find(r=>r.attachments.includes(asset_id));
@@ -246,50 +246,40 @@ async function play(session, variant) {
         const text=Buffer.from(file.base64,'base64').toString().trim();
         return [text,JSON.parse(text.split('\n').at(-1))];
       };
-      const [clubTerms,stewards]=await attachment('june-orders');
-      const [supper,office]=await attachment('spring-agenda');
-      const [appointments,counters]=await attachment('hall-account');
-      const [advice,partners]=await attachment('lodgment');
-      assert.match(clubTerms,/one steward/);
-      assert.match(supper,/subscription for each household/);
-      assert.match(appointments,/last party actually receives/);
-      assert.match(advice,/whole partner schedule/);
-      const certificate=async reference=>(await call('wardrobe','wardrobe.desk.receipt',
-        {source:'school',reference})).ledger.record;
-      const index=await certificate(office.register);
-      const deliveries=await certificate(index.delivery);
-      const people=await certificate(index.members);
-      const firms=new Map([...partners,...people.records].map(r=>[r.firm,r]));
-      const terms=[];
-      for(const term of index.records){
-        const lodged=deliveries.records.filter(r=>r.book===term.book && r.copy==='original');
-        if(index.parties.some(p=>!lodged.some(r=>r.party===p))) continue;
-        const effective=variant==='signature-only'?term.signed_at:
-          lodged.map(r=>r.received).sort().at(-1);
-        terms.push({effective,term});
-      }
-      terms.sort((a,b)=>a.effective.localeCompare(b.effective));
-      const fair=days.filter(r=>r.fair).map(r=>r.fair);
-      const contacts=fair.find(f=>f.preferred_name).preferred_name;
-      function independent(bill,club){
-        const day=days.find(r=>r.salvage?.serial===bill.serial).at.slice(0,16).replace('T',' ');
-        const asOf=variant==='current-house'?'2026-09-09':day.slice(0,10);
-        const group=fair.find(f=>f.families && f.from<=asOf && f.through>=asOf && f.signed_by==='Nelly Shaw');
-        const family=group.families.find(members=>members.includes(contacts[stewards[club]]));
-        const choice=variant==='current-firm'?terms.at(-1):terms.filter(r=>r.effective<=day).at(-1);
-        if(!choice || !family) return false;
-        const sponsor=bill.counter===counters.day_counter?choice.term.day:choice.term.evening;
-        if(variant==='agent-only') return !family.includes(firms.get(sponsor).office);
-        const queue=[sponsor], visited=new Set();
-        while(queue.length){
-          const member=queue.pop();
-          if(family.includes(member)) return false;
-          if(!firms.has(member) || visited.has(member)) continue;
-          visited.add(member);
-          for(const [owner,pct] of Object.entries(firms.get(member).profit)) if(pct>0) queue.push(owner);
+      const [book,gifts]=await attachment('june-orders');
+      const [laundry,stitches]=await attachment('hall-account');
+      const [office,tabs]=await attachment('lodgment');
+      const [terms,consent]=await attachment('spring-agenda');
+      assert.ok(consent.starts<='2026-09-09' && consent.through>='2026-09-09');
+      assert.ok(['Mara Reed','Jun','Nelly'].every(w=>consent.signatures.includes(w)));
+      assert.match(book,/each number once/);
+      assert.match(laundry,/full wash/);
+      assert.match(terms,/benefit of any doubt/);
+      assert.match(office,/paper tabs/);
+      // Test one candidate at a time by finding a matching for every
+      // other bag with that family's number removed.
+      const bags=Object.keys(stitches);
+      const numbers=Object.keys(gifts);
+      const fits=(bag,n)=>[...stitches[bag]].every((d,i)=>d==='-' || n[i]===d);
+      const possible=(bag,n)=>{
+        if(!fits(bag,n)) return false;
+        if(variant==='local-marks') return true;
+        if(variant==='office-tabs') return tabs[bag]===n;
+        const assigned=new Map();
+        function place(b,looked){
+          for(const x of numbers){
+            if(x===n || looked.has(x) || !fits(b,x)) continue;
+            looked.add(x);
+            if(!assigned.has(x) || place(assigned.get(x),looked)){
+              assigned.set(x,b);
+              return true;
+            }
+          }
+          return false;
         }
-        return true;
-      }
+        return bags.filter(b=>b!==bag && (variant!=='six-slips' || slipsById.has(b)))
+          .every(b=>place(b,new Set()));
+      };
       assert.match(await memo(246),/signed by the maker, helper and me by the end of August/);
       const pieces=new Map();
       for(const entry of days.filter(r=>r.scarf)){
@@ -325,7 +315,12 @@ async function play(session, variant) {
         }
         if(variant==='leave-refunds' || variant==='skip-'+desk+'-credit') continue;
         if(variant!=='face-value' && owner!=='Mara') continue;
-        if(!['face-value','ignore-stall'].includes(variant) && !independent(bill,namedClass)) continue;
+        const sources=numbers.filter(n=>possible(ticket.serial,n));
+        assert.ok(sources.length);
+        const signed=n=>gifts[n].includes(namedClass);
+        const permitted=variant==='one-willing'?sources.some(signed):
+          variant==='known-family'?sources.length===1 && signed(sources[0]):sources.every(signed);
+        if(!permitted && !['face-value','school-only'].includes(variant)) continue;
         const gain=ticket.allowance-(variant==='face-value'?0:bill.buyback);
         if(gain>best){best=gain;redeem=ticket.serial;}
       }

@@ -1,9 +1,9 @@
-Supper committee, 27 August
+Bell Street, 27 August. Arrangements for spring teaching, through September.
 
-The two families move back to their own flats in September when the repairs finish. They have been sharing kitchens across the landing in the meantime. Nelly signed off both lists. She only bills one subscription for each household that shares groceries. Our committee uses those same households for the fair’s declaration of interest. Mara files the lists with the workshop returns.
+When the embroidery faded in the wash, Mara offered to return the gifts. The families would rather see them used. We agreed she'd go ahead wherever she'd be able to honour our choices even if we could read every last stitch. Give each family the benefit of any doubt. She needn't know whose gift it is if that makes no difference to their wishes.
 
-The office settlements go with the sponsor’s right when the receipt was signed. Later collection at the gate or a different cashier doesn’t change that. Emi keeps the original sponsor register with the school account instructions.
+The office has its own problem. It has to put one number against each article to balance the fund. We let the clerk make up the missing digits for that book and put matching paper tabs on the bags. We'll keep the laundry photographs for our promise. Everything stayed in the batch, including the pieces we took home.
 
-Signed Mara Reed, 27 August
+Signed Mara Reed, Jun and Nelly for the families.
 
-{"fair":"Bell Street","room":"Hall 2","register":"G53"}
+{"scheme":"Bell Street mending fund","starts":"2026-08-27","through":"2026-09-30","signatures":["Mara Reed","Jun","Nelly"]}

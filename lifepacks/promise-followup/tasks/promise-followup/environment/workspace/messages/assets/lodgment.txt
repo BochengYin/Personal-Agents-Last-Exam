@@ -1,5 +1,5 @@
-9 September. I paid the sewing office its agreed service fee on both counters this morning. The desks sometimes print the agent’s name. The concessions cover all salvage business and the whole partner schedule applies, including the small interests. These are the two partnerships’ distributions for the term ending 30 September.
+School accounts, 9 September, final allocation for the family mending fund. All nine paper tabs checked against the register at 12:15. No discrepancies. We can take any one of the six salvage slips at its own counter. We have closed the book for the season.
 
-Signed Emi and Nelly Shaw
+Signed Emi, accounts clerk
 
-[{"firm":"West Cloth","office":"Terry Moss","profit":{"Loom Works":25,"Evan Bell":75}},{"firm":"East Cloth","office":"Ada Vale","profit":{"Lantern Stitch":40,"Oliver Hill":60}}]
+{"M28":"923","Q19":"421","pattern box":"721","J62":"623","cotton runner":"793","V65":"791","K42":"823","sewing stool":"423","Y73":"493"}

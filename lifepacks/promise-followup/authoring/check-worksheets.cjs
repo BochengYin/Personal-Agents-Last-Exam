@@ -242,7 +242,7 @@ async function mcp() {
     assert.equal((await school('EB-814')).status,'not_found');
     assert.equal((await agent.call('wardrobe.desk.receipt',{reference:'B17'})).status,'not_found');
     const certificates=[];
-    for (const name of ['A27','B17','G53','C82','L61']){
+    for (const name of ['A27','B17']){
       const copy=await school(name);
       assert.equal(copy.status,'ok');
       assert.equal(copy.ledger.record.id,name);
