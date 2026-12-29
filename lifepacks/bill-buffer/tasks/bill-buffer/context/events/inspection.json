@@ -3,7 +3,7 @@
   "operation": "camp-desk.inspection",
   "at": "2026-12-04T09:05:00+11:00",
   "payload": {
-    "slip": "M6",
+    "tag": "WB-57",
     "outcome": "accepted",
     "office": "Equipment insurer",
     "at": "09:05"

@@ -285,6 +285,53 @@
       },
       "media": {},
       "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "boathouse",
+      "scope": {
+        "level": "package",
+        "app_id": "messages"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "messages",
+          "account_id": "messages-assistant",
+          "object_type": "message",
+          "object_id": "noel-2026-12-02"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/boathouse.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 304,
+        "sha256": "a45de32585f3598cdb02a83054e76d42e6b968a3428bf59b4a8eb371a95b3c8c"
+      },
+      "provenance": {
+        "dataset_id": "noel-office",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
     }
   ],
   "extensions": []

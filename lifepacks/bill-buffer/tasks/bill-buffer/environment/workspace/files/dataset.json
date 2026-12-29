@@ -1,7 +1,7 @@
 {
   "schema_version": "pale.dataset.v1",
   "dataset_id": "noel-files",
-  "version": "1.9.0",
+  "version": "1.12.0",
   "description": "Synthetic family and camp records for Noel.",
   "record_source_ids": [
     "authored"
@@ -18,7 +18,7 @@
       "generation": {
         "method": "manual",
         "tool": "authoring/records.py",
-        "tool_version": "1.9.0",
+        "tool_version": "1.12.0",
         "seed": null,
         "parameters": {}
       }

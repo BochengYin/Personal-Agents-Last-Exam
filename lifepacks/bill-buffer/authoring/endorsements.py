@@ -123,6 +123,15 @@ def letters():
                 lines.append(f'{day} | float | {drawer} | member {member} | deposited')
         schedules[end]=(asset,'\n'.join(lines)+'\n')
         start=end
+    schedules['2026-12-02']=('boathouse', '''Harbourside Juniors. Boathouse workshop. Office copy 2026-12-02.
+Wednesday intake. Tags as recorded at the workshop.
+tag,work,rail
+WB-41,strap,white
+WB-74,sleeve,white
+WB-57,sleeve,blue
+WB-80,handle,white
+White rail signed off at close. Blue rail sealed at 16:30 and booked to the insurer's first round.
+''')
     return schedules
 
 
@@ -166,6 +175,16 @@ MARGIN = {
                   'when the desk actually credits it.',
     '2025-07-16': 'Council post / North Shore Union agency appointments effective today and continuing until validly replaced. '
                   f'Wharf account for {STANDING["wharf"]}. River account for {STANDING["river"]}. Both independently witnessed.',
+    '2025-08-15': 'Equipment desk / Weekly service agreement. Wednesday blue rail goes through the insurer on '
+                  'the Friday of the same week. First round results appear at 09:05 in the equipment credit ledger '
+                  'under the workshop tag. Later rounds post at noon. On acceptance the pledged right transfers to the creditor. White rail is local same-day clearance.',
+    '2025-12-12': 'Equipment desk / WB-10 blue rail accepted on first round at 09:05. Family deposit transferred '
+                  'at acceptance and repaid the advance when the credit arrived at 09:18.',
+    '2026-01-16': 'Equipment desk / WB-22 rejected at first round. Bond remains with the previous holder. '
+                  'Repairs to the hinge booked for next week.',
+    '2026-10-16': 'Equipment desk / Retagged seat 418 from WB-41 to WB-57. Retired tags go back into circulation. '
+                  'The seat number follows the bond and does not change when the canvas is replaced.',
+    '2026-11-06': 'Equipment desk / WB-41 reissued to seat 217. WB-74 remains on seat 613.',
     '2025-09-26': 'Secretary’s practice claim / stood aside on the hire return while the August fee was outstanding.',
     '2026-03-07': 'Outdoor outing / Robin released a sponsor batch for the steward after February’s receipt.',
     '2026-06-27': 'Year end / family ledger rolls forward. First week starts in July. Existing agency instructions on file.',
@@ -248,16 +267,17 @@ FILING = [
      'The desk keeps its own transfer register. The later of a desk transfer and a family exchange controls each '
      'refund. An exchange counts when both families have countersigned. An unsigned request has no effect.'),
     ('2026-09-18','Equipment desk','Equipment',
-     'Kit and Gia collected September gear together. Families may exchange the bond rights separately from the gear.'),
-    ('2026-11-11','September kit','Sleeve exchange','Requested by the two families after the sleeve repairs.'),
+     'Kit and Gia collected September gear together. The receipt stays with the seat number on the loan register. '
+     'We enter replacement workshop tags in the club daybook. A family can exchange bond rights separately.'),
+    ('2026-11-11','September kit','Sleeve exchange','Requested by both families for the seats going to the workshop.'),
     ('2026-11-21','September kit','Sleeve exchange','Form returned. '+
         '. '.join(f'{owner} takes {slip}' for slip,owner in EXCHANGES)+
-        '. Ben assigns M6 in full to the household that funded his September court fees if at least the face '
-        'value remains unpaid at countersignature. For that right alone the assignment takes effect on insurer acceptance of the replacement sleeve. '
+        '. Ben assigns the refund on seat 418 in full to the household that funded his September court fees if at least the face '
+        'value remains unpaid at countersignature. For this assignment use the usual blue rail release condition for a replacement sleeve. '
         'If either condition fails Ben retains it. Apply any credit to that visit.'),
     ('2026-11-25','September kit','Sleeve exchange',
      'Countersigned by both households for all four rights on the 21 November form. Noel witnessed.'),
-    ('2026-11-27','September kit','Sleeve exchange','Separate request to return M4 and M6 to Gia and Ben. Unsigned.'),
+    ('2026-11-27','September kit','Sleeve exchange','Separate request to return M4 and the refund on seat 418 to Gia and Ben. Unsigned.'),
 ]
 for day,who,other,change in BILLING:
     FILING.append((day,'Membership desk','Dues',f'{who} and {other}. Approved {change}.'))

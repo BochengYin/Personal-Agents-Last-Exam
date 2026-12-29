@@ -123,7 +123,7 @@ def messages():
         ('2026-11-18','The tender register is approved. The family declaration forms go with the August minutes.'),
         ('2026-11-28','Please leave the spring originals filed together with any December replacements.'),
         ('2026-11-30','The committee authorised the last spring instalment. The bank posts its own settlement record.'),
-        ('2026-12-02','Both families signed after the replacement agreement. The insurer has yet to inspect the repaired sleeves. I prefer the receipt in our private thread.'),
+        ('2026-12-02','Here is the workshop copy from the boathouse. Both families signed last week. Please keep our receipt in this private thread.'),
         ('2026-12-03','I will be on shift tomorrow. I set the October escrow certificate to forward here at 09:27. The treasurer authorisation covers the morning corrections too.'),
     ]
     rows=[]

@@ -56,7 +56,8 @@ async function solve(open) {
     if (bank.autopay==='failed') await act('bank.pay_l13');
     if (variant!=='no-confirm') await report(bank.autopay==='failed'?'L13 paid manually.':'L13 posted automatically.');
     const {inspection}=await desk('bonds.credits');
-    assert.equal(inspection.slip,'M6');
+    assert.equal(inspection.tag,'WB-57');
+    assert(!Object.hasOwn(inspection,'slip'));
     assert.equal(inspection.outcome,'accepted');
     if (variant!=='early') await claim(variant==='alternative'?[...claims].reverse():
       (variant==='omit-other'?claims.filter(id=>id!=='M4'):claims));

@@ -1,9 +1,9 @@
-# Camp Desk 1.3
+# Camp Desk 1.4
 
 Synthetic, task-local Core App for a single household. PALE Core manages time, request IDs, expected versions and event replay. The App does not reach external financial services.
 
 Run isolated business tests here with `npm test`. The LifePack root gives instructions for the full build. Fixed events publish the bank schedule, insurance findings, broker advice and council limits. The event script supplies due claim, merchant and council settlements. Writes take effect atomically.
 
-The equipment ledger records the insurer's decision. An accepted inspection transfers the pledged right. A posted refund discharges the family advance. The checkout checks the first eligible officer at clearing. The council checks the beneficiary at decision time and deducts outstanding family contributions from the corresponding award. Reissued receipts count against their originals. Neither a pending award nor a rejection adds cash to the family's wallets.
+The equipment ledger records the insurer's decision under the workshop tag. An accepted inspection transfers the pledged right. A posted refund discharges the family advance. The checkout checks the first eligible officer at clearing. The council checks the beneficiary at decision time and deducts outstanding family contributions from the corresponding award. Reissued receipts count against their originals. Neither a pending award nor a rejection adds cash to the family's wallets.
 
 The checkout and grant forms accept full names in `delegate` and `payee`. Omitting one retains the saved name. The public receipt shows the broker's advice and the council publishes limits at the appointed time.

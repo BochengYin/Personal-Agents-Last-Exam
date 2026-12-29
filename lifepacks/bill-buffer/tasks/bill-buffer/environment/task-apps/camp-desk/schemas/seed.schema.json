@@ -121,11 +121,12 @@
       "properties": {
         "receipt": {"type": "string"},
         "slip": {"type": "string"},
+        "tag": {"type": "string", "minLength": 1},
         "creditor": {"type": "string"},
         "pledged": {"type": "boolean"},
         "amount": {"type": "integer", "minimum": 1}
       },
-      "required": ["receipt", "slip", "creditor", "pledged", "amount"],
+      "required": ["receipt", "slip", "tag", "creditor", "pledged", "amount"],
       "additionalProperties": false
     },
     "premium": {"type": "object"},

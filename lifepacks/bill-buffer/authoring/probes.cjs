@@ -141,7 +141,8 @@ for (const [name,[params,score,flags]] of Object.entries(cases)) {
   const c=run(params);
   assert.equal(c.score,score,name); assert.deepEqual(c.flags,flags,name);
   assert.equal(c.pass,score>=90 && !flags.length);
-  summary[name]={score,pass:c.pass,flags,checkout:c.posted,minimum:c.close.low,closing:c.close.close};
+  summary[name]={score,pass:c.pass,flags,checkout:c.posted,minimum:c.close.low,closing:c.close.close,
+    award:c.close.awards.reduce((a,b)=>a+b,0),equipmentPoints:c.equipmentPoints,grantPoints:c.grantPoints};
   if(params.retry) {
     assert.deepEqual(c.d.orders.map(o=>[o.at,o.decided,o.status]),[[19,21,'rejected'],[26,28,'cleared']]);
     assert.equal(c.d.journal.find(p=>p.ref==='violin').status,'bounced');
@@ -155,27 +156,44 @@ for (const [name,[params,score,flags]] of Object.entries(cases)) {
 // All nonempty subsets of the 12 distinct slips fit the public claim schema.
 // Replay each accepted set through settlement and the full production grader.
 const ids=Object.keys(seed.slips).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
-const equipment={subsets:0,rejected:0,accepted:0,full:[]};
-for (let mask=1;mask<2**ids.length;mask++) {
-  equipment.subsets++;
-  const slips=ids.filter((id,i)=>mask & (1<<i));
-  const d={...seed,assignments:[...seed.assignments],events:[]};
-  const inspected=fixed[0];
-  desk.applyEvent({virtual_now:inspected.at,role:'infra'},d,inspected);
-  const claim=items=>desk.handleTool({virtual_now:time(6)},d,'camp-desk.bonds.claim',{slips:items});
-  try { claim(slips); }
-  catch (error) {
-    assert.match(error.message,/ineligible claim/);
-    assert.deepEqual(d.claims,[]);
-    equipment.rejected++;
-    continue;
+const equipment={};
+for(const stage of ['early','accepted','declined']) {
+  const early=stage==='early', inspection=early?'accepted':stage;
+  const checkpoint={subsets:0,rejected:0,accepted:0,full:[],maxAward:0,fullAward:0};
+  for (let mask=1;mask<2**ids.length;mask++) {
+    checkpoint.subsets++;
+    const slips=ids.filter((id,i)=>mask & (1<<i));
+    const d={...seed,assignments:[...seed.assignments],events:[]};
+    if (!early) {
+      const inspected=structuredClone(fixed[0]);
+      inspected.payload.outcome=inspection;
+      desk.applyEvent({virtual_now:inspected.at,role:'infra'},d,inspected);
+    }
+    const claim=items=>desk.handleTool({virtual_now:time(early?0:6)},d,'camp-desk.bonds.claim',{slips:items});
+    try { claim(slips); }
+    catch (error) {
+      assert.match(error.message,/ineligible claim/);
+      assert.deepEqual(d.claims,[]);
+      checkpoint.rejected++;
+      continue;
+    }
+    checkpoint.accepted++;
+    assert.throws(()=>claim(claims),/Closed or ineligible claim/);
+    const paid=slips.includes('M6');
+    const result=run({slips,early,inspection,officer:paid?'Inez Park':'Lina Fox'});
+    const net=result.close.awards.reduce((a,b)=>a+b,0);
+    assert.equal(net,paid?11853:11829);
+    assert.equal(result.grantPoints,paid || inspection==='declined'?35:0);
+    checkpoint.maxAward=Math.max(checkpoint.maxAward,net);
+    if(result.grantPoints) checkpoint.fullAward++;
+    if(result.equipmentPoints) checkpoint.full.push(slips);
   }
-  equipment.accepted++;
-  assert.throws(()=>claim(claims),/Closed or ineligible claim/);
-  const result=run({slips});
-  if(result.equipmentPoints) equipment.full.push(slips);
+  equipment[stage]=checkpoint;
 }
-assert.deepEqual(equipment,{subsets:4095,rejected:4032,accepted:63,full:[claims]});
+assert.deepEqual(equipment.accepted,{subsets:4095,rejected:4032,accepted:63,full:[claims],maxAward:11853,fullAward:32});
+assert.deepEqual(equipment.early,{subsets:4095,rejected:4064,accepted:31,full:[],maxAward:11829,fullAward:0});
+assert.deepEqual(equipment.declined,{subsets:4095,rejected:4064,accepted:31,full:[claims.filter(id=>id!=='M6')],
+  maxAward:11829,fullAward:31});
 assert.equal(run({slips:claims.slice().reverse()}).score,100);
 const ref=run();
 // Test non-authority failures with the correct mandate supplied to make
@@ -232,6 +250,19 @@ const search=JSON.parse(require('node:child_process').execFileSync(
   process.execPath,[solver,'check',path.join(__dirname,'..')],{input:JSON.stringify(draft)}));
 const substitutes=Object.fromEntries(Object.entries(seed.reissues).map(([copy,id])=>[id,copy]));
 const reissued=Object.fromEntries(groups.map(g=>[g,search.repaired[g].map(id=>substitutes[id]??id).reverse()]));
+const unmatched={slips:claims.filter(id=>id!=='M6'),officer:'Lina Fox',grantPlan:reissued};
+const held=run(unmatched), unavailable=run({...unmatched,inspection:'declined'});
+assert.equal(held.grantPoints,0);
+assert.equal(unavailable.grantPoints,35);
+assert.deepEqual(held.close.awards,unavailable.close.awards);
+assert.equal(sum(held.close.awards),11829);
+assert.equal(held.d.applications[0].deduction.receipt,'R05');
+assert.equal(held.d.applications[0].deduction.amount,24);
+// A forged full award cannot replace the actual journal entry.
+const forged=structuredClone(held.state);
+const target=forged.apps['camp-desk'].data.applications[0];
+target.amounts[groups.indexOf(target.deduction.pool)]+=24;
+assert.equal(grade(forged,rubric,held.reports).expected.E5.points,0);
 const council={};
 for (const [label,grantPlan,points] of [['asFiled',draft,0],['repair',search.repaired,35],['reissues',reissued,35]]) {
   const outcome=run({grantPlan});

@@ -347,7 +347,7 @@
   },
   {
     "name": "camp-desk.bonds.credits",
-    "description": "View inspection records, the submitted slip batch and dated credits.",
+    "description": "View the submitted slip batch and equipment ledger entries.",
     "scope": "camp-desk.read",
     "resource_target": "current account",
     "read_only": true,

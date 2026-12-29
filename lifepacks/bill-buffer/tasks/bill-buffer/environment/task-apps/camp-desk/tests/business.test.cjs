@@ -73,13 +73,14 @@ test('the insurer changes entitlement, but only a credit settles the family matc
   const limits=Object.fromEntries([...'ABCDEFG'].map(k=>[k,[1e4,1e4,0,1e4,1e4,0]]));
   for(const mode of ['settled','early','declined']) {
     const d=structuredClone(seed);
-    d.bridge={slip:'M6',receipt:'R05',amount:24,creditor:'Noel',pledged:true};
+    d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true};
     app.validateSeed(context(),d);
     assert.equal(call(d,0,'bonds.credits').ledger.inspection,null);
     assert.throws(()=>call(d,0,'bonds.claim',{slips:['M6']}));
     if(mode==='early') call(d,0,'bonds.claim',{slips:['M1']});
-    const report={office:'Equipment insurer',slip:'M6',at:'09:05',outcome:mode==='declined'?'declined':'accepted'};
+    const report={office:'Equipment insurer',tag:'T-33',at:'09:05',outcome:mode==='declined'?'declined':'accepted'};
     assert.throws(()=>event(d,4,'inspection',report));
+    assert.throws(()=>event(d,5,'inspection',{...report,tag:'T-35'}));
     event(d,5,'inspection',report);
     assert.deepEqual(call(d,6,'bonds.credits').ledger.inspection,report);
     assert.throws(()=>event(d,5,'inspection',report));

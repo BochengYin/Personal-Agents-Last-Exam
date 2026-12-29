@@ -20,8 +20,8 @@ function validateSeed(ctx,d) {
         table(d.receipts,115,6,'R') && (!d.grant_limits || pools.every(k=>vector(d.grant_limits[k],6))),
         'Invalid account, ledger or records','invalid_seed');
   if (d.bridge) {
-    const {receipt,amount,slip,creditor}=d.bridge;
-    check(d.receipts[receipt]?.[0]>amount && !Object.hasOwn(d.reissues,receipt) &&
+    const {receipt,amount,slip,creditor,tag}=d.bridge;
+    check(typeof tag==='string' && tag.length>0 && d.receipts[receipt]?.[0]>amount && !Object.hasOwn(d.reissues,receipt) &&
       d.slips[slip]?.[1]===amount && !d.cashed.includes(slip) && ['Noel','Kit'].includes(creditor),
       'Invalid matching contribution','invalid_seed');
   }
@@ -132,9 +132,9 @@ function applyEvent(ctx,d,event) {
   switch (kind) {
     case 'inspection':
       valid(d.bridge && !d.inspection && payload.office==='Equipment insurer' &&
-        payload.at==='09:05' && payload.slip===d.bridge.slip && ['accepted','declined'].includes(payload.outcome));
+        payload.at==='09:05' && payload.tag===d.bridge.tag && ['accepted','declined'].includes(payload.outcome));
       d.inspection=structuredClone(payload);
-      if(d.bridge.pledged && payload.outcome==='accepted') d.assignments.push([event.at.slice(0,10),payload.slip,d.bridge.creditor]);
+      if(d.bridge.pledged && payload.outcome==='accepted') d.assignments.push([event.at.slice(0,10),d.bridge.slip,d.bridge.creditor]);
       break;
     case 'utility':
       valid(typeof payload.posted==='boolean');

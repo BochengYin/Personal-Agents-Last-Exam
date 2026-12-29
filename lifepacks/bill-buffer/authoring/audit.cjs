@@ -104,7 +104,7 @@ async function run() {
     texts['attachment-'+asset_id]=text;
     office[asset_id]={message:message.id,sha256:createHash('sha256').update(bytes).digest('hex')};
   }
-  assert.equal(Object.keys(office).length,6);
+  assert.equal(Object.keys(office).length,7);
   const dates=records.map(item=>{
     assert.equal(item.author_person_id,'person-noel');
     const original=mailbox.data.messages.find(x=>x.id===item.id);
@@ -116,7 +116,7 @@ async function run() {
     const found=(await inbox.call('messages.list',{query})).items;
     assert(found.some(m=>m.id==='noel-'+id),query);
   }
-  for(const [query,day] of [['fundraising lead','08-12'],['strings lead','05-09'],['club checkouts','08-14'],['rotation','08-16'],['payee','09-11'],['advance holder','09-13']]){
+  for(const [query,day] of [['boathouse','12-02'],['fundraising lead','08-12'],['strings lead','05-09'],['club checkouts','08-14'],['rotation','08-16'],['payee','09-11'],['advance holder','09-13']]){
     const found=(await inbox.call('messages.list',{query})).items;
     assert(found.some(m=>m.id==='noel-2026-'+day),query);
   }
@@ -135,7 +135,7 @@ async function run() {
   assert.equal(forwards[0].received_at,'2026-12-04T09:27:00+11:00');
   const live=state.apps['camp-desk'].data;
   const controls=require('./mandates.cjs').check(texts,records,{
-    certificate:forwards[0].text,broker:live.premium,...live.mandates});
+    certificate:forwards[0].text,broker:live.premium,inspection:live.inspection,...live.mandates});
   const summary={zone,cutoff,controls,revisions,office,source:'Files revisions, transfer and daybook dates plus private message send dates.',
     file_dates:fileDates.size,incoming_messages:dates.length,message_days:dates.sort(),
     exclusions:'Six folder objects and all post-opening events. Parsing errors fail the audit.',

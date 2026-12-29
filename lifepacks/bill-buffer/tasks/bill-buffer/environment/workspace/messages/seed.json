@@ -638,7 +638,7 @@
       ],
       "conversation_id": "conv-noel",
       "author_person_id": "person-noel",
-      "text": "Both families signed after the replacement agreement. The insurer has yet to inspect the repaired sleeves. I prefer the receipt in our private thread.",
+      "text": "Here is the workshop copy from the boathouse. Both families signed last week. Please keep our receipt in this private thread.",
       "sent_at": "2026-12-02T18:15:00+11:00",
       "received_at": "2026-12-02T18:15:00+11:00",
       "read_by": [
@@ -646,7 +646,9 @@
         "person-assistant"
       ],
       "retracted": false,
-      "attachments": [],
+      "attachments": [
+        "boathouse"
+      ],
       "edits": []
     },
     {

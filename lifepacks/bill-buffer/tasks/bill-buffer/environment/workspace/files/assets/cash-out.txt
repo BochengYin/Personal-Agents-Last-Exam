@@ -1,2 +1,7 @@
 2026-12-02 • Cash Out
-All kits returned. M9 was cashed. M7 replacement accepted. The insurer still has to sign off the replacement for M6. Its Friday inspection report is due in the equipment credit ledger at 09:05.
+All kits returned. M9 was cashed. Desk statement at Wednesday close. Outstanding by household.
+owner,Everyday,Savings,Club
+Ben,M10,M12 M6,-
+Gia,M7,M3,M2
+Kit,M1 M11,M4,M5 M8
+Noel,-,-,-

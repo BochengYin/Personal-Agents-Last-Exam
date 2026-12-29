@@ -30,6 +30,7 @@
   "journal": [],
   "bridge": {
     "receipt": "R05",
+    "tag": "WB-57",
     "slip": "M6",
     "creditor": "Noel",
     "pledged": true,
