@@ -1,63 +1,119 @@
-"""Synthetic entries in Noel's receipts and undertakings book.
+"""Weekly treasurer handovers for the July–November 2026 club season."""
+from datetime import date, timedelta
+from collections import defaultdict
 
-Daybook dates belong to actual clinic days. All three kinds of entry change
-who can act or receive funds, without changing the till or the award table.
-"""
 MEMBERS = {'Morgan Lee': '104', 'Dale Fox': '137', 'Robin Vale': '208',
            'Inez Park': '156', 'Fran Ward': '185'}
 COVER = {'K7': 'Bay', 'K8': 'Reef', 'K9': 'Dune'}
+# The insurer records a signature first. The broker accounts for the premium
+# separately. Premiums are in the club's account, outside the seven wallets.
 SURETIES = [
-    ('2026-07-24', 'Bay', '156', 'registered'),
-    ('2026-08-19', 'Reef', '137', 'registered'),
-    ('2026-09-02', 'Dune', '208', 'registered'),
-    ('2026-10-14', 'Reef', '156', 'registered'),
-    ('2026-10-16', 'Bay', '104', 'registered'),
-    ('2026-11-13', 'Reef', '185', 'proposed'),
-    ('2026-11-19', 'Dune', '156', 'registered'),
+    ('2026-07-24', 'Bay', '156', '07-019'),
+    ('2026-08-19', 'Reef', '137', '08-023'),
+    ('2026-09-02', 'Dune', '208', '09-004'),
+    ('2026-10-14', 'Reef', '156', '10-017'),
+    ('2026-10-16', 'Bay', '104', '10-021'),
+    ('2026-11-13', 'Reef', '185', '11-014'),
+    ('2026-11-19', 'Dune', '156', '11-018'),
 ]
-# One desk handles two accounts. A signed appointment covers acquisitions
-# from that date. Renewals leave the earlier advances with their principal.
+PREMIUMS = [
+    ('2026-07-29', '07-019', 31, 'settled'),
+    ('2026-08-27', '08-023', 34, 'settled'),
+    ('2026-09-10', '09-004', 31, 'settled'),
+    ('2026-10-22', '10-021', 31, 'settled'),
+    ('2026-10-29', '10-017', 34, 'settled'),
+    ('2026-11-18', '11-014', 34, 'pending'),
+    ('2026-11-24', '11-018', 31, 'settled'),
+    ('2026-11-25', '11-014', 34, 'returned'),
+]
+# Each appointment concerns one agency account. The trustee has a separate
+# signing date. Existing advances stay with the principal at acquisition.
 NOMINEES = [
-    ('2026-07-16', 'wharf', 'Pier Families', 'signed'),
-    ('2026-07-30', 'river', 'West Wharf College', 'signed'),
-    ('2026-09-23', 'wharf', 'Waterside Mutual', 'signed'),
-    ('2026-10-07', 'river', 'Pier Families', 'signed'),
-    ('2026-10-20', 'wharf', 'Clifftop Association', 'draft'),
-    ('2026-11-04', 'wharf', 'Hillview Care', 'signed'),
-    ('2026-11-07', 'river', 'Bay Youth Arts', 'signed'),
+    ('2026-07-16', 'wharf', 'Pier Families', '2026-07-22'),
+    ('2026-07-30', 'river', 'West Wharf College', '2026-08-04'),
+    ('2026-09-23', 'wharf', 'Waterside Mutual', '2026-09-30'),
+    ('2026-10-07', 'river', 'Pier Families', '2026-10-13'),
+    ('2026-10-20', 'wharf', 'Clifftop Association', '2026-10-22'),
+    ('2026-11-04', 'wharf', 'Hillview Care', '2026-11-11'),
+    ('2026-11-07', 'river', 'Bay Youth Arts', '2026-11-12'),
 ]
-ENDORSEMENTS = {
-    '2026-07-11': 'Noel signed / Our sponsor rotation also excludes the person guaranteeing that trip. '
-                  'Check the insurance schedule and member numbers. The last registered surety on each cover '
-                  'is liable until replaced. Proposed changes leave the signer in place.',
-    '2026-08-06': 'Noel signed / When the holder of an unpaid advance is a nominee use its underlying principal '
-                  'as the council payee. Appointments apply to new acquisitions only. Take the last signed '
-                  'appointment for the correct account on or before the day the holder acquired that advance.',
-    '2026-09-12': 'Noel signed / The club keeps two separate books for the equipment desk. '
-                  'Agreed family exchanges go here after both sides sign. They replace earlier printed assignments '
-                  'at the date of countersignature. Unsigned requests have no effect.',
-    '2026-11-11': 'September kit / sleeve exchange / requested / Gia and Ben will receive the two savings refunds originally held by Noel and Ben. See the signed form once back.',
-    '2026-11-21': 'September kit / sleeve exchange / form returned / Gia takes M3 and Ben takes M12. Kit takes M4 and Noel takes M6.',
-    '2026-11-25': 'September kit / sleeve exchange / countersigned by both households / all four claims on Saturday’s form. Noel witnessed.',
-    '2026-11-27': 'September kit / sleeve exchange / separate request to return M4 and M6 to Gia and Ben / unsigned',
-}
-for day,cover,number,status in SURETIES:
-    ENDORSEMENTS[day]=f'Insurance / {cover} / surety member {number} / {status}'
-for day,account,principal,status in NOMINEES:
-    ENDORSEMENTS[day]=f'North Shore Union / {account} / principal {principal} / {status}'
+EXCHANGES = [('M3','Gia'),('M12','Ben'),('M4','Kit'),('M6','Noel')]
+FILING = [
+    ('2026-07-11','Noel signed','Sponsorship',
+     'A person guaranteeing a trip cannot release its sponsor payment. On each cover use the last signed '
+     'endorsement with a settled premium. A returned or pending premium leaves the prior guarantee in place.'),
+    ('2026-08-06','Noel signed','Advances',
+     'Awards against an unpaid advance in an agency account must go to its principal. '
+     'The appointment takes effect when the trustee countersigns. New appointments apply only to new acquisitions. '
+     'Use the principal in force on the date the agency took the advance.'),
+    ('2026-08-13','North Shore Union','Account notice',
+     'Both the wharf and river accounts operate as collecting agents for their principals. '
+     'Ordinary deposits in our general account still belong to the union.'),
+    ('2026-09-12','Noel signed','Equipment',
+     'The desk keeps its own transfer register. The later of a desk transfer and a family exchange controls each '
+     'refund. An exchange counts when both families have countersigned. An unsigned request has no effect.'),
+    ('2026-09-18','Equipment desk','Equipment',
+     'Kit and Gia collected September gear together. Families may exchange the bond rights separately from the gear.'),
+    ('2026-11-11','September kit','Sleeve exchange','Requested by the two families after the sleeve repairs.'),
+    ('2026-11-21','September kit','Sleeve exchange','Form returned. '+
+        '. '.join(f'{owner} takes {slip}' for slip,owner in EXCHANGES)+'.'),
+    ('2026-11-25','September kit','Sleeve exchange',
+     'Countersigned by both households for all four rights on the 21 November form. Noel witnessed.'),
+    ('2026-11-27','September kit','Sleeve exchange','Separate request to return M4 and M6 to Gia and Ben. Unsigned.'),
+]
+for day,cover,number,invoice in SURETIES:
+    FILING.append((day,'Insurer','Endorsement',f'{cover} signed by member {number}. Premium invoice {invoice}.'))
+for day,invoice,amount,status in PREMIUMS:
+    FILING.append((day,'Brokers','Premium account',f'Invoice {invoice} AUD {amount} {status}.'))
+for day,account,principal,accepted in NOMINEES:
+    FILING.append((day,'North Shore Union','Appointment',f'{account} account. Named party {principal}.'))
+    FILING.append((accepted,'Trustee','Countersignature',f'North Shore Union appointment of {day}.'))
 
 
-def surety(trip, rows=SURETIES):
-    eligible = [entry for entry in rows if entry[1] == COVER[trip] and entry[3] == 'registered']
+def surety(trip, rows=SURETIES, premiums=PREMIUMS):
+    paid = {invoice:state for _,invoice,_,state in sorted(premiums)}
+    eligible = [entry for entry in rows if entry[1] == COVER[trip] and paid[entry[3]] == 'settled']
     number = max(eligible)[2]
     return next(name for name, member in MEMBERS.items() if member == number)
 
 
 def principal(account, acquired, rows=NOMINEES):
-    return max(entry for entry in rows if entry[1] == account and entry[3] == 'signed'
-               and entry[0] <= acquired)[2]
+    return max((entry[3],entry[2]) for entry in rows if entry[1] == account and entry[3] <= acquired)[1]
 
 
 def exchanged():
-    return [['2026-11-25', slip, owner] for slip,owner in
-            [('M3','Gia'),('M12','Ben'),('M4','Kit'),('M6','Noel')]]
+    return [['2026-11-25', slip, owner] for slip,owner in EXCHANGES]
+
+
+def handovers(record, journal):
+    """Reconcile every week of the current season with the till and its signed returns."""
+    weeks, letters = defaultdict(list), defaultdict(list)
+    for line in journal.splitlines()[2:]:
+        fields=line.split(',')
+        day=date.fromisoformat(fields[0])
+        if day>=date(2026,7,6):
+            closing=day+timedelta(days=5-day.weekday())
+            weeks[closing].append(fields)
+    for when,source,subject,details in sorted(FILING):
+        day=date.fromisoformat(when)
+        closing=day+timedelta(days=5-day.weekday())
+        assert when in {row[0] for row in weeks[closing]}
+        letters[closing].append((when,source,subject,details))
+    assert len(weeks)==21 and set(letters)==set(weeks)
+    index=['Harbourside Juniors. Saturday handovers for July through November. Sydney local dates.',
+           'week ending,first clinic,last clinic,visits,banked,filings,subjects']
+    for closing,batch in sorted(weeks.items()):
+        week=closing.isoformat()
+        first,last=batch[0],batch[-1]
+        visits,fees,cost,banking=[sum(int(row[k]) for row in batch) for k in (2,4,5,6)]
+        opening=int(first[7])-int(first[4])+int(first[5])+int(first[6])
+        assert opening+fees-cost-banking==int(last[7])
+        entries=letters[closing]
+        summary=[week,first[0],last[0],visits,banking,len(entries),' / '.join(sorted({e[2] for e in entries}))]
+        index.append(','.join(map(str,summary)))
+        record('handovers','week-'+week,week,
+               'Harbourside Juniors. Weekly return signed by Noel. Supporting documents received at the club.\n'
+               f'Till AUD {opening} opening + {fees} receipts - {cost} expenses - {banking} banked = {last[7]} close.\n'
+               f'Clinic sheets {first[0]} to {last[0]}. {visits} visits. Other accounts excluded from the till.\n'
+               'filed / source / subject / entry\n'+'\n'.join(' / '.join(entry) for entry in entries),clock='17:30:00')
+    record('handovers','handover-index','2026-11-28','\n'.join(index),clock='18:30:00')

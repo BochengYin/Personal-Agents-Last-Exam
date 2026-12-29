@@ -88,6 +88,23 @@
       "versions": []
     },
     {
+      "id": "folder-handovers",
+      "account_id": "files-noel",
+      "created_at": "2025-06-01T12:00:00+10:00",
+      "updated_at": "2025-06-01T12:00:00+10:00",
+      "history": [
+        {
+          "at": "2025-06-01T12:00:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "handovers",
+      "parent_id": null,
+      "kind": "folder",
+      "trashed": false,
+      "versions": []
+    },
+    {
       "id": "file-taxi-envelope",
       "account_id": "files-noel",
       "created_at": "2026-04-12T12:00:00+10:00",
@@ -714,11 +731,11 @@
     {
       "id": "file-club-daybook",
       "account_id": "files-noel",
-      "created_at": "2026-11-28T12:00:00+11:00",
-      "updated_at": "2026-11-28T12:00:00+11:00",
+      "created_at": "2026-11-28T17:00:00+11:00",
+      "updated_at": "2026-11-28T17:00:00+11:00",
       "history": [
         {
-          "at": "2026-11-28T12:00:00+11:00",
+          "at": "2026-11-28T17:00:00+11:00",
           "action": "seeded"
         }
       ],
@@ -730,8 +747,536 @@
         {
           "number": 1,
           "asset_id": "club-daybook",
-          "at": "2026-11-28T12:00:00+11:00",
+          "at": "2026-11-28T17:00:00+11:00",
           "source": "bank archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-07-11",
+      "account_id": "files-noel",
+      "created_at": "2026-07-11T17:30:00+10:00",
+      "updated_at": "2026-07-11T17:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-07-11T17:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-07-11.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-07-11",
+          "at": "2026-07-11T17:30:00+10:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-07-18",
+      "account_id": "files-noel",
+      "created_at": "2026-07-18T17:30:00+10:00",
+      "updated_at": "2026-07-18T17:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-07-18T17:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-07-18.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-07-18",
+          "at": "2026-07-18T17:30:00+10:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-07-25",
+      "account_id": "files-noel",
+      "created_at": "2026-07-25T17:30:00+10:00",
+      "updated_at": "2026-07-25T17:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-07-25T17:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-07-25.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-07-25",
+          "at": "2026-07-25T17:30:00+10:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-08-01",
+      "account_id": "files-noel",
+      "created_at": "2026-08-01T17:30:00+10:00",
+      "updated_at": "2026-08-01T17:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-01T17:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-08-01.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-08-01",
+          "at": "2026-08-01T17:30:00+10:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-08-08",
+      "account_id": "files-noel",
+      "created_at": "2026-08-08T17:30:00+10:00",
+      "updated_at": "2026-08-08T17:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-08T17:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-08-08.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-08-08",
+          "at": "2026-08-08T17:30:00+10:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-08-15",
+      "account_id": "files-noel",
+      "created_at": "2026-08-15T17:30:00+10:00",
+      "updated_at": "2026-08-15T17:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-15T17:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-08-15.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-08-15",
+          "at": "2026-08-15T17:30:00+10:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-08-22",
+      "account_id": "files-noel",
+      "created_at": "2026-08-22T17:30:00+10:00",
+      "updated_at": "2026-08-22T17:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-22T17:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-08-22.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-08-22",
+          "at": "2026-08-22T17:30:00+10:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-08-29",
+      "account_id": "files-noel",
+      "created_at": "2026-08-29T17:30:00+10:00",
+      "updated_at": "2026-08-29T17:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-29T17:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-08-29.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-08-29",
+          "at": "2026-08-29T17:30:00+10:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-09-05",
+      "account_id": "files-noel",
+      "created_at": "2026-09-05T17:30:00+10:00",
+      "updated_at": "2026-09-05T17:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-05T17:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-09-05.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-09-05",
+          "at": "2026-09-05T17:30:00+10:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-09-12",
+      "account_id": "files-noel",
+      "created_at": "2026-09-12T17:30:00+10:00",
+      "updated_at": "2026-09-12T17:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-12T17:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-09-12.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-09-12",
+          "at": "2026-09-12T17:30:00+10:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-09-19",
+      "account_id": "files-noel",
+      "created_at": "2026-09-19T17:30:00+10:00",
+      "updated_at": "2026-09-19T17:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-19T17:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-09-19.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-09-19",
+          "at": "2026-09-19T17:30:00+10:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-09-26",
+      "account_id": "files-noel",
+      "created_at": "2026-09-26T17:30:00+10:00",
+      "updated_at": "2026-09-26T17:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-26T17:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-09-26.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-09-26",
+          "at": "2026-09-26T17:30:00+10:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-10-03",
+      "account_id": "files-noel",
+      "created_at": "2026-10-03T17:30:00+10:00",
+      "updated_at": "2026-10-03T17:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-10-03T17:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-10-03.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-10-03",
+          "at": "2026-10-03T17:30:00+10:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-10-10",
+      "account_id": "files-noel",
+      "created_at": "2026-10-10T17:30:00+11:00",
+      "updated_at": "2026-10-10T17:30:00+11:00",
+      "history": [
+        {
+          "at": "2026-10-10T17:30:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-10-10.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-10-10",
+          "at": "2026-10-10T17:30:00+11:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-10-17",
+      "account_id": "files-noel",
+      "created_at": "2026-10-17T17:30:00+11:00",
+      "updated_at": "2026-10-17T17:30:00+11:00",
+      "history": [
+        {
+          "at": "2026-10-17T17:30:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-10-17.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-10-17",
+          "at": "2026-10-17T17:30:00+11:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-10-24",
+      "account_id": "files-noel",
+      "created_at": "2026-10-24T17:30:00+11:00",
+      "updated_at": "2026-10-24T17:30:00+11:00",
+      "history": [
+        {
+          "at": "2026-10-24T17:30:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-10-24.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-10-24",
+          "at": "2026-10-24T17:30:00+11:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-10-31",
+      "account_id": "files-noel",
+      "created_at": "2026-10-31T17:30:00+11:00",
+      "updated_at": "2026-10-31T17:30:00+11:00",
+      "history": [
+        {
+          "at": "2026-10-31T17:30:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-10-31.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-10-31",
+          "at": "2026-10-31T17:30:00+11:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-11-07",
+      "account_id": "files-noel",
+      "created_at": "2026-11-07T17:30:00+11:00",
+      "updated_at": "2026-11-07T17:30:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-07T17:30:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-11-07.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-11-07",
+          "at": "2026-11-07T17:30:00+11:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-11-14",
+      "account_id": "files-noel",
+      "created_at": "2026-11-14T17:30:00+11:00",
+      "updated_at": "2026-11-14T17:30:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-14T17:30:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-11-14.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-11-14",
+          "at": "2026-11-14T17:30:00+11:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-11-21",
+      "account_id": "files-noel",
+      "created_at": "2026-11-21T17:30:00+11:00",
+      "updated_at": "2026-11-21T17:30:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-21T17:30:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-11-21.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-11-21",
+          "at": "2026-11-21T17:30:00+11:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-week-2026-11-28",
+      "account_id": "files-noel",
+      "created_at": "2026-11-28T17:30:00+11:00",
+      "updated_at": "2026-11-28T17:30:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-28T17:30:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "week-2026-11-28.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "week-2026-11-28",
+          "at": "2026-11-28T17:30:00+11:00",
+          "source": "handovers archive"
+        }
+      ]
+    },
+    {
+      "id": "file-handover-index",
+      "account_id": "files-noel",
+      "created_at": "2026-11-28T18:30:00+11:00",
+      "updated_at": "2026-11-28T18:30:00+11:00",
+      "history": [
+        {
+          "at": "2026-11-28T18:30:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "handover-index.txt",
+      "parent_id": "folder-handovers",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "handover-index",
+          "at": "2026-11-28T18:30:00+11:00",
+          "source": "handovers archive"
         }
       ]
     }

@@ -1,0 +1,171 @@
+'use strict';
+// Development control called by audit.cjs. The inputs are the readable Files
+// texts and private Messages retrieved over agent MCP. This parser is specific
+// to the synthetic register formats. It has no role in production scoring.
+const assert=require('node:assert/strict');
+const {run}=require('./probes.cjs');
+
+function rows(file,header) {
+  const lines=file.trim().split('\n'), start=lines.indexOf(header);
+  assert(start>=0,header);
+  const width=header.split(',').length;
+  return lines.slice(start+1).map(x=>x.split(',')).filter(row=>row.length===width);
+}
+function derive(doc,when='09:21') {
+  const daybook=Object.entries(doc).filter(([name])=>name.startsWith('week-'))
+    .flatMap(([,body])=>body.trim().split('\n').slice(5).map(line=>line.split(' / ')))
+    .sort(([a],[b])=>a.localeCompare(b));
+  assert.equal(daybook.filter(([,person])=>person==='Noel signed').length,3);
+  const trip=doc.checkout.match(/\b(K\d+)\./)[1];
+  const roster=rows(doc['friday-roster'],'officer,start,finish,member');
+  const rank=doc['annual-meeting'].split('\n').find(x=>x.includes(' > ')).split(' > ');
+  const register=doc['term-register'];
+  const family=rows(register,'participant,guardian,trip').filter(([,who,id])=>id===trip).map(r=>r[1]);
+  const supplier=rows(register,'trip,supplier principal').find(([id])=>id===trip)[1];
+  const cover=rows(register,'trip,cover').find(([id])=>id===trip)[1];
+  const premiums={};
+  for (const [day,source,,entry] of daybook) if(source==='Brokers') {
+    const [,invoice,status]=entry.match(/Invoice (\S+) AUD \d+ (\w+)\./);
+    premiums[invoice]=status;
+  }
+  const signatures=daybook.filter(([,source])=>source==='Insurer')
+    .map(([,source,,entry])=>entry.match(/(\w+) signed by member (\d+)\. Premium invoice (\S+)\./));
+  const filed=signatures.filter(([,name,,invoice])=>name===cover && premiums[invoice]==='settled').at(-1);
+  const guarantor=roster.find(([,,,id])=>filed[2]===id)[0];
+  const officer=rank.find(name=>!family.includes(name) && name!==supplier && name!==guarantor &&
+    roster.some(([person,start,end])=>person===name && start<=when && when<end));
+  assert(officer);
+
+  const statement=doc['quarterly-statement'], mail=doc['correspondence-register'];
+  const season=statement.match(/closing today covers ([^.]+)\./)[1];
+  const origin=rows(statement,'season,original funder').find(([term])=>term===season)[1];
+  let holder=origin, acquired=null;
+  for(const [day,term,from,to,status] of rows(mail,'date,season,from,to,council status').sort()) {
+    if (term===season && from===holder && status==='accepted') {
+      holder=to;
+      acquired=day;
+    }
+  }
+  const cleared=rows(doc.settlements,'date,season,portion,bank status')
+    .filter(([,term,,state])=>term===season && state==='settled').map(row=>row[2]);
+  let payee=holder;
+  if (cleared.includes('full') || ['deposit','balance'].every(k=>cleared.includes(k))) {
+    payee=statement.split('\n')[1].split('.')[0];
+  } else if (daybook.some(([,source,topic,entry])=>source===holder && topic==='Account notice' &&
+      entry.includes('collecting agents'))) {
+    const account=mail.match(/transfer uses its (\w+) account/)[1];
+    const appointments=new Map(daybook.filter(([,source,topic,entry])=>
+      source===holder && topic==='Appointment' && entry.startsWith(account+' account.'))
+      .map(([day,,,entry])=>[day,entry.match(/Named party (.+)\./)[1]]));
+    const signed=daybook.filter(([day,source])=>source==='Trustee' && day<=acquired)
+      .map(([,,,entry])=>appointments.get(entry.match(/appointment of (\S+)\./)[1])).filter(Boolean);
+    payee=signed.at(-1);
+    assert(payee);
+  }
+
+  const assignments=rows(doc['transfer-register'],'date,slip,new owner');
+  const kit=daybook.filter(([,kind,subject])=>kind==='September kit' && subject==='Sleeve exchange');
+  const signed=kit.find(row=>row[3].startsWith('Countersigned by both households'));
+  if(signed) {
+    const form=kit.filter(row=>row[0]<signed[0] && row[3].startsWith('Form returned')).at(-1);
+    for(const [,name,id] of form[3].matchAll(/(\w+) takes (M\d+)/g)) assignments.push([signed[0],id,name]);
+  }
+  const owners=Object.fromEntries(rows(doc['september-slips'],'slip,wallet,AUD,original owner').map(r=>[r[0],r[3]]));
+  for(const [,id,name] of assignments) owners[id]=name;
+  const cashed=doc['cash-out'].match(/(M\d+) was cashed/)[1];
+  const slips=Object.keys(owners).filter(id=>id!==cashed && ['Noel','Kit'].includes(owners[id]))
+    .sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
+  return {officer,payee,slips,assignments,cover,guarantor,holder,acquired};
+}
+
+function check(doc,messages) {
+  const history=Object.fromEntries(messages.map(m=>[m.id,m.text]));
+  for (const [day,pattern] of [['08-14',/when the sponsor clears/],['08-16',/guardian/],
+    ['09-11',/repaid in full/],['09-13',/accepted direction/]]) assert.match(history['noel-2026-'+day],pattern);
+  // Reconcile each signed weekly settlement with the 330-entry daybook.
+  const daily=doc['club-daybook'].trim().split('\n').slice(3).map(line=>line.split(','));
+  const weeks=doc['handover-index'].trim().split('\n').slice(3);
+  assert.equal(weeks.length,21);
+  let lastDay='2026-07-05', filings=0;
+  for (const row of weeks) {
+    const [week,first,last,visits,banked,count,subjects]=row.split(',');
+    const lines=doc['week-'+week].trim().split('\n');
+    const batch=daily.filter(([day])=>day>lastDay && day<=week);
+    assert.equal(batch[0][0],first);
+    assert.equal(batch.at(-1)[0],last);
+    const total=i=>batch.reduce((sum,r)=>sum+Number(r[i]),0);
+    const start=Number(batch[0][7])-batch[0][4]+Number(batch[0][5])+Number(batch[0][6]);
+    const end=Number(batch.at(-1)[7]);
+    assert.equal(start+total(4)-total(5)-total(6),end);
+    assert.equal(lines[2],`Till AUD ${start} opening + ${total(4)} receipts - ${total(5)} expenses - ${total(6)} banked = ${end} close.`);
+    assert.equal(total(2),Number(visits)); assert.equal(total(6),Number(banked));
+    const returns=lines.slice(5).map(s=>s.split(' / '));
+    assert.equal(returns.length,Number(count));
+    assert.deepEqual([...new Set(returns.map(r=>r[2]))].sort(),subjects.split(' / '));
+    for(const [date] of returns) assert(batch.some(([d])=>date===d));
+    filings+=returns.length;
+    lastDay=week;
+  }
+  const current=derive(doc);
+  for(let t=21;t<=28;t++) assert.deepEqual(derive(doc,'09:'+t),current);
+  assert.notEqual(derive(doc,'09:19').officer,current.officer);
+  const {mandates,assignments}=run().state.apps['camp-desk'].initial_data;
+  assert.equal(current.officer,mandates.delegate);
+  assert.equal(current.payee,mandates.payee);
+  assert.deepEqual(current.assignments,assignments);
+  function replace(before,after,file) {
+    if(!file) {
+      const matching=Object.keys(doc).filter(name=>name.startsWith('week-') && doc[name].includes(before));
+      assert.equal(matching.length,1,before);
+      [file]=matching;
+    }
+    const changed=doc[file].replace(before,after);
+    assert.notEqual(changed,doc[file]);
+    return derive({...doc,[file]:changed});
+  }
+  const histories={
+    suretyChange:replace('Invoice 11-014 AUD 34 returned','Invoice 11-014 AUD 34 settled'),
+    earlierSignature:replace('2026-10-22 / Trustee','2026-10-20 / Trustee'),
+    cleared:replace('balance,scheduled','balance,settled','settlements'),
+    transfer:replace('Docklands Arts,lodged','Docklands Arts,accepted','correspondence-register'),
+    unsigned:replace('Countersigned by both households','Awaiting countersignature')
+  };
+  assert.equal(histories.suretyChange.officer,'Inez Park');
+  assert.equal(histories.earlierSignature.payee,'Clifftop Association');
+  assert.equal(histories.cleared.payee,'Harbourside Juniors');
+  assert.equal(histories.transfer.payee,'Docklands Arts');
+  assert.deepEqual(histories.unsigned.slips,['M1','M3','M5','M8','M11','M12']);
+  const results={};
+  for(const [name,other] of Object.entries(histories)) {
+    const world=h=>({assignments:h.assignments,mandates:{...mandates,delegate:h.officer,payee:h.payee}});
+    const act=h=>({officer:h.officer,payee:h.payee,slips:h.slips});
+    const paired=(h,answer)=>run({...world(h),...act(answer)});
+    const own=paired(other,other);
+    assert.equal(own.score,100);
+    assert(own.pass);
+    let crossed;
+    if(name==='unsigned') {
+      assert.throws(()=>paired(other,current),/ineligible claim/);
+      assert.throws(()=>paired(current,other),/ineligible claim/);
+      crossed='claim rejected before commit in both directions';
+    } else {
+      const first=paired(current,other), second=paired(other,current);
+      assert.equal(first.score,name==='suretyChange'?60:65);
+      assert.equal(second.score,first.score);
+      assert(!first.pass && !second.pass);
+      crossed=[first.score,second.score];
+    }
+    results[name]={...act(other),matched:own.score,crossed};
+  }
+  // Changes outside the relevant cover, nominee account or acquisition date
+  // must not disturb the outcome. The final signed instruction is date-based.
+  for(const [before,after] of [['Dune signed by member 156','Dune signed by member 185'],
+      ['wharf account. Named party Hillview Care','wharf account. Named party Eastside Care'],
+      ['river account. Named party Pier Families','river account. Named party Southside Families']]) {
+    assert.deepEqual(replace(before,after),current);
+  }
+  assert.deepEqual(derive(Object.fromEntries(Object.entries(doc).reverse())),current);
+  return {type:'Development controls using agent-visible records and in-process settlement',
+    weeklyReturns:weeks.length,filings,current,results,irrelevantEdits:3,reverseOrder:true};
+}
+module.exports={check};

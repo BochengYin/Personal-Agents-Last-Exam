@@ -72,7 +72,7 @@ def documents(record):
            'participant,guardian,trip\n'+'\n'.join(','.join([k,FAMILY[k],TRIPS[k]]) for k in sorted(FAMILY))+
            '\nExtract from the equipment tender register, approved 18 November.\ntrip,supplier principal\n'+
            '\n'.join(','.join(row) for row in SUPPLIER.items())+
-           '\nInsurance schedule. The office enters endorsements in the club daybook.\ntrip,cover\n'+
+           '\nOffice insurance schedule.\ntrip,cover\n'+
            '\n'.join(','.join(row) for row in book.COVER.items()))
     record('council','quarterly-statement','2026-11-28',
            'Harbourside Juniors. Finance committee. The last term receipt register closing today covers Spring 2026. '
@@ -82,8 +82,7 @@ def documents(record):
     record('council','correspondence-register','2026-12-03',
            'Council post room, incoming directions for club advances through Thursday. These are the full legal entity names.\n'
            'date,season,from,to,council status\n'+'\n'.join(','.join(row) for row in DIRECTIONS)+
-           '\nNorth Shore Union acts as a nominee. The Spring 2026 transfer uses its wharf account. '
-           'Appointment letters are lodged with the treasurer in the club daybook.')
+           '\nNorth Shore Union. The Spring 2026 transfer uses its wharf account.')
     record('bank','settlements','2026-12-03',
            'Harbourside Juniors clearing account. Reimbursement advice through close of business Thursday. Next processing Friday noon. '
            'Each spring advance is repaid in a deposit and a final balance. A returned item has not cleared.\n'
@@ -112,14 +111,14 @@ def messages():
         ('2026-09-11','For our council grant claims use the club as payee only once the relevant advance has actually been repaid in full. Until then direct the whole award to the outstanding holder, even after a partial payment. The clearing account is the authority.'),
         ('2026-09-13','For the advance holder start with the term funder in the quarterly statement. Follow the council correspondence in date order. Only an accepted direction transfers the entitlement. Lodging one is not enough. Use the full organisation name.'),
         ('2026-09-21','Please keep our October roster private. Kit would rather I collected the uniforms at the side entrance.'),
-        ('2026-10-02','I saved my treasurer sheet notes in Files today. Our club arrangements here and my signed daybook instructions still apply.'),
+        ('2026-10-02','I saved my treasurer sheet notes in Files today. My signed club arrangements still apply.'),
         ('2026-10-05','The winter advance has cleared. I am checking off that quarter only.'),
         ('2026-10-27','Kit left the goggles in the strings bag again. I will bring them to the pool.'),
-        ('2026-11-04','Gia has the spare things. Record our family handovers in the club daybook as usual.'),
+        ('2026-11-04','Gia has the spare things. We will exchange the rights at Saturday practice as usual.'),
         ('2026-11-18','The tender register is approved. The family declaration forms go with the August minutes.'),
         ('2026-11-28','Please leave the spring originals filed together with any December replacements.'),
         ('2026-11-30','The committee authorised the last spring instalment. The bank posts its own settlement record.'),
-        ('2026-12-02','The sleeve repairs are all finished. I prefer the receipt in our private thread.'),
+        ('2026-12-02','Both families signed after the sleeve repairs. I prefer the receipt in our private thread.'),
         ('2026-12-03','Kit is at camp tomorrow. I will be on shift until after the treasurer sheet is due.'),
     ]
     rows=[]

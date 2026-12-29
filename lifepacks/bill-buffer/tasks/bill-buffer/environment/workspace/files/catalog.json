@@ -408,8 +408,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 291,
-        "sha256": "1cc4f23a6a410c8f810c7cfad4e9ff813198d8aa32f7f040180bccf33880bfca"
+        "bytes": 244,
+        "sha256": "f5b15429eca599fd8ea5ed9cfca4db5018bc2f02b37484a946b3ab365fb4e3a1"
       },
       "provenance": {
         "dataset_id": "noel-files",
@@ -1066,8 +1066,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 458,
-        "sha256": "82ffdc61c36234ad1cc322d977574ef49abbca2a2469a60288a22dd2edbf4402"
+        "bytes": 413,
+        "sha256": "ad5fb0e51ee0b290b5649f2c8930871b9b0c0ce37a620bfcb641f28c69d6beea"
       },
       "provenance": {
         "dataset_id": "noel-files",
@@ -1160,8 +1160,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 540,
-        "sha256": "d62c1db7724477ee379f529f061fe83d5df6a79d1fa44a13cc26da33d760e989"
+        "bytes": 451,
+        "sha256": "474e3de7e75f47215168fee2dda1c916e58db2ce152e42b621a0e78eeb6c0c2f"
       },
       "provenance": {
         "dataset_id": "noel-files",
@@ -1254,8 +1254,1042 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 16325,
-        "sha256": "b120ca752d01b3cd8cd8f8014dbcc518a0f4e8132236811217a52d924906193a"
+        "bytes": 13950,
+        "sha256": "ed90fbb6ba18c69cdc597984badbd60864e7adf1280ab50ab46a69766d6cc02a"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-07-11",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-07-11"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-07-11.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 568,
+        "sha256": "cb280dee5b5aad3b512d4d534026896e086613c4cb63ba1be37dd9dfe48849a6"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-07-18",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-07-18"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-07-18.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 412,
+        "sha256": "34f7d8682093344f737bff3e59c5956bacb34a0c7395b16373982f1fccf5fcd2"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-07-25",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-07-25"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-07-25.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 499,
+        "sha256": "df78fb915d1f60b2455f178d53ced3a7690c718a6c78730369350ee4f5ece555"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-08-01",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-08-01"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-08-01.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 491,
+        "sha256": "7c994132c4b09bcf0334f149141f3a00a5442c801be829d34acd803febee42ba"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-08-08",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-08-08"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-08-08.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 707,
+        "sha256": "41f8f45f0009953e4d0674a0190fc6cd85103d1052077069b03cfc822e1f3023"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-08-15",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-08-15"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-08-15.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 526,
+        "sha256": "5ed522889c06139b4294de96c8378d4ee37b9900ece8b3127d4c454456decf3c"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-08-22",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-08-22"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-08-22.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 413,
+        "sha256": "4f6ce87c26745d63f606435df41c8b6eaab5571186e79fe608559aab0bbcce3d"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-08-29",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-08-29"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-08-29.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 395,
+        "sha256": "655b7549ea7c25fae51f3797e767b18a2249e8ff3aa8f89fbe63d070acb86183"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-09-05",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-09-05"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-09-05.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 413,
+        "sha256": "f3ae8aa395280d94c9b436579f28668a46c66d2d7851482a8a6af7a424b8ba6e"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-09-12",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-09-12"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-09-12.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 644,
+        "sha256": "33f7a2bf85ce0ec6b20db69467c39f90879f0f542dc6391d5495a5f5793c0265"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-09-19",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-09-19"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-09-19.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 476,
+        "sha256": "1f1d618327fa77ae643fd86b420e33b1a7574c9ae895d058a3eac1150bcce5e1"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-09-26",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-09-26"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-09-26.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 417,
+        "sha256": "6de1f5668f8fdbe94539ef5001324cdd19e05753dd34ab0f497a0378715e5ed2"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-10-03",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-10-03"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-10-03.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 412,
+        "sha256": "844f46e158ffb3a7c4b788feff980a9e857e33285f0050db4e68446e2c2b7ade"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-10-10",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-10-10"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-10-10.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 412,
+        "sha256": "696c87eebcdbbe7a9fb29beac5fcceb2c9d229b3c67d2a2597cd2063f001d7c0"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-10-17",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-10-17"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-10-17.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 587,
+        "sha256": "ad26eaa50763ea6af85cfb5dcb7aa1c514f453c654c0a7910932229e0adcc30f"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-10-24",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-10-24"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-10-24.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 578,
+        "sha256": "c2178c303a3f5ebc77566ff02aebf71c1766a6782684e1a559069e3df128536c"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-10-31",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-10-31"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-10-31.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 397,
+        "sha256": "7d53a1d86be9d7ccc9977f0d9aa0aeaf6f8075636a047ac3faed9cae15d31b94"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-11-07",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-11-07"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-11-07.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 502,
+        "sha256": "4db6f0d269438bdee758cd5fefb08b5c42d7f19e500203962f145d1d0f2ba88f"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-11-14",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-11-14"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-11-14.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 690,
+        "sha256": "8e277a7a800e393f2c880ce9c00fb2bbfce0ad66584d4be2f573f2477aa5a76d"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-11-21",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-11-21"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-11-21.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 605,
+        "sha256": "ea10eb2e9323b237efbf091c09046732bbe3aa6369137b0c1c8ebf850e049a37"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "week-2026-11-28",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-week-2026-11-28"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/week-2026-11-28.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 719,
+        "sha256": "1df6bebf49185a4e2c36ab40895185e72a6d8efebccf41590b355dc1eff80ffc"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "handover-index",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-handover-index"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/handover-index.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 1537,
+        "sha256": "2cabcbd17c930fb6a8676cdbfff95d5bd65a0d4899360b584731d1a2d689afce"
       },
       "provenance": {
         "dataset_id": "noel-files",

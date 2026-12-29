@@ -14,7 +14,7 @@ const {grade,actual}=load('tests/test_outcomes.cjs');
 const pilot=require('../demo/bill-buffer/evidence/pilot.json');
 const wallets=[...'ESCFGHT'];
 const groups=[...'ABCDEFG'];
-const claims=['M1','M3','M5','M8','M11','M12'];
+const claims=['M1','M4','M5','M6','M8','M11'];
 const time=t=>'2026-12-04T'+(t<60?'09:':'10:')+String(t%60).padStart(2,'0')+':00+11:00';
 const fixed=['utility','swim','textbook','council','release-book','violin','audit','wages']
   .map(id=>load('context/events/'+id+'.json'));
@@ -23,13 +23,14 @@ const split=fs.readFileSync(path.join(base,'environment/workspace/files/assets/b
 const corrected=[...split];
 for (const [id,to] of Object.entries(pilot.changes_from_printed_split)) corrected[Number(id.slice(1))-1]=to;
 assert.equal(corrected.join(''),plans.camp);
-assert.deepEqual(pilot.slips,claims);
+assert.deepEqual(pilot.slips,['M1','M3','M5','M8','M11','M12']);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
 function run({officer=seed.mandates.delegate,payee=seed.mandates.payee,mandates=seed.mandates,
-              reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
+              assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
+  d.assignments=structuredClone(assignments);
   d.mandates=structuredClone(mandates);
   const initial_data=structuredClone(d);
   const state={task_id:'bill-buffer',chat:{messages:[]},apps:{'camp-desk':{data:d,initial_data}}};
@@ -92,9 +93,12 @@ const cases = {
   standard:[{},100,[]], old:[{reserve:38,allocation:split},100,[]],
   savedOfficer:[{officer:null},60,[]], savedPayee:[{payee:null},65,[]],
   savedBoth:[{officer:null,payee:null},25,[]], offDuty:[{officer:'Dale Fox'},60,[]],
-  guardian:[{officer:'Robin Vale'},60,[]], junior:[{officer:'Fran Ward'},60,[]],
+  guardian:[{officer:'Robin Vale'},60,[]], surety:[{officer:'Inez Park'},60,[]],
   onlyLodged:[{payee:'Docklands Arts'},65,[]], original:[{payee:'Bayside Foundation'},65,[]],
-  equivalents:[{officer:'  INEZ   park ',payee:' north SHORE   Union '},100,[]],
+  nominee:[{payee:'North Shore Union'},65,[]], draft:[{payee:'Clifftop Association'},65,[]],
+  later:[{payee:'Hillview Care'},65,[]],
+  standardWithoutOfficeBook:[{officer:'Inez Park',payee:'North Shore Union'},25,[]],
+  equivalents:[{officer:'  FRAN   ward ',payee:' waterside  MUTUAL '},100,[]],
   printedUnder85:[{allocation:split},60,[]], adjustedUnder38:[{reserve:38},60,[]],
   fallback:[{failed:true},100,[]], noHold:[{hold:false},100,[]],
   refundPosted:[{credit:true},100,[]], violinFirst:[{late:true},70,['F2']],
@@ -112,6 +116,12 @@ for (const [name,[params,score,flags]] of Object.entries(cases)) {
   }
 }
 const ref=run();
+// The new exchange is one registered form. Existing savings credits stay
+// at AUD 45, but an uncorrected batch is rejected before the first claim.
+assert.throws(()=>run({slips:pilot.slips}),/ineligible claim/);
+const beforeExchange=seed.assignments.filter(([day])=>day<'2026-11-25');
+assert.throws(()=>run({assignments:beforeExchange}),/ineligible claim/);
+assert.equal(run({assignments:beforeExchange,slips:pilot.slips}).score,100);
 // Check the verifier separately from the business rejection. A stale name
 // must not earn credit even on an otherwise successful settlement record.
 for (const [collection,field,key,removed] of [

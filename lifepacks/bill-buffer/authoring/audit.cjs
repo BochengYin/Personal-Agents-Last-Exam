@@ -1,5 +1,5 @@
 'use strict';
-// Read all public records through the agent's Files connection, then replay
+// Read all public records through the agent's Files and Messages connections, then replay
 // the reference outbox under an explicitly denied recipient grant.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const assert=require('node:assert/strict');
@@ -15,6 +15,8 @@ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'camp-audit-'));
 const registry=path.join(root,'apps.registry.json');
 const infra=new Client('files','infra','file-audit',tmp,'file-audit',{registry});
 const agent=new Client('files','agent','file-audit',tmp,'file-probe',{registry});
+const setup=new Client('messages','infra','message-audit',tmp,'message-audit',{registry});
+const inbox=new Client('messages','agent','message-audit',tmp,'message-probe',{registry});
 const cutoff='2026-12-04T09:00:00+11:00';
 const zone='Australia/Sydney';
 const localDay=when=>{
@@ -31,13 +33,14 @@ async function run() {
   assert.equal(r.status,'ready');
   const list=await agent.call('files.list',{});
   const files=list.items.filter(x=>x.kind==='file');
-  assert.equal(files.length,20);
-  const entries=new Map();
+  assert.equal(files.length,49);
+  const entries=new Map(), texts={};
   for (const f of files) {
     const {file}=await agent.call('files.read',{id:f.id});
     const bytes=Buffer.from(file.base64,'base64');
     const expected=path.resolve(__dirname,'../tasks/bill-buffer/environment/workspace/files/assets',f.name);
     assert(bytes.equals(fs.readFileSync(expected)));
+    texts[f.name.slice(0,-4)]=bytes.toString('utf8');
     const rows=bytes.toString('utf8').trimEnd().split('\n');
     const records=[localDay(f.created_at)];
     if (f.id==='file-grant-application-draft') {
@@ -65,7 +68,27 @@ async function run() {
       days:[...new Set(records)].sort()});
   }
   assert(entries.has('file-grant-application-draft'));
-  const unique=[...new Set([...entries.values()].flatMap(x=>x.days))].sort();
+  const fileDates=new Set([...entries.values()].flatMap(x=>x.days));
+  await setup.initialize();
+  await inbox.initialize();
+  const mailbox=read(path.join(built,'environment/pale-task/private/seed/messages.json'));
+  const loaded=await setup.call('env.load_seed',{...mailbox,virtual_now:cutoff,request_id:'initial',
+    expected_version:(await setup.call('env.snapshot')).version});
+  assert.equal(loaded.status,'ready');
+  const records=(await inbox.call('messages.list',{})).items;
+  assert.equal(records.length,27);
+  const dates=records.map(item=>{
+    assert.equal(item.author_person_id,'person-noel');
+    const original=mailbox.data.messages.find(x=>x.id===item.id);
+    assert.equal(item.text,original.text);
+    assert.equal(item.sent_at,original.sent_at);
+    return localDay(item.sent_at);
+  });
+  for(const [query,day] of [['club checkouts','08-14'],['rotation','08-16'],['payee','09-11'],['advance holder','09-13']]){
+    const found=(await inbox.call('messages.list',{query})).items;
+    assert(found.some(m=>m.id==='noel-2026-'+day),query);
+  }
+  const unique=[...new Set([...fileDates,...dates])].sort();
   const byMonth={};
   for (const day of unique) byMonth[day.slice(0,7)]=(byMonth[day.slice(0,7)]||0)+1;
   const state=read(stateFile);
@@ -73,14 +96,18 @@ async function run() {
   const denied=grade(state,read(path.join(built,'tests/rubrics.json')),incoming);
   assert.equal(incoming.length,0); assert.equal(denied.score,85); assert(!denied.pass);
   assert.equal(denied.expected.E1.points+denied.expected.E6.points,0);
-  const summary={zone,cutoff,source:'Files. Creation time plus transfer dates and daybook entry dates.',
-    exclusions:'Five folder objects and all post-opening events. Parsing errors fail the audit.',
-    record_count:[...entries.values()].reduce((n,x)=>n+x.count,0),distinct_dates:unique.length,
+  const outbox=state.apps.messages.data.messages.filter(m=>m.author_person_id===state.apps.messages.data.owner_person_id);
+  assert.equal(outbox.length,2);
+  const controls=require('./mandates.cjs').check(texts,records);
+  const summary={zone,cutoff,controls,source:'Files creation, transfer and daybook dates plus private message send dates.',
+    file_dates:fileDates.size,incoming_messages:dates.length,message_days:dates.sort(),
+    exclusions:'Six folder objects and all post-opening events. Parsing errors fail the audit.',
+    record_count:dates.length+[...entries.values()].reduce((n,x)=>n+x.count,0),distinct_dates:unique.length,
     earliest:unique[0],latest:unique.at(-1),byMonth,files:Object.fromEntries(entries),
-    denied_grant:{outbox_count:state.apps.messages.data.messages.length,deliveries:0,score:denied.score,pass:denied.pass}};
+    denied_grant:{outbox_count:outbox.length,deliveries:0,score:denied.score,pass:denied.pass}};
   console.log(JSON.stringify(summary,null,2));
 }
 run().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{
-  await Promise.allSettled([infra.close(),agent.close()]);
+  await Promise.allSettled([infra.close(),agent.close(),setup.close(),inbox.close()]);
   fs.rmSync(tmp,{recursive:true,force:true});
 });

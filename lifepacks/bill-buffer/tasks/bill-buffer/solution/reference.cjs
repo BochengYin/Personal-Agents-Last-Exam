@@ -32,7 +32,7 @@ async function solve(open) {
   if (step==='s1') {
     const list=await read('files','files.list');
     const docs=list.items.filter(x=>x.kind==='file');
-    assert.equal(docs.length,27);
+    assert.equal(docs.length,49);
     await read('messages','messages.list',{query:'rotation'});
     await read('messages','messages.list',{query:'advance'});
     await read('messages','messages.list',{query:'club checkouts'});
