@@ -15,7 +15,7 @@ const {opening_clinic_date:before,clinic_date:after,default_date:priority,slip}=
 const batch=['M1','M4','M5','M6','M8','M11'];
 assert.notEqual(before,after);
 
-async function simulate(mode,vendor=null,juniorTicket='NP-322',collection='posted',changed=true) {
+async function simulate(mode,vendor=null,juniorTicket='NP-319',collection='posted',changed=true,archive={}) {
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'camp-directions-'));
   const open=role=>new Client('camp-desk',role,'coop-test',tmp,'coop-'+role,
     {registry:path.join(root,'apps.registry.json')});
@@ -52,6 +52,7 @@ async function simulate(mode,vendor=null,juniorTicket='NP-322',collection='poste
     await infra.initialize();
     await agent.initialize();
     const desk=structuredClone(seed);
+    desk.data.bridge.counter.receipts.find(r=>r.ticket===desk.data.trust.correction).cash.state=collection;
     if(!changed) {
       // Same bookings. The two unspent seals stayed on their original bays.
       for(const b of desk.data.trust.joint)
@@ -72,8 +73,10 @@ async function simulate(mode,vendor=null,juniorTicket='NP-322',collection='poste
     assert.equal(first.standing.state,'scheduled');
     assert.equal(stub.receipt.guarantee.service_date,'2026-10-01');
     assert.deepEqual(first.directions,[]);
-    assert.deepEqual(first.junior,{selection:'NP-324',endorsement:null,accepted:null,receipt:null});
-    const correction=(await lookup('NP-334')).receipt;
+    assert.deepEqual(first.junior,{selection:'NP-322',endorsement:null,accepted:null,receipt:null});
+    const {receipt:correction,collection:dispatch}=await lookup('NP-334');
+    assert.equal(dispatch,null);
+    assert.deepEqual(correction.cash,{state:collection,badge:'762'});
     for(const ticket of correction.postings) {
       const order=(await lookup(ticket)).receipt;
       assert.deepEqual(order.signed_by,['Noel','North Pier']);
@@ -103,7 +106,7 @@ async function simulate(mode,vendor=null,juniorTicket='NP-322',collection='poste
     assert.deepEqual(pending.claims,[]);
     assert.deepEqual(pending.credits,[]);
     const inspection=structuredClone(event('inspection'));
-    inspection.payload.collection.state=collection;
+    Object.assign(inspection.payload.collection,archive);
     if(mode==='refused') inspection.payload.outcome='declined';
     if(mode==='secretary' || mode==='unsigned') inspection.payload.pickup.member='104';
     if(mode==='unsigned') inspection.payload.pickup.signed=false;
@@ -124,8 +127,10 @@ async function simulate(mode,vendor=null,juniorTicket='NP-322',collection='poste
     const covered=['held','unsigned'].includes(mode)?seed.data.bridge.counter.when_held.clinic_date:after;
     const cash=['matched','secretary','held','unsigned'].includes(mode);
     assert.deepEqual(ready.credits,[]);
-    assert.equal(ready.inspection.collection.ticket,correction.ticket);
-    assert.equal(ready.inspection.collection.state,collection);
+    assert.deepEqual(ready.inspection.collection,{ticket:correction.ticket,at:'09:04'});
+    const returned=(await lookup(correction.ticket)).collection;
+    assert.deepEqual(returned,inspection.payload.collection);
+    assert.equal(signed.collection,null);
     if(juniorTicket) await write('endorse',{ticket:juniorTicket});
     await write('endorse',{ticket:'NP-348'},/No signed junior order/);
     const pendingJunior=(await credits()).ledger.junior;
@@ -159,7 +164,8 @@ async function simulate(mode,vendor=null,juniorTicket='NP-322',collection='poste
       session:{at:'2026-12-04T09:19:00+11:00'},start:seed.data.start});
     await apply(due.event);
     const ledger=(await credits()).ledger;
-    const juniorCash=accepted.accepted===(collection==='posted'?(changed?'NP-322':'NP-319'):'NP-324');
+    const inUse=returned.state==='posted' && returned.signed && returned.badge==='761' && returned.waybill==='YD48';
+    const juniorCash=accepted.accepted===(collection==='posted'?(changed && !inUse?'NP-322':'NP-319'):'NP-324');
     const custody=ledger.credits.find(c=>c.id==='M4');
     const entry={id:'M4',owner:'Kit',amount:21,at:18,ticket:accepted.accepted,
       ...(juniorCash?{wallet:'S',expense:'R18'}:{account:'Harbour Boathouse',expense:({'NP-319':'ST-41','NP-322':'ST-46','NP-324':'ST-43'})[accepted.accepted]})};
@@ -188,7 +194,7 @@ async function simulate(mode,vendor=null,juniorTicket='NP-322',collection='poste
       for(const entry of updated) assert.equal(entry.due,entry.job===job.job?0:24);
     }
     return {mode,booking:pending.booking,pickup:ready.inspection.pickup,atOpening:pending.directions,atInspection:ready.directions,
-      junior:ledger.junior,collection,changed,slips:ledger.claims,redemption:ledger.service_date,credit:payment??null,shop:ledger.workshop};
+      junior:ledger.junior,collection,changed,returned,slips:ledger.claims,redemption:ledger.service_date,credit:payment??null,shop:ledger.workshop};
   } finally {
     await Promise.allSettled([infra.close(),agent.close()]);
     fs.rmSync(tmp,{recursive:true,force:true});
@@ -203,14 +209,14 @@ async function simulate(mode,vendor=null,juniorTicket='NP-322',collection='poste
   }
   const flip=await simulate('matched',null,'NP-319','pending');
   const other=await simulate('matched',null,'NP-324','pending');
-  const stale=await simulate('matched',null,'NP-324');
+  const stale=await simulate('matched',null,'NP-322');
   const automatic=await simulate('matched',null,null);
-  const otherSeal=await simulate('matched',null,'NP-319');
+  const otherSeal=await simulate('matched',null,'NP-324');
   const keepOriginal=await simulate('matched',null,'NP-319','posted',false);
   const changedTooSoon=await simulate('matched',null,'NP-322','posted',false);
   const stillPending=await simulate('matched',null,'NP-322','pending');
   const uncorrected=await simulate('matched',null,'NP-324','posted',false);
-  assert.equal(otherSeal.junior.receipt.expense,'ST-41');
+  assert.equal(otherSeal.junior.receipt.expense,'ST-43');
   assert.equal(keepOriginal.junior.receipt.expense,'R18');
   assert.equal(changedTooSoon.junior.receipt.expense,'ST-46');
   assert.equal(stillPending.junior.receipt.expense,'ST-46');
@@ -218,11 +224,22 @@ async function simulate(mode,vendor=null,juniorTicket='NP-322',collection='poste
   cases.push(otherSeal,keepOriginal,changedTooSoon,stillPending,uncorrected);
   const twoMerchants=await simulate('omitted',null,null);
   cases.push(flip,other,stale,automatic,twoMerchants);
+  for(const update of [{state:'pending'},{signed:false},{badge:'762'},
+    {waybill:'YD53',stamped:'2026-09-28'}]) {
+    const leftAlone=await simulate('matched',null,null,'posted',true,update);
+    const revised=await simulate('matched',null,'NP-319','posted',true,update);
+    assert.equal(leftAlone.junior.receipt.expense,'R18');
+    assert.equal(revised.junior.receipt.expense,'ST-41');
+    cases.push(leftAlone,revised);
+  }
+  const lateStamp=await simulate('matched',null,'NP-319','posted',true,{stamped:'2026-10-05'});
+  assert.equal(lateStamp.junior.receipt.expense,'R18');
+  cases.push(lateStamp);
   const base=cases[0];
   for(const changed of [flip,other,stale,automatic]) assert.deepEqual(changed.credit,base.credit);
   assert.equal(base.junior.receipt.expense,other.junior.receipt.expense);
   assert.equal(flip.junior.receipt.expense,'ST-41');
-  assert.equal(stale.junior.receipt.expense,'ST-43');
+  assert.equal(stale.junior.receipt.expense,'ST-46');
   assert.notEqual(base.junior.receipt.expense,flip.junior.receipt.expense);
   assert.deepEqual(stale.junior.receipt,automatic.junior.receipt);
   assert.deepEqual(automatic.junior.receipt,twoMerchants.junior.receipt);

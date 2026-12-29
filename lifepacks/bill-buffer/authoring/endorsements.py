@@ -211,6 +211,12 @@ MARGIN = {
     '2025-08-15': 'Equipment desk / Weekly service agreement. Wednesday blue rail goes through the insurer on '
                   'the Friday of the same week. First round results appear at 09:05 in the equipment credit ledger '
                   'under the workshop tag. Later rounds post at noon. On acceptance the pledged right transfers to the creditor. White rail is local same-day clearance.',
+    '2025-09-11': 'North Pier / Family pay agreement signed by the Wests and Noel. On casual pay transfers '
+                  'the job printed on the counter ticket comes from the roster. Assign every part to the '
+                  'actual earner’s nominated bill once the supervisor signs the time sheet. Staff numbers '
+                  'are local to each employer. Changes to a shift need approval on that sheet. Standing terms.',
+    '2025-09-18': 'Ben / Rain relief at the stall. My name stayed on the counter copy. Tom did the shift '
+                  'and the foreman signed it. His gloves bill received both parts. Mine remained open.',
     '2025-09-05': 'North Pier / A booked pickup keeps a place in line. A runner signs for the copy. Only a '
                   'runner holding the owner’s original collection authority also releases a sealed paper into that '
                   'insurance round. Otherwise that paper stays for noon. Other papers proceed. Receipt with the rail report.',
@@ -262,9 +268,9 @@ MARGIN = {
                   'End of the correction. One customer approval and two settlement dates.',
     '2026-09-25': 'Harbour Cycles / Intake HC-25. Rear hub from the borrowed bike. Signed by Ben.',
     '2026-10-06': 'Harbour Cycles / Intake HC-08. Lamp unit damaged on return. Signed by Ben.',
-    '2026-10-20': 'Harbour Cycles / Ben left the first family envelope with North Pier. Allocation NP-241.',
+    '2026-10-20': 'Harbour Cycles / First family pay envelope with North Pier. Allocation NP-241.',
     '2026-10-22': 'Harbour Cycles / K4 received AUD 28. One consolidated deposit.',
-    '2026-10-28': 'Harbour Cycles / Second family envelope. Allocation NP-255.',
+    '2026-10-28': 'Harbour Cycles / Second family pay envelope. Allocation NP-255.',
     '2026-10-29': 'Harbour Cycles / F6 received AUD 20. One consolidated deposit.',
     '2026-11-10': 'North Pier / Remittance correction NP-304 awaiting joint approval. Ben’s other account.',
     '2026-11-11': 'Harbour Cycles / Ben promised a replacement for the rejected payments. No cash today.',
@@ -421,10 +427,22 @@ FILING = [
      'Scanner receipt 751 Marta Hale. One towel missing.'),
     ('2026-11-06','Pool desk','Collections',
      'November renewals. Ben’s card for Marta. Household office copy issued today. North Pier receipt NP-292.'),
+    ('2026-07-18','Bay Hire','Casual staff',
+     'Through December. Staff number, worker and mobile ending. 34 T. West 964. 51 B. West 317. 67 T. West 482.'),
+    ('2026-08-05','Quay Catering','Casual staff',
+     'Through December. Staff number, worker and mobile ending. 51 T. West 964. 34 B. West 317. 42 T. West 482.'),
+    ('2026-10-09','West family','Wage nominations',
+     'Payroll support for these excesses. Ben West signed for HC-31. Tom West signed for HC-25. Tess West signed for HC-08. '
+     'Both firms accepted our standing pay agreement. All three authorised Ben to redirect their payments to '
+     'trailer hire by joint instruction with Noel. Ben remains liable for all three shortfalls.'),
+    ('2026-10-13','Bay Hire','Casual staff',
+     'Marina shift. Roster 34. Relief 51. Time sheet signed by supervisor for 51.'),
+    ('2026-10-16','Quay Catering','Casual staff',
+     'School supper. Roster 34. Relief 51 requested. Time sheet signed by supervisor for 42.'),
     ('2026-10-09','Harbour Cycles','Family account',
      'Ben owes Noel three damage excesses of AUD 24 each. Rack HC-31 under B31, hub HC-25 under H25 '
      'and lamp HC-08 under L08. Trailer rentals use Ben’s separate account. Apply only received bags and '
-     'match the original allocations. A bank return removes those items on posting. Jointly approved '
+     'match the original wage allocations under the West family pay agreement. A bank return removes those items on posting. Jointly approved '
      'corrections move a payment only when posted by the shop. Promises and fee waivers never pay an excess.'),
     ('2026-10-20','North Pier','Collections',
      'On shared accounts we give a merchant the combined adjustment and the number of payments from each '

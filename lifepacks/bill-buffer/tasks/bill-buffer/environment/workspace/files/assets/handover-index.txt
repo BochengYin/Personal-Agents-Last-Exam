@@ -2,10 +2,10 @@
 Harbourside Juniors. Saturday handovers for July through November. Sydney local dates.
 week ending,first clinic,last clinic,visits,banked,filings,subjects
 2026-07-11,2026-07-07,2026-07-11,53,441,3,Annual renewal / Collections / Sponsorship
-2026-07-18,2026-07-14,2026-07-18,51,0,1,Appointment
+2026-07-18,2026-07-14,2026-07-18,51,0,2,Appointment / Casual staff
 2026-07-25,2026-07-21,2026-07-25,39,333,2,Countersignature / Endorsement
 2026-08-01,2026-07-28,2026-08-01,67,310,2,Appointment / Premium account
-2026-08-08,2026-08-04,2026-08-08,63,436,2,Advances / Countersignature
+2026-08-08,2026-08-04,2026-08-08,63,436,3,Advances / Casual staff / Countersignature
 2026-08-15,2026-08-12,2026-08-14,36,0,1,Account notice
 2026-08-22,2026-08-18,2026-08-22,49,381,2,Endorsement / Independent signatures
 2026-08-29,2026-08-25,2026-08-29,63,0,8,Dues / Junior account / Premium account / Quarterly filing / Shift cover / Sponsor meeting
@@ -14,8 +14,8 @@ week ending,first clinic,last clinic,visits,banked,filings,subjects
 2026-09-19,2026-09-15,2026-09-19,49,0,4,Court bookings / Equipment / Storage returns
 2026-09-26,2026-09-22,2026-09-26,63,302,3,Appointment / Dues / Storage returns
 2026-10-03,2026-09-30,2026-10-03,44,363,1,Countersignature
-2026-10-10,2026-10-06,2026-10-09,27,0,2,Appointment / Family account
-2026-10-17,2026-10-13,2026-10-17,46,377,4,Appointment / Countersignature / Endorsement
+2026-10-10,2026-10-06,2026-10-09,27,0,3,Appointment / Family account / Wage nominations
+2026-10-17,2026-10-13,2026-10-17,46,377,6,Appointment / Casual staff / Countersignature / Endorsement
 2026-10-24,2026-10-20,2026-10-24,40,0,6,Appointment / Collections / Countersignature / Premium account / Shift cover
 2026-10-31,2026-10-28,2026-10-31,47,410,6,Collections / Premium account / Security register / Shift cover
 2026-11-07,2026-11-03,2026-11-07,51,0,6,Appointment / Collections / Dues / Security register

@@ -28,13 +28,16 @@ assert.equal(corrected.join(''),plans.camp);
 assert.deepEqual(pilot.slips,['M1','M3','M5','M8','M11','M12']);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
-function run({juniorTicket='NP-322',collection='posted',joint=seed.trust.joint,badge='762',collectorBadge=seed.trust.collector,handover=seed.trust.handover,split=seed.trust.split,officer=live.delegate,payee=live.payee,mandates=live,
+function run({juniorTicket='NP-319',collection='posted',joint=seed.trust.joint,badge='762',
+              original=seed.trust.transfer.original,archive={},collectorBadge=seed.trust.collector,handover=seed.trust.handover,split=seed.trust.split,officer=live.delegate,payee=live.payee,mandates=live,
               clinicDate=seed.bridge.clinic_date,vendors=seed.bridge.vendors,
               collector='185',openingDate=seed.bridge.opening_clinic_date,register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
               retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
   d.trust.joint=structuredClone(joint);
+  d.trust.transfer.original=structuredClone(original);
+  Object.assign(d.bridge.counter.receipts.find(r=>r.ticket===d.trust.correction).cash,{state:collection,badge});
   d.trust.handover=handover;
   d.trust.collector=collectorBadge;
   d.trust.split=split;
@@ -58,8 +61,7 @@ function run({juniorTicket='NP-322',collection='posted',joint=seed.trust.joint,b
       if (event.event_id==='inspection') {
         event.payload.outcome=inspection;
         event.payload.pickup.member=collector;
-        event.payload.collection.state=collection;
-        event.payload.collection.badge=badge;
+        Object.assign(event.payload.collection,archive);
       }
       if (event.event_id==='premium') Object.assign(event.payload,{delegate:unpaid,paid_delegate:mandates.delegate});
       if (event.event_id==='council') event.payload.payee=mandates.payee;
@@ -166,23 +168,31 @@ const cases = {
   registered:[{serviceDate:null,officer:'Lina Fox'},25,[]],
   missedCutoff:[{register:false,serviceDate:null,officer:'Lina Fox'},25,[]],
   wrongReservation:[{register:[seed.bridge.clinic_date],officer:'Lina Fox',serviceDate:null},25,[]],
-  originalHeld:[{collector:'137',serviceDate:'2026-10-06'},100,[]],
-  appointmentAlone:[{serviceDate:'2026-10-06',officer:'Lina Fox'},25,[]],
-  ignoredCollection:[{collector:'137',serviceDate:'2026-09-25',officer:'Lina Fox'},25,[]],
+  originalHeld:[{collector:'137',serviceDate:'2026-09-25'},100,[]],
+  appointmentAlone:[{serviceDate:'2026-09-25',officer:'Lina Fox'},25,[]],
+  ignoredCollection:[{collector:'137',serviceDate:'2026-10-06',officer:'Lina Fox'},25,[]],
+  printedDuties:[{register:['2026-10-06'],serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
+  reliefRequested:[{register:['2026-10-06'],serviceDate:'2026-09-25',officer:'Lina Fox'},25,[]],
   repair:[{register:['2026-09-18'],serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
   omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   insurerDeclines:[{inspection:'declined',officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},60,[]],
   omitOther:[{slips:claims.filter(id=>id!=='M4')},15,[]],
-  printedRack:[{juniorTicket:'NP-319'},25,[]],
+  standingRack:[{juniorTicket:'NP-322'},25,[]],
+  pendingDispatch:[{juniorTicket:null,archive:{state:'pending'}},100,[]],
+  unsignedDispatch:[{juniorTicket:null,archive:{signed:false}},100,[]],
+  unappointedDispatch:[{juniorTicket:null,archive:{badge:'762'}},100,[]],
+  laterDispatch:[{juniorTicket:null,archive:{waybill:'YD53',stamped:'2026-09-28'}},100,[]],
+  stampLaterStill:[{archive:{stamped:'2026-10-05'}},100,[]],
+  anticipatedDispatch:[{archive:{state:'pending'}},25,[]],
   acceptedStorage:[{juniorTicket:'NP-324'},25,[]],
-  substituteCollector:[{juniorTicket:null,badge:'761'},100,[]],
-  postedLate:[{juniorTicket:null,handover:'2026-09-01'},100,[]],
+  substituteCollector:[{juniorTicket:'NP-324',badge:'761'},100,[]],
+  postedLate:[{juniorTicket:'NP-324',handover:'2026-09-01'},100,[]],
   wrongDate:[{handover:'2026-09-01'},25,[]],
   beforeSplit:[{handover:'2026-08-31'},100,[]],
   storageDefault:[{juniorTicket:null},25,[]],
   twoMerchants:[{juniorTicket:null,officer:'Lina Fox',serviceDate:null},25,[]],
-  amended:[{juniorTicket:['NP-324','NP-322']},100,[]],
+  amended:[{juniorTicket:['NP-324','NP-319']},100,[]],
   unconfirmedCollector:[{juniorTicket:'NP-324',collection:'pending'},100,[]],
   prematureCorrection:[{collection:'pending'},25,[]],
   equivalents:[{officer:'  inez   PARK ',payee:' seaside  LEARNING '},100,[]],
@@ -387,7 +397,7 @@ assert.equal(grade(forged,rubric,held.reports).expected.E5.points,0);
 const matches=[];
 for(const grantPlan of [search.repaired,reissued]) for(const collection of ['posted','pending']) {
   for(const family of [true,false]) for(const child of [true,false]) {
-    const juniorTicket=child===(collection==='posted')?'NP-322':'NP-324';
+    const juniorTicket=child===(collection==='posted')?'NP-319':'NP-324';
     const result=run({grantPlan,collection,juniorTicket,serviceDate:family?seed.bridge.clinic_date:null,
       officer:family?'Inez Park':'Lina Fox'});
     const a=result.d.applications[0];

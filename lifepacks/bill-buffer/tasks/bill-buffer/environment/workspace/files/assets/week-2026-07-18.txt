@@ -4,3 +4,4 @@ Till AUD 300 opening + 394 receipts - 142 expenses - 0 banked = 552 close.
 Clinic sheets 2026-07-14 to 2026-07-18. 51 visits. Other accounts excluded from the till.
 filed / source / subject / entry
 2026-07-16 / North Shore Union / Appointment / wharf account. Named party Pier Families. Presented by Morgan Lee.
+2026-07-18 / Bay Hire / Casual staff / Through December. Staff number, worker and mobile ending. 34 T. West 964. 51 B. West 317. 67 T. West 482.

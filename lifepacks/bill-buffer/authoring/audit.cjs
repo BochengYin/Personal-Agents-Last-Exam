@@ -163,7 +163,8 @@ async function run() {
     while(tickets.length) {
       const ticket=tickets.shift();
       if(stubs[ticket]) continue;
-      const {receipt,pickup}=await credits({ticket});
+      const {receipt,pickup,collection}=await credits({ticket});
+      assert.equal(collection,null);
       assert.equal(pickup,null);
       assert.equal(receipt.ticket,ticket);
       stubs[ticket]=receipt;
@@ -171,6 +172,7 @@ async function run() {
     }
     assert.equal(Object.keys(stubs).length,15);
     texts.receipts=stubs;
+    texts.standing=current.junior.selection;
   } finally {
     await Promise.allSettled([desk.close(),setupDesk.close()]);
   }

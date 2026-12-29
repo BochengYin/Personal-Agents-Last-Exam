@@ -34,7 +34,7 @@
     "slip": "M6",
     "creditor": "Noel",
     "pledged": true,
-    "clinic_date": "2026-09-25",
+    "clinic_date": "2026-10-06",
     "default_date": "2026-09-18",
     "vendors": [
       {
@@ -45,21 +45,21 @@
         "due": 24
       },
       {
-        "before": "2026-09-25",
-        "after": "2026-10-06",
+        "before": "2026-10-01",
+        "after": "2026-10-01",
         "account": "Harbour Cycles",
         "job": "HC-25",
         "due": 24
       },
       {
-        "before": "2026-10-01",
-        "after": "2026-10-01",
+        "before": "2026-10-06",
+        "after": "2026-09-25",
         "account": "Harbour Cycles",
         "job": "HC-08",
         "due": 24
       }
     ],
-    "opening_clinic_date": "2026-10-06",
+    "opening_clinic_date": "2026-09-25",
     "counter": {
       "booking": {
         "branch": "North Pier",
@@ -79,22 +79,30 @@
           "lines": [
             {
               "item": "P2",
-              "job": "HC-31",
+              "job": "HC-25",
+              "employer": "Bay Hire",
+              "shift": "2026-10-13",
               "AUD": 5
             },
             {
               "item": "K5",
-              "job": "HC-25",
+              "job": "HC-31",
+              "employer": "Quay Catering",
+              "shift": "2026-10-16",
               "AUD": 8
             },
             {
               "item": "P7",
-              "job": "HC-25",
+              "job": "HC-31",
+              "employer": "Quay Catering",
+              "shift": "2026-10-16",
               "AUD": 3
             },
             {
               "item": "A4",
-              "job": "HC-31",
+              "job": "HC-25",
+              "employer": "Bay Hire",
+              "shift": "2026-10-13",
               "AUD": 12
             }
           ]
@@ -108,22 +116,30 @@
           "lines": [
             {
               "item": "C3",
-              "job": "HC-31",
+              "job": "HC-25",
+              "employer": "Bay Hire",
+              "shift": "2026-10-13",
               "AUD": 7
             },
             {
               "item": "F2",
-              "job": "HC-25",
+              "job": "HC-31",
+              "employer": "Quay Catering",
+              "shift": "2026-10-16",
               "AUD": 4
             },
             {
               "item": "C5",
-              "job": "HC-25",
+              "job": "HC-31",
+              "employer": "Quay Catering",
+              "shift": "2026-10-16",
               "AUD": 7
             },
             {
               "item": "R5",
-              "job": "HC-25",
+              "job": "HC-31",
+              "employer": "Quay Catering",
+              "shift": "2026-10-16",
               "AUD": 2
             }
           ]
@@ -285,7 +301,7 @@
             "state": "posted",
             "badge": "762"
           },
-          "memo": "Stores account reconciled to current handover and return records. Dispatch copies on file."
+          "memo": "C16 cash terms. Value on handover to Gia before the split. Otherwise cashier date. Yard file. YD48 for D2 on 19 September. YD53 for D6 on 26 September. Keyholder Gia used 761 both days. BH27 signed 22 September subject to prior issue. A signed dispatch to the keyholder before the exchange voids the trade on verification. Use the waybill date. Standing order stays with its invoice."
         },
         {
           "ticket": "NP-348",
@@ -306,7 +322,7 @@
         "185"
       ],
       "when_held": {
-        "clinic_date": "2026-10-06",
+        "clinic_date": "2026-09-25",
         "default_date": "2026-09-18",
         "vendors": [
           {
@@ -317,15 +333,15 @@
             "due": 24
           },
           {
-            "before": "2026-09-25",
-            "after": "2026-09-25",
+            "before": "2026-10-01",
+            "after": "2026-10-01",
             "account": "Harbour Cycles",
             "job": "HC-25",
             "due": 24
           },
           {
-            "before": "2026-10-01",
-            "after": "2026-10-01",
+            "before": "2026-10-06",
+            "after": "2026-10-06",
             "account": "Harbour Cycles",
             "job": "HC-08",
             "due": 24

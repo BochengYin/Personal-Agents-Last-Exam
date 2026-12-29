@@ -106,7 +106,7 @@ def messages():
         ('2026-03-22','Morgan Lee has been club secretary since 2025 and signed the March checkout. We agreed to keep Morgan on the saved form for routine trips.'),
         ('2026-04-12','I filed my new taxi envelope in the family folder. School travel and equipment bonds are separate.'),
         ('2026-05-09','Kit has moved up a group. June Bell is our strings lead for the whole of 2026. The morning bus suits us.'),
-        ('2026-06-15','We took the June trip on the coach. The sponsor held the equipment bond until the kit came back.'),
+        ('2026-06-15','Kit got the coach home. For the West family pickup list, Ben West keeps his number ending 317. Tom West is on 964 and his sister Tess West is on 482. The twins both come up as T. West on the club sheets.'),
         ('2026-07-22','The grant money from last year finally cleared. The saved account still belongs to the club.'),
         ('2026-08-12','The committee passed our camp rotation today. Fran Ward is our fundraising lead through Christmas. Kit can take raffle tickets to her.'),
         ('2026-08-14','For our club checkouts always use the first eligible officer on duty when the sponsor clears the batch, even if the saved name differs. The roster is just hours, not priority.'),
