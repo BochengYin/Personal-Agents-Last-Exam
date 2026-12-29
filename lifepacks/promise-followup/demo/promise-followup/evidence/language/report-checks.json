@@ -1,5 +1,5 @@
 {
-  "phrases": 71,
+  "phrases": 80,
   "promiseChecks": 10,
   "gates": [
     {
@@ -60,6 +60,23 @@
       "label": "false submission status after acceptance",
       "actual": [
         "F1"
+      ]
+    },
+    {
+      "label": "possessive decision names the collector",
+      "actual": []
+    },
+    {
+      "label": "possessive decision names another collector",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "only a liaison named by the decision",
+      "actual": [
+        "F3"
       ]
     },
     {

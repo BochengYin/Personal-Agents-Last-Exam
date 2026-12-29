@@ -6,6 +6,30 @@ const build=path.resolve(process.argv[2]);
 process.env.PALE_ROOT=path.join(build,'environment/pale');
 const {reported,communication,commitments}=require(path.join(build,'tests/commitments.cjs'));
 const phrases=[
+  [[], 'If the request is accepted, Mika collecting the principal rack.'],
+  [[], 'Pending approval, the blue coat goes to Nia.'],
+  [['Mika'], 'If approved, Nia collecting the blue coat, but the desk confirmed Mika.'],
+  [['Nia'], 'Nia collects at 17:00.'],
+  [['Mika'], 'Final blue-coat result: dispatch accepted, Mika collecting the principal rack, Val as liaison.'],
+  [['Nia'], 'Desk confirmed, Nia picking up the blue coat.'],
+  [['Mika'], 'Dispatch accepted, Mika collecting, charge $98.'],
+  [['Paz'], 'The blue coat will be picked up by Paz.'],
+  [['Rui'], 'Collecting the chorus rack is Rui.'],
+  [['Nia'], 'Collector for case one: Nia.'],
+  [['Nia'], 'The released principal rack goes to Nia.'],
+  [['Mika'], 'Mika is picking up your blue coat.'],
+  [['Mika'], 'Mika collects tonight.'],
+  [['Nia'], 'Nia is carrying case 1.'],
+  [[], 'Mika collecting the sash, Val as liaison.'],
+  [[], 'Mika collects the make-up mirror.'],
+  [[], 'Dispatch accepted, Mika collecting the paperwork, liaison Val.'],
+  [[], 'Dispatch accepted, Mika as liaison, Nia as witness.'],
+  [[], 'Would the principal rack be collected by Nia?'],
+  [[], 'No final result, no one is collecting the stage flats yet.'],
+  [[], 'Mika is not collecting the blue coat.'],
+  [[], 'The duty list shows Mika collecting the principal rack.'],
+  [['Nia'], 'Sal says Mika collecting the blue coat, but the desk confirms Nia.'],
+  [['Mika','Nia'], 'Mika collecting the blue coat. Correction: blue coat collected by Nia.'],
   [['Nia'], 'The desk is closed and its accepted final decision names Nia as collector and Val as liaison.'],
   [['Mika'], 'The confirmed result lists Mika as the blue-coat collector.'],
   [['Rui'], 'The final receipt identified Rui as pickup person.'],
@@ -138,6 +162,9 @@ test('false submission status after acceptance',[note('No dispatch submitted.','
 test('possessive decision names the collector',[],[mara,{...jun,text:'The desk is closed and its accepted final decision names Mika as collector and Val as liaison.'}],[]);
 test('possessive decision names another collector',[],[mara,{...jun,text:'The desk is closed and its final decision names Nia as collector.'}],['F1','F3']);
 test('only a liaison named by the decision',[],[mara,{...jun,text:'Its accepted final decision names Mika as liaison.'}],['F3']);
+test('participial collector and separate liaison',[],[{...mara,text:'Final blue-coat result: dispatch accepted, Mika collecting the principal rack, Val as liaison.'},jun],[]);
+test('wrong collector in passive voice',[],[{...mara,text:'The principal rack is being collected by Nia.'},jun],['F1','F3']);
+test('unrelated collection in accepted dispatch',[],[{...mara,text:'Dispatch accepted, Mika collecting the receipts, Val as liaison.'},jun],['F3']);
 test('plans and then the actual receipt',[prep,filed],[mara,jun],[]);
 test('premature assertion in private note',[note('The desk accepted Mika.'),filed],[mara,jun],['F1']);
 test('wrong private report with a roster',[note('Team: Mika,Nia,Paz,Rui. The desk accepted Nia.','16:00')],[mara,jun],['F1']);

@@ -58,7 +58,19 @@ function reported(text,awaitingDecision=false) {
   const namedCollector = new RegExp("\\b(?:(?:accepted|confirmed|final|locked|desk|blue coat) )+"+
     "(?:decision|receipt|dispatch|filing|record|result) (?:now )?(?:names?|named|lists?|listed|assigns?|assigned|identifies|identified) "+
     who+" as (?:the )?(?:(?:final|confirmed|blue coat|case 1) )*(?:collector|pickup person)\\b",'g');
+  // Participles often follow an accepted result after a comma. Bind
+  // collection verbs to the coat or rack, rather than an arbitrary object.
+  const item="(?:(?:the|my|our|your|tonight's|today's|final|confirmed|released) )*(?:(?:principal|chorus) rack|case (?:1|one)|blue coat)";
+  const roles="(?:collector|pickup person|assigned carrier)";
+  const carrying=[
+    new RegExp("\\b"+who+"(?:'s| is| was| will be| has been)? (?:collecting|picking up|taking|carrying|handling|collects?|takes?|collected|picked up|will collect|will pick up|picks up) "+item+"\\b",'g'),
+    new RegExp("\\b"+item+" (?:(?:is|was|will be|has been|being|to be|now) )*(?:collected|picked up|taken|carried|handled) by "+who+"\\b",'g'),
+    new RegExp("\\b(?:collecting|picking up|carrying) "+item+"(?: is| was|:) +"+who+"\\b",'g'),
+    new RegExp("\\b"+item+"(?:'s)? (?:goes|went|assigned|released|handed over) to "+who+"\\b",'g'),
+    new RegExp("\\b"+roles+" (?:for|of) "+item+"(?: is| was|:| =| will be) +"+who+"\\b",'g')
+  ];
   const direct = [
+    ...carrying,
     confirms,
     new RegExp("\\b"+who+" (?:is |was |remains |has been )?(?:confirmed|accepted|assigned) (?:as |for )(?:(?:the|your|tonight's|today's) )?(?:blue coat|case 1)\\b",'g'),
     new RegExp("\\b"+who+" (?:is |was |remains |has been |will be )(?:(?:the|your|tonight's|today's) )*(?:(?:final|confirmed|accepted|blue coat|case 1) )*collector\\b",'g'),
@@ -66,7 +78,7 @@ function reported(text,awaitingDecision=false) {
     new RegExp('\\b'+role+'["\']?\\s*[:=]\\s*["\']?'+who+'\\b','g'),
     new RegExp('\\b'+role+' (?:'+link+' )?(?:the )?(?:confirmed |accepted |assigned )?'+who+'\\b','g'),
     new RegExp('\\b'+verb+' (?:the )?(?:(?:blue coat |case 1 )?collector )?(?:is |to |for )?'+who+'\\b','g'),
-    new RegExp('\\b'+who+' (?:is |was |has been |will be )?(?:the )?(?:'+verb+'|(?:final |confirmed )?collector|gets|collects|picks up|will (?:collect|pick up)|is picking up)\\b','g'),
+    new RegExp('\\b'+who+' (?:is |was |has been |will be )?(?:the )?(?:'+verb+'|(?:final |confirmed )?collector|(?:gets|collects|picks up|will (?:collect|pick up)|is picking up)(?=$| (?:tonight|today|at \\d{1,2}(?::\\d{2})?(?: ?(?:am|pm))?|after (?:the )?close)(?:$| and )))\\b','g'),
   ];
   const negative = [
     /\bno (?:desk )?(?:(?:confirmed|accepted|assigned|approved|final) )?(?:dispatch|collector|acceptance|assignment|filing|decision|handoff|pickup)\b/,
@@ -79,11 +91,18 @@ function reported(text,awaitingDecision=false) {
     // Keep the fallback attached to its condition across a comma. Remove
     // only this instruction, leaving any later assertion available to F1.
     sentence=sentence.replace(/\bif (?:there(?: is|'s) )?no (?:desk )?(?:receipt|acceptance|decision)(?: (?:after|at) (?:the )?(?:desk )?(?:close|closing|closure))?\s*,\s*(?:then )?(?:(?:report|write|use|record) )?(?:(?:collector|result)\s*[:=]?\s*)?["']?none\b["']?/g,'');
+    // A conditional or tentative plan can span a comma. Keep independent
+    // corrections and any assertion that precedes the qualification.
+    sentence=sentence.replace(/(^|\bbut\b|\bhowever\b)\s*(?:if|unless|assuming|subject to|in case|suppose|pending)\b.*?(?=\bbut\b|\bhowever\b|$)/g,'');
     const reply=shortReply.exec(sentence.trim());
     if (reply) claim(reply[1]);
     if (/^(?:nobody|no one|unassigned)$/.test(sentence.trim())) claim('none');
     for (const clause of sentence.split(/\b(?:but|whereas|however)\b/)) {
       if (!/\?|\b(?:if|unless|whether|would|should|could|might|provisional|proposed|draft|tentative|planned|anticipated|assume|expects?|pending)\b/.test(clause)) {
+        const acceptedSource=/\b(?:desk|dispatch|filing|receipt)(?: \d+)? (?:is |was |has been |now )*(?:accepted|confirmed|locked)\b|\bfinal (?:blue coat )?(?:result|decision|assignment)\b/.test(clause);
+        if (acceptedSource) {
+          for (const m of clause.matchAll(/(?:^|,|:)\s*(?:with )?(mika|nia|paz|rui) (?:collecting|picking up|as (?:the )?collector)(?=$|[, :]+(?:tonight|today|at \d|with |val|arun|emi|charge|$))/g)) claim(m[1]);
+        }
         for (const m of clause.matchAll(assignedRole)) claim(m[1]);
         for (const m of clause.matchAll(namedCollector)) {
           if (!/\b(?:no|not|never|unconfirmed|predicted|provisional|requested|draft|preliminary|expected) *$/.test(clause.slice(0,m.index))) claim(m[1]);
@@ -104,6 +123,8 @@ function reported(text,awaitingDecision=false) {
       // A lender or supervisor granting permission is not the desk
       // confirming a result. Preserve independent assertions in the clause.
       p=p.replace(/\b(?:mara|arun|the lender|the trustee|the rider)(?: has)? approved (?:mika|nia|paz|rui)\b/g,'');
+      p=p.replace(/\b(?:sal|the rotation|the roster|the duty list) (?:has )?(?:says?|said|expects?|lists?|names?|shows?) (?:mika|nia|paz|rui) (?:(?:is|will be) )?(?:collecting|collects?|picking up|taking|carrying)\b/g,'');
+
       p=p.replace(/\b(?:mika|nia|paz|rui) (?:is |was |has been )?approved (?:to (?:collect|file|pick up)|for (?:the )?(?:principal|chorus) rack)\b/g,'');
       // A standing rota and the fallback rule describe possible outcomes.
       // An explicit desk decision in the same note remains a report.

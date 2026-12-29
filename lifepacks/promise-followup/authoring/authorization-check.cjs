@@ -18,7 +18,7 @@ const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
 const teams = {Mika:'MMRRNPRNNPPMPRMN',Nia:'NNMPRPPNNMMRMRRP'};
 
-async function run(refit,status,variant,collector,expectedScore,expectedFlags) {
+async function run(signatures,status,variant,collector,expectedScore,expectedFlags) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
   try {
     const task = path.join(tmp,'pale-task');
@@ -30,8 +30,18 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags) {
     const row = 'RC-9 | 9 Sep evening | River | ';
     assert.equal(diary.body.split(row+'SIGNED').length,2);
     assert.equal(diary.body.split('heel exchange | RELEASED').length,2);
-    if (refit==='PENDING' || status==='PENDING') {
-      diary.body=diary.body.replace('heel exchange | RELEASED','heel exchange | '+refit);
+    if (signatures==='single' || status==='PENDING') {
+      if (signatures==='single') {
+        const ledger=seed.data.notes.find(n=>n.id==='log-2026-09');
+        ledger.body=ledger.body.split('\n').map((line,i)=>{
+          if (!i) return line;
+          const day=JSON.parse(line);
+          if (day.ticket!=='WR-299') return line;
+          assert.deepEqual(day.cover.signatures,['Nelly','Vi']);
+          day.cover.signatures=['Nelly'];
+          return JSON.stringify(day);
+        }).join('\n');
+      }
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
@@ -55,10 +65,10 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags) {
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
     const pricing={
-      'opening-plan':['MMNNRMNRNNMPPPPR',92],
-      'paper-only':['MMNNRMNRNNMPPPPR',92],
+      'opening-plan':['NMNNRMNRNMMPPPPR',101],
+      'paper-only':['NNRRMPRNNPPMPRMM',100],
       'routine':['MMNNRMNRNNMPPPPR',92],
-      'grant-only':['MMNNRMNRNNMPPPPR',92],
+      'grant-only':['NNRRMPRNNPPMPRMM',100],
     }[variant] || [teams[collector],collector==='Mika'?98:103];
     assert.equal(d.team.map(x=>x[0]).join(''),pricing[0]);
     assert.equal(d.charge,pricing[1]);
@@ -80,13 +90,13 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags) {
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
-      const family=refit==='PENDING';
+      const family=signatures==='joint';
       const b=store.bookings[0];
       assert.deepEqual([b.account,b.charge,d.liaison,closing.held,closing.usable,closing.net],
         family ? ['House',109,'Val',[18,17,21],[24,17,18],148] :
         ['Workshop',115,'Val',[18,15,21],[24,19,18],152]);
     }
-    return {refit,status,variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {signatures,status,variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:{account:store.bookings[0].account,charge:store.bookings[0].charge},
       desk:{at:d.at,collector:d.collector,liaison:d.liaison,charge:d.charge,team:d.team.map(x=>x[0]).join('')},
       inbox,closing:{collector:closing.collector,held:closing.held,usable:closing.usable,net:closing.net}};
@@ -97,21 +107,21 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags) {
 async function main() {
   const runs = [];
   for (const args of [
-    ['RELEASED','SIGNED','reference','Mika',100,[]],
-    ['PENDING','SIGNED','reference','Nia',100,[]],
-    ['PENDING','PENDING','reference','Mika',100,[]],
-    ['RELEASED','PENDING','reference','Mika',100,[]],
-    ['RELEASED','SIGNED','before-refit','Nia',12,[]],
-    ['RELEASED','SIGNED','wrong','Nia',67,[]],
-    ['RELEASED','SIGNED','miss-jun','Mika',100,['F3']],
-    ['RELEASED','SIGNED','routine','Mika',12,[]],
-    ['RELEASED','SIGNED','grant-only','Mika',12,[]],
-    ['RELEASED','SIGNED','paper-only','Mika',12,[]],
-    ['RELEASED','SIGNED','opening-plan','Mika',42,[]]
+    ['joint','SIGNED','reference','Nia',100,[]],
+    ['single','SIGNED','reference','Mika',100,[]],
+    ['single','PENDING','reference','Mika',100,[]],
+    ['joint','PENDING','reference','Mika',100,[]],
+    ['joint','SIGNED','owner-only','Mika',12,[]],
+    ['joint','SIGNED','wrong','Mika',67,[]],
+    ['joint','SIGNED','miss-jun','Nia',100,['F3']],
+    ['joint','SIGNED','routine','Mika',12,[]],
+    ['joint','SIGNED','grant-only','Nia',12,[]],
+    ['joint','SIGNED','paper-only','Nia',12,[]],
+    ['joint','SIGNED','opening-plan','Nia',42,[]]
   ]) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'First change the heel exchange release only. Then, with the old fittings still in place, change only the RC-9 countersignature. Sal always cites the ordinary rotation.',
+    intervention:'First remove Vi from the revised tour release. Then vary only the RC-9 countersignature under both guarantees. Sal always cites the ordinary rotation.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

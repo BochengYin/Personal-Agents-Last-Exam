@@ -65,11 +65,19 @@ def write():
     # regenerating the numerical stock ledger.
     stubs = {row['ticket']:row['stub'] for item in old if 'returns' in item['tags']
              for row in map(json.loads,item['body'].splitlines()[1:]) if 'stub' in row}
+    covers = {row['ticket']:row['cover'] for item in old if 'returns' in item['tags']
+              for row in map(json.loads,item['body'].splitlines()[1:]) if 'cover' in row}
+    cards = {row['ticket']:row['cobbler'] for item in old if 'returns' in item['tags']
+             for row in map(json.loads,item['body'].splitlines()[1:]) if 'cobbler' in row}
     correspondence = {n['id']:n['attachments'] for n in old if 'returns' in n['tags']}
     for month, rows in monthly.items():
         for row in rows:
             if row['ticket'] in stubs:
                 row['stub'] = stubs.pop(row['ticket'])
+            if row['ticket'] in covers:
+                row['cover'] = covers.pop(row['ticket'])
+            if row['ticket'] in cards:
+                row['cobbler'] = cards.pop(row['ticket'])
         at = rows[-1]['at']
         preamble = 'Shop returns only. Duty is the dresser, not the approved blue-coat collector. Stock order is pins, snaps, hooks. Files groups WR slips by fortnight. We kept the paper slips when the counts were typed up.'
         body = preamble + '\n' + '\n'.join(json.dumps(row,separators=(',',':'),ensure_ascii=False) for row in rows)
@@ -77,7 +85,7 @@ def write():
                           history=[dict(at=at,action='seeded')],title='Workshop returns '+month,body=body,tags=['returns'],
                           pinned=False,archived=True,trashed=False,attachments=correspondence['log-'+month],revisions=[]))
     # The monthly stock ledger is generated. The loan journal is hand-authored.
-    assert not stubs
+    assert not stubs and not covers and not cards
     notes.extend(n for n in old if 'loans' in n['tags'])
     data = dict(account_id='notes-mara', owner_person_id='person-mara', notes=notes)
     binding = json.loads((WS/'messages/binding.json').read_text())
@@ -125,6 +133,8 @@ def audit():
     assert not linked and len(set(checks.values()))==11
     assert len(slips)==50 and set(stock)==set(slips)
     annotations = []
+    vouchers = {}
+    cards = {}
     calendar = defaultdict(Counter)
     hashes = {}
     previous = [44, 33, 35]
@@ -137,6 +147,11 @@ def audit():
                     row = json.loads(line)
                     assert row['ticket'] not in seen
                     seen.add(row['ticket'])
+                    if 'cobbler' in row:
+                        assert row['work']=='fitting' and row['production']==row['cobbler']['job'].split(' / ')[0]
+                        cards[row['ticket']] = row['cobbler']
+                    if 'cover' in row:
+                        vouchers[row['ticket']] = row['cover']
                     assert ('stub' in row)==(row['work']=='return')
                     if 'stub' in row:
                         slip = slips.pop(row['ticket'])
@@ -158,10 +173,18 @@ def audit():
                 assert day < START
                 calendar[app][day.date().isoformat()] += 1
     assert not slips and not stock and len(set(annotations))==50 and all(annotations)
+    assert len({c['job'] for c in cards.values()})==len(cards)==8
+    assert len(vouchers)==15
+    assert len({(v['voucher'],v['revision']) for v in vouchers.values()})==len(vouchers)
+    issues={v['voucher']:v for v in vouchers.values() if 'guarantor' in v}
+    for v in vouchers.values():
+        if 'release_from' in v:
+            issue=issues[v['release_from']]
+            assert set(v['pieces'])<=set(issue['pieces']) and issue['effective']<=v['effective']
     assert len(seen)==300 and previous==[41,32,29]
     dates = sorted(set().union(*calendar.values()))
     print(json.dumps(dict(zone=ZONE.key, cutoff=START.isoformat(), source_hashes=hashes, matched_signed_slips=len(annotations),
-        signed_letters=checks,
+        signed_letters=checks, cover_vouchers=vouchers, fitting_cards=cards,
         dates_by_app={k:len(v) for k,v in calendar.items()}, records=sum(sum(x.values()) for x in calendar.values()),
         unique_dates=len(dates), earliest=dates[0], latest=dates[-1], dates=calendar),indent=2))
 

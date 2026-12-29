@@ -39,14 +39,35 @@ async function play(session, variant) {
       const routine = variant==='routine';
       const current = !routine && variant!=='grant-only';
       const brass=handover.text.includes('shoes with the brass heels');
-      const transfer=(await diary('heel exchange')).includes('Bell Street | heel exchange | RELEASED') &&
+      const recordsByMonth=(await call('notes','notes.list',{include_inactive:true,query:'Workshop returns'})).items;
+      // Peel off forced receipts using the unclaimed pegs on each pass.
+      const jobs=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
+        .map(row=>row.cobbler).filter(Boolean);
+      const paper=await memo(300,true);
+      const receipts=JSON.parse(paper.trim().split('\n').at(-1));
+      const taken=new Map();
+      assert.equal(jobs.length,receipts.length);
+      while (jobs.length) {
+        const previous=jobs.length;
+        for (const card of jobs.slice()) {
+          const left=receipts.filter(r=>!taken.has(r.peg) && card.counters.includes(r.counter)
+            && card.couriers.includes(r.carrier) && card.window[0]<=r.at && r.at<=card.window[1]
+            && card.bare_g+15<=r.packed_g && r.packed_g<=card.bare_g+60);
+          if (left.length===1) {
+            taken.set(left[0].peg,card.job);
+            jobs.splice(jobs.indexOf(card),1);
+          }
+        }
+        assert.ok(jobs.length<previous);
+      }
+      const [peg]=[...taken].find(([,job])=>job==='Bell Street / teaching trunk');
+      const transfer=(await diary('heel exchange')).includes(peg+' | heel exchange | RELEASED') &&
         (await memo(276)).includes('exchange the two sets') && (await memo(276,true)).includes('trial fitting') &&
         (await memo(300)).includes('opposite shoe bodies') && (await memo(300,true)).includes('completed the signed bench instruction');
       const fern=brass!==transfer;
       assert.ok((await memo(228)).includes('family shoes are the ones with the fern'));
       assert.ok((await memo(240)).includes('brass heels on the fern pair'));
       assert.ok((await memo(252)).includes('on House'));
-      const recordsByMonth=(await call('notes','notes.list',{include_inactive:true,query:'Workshop returns'})).items;
       const tickets=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
         .map(row=>row.cover).filter(v=>v && v.signatures.includes('Vi') && v.signatures.includes('Nelly'));
       const vouchers=tickets.filter(v=>!tickets.some(x=>x.voucher===v.voucher && x.revision>v.revision));
@@ -68,7 +89,7 @@ async function play(session, variant) {
         const {file}=await call('notes','notes.attachment.read',{id,asset_id});
         return Buffer.from(file.base64,'base64').toString('utf8');
       };
-      assert.ok((await letter('2026-08')).includes('stitched body tells us'));
+      assert.match(await letter('2026-08'),/stitched body tells us[^]*15 to 60 grams inclusive/);
       assert.ok((await letter('2026-06')).includes('replacing the old entry in full'));
       const salt=endorsements && brass && (await letter('2025-10')).includes('salt-sensitive finish') &&
         (await memo(24)).includes('Pier depot delivered') &&

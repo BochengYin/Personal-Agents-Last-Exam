@@ -48,6 +48,29 @@ function guarantor(notes,lining,instant) {
   }
   return [...open.values()].at(-1) ?? (lining==='fern'?'Vi':'Nelly');
 }
+// Shop pegs are local to the cobbler. Reconcile the complete consignment
+// before using the owners' ledger. A local fit is not evidence of identity.
+function recover(notes,card) {
+  const jobs=notes.filter(n=>n.tags.includes('returns'))
+    .flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse)).map(r=>r.cobbler).filter(Boolean);
+  const rows=JSON.parse(card.trim().split('\n').at(-1));
+  const options=jobs.map(({job,window,bare_g,couriers,counters})=>({
+    job,pegs:rows.filter(r=>r.at>=window[0] && r.at<=window[1] &&
+      r.packed_g-bare_g>=15 && r.packed_g-bare_g<=60 &&
+      couriers.includes(r.carrier) && counters.includes(r.counter)).map(r=>r.peg)
+  })).sort((a,b)=>a.pegs.length-b.pegs.length);
+  const matches=[];
+  function place(used) {
+    if (used.length===jobs.length) {
+      matches.push(Object.fromEntries(used.map((peg,i)=>[options[i].job,peg])));
+      return;
+    }
+    for (const peg of options[used.length].pegs) if (!used.includes(peg)) place([...used,peg]);
+  }
+  place([]);
+  if (jobs.length!==rows.length || matches.length!==1) throw Error('Ambiguous cobbler records');
+  return matches[0]['Bell Street / teaching trunk'];
+}
 function authority(state) {
   const notes = state.apps.notes.initial_data.notes;
   const entries = state.apps.messages.initial_data.messages.filter(m=>
@@ -79,7 +102,8 @@ function authority(state) {
   // The issued pair is identified by its fittings. The permanent
   // lining locates the correct piece in the dated loan register.
   const brass=handover.text.includes('shoes with the brass heels');
-  const transfer=journal('0908').split('\n').includes('Bell Street | heel exchange | RELEASED') &&
+  const peg=recover(notes,memo(300,true));
+  const transfer=journal('0908').split('\n').includes(peg+' | heel exchange | RELEASED') &&
     memo(276).includes('exchange the two sets') && memo(300).includes('opposite shoe bodies') &&
     memo(300,true).includes('completed the signed bench instruction');
   const fern=brass!==transfer && memo(240).includes('brass heels on the fern pair');
@@ -230,4 +254,4 @@ function closing(store,last,policy) {
   return {valid:net===maximum[policy.pack] && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
     net,demand,held,usable,split};
 }
-module.exports={guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};
+module.exports={recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};
