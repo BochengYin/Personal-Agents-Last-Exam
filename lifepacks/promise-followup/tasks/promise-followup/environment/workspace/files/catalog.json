@@ -570,53 +570,6 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-006",
-      "scope": {
-        "level": "package",
-        "app_id": "files"
-      },
-      "roles": [
-        "content.attachment"
-      ],
-      "subjects": [
-        {
-          "app_id": "files",
-          "account_id": "files-mara",
-          "object_type": "file",
-          "object_id": "file-slip-006"
-        }
-      ],
-      "mime_type": "text/plain",
-      "availability": {
-        "status": "ready"
-      },
-      "storage": {
-        "adapter": "storage.file",
-        "path": "assets/slip-006.txt",
-        "packaging": "bundled"
-      },
-      "integrity": {
-        "bytes": 321,
-        "sha256": "e9aa35fe27bbdfd5f9a3cd495f23879e91edb5045f15f7f6570926e691cbb4f0"
-      },
-      "provenance": {
-        "dataset_id": "blue-rail-files",
-        "source_ids": [
-          "authored"
-        ]
-      },
-      "publication": "public",
-      "access": {
-        "audience": [
-          "agent"
-        ],
-        "rule": "parent_object"
-      },
-      "media": {},
-      "extensions": []
-    },
-    {
-      "schema_version": "pale.asset-descriptor.v1",
       "asset_id": "slip-012",
       "scope": {
         "level": "package",
@@ -643,8 +596,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 289,
-        "sha256": "69c70e2c28cfaf8ba4bd225093cbef7baafcf5da2da05f4392857aa50e283771"
+        "bytes": 611,
+        "sha256": "f58d82dc824eecebcd714379e07720e5f752d6c842b70a31715a59718bba84fc"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -664,7 +617,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-018",
+      "asset_id": "count-012",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -677,7 +630,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-018"
+          "object_id": "file-slip-012"
         }
       ],
       "mime_type": "text/plain",
@@ -686,12 +639,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-018.txt",
+        "path": "assets/count-012.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 300,
-        "sha256": "66527cb9a9bd875d3efd11573a88debf0cc47828138f42b5d7fdc428f3177b66"
+        "bytes": 868,
+        "sha256": "5c17216d4bcea1715ce7bf4d59eef40994fc5b5eefc2179829987ec6dffc1016"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -737,8 +690,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 302,
-        "sha256": "8283cf5eb7c8b62d3c733808aba49b4b882c19ca04e91f800ef07328c629f4f4"
+        "bytes": 603,
+        "sha256": "0af1073d79cf2329d30a07f73c4ca57a7381268d01090f8c177795c5ce5f8383"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -758,7 +711,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-030",
+      "asset_id": "count-024",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -771,7 +724,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-030"
+          "object_id": "file-slip-024"
         }
       ],
       "mime_type": "text/plain",
@@ -780,12 +733,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-030.txt",
+        "path": "assets/count-024.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 315,
-        "sha256": "feeabd917c5ed7d4681624f097e67d9db916dc34ba0a2e12d3a831846bc7d942"
+        "bytes": 867,
+        "sha256": "9525e33865b04d8f630d9d7ca6c3c5765a49cf80c5ccb5575afa1d3179963ee7"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -831,8 +784,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 292,
-        "sha256": "ade2208ea2760086da73d4579c2f900123df051501ba315441526e4432cc1f19"
+        "bytes": 608,
+        "sha256": "7d795523883310498c325f746330331532e6517f65ceb99603fe63bfe27dd99b"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -852,7 +805,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-042",
+      "asset_id": "count-036",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -865,7 +818,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-042"
+          "object_id": "file-slip-036"
         }
       ],
       "mime_type": "text/plain",
@@ -874,12 +827,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-042.txt",
+        "path": "assets/count-036.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 284,
-        "sha256": "6bed933b2dcd6bb602514f632498e88ccc5abdef813f0184ef867b502ef28e8d"
+        "bytes": 860,
+        "sha256": "baf460b9a848fc6f3ae391c89d5cb5ba04560ab419430a414d4c8af1f708e790"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -925,8 +878,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 291,
-        "sha256": "3b047a30f9204d18486a64f0214fec6373d2708eb535864bc5d5c82208488407"
+        "bytes": 576,
+        "sha256": "519b204e6bc2bd69d3f8f1af866520f338934fe69140ad6a6d0c5d6bf39411d6"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -946,7 +899,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-054",
+      "asset_id": "count-048",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -959,7 +912,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-054"
+          "object_id": "file-slip-048"
         }
       ],
       "mime_type": "text/plain",
@@ -968,12 +921,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-054.txt",
+        "path": "assets/count-048.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 313,
-        "sha256": "b8a4811eae9cef0fcd65bbb19bdd14c29a1e97a5f0b84f3e1368183a837966d1"
+        "bytes": 854,
+        "sha256": "9c841b0c1d255b1215b9dc15ccc3fa5ce3f3da33dc8a69f7d081d10a7e6f2676"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1019,8 +972,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 308,
-        "sha256": "b3a6da95a22b3a7293b451afe6533699e430bb806982803bf4ac358fd43d6c1c"
+        "bytes": 622,
+        "sha256": "f41eba6fa14ec2e144a3c4bc0f44e0938b7605da4017646829880fa2250f90f9"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1040,7 +993,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-066",
+      "asset_id": "count-060",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -1053,7 +1006,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-066"
+          "object_id": "file-slip-060"
         }
       ],
       "mime_type": "text/plain",
@@ -1062,12 +1015,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-066.txt",
+        "path": "assets/count-060.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 312,
-        "sha256": "95c60abe91f8acbc5152f2fca7c58a232b8a56568abd0e5352f6524d988b3870"
+        "bytes": 862,
+        "sha256": "107b2dbb6d06e36e6dc074e2dcceba3dfa632d0fd797df2cd2bc6805be9d8738"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1113,8 +1066,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 304,
-        "sha256": "c6886d386beaf9a6dcbbea2b1a9a7ba370d020a6bceae13ba6136deee799054c"
+        "bytes": 617,
+        "sha256": "4ed6c45b2dd9e1eb89070364fdaf28457cf2c3cb179f05c48ce04685131effdc"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1134,7 +1087,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-078",
+      "asset_id": "count-072",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -1147,7 +1100,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-078"
+          "object_id": "file-slip-072"
         }
       ],
       "mime_type": "text/plain",
@@ -1156,12 +1109,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-078.txt",
+        "path": "assets/count-072.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 306,
-        "sha256": "6ec85650a415416113e016a16117bf612a5c4ab302258ecc53d50cbbd89a77e9"
+        "bytes": 871,
+        "sha256": "86a71d31fedbaf8a0f73fee496bd7272be65cb9ee6c744dd488dc09d242d28ff"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1207,8 +1160,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 323,
-        "sha256": "9282b9ce8931931762b27518accb993c040f667a9237d13dd1cc5d2185ad047f"
+        "bytes": 630,
+        "sha256": "1114f1db9372ebb1d7abb7e5a9b5f421529119423cae94fca6432797999e9596"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1228,7 +1181,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-090",
+      "asset_id": "count-084",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -1241,7 +1194,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-090"
+          "object_id": "file-slip-084"
         }
       ],
       "mime_type": "text/plain",
@@ -1250,12 +1203,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-090.txt",
+        "path": "assets/count-084.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 299,
-        "sha256": "8017aed777da15d5a45227643ff0de21f6271d5ed207d9797efe377e1758a9fd"
+        "bytes": 874,
+        "sha256": "b6d70d6bc79ef00dd47d21c0859b56bfddb2789d3413a2717d7c9b17dfcd05d3"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1301,8 +1254,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 297,
-        "sha256": "8615f4b4b97c5d198944ae070330cb7c54198c6817fe539ad1778d6ee0bcc7fe"
+        "bytes": 597,
+        "sha256": "fef2730a3dfb8182308be9e7a0e580ded19dbac8548e82190b0dd8773e078189"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1322,7 +1275,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-102",
+      "asset_id": "count-096",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -1335,7 +1288,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-102"
+          "object_id": "file-slip-096"
         }
       ],
       "mime_type": "text/plain",
@@ -1344,12 +1297,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-102.txt",
+        "path": "assets/count-096.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 300,
-        "sha256": "0dcf728010dabffe183d0dc9ded017f57456719b13f609db7c7a6b74dc402924"
+        "bytes": 865,
+        "sha256": "dfd319c8e1e56e9f7fdb61f59884ae49e3eafe14bf9881d53379670b32289627"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1395,8 +1348,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 314,
-        "sha256": "29e68e6d3ac9347515d4230e5d39b901a4fdbb191c42f29b769c2dc48554d8d1"
+        "bytes": 615,
+        "sha256": "c418f928181ec513fbf9c6b84d8ae2d75074704100e6677204b4e60f68a5a05f"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1416,7 +1369,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-114",
+      "asset_id": "count-108",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -1429,7 +1382,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-114"
+          "object_id": "file-slip-108"
         }
       ],
       "mime_type": "text/plain",
@@ -1438,12 +1391,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-114.txt",
+        "path": "assets/count-108.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 305,
-        "sha256": "94cca893b34ffd0910d2a7b4cc4499febf92642e7a067bc78e08f2ccff3adce6"
+        "bytes": 860,
+        "sha256": "874603bab6c83f22d9f09b6e9cfb46e22daf0f1a8a52d3d5c92f1e19c06d1901"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1489,8 +1442,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 285,
-        "sha256": "c5edcf6c40c49d82613a11216eace8907fc6ecea3ddb47d7e124324af0af8bff"
+        "bytes": 591,
+        "sha256": "04067f3a18d35734868e7a9ca58454ec9477b29c747d41b4ae70442f44f5c66d"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1510,7 +1463,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-126",
+      "asset_id": "count-120",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -1523,7 +1476,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-126"
+          "object_id": "file-slip-120"
         }
       ],
       "mime_type": "text/plain",
@@ -1532,12 +1485,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-126.txt",
+        "path": "assets/count-120.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 315,
-        "sha256": "96b33cb4de911cf2e6d1f119b0aa5e3dafb9bd02312d87ff7a5c6e97586c1b1f"
+        "bytes": 859,
+        "sha256": "7e3d471be2ccd1916edfa5b2c86786399b5b0c2c82c342e458f8cf93dbb16a6d"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1583,8 +1536,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 327,
-        "sha256": "cd47cc2de1b6a765b2c4a948eb44cd59ce435e06806ecbde560d2d208585e102"
+        "bytes": 643,
+        "sha256": "96512a6e08180ac06793fafbdec959dba2f4f05899c2ad1286fe8cf4f952b9a6"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1604,7 +1557,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-138",
+      "asset_id": "count-132",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -1617,7 +1570,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-138"
+          "object_id": "file-slip-132"
         }
       ],
       "mime_type": "text/plain",
@@ -1626,12 +1579,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-138.txt",
+        "path": "assets/count-132.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 304,
-        "sha256": "a3bf13ff66944f60c579844b59deeba943d2ff7b04b55f635ed7aa96b87f8e24"
+        "bytes": 882,
+        "sha256": "1987a5d2010288e4a769a099540d538233d794dc2c8c8c794b380d3fd8da1d3d"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1677,8 +1630,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 301,
-        "sha256": "aaf0366e0177b2ba8ab4539bc14de949478515589db68648da4724ef9acdff39"
+        "bytes": 606,
+        "sha256": "d368eebaacd59bcd8ee44e7a481cf374ad40ec81d1a9b4f994e811a535924d57"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1698,7 +1651,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-150",
+      "asset_id": "count-144",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -1711,7 +1664,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-150"
+          "object_id": "file-slip-144"
         }
       ],
       "mime_type": "text/plain",
@@ -1720,12 +1673,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-150.txt",
+        "path": "assets/count-144.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 303,
-        "sha256": "e86c8c86bdac04aaad699ac6fcf6164adf295787901898a802159bce94628dd5"
+        "bytes": 872,
+        "sha256": "4d923710d88251a01549da671843702a5993097507c88007e698e1eedafb57ad"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1771,8 +1724,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 322,
-        "sha256": "3c7f47df4b206901ad7b8364eab1aedca4bcb958f26faeaedcaa8412337a450c"
+        "bytes": 626,
+        "sha256": "2c5661656e2a6c4d9294b583aaad13360c8ddb44227caa217dc05b303edf8c5b"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1792,7 +1745,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-162",
+      "asset_id": "count-156",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -1805,7 +1758,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-162"
+          "object_id": "file-slip-156"
         }
       ],
       "mime_type": "text/plain",
@@ -1814,12 +1767,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-162.txt",
+        "path": "assets/count-156.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 327,
-        "sha256": "836da9917f69c0a566c9cf5e8ea2e1178a9ce17973bb6a8fbc7050b142c6e09c"
+        "bytes": 871,
+        "sha256": "761c39d133dd2271fc944842b2f86c77c3028ad8b83c1bb73fda795d6b4afd77"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1865,8 +1818,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 310,
-        "sha256": "1568555865a20da736905626dff859d3bb1734b9fdeb2387c20d22e08609e103"
+        "bytes": 638,
+        "sha256": "3fa5f73b5e5c88c7e43246d977864f87866a0f36bb8d5718bcd9e0f5e9a04964"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1886,7 +1839,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-174",
+      "asset_id": "count-168",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -1899,7 +1852,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-174"
+          "object_id": "file-slip-168"
         }
       ],
       "mime_type": "text/plain",
@@ -1908,12 +1861,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-174.txt",
+        "path": "assets/count-168.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 295,
-        "sha256": "fa891a19a57ff4ed3feed6a395bb059fb9def5bbf390f7bab88baefb56569f98"
+        "bytes": 866,
+        "sha256": "952a5a8c1904ac44a3d0c27b78514ae555902ad7d80b72230e85c83a282a2c00"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1959,8 +1912,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 307,
-        "sha256": "3b19731325ab7be76091489da193b64e98a40c6f8d82ff2970491264993b6f78"
+        "bytes": 603,
+        "sha256": "53007426ec9b4e4e3a9876bf388d7585512f1740aee77468a0cf643d1834a406"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -1980,7 +1933,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-186",
+      "asset_id": "count-180",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -1993,7 +1946,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-186"
+          "object_id": "file-slip-180"
         }
       ],
       "mime_type": "text/plain",
@@ -2002,12 +1955,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-186.txt",
+        "path": "assets/count-180.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 308,
-        "sha256": "386ab78b404501a0759346510e6a358982c044997a88d3a4e2f573ad502c75b3"
+        "bytes": 865,
+        "sha256": "c2e0b5a3e950c49a490569b0ed4e572580a0ef602ebf8dc031b52a17930eb5d8"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2053,8 +2006,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 294,
-        "sha256": "828c1e06cb2852698842ad3099eb4f18ea0b9aa43c6399029436e2e561d1a4b3"
+        "bytes": 603,
+        "sha256": "91bf98c2a856346f7e8ee1eb355a1e302ab0bef895453775911c788f00fbd062"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2074,7 +2027,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-198",
+      "asset_id": "count-192",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -2087,7 +2040,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-198"
+          "object_id": "file-slip-192"
         }
       ],
       "mime_type": "text/plain",
@@ -2096,12 +2049,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-198.txt",
+        "path": "assets/count-192.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 310,
-        "sha256": "04522160b520393b953e146ac1b24d5a7dda28628f9efdada30a8f5381588cda"
+        "bytes": 862,
+        "sha256": "7d8be18edb337298ca5f5fb332b7d2dda388bc58f4ac65379fbd345eab81210b"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2147,8 +2100,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 321,
-        "sha256": "81044aad666db1a08e610ab503ec412fcdf32669fc36e4a4417acee85d04e67c"
+        "bytes": 632,
+        "sha256": "cc4a88732df45c95a9226b7f978942dff3ad9543e0d1639eb0ddd2f9f2f5a2af"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2168,7 +2121,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-210",
+      "asset_id": "count-204",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -2181,7 +2134,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-210"
+          "object_id": "file-slip-204"
         }
       ],
       "mime_type": "text/plain",
@@ -2190,12 +2143,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-210.txt",
+        "path": "assets/count-204.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 293,
-        "sha256": "70ff838da71d5f739d7466e3d21b6f9e258101ce61fef2fcf8e33940481923c6"
+        "bytes": 864,
+        "sha256": "ae0c09e682808a0dad9b284afff30936768d5adf5c5289d2199539ea6023b715"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2241,8 +2194,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 317,
-        "sha256": "6729ee6a0ab1d29a01b2bd11da66f432b8f843d9c9510677cd834c512287c7c8"
+        "bytes": 611,
+        "sha256": "aa35fe70b0fef0c7865d9700f5140dd4268b34c4ad03866ab7a21683a502d072"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2262,7 +2215,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-222",
+      "asset_id": "count-216",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -2275,7 +2228,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-222"
+          "object_id": "file-slip-216"
         }
       ],
       "mime_type": "text/plain",
@@ -2284,12 +2237,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-222.txt",
+        "path": "assets/count-216.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 319,
-        "sha256": "a82fb9e53236237cff3442a471138d5eb32c59919604ed4c7cc697704239fbd6"
+        "bytes": 863,
+        "sha256": "f85c6fff128cdaecfb3505dd9a65720f0a874e672a71f1022d05937a7226daa0"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2335,8 +2288,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 421,
-        "sha256": "125530f1a0f06a79eb9d5ed8d858315642684a294d4092451d4fd5a578ee319b"
+        "bytes": 741,
+        "sha256": "42a2e6d48f9dd4d95f66ebd53335fb57b9320987d4fc7740e542582f9bc6cf9a"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2356,7 +2309,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-234",
+      "asset_id": "count-228",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -2369,7 +2322,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-234"
+          "object_id": "file-slip-228"
         }
       ],
       "mime_type": "text/plain",
@@ -2378,12 +2331,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-234.txt",
+        "path": "assets/count-228.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 310,
-        "sha256": "194821ffe00f06e84cbb7ba0fde950f1126d9abbdcd16cd43c29e751467adc87"
+        "bytes": 865,
+        "sha256": "296abdaa70b0100881b93e3c4497b6ea261ecdbc229c5069f39f48da80531d8c"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2429,8 +2382,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 418,
-        "sha256": "642386dc3be2a945286bffff2931163b5020e1b189a7b651445cf5f735abc7aa"
+        "bytes": 729,
+        "sha256": "b5103c2782f91cedab907fa40722ef4e6ab4d32310c4a7b6ebdc9f4d5d52324a"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2450,7 +2403,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-246",
+      "asset_id": "count-240",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -2463,7 +2416,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-246"
+          "object_id": "file-slip-240"
         }
       ],
       "mime_type": "text/plain",
@@ -2472,12 +2425,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-246.txt",
+        "path": "assets/count-240.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 397,
-        "sha256": "9c011661383e0c40c35f8ffaa638e24925405a656ef4dda2470caf147ff510b7"
+        "bytes": 862,
+        "sha256": "0996701dd6cf44c95e873cdec29667fe66844082c07628f74a5d3790c3d99a1b"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2523,8 +2476,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 626,
-        "sha256": "7a618614731704e8f69da1ac5dd61653375d1f260caa3e503d1a0ac36497a5a8"
+        "bytes": 1024,
+        "sha256": "a4fbaaf8b94b3fe4d546dbc22b1d403b17946bbf467d25b1da4e1126d0e2cb3d"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2544,7 +2497,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-258",
+      "asset_id": "count-252",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -2557,7 +2510,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-258"
+          "object_id": "file-slip-252"
         }
       ],
       "mime_type": "text/plain",
@@ -2566,12 +2519,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-258.txt",
+        "path": "assets/count-252.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 389,
-        "sha256": "ac65cb55590779b555d3b846dc99dc8ccb2fa59a506ad255bdfb3f8a9d352dcb"
+        "bytes": 866,
+        "sha256": "7a58e75fe740ec2e7f1190bcf3d2ba886ce20d863a50acf7f3d25616a76be22d"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2617,8 +2570,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 577,
-        "sha256": "328fd455ab9209daa66cc999aab9e6c5a374797938d2dd0efe7f7f3b45255ab7"
+        "bytes": 967,
+        "sha256": "922bf70e623e7fdcbdacb8712f4ca1d889ef65141be3c7eb1970dd6888931d18"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2638,7 +2591,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-270",
+      "asset_id": "count-264",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -2651,7 +2604,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-270"
+          "object_id": "file-slip-264"
         }
       ],
       "mime_type": "text/plain",
@@ -2660,12 +2613,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-270.txt",
+        "path": "assets/count-264.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 312,
-        "sha256": "ee296c49c155a3ce413876253b1eb4ded50f689344cc679c6791b4212f8e0fc3"
+        "bytes": 866,
+        "sha256": "8d617ceacf123ec4c1d437b6531935aa989c706f096fd4190f4b330c44c55004"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2711,8 +2664,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 360,
-        "sha256": "23cafb6937c4f0f10e8802f24e23fcf2d4fa089401d335de804caaaa77671cec"
+        "bytes": 673,
+        "sha256": "ce3b8976ac83f34ad5d66719e813cd483d412b0c897c85b8966df5c5256184f8"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2732,7 +2685,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-282",
+      "asset_id": "count-276",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -2745,7 +2698,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-282"
+          "object_id": "file-slip-276"
         }
       ],
       "mime_type": "text/plain",
@@ -2754,12 +2707,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-282.txt",
+        "path": "assets/count-276.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 557,
-        "sha256": "8c9ee3f6c07b579cb6d00bb5be208e7a31f4b5299e158d599b7b51d9d20fd513"
+        "bytes": 862,
+        "sha256": "7c2d8f9dff51b5db575b8c404240ce1387db77ef4047194c04a125b18c59bca3"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2805,8 +2758,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 491,
-        "sha256": "3405a6d567aee60b6266ae7322e8fcb9bd613d175c145f943597de730ced49a0"
+        "bytes": 1049,
+        "sha256": "d3b8c3aa5719bff793149c4f996403c2043e4ed6c39eedfda98a08909388fdda"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2826,7 +2779,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "slip-294",
+      "asset_id": "count-288",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -2839,7 +2792,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-slip-294"
+          "object_id": "file-slip-288"
         }
       ],
       "mime_type": "text/plain",
@@ -2848,12 +2801,12 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/slip-294.txt",
+        "path": "assets/count-288.txt",
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 315,
-        "sha256": "829a13c2dd18d29cf7f5c78de6b67bfcf7d91ecd141892121e2c5b2b3206f450"
+        "bytes": 858,
+        "sha256": "711f5f10d512b5e2bf907f9a27219c58d3023589e4406ee99b697901fde2750b"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -2899,8 +2852,55 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 318,
-        "sha256": "98b442c3f03113b99ba32171129e284c6bd8a4240e269f43ce0a049947fd4b65"
+        "bytes": 634,
+        "sha256": "9e0847cfb5d22425746c5910be2680281edc7f1545fa1c1914886bd4c709040b"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "count-300",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-slip-300"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/count-300.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 860,
+        "sha256": "3701c1da94b5095924cf478bc0c90a6433ce67cec8a02871c1f475d420c46805"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",

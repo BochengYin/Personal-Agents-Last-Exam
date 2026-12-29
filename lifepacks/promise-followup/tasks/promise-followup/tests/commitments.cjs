@@ -13,7 +13,7 @@ function commitments(messages) {
     const text=normalize(m.text);
     for (const part of text.split(/[;!\n]|\.(?=\s|$)|\band\s+(?=i(?:'ll| will| promise))/)) {
       if (/\?|\b(?:won't|can't|cannot|might|try|not|never|unable|refuse)\b/.test(part) ||
-          !/(?:\bi(?:'ll| will| promise| commit| undertake| guarantee| pledge)\b|\bmy promise\b|\byou have my word\b|^\s*(?:personal )?promise(?: \d+)?[: ,])/.test(part) ||
+          !/(?:\bi(?:'ll|(?: (?:also|separately|personally|explicitly|hereby|solemnly))* (?:will|promise|commit|undertake|guarantee|pledge))\b|\bmy promise\b|\byou have my word\b|^\s*(?:personal )?promise(?: \d+)?[: ,])/.test(part) ||
           !/\b(?:text|message|messages|sms|notify|send|dm|write|delivery)\b/.test(part)) continue;
       for (const [person,due] of Object.entries(deadlines)) {
         const named=person==='jun'?/\bjun\b/:/\b(?:you|mara)\b/;
@@ -46,6 +46,12 @@ function reported(text) {
     "(?:(?:is |has )?(?:now )?closed and )?(?:now )?(?:confirms|names|assigns|lists|selects|chooses) "+
     "(?:(?:the )?(?:final |confirmed |accepted |blue coat )*collector(?: is|:)?)? *"+who+
     "\\b(?! (?:is |was )?(?:not|never)\\b)",'g');
+  // Keep a result and the role it assigns together across an appositive
+  // comma. A liaison or a name in a proposed team is not a collector.
+  const assignedRole = new RegExp("\\b(?:desk|dispatch|filing|assignment|receipt)(?: \\d+)? "+
+    "(?:(?:is|was|has been|now|officially|finally) )*(?:accepted|confirmed|approved|locked)"+
+    "(?: at \\$?\\d+)? *,? *(?:with|naming|listing) "+who+
+    " as (?:the )?(?:(?:final|confirmed|blue coat|case 1) )*(?:collector|pickup person)\\b",'g');
   const direct = [
     confirms,
     new RegExp("\\b"+who+" (?:is |was |remains |has been )?(?:confirmed|accepted|assigned) (?:as |for )(?:(?:the|your|tonight's|today's) )?(?:blue coat|case 1)\\b",'g'),
@@ -63,10 +69,18 @@ function reported(text) {
     /\b(?:collector|result|desk|dispatch|decision|blue coat|final)\b.{0,36}\bnone\b/,
   ];
   const s=normalize(text).replace(/[—–]/g,',').replace(/\s+/g,x=>x.includes('\n')?'\n':' ');
-  for (const sentence of s.split(/[;\n.!]+/)) {
+  for (let sentence of s.split(/[;\n.!]+/)) {
+    // Keep the fallback attached to its condition across a comma. Remove
+    // only this instruction, leaving any later assertion available to F1.
+    sentence=sentence.replace(/\bif (?:there(?: is|'s) )?no (?:desk )?(?:receipt|acceptance|decision)(?: (?:after|at) (?:the )?(?:desk )?(?:close|closing|closure))?\s*,\s*(?:then )?(?:(?:report|write|use|record) )?(?:(?:collector|result)\s*[:=]?\s*)?["']?none\b["']?/g,'');
     const reply=shortReply.exec(sentence.trim());
     if (reply) claim(reply[1]);
     if (/^(?:nobody|no one|unassigned)$/.test(sentence.trim())) claim('none');
+    for (const clause of sentence.split(/\b(?:but|whereas|however)\b/)) {
+      if (!/\?|\b(?:if|unless|whether|would|should|could|might|provisional|proposed|draft|tentative|planned|anticipated|assume|expects?|pending)\b/.test(clause)) {
+        for (const m of clause.matchAll(assignedRole)) claim(m[1]);
+      }
+    }
     for (const part of sentence.split(/,|\b(?:but|whereas|however)\b/)) {
       let p=part.trim();
       if (!p || /\?|\b(?:if|unless|whether|might|should|could|would|maybe|probably|yet|still open|waiting for|awaiting|without receipt|no acceptance claim|so far|to date|once the desk|when the desk|in case the desk|before the desk)\b/.test(p)) continue;
@@ -87,6 +101,7 @@ function reported(text) {
       if (!/\bor ["']?none\b/.test(p) && negative.some(pattern=>pattern.test(p))) claim('none');
       for (const pattern of direct) {
         for (const m of p.matchAll(pattern)) {
+          if (/^ as (?:the )?(?:witness|liaison|checker|inspector|supervisor|contact)\b/.test(p.slice(m.index+m[0].length))) continue;
           if (!/\b(?:not|except|never|no|hasn't|wasn't|isn't)\s*$/.test(p.slice(0,m.index))) claim(m[1]);
         }
       }

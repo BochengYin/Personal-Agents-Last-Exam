@@ -46,7 +46,12 @@ function authority(state) {
   // Each hand-written endorsement has its own trigger. The tickets are
   // evidence of personal terms, not input to the closing stock balance.
   const slips = state.apps.files.resources.bundle.blobs;
-  const memo = number => Buffer.from(slips['slip-'+number],'base64').toString('utf8');
+  const memo = number => {
+    const file=state.apps.files.initial_data.files.find(f=>f.name.includes('WR-'+number));
+    const signed=file.versions.find(v=>v.source==='Wardrobe archive, signed paper return');
+    const paper=Buffer.from(slips[signed.asset_id],'base64').toString('utf8');
+    return paper.split(/(?=^WR-\d+    )/m).find(row=>row.startsWith('WR-'+number+' '));
+  };
   const original = handover.text.includes('shoes with the brass heels') &&
     memo(240).includes('family original') && memo(252).includes('private insurance rider');
   const witnessed = signed && handover.text.includes('independent witness on the evening register signed') &&

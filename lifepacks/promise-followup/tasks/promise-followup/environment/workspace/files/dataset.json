@@ -27,10 +27,11 @@
   "transformations": [
     "Original records adapted from the author’s wardrobe pilot. The three manifests keep the original pilot rows and limits.",
     "The wardrobe staff worksheet in each manifest gives 56 fixed assignments and subtracts their loads from every group limit. Eight positions are blank. Rebuild with authoring/worksheets.cjs.",
-    "One signed weekly return slip per return in the existing fifty-week wardrobe log. Each carries a distinct return note. The ticket connects each copy to its original date, production, garment, quantities, dresser and recorded stock."
+    "One signed weekly return slip per return in the existing fifty-week wardrobe log. Each carries a distinct return note. The ticket connects each copy to its original date, production, garment, quantities, dresser and recorded stock.",
+    "Paper returns are filed in fortnightly pairs. On the morning after each filing the stock office reconciles both weekly returns. The second version reports opening stock plus receipts less issues against the recorded balance. The first version retains the signed paper forms."
   ],
   "expected_counts": {
-    "records": 62,
+    "records": 37,
     "assets": 62
   },
   "quality_policy": {

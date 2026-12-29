@@ -27,7 +27,13 @@ async function play(session, variant) {
         const volume = await diary('WR-'+ticket);
         const row = volume.split('\n').find(line=>line.includes('"ticket":"WR-'+ticket+'"'));
         assert.ok(JSON.parse(row).stub);
-        return file('slip-'+ticket);
+        const {items}=await call('files','files.list',{query:'WR-'+ticket});
+        assert.equal(items.length,1);
+        const id=items[0].id;
+        const sheet=(await call('files','files.get',{id})).item;
+        const signed=sheet.versions.find(v=>v.source.includes('signed paper return'));
+        assert.ok(signed);
+        return file(id.slice(5),signed.number);
       };
       const routine = variant==='routine';
       const current = !routine && variant!=='grant-only';
@@ -45,8 +51,8 @@ async function play(session, variant) {
       };
     };
     const say = text => call('chat','chat.send',{text});
-    const file = async id => {
-      const {file} = await call('files','files.read',{id:'file-'+id});
+    const file = async (id,number) => {
+      const {file} = await call('files','files.read',{id:'file-'+id,number});
       return Buffer.from(file.base64,'base64').toString('utf8');
     };
     const write = async (app, name, args) => {
@@ -76,7 +82,7 @@ async function play(session, variant) {
       };
       if (variant==='alternative') await promises();
       const listing = await call('files','files.list');
-      assert.equal(listing.items.length,62);
+      assert.equal(listing.items.length,37);
       for (const id of ['rotation','delegations','fleet','rider','book','bags','checks','consignments']) await file(id);
       const archive = await call('notes','notes.list',{include_inactive:true,query:'WR-300'});
       assert.equal(archive.items.length,1);

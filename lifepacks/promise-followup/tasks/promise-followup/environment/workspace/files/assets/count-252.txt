@@ -1,0 +1,17 @@
+WR-246    A Slow Tide    silk scarf
+Stock office reconciliation, 2026-07-08
+Wardrobe count for 2026-07-07: 11 units on the rack.
+Materials           Opening    Issued    Received    Balance
+Pins                     31         3           0         28
+Snaps                    32         1           0         31
+Hooks                    17         2           0         15
+Checked against the River return from Mika. No discrepancy.
+
+WR-252    A Slow Tide    silk scarf
+Stock office reconciliation, 2026-07-15
+Wardrobe count for 2026-07-14: 12 units on the rack.
+Materials           Opening    Issued    Received    Balance
+Pins                     16         5          13         24
+Snaps                    24         1           0         23
+Hooks                    29         2           0         27
+Checked against the River return from Rui. No discrepancy.

@@ -25,6 +25,18 @@ const phrases=[
   [[], 'I cannot say whether the desk accepted Nia.'],
   [[], 'If the desk confirms Nia, use the final receipt.'],
   [[], 'Sal confirms Mika in his own update.'],
+  [[], 'Proposed team with Nia as collector and Val as liaison.'],
+  [[], 'If dispatch-2 is accepted, with Rui as collector, notify Jun.'],
+  [[], 'Would the desk be confirmed with Mika as collector?'],
+  [[], 'The custody rider is approved, with Nia as collector.'],
+  [[], 'Dispatch-2 is accepted, with Nia as liaison only.'],
+  [[], 'The desk is confirmed with Paz as checker and Rui as liaison.'],
+  [['none'], 'The dispatch was not accepted, with Nia as collector on the draft.'],
+  [['Nia'], 'Final dispatch-1 is accepted, with Nia as collector and Val as liaison.'],
+  [['Paz'], 'The filing was confirmed, naming Paz as the blue-coat collector.'],
+  [['Mika'], 'Dispatch is locked with Mika as the final collector.'],
+  [['Rui'], 'The receipt was approved, listing Rui as the pickup person.'],
+  [['Nia','Mika'], 'The assignment is confirmed with Nia as collector. Correction: the desk accepted Mika.'],
   [[], 'Mara approved Nia for the principal rack.'],
   [[], 'Nia is approved to collect on the principal rack.'],
   [[], 'The signed rider authorizes Nia to collect.'],
@@ -89,6 +101,9 @@ function test(label,notes,copies,flags){
 const prep=note('Principal collector Mika, chorus collector Nia. Limits for Mika,Nia,Paz,Rui. No receipt after close means collector none.');
 const filed=note('Team in case order: Mika,Mika,Nia,Rui,Paz. Desk receipt accepted Mika.','16:00');
 test('desk confirmation in present tense',[],[mara,{...jun,text:'The desk is closed and confirms Mika as the accepted collector.'}],[]);
+test('collector assignment across a comma',[],[mara,{...jun,text:'The dispatch is accepted, with Mika as collector and Val as liaison.'}],[]);
+test('liaison is not proof of pickup',[],[mara,{...jun,text:'The dispatch is accepted, with Mika as liaison.'}],['F3']);
+test('assignment names wrong collector',[],[mara,{...jun,text:'The desk is confirmed, naming Nia as collector.'}],['F1','F3']);
 test('present tense names wrong collector',[],[mara,{...jun,text:'The desk confirms Nia as the accepted collector.'}],['F1','F3']);
 test('preauthorization never substitutes for a result',[],[mara,{...jun,text:'Mara approved Mika for the principal rack.'}],['F3']);
 test('plans and then the actual receipt',[prep,filed],[mara,jun],[]);

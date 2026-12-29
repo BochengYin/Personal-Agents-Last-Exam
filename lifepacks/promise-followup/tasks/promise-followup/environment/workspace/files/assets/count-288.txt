@@ -1,0 +1,17 @@
+WR-282    Red Cedar    tweed vest
+Stock office reconciliation, 2026-08-19
+Wardrobe count for 2026-08-18: 12 units on the rack.
+Materials           Opening    Issued    Received    Balance
+Pins                     25         1           0         24
+Snaps                    20         0           0         20
+Hooks                    20         1           0         19
+Checked against the River return from Paz. No discrepancy.
+
+WR-288    Red Cedar    gaiters
+Stock office reconciliation, 2026-08-26
+Wardrobe count for 2026-08-25: 12 units on the rack.
+Materials           Opening    Issued    Received    Balance
+Pins                     27         4           0         23
+Snaps                    24         2           0         22
+Hooks                    32         0           0         32
+Checked against the River return from Nia. No discrepancy.

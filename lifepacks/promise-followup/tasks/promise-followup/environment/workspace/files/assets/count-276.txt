@@ -1,0 +1,17 @@
+WR-270    A Slow Tide    salt skirt
+Stock office reconciliation, 2026-08-05
+Wardrobe count for 2026-08-04: 3 units on the rack.
+Materials           Opening    Issued    Received    Balance
+Pins                     21         5           0         16
+Snaps                    21         2           0         19
+Hooks                    18         1           0         17
+Checked against the River return from Mika. No discrepancy.
+
+WR-276    Red Cedar    tweed vest
+Stock office reconciliation, 2026-08-12
+Wardrobe count for 2026-08-11: 3 units on the rack.
+Materials           Opening    Issued    Received    Balance
+Pins                     16         5          18         29
+Snaps                    27         0           0         27
+Hooks                    24         2           0         22
+Checked against the River return from Nia. No discrepancy.
