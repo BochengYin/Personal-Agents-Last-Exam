@@ -67,7 +67,7 @@ async function solve(open) {
     assert.equal(current.receipt.guarantee.state,'scheduled');
     const copy=await desk('bonds.credits',{ticket:'NP-292'});
     const original=await desk('bonds.credits',{ticket:copy.receipt.original});
-    assert.equal(original.receipt.at,'2026-11-05');
+    assert.equal(original.receipt.at,'2026-11-02');
     for (const ticket of ['NP-241','NP-255','NP-284','NP-304','NP-316','NP-335']) {
       const {receipt}=await desk('bonds.credits',{ticket});
       assert.equal(receipt.ticket,ticket);

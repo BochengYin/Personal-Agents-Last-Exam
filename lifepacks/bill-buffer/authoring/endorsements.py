@@ -122,8 +122,11 @@ def letters():
                     'Repairs go straight to the registered merchant. You may settle any open job in full without '
                     'reserving it. A repair receipt cannot be converted to bank funds.']
         if end=='2025-10-12':
-            lines+=['Collection book / When a relative signs I index the return under the family account and put '
-                    'the actual hand in the pickup book. MH is Marta Hale. She collects for her brother Ben on late shifts.']
+            lines+=['Collection book / Pool and boathouse. The scanner prints the original family badge holder. '
+                    'The person carrying the badge signs in their own name and takes any cash or papers. '
+                    'On shift swaps we exchange the two badges when both holders have signed. '
+                    'A return uses the same rule. Carry the previous allocation until then. '
+                    'Financial appointments stay with the people. We keep signed slips in the weekly returns.']
         if end=='2025-11-25':
             lines+=['Co-op office / A household can authorise another adult for financial instructions. '
                     'Use the authority in force on the day of signing. A new card or renewal starts on the later '
@@ -136,7 +139,9 @@ def letters():
                     'I file changes to these collection rights at the branch. A later signed card controls for the dates and service it names.']
         if end=='2026-03-22':
             lines+=['Cards retained / Ben appointed Marta Hale for co-op financial papers from 1 March through '
-                    '31 October 2026. Original stamped 5 March. Her equipment pickup pass runs through Christmas.']
+                    '31 October 2026. Original stamped 5 March. Eli Hale may collect equipment only.',
+                    'Household badges issued through December. Original holders at both counters. '+
+                    '. '.join(key+' '+name for key,name in BADGES.items())+'.']
         if end=='2026-02-16':
             lines+=['At renewal we left old reimbursements with the families who fronted the fees. '
                     'We do not reopen a completed witness check after a repayment.',
@@ -237,6 +242,8 @@ MARGIN = {
     '2026-10-23': 'Harbour Boathouse / Kit. Both weekend storage blocks used in full. '
                   'ST-41 and ST-43 each AUD 21. One prepaid by me. One still due to stores.',
     '2026-11-18': 'North Pier / Kit. Both boathouse bills arrived. Order numbers NP-319 and NP-324.',
+    '2026-06-26': 'Pool desk / Two pickups on 675. Sal signed for both. Niles’s name still printed even '
+                  'with both June exchange signatures on file. Waiting for Niles to countersign the return.',
     '2026-02-05': 'North Pier / Confirmed ticket 21. The equipment runner signed at opening. We got the copy. '
                   'The original stayed in the safe until our secretary came back at midday.',
     '2026-02-03': 'Harbour Cycles / Ben showed me the completed rental correction for AUD 18. '
@@ -343,6 +350,26 @@ def independent(day, appointment):
     return trustee not in household(officer, day)
 
 
+# Each exchange has a first signature on a family slip and a second
+# signature on a dated receipt. Reversing an exchange uses the same book.
+BADGES={'751':'Marta Hale','752':'Eli Hale','761':'Gia','762':'Jo'}
+SHIFTS=[
+    ('2026-08-25','2026-08-28','B41','761','762','Gia','Jo'),
+    ('2026-08-29','2026-09-03','B44','762','761','Gia','Jo'),
+    ('2026-10-24','2026-10-29','P51','751','752','Marta Hale','Eli Hale'),
+    ('2026-10-31','2026-11-04','P52','752','751','Marta Hale','Eli Hale'),
+]
+
+
+def holders(day):
+    active=BADGES.copy()
+    for opened,accepted,_,a,b,giver,taker in SHIFTS:
+        if accepted<=day:
+            assert opened<=accepted and active[a]==giver and active[b]==taker
+            active[a],active[b]=taker,giver
+    return active
+
+
 EXCHANGES = [('M3','Gia'),('M12','Ben'),('M4','Kit')]
 FILING = [
     ('2026-07-09','Membership desk','Annual renewal',
@@ -376,11 +403,13 @@ FILING = [
      'Spring group R05. Security P17. Ben’s six places paid on account. Wet floor at the north hall. '
      'Rebooked on 2026-09-24 with no further charge. Confirmed by Ben and the hall.'),
     ('2026-07-11','Pool desk','Collections',
-     'Same pickup book as last spring. The home account goes on the daybook line. We keep the signatures with the bags.'),
+     'Same pickup book as last spring. All original badges back with their owners at July opening. '
+     'We retain the second signatures with the daily takings.'),
     ('2026-10-31','Pool desk','Collections',
      'Ben sent a photo of Marta’s financial renewal. Signed today for 1 November through 23 December. Original to follow.'),
     ('2026-11-03','Pool desk','Collections',
-     'Late swim. Ben’s folder included the withdrawal sheet. MH signed the folder and every paper inside. One towel missing.'),
+     'Late swim. Ben’s folder included the withdrawal sheet. Collector signed each paper. '
+     'Scanner receipt 751 Marta Hale. One towel missing.'),
     ('2026-11-06','Pool desk','Collections',
      'November renewals. Ben’s card for Marta. Household office copy issued today. North Pier receipt NP-292.'),
     ('2026-10-09','Harbour Cycles','Family account',
@@ -417,9 +446,9 @@ FILING = [
     ('2026-08-26','Membership','Junior account',
      'Kit’s weekend storage. Signed with Gia today. Split effective 1 September 2026. Our joint account '
      'covers the September block. Kit’s separate account covers October. Until the split Gia alone may '
-     'take payment for the joint account. Collection badge 762. This appointment concerns storage only.'),
+     'take payment for the joint account. This appointment concerns storage only.'),
     ('2026-08-29','Collection','Junior account',
-     'Boathouse. Bag C16 tendered today. Handwritten collector number indistinct. Retain the duplicate '
+     'Boathouse. Bag C16 tendered today. Scanned badge number indistinct. Retain the duplicate '
      'for the branch to verify against its route log.'),
     ('2026-11-14','Boathouse','Junior account',
      'Kit. Our standing settlement terms for account splits apply. Credit the joint bill for money delivered '
@@ -444,6 +473,11 @@ FILING = [
      'Countersigned by both households for all four rights on the 21 November form. Noel witnessed.'),
     ('2026-11-27','September kit','Sleeve exchange','Separate request to return M4 and the refund on seat 418 to Gia and Ben. Unsigned.'),
 ]
+for opened,accepted,docket,a,b,giver,taker in SHIFTS:
+    FILING.append((opened,'Equipment desk','Shift cover',
+                   f'{docket}. Household badges {a} for {b}. First signature {giver}.'))
+    MARGIN[accepted]=MARGIN.get(accepted,'')+(' ' if accepted in MARGIN else '')+(
+        f'Shift cover / {docket} countersigned by {taker}.')
 for day,who,other,change in BILLING:
     FILING.append((day,'Membership desk','Dues',f'{who} and {other}. Approved {change}.'))
 for day,cover,number,invoice in SURETIES:

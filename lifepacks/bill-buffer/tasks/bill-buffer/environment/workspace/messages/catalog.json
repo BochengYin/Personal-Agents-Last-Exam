@@ -79,8 +79,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 487,
-        "sha256": "8a575b552705bc134ab1f5a22c022f49b09d10ebc6358486d10649fc46a9cf10"
+        "bytes": 700,
+        "sha256": "41a5c7f46578128bb872727b23c05f34b205c2bf51ba1a373b548cb9fe822c41"
       },
       "provenance": {
         "dataset_id": "noel-office",
@@ -220,8 +220,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 463,
-        "sha256": "e602542ce7ab75f58d1fafd6adc2cb011fb99f5347ab4b4a83782c89895765ce"
+        "bytes": 574,
+        "sha256": "c59457aacd610e4e33b3738a894db83eb41cac4cc96fcfdb7a523067f1cf1cef"
       },
       "provenance": {
         "dataset_id": "noel-office",

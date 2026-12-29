@@ -163,11 +163,21 @@ def workshop_due(day):
                                           for remaining in possibilities)]
 
 
+# Translate the dated family records into the two register snapshots.
+# Counter receipts print the badge issue name even on a relief shift.
+financial_stamp='2026-11-02'
+cancellation_signed='2026-11-03'
+carrier=book.holders(cancellation_signed)['751']
+withdrawn=carrier=='Marta Hale' and financial_stamp<=cancellation_signed
+handover='2026-08-29'
+collector,=[tag for tag,name in book.holders(handover).items() if name=='Gia']
+
+
 def backing(collect):
     at_renewal=workshop_due('2026-11-06')
     at_sealing=workshop_due('2026-11-25')
     assert at_renewal==['L08'] and at_sealing==['H25','L08']
-    swaps=[('P17',at_renewal[0])]
+    swaps=[] if withdrawn else [('P17',at_renewal[0])]
     if collect:
         swaps.append(tuple(at_sealing[:2]))
     obligations={s:s for s in services}
@@ -200,10 +210,10 @@ receipts_at_counter=[
          action='correction',reference='NP-304',counts=dict(K4=1,F6=1),AUD=10),
     dict(ticket='NP-335',at='2026-11-27',subject='Harbour Cycles / merchant advice',
          action='correction',reference='NP-304',counts=dict(K4=2,F6=2),AUD=26),
-    dict(ticket='NP-286',at='2026-11-05',subject='Marta Hale / financial renewal for Ben',
+    dict(ticket='NP-278',at=financial_stamp,subject='Marta Hale / financial renewal for Ben',
          item='original',action='office stamp',start='2026-11-01',through='2026-12-23'),
     dict(ticket='NP-292',at='2026-11-06',subject='Marta Hale / financial renewal for Ben',
-         item='household copy',action='issued',original='NP-286'),
+         item='household copy',action='issued',original='NP-278'),
     dict(ticket='NP-317',at='2026-11-19',subject='Noel / North Pier runner card',
          action='nomination received',member=book.MEMBERS['Fran Ward'],service='sealed co-op originals',
          start='2026-12-01',through='2026-12-11'),
@@ -233,7 +243,7 @@ dump(W/'camp-desk/seed.json', {
     'trust':dict(slip='M4',seat=308,owner='Kit',guardian='Noel',branch='North Pier',
                  receipt='R18',amount=DEPOSITS['M4'][1],correction='NP-334',
                  joint='NP-319',separate='NP-324',selection='NP-324',vendor='Harbour Boathouse',
-                 split='2026-09-01',handover='2026-08-29',cashier='2026-09-04',collector='762'),
+                 split='2026-09-01',handover=handover,cashier='2026-09-04',collector=collector),
     'slips':DEPOSITS,'assignments':TRANSFER+book.exchanged(accepted=False),'cashed':['M9'],'claims':[], 'credits':[],
     'limits':printed,'invoices':current,'tariffs':basis, 'grant_limits':None,
     'receipts':receipts,'reissues':REISSUED, 'autopay':'scheduled', 'refund':'pending',
@@ -436,11 +446,11 @@ dates.update(m['sent_at'][:10] for m in inbox['messages'])
 print('49 files, 64 revisions and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.29.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.30.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.29.0',seed=None,parameters={}))],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.30.0',seed=None,parameters={}))],
      transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082 with dated weekly handovers from authoring/endorsements.py. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),
