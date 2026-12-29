@@ -1,6 +1,6 @@
 {
   "name": "camp-desk",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "private": true,
   "license": "MIT",
   "engines": {"node": ">=18"},

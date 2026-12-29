@@ -342,7 +342,7 @@
   },
   {
     "name": "camp-desk.bonds.endorse",
-    "description": "Choose a signed junior expense order by its counter ticket. A later endorsement replaces it until the claim batch is accepted. No funds move at endorsement.",
+    "description": "Endorse a signed junior ticket for this run. Expense and deposit orders have separate registers. Amend either while its register is open. No funds move at endorsement.",
     "scope": "camp-desk.write",
     "resource_target": "current account",
     "read_only": false,
@@ -376,7 +376,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 64,
-          "description": "Branch ticket for a signed expense order on this account."
+          "description": "Branch ticket for a signed expense or deposit order on this account."
         }
       },
       "required": [

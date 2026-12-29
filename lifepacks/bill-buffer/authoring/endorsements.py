@@ -136,6 +136,10 @@ def letters():
                     'the filing history only. We keep stamped originals with the numbered branch receipts. A pickup pass covers kit collection and acknowledgments. '
                     'Exchanges and withdrawals both require financial authority.']
         if end=='2026-04-12':
+            lines+=['Bank book / Junior links. We keep the printed captions on our deposit tickets all year. '
+                    'To exchange two links the guardian and branch sign once. The exchange takes effect when '
+                    'both trial deposits settle. A return of either trial restores both prior destinations. '
+                    'Another attempt requires a new signed request. These are penny tests within the bank.']
             lines+=['North Pier counter / Noel signed. Through December I authorise the club secretary to collect '
                     'sealed originals for me. The fundraising lead can fetch kit and office copies only. '
                     'I file changes to these collection rights at the branch. A later signed card controls for the dates and service it names.']
@@ -240,6 +244,21 @@ MARGIN = {
     '2025-08-08': 'North Pier / Youth trust. The guardian and branch both sign each expense order. '
                   'At claim acceptance a prepaid invoice reimburses its original funder. A bill still due '
                   'goes straight to the supplier. The chosen order stays with its invoice through any adjustments.',
+    '2026-05-06': 'North Pier / Opened the school books under Kit with me as guardian. Deposit tickets NP-094 '
+                  'and NP-096 and NP-102. Keep the links through year end.',
+    '2026-05-14': 'North Pier / Signed annual renewal effective today. For prepaid junior expenses replace '
+                  'automatic repayment with the deposit register. I may give the money to Kit’s dedicated '
+                  'books instead. Unpaid invoices still go to the supplier. Expense and bank endorsements '
+                  'are separate. The last deposit endorsement replaces the saved ticket for this run.',
+    '2026-06-05': 'North Pier / Friday bank list closes at the first insurer round or earlier claim. '
+                  'We left the saved link in place. A later expense change was accepted for the new invoice '
+                  'but the bank would not change the destination. Same closing rule each Friday.',
+    '2026-07-14': 'Passbooks / E29 trial in the orange book settled.',
+    '2026-07-29': 'Passbooks / E29 trial in the green book settled.',
+    '2026-09-09': 'Passbooks / E46 trial in the blue book settled.',
+    '2026-09-15': 'Passbooks / E46 trial in the green book settled.',
+    '2026-09-23': 'Passbooks / Reconciliation. E46 trial in the blue book returned. New address proof requested.',
+    '2026-10-01': 'North Pier / Brought in the address proof. Receipt only. No new authority signed.',
     '2026-02-20': 'Harbour Boathouse / Closed last summer’s split. One remittance paid the old rental. '
                   'It reached our named household collector before separation. Stores banked it after. '
                   'For a runner without that appointment it would have counted only on the later cashier date.',
@@ -394,6 +413,10 @@ def holders(day):
 
 EXCHANGES = [('M3','Gia'),('M12','Ben'),('M4','Kit')]
 FILING = [
+    ('2026-07-09','Savings desk','Passbooks',
+     'E29. Exchange deposit links 186 and 731. Signed by Noel and North Pier.'),
+    ('2026-09-05','Savings desk','Passbooks',
+     'E46. Exchange deposit links 731 and 294. Signed by Noel and North Pier.'),
     ('2026-07-09','Membership desk','Annual renewal',
      'Each member began July with a separate invoice for this year’s dues. An approved join or split starts on the first day '
      'of the following calendar month. Sharing an address or lift never changes billing.'),
@@ -492,7 +515,9 @@ FILING = [
     ('2026-11-25','Guardian','Junior account',
      'Noel and Gia confirm the incoming bond on seat 308 belongs to Kit alone. Noel signed as guardian. '
      'I authorise my assistant to endorse any signed expense order on Kit’s account and to change it '
-     'until the first accepted batch. The last endorsement controls. A trust reimbursement to the original '
+     'until the first accepted batch. The last endorsement controls. I also authorise my assistant to '
+     'endorse any of the three signed bank tickets for this season within the deposit window. '
+     'A trust reimbursement to the original '
      'funder uses the wallet on the slip. It does not draw on the separate household guarantee.'),
     ('2026-11-28','Stores','Junior account',
      'Kit. I matched my order to the current credit on NP-334. The carrier returns archived originals '

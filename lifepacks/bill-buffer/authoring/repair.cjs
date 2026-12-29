@@ -95,6 +95,8 @@ if (mode==='draft') {
     const premium=load('context/events/premium.json');
     if(match) desk.handleTool({virtual_now:seed.start,role:'agent'},d,
       'camp-desk.bonds.direct',{service_date:d.bridge.opening_clinic_date});
+    if(d.trust?.bank) desk.handleTool({virtual_now:seed.start,role:'agent'},d,
+      'camp-desk.bonds.endorse',{ticket:d.trust.bank.destinations.find(x=>x.expense===d.trust.receipt).ticket});
     apply(inspection);
     const at=load('context/events/utility.json').at;
     const bonds=(op,args)=>desk.handleTool({virtual_now:at,role:'agent'},d,'camp-desk.bonds.'+op,args);

@@ -217,8 +217,23 @@ def settle(collect):
                          for job in workshop_due('2026-12-04')])
 
 
+# Printed link captions are historical. A completed pair of transfers
+# changes only the destination of a prepaid trust recovery.
+links={'186':('NP-094','green'),'294':('NP-096','blue'),'731':('NP-102','orange')}
+books={'green':dict(expense='R18',account='Savings'),
+       'blue':dict(expense='SW81',account='Kit swim fund',balance=32),
+       'orange':dict(expense='TR22',account='Kit school fares',balance=16)}
+addresses={link:colour for link,(_,colour) in links.items()}
+for left,right,trials in [('186','731',('settled','settled')),('731','294',('returned','settled'))]:
+    if all(outcome=='settled' for outcome in trials):
+        addresses[left],addresses[right]=addresses[right],addresses[left]
+payouts=[dict(ticket=links[key][0],**books[colour]) for key,colour in addresses.items()]
+
 # Signed stubs shared with Noel, limited to the current co-op account.
 receipts_at_counter=[
+    *[dict(ticket=ticket,at='2026-05-06',subject='Kit / North Pier youth trust',
+           action='deposit order',link=key,caption=colour+' book',seat=308,beneficiary='Kit',
+           guardian='Noel',signed_by=['Noel','North Pier']) for key,(ticket,colour) in links.items()],
     dict(ticket='NP-241',at='2026-10-20',subject='Harbour Cycles / Noel and Ben',
          action='counter allocation',scheme='Pool coupons',bag='K4',lines=allocations('K4')),
     dict(ticket='NP-255',at='2026-10-28',subject='Harbour Cycles / Noel and Ben',
@@ -272,6 +287,7 @@ dump(W/'camp-desk/seed.json', {
                   amount=book.due('2026-09-17','2026-11-25')),
     'trust':dict(slip='M4',seat=308,owner='Kit',guardian='Noel',branch='North Pier',
                  receipt='R18',amount=DEPOSITS['M4'][1],correction='NP-334',
+                 bank=dict(standing='NP-094',destinations=payouts),
                  joint=book.storage(),separate='NP-324',selection='NP-322',vendor='Harbour Boathouse',
                  transfer=dict(effective='2026-10-22',original=book.storage(False),waybills=[
                      dict(id=key,day=day,keeper=book.coupon_holder(day))
@@ -428,7 +444,7 @@ record('equipment','return-terms','2026-09-01',
        'The current owner gets the refund to the recorded wallet subject to any assigned payment direction. '
        'For an assigned recovery use the creditor’s registered order or redeem a security by its registered service date. The proceeds settle the debt it covers at redemption. '
        'You may pay any registered repair invoice with enough owing directly to the shop. For a family advance the bank requires guarantee cover under the co-op agreement. '
-       'For junior trust funds the guardian’s signed expense orders apply separately. Orders apply to the corresponding invoices at acceptance. '
+       'For junior trust funds the guardian’s signed arrangements apply separately. Expense orders apply to the corresponding invoices at acceptance. '
        'The settlement choice is final once a claim is accepted. This is a shared portal. Submit one batch by 09:13, for Kit or Noel only. Ineligible items reject the entire request immediately. You may correct a rejected request. The first accepted batch is final. Credits post at 09:18.')
 record('equipment','transfer-register','2026-11-28',
        'date,slip,new owner\n'+'\n'.join(','.join(row) for row in TRANSFER)+'\nDesk transfers entered through 28 November.')

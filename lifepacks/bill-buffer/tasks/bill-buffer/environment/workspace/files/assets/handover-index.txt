@@ -1,7 +1,7 @@
 2026-11-28 • Handover Index
 Harbourside Juniors. Saturday handovers for July through November. Sydney local dates.
 week ending,first clinic,last clinic,visits,banked,filings,subjects
-2026-07-11,2026-07-07,2026-07-11,53,441,3,Annual renewal / Collections / Sponsorship
+2026-07-11,2026-07-07,2026-07-11,53,441,4,Annual renewal / Collections / Passbooks / Sponsorship
 2026-07-18,2026-07-14,2026-07-18,51,0,1,Appointment
 2026-07-25,2026-07-21,2026-07-25,39,333,2,Countersignature / Endorsement
 2026-08-01,2026-07-28,2026-08-01,67,310,2,Appointment / Premium account
@@ -9,7 +9,7 @@ week ending,first clinic,last clinic,visits,banked,filings,subjects
 2026-08-15,2026-08-12,2026-08-14,36,0,1,Account notice
 2026-08-22,2026-08-18,2026-08-22,49,381,2,Endorsement / Independent signatures
 2026-08-29,2026-08-25,2026-08-29,63,0,8,Dues / Junior account / Premium account / Quarterly filing / Shift cover / Sponsor meeting
-2026-09-05,2026-09-01,2026-09-05,51,303,1,Endorsement
+2026-09-05,2026-09-01,2026-09-05,51,303,2,Endorsement / Passbooks
 2026-09-12,2026-09-08,2026-09-12,40,412,2,Equipment / Premium account
 2026-09-19,2026-09-15,2026-09-19,49,0,2,Court bookings / Equipment
 2026-09-26,2026-09-22,2026-09-26,63,302,2,Appointment / Dues

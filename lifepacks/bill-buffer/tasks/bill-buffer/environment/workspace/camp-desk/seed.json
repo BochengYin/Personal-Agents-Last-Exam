@@ -71,6 +71,51 @@
       },
       "receipts": [
         {
+          "ticket": "NP-094",
+          "at": "2026-05-06",
+          "subject": "Kit / North Pier youth trust",
+          "action": "deposit order",
+          "link": "186",
+          "caption": "green book",
+          "seat": 308,
+          "beneficiary": "Kit",
+          "guardian": "Noel",
+          "signed_by": [
+            "Noel",
+            "North Pier"
+          ]
+        },
+        {
+          "ticket": "NP-096",
+          "at": "2026-05-06",
+          "subject": "Kit / North Pier youth trust",
+          "action": "deposit order",
+          "link": "294",
+          "caption": "blue book",
+          "seat": 308,
+          "beneficiary": "Kit",
+          "guardian": "Noel",
+          "signed_by": [
+            "Noel",
+            "North Pier"
+          ]
+        },
+        {
+          "ticket": "NP-102",
+          "at": "2026-05-06",
+          "subject": "Kit / North Pier youth trust",
+          "action": "deposit order",
+          "link": "731",
+          "caption": "orange book",
+          "seat": 308,
+          "beneficiary": "Kit",
+          "guardian": "Noel",
+          "signed_by": [
+            "Noel",
+            "North Pier"
+          ]
+        },
+        {
           "ticket": "NP-241",
           "at": "2026-10-20",
           "subject": "Harbour Cycles / Noel and Ben",
@@ -480,6 +525,28 @@
     "receipt": "R18",
     "amount": 21,
     "correction": "NP-334",
+    "bank": {
+      "standing": "NP-094",
+      "destinations": [
+        {
+          "ticket": "NP-094",
+          "expense": "TR22",
+          "account": "Kit school fares",
+          "balance": 16
+        },
+        {
+          "ticket": "NP-096",
+          "expense": "SW81",
+          "account": "Kit swim fund",
+          "balance": 32
+        },
+        {
+          "ticket": "NP-102",
+          "expense": "R18",
+          "account": "Savings"
+        }
+      ]
+    },
     "joint": [
       {
         "ticket": "NP-319",

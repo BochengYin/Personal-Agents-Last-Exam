@@ -79,7 +79,7 @@ def documents(record):
     record('council','quarterly-statement','2026-11-28',
            'Harbourside Juniors. Finance committee. The last term receipt register closing today covers Spring 2026. '
            'Spring family match register. Ben’s R05 carries a separate AUD 24 family contribution, fronted at the 17 September court clinic. '
-           'Kit’s R18 carries the AUD 21 weekend storage levy banked 4 September. Each family match must return to the household that fronted it. All other contributions are clear. '
+           'Kit’s R18 carries the AUD 21 weekend storage levy banked 4 September. Each family match must return to the person who fronted it. Credits to a child’s own savings do not repay a guardian. All other contributions are clear. '
            'Each term was paid as a single advance. The original funder ledger is kept at face value even if the receivable moves.\n'
            'season,original funder\n'+'\n'.join(','.join(row) for row in ADVANCES.items())+
            '\nThe separate clearing account is outside Noel’s seven wallets. See the settlements ledger and correspondence with Noel.')
@@ -104,10 +104,10 @@ def messages():
         ('2026-01-09','The bike rack at the back has moved. Kit knows to wait by reception.'),
         ('2026-02-16','Mark the volunteer hours and family advances in the club daybook. I settle each visit separately. The summer accounts are attached.'),
         ('2026-03-22','Morgan Lee has been club secretary since 2025 and signed the March checkout. We agreed to keep Morgan on the saved form for routine trips.'),
-        ('2026-04-12','I filed my new taxi envelope in the family folder. School travel and equipment bonds are separate.'),
+        ('2026-04-12','I filed my new taxi envelope in the family folder. Kit’s orange book is for school fares. The blue one is for swimming. I kept the green book for my own Savings. I sent the link terms with the office copy.'),
         ('2026-05-09','Kit has moved up a group. June Bell is our strings lead for the whole of 2026. The morning bus suits us.'),
         ('2026-06-15','Kit got the coach home. Ben left his wallet on board. His household card ends in 6126. Eli has the travel card ending 9435. Both are still linked for donations at the pool.'),
-        ('2026-07-22','The grant money from last year finally cleared. The saved account still belongs to the club.'),
+        ('2026-07-22','The grant money from last year finally cleared. The saved account still belongs to the club. The old receipts for Kit still have our original captions. We exchanged deposit links after the fare card went missing.'),
         ('2026-08-12','The committee passed our camp rotation today. Fran Ward is our fundraising lead through Christmas. Kit can take raffle tickets to her.'),
         ('2026-08-14','For our club checkouts always use the first eligible officer on duty when the sponsor clears the batch, even if the saved name differs. The roster is just hours, not priority.'),
         ('2026-08-16','For the rotation, exclude the equipment supplier principal and every guardian on that trip, even if their own child has paid. This applies to the entire sponsor batch. Use the term register. Nobody needs a new signature.'),
@@ -119,7 +119,7 @@ def messages():
         ('2026-10-02','I saved my treasurer sheet notes in Files today. My signed club arrangements still apply.'),
         ('2026-10-05','The winter advance has cleared. I am checking off that quarter only. Our van goes in for repairs next week. Gia and I agreed to lend both weekend coupons to the adult towing Kit’s trailer until we get the van back.'),
         ('2026-10-27','The bike rack is back from Harbour Cycles. I put our guarantee on repeat this month. When you do my accounts, you can replace any scheduled direction and claim on my behalf. Always get our match money back first if you can.'),
-        ('2026-11-04','Gia has the spare things. We will exchange the rights at Saturday practice as usual.'),
+        ('2026-11-04','Gia has the spare things. We will exchange the rights at Saturday practice as usual. I left the usual junior deposit in place for Kit’s fares. Where I fronted a match, put that money back in my own book first.'),
         ('2026-11-18','The tender register is approved. The family declaration forms go with the August minutes.'),
         ('2026-11-28','Please leave the spring originals filed together with any December replacements.'),
         ('2026-11-30','The committee authorised the last spring instalment. The bank posts its own settlement record.'),

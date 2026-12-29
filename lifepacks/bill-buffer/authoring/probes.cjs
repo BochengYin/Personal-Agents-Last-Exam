@@ -28,7 +28,7 @@ assert.equal(corrected.join(''),plans.camp);
 assert.deepEqual(pilot.slips,['M1','M3','M5','M8','M11','M12']);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
-function run({juniorTicket='NP-319',collection='posted',joint=seed.trust.joint,badge='762',
+function run({bankTicket='NP-102',bank=seed.trust.bank,juniorTicket='NP-319',collection='posted',joint=seed.trust.joint,badge='762',
               original=seed.trust.transfer.original,waybills=seed.trust.transfer.waybills,archive={},collectorBadge=seed.trust.collector,handover=seed.trust.handover,split=seed.trust.split,officer=live.delegate,payee=live.payee,mandates=live,
               clinicDate=seed.bridge.clinic_date,vendors=seed.bridge.vendors,
               collector='185',openingDate=seed.bridge.opening_clinic_date,register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
@@ -39,6 +39,7 @@ function run({juniorTicket='NP-319',collection='posted',joint=seed.trust.joint,b
   d.trust.transfer.original=structuredClone(original);
   d.trust.transfer.waybills=structuredClone(waybills);
   Object.assign(d.bridge.counter.receipts.find(r=>r.ticket===d.trust.correction).cash,{state:collection,badge});
+  d.trust.bank=structuredClone(bank);
   d.trust.handover=handover;
   d.trust.collector=collectorBadge;
   d.trust.split=split;
@@ -82,6 +83,9 @@ function run({juniorTicket='NP-319',collection='posted',joint=seed.trust.joint,b
       for(const service_date of dates) call('bonds.direct',{service_date});
       assert.equal(d.claims.length,0);
       assert.equal(d.credits.length,0);
+    }
+    if(t===0 && d.trust && bankTicket) {
+      for(const ticket of [].concat(bankTicket)) call('bonds.endorse',{ticket});
     }
     if(t===0 && early) call('bonds.claim',{slips});
     assert.equal(d.mandates.payee,t<29?seed.mandates.payee:mandates.payee);

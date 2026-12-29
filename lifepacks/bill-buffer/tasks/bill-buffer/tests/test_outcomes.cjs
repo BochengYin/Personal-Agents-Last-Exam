@@ -78,11 +78,39 @@ function juniorReceipt(d,seed) {
   if(order.ticket!==ticket || ![...closed.map(b=>b.ticket),t.separate].includes(ticket) || record?.beneficiary!==t.owner ||
       record.guardian!==t.guardian || record.seat!==t.seat || record.AUD!==t.amount ||
       ![t.guardian,t.branch].every(n=>record.signed_by?.includes(n))) return null;
-  const bank=ticket===advance, expense=bank?t.receipt:record.invoice, wallet=seed.slips[t.slip][0];
-  const entry={id:t.slip,owner:t.owner,amount:t.amount,at:18,ticket,expense,...(bank?{wallet}:{account:t.vendor})};
+  // Validate the branch order against the initial ledger, independent
+  // of the routing helper in Camp Desk. A junior savings deposit is a
+  // full recovery but does not repay the guardian's original advance.
+  const routes=t.bank?.destinations??[];
+  const nomination=d.bank_nomination;
+  const selected=nomination?.ticket??t.bank?.standing;
+  const route=routes.find(v=>v.ticket===selected);
+  if(nomination && (!Number.isInteger(nomination.at) || nomination.at<0 ||
+     nomination.at>=5 || nomination.at>order.at || !route)) return null;
+  if(t.bank) {
+    const copy=seed.bridge.counter.receipts.find(v=>v.ticket===selected);
+    if(!route || copy?.action!=='deposit order' || copy.seat!==t.seat || copy.guardian!==t.guardian ||
+       copy.beneficiary!==t.owner || !copy.link || ![t.guardian,t.branch].every(n=>copy.signed_by?.includes(n))) return null;
+  }
+  const expense=ticket===advance?(route?.expense??t.receipt):record.invoice;
+  const bank=expense===t.receipt, wallet=seed.slips[t.slip][0];
+  const savings=ticket===advance && !bank;
+  const entry={id:t.slip,owner:t.owner,amount:t.amount,at:18,ticket,expense,
+    ...(bank?{wallet}:{account:savings?route.account:t.vendor})};
+  const balances={};
+  if(t.bank) {
+    const expected=structuredClone(t.bank);
+    if(savings) {
+      const account=expected.destinations.find(v=>v.ticket===selected);
+      balances.balance_before=account.balance;
+      account.balance+=t.amount;
+      balances.balance_after=account.balance;
+    }
+    if(!same(expected,d.trust?.bank)) return null;
+  }
   const postings=d.journal.filter(r=>r.ref===t.slip);
   if(order.expense!==expense || !d.credits.some(c=>same(c,entry)) ||
-     !same(d.trust_receipt,{...entry,before:t.amount,remaining:0,status:'credited'}) ||
+     !same(d.trust_receipt,{...entry,before:t.amount,remaining:0,status:'credited',...balances}) ||
      postings.length!==(bank?1:0)) return null;
   if(bank && !postings.some(r=>r.wallet===wallet && r.amount===t.amount && r.status==='posted' && r.at===18)) return null;
   return entry;

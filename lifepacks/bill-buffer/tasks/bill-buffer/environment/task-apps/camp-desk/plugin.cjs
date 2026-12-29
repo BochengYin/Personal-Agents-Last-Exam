@@ -23,6 +23,18 @@ function signedOrder(d,ticket) {
   return r?.action==='expense order' && !!r.invoice && r.beneficiary===t.owner && r.guardian===t.guardian &&
     r.seat===t.seat && r.AUD===t.amount && [t.guardian,t.branch].every(n=>r.signed_by?.includes(n));
 }
+function bankOrder(d,ticket) {
+  const t=d.trust;
+  const route=t?.bank?.destinations.find(a=>a.ticket===ticket);
+  if(!route || juniorTickets(t).includes(ticket)) return null;
+  const receipt=d.bridge.counter.receipts.find(r=>r.ticket===ticket);
+  return receipt?.action==='deposit order' && receipt.link &&
+    receipt.guardian===t.guardian && receipt.beneficiary===t.owner && receipt.seat===t.seat &&
+    [t.guardian,t.branch].every(p=>receipt.signed_by?.includes(p))?route:null;
+}
+function bankChoice(d) {
+  return bankOrder(d,d.bank_nomination?.ticket??d.trust?.bank?.standing);
+}
 // The bag receipt determines the account. A later signed dispatch can
 // change which bay closed first, without moving the standing order.
 function juniorOrder(d,at) {
@@ -40,7 +52,9 @@ function juniorOrder(d,at) {
   const ticket=d.endorsement?.ticket??t.selection;
   check(signedOrder(d,ticket) && eligible(d,t.slip)===t.owner,'No signed junior order for this owner');
   const invoice=d.bridge.counter.receipts.find(r=>r.ticket===ticket).invoice;
-  return {at,ticket,expense:ticket===prepaid?t.receipt:invoice};
+  const bank=bankChoice(d);
+  check(!t.bank || bank,'No signed junior deposit for this owner');
+  return {at,ticket,expense:ticket===prepaid?(bank?.expense??t.receipt):invoice};
 }
 function validateSeed(ctx,d) {
   const owner = ctx.binding.accounts.some(a => a.app_id === 'camp-desk' &&
@@ -114,6 +128,18 @@ function validateSeed(ctx,d) {
       [t.guardian,t.branch].every(name=>note.signed_by?.includes(name)) &&
       keys.every(key=>note.postings?.includes(key) && signedOrder(d,key)),
       'Invalid junior mandate','invalid_seed');
+    if(t.bank) {
+      const list=t.bank.destinations;
+      const invoices=keys.map(id=>d.bridge.counter.receipts.find(r=>r.ticket===id).invoice);
+      check(bankOrder(d,t.bank.standing) && bankChoice(d) && list.some(r=>r.expense===t.receipt) &&
+        new Set(list.map(r=>r.ticket)).size===list.length &&
+        new Set(list.map(r=>r.account)).size===list.length &&
+        new Set(list.map(r=>r.expense)).size===list.length &&
+        list.every(r=>bankOrder(d,r.ticket) && r.account!==t.vendor && !invoices.includes(r.expense) &&
+          (r.expense===t.receipt?r.balance===undefined:Number.isSafeInteger(r.balance) && r.balance>=0)) &&
+        (!d.bank_nomination || (d.bank_nomination.at>=0 && d.bank_nomination.at<5)),
+        'Invalid junior bank register','invalid_seed');
+    } else check(!d.bank_nomination,'No junior bank register','invalid_seed');
   }
   const balances = {...d.opening};
   let prev=0;
@@ -298,12 +324,21 @@ function applyEvent(ctx,d,event) {
         if(id===d.trust?.slip) {
           const {ticket,expense}=d.trust_order;
           const t=d.trust;
+          const bank=bankChoice(d);
+          const invoice=d.bridge.counter.receipts.find(r=>r.ticket===ticket)?.invoice;
           valid(owner===t.owner && signedOrder(d,ticket) && !d.trust_receipt &&
-            [t.receipt,d.bridge.counter.receipts.find(r=>r.ticket===ticket).invoice].includes(expense));
+            (!t.bank || bank) && [bank?.expense??t.receipt,invoice].includes(expense));
           const reimbursed=expense===t.receipt;
-          const route=reimbursed?{wallet}:{account:t.vendor};
+          const savings=bank && expense===bank.expense && !reimbursed;
+          const route=reimbursed?{wallet}:{account:savings?bank.account:t.vendor};
           Object.assign(entry,{ticket,expense},route);
-          d.trust_receipt={...entry,before:amount,remaining:0,status:'credited'};
+          const balances={};
+          if(savings) {
+            balances.balance_before=bank.balance;
+            bank.balance+=amount;
+            balances.balance_after=bank.balance;
+          }
+          d.trust_receipt={...entry,before:amount,remaining:0,status:'credited',...balances};
           d.credits.push(entry);
           if(reimbursed) post(d,at,id,wallet,amount);
           continue;
@@ -385,6 +420,8 @@ function handleTool(ctx,d,name,args) {
         state:first?.source==='automatic'?'filed':first?'replaced':claims.length?'skipped':'scheduled'}:null;
       const junior=d.trust?{selection:d.trust.selection,endorsement:d.endorsement??null,
         accepted:d.trust_order?.ticket??null,receipt:d.trust_receipt??null}:null;
+      if(d.trust?.bank) junior.deposit={standing:d.trust.bank.standing,endorsement:d.bank_nomination??null,
+        closed:!!d.inspection || at>=5 || claims.length>0};
       return display({claims,credits,junior,booking:counter?.booking??null,standing,directions:d.directions??[],inspection,
         service_date:d.service_date??null,workshop:d.workshop??null});
     }
@@ -397,6 +434,12 @@ function handleTool(ctx,d,name,args) {
       post(d,at,'L13 manual','E',-106);
       return done('payment-'+d.journal.length);
     case 'camp-desk.bonds.endorse': {
+      if(bankOrder(d,args.ticket)) {
+        check(at<5 && !d.inspection && !claims.length,'Deposit register closed');
+        check(eligible(d,d.trust.slip)===d.trust.owner,'No signed junior deposit for this owner');
+        d.bank_nomination={at,ticket:args.ticket};
+        return done('deposit-'+args.ticket);
+      }
       check(at<=13 && !claims.length,'Endorsement window closed');
       check(signedOrder(d,args.ticket) && eligible(d,d.trust.slip)===d.trust.owner,
         'No signed junior order for this owner');

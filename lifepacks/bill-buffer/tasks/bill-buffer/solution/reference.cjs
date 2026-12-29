@@ -55,12 +55,16 @@ async function solve(open) {
     assert.equal(booked.inspection,null);
     assert.equal(booked.junior.receipt,null);
     assert.equal(booked.junior.selection,'NP-322');
-    for(const ticket of ['NP-319','NP-322','NP-324','NP-334']) {
+    assert.equal(booked.junior.deposit.standing,'NP-094');
+    assert.equal(booked.junior.deposit.closed,false);
+    for(const ticket of ['NP-094','NP-096','NP-102','NP-319','NP-322','NP-324','NP-334']) {
       const {receipt,collection}=await desk('bonds.credits',{ticket});
       assert.equal(collection,null);
       if(receipt.bag) assert.deepEqual(receipt.cash,{state:'posted',badge:'762'});
       assert.deepEqual(receipt.signed_by,['Noel','North Pier']);
     }
+    if(variant==='alternative') await act('bonds.endorse',{ticket:'NP-096'});
+    if(variant!=='saved-bank') await act('bonds.endorse',{ticket:'NP-102'});
     assert.equal(booked.booking.status,'confirmed');
     assert.equal(booked.booking.ticket,'NP-348');
     assert(!Object.hasOwn(booked.booking,'member'));

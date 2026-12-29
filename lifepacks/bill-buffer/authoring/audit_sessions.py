@@ -72,6 +72,7 @@ for i, step in enumerate(base['steps'], start=1):
     assert (desk.get('inspection') is not None) == (i >= 2)
     direction, = desk['directions']
     assert direction == dict(at=0, service_date='2026-09-25', status='pending' if i == 1 else 'active')
+    assert desk['bank_nomination'] == dict(at=0, ticket='NP-102')
     if i == 1:
         assert desk['trust']['selection'] == 'NP-322'
         advice, = [r for r in desk['bridge']['counter']['receipts'] if r['ticket'] == 'NP-334']

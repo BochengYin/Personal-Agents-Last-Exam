@@ -236,6 +236,62 @@ test('junior orders require both authorities and follow confirmed delivery acros
   }
 });
 
+test('a bank nomination follows the account, independent of the expense ticket',()=>{
+  for(const nominated of [null,'CASH','SCHOOL']) for(const invoice of ['A','B']) {
+    const d=structuredClone(seed), clinic='2026-09-04', repair='2026-10-14';
+    const scope={guardian:'Noel',beneficiary:'Kit',seat:308,signed_by:['Noel','Branch'],at:'2026-11-21'};
+    const orders=['A','B','C'].map(ticket=>({ticket,invoice:'S-'+ticket,AUD:21,...structuredClone(scope),action:'expense order'}));
+    const receipts=[...orders,{...scope,ticket:'Q',postings:['A','B','C'],cash:{badge:'712',state:'posted'},action:'expense correction'},
+      ...['CASH','SCHOOL'].map(ticket=>({ticket,link:'L-'+ticket,...structuredClone(scope),action:'deposit order'}))];
+    const route={clinic_date:clinic,default_date:repair,vendors:[{before:repair,after:repair,job:'Bike',account:'Garage',due:24}]};
+    d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,
+      opening_clinic_date:clinic,...route,counter:{booking:{ticket:'Q'},authorised:['211'],when_held:structuredClone(route),receipts}};
+    d.assignments.push(['2026-11-25','M4','Kit']);
+    const joint=[{ticket:'A',closed:'2026-09-26'},{ticket:'C',closed:'2026-10-03'}];
+    d.trust={owner:'Kit',guardian:'Noel',branch:'Branch',slip:'M4',seat:308,receipt:'R18',
+      amount:21,correction:'Q',joint,separate:'B',selection:'B',vendor:'Stores',split:'2026-09-01',
+      handover:'2026-08-25',cashier:'2026-09-04',collector:'712',
+      transfer:{effective:'2026-09-22',waybills:[{id:'W1',day:'2026-09-19',keeper:'744'}],original:joint},
+      bank:{standing:'SCHOOL',destinations:[{ticket:'CASH',expense:'R18',account:'Savings'},
+        {ticket:'SCHOOL',expense:'Bus',account:'Pupil pass',balance:8}]}};
+    const endorse=(ticket,at=0)=>call(d,at,'bonds.endorse',{ticket});
+    app.validateSeed(context(),d);
+    const form=receipts.find(v=>v.ticket==='CASH');
+    for(const key of ['signed_by','seat','link','guardian','beneficiary','action']) {
+      const old=form[key];
+      form[key]=key==='signed_by'?['Branch']:null;
+      assert.throws(()=>app.validateSeed(context(),d),/Invalid junior bank/);
+      assert.throws(()=>endorse('CASH'),/No signed/);
+      assert.equal(d.bank_nomination,undefined);
+      form[key]=old;
+    }
+    endorse('B');
+    if(nominated) {
+      endorse(nominated==='CASH'?'SCHOOL':'CASH');
+      endorse(nominated,4);
+    }
+    assert.equal(d.endorsement.ticket,'B');
+    const early=structuredClone(d);
+    call(early,4,'bonds.claim',{slips:['M4']});
+    assert.throws(()=>call(early,4,'bonds.endorse',{ticket:'CASH'}),/closed/);
+    assert.throws(()=>endorse('CASH',5),/closed/);
+    event(d,5,'inspection',{office:'Equipment insurer',tag:'T-33',at:'09:05',outcome:'accepted',
+      pickup:{ticket:'Q',at:'09:04',member:'211',signed:true},collection:{ticket:'Q',at:'09:04',state:'posted',
+        badge:'744',waybill:'W1',signed:true,stamped:'2026-09-24'}});
+    assert.throws(()=>endorse('SCHOOL',6),/closed/);
+    endorse(invoice,6);
+    assert.equal(d.bank_nomination?.ticket??null,nominated);
+    call(d,6,'bonds.claim',{slips:['M4']});
+    event(d,18,'credit');
+    app.validateSeed(context(18),d);
+    const deposit=invoice==='A', wallet=deposit && nominated==='CASH';
+    assert.equal(d.trust_receipt.expense,wallet?'R18':deposit?'Bus':'S-B');
+    assert.equal(d.balance.S,d.opening.S+(wallet?21:0));
+    assert.equal(d.trust.bank.destinations[1].balance,deposit && !wallet?29:8);
+    assert.equal(d.journal.filter(x=>x.ref==='M4').length,wallet?1:0);
+  }
+});
+
 test('a confirmed collection and the actual release are distinct',()=>{
   for(const [member,signed,cleared] of [['211',true,true],['204',true,false],['211',false,false]]) {
     const d=structuredClone(seed);
