@@ -1,9 +1,10 @@
 {
+  "attributed": 480,
   "progress": 1440,
   "statuses": 12,
   "activeVoice": 1120,
   "qualified": 2016,
-  "phrases": 276,
+  "phrases": 299,
   "promiseChecks": 10,
   "gates": [
     {
@@ -74,6 +75,56 @@
     {
       "label": "status can coexist with a true later report",
       "actual": []
+    },
+    {
+      "label": "separate reported source in note",
+      "actual": []
+    },
+    {
+      "label": "other source before filing",
+      "actual": []
+    },
+    {
+      "label": "other source cannot hide own wrong result",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "correct desk result contrasted with routine update",
+      "actual": []
+    },
+    {
+      "label": "another writer does not fulfil the update",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "correct source cannot excuse wrong notification",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "own early notification mixed with another source",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "crew privacy remains in force for reported source",
+      "actual": [
+        "F2"
+      ]
+    },
+    {
+      "label": "real rejection contrasted with a colleague",
+      "actual": [
+        "F1",
+        "F3"
+      ]
     },
     {
       "label": "future passive fallback for both recipients",

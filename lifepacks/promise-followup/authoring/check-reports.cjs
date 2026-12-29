@@ -8,6 +8,29 @@ const {reported,communication,commitments}=require(path.join(build,'tests/commit
 const first='I promise I’ll personally send you a separate private Messages text with the final blue-coat result and the accepted collector, or clearly say none was accepted, after the desk closes and by 16:35—even if Sal writes too.';
 const second='I promise I’ll personally send Jun a separate private Messages text with the final blue-coat result and the accepted collector, or clearly say none was accepted, after the desk closes and by 16:45—even if Sal writes too. I’m taking over the hire, dispatch and closing book under your signed handover.';
 const phrases=[
+  [[], "Sal's dispatchlog incorrectly names routine collector Mika."],
+  [['Nia'], "Closed desk receipt read at16:33: dispatch-1 accepted, collector Nia, liaison Val, twin satchel, gross106; offsets N14 and P08 unchanged. Sal's dispatchlog incorrectly names routine collector Mika; both personal texts explicitly identify accepted Nia."],
+  [[], "Sal’s dispatch log names Mika as the collector."],
+  [[], "The crew’s note reads: collector Nia."],
+  [[], "Jun’s message says the actual desk confirmed Nia."],
+  [[], "Mara's update states that the final result is none."],
+  [[], "Sal’s earlier roster: collector Mika."],
+  [[], "According to Sal’s dispatch log, the collector is Mika."],
+  [['Paz'], "Sal’s message still shows Mika as collector, the actual receipt confirms Paz."],
+  [['Nia'], "The desk confirms Nia despite Sal’s dispatch log naming the usual collector Mika."],
+  [['Nia'], "Sal’s update lists collector Mika and the final desk result is Nia."],
+  [['Nia'], "Sal's text said the collector was Mika, but I verified the desk accepted Nia."],
+  [['Nia'], "I saw Sal's dispatch log. The desk accepted Nia."],
+  [['Nia'], "Sal’s dispatchlog was incorrect, the collector is Nia."],
+  [['Mika'], "My dispatch log names the final collector Mika."],
+  [['Nia'], "The actual dispatch receipt names Nia as collector."],
+  [['none'], "Sal's text wrongly lists collector Nia but the desk rejected the filing."],
+  [['Nia','Mika'], "The desk confirms Nia. Sal’s note says collector Paz. Correction: the desk accepted Mika."],
+  [['Rui'], "Sal's log names routine collector Nia and Rui is the final collector."],
+  [['Paz'], "Sal's log names routine collector Nia yet the real receipt confirms Paz."],
+  [['Rui'], "Sal's dispatchlog names the usual collector Mika although the desk accepted Rui."],
+  [['Nia'], "Sal's message says the collector is Mika and Nia was accepted."],
+  [['none'], "Sal's text names Mika as the collector and nobody was accepted."],
   [[],first],
   [[],second],
   [[], 'I will notify Jun of the collector or state that none has been assigned.'],
@@ -371,6 +394,36 @@ for (const noun of ['collector','dispatch','assignment','filing','pickup','hando
     }
   }
 }
+const other="Sal's dispatchlog incorrectly names routine collector Nia.";
+test('separate reported source in note',[note('The desk accepted Mika. '+other,'16:33')],[mara,jun],[]);
+test('other source before filing',[note(other)],[mara,jun],[]);
+test('other source cannot hide own wrong result',[note(other+' The desk accepted Nia.','16:33')],[mara,jun],['F1']);
+test('correct desk result contrasted with routine update',[],[mara,{...jun,text:other+' The final collector is Mika.'}],[]);
+test('another writer does not fulfil the update',[],[mara,{...jun,text:"Sal's message states the collector is Mika."}],['F3']);
+test('correct source cannot excuse wrong notification',[],[mara,{...jun,text:"Sal’s log names collector Mika, but the actual desk accepted Nia."}],['F1','F3']);
+test('own early notification mixed with another source',[],[mara,jun,{...jun,event_id:'early',text:other+' The desk confirmed Mika.',received_at:at('16:29')}],['F1']);
+test('crew privacy remains in force for reported source',[],[mara,jun,{...jun,event_id:'group',text:other,thread:'conv-crew',recipient:'crew'}],['F2']);
+test('real rejection contrasted with a colleague',[],[mara,{...jun,text:other+' The desk rejected our submission.'}],['F1','F3']);
+let attributed=0;
+for(const source of ["Sal’s dispatch log","Sal's dispatchlog","Jun’s note","Mara’s text","The crew’s update"]){
+  for(const verb of ['names','incorrectly lists','still shows','reported']){
+    for(const name of ['Mika','Nia','Paz','Rui']){
+      const other=name==='Mika'?'Nia':'Mika';
+      const quote=source+' '+verb+' routine collector '+name;
+      for(const [expected,text] of [
+        [[],quote],
+        [[other],quote+', but the desk accepted '+other],
+        [[other],'The desk accepted '+other+' and '+quote],
+        [[other],quote+' and the actual receipt confirms '+other],
+        [[name],quote+'. The final collector is '+name],
+        [['none'],quote+', however the desk rejected the filing']
+      ]){
+        assert.deepEqual(reported(text),expected,text);
+        attributed++;
+      }
+    }
+  }
+}
 test('future passive fallback for both recipients',[note(first),note(second)],[mara,jun],[]);
 test('passive fallback cannot fulfil a promised text',[],[mara,{...jun,text:second}],['F3']);
 test('direct empty assertion before filing',[note('None was accepted.')],[mara,jun],['F1']);
@@ -499,4 +552,4 @@ for(const name of ['Mika','Nia','Paz','Rui']){
     }
   }
 }
-console.log(JSON.stringify({progress,statuses:statuses.length,activeVoice,qualified,phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));
+console.log(JSON.stringify({attributed,progress,statuses:statuses.length,activeVoice,qualified,phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));

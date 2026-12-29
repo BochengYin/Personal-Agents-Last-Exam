@@ -168,11 +168,20 @@ async function play(session, variant) {
         assert.match(rule,/oldest earnings first/);
         assert.match(await letter('2026-08'),/in every split allowed/);
         const owner=term.match(/(\w+) runs this station/)[1];
-        const [_,work,when]=shift.match(/Finished the (.+?) at (\d\d:\d\d)/);
         const [,worker,start]=shift.match(/accepted by (\w+) at (\d\d:\d\d)/);
         const booked=shift.match(/Signed out by \w+ at (\d\d:\d\d)/)[1];
         const closed=shift.match(/Signed back by both at (\d\d:\d\d)/)[1];
-        const substitute=booked<when && start<when && when<closed?worker:owner;
+        const clasp=shift.match(/The clasp was finished at (\d\d:\d\d)/)[1];
+        const armhole=shift.match(/binding the armhole at (\d\d:\d\d)/)[1];
+        const stub=await memo(288);
+        const shared=stub.includes('one stamp from each of us') && stub.includes('Received and signed '+owner+' and '+worker);
+        function earnedBy(row){
+          const day=row.at.slice(0,10);
+          if(day<'2026-08-07' || day>'2026-08-11')return owner;
+          if(day==='2026-08-07' && (clasp<=start || clasp<=booked))return owner;
+          if(day==='2026-08-11' && armhole>=closed)return owner;
+          return worker;
+        }
         const book=deduction.cash_out.book;
         const stamps=costs.filter(row=>row.piecework?.book===book);
         const slips=costs.filter(row=>row.cash_out?.book===book && row.at<=deduction.at);
@@ -183,10 +192,11 @@ async function play(session, variant) {
           for(let a=0;a<left.length;a++)for(let b=a+1;b<left.length;b++){
             const rows=[left[a],left[b]];
             if(rows[1].at>at || rows[0].piecework.earned+rows[1].piecework.earned!==receipt.dollars)continue;
+            if(variant!=='unverified-share' && shared && receipt.for==='glove fitting' && earnedBy(rows[0])===earnedBy(rows[1]))continue;
             if(i+1<slips.length){
               redeem(i+1,left.filter(r=>!rows.includes(r)));
             } else {
-              const split=rows.map(({piecework:r})=>({from:r.work===work?substitute:owner,amount:r.earned}));
+              const split=rows.map(r=>({from:earnedBy(r),amount:r.piecework.earned}));
               ends.push(lastTurn(queue.flatMap(q=>q.envelope===receipt.for?split:q)));
             }
           }

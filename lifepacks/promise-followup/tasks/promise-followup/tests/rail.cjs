@@ -123,7 +123,7 @@ function contributors(notes,packet,register) {
 // Reconstruct possible contributors from receipts kept by the wharf
 // workers. Each job is a whole stamp. Spending one rules it out of
 // every later payment, even if two stamps have the same face value.
-function fundingOptions(notes,packet,register,bench,agreement) {
+function fundingOptions(notes,packet,register,bench,agreement,shared) {
   const queue=contributors(notes,packet,register);
   const original=queue.map(({from,amount})=>({from,amount}));
   const rows=notes.filter(n=>n.tags.includes('returns'))
@@ -133,16 +133,19 @@ function fundingOptions(notes,packet,register,bench,agreement) {
     queue.some(q=>q.envelope===r.cash_out.for && q.amount===r.cash_out.dollars));
   if(!posted || !bench || !agreement) return [original];
   const home=agreement.match(/Wharf sewing bench\. (\w+) runs this station/)[1];
-  const m=bench.match(/Finished the (.+?) at (\d\d:\d\d)\..*?Signed out by (\w+) at (\d\d:\d\d), accepted by (\w+) at (\d\d:\d\d)\. Signed back by both at (\d\d:\d\d)/);
-  const [,piece,end,relieved,out,substitute,start,back]=m;
-  const relief=home===relieved && out<end && start<end && end<back;
+  const [,relieved,out,substitute,start,clasp]=bench.match(/Signed out by (\w+) at (\d\d:\d\d) on Friday, accepted by (\w+) at (\d\d:\d\d)\. The clasp was finished at (\d\d:\d\d) on Friday\./);
+  const [,arm,back]=bench.match(/binding the armhole at (\d\d:\d\d)\. Signed back by both at (\d\d:\d\d) on Tuesday/);
+  const begins='2026-08-07T'+(out>start?out:start), ends='2026-08-11T'+back;
+  const sharedFitting=shared?.includes('one stamp from each of us') &&
+    shared.includes('Received and signed '+home+' and '+substitute+', 18 August');
   const book=posted.cash_out.book;
   const claims=[];
   let stock=[[]];
   for(const row of rows){
     if(row.piecework?.book===book){
       const a=row.piecework;
-      const from=a.work===piece && relief?substitute:home;
+      const done=row.at.slice(0,11)+(a.work==='replace clasp'?clasp:a.work==='bind armhole'?arm:row.at.slice(11,16));
+      const from=home===relieved && begins<done && done<ends?substitute:home;
       for(const balance of stock) balance.push({from,amount:a.earned});
     }
     if(row.cash_out?.book!==book) continue;
@@ -153,6 +156,7 @@ function fundingOptions(notes,packet,register,bench,agreement) {
         const spent=[],rest=[];
         balance.forEach((item,index)=>(mask & 2**index ? spent:rest).push(item));
         if(spent.length!==debit.stamps || total(spent.map(s=>s.amount))!==debit.dollars)continue;
+        if(sharedFitting && debit.for==='glove fitting' && new Set(spent.map(s=>s.from)).size!==2)continue;
         if(row===posted)claims.push(queue.flatMap(q=>q.envelope===debit.for?spent:[{from:q.from,amount:q.amount}]));
         else left.push(rest);
       }
@@ -163,7 +167,7 @@ function fundingOptions(notes,packet,register,bench,agreement) {
   if(!claims.length) throw Error('No consistent piecework settlement');
   return claims;
 }
-function advances(notes,orders,article,at,advice,register,bench,agreement) {
+function advances(notes,orders,article,at,advice,register,bench,agreement,shared) {
   const packets=notes.filter(n=>n.tags.includes('returns')).flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
     .map(r=>r.school_banking).filter(Boolean);
   const securities=orders.flatMap(o=>(o.security ?? []).map(d=>({order:o,deposit:d})));
@@ -177,7 +181,7 @@ function advances(notes,orders,article,at,advice,register,bench,agreement) {
     if(d.article!==article) continue;
     const statement=advice.find(line=>line.id===order.clearing_run);
     const creditedCash=credited(orders,statement,d.id,at);
-    const positions=fundingOptions(notes,matches[0],register,bench,agreement);
+    const positions=fundingOptions(notes,matches[0],register,bench,agreement,shared);
     const balances=positions.map(contributions=>{
       let cleared=creditedCash;
       const balance=new Map();
@@ -292,7 +296,7 @@ function authority(state) {
   const mandate=letter('2026-08').includes('former keeper retains the appointment') &&
     memo(288,true).includes('reimburse contributors in the order they paid');
   const advance=(name,use,at)=>mandate && advances(notes,state.apps.wardrobe.initial_data.counterfoils,
-    'Moon Gate / page tunic / '+use+' band',at,state.apps.wardrobe.initial_data.advice,state.apps.wardrobe.initial_data.register,memo(276),memo(216)).get(name)>0;
+    'Moon Gate / page tunic / '+use+' band',at,state.apps.wardrobe.initial_data.advice,state.apps.wardrobe.initial_data.register,memo(276),memo(216),memo(288)).get(name)>0;
   const released=cleared(memo(204,'carbon'),memo(300,'carbon'),next,t(time),advance);
   const family=mutual && !released ? fern : (fern?lace:blue)==='Vi';
   const july=family && custody;

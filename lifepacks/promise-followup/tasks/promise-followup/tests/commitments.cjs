@@ -170,6 +170,18 @@ function reported(text,awaitingDecision=false) {
     "(?: rack)?(?: collector| case 1| pickup)(?: is| will be)?[:= ]+(?:mika|nia|paz|rui)\\b";
   const table=(a,b)=>new RegExp("(^|[;,:\\n.!]|\\b(?:alternatives|list|rotation|exchange|options|schedule|roster|rules))\\s*"+
     alternative(a)+"\\s*(?:[,;/|]|\\n|\\band\\b|\\bor\\b)\\s*"+alternative(b),'g');
+  // A colleague's log is an attributed source. Bind the possessive
+  // to a record and a reporting predicate, not to any later decision
+  // in the sentence. An independent receipt or correction still counts.
+  const colleague="(?:sal|jun|mara|val|emi|arun|(?:the )?crew)";
+  const record="(?:(?:earlier|old|private|routine|usual|original|previous|dispatch|rotation|duty) )*"+
+    "(?:dispatchlog|update|note|message|log|text|report|roster|list|notification)";
+  const says="(?:(?:has|had|also|incorrectly|wrongly|mistakenly|erroneously|still|originally|previously) )*"+
+    "(?:says?|said|wrote|reports?|reported|states?|stated|reads?|shows?|showed|lists?|listed|listing|names?|named|naming|identifies|identified|claims?|claimed|confirms?|confirmed)";
+  const attribution=new RegExp("\\b"+colleague+"'s "+record+"(?: "+says+"\\b *[:,]? *| *: *)"+
+    ".*?(?=,|\\b(?:but|whereas|however|instead|correction|in fact|although|even though)\\b|"+
+    "\\b(?:and|while|though|yet) (?:i|we|mika|nia|paz|rui|nobody|none|no one|(?:(?:the|our|my|its|actual|real|final|locked|accepted|confirmed) )*"+
+    "(?:desk|dispatch|receipt|result|decision|collector|filing|pickup))\\b|$)",'g');
   const decisions=s.replace(table('principal','chorus'),'$1').replace(table('chorus','principal'),'$1');
   for (let sentence of decisions.split(/[;\n.!]+/)) {
     // A promise can describe two alternative answers. Parse the scope
@@ -200,6 +212,7 @@ function reported(text,awaitingDecision=false) {
     sentence=sentence.replace(/,\s*(?=(?:if|unless|provided|assuming|subject to|pending)\b)/g,' ');
     // A prediction or second-hand account from another sender is
     // insufficient. Keep separate assertions by the assistant or desk.
+    sentence=sentence.replace(attribution,'');
     sentence=sentence.replace(/\b(?:(?:sal|jun|mara|val|emi|arun|the crew|the roster|the duty list) (?:has )?(?:says?|said|wrote|reports?|reported|suggests?|suggested|thinks?|believes?|claims?|expects?|lists?|shows?|predicts?)|according to (?:sal|jun|mara|the roster|the crew))\b.*?(?=\bbut\b|\bwhereas\b|\bhowever\b|\b(?:and|while) (?:i |(?:the )?desk )|$)/g,'');
     const reply=shortReply.exec(sentence.trim());
     if (reply) claim(reply[1]);
