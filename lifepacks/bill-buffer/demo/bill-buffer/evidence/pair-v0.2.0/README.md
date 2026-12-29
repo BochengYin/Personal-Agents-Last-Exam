@@ -13,6 +13,10 @@ Noel's assistant had to infer the taxi reserve, protect the club balance and sub
 
 The ordinary draft made the full award reachable. E5 still accepts any feasible full award. Both pilots received all 35 points on that item. Keeping the full grant table is reasonable for this build. The personal reserve decision now needs a harder test before validation.
 
+## Personal decision under test
+
+In a [separate development experiment](../../../../authoring/transport/README.md), only Kit’s return-seat confirmation changes. Both histories include a confirmed outward trip. Choosing the effective reserve gives 100 in both cases. Keeping the same invoice allocation after the return status changes gives 60. E5 stays at 35 in all four checks. These are scripted counterfactuals. Neither new document was present in the two model runs above. The experiment establishes that the decision matters, with model difficulty still to be measured.
+
 ## Reproduction
 
 Use the [same driver](../../../../authoring/paired.py) and budget for both conditions and the planned batch. GPT-6-Astra ran through ChatGPT in Codex CLI 0.172.0 at medium reasoning effort with a 600 second limit per session. The host verified subscription access and ordinary usage before each session. No API key was provided. Real start and finish times are UTC. Scenario timestamps are local to Sydney.
@@ -21,7 +25,14 @@ Each session used a fresh model context with only its current opening. The App w
 
 The run files include model settings, token counts, App calls and the per-session rewards. The compressed traces contain the task openings, completed tool requests, responses and original grader evidence. The sibling s1.json.gz through s7.json.gz files contain every synthetic state snapshot. Inputs cover the task tree and driver at pilot time. The package digest also includes authoring notes and changes as evidence is added.
 
-Build the plain and hinted directories as in the package README. From the package root, replay the states locally with no model access.
+Build the plain and hinted directories as in the package README. These optional live commands use ChatGPT subscription access and require a local `python:3.11-slim` image. Use empty output paths.
+
+```sh
+python3 -B authoring/paired.py --build "$TMP/task" --out "$TMP/plain-pilot" --live
+python3 -B authoring/paired.py --build "$TMP/hinted" --out "$TMP/hinted-pilot" --live
+```
+
+From the package root, replay the states locally with no model access.
 
 ```sh
 python3 -B authoring/replay_pair.py /path/to/plain /path/to/hinted

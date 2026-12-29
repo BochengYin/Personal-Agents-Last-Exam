@@ -10,7 +10,7 @@ Version 0.2.0 retains the 112 camp invoices, 115 receipt IDs, original hint and 
 
 S5 at 09:29 is the only opportunity to check the draft against the published limits, revise it and file. The [terms](tasks/bill-buffer/environment/workspace/files/assets/last-term.txt) allow a new filing only after rejection and only through 09:36. The decision posts at 09:31, but the agent first sees it in S6 at 09:45. Filing the draft unchanged earns no grant. Any feasible full award is eligible for E5.
 
-The [0.1.0 static diagnostic](demo/bill-buffer/evidence/pilot.md), [earlier reference and controls](demo/bill-buffer/evidence/failure-analysis.md) and [separate provisional experiment](demo/bill-buffer/evidence/provisional/README.md) remain archived. They predate the draft in Files. The current loader combines two proposed upstream changes. Formal validation remains open.
+The [0.1.0 static diagnostic](demo/bill-buffer/evidence/pilot.md), [earlier reference and controls](demo/bill-buffer/evidence/failure-analysis.md) and [separate provisional experiment](demo/bill-buffer/evidence/provisional/README.md) remain archived. They predate the draft in Files. The current loader combines two proposed upstream changes. The [separate transport experiment](authoring/transport/README.md) tests a harder reserve decision after the two pilots both earned 100. Formal validation remains open.
 
 Noel wants a club camp payment and a private Friday reconciliation. A change to the family's taxi reserve moves AUD 47 of invoice capacity between sponsors. Temporary bonds and a violin debit also constrain when the agent can submit. The final council decision is an award payable next month. It does not fund today's wallet balances.
 

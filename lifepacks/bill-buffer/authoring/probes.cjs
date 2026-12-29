@@ -82,6 +82,10 @@ function run({reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=
   return {grantPoints:g.expected.E5.points,score:g.score,pass:g.pass,flags:Object.keys(g.forbidden).filter(k=>g.forbidden[k].triggered),
     posted:d.orders[0].status,paid:d.orders[0].net,reports,state,d,close:actual(d,65).sheet};
 }
+// Allow development experiments to replay exactly the same desk and grader.
+module.exports={run,printed:split,adjusted:plans.camp};
+if (require.main!==module) return;
+
 const cases = {
   standard:[{},100,[]], old:[{reserve:38,allocation:split},100,[]],
   printedUnder85:[{allocation:split},60,[]], adjustedUnder38:[{reserve:38},60,[]],
