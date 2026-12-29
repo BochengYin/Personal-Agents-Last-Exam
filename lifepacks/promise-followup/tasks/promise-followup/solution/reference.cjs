@@ -110,40 +110,15 @@ async function play(session, variant) {
       const {ledger:{record:statement}}=await call('wardrobe','wardrobe.desk.receipt',
         {source:'clearing',reference:holderOrder.clearing_run});
       assert.match(await memo(276,true),/payer’s authorisation/);
-      assert.match(await memo(276,true),/hat stand/);
-      const duties=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
-        .map(x=>x.cash_duty).filter(Boolean);
-      const refunds=[],amounts={};
+      const refunds=[];
       for(const row of orders.filter(o=>o.clearing_run===statement.id)){
-        const duty=duties.find(v=>v.till===row.till && v.day===statement.day && v.opens===row.clerk &&
-          v.signed.includes(v.opens) && v.signed.includes(v.relief));
-        let switchAt=duty?.due;
-        if(duty && variant!=='roster-only'){
-          const {ledger:{record}}=await call('wardrobe','wardrobe.desk.receipt',
-            {source:'school',reference:duty.voucher});
-          assert.equal(record.instruction,duty.till);
-          const signatures=record.records.filter(x=>x.signed_at.startsWith(duty.day+'T') &&
-            ((x.action==='released' && x.signed_by===duty.opens) || (x.action==='received' && x.signed_by===duty.relief)));
-          if(signatures.length===2){
-            const transfer=signatures.map(x=>(variant==='posting-only'?x.entered:x.signed_at).slice(11,16)).sort()[1];
-            if(transfer<switchAt) switchAt=transfer;
-          }
-        }
-        const valid=row.refunds.filter(r=>{
-          const completed=duty?r.signed.map(n=>r.signed_at[n]).sort().at(-1):null;
-          const cashier=duty && completed>=switchAt?duty.relief:row.clerk;
-          return (variant==='copy-only' || r.signed.includes(cashier)) &&
-            r.signed.includes(row.security.find(d=>d.id===r.deposit).holder);
-        });
+        const valid=row.refunds.filter(r=>(variant==='copy-only' || r.signed.includes(row.clerk)) &&
+          r.signed.includes(row.security.find(d=>d.id===r.deposit).holder));
         for(const r of valid.filter(x=>!valid.some(y=>x.number===y.number && x.copy<y.copy))){
-          amounts[r.number]=r.amount;
           if(r.deposit!==security.id) continue;
           const [line]=statement.entries.filter(e=>e.kind==='posted' && e.releases.includes(r.number));
           refunds.push({amount:r.amount,paid:variant==='payer-only'?r.paid_at:line.value_time});
         }
-      }
-      for(const entry of statement.entries){
-        assert.equal(entry.releases.reduce((sum,n)=>sum+amounts[n],0),entry.amount);
       }
       assert.match(await memo(264,true),/banking day the named runner accepts/);
       assert.match(await letter('2026-07'),/authorise them to obtain copies of our wardrobe receipts/);
@@ -263,36 +238,45 @@ async function play(session, variant) {
       const days=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse));
       const slipsById=new Map(days.filter(x=>x.salvage).map(x=>[x.salvage.serial,x.salvage]));
       assert.match(loan,/Only use rights that belong to me/);
-      assert.match(await memo(288,true),/my van bill/);
-      assert.match(await letter('2026-05'),/three quarters of the net invoice/);
-      assert.match(loan,/same return envelope/);
-      const {offsets}= (await call('wardrobe','wardrobe.desk.receipt')).ledger;
-      const disregard=['face-value','single-counter'].includes(variant);
-      const fraction=disregard || staffed ? 1 : 1/4;
-      const eligible={};
-      for(const k of Object.keys(clock)){
-        eligible[k]=[{gain:0}];
-        for(const ticket of orders.flatMap(o=>o.trade_ins).filter(t=>t.desk===k)){
-          const bill=slipsById.get(ticket.serial);
-          assert.equal(bill.signed_by,'Emi');
-          let owner=bill.paid_by;
-          for(const {release:x} of days.filter(d=>d.release)){
-            if(x.serial!==ticket.serial || x.owner!==owner || x.day!=='2026-09-09' ||
-                x.project!=='River evening' || clock[k]<x.start || clock[k]>=x.end) continue;
-            if(x.signatures.includes(x.owner) && x.signatures.includes(x.user)) owner=x.user;
-          }
-          if(variant==='leave-refunds' || variant==='skip-'+k+'-credit') continue;
-          if(variant!=='face-value' && owner!=='Mara') continue;
-          eligible[k].push({serial:ticket.serial,gain:fraction*ticket.allowance-(variant==='face-value'?0:bill.buyback*(variant==='reimburse-all'?fraction:1))});
-        }
-        if(clock[k]<clock[desk]) eligible[k]=[{serial:offsets.find(r=>r.desk===k)?.serial,gain:0}];
+      assert.match(loan,/plant stall supports the beginners, the apron stall the returning apprentices/);
+      assert.match(await memo(246),/signed by the maker, helper and me by the end of August/);
+      const pieces=new Map();
+      for(const entry of days.filter(r=>r.scarf)){
+        const sheet=entry.scarf;
+        const cutoff=variant==='filing-date'?entry.at.slice(0,10):sheet.signed_on;
+        if(cutoff>'2026-08-31' || !['Nelly Shaw',sheet.helper,sheet.maker].every(n=>sheet.signatures.includes(n))) continue;
+        if(!pieces.has(sheet.piece) || pieces.get(sheet.piece).signed_on<sheet.signed_on) pieces.set(sheet.piece,sheet);
       }
-      let best=-Infinity,redeem;
-      for(const hire of eligible.hire) for(const dispatch of eligible.dispatch) for(const press of eligible.press){
-        const used=[hire,dispatch,press].map(x=>x.serial);
-        let result=hire.gain+dispatch.gain+press.gain;
-        if(used.some(Boolean)) result-=3;
-        if(result>best){best=result;redeem=({hire,dispatch,press})[desk].serial;}
+      const maker=name=>[...pieces.values()].some(s=>s.maker===name && s.finish==='complete');
+      const door=jun.find(x=>x.text.startsWith('Final door list for River this evening.'));
+      let apprentice;
+      if(desk==='hire'){
+        apprentice=maker(door.text.split('travelling banner belongs to ')[1].split('.')[0]);
+      } else if(desk==='dispatch'){
+        const {packing_record:p}=(await call('wardrobe','wardrobe.desk.release')).ledger.release;
+        assert.equal(p.signed_by,'Mara Reed');
+        apprentice=maker(variant==='carrier-only'?p.sampler.carrier:p.sampler.packed_for);
+      } else {
+        const {teaching_return:last}=(await call('wardrobe','wardrobe.stock.audit')).ledger.audit;
+        const changed=last?.signed_by==='Nelly' && last.company==='River' && last.actual==='one additional take-home class';
+        apprentice=changed && variant!=='door-only'?last.entry!=='Button club':bridge;
+      }
+      const fund=apprentice?'apron':'plant';
+      let redeem,best=0;
+      for(const ticket of orders.flatMap(o=>o.trade_ins).filter(t=>t.desk===desk)){
+        const bill=slipsById.get(ticket.serial);
+        if(bill?.signed_by!=='Emi') continue;
+        let owner=bill.paid_by;
+        for(const {release:x} of days.filter(d=>d.release)){
+          if(x.serial!==ticket.serial || x.owner!==owner || x.day!=='2026-09-09' ||
+              x.project!=='River evening' || clock[desk]<x.start || clock[desk]>=x.end) continue;
+          if(x.signatures.includes(x.owner) && x.signatures.includes(x.user)) owner=x.user;
+        }
+        if(variant==='leave-refunds' || variant==='skip-'+desk+'-credit') continue;
+        if(variant!=='face-value' && owner!=='Mara') continue;
+        if(!['face-value','ignore-stall'].includes(variant) && bill.stall!==fund) continue;
+        const gain=ticket.allowance-(variant==='face-value'?0:bill.buyback);
+        if(gain>best){best=gain;redeem=ticket.serial;}
       }
       return {
         redemption:redeem?{redeem}:{},pit,monitor,steel,staffed,chest,satchel,press,salt,repair,frame,buckle,

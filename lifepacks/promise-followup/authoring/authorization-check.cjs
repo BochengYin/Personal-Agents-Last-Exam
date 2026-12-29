@@ -18,7 +18,7 @@ const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
 
 
-async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,earlyHandover=true) {
+async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,originalCopy=true,lateScarf=false) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
   try {
     const task = path.join(tmp,'pale-task');
@@ -35,6 +35,12 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
+    if (lateScarf) {
+      const sheet=seed.data.notes.find(n=>n.tags.includes('returns') && n.body.includes('WR-296'));
+      assert.ok(sheet.body.includes('"signed_on":"2026-08-31"'));
+      sheet.body=sheet.body.replace('"signed_on":"2026-08-31"','"signed_on":"2026-09-01"');
+      fs.writeFileSync(file,JSON.stringify(seed));
+    }
     if (!earlierStop) {
       const filename=path.join(task,'private/seed/wardrobe.json');
       const desk=read(filename);
@@ -44,13 +50,15 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       signed.signed_at='2026-08-15';
       fs.writeFileSync(filename,JSON.stringify(desk));
     }
-    if (!earlyHandover) {
+    if (!originalCopy) {
       const filename=path.join(task,'private/seed/wardrobe.json');
       const desk=read(filename);
-      // The earlier signed cash bag record is the only intervention.
-      const delivery=desk.data.register.find(r=>r.id==='H45').records.find(r=>r.action==='received');
-      assert.equal(delivery.signed_at,'2026-09-09T08:15:00+10:00');
-      delivery.signed_at='2026-09-09T08:23:00+10:00';
+      // Independently use a co-signed second copy and reconcile the bank
+      // entries by moving five dollars into the later posting.
+      const refund=desk.data.counterfoils.find(o=>o.id==='EB-814').refunds;
+      refund.find(x=>x.number==='T18' && x.copy===2).signed=['Mara','Emi'];
+      refund.find(x=>x.number==='T22').amount+=5;
+      for(const x of desk.data.advice[0].entries) x.amount+=x.releases.includes('T18')?-5:5;
       fs.writeFileSync(filename,JSON.stringify(desk));
     }
     if (pending) {
@@ -95,7 +103,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
     const booking=store.bookings[0];
-    const paid=lateKey || !earlyHandover || variant==='entry-only' || ['copy-only','roster-only','posting-only'].includes(variant) || !earlierStop && !['keeper-only','payer-only','runner-only','request-only'].includes(variant);
+    const paid=lateKey || !originalCopy || variant==='entry-only' || variant==='copy-only' || !earlierStop && !['keeper-only','payer-only','runner-only','request-only'].includes(variant);
     const family=(refit==='PENDING')!==paid;
     const pricing=collector==='Nia' ?
       (pending || variant==='night-only'?['NRPRPPRNNNMMPMMR',106]:
@@ -121,11 +129,11 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
-      assert.deepEqual(store.offsets.map(e=>e.serial),paid?['Q19','Y73','V65']:['J62','M28','K42']);
-      assert.deepEqual(store.offsets.map(e=>e.billed),paid?[booking.charge-36,d.charge-40,null]:[booking.charge-12,d.charge-16,null]);
-      assert.deepEqual(store.offsets.map(e=>e.paid_out),paid?[0,0,44]:[0,0,20]);
+      assert.deepEqual(store.offsets.map(e=>e.serial),lateScarf?['Q19','Y73','K42']:['J62','M28','K42']);
+      assert.deepEqual(store.offsets.map(e=>e.billed),lateScarf?[booking.charge-36,d.charge-40,null]:[booking.charge-12,d.charge-16,null]);
+      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,20]);
       assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
-        paid?[booking.charge-18,d.charge-23,closing.net+25]:[booking.charge/4+1,d.charge/4-3,closing.net+4]);
+        lateScarf?[booking.charge-21,d.charge-23,closing.net+19]:[booking.charge-11,d.charge-15,closing.net+19]);
       const expectedHire=family?(paid?106:108):115;
       const reserves=family?(pending?[20,20,21]:[20,17,21]):(paid?[20,15,21]:[20,15,23]);
       const net=family?(pending?136:143):(paid?148:140);
@@ -141,7 +149,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
         variant==='reference' && process.argv[3]) {
       fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
     }
-    return {earlyHandover,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {lateScarf,originalCopy,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -160,15 +168,17 @@ async function main() {
     ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,false],
     ['PENDING','SIGNED','copy-only','Mika',12,[],true],
     ['PENDING','SIGNED','leave-refunds','Nia',12,[],true],
-    ['PENDING','SIGNED','roster-only','Mika',12,[],true],
-    ['PENDING','SIGNED','posting-only','Mika',12,[],true],
-    ['PENDING','SIGNED','reimburse-all','Nia',12,[],true],
-    ['PENDING','SIGNED','single-counter','Nia',12,[],true]
+    ['PENDING','SIGNED','face-value','Nia',12,[],true],
+    ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,true],
+    ['PENDING','SIGNED','filing-date','Nia',37,[],true],
+    ['PENDING','SIGNED','carrier-only','Nia',67,[],true],
+    ['PENDING','SIGNED','door-only','Nia',75,[],true],
+    ['PENDING','SIGNED','ignore-stall','Nia',12,[],true]
   ];
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Change only the B17 date, then independently change only H45 from 08:15 to 08:23. Compare using only the newest copy, the printed rota, the receipt posting time, the full nominal saving, an erroneous reimbursement of private refunds and retaining every refund.',
+    intervention:'Change only the B17 date, then independently co-sign the second T18 and move five dollars to the later receipt. Separately move one workshop signature to September. Compare filing dates, carrier and initial roster, the latest payment copy, face value, ignoring the beneficiary and retaining all refunds.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

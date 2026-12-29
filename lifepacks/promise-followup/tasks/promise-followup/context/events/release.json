@@ -154,7 +154,13 @@
           "packed": "house sash from case 12"
         }
       ],
-      "note": "All other contents as listed. Figures include these changes."
+      "note": "All other contents as listed. Figures include these changes.",
+      "sampler": {
+        "reserved_for": "Nora Bell",
+        "packed_for": "Ruth Park",
+        "carrier": "Nora Bell",
+        "note": "Ruth’s work in place of Nora’s. Same parcel and weight."
+      }
     },
     "loading_doors": {
       "courtyard": [

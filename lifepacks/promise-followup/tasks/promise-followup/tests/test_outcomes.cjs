@@ -24,53 +24,50 @@ async function replay(state) {
   assert.equal(sal.length,1);
   return [...sal,...copies];
 }
-// Base tariffs and capacities are independent of the surrendered articles.
-// At each counter compare the best attainable remaining benefit conditional
-// on past actual receipts. Do not condition on decisions still to come.
+// The beneficiary of each service is independent of previous exchanges.
+// Use the frozen register and the events actually released to date.
 function settle(state,desk,base,policy=authority(state)){
   const store=state.apps.wardrobe.data;
-  const order=['hire','dispatch','press'];
   const clock={hire:'15:00',dispatch:'16:00',press:'16:50'};
-  const stage=order.indexOf(desk);
   const rows=state.apps.notes.initial_data.notes.filter(n=>n.tags.includes('returns'))
     .flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse));
   const batches=state.apps.wardrobe.initial_data.counterfoils.filter(o=>o.trade_ins);
-  // The theatre supplies either its own attendants or cash relief on
-  // the net service bill. Only private refunds and postage stay at face.
-  const share=policy.staffed?1:0.25;
-  const choices=batches.flatMap(o=>o.trade_ins.map(ticket=>{
-      const time=clock[ticket.desk];
-      const bill=rows.find(r=>r.salvage?.serial===ticket.serial && r.salvage.signed_by==='Emi').salvage;
+  const signed=rows.map(r=>r.scarf).filter(x=>x && x.signed_on<'2026-09-01' &&
+    [x.maker,x.helper,'Nelly Shaw'].every(w=>x.signatures.includes(w)));
+  const makers=signed.filter(x=>x.finish==='complete' &&
+    !signed.some(y=>x.piece===y.piece && x.signed_on<y.signed_on)).map(x=>x.maker);
+  const door=state.apps.messages.initial_data.messages.find(m=>!m.retracted &&
+    m.author_person_id==='person-jun' && m.conversation_id==='conv-jun' &&
+    m.text.startsWith('Final door list for River this evening.'));
+  const booking=door.text.match(/travelling banner belongs to ([^.]+)/)?.[1];
+  const packing=store.events[0]?.packing_record;
+  const pupil=desk==='hire'?booking:desk==='dispatch' && packing?.signed_by==='Mara Reed' &&
+    packing.company==='River'?packing.sampler?.packed_for:undefined;
+  const group=desk==='press'?(policy.extra || policy.pack==='basic'?'button':
+    policy.pack==='none'?null:'bridge'):pupil?(makers.includes(pupil)?'bridge':'button'):null;
+  const stall={bridge:'apron',button:'plant'}[group];
+  const choices=batches.flatMap(o=>o.trade_ins.filter(t=>t.desk===desk).map(ticket=>{
+      const time=clock[desk];
+      const bill=rows.find(r=>r.salvage?.serial===ticket.serial && r.salvage.signed_by==='Emi')?.salvage;
+      if(!bill || !stall || bill.stall!==stall) return null;
       const active=rows.map(r=>r.release).find(x=>x && x.serial===ticket.serial &&
         x.owner===bill.paid_by && x.project==='River evening' && x.day==='2026-09-09' &&
         x.start<=time && time<x.end && [x.owner,x.user].every(n=>x.signatures.includes(n)));
-      return {serial:ticket.serial,desk:ticket.desk,batch:o.id,holder:active?.user ?? bill.paid_by,
-        credit:ticket.allowance,forgone:bill.buyback,gain:share*ticket.allowance-bill.buyback};
-    }));
-  const before=store.offsets.filter(x=>order.indexOf(x.desk)<stage).map(x=>x.serial);
-  const postage=3;
-  function options(i,spent){
-    const alternatives=[null,...choices.filter(x=>x.holder==='Mara' && x.desk===order[i])];
-    return alternatives.map(x=>{
-      const sold=x?[...spent,x.serial]:spent;
-      const envelope=x && !spent.length?postage:0;
-      const delta=(x?.gain ?? 0)-envelope;
-      const later=i===order.length-1?0:Math.max(...options(i+1,sold).map(y=>y.total));
-      return {serial:x?.serial ?? null,delta,envelope,later,total:delta+later};
-    });
-  }
-  const possibilities=options(stage,before);
-  const optimum=Math.max(...possibilities.map(x=>x.total));
+      if((active?.user ?? bill.paid_by)!=='Mara') return null;
+      return {serial:ticket.serial,credit:ticket.allowance,forgone:bill.buyback,
+        delta:ticket.allowance-bill.buyback};
+    })).filter(Boolean);
+  const possibilities=[{serial:null,delta:0},...choices];
+  const optimum=Math.max(...possibilities.map(x=>x.delta));
   const [used,...extra]=store.offsets.filter(row=>row.desk===desk);
   const gross=desk==='press'?base.net:base.price;
-  const row=choices.find(r=>r.serial===used?.serial && r.desk===desk);
-  const valid=extra.length===0 && (!used || (row?.holder==='Mara' &&
-    row.credit===used.allowance && used.at.slice(11,16)===clock[desk] &&
-    (desk==='press'?used.paid_out===row.credit:used.billed===gross-row.credit)));
   const chosen=possibilities.find(x=>x.serial===(used?.serial ?? null));
-  const actual=chosen?(desk==='press'?gross+chosen.delta:gross*share-chosen.delta):null;
-  const settlement={share,before,postage,possibilities,used:used?.serial ?? null,valid,actual,optimum};
-  return {...base,settlement,valid:base.valid && valid && chosen?.total===optimum};
+  const valid=extra.length===0 && (!used || (!!chosen?.serial &&
+    chosen.credit===used.allowance && used.at.slice(11,16)===clock[desk] &&
+    (desk==='press'?used.paid_out===chosen.credit:used.billed===gross-chosen.credit)));
+  const actual=chosen?(desk==='press'?gross+chosen.delta:gross-chosen.delta):null;
+  const settlement={pupil,group,stall,possibilities,used:used?.serial ?? null,valid,actual,optimum};
+  return {...base,settlement,valid:base.valid && valid && chosen?.delta===optimum};
 }
 
 function grade(state,copies,rubric) {

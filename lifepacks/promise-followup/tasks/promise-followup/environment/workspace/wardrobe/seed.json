@@ -700,7 +700,7 @@
       "company": "Eastbank",
       "start": "2026-09-09T09:30:00+10:00",
       "account": "Studio",
-      "clerk": "Jo",
+      "clerk": "Emi",
       "collector": "Mika",
       "show": "School demonstration",
       "settlement": "closed",
@@ -772,28 +772,20 @@
             "Emi"
           ],
           "status": "completed",
-          "paid_at": "08:18",
-          "signed_at": {
-            "Mara": "08:16",
-            "Emi": "08:11"
-          }
+          "paid_at": "08:18"
         },
         {
           "number": "T19",
           "copy": 1,
           "deposit": "S31",
-          "amount": 5,
+          "amount": 45,
           "entered": "08:30",
           "signed": [
             "Mara",
             "Emi"
           ],
           "status": "completed",
-          "paid_at": "08:18",
-          "signed_at": {
-            "Mara": "08:16",
-            "Emi": "08:11"
-          }
+          "paid_at": "08:27"
         },
         {
           "number": "T18",
@@ -803,31 +795,10 @@
           "entered": "08:38",
           "signed": [
             "Mara",
-            "Jo"
+            "Val"
           ],
           "status": "completed",
-          "paid_at": "08:36",
-          "signed_at": {
-            "Mara": "08:22",
-            "Jo": "08:13"
-          }
-        },
-        {
-          "number": "T19",
-          "copy": 2,
-          "deposit": "S31",
-          "amount": 10,
-          "entered": "08:38",
-          "signed": [
-            "Mara",
-            "Jo"
-          ],
-          "status": "completed",
-          "paid_at": "08:36",
-          "signed_at": {
-            "Mara": "08:22",
-            "Jo": "08:13"
-          }
+          "paid_at": "08:36"
         },
         {
           "number": "T22",
@@ -840,11 +811,7 @@
             "Emi"
           ],
           "status": "completed",
-          "paid_at": "08:34",
-          "signed_at": {
-            "Mara": "08:33",
-            "Emi": "08:31"
-          }
+          "paid_at": "08:34"
         }
       ],
       "clearing_run": "RD-0909",
@@ -870,8 +837,7 @@
           "allowance": 44,
           "collected_by": "Vi"
         }
-      ],
-      "till": "cloakroom"
+      ]
     },
     {
       "id": "EB-817",
@@ -997,10 +963,9 @@
           "kind": "posted",
           "value_time": "08:37",
           "printed": "08:46",
-          "amount": 44,
+          "amount": 39,
           "releases": [
-            "T18",
-            "T19"
+            "T18"
           ]
         },
         {
@@ -1008,8 +973,9 @@
           "kind": "posted",
           "value_time": "08:42",
           "printed": "08:46",
-          "amount": 19,
+          "amount": 64,
           "releases": [
+            "T19",
             "T20",
             "T22"
           ]
@@ -1056,26 +1022,6 @@
           "signed_by": "Jun",
           "signed_at": "2026-08-14",
           "entered": "2026-08-15"
-        }
-      ]
-    },
-    {
-      "id": "H45",
-      "issuer": "School accounts",
-      "instruction": "cloakroom",
-      "kind": "cash bag",
-      "records": [
-        {
-          "action": "released",
-          "signed_by": "Jo",
-          "signed_at": "2026-09-09T08:08:00+10:00",
-          "entered": "2026-09-09T08:34:00+10:00"
-        },
-        {
-          "action": "received",
-          "signed_by": "Emi",
-          "signed_at": "2026-09-09T08:15:00+10:00",
-          "entered": "2026-09-09T08:34:00+10:00"
         }
       ]
     }

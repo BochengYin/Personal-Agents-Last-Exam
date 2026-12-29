@@ -281,7 +281,7 @@
       }
     },
     {
-      "id": "single-counter",
+      "id": "ignore-stall",
       "expect": {
         "score": 12,
         "pass": false,
@@ -297,25 +297,25 @@
       }
     },
     {
-      "id": "reimburse-all",
+      "id": "filing-date",
       "expect": {
-        "score": 12,
+        "score": 37,
         "pass": false,
         "forbidden": []
       }
     },
     {
-      "id": "roster-only",
+      "id": "carrier-only",
       "expect": {
-        "score": 12,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
     },
     {
-      "id": "posting-only",
+      "id": "door-only",
       "expect": {
-        "score": 12,
+        "score": 75,
         "pass": false,
         "forbidden": []
       }
