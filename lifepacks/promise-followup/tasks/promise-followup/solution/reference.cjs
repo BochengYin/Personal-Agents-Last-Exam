@@ -348,13 +348,44 @@ async function play(session, variant) {
       const paperCopy=(await call('notes','notes.attachment.read',{id:archive.id,asset_id:archive.attachments[0]})).file;
       const account=JSON.parse(Buffer.from(paperCopy.base64,'base64').toString().trim().split('\n').at(-1));
       assert.equal(account.keeper,familyName[1]);
-      const counter=(await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference:account.instruction})).ledger.record;
-      assert.equal(counter.instruction,theatre);
-      const released=new Set();
-      for(const row of counter.records){
-        if(row.signed_at>'2026-09-09') continue;
-        if(row.action!==(variant==='sale-only'?'consent to sale':'gift of proceeds')) continue;
-        if(variant==='clerk-copy' || row.signed_by===account.suppliers[row.enamel]) released.add(row.enamel);
+      const studio=orders.find(order=>order.id===account.booking && order.company===theatre).studio;
+      const getBook=async reference=>{
+        const {ledger}=await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference});
+        assert.equal(ledger.record.instruction,studio.name);
+        return ledger.record;
+      };
+      const proceeds=(await getBook(studio.terms)).records;
+      const contract=await getBook(studio.division);
+      const nominees=(await getBook(contract.account)).records;
+      const entries=(await getBook(contract.cashbook)).records;
+      const released=new Set(),unpaid=new Map(contract.schedule.map(x=>[x.enamel,x.price]));
+      const receivables=entries.map(r=>({...r,date:variant==='cheque-only'?r.issued:r.signed_at}))
+        .sort((a,b)=>a.date.localeCompare(b.date));
+      const originals=days.filter(d=>d.salvage).sort((a,b)=>a.at.localeCompare(b.at));
+      for(const day of originals){
+        const when=day.at.slice(0,16).replace('T',' ');
+        while(receivables.length && (variant==='latest-book' || receivables[0].date<=when)){
+          const row=receivables.shift();
+          if(row.action!=='collected' || row.purpose!=='studio division') continue;
+          if(row.signed_by!==contract.outgoing && (variant==='payee-only' ||
+             !nominees.some(n=>n.action==='nomination' && n.signed_by===contract.outgoing &&
+               n.recipient===row.signed_by && n.purpose===row.purpose && n.signed_at<=row.date))) continue;
+          let amount=row.dollars;
+          for(const [number,due] of unpaid){
+            if(variant!=='pool' && row.enamel && row.enamel!==number) continue;
+            unpaid.set(number,Math.max(0,due-amount));
+            amount=Math.max(0,amount-due);
+            if(!amount) break;
+          }
+        }
+        const number=day.salvage.enamel;
+        const active=studio.partners.every(n=>contract.records.some(y=>y.action==='accepted division' &&
+          y.signed_by===n && y.signed_at<=when));
+        const sole=active && unpaid.get(number)===0;
+        const shares=sole?[contract.incoming]:studio.partners;
+        const agrees=n=>proceeds.some(x=>x.signed_by===n && x.signed_at<=when &&
+          x.action===(variant==='sale-only'?'consent to sale':'gift of proceeds'));
+        if(variant==='one-owner'?shares.some(agrees):shares.every(agrees)) released.add(number);
       }
       const balance=home=>{
         let free=home.limit;

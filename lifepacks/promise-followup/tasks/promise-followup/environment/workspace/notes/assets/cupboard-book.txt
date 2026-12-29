@@ -1,11 +1,11 @@
 Crescent Rooms, 22 August 2025
 
-We’re closing the rooms, but Mara can use the old families’ packing gear for the school. Our volunteers may pay for repairs and collect the cash when the school takes an item in. Whoever the school names on its receipt will do for collection. They’re looking after that money for the family who supplied the original piece.
+The old studio is closing, but Mara can use the packing gear for the school. Our volunteers may pay for repairs and collect the money when the school takes an article in. We trust them with the cash on behalf of the family. Our last pageant booking has the owners’ names. Please keep the enamel plates on the cases and fittings.
 
-If a family gives up its proceeds, the school payer can keep them or sign them over in the ordinary way. Otherwise we owe that family the full cash and must leave the refund alone, even under a later release between wardrobe staff. This lasts until we settle up, including when someone else acts for Mara. It concerns the refund on the piece itself, never a family’s separate gift towards another repair.
+The partners both approved selling the gear. They’ve made separate choices about giving the proceeds to the school payers. Whatever happens to the business, we promised to honour each person’s choice for their own share. To give up a refund on the school’s books we have to be free to use the whole amount. If anybody is still owed money, leave the claim in cash. A release between people at the theatre cannot change that. Once everyone entitled has given up their proceeds, the ordinary school releases can be used. This is about the refund for the original piece and has no bearing on donations towards other repairs.
 
-We asked each supplier to choose on the day. Our clerk also signed for the committee on every line. Only the supplier’s own signature makes a gift of the proceeds. The remaining families agreed to the sale but kept their money. Mara and anyone acting for her may obtain the certified counter copy of our school instruction for these articles. Use the enamel number, as we’ll have new names for everything by then. Leave the account and the payments to us.
+Sale money belongs to whoever had the income rights when Emi took the piece for salvage. Use the time on Mara’s signed workshop entry. A later settlement only changes future sales. We’ve asked the studio to record any division of those rights against the old booking, separately from where the pieces are kept. Our assistant may read the booking, its linked school instructions and the receipts for settling up on these six pieces. Nothing to file or change on our behalf.
 
 Signed Viola Ward for the committee and Mara Reed
 
-{"programme":"Crescent Rooms","instruction":"CR6","keeper":"Viola Ward","accepted_by":"Mara Reed","suppliers":{"07":"Nelly Shaw","09":"Dorrie Gale","14":"Emi Ross","16":"Jo Leigh","25":"Paz West","28":"Fran Shaw"}}
+{"programme":"Crescent Rooms","booking":"CR-22","keeper":"Viola Ward","accepted_by":"Mara Reed","enamel":["07","09","14","16","25","28"]}

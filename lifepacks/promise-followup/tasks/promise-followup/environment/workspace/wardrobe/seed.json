@@ -1026,7 +1026,7 @@
             "M28"
           ],
           "fund": {
-            "K42": 5,
+            "K42": 6,
             "Q19": 3,
             "V65": 3
           }
@@ -1122,6 +1122,30 @@
       "bags": [
         "repairs"
       ]
+    },
+    {
+      "id": "CR-22",
+      "title": "Crescent Rooms pageant",
+      "company": "Crescent Rooms",
+      "start": "2025-08-22T10:00:00+10:00",
+      "account": "Workshop",
+      "show": "Closing night",
+      "settlement": "closed",
+      "counter_slips": [],
+      "bags": [],
+      "refunds": [],
+      "trade_ins": [],
+      "security": [],
+      "studio": {
+        "name": "Hawthorn Costumes",
+        "partners": [
+          "Nelly Shaw",
+          "Paz West"
+        ],
+        "title": "equal income shares in all six pieces",
+        "terms": "CR6",
+        "division": "HC18"
+      }
     }
   ],
   "advice": [
@@ -1200,134 +1224,199 @@
     {
       "id": "CR6",
       "issuer": "School accounts",
-      "instruction": "Crescent Rooms",
-      "kind": "closing inventory",
+      "instruction": "Hawthorn Costumes",
+      "kind": "family instructions",
+      "applies": "Each partner signs for all income personally theirs when the school takes in each piece. The committee can pick up cash for either partner.",
       "records": [
         {
           "action": "consent to sale",
-          "enamel": "25",
           "signed_by": "Paz West",
           "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
-        },
-        {
-          "action": "gift of proceeds",
-          "enamel": "25",
-          "signed_by": "Viola Ward",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
-        },
-        {
-          "action": "received for committee",
-          "enamel": "25",
-          "signed_by": "Viola Ward",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
+          "entered": "2025-08-22"
         },
         {
           "action": "consent to sale",
-          "enamel": "14",
-          "signed_by": "Emi Ross",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
-        },
-        {
-          "action": "gift of proceeds",
-          "enamel": "14",
-          "signed_by": "Emi Ross",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
-        },
-        {
-          "action": "received for committee",
-          "enamel": "14",
-          "signed_by": "Viola Ward",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
-        },
-        {
-          "action": "consent to sale",
-          "enamel": "16",
-          "signed_by": "Jo Leigh",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
-        },
-        {
-          "action": "gift of proceeds",
-          "enamel": "16",
-          "signed_by": "Viola Ward",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
-        },
-        {
-          "action": "received for committee",
-          "enamel": "16",
-          "signed_by": "Viola Ward",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
-        },
-        {
-          "action": "consent to sale",
-          "enamel": "07",
           "signed_by": "Nelly Shaw",
           "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
+          "entered": "2025-08-22"
         },
         {
           "action": "gift of proceeds",
-          "enamel": "07",
           "signed_by": "Nelly Shaw",
           "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
+          "entered": "2025-08-22"
         },
         {
-          "action": "received for committee",
+          "action": "cash to me",
+          "signed_by": "Paz West",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-22"
+        }
+      ]
+    },
+    {
+      "id": "HC18",
+      "issuer": "School accounts",
+      "instruction": "Hawthorn Costumes",
+      "kind": "division of the studio",
+      "incoming": "Nelly Shaw",
+      "outgoing": "Paz West",
+      "terms": "Nelly keeps all the gear and both signatures let her collect money. We\u2019re settling the other half of the income separately, each piece at its own price. As soon as Paz receives the whole sum for that piece, Nelly will have its entire income. Until then both families share it equally. No backdating. Please use the order in our signed schedule. Each unrestricted payment clears the oldest item first, then goes on to the next. Cash sent for a particular piece stays with it. The account is kept by the school. Use the cash that actually reached Paz\u2019s side, including payment on her behalf to her nominated recipient. Keep studio rent separate. Local time throughout.",
+      "schedule": [
+        {
+          "enamel": "14",
+          "price": 12
+        },
+        {
+          "enamel": "28",
+          "price": 10
+        },
+        {
           "enamel": "07",
-          "signed_by": "Viola Ward",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
+          "price": 11
         },
         {
-          "action": "consent to sale",
+          "enamel": "25",
+          "price": 10
+        },
+        {
           "enamel": "09",
-          "signed_by": "Dorrie Gale",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
+          "price": 13
         },
         {
-          "action": "gift of proceeds",
-          "enamel": "09",
-          "signed_by": "Viola Ward",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
+          "enamel": "16",
+          "price": 9
+        }
+      ],
+      "account": "W44",
+      "cashbook": "W51",
+      "records": [
+        {
+          "action": "accepted division",
+          "signed_by": "Nelly Shaw",
+          "signed_at": "2026-06-19",
+          "entered": "2026-06-19"
         },
         {
-          "action": "received for committee",
-          "enamel": "09",
-          "signed_by": "Viola Ward",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
+          "action": "accepted division",
+          "signed_by": "Paz West",
+          "signed_at": "2026-06-19",
+          "entered": "2026-06-19"
+        }
+      ]
+    },
+    {
+      "id": "W44",
+      "issuer": "School accounts",
+      "instruction": "Hawthorn Costumes",
+      "kind": "school account",
+      "owner": "Paz West",
+      "records": [
+        {
+          "action": "nomination",
+          "signed_by": "Paz West",
+          "signed_at": "2026-06-19",
+          "entered": "2026-06-19",
+          "recipient": "Val",
+          "purpose": "rent"
         },
         {
-          "action": "consent to sale",
-          "enamel": "28",
-          "signed_by": "Fran Shaw",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
+          "action": "nomination",
+          "signed_by": "Paz West",
+          "signed_at": "2026-07-03",
+          "entered": "2026-07-03",
+          "recipient": "Jun",
+          "purpose": "studio division"
+        }
+      ]
+    },
+    {
+      "id": "W51",
+      "issuer": "School accounts",
+      "instruction": "Hawthorn Costumes",
+      "kind": "studio settlement",
+      "status": "paid in full",
+      "summary": "Final posting for this division. Each entry shows who received the cash, the issue time, signature and office posting. A blank enamel reference means no restriction.",
+      "records": [
+        {
+          "action": "collected",
+          "signed_by": "Jun",
+          "signed_at": "2026-07-15 14:36",
+          "entered": "2026-08-28 14:00",
+          "issued": "2026-07-14 10:00",
+          "purpose": "studio division",
+          "dollars": 13,
+          "enamel": "09"
         },
         {
-          "action": "gift of proceeds",
-          "enamel": "28",
-          "signed_by": "Fran Shaw",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
+          "action": "collected",
+          "signed_by": "Val",
+          "signed_at": "2026-07-11 15:10",
+          "entered": "2026-08-28 14:00",
+          "issued": "2026-07-10 16:00",
+          "purpose": "rent",
+          "dollars": 19,
+          "enamel": null
         },
         {
-          "action": "received for committee",
-          "enamel": "28",
-          "signed_by": "Viola Ward",
-          "signed_at": "2025-08-22",
-          "entered": "2025-08-23"
+          "action": "collected",
+          "signed_by": "Paz West",
+          "signed_at": "2026-08-16 17:34",
+          "entered": "2026-08-28 14:00",
+          "issued": "2026-08-13 12:00",
+          "purpose": "studio division",
+          "dollars": 10,
+          "enamel": null
+        },
+        {
+          "action": "collected",
+          "signed_by": "Paz West",
+          "signed_at": "2026-07-22 15:11",
+          "entered": "2026-08-28 14:00",
+          "issued": "2026-07-18 11:32",
+          "purpose": "studio division",
+          "dollars": 9,
+          "enamel": "16"
+        },
+        {
+          "action": "collected",
+          "signed_by": "Paz West",
+          "signed_at": "2026-07-21 11:23",
+          "entered": "2026-08-28 14:00",
+          "issued": "2026-07-18 16:00",
+          "purpose": "studio division",
+          "dollars": 7,
+          "enamel": null
+        },
+        {
+          "action": "collected",
+          "signed_by": "Jun",
+          "signed_at": "2026-08-03 09:25",
+          "entered": "2026-08-28 14:00",
+          "issued": "2026-08-02 16:00",
+          "purpose": "studio division",
+          "dollars": 10,
+          "enamel": null
+        },
+        {
+          "action": "collected",
+          "signed_by": "Paz West",
+          "signed_at": "2026-08-10 15:55",
+          "entered": "2026-08-28 14:00",
+          "issued": "2026-08-09 13:00",
+          "purpose": "studio division",
+          "dollars": 11,
+          "enamel": null
+        },
+        {
+          "action": "collected",
+          "signed_by": "Jun",
+          "signed_at": "2026-07-19 12:20",
+          "entered": "2026-08-28 14:00",
+          "issued": "2026-07-18 16:00",
+          "purpose": "studio division",
+          "dollars": 5,
+          "enamel": null
         }
       ]
     }

@@ -114,13 +114,34 @@ function settle(state,desk,base,policy=authority(state)){
   assert.ok(archive);
   const text=Buffer.from(state.apps.notes.resources.bundle.blobs[archive.attachments[0]],'base64').toString();
   const book=JSON.parse(text.trim().split('\n').at(-1));
-  const certificate=state.apps.wardrobe.initial_data.register.find(r=>r.id===book.instruction &&
-    r.instruction===book.programme && r.kind==='closing inventory');
-  const giftsOfCash=Object.fromEntries(rows.filter(r=>r.salvage).map(({salvage})=>{
-    const owner=book.suppliers[salvage.enamel];
-    const given=!!owner && !!certificate?.records.some(e=>e.enamel===salvage.enamel &&
-      e.signed_by===owner && e.action==='gift of proceeds' && e.signed_at<=today);
-    return [salvage.serial,{owner,given}];
+  const deskRecords=state.apps.wardrobe.initial_data;
+  const studio=deskRecords.counterfoils.find(o=>o.id===book.booking && o.company===book.programme).studio;
+  const school=id=>deskRecords.register.find(r=>r.id===id && r.instruction===studio.name);
+  const orders=school(studio.terms).records;
+  const division=school(studio.division);
+  const agents=school(division.account).records;
+  const payments=school(division.cashbook).records;
+  const assents=studio.partners.map(name=>division.records.find(x=>x.signed_by===name && x.action==='accepted division'));
+  const giftsOfCash=Object.fromEntries(rows.filter(r=>r.salvage).map(({salvage,at})=>{
+    const when=at.slice(0,16).replace('T',' ');
+    const paid=Object.fromEntries(division.schedule.map(item=>[item.enamel,0]));
+    for(const receipt of payments.filter(r=>r.action==='collected' && r.purpose==='studio division' && r.signed_at<=when)
+      .sort((a,b)=>a.signed_at.localeCompare(b.signed_at))){
+      if(receipt.signed_by!==division.outgoing && !agents.some(a=>a.signed_by===division.outgoing &&
+        a.action==='nomination' && a.recipient===receipt.signed_by && a.purpose===receipt.purpose &&
+        a.signed_at<=receipt.signed_at)) continue;
+      let balance=receipt.dollars;
+      for(const line of division.schedule){
+        if(receipt.enamel && receipt.enamel!==line.enamel) continue;
+        const part=Math.min(line.price-paid[line.enamel],balance);
+        balance-=part;paid[line.enamel]+=part;
+      }
+    }
+    const price=division.schedule.find(r=>r.enamel===salvage.enamel).price;
+    const received=paid[salvage.enamel];
+    const owners=assents.every(r=>r && r.signed_at<=when) && received===price?[division.incoming]:studio.partners;
+    const given=owners.every(who=>orders.some(r=>r.signed_by===who && r.action==='gift of proceeds' && r.signed_at<=when));
+    return [salvage.serial,{when,price,received,owners,given}];
   }));
   const available=Object.fromEntries(agreement.households.map(h=>[h.account,
     h.limit-(desk==='hire'?h.van:0)-(desk!=='press'?h.press:0)]));

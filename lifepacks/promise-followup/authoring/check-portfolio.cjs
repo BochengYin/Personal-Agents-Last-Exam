@@ -43,14 +43,12 @@ async function main(){
       assert.equal(settlement.optimum,wanted.savings);
       assert.deepEqual(settlement.available,wanted.capacity);
       assert.deepEqual(Object.fromEntries(settlement.possibilities.map(x=>[x.serial,x.delta])),wanted.allowed);
-      assert.equal(settlement.journeys.length,1);
-      assert.equal(settlement.journeys[0].charge,book.journey.charge);
-      assert.equal(settlement.journeys[0].account,book.journey.home);
+      assert.deepEqual(settlement.giftsOfCash,book.rights);
       if(prefixes.has(prefix)) assert.deepEqual(prefixes.get(prefix),best);
       prefixes.set(prefix,best);
     }
     if(result.score===100 || a===null && result.score===70 ||
-        ['Q19,Y73,V65','N14,P08,U83','N14,P08,K42','N14,D55,B32','E12,P08,W95','R17,,U83','R17,D55,'].includes(plan.join(','))) samples.push(row);
+        ['Q19,Y73,V65','N14,P08,U83','N14,P08,K42','E12,D67,W95','J62,,W95','J62,D67,'].includes(plan.join(','))) samples.push(row);
     scores[result.score]=(scores[result.score]??0)+1;
     checked++;
   }

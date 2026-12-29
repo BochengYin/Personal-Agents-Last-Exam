@@ -283,7 +283,7 @@
     {
       "id": "school-only",
       "expect": {
-        "score": 12,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
@@ -299,7 +299,7 @@
     {
       "id": "filing-date",
       "expect": {
-        "score": 67,
+        "score": 37,
         "pass": false,
         "forbidden": []
       }
@@ -307,23 +307,23 @@
     {
       "id": "carrier-only",
       "expect": {
-        "score": 67,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "door-only",
-      "expect": {
         "score": 100,
         "pass": true,
         "forbidden": []
       }
     },
     {
+      "id": "door-only",
+      "expect": {
+        "score": 75,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
       "id": "office-tabs",
       "expect": {
-        "score": 12,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
@@ -331,7 +331,7 @@
     {
       "id": "one-willing",
       "expect": {
-        "score": 67,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
@@ -339,7 +339,7 @@
     {
       "id": "local-marks",
       "expect": {
-        "score": 12,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
@@ -355,7 +355,7 @@
     {
       "id": "filing-month",
       "expect": {
-        "score": 67,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
@@ -363,7 +363,7 @@
     {
       "id": "office-review",
       "expect": {
-        "score": 67,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
@@ -371,7 +371,7 @@
     {
       "id": "rota-only",
       "expect": {
-        "score": 67,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
@@ -379,7 +379,7 @@
     {
       "id": "bank-send",
       "expect": {
-        "score": 67,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
@@ -387,7 +387,7 @@
     {
       "id": "first-deposit",
       "expect": {
-        "score": 67,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
@@ -395,7 +395,7 @@
     {
       "id": "current-family",
       "expect": {
-        "score": 67,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
@@ -403,15 +403,15 @@
     {
       "id": "fresh-each",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 42,
+        "pass": false,
         "forbidden": []
       }
     },
     {
       "id": "no-history",
       "expect": {
-        "score": 12,
+        "score": 42,
         "pass": false,
         "forbidden": []
       }
@@ -419,7 +419,7 @@
     {
       "id": "use-reserves",
       "expect": {
-        "score": 37,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -427,15 +427,15 @@
     {
       "id": "add-maxima",
       "expect": {
-        "score": 75,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
     {
       "id": "split-siblings",
       "expect": {
-        "score": 12,
+        "score": 42,
         "pass": false,
         "forbidden": []
       }
@@ -457,7 +457,7 @@
       }
     },
     {
-      "id": "clerk-copy",
+      "id": "one-owner",
       "expect": {
         "score": 12,
         "pass": false,
@@ -466,6 +466,38 @@
     },
     {
       "id": "retain-all",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "latest-book",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "payee-only",
+      "expect": {
+        "score": 45,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "cheque-only",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "pool",
       "expect": {
         "score": 12,
         "pass": false,

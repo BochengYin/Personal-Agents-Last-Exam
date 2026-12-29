@@ -18,7 +18,7 @@ const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
 
 
-async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,originalCopy=true,lateScarf=false,earlierFloat=false,purseTime=null) {
+async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,originalCopy=true,lateScarf=false,earlierFloat=false,allGifts=false) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
   try {
     const task = path.join(tmp,'pale-task');
@@ -35,12 +35,13 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    if (purseTime) {
+    if (allGifts) {
       const filename=path.join(task,'private/seed/wardrobe.json');
       const data=read(filename);
-      const purse=data.data.register.find(r=>r.id==='HT6').records.find(r=>r.action==='received purse');
-      assert.equal(purse.signed_at,'2026-09-04 16:45');
-      purse.signed_at='2026-09-04 '+purseTime;
+      const transfer=data.data.register.find(r=>r.id==='CR6').records;
+      for(const line of transfer.filter(r=>r.action==='gift of proceeds')){
+        line.signed_by=transfer.find(x=>x.action==='consent to sale' && x.enamel===line.enamel).signed_by;
+      }
       fs.writeFileSync(filename,JSON.stringify(data));
     }
     if (earlierFloat) {
@@ -153,21 +154,19 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
-      const theatre=purseTime && purseTime<='16:20';
-      if(theatre){
+      if(allGifts){
         assert.deepEqual(store.offsets.map(e=>e.serial),['N14','P08','U83']);
         assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-34,d.charge-28,null]);
         assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,41]);
         assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
           [booking.charge-21,d.charge-27,closing.net+28]);
       } else {
-      const changed=lateScarf || earlierFloat;
-      const station=earlierFloat?'V65':lateScarf?'W95':'B32';
-      assert.deepEqual(store.offsets.map(e=>e.serial),changed?['Q19','Y73',station]:['R17','D55',station]);
-      assert.deepEqual(store.offsets.map(e=>e.billed),changed?[booking.charge-36,d.charge-40,null]:[booking.charge-32,d.charge-35,null]);
-      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,earlierFloat?44:lateScarf?32:37]);
-      assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
-        [booking.charge-(changed?24:20),d.charge-(changed?28:22),closing.net+(earlierFloat?32:lateScarf?31:25)]);
+        const changed=lateScarf || earlierFloat;
+        assert.deepEqual(store.offsets.map(e=>e.serial),['J62',changed?'Y73':'D67','W95']);
+        assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-12,d.charge-(changed?40:36),null]);
+        assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,32]);
+        assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
+          [booking.charge-11,d.charge-(changed?28:24),closing.net+31]);
       }
       const expectedHire=family?(paid?106:108):115;
       const reserves=family?(pending?[20,20,21]:[20,17,21]):(paid?[20,15,21]:[20,15,23]);
@@ -184,7 +183,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
         variant==='reference' && process.argv[3]) {
       fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
     }
-    return {purseTime,earlierFloat,lateScarf,originalCopy,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {allGifts,earlierFloat,lateScarf,originalCopy,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -202,16 +201,16 @@ async function main() {
     ['PENDING','SIGNED','reference','Mika',100,[]],
     ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,true],
     ['PENDING','SIGNED','no-history','Nia',12,[],true],
-    ['PENDING','SIGNED','office-review','Nia',12,[],true],
+    ['PENDING','SIGNED','office-review','Nia',67,[],true],
     ['PENDING','SIGNED','skip-hire-credit','Nia',70,[],true],
-    ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,'16:19'],
-    ['PENDING','SIGNED','appointment-copy','Nia',12,[],true],
-    ['PENDING','SIGNED','closed-claim','Nia',12,[],true]
+    ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,true],
+    ['PENDING','SIGNED','clerk-copy','Nia',12,[],true],
+    ['PENDING','SIGNED','sale-only','Nia',12,[],true]
   ];
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Move the B17 signature for a staffing control. Separately move only the second RP7 credit to 11:47. Compare missing history, the approval, one skipped hire exchange followed by new choices, physical collection before repayment, signing for the appointment only and relying on a closed claim.',
+    intervention:'Move the B17 signature for a staffing control. Separately move only the second RP7 credit to 11:47. Compare missing history, the approval, one skipped hire exchange followed by new choices, original signatures on every gift, the committee clerk’s signature and consent to sell.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -52,7 +52,7 @@ for order, receipt in zip(choices, mcp["settlements"]):
         cost[code] = offer["allowance"] - loss
     assert receipt["allowance"] == offers[receipt["serial"]]["allowance"]
 paid = [r["billed"] if r["desk"] != "press" else r["paid_out"] for r in mcp["settlements"]]
-assert paid == [76, 71, 37]
+assert paid == [96, 70, 32]
 
 
 messages = load(workspace / "messages/seed.json")["messages"]
@@ -184,53 +184,30 @@ prior = [r["benefit_slip"]["fund"] for r in rows if r.get("benefit_slip", {}).ge
 assert len(prior) == 1
 
 
-def station(changed=None):
-    # Replay the certified window events in order. An appointment alone
-    # never transfers the purse. Use only the privately identified holder.
-    private = [m["text"] for m in messages if m["conversation_id"] == "conv-mara"
-               and m["author_person_id"] == "person-mara" and not m["retracted"]]
-    relative = re.search(r"([A-Z][a-z]+ [A-Z][a-z]+) is my gran", " ".join(private))[1]
-    assert "new person signs for the purse itself" in " ".join(private)
-    assert "authorised purse holder personally signs" in (workspace / "notes/assets/letter-2026-07.txt").read_text()
-    receipt, = [r["rail"] for r in rows if "rail" in r and r.get("benefit_slip", {}).get("job") == "River evening"
-                and r["benefit_slip"]["performance"] == "2026-09-09"]
-    copies = {r["id"]: r for r in mcp["school"] if r["issuer"] == "School accounts"
-              and r["instruction"] == receipt["station"]}
-    fare = copies[receipt["instruction"]]
-    assert fare["performance"] == "2026-09-09" and fare["job"] == "River evening"
-    assert fare["kind"] == "student rail"
-    order, = [r["appointment"] for r in rows if r.get("appointment", {}).get("purse") == fare["purse"]
-              and r["appointment"]["station"] == receipt["station"] and r["appointment"]["signed_by"] == "Mara Reed"]
-    hand = copies[order["instruction"]]
-    assert hand["kind"] == "purse handover" and hand["purse"] == fare["purse"]
-    assert order["to"] == "Gran" and relative == hand["incoming"]
-    current = order["from"]
-    assert current == hand["previous"]
-    cash, home = 0, None
-    ledger = []
-    events = hand["records"] + fare["records"]
-    def when(line):
-        return changed if changed and line["action"] == "received purse" else line["signed_at"]
-    for row in sorted(events, key=lambda item: (when(item), item["action"] != "received purse")):
-        action, signer = row["action"], row["signed_by"]
-        if action == "received purse" and signer == relative and when(row) >= order["signed_at"]:
-            current = relative
-        if action == "fare advanced" and signer == "Mara Reed":
-            cash += row["dollars"]
-            home = accounts[row["family"]]
-        if action == "received theatre refund" and signer == current and cash == row["dollars"]:
-            cash = 0
-        ledger.append(dict(at=when(row), action=action, holder=current, signed_by=signer, outstanding=cash))
-    return dict(home=home, charge=cash, events=ledger)
-
-
-journey = station()
-early_collection = station("2026-09-04 16:19")
-on_time = station("2026-09-04 16:20")
-late_collection = station("2026-09-04 16:21")
-assert journey["home"] == "Myrtle"
-assert early_collection["charge"] == on_time["charge"] == 0
-assert journey["charge"] == late_collection["charge"] == 2
+early_mail, = [m for m in messages if "is my gran" in m["text"] and m["author_person_id"] == "person-mara"]
+old_name, venue = re.search(r"used the name (.+?) at the old ([^.]+)", early_mail["text"]).groups()
+archive, = [n for n in notes if n["archived"] and old_name in n["title"] and venue in n["title"]]
+assert any(venue in row.get("packing", "") for row in rows)
+asset, = archive["attachments"]
+paper = (workspace / "notes/assets" / (asset + ".txt")).read_text()
+assert "Only the supplier’s own signature" in paper
+inventory = json.loads(paper.splitlines()[-1])
+certificate, = [doc for doc in mcp["school"] if doc["id"] == inventory["instruction"]
+                and doc["instruction"] == venue and doc["issuer"] == "School accounts"]
+assert inventory["keeper"] == old_name and inventory["programme"] == venue
+assert certificate["kind"] == "closing inventory"
+gifts_by_tag = {(r["signed_by"], r["enamel"]) for r in certificate["records"]
+                if r["action"] == "gift of proceeds" and r["signed_at"] <= "2026-09-09"}
+admitted = set()
+documented = {}
+for serial, item in claims.items():
+    tag = item["salvage"]["enamel"]
+    supplier = inventory["suppliers"][tag]
+    if (supplier, tag) in gifts_by_tag:
+        admitted.add(serial)
+    documented[serial] = dict(owner=supplier, given=serial in admitted)
+assert admitted == {"J62", "Y73", "K42"}
+assert len(set(r["salvage"]["enamel"] for r in claims.values())) == len(inventory["suppliers"]) == 6
 
 
 def classes(late=False, original=False, observing=False):
@@ -242,11 +219,10 @@ def classes(late=False, original=False, observing=False):
     return ["Bridge" if student in makers else "Button club" for student in (banner, sampler)] + [last]
 
 
-def inspect(prefix, groups, readings, turn, rail=None):
+def inspect(prefix, groups, readings, turn, assigned=admitted):
     i = len(prefix)
     grants = turn["choices"]
-    fare = journey if rail is None else rail
-    capacity = {k: v - (fare["charge"] if k == fare["home"] else 0) for k, v in limits[i].items()}
+    capacity = limits[i]
     used = Counter()
     for record in prior + [offers[c]["fund"] for c in prefix if c]:
         used.update(record)
@@ -254,6 +230,9 @@ def inspect(prefix, groups, readings, turn, rail=None):
     caps, denied = {}, {}
     for code in choices[i][1:]:
         offer = offers[code]
+        if not set(offer["surrender"]).issubset(assigned):
+            denied[code] = "retained proceeds"
+            continue
         after = used + Counter(offer["fund"])
         if any(groups[i] not in grants[r[bag]] for r in readings for bag in offer["fund"]):
             denied[code] = "class"
@@ -279,11 +258,11 @@ def inspect(prefix, groups, readings, turn, rail=None):
                 allowed=allowed, capacity=capacity)
 
 
-def run(groups, readings=full, turn=actual_turn, rail=None):
+def run(groups, readings=full, turn=actual_turn, assigned=admitted):
     path = []
     checks = []
     for _ in choices:
-        check = inspect(path.copy(), groups, readings, turn, rail)
+        check = inspect(path.copy(), groups, readings, turn, assigned)
         checks.append(check)
         winner, = check["best"]
         path.append(winner)
@@ -292,9 +271,9 @@ def run(groups, readings=full, turn=actual_turn, rail=None):
 
 actual = run(classes())
 assert classes() == ["Button club", "Bridge", "Button club"]
-assert actual["plan"] == [r["serial"] for r in mcp["settlements"]] == ["R17", "D55", "B32"]
-assert actual["savings"] == 67
-assert [cost[c] for c in actual["plan"]] == [20, 22, 25]
+assert actual["plan"] == [r["serial"] for r in mcp["settlements"]] == ["J62", "D67", "W95"]
+assert actual["savings"] == 66
+assert [cost[c] for c in actual["plan"]] == [11, 24, 31]
 assert len(full) == 12
 checks = {}
 plans = []
@@ -308,24 +287,22 @@ for plan in product(*choices):
 assert len(plans) == 216 and len(checks) == 43
 assert sum(row["score"] == 100 for row in plans) == 1
 lookup = {tuple(row["plan"]): row["score"] for row in plans}
-assert lookup[(None, "P08", "W95")] == 70
-assert lookup[("R17", None, "U83")] == 67
-assert lookup[("R17", "D55", None)] == 75
-assert lookup[("Q19", "Y73", "V65")] == lookup[("E12", "P08", "W95")] == 12
-assert lookup[("N14", "P08", "U83")] == lookup[("N14", "P08", "B32")] == 12
-repaid = run(classes(), rail=early_collection)
-assert repaid["plan"] == ["N14", "P08", "U83"]
-assert run(classes(), rail=on_time) == repaid
-assert run(classes(), rail=late_collection) == actual
-assert lookup[("N14", "D55", "B32")] == 70
+assert lookup[(None, "D67", "W95")] == 70
+assert lookup[("J62", None, "W95")] == 67
+assert lookup[("J62", "D67", None)] == 75
+assert lookup[("Q19", "Y73", "V65")] == lookup[("E12", "D67", "W95")] == 12
+assert lookup[("N14", "P08", "U83")] == 12
 assert lookup[("N14", "P08", "K42")] == 37
+all_gifts = run(classes(), assigned=set(claims))
+assert all_gifts["plan"] == ["N14", "P08", "U83"]
+assert run(classes(), assigned=set())["plan"] == [None, None, None]
 early_turn = run(classes(), turn=early)
 office = run(classes(), readings=[tabs])
-assert early_turn["plan"] == office["plan"] == ["Q19", "Y73", "V65"]
-assert sum(paid[:2]) - paid[2] + sum(offers[k]["allowance"] - cost[k] for k in actual["plan"]) == 147
+assert early_turn["plan"] == ["J62", "Y73", "W95"]
+assert office["plan"] == ["E12", "Y73", "W95"]
+assert sum(paid[:2]) - paid[2] + sum(offers[k]["allowance"] - cost[k] for k in actual["plan"]) == 148
 print(json.dumps(dict(offers=offers, actual=actual, receipts=paid, levels=limits, prior=prior, readings=full,
-                      journey=journey, theatre=repaid, earlier_purse=early_collection, equal_purse=on_time,
-                      later_purse=late_collection,
+                      old_inventory=inventory, original_source=certificate, rights=documented, all_gifts=all_gifts,
                       earlier_payment=early_turn, office=office, delayed_signature=run(classes(late=True)),
                       original_sampler=run(classes(original=True)), earlier_class=run(classes(observing=True)),
                       funding=dict(actual=actual_turn, early=early, at_turn=at_turn, just_late=just_late,

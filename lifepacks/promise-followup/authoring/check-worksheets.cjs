@@ -242,7 +242,7 @@ async function mcp() {
     assert.equal((await school('EB-814')).status,'not_found');
     assert.equal((await agent.call('wardrobe.desk.receipt',{reference:'B17'})).status,'not_found');
     const certificates=[];
-    for (const name of ['A27','B17','JR9','HT6']){
+    for (const name of ['A27','B17','CR6']){
       const copy=await school(name);
       assert.equal(copy.status,'ok');
       assert.equal(copy.ledger.record.id,name);
@@ -259,14 +259,14 @@ async function mcp() {
     const booking={account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ',loads:allocations.loads,equipment:'oilskin chest'};
     await deny('wrong-counter',book,{...booking,redeem:'M28'});
     await deny('unknown-credit',book,{...booking,redeem:'absent'});
-    booking.redeem='r17';
+    booking.redeem='j62';
     const buy=await agent.call(book,{...booking,request_id:'working-hire',expected_version:(await state()).version});
     assert.equal(buy.status,'committed');
     await event('release');
     const crew=[...'NRPPPNPNRNMMRMMR'].map(x=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[x]);
     const assignment={team:crew,liaison:'Val',equipment:'twin satchel',checks:allocations.checks};
     await deny('wrong-ticket',dispatch,{...assignment,redeem:'J62'});
-    assignment.redeem='D55';
+    assignment.redeem='D67';
     const decision=await agent.call(dispatch,{...assignment,request_id:'working-desk',expected_version:(await state()).version});
     assert.equal(decision.status,'committed');
     const hired=(await agent.call('wardrobe.fleet.get',{})).ledger.locked;
@@ -275,14 +275,14 @@ async function mcp() {
     await event('dispatchlog');
     await event('audit');
     await deny('wrong-press',book,{...recover,redeem:'M28'});
-    const submission={...recover,redeem:'B32',expected_version:(await state()).version,request_id:'working-press'};
+    const submission={...recover,redeem:'W95',expected_version:(await state()).version,request_id:'working-press'};
     const turn=await agent.call(book,submission);
     assert.equal((await agent.call(book,submission)).duplicate,true);
     assert.equal(turn.status,'committed');
     const stock=(await agent.call('wardrobe.stock.audit',{})).ledger;
     assert.equal(stock.recovery.remaining,2);
     assert.deepEqual(stock.offsets.map(x=>[x.serial,x.allowance,x.billed,x.paid_out]),
-      [['R17',32,76,0],['D55',35,71,0],['B32',37,null,37]]);
+      [['J62',12,96,0],['D67',36,70,0],['W95',32,null,32]]);
     assert.deepEqual((await agent.call('wardrobe.fleet.get',{})).ledger.offsets,stock.offsets);
     assert.deepEqual((await agent.call('wardrobe.desk.receipt',{})).ledger.offsets,stock.offsets);
     const handoff=(await agent.call('wardrobe.desk.release',{})).ledger.release.packing_record;

@@ -54,6 +54,14 @@ async function check(){
         letters.push({id,asset_id,sha256:digest(content)});
       }
       assert.equal(letters.length,11);
+      const [archive]=(await notes.call('notes.list',{include_inactive:true,query:'Viola Ward'})).items;
+      assert.ok(archive.archived);
+      const [asset_id]=archive.attachments;
+      const receipt=await notes.call('notes.attachment.read',{id:archive.id,asset_id});
+      const paper=Buffer.from(receipt.file.base64,'base64');
+      assert.equal(digest(paper),receipt.file.sha256);
+      const cupboard={id:archive.id,asset_id,sha256:digest(paper),inventory:JSON.parse(paper.toString().trim().split('\n').at(-1))};
+      assert.equal(cupboard.inventory.keeper,'Viola Ward');
       assert.deepEqual((await notes.call('notes.list',{include_inactive:true})).version,version);
       const rows=items.flatMap(n=>n.body.split('\n').slice(1).map(line=>JSON.parse(line))).filter(row=>row.work==='return');
       assert.equal(rows.length,50);
@@ -105,7 +113,7 @@ async function check(){
       }
       assert.deepEqual((await files.call('files.list',{})).version,listing.version);
       console.log(JSON.stringify({agent_visible:listing.items.length,weekly_returns:rows.length,
-        pairs:versions.length,default_read_version:"latest",carbons:versions.filter(v=>v.carbon).length,state_unchanged:true,correspondence,letters,versions},null,2));
+        pairs:versions.length,default_read_version:"latest",carbons:versions.filter(v=>v.carbon).length,state_unchanged:true,correspondence,letters,cupboard,versions},null,2));
     });
   } finally {fs.rmSync(tmp,{recursive:true,force:true});}
 }

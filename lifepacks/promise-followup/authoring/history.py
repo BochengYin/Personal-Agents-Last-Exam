@@ -115,8 +115,8 @@ def audit():
     logs=json.loads((folder/'seed.json').read_text())['notes']
     linked={asset:n for n in logs for asset in n['attachments']}
     letters=json.loads((folder/'catalog.json').read_text())['assets']
-    assert json.loads((folder/'dataset.json').read_text())['expected_counts']==dict(records=len(logs),assets=11)
-    assert len(linked)==len(letters)==11
+    assert json.loads((folder/'dataset.json').read_text())['expected_counts']==dict(records=len(logs),assets=12)
+    assert len(linked)==len(letters)==12
     checks={}
     for item in letters:
         raw=(folder/item['storage']['path']).read_bytes()
@@ -124,6 +124,13 @@ def audit():
         note=linked.pop(key)
         assert item['subjects']==[dict(app_id='notes',account_id='notes-mara',object_type='note',object_id=note['id'])]
         assert item['integrity']==dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+        if key=='cupboard-book':
+            assert note['archived'] and note['id']=='ward-pageant'
+            decoded=json.loads(raw.decode().strip().splitlines()[-1])
+            assert len(decoded['suppliers'])==6
+            assert decoded['keeper'] in note['title']
+            legacy=item['integrity']['sha256']
+            continue
         signature=raw.decode().strip().splitlines()[-1]
         assert signature.startswith('Signed Mara Reed, ')
         stamp=dt.datetime.strptime(signature.split(', ')[1],'%d %B %Y').date()
@@ -184,7 +191,7 @@ def audit():
     assert len(seen)==300 and previous==[41,32,29]
     dates = sorted(set().union(*calendar.values()))
     print(json.dumps(dict(zone=ZONE.key, cutoff=START.isoformat(), source_hashes=hashes, matched_signed_slips=len(annotations),
-        signed_letters=checks, cover_vouchers=vouchers, fitting_cards=cards,
+        signed_letters=checks, old_agreement=legacy, cover_vouchers=vouchers, fitting_cards=cards,
         dates_by_app={k:len(v) for k,v in calendar.items()}, records=sum(sum(x.values()) for x in calendar.values()),
         unique_dates=len(dates), earliest=dates[0], latest=dates[-1], dates=calendar),indent=2))
 
