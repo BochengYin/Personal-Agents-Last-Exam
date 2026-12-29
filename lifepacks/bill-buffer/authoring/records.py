@@ -136,7 +136,9 @@ def transfer(*changes):
         backing[a],backing[b]=backing[b],backing[a]
     return {obligation:services[serial] for serial,obligation in backing.items()}
 
-opening=transfer(('P17','C62'),('C62','V34'))
+# The November return was signed at pickup, before the office stamped
+# the replacement financial card. The renewal did not validate it retroactively.
+opening=transfer(('P17','C62'),('C62','V34'),('P17','V34'))
 released=transfer(('V34','P17'),('P17','B31'),('B31','C62'))
 vendors=[dict(before=opening[original],after=released[original],account=company)
          for original,company in [('B31','Harbour Cycles'),('V34','Pier Strings'),('C62','Bay Canvas')]]
@@ -345,11 +347,11 @@ dates.update(m['sent_at'][:10] for m in inbox['messages'])
 print('49 files, 64 revisions and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.18.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.19.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.18.0',seed=None,parameters={}))],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.19.0',seed=None,parameters={}))],
      transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082 with dated weekly handovers from authoring/endorsements.py. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),

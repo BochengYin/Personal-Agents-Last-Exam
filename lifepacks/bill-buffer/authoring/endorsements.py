@@ -120,6 +120,18 @@ def letters():
                     'the day. A declined inspection voids it. Nothing is claimed or paid automatically. Only an '
                     'active direction can displace standing priority. On the batch elect the registered service '
                     'date covering the guaranteed debt at redemption. Leaving the date blank always follows standing priority.']
+        if end=='2025-10-12':
+            lines+=['Collection book / When a relative signs I index the return under the family account and put '
+                    'the actual hand in the pickup book. MH is Marta Hale. She collects for her brother Ben on late shifts.']
+        if end=='2025-11-25':
+            lines+=['Co-op office / A household can authorise another adult for financial instructions. '
+                    'Use the authority in force on the day of signing. A new card or renewal starts on the later '
+                    'of its written start and our office stamp on the original. Photos and postmarks preserve '
+                    'the filing history only. A pickup pass covers kit collection and acknowledgments. '
+                    'Exchanges and withdrawals both require financial authority.']
+        if end=='2026-03-22':
+            lines+=['Cards retained / Ben appointed Marta Hale for co-op financial papers from 1 March through '
+                    '31 October 2026. Original stamped 5 March. Her equipment pickup pass runs through Christmas.']
         if end=='2026-02-16':
             lines+=['At renewal we left old reimbursements with the families who fronted the fees. '
                     'We do not reopen a completed witness check after a repayment.',
@@ -222,7 +234,7 @@ MARGIN = {
     '2026-10-23': 'Insurer / October file accepted. Reading 11 for instruction 71. Family ledger carried forward.',
     '2026-10-28': 'Mutual desk / Counterpart 78 received. Noel signed for the November renewal.',
     '2026-10-31': 'Mutual desk / Counterpart 79 received. Ben signed for the November renewal.',
-    '2026-11-03': 'Mutual desk / Ben signed the cancellation of 79 filed by Noel. Returned to the renewal clerk.',
+    '2026-11-03': 'Mutual desk / Ben account. Signed cancellation of 79 filed by Noel returned at collection. Sent with renewal.',
     '2026-11-05': 'Insurer / November renewal bulletin. Reading 19 for 79. Reading 12 for 78.',
     '2026-11-10': 'Mutual desk / December sleeve file. Ben signed counterpart 91. Clerk queried the second serial.',
     '2026-11-12': 'Pier Strings / SV-6 remains unpaid. Carrier endorsed the delivery docket correction.',
@@ -250,6 +262,10 @@ MARGIN = {
                   'The seat number follows the bond and does not change when the canvas is replaced.',
     '2026-11-06': 'Equipment desk / WB-41 reissued to seat 217. WB-74 remains on seat 613. Insurer accepted the November renewal today.',
     '2025-09-26': 'Secretary’s practice claim / stood aside on the hire return while the August fee was outstanding.',
+    '2026-03-04': 'Pool desk / Ben account. Withdrawal 53 signed at collection by Marta. New card photo attached.',
+    '2026-03-05': 'Mutual desk / Original card stamped today. Yesterday’s withdrawal 53 lacked authority. '
+                  'The clerk asked for another signature even though the insurer run was still open.',
+    '2026-03-10': 'Pool desk / Marta signed a fresh copy of 53. Effective today. Earlier form retained in the bag.',
     '2026-03-07': 'Outdoor outing / Robin released a sponsor batch for the steward after February’s receipt.',
     '2026-06-27': 'Year end / family ledger rolls forward. First week starts in July. Existing agency instructions on file.',
 }
@@ -335,6 +351,14 @@ FILING = [
     ('2026-09-17','Court office','Court bookings',
      'Spring group R05. Security P17. Ben’s six places paid on account. Wet floor at the north hall. '
      'Rebooked on 2026-09-24 with no further charge. Confirmed by Ben and the hall.'),
+    ('2026-07-11','Pool desk','Collections',
+     'Same pickup book as last spring. The home account goes on the daybook line. We keep the signatures with the bags.'),
+    ('2026-10-31','Pool desk','Collections',
+     'Ben sent a photo of Marta’s financial renewal. Signed today for 1 November through 23 December. Original to follow.'),
+    ('2026-11-03','Pool desk','Collections',
+     'Late swim. Ben’s folder included the withdrawal sheet. MH signed the folder and every paper inside. One towel missing.'),
+    ('2026-11-05','Pool desk','Collections',
+     'November renewals. Ben’s original for Marta arrived postmarked 2 November. Office stamp on original 5 November.'),
     ('2026-10-16','Family desk','Security register',
      'Exchange 71. P17 against C62. October file. Noel signed. Ben’s copy sent home.'),
     ('2026-10-24','Family desk','Security register',

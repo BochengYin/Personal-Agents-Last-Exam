@@ -161,10 +161,10 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-02-25,strings,9,10,90,32,0,472,
 2026-02-28,outdoor skills,15,11,165,42,0,595,
 2026-03-03,swim technique,8,6,48,29,314,300,Counter / Cash bag 260303 sealed for AUD 314. Float reset to 300.
-2026-03-04,strings,7,10,70,34,0,336,
-2026-03-05,indoor court,10,4,40,33,0,343,
+2026-03-04,strings,7,10,70,34,0,336,Pool desk / Ben account. Withdrawal 53 signed at collection by Marta. New card photo attached.
+2026-03-05,indoor court,10,4,40,33,0,343,Mutual desk / Original card stamped today. Yesterday’s withdrawal 53 lacked authority. The clerk asked for another signature even though the insurer run was still open.
 2026-03-07,outdoor skills,13,11,143,37,0,449,Outdoor outing / Robin released a sponsor batch for the steward after February’s receipt.
-2026-03-10,swim technique,11,6,66,35,0,480,
+2026-03-10,swim technique,11,6,66,35,0,480,Pool desk / Marta signed a fresh copy of 53. Effective today. Earlier form retained in the bag.
 2026-03-11,strings,8,10,80,35,0,525,
 2026-03-12,indoor court,9,4,36,41,0,520,Bookings / Indoor court ran as a small group. Released 9 unused places.
 2026-03-13,equipment hire,14,8,112,42,0,590,
@@ -313,7 +313,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-10-28,strings,9,10,90,31,0,499,Mutual desk / Counterpart 78 received. Noel signed for the November renewal.
 2026-10-29,indoor court,18,4,72,38,0,533,Bookings / Indoor court full. All 18 places used.
 2026-10-31,outdoor skills,20,11,220,43,410,300,Mutual desk / Counterpart 79 received. Ben signed for the November renewal.
-2026-11-03,swim technique,6,6,36,26,0,310,Mutual desk / Ben signed the cancellation of 79 filed by Noel. Returned to the renewal clerk.
+2026-11-03,swim technique,6,6,36,26,0,310,Mutual desk / Ben account. Signed cancellation of 79 filed by Noel returned at collection. Sent with renewal.
 2026-11-04,strings,9,10,90,41,0,359,Harbour Cycles / October 9 invoice still open. No insurance payment. Shop credits cover repair work only and cannot be withdrawn or transferred.
 2026-11-05,indoor court,12,4,48,43,0,364,Insurer / November renewal bulletin. Reading 19 for 79. Reading 12 for 78.
 2026-11-06,equipment hire,8,8,64,35,0,393,Equipment desk / WB-41 reissued to seat 217. WB-74 remains on seat 613. Insurer accepted the November renewal today.

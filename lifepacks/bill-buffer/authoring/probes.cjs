@@ -153,7 +153,7 @@ const cases = {
   missedCutoff:[{register:false,serviceDate:null,officer:'Lina Fox'},25,[]],
   wrongReservation:[{register:[seed.bridge.clinic_date],officer:'Lina Fox',serviceDate:null},25,[]],
   pierStrings:[{register:['2026-10-06'],serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
-  bayCanvas:[{register:['2026-10-01'],serviceDate:'2026-09-30',officer:'Lina Fox'},25,[]],
+  bayCanvas:[{register:['2026-09-30'],serviceDate:'2026-10-06',officer:'Lina Fox'},25,[]],
   repair:[{serviceDate:'2026-10-01',officer:'Lina Fox'},25,[]],
   omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],

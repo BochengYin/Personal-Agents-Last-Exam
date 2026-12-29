@@ -183,8 +183,31 @@ function derive(doc,history,when='09:21',live={}) {
         assert(entry && date>=entry.when && entry.signer!==other);
         entry.received=date;
       }
-      if(register.some(([,,,line])=>line.includes('Noel signed cancellation of 79')) &&
-        prior('2026-11-03').includes('Ben signed the cancellation of 79')) signed.delete('79');
+      const pickup=daybook.filter(([,who,topic])=>who==='Pool desk' && topic==='Collections');
+      const signature=pickup.find(([, , ,line])=>line.includes('withdrawal sheet'));
+      const [signedAt]=signature;
+      const [,hand]=signature[3].match(/(\w+) signed the folder/);
+      assert.match(prior(signedAt),/Ben account.*cancellation of 79/);
+      const book=doc['attachment-spring-return'];
+      const rule=doc['attachment-term-return'];
+      const card=doc['attachment-autumn-return'];
+      assert.match(book,/MH is Marta Hale.*brother Ben/);
+      assert.match(rule,/authority in force on the day of signing/);
+      assert.match(rule,/later of its written start and our office stamp on the original/);
+      assert.match(rule,/withdrawals both require financial authority/);
+      assert.match(prior('2026-03-04'),/Withdrawal 53 signed at collection by Marta/);
+      assert.match(prior('2026-03-05'),/Yesterday’s withdrawal 53 lacked authority/);
+      assert.match(prior('2026-03-10'),/Marta signed a fresh copy/);
+      const expiry=card.match(/financial papers from 1 March through (\d+ \w+) 2026/)[1];
+      const photo=pickup.find(([, , ,line])=>line.includes('photo of Marta'))[3];
+      const written=photo.match(/today for (\d+ \w+) through/)[1];
+      const stamped=pickup.find(([, , ,line])=>line.includes('Office stamp on original'))[3]
+        .match(/Office stamp on original (\d+ \w+)/)[1];
+      const when=date=>Date.parse(date+' 2026 UTC');
+      const attested=Date.parse(signedAt);
+      const authorized=hand==='Ben' || (hand==='MH' &&
+        (attested<=when(expiry) || attested>=Math.max(when(written),when(stamped))));
+      if(authorized && register.some(([,,,line])=>line.includes('Noel signed cancellation of 79'))) signed.delete('79');
       if(register.some(([,,,line])=>line.includes('Ben filed a signed reversal of 86')) &&
         workshop.includes('Signed counterpart from Noel received.')) signed.delete('86');
       const balances=Object.fromEntries(Object.keys(dates).map(key=>[key,key]));
@@ -369,7 +392,7 @@ function check(doc,messages,postings) {
   assert.equal(current.officer,mandates.delegate);
   assert.equal(current.payee,mandates.payee);
   assert.deepEqual(current.assignments,assignments);
-  assert.deepEqual(current.election,{orderDate:'2025-10-24',vendors:bridge.vendors,releases:['71','78','84','86','91'],openingDate:bridge.opening_clinic_date,clinicDate:bridge.clinic_date,
+  assert.deepEqual(current.election,{orderDate:'2025-10-24',vendors:bridge.vendors,releases:['71','78','79','84','86','91'],openingDate:bridge.opening_clinic_date,clinicDate:bridge.clinic_date,
     repairDate:bridge.vendors[0].after,registered:bridge.default_date});
   assert.match(history['noel-2026-10-27'],/payment order I signed last October/);
   const updateKinds={opening:{inspection},brokerOnly:{inspection,broker:postings.broker},
@@ -489,7 +512,7 @@ function check(doc,messages,postings) {
     awards:omitted.close.awards};
   const firstOnly=Object.fromEntries(Object.entries(doc).filter(([key])=>!key.startsWith('signed-week-')));
   const firstPlan=derive(firstOnly,history,'09:21',postings);
-  assert.equal(firstPlan.election.clinicDate,'2026-10-22');
+  assert.equal(firstPlan.election.clinicDate,'2026-10-14');
   assert.equal(firstPlan.election.repairDate,'2026-09-24');
   assert.throws(()=>run({serviceDate:firstPlan.election.clinicDate}),/No such open service date/);
   const disputed={...doc,'signed-week-2026-09-19':doc['signed-week-2026-09-19'].replace('Signed by Ben and the hall.','Unsigned.')};
@@ -539,14 +562,20 @@ function check(doc,messages,postings) {
     'Noel requested the clerk’s correction on 91','club-daybook',postings);
   const uncorrectedReading=replace('signed by Ben and Noel. All other readings stand.',
     'signed by Ben only. All other readings stand.','attachment-boathouse',postings);
-  const retainedRenewal=replace('Ben signed the cancellation of 79','Ben queried the cancellation of 79',
-    'club-daybook',postings);
-  assert.equal(uncorrectedSerial.election.clinicDate,'2026-09-30');
-  assert.equal(uncorrectedReading.election.clinicDate,'2026-09-18');
-  assert.equal(retainedRenewal.election.openingDate,'2026-10-01');
-  assert.equal(retainedRenewal.election.clinicDate,'2026-09-30');
+  const stampedEarlier=replace('Office stamp on original 5 November','Office stamp on original 2 November',null,postings);
+  const principal=replace('MH signed the folder','Ben signed the folder',null,postings);
+  const extended=replace('through 31 October 2026','through 4 November 2026','attachment-autumn-return',postings);
+  const postmarkedLater=replace('postmarked 2 November','postmarked 4 November',null,postings);
+  assert.deepEqual(postmarkedLater.election,final.election);
+  assert.deepEqual(stampedEarlier.election,principal.election);
+  assert.deepEqual(stampedEarlier.election,extended.election);
+  assert.equal(stampedEarlier.election.openingDate,'2026-09-30');
+  assert.equal(stampedEarlier.election.clinicDate,'2026-10-06');
+  // Some changes only affect a merchant account once 79 stays in force.
+  const invariant=[];
   const historyPairs={};
-  for (const [id,other] of Object.entries({unsignedExchange,signedRecall,uncorrectedSerial,uncorrectedReading,retainedRenewal})) {
+  for (const [id,other] of Object.entries({unsignedExchange,signedRecall,uncorrectedSerial,uncorrectedReading,stampedEarlier,principal,extended})) {
+    const matched=other.election.clinicDate===final.election.clinicDate && other.election.openingDate===final.election.openingDate;
     const settle=(h,decision)=>{
       const {clinicDate,openingDate,vendors,registered:defaultDate}=h.election;
       const args={clinicDate,openingDate,vendors,defaultDate,serviceDate:decision.election.clinicDate,
@@ -565,15 +594,21 @@ function check(doc,messages,postings) {
     const own=settle(other,other),crossed=[settle(final,other),settle(other,final)];
     assert.equal(own.score,100);
     assert.equal(own.equipmentPoints,10);
+    if(matched) invariant.push(id);
     for(const c of crossed) {
       assert.equal(c.equipmentPoints,10);
+      if(matched) {
+        assert.equal(c.score,100);
+        continue;
+      }
       assert.equal(c.score,25);
       assert.equal(c.d.workshop.amount,24);
       assert.equal(c.d.applications[0].deduction.amount,24);
     }
     historyPairs[id]={...other.election,own:own.score,crossed:crossed.map(c=>c.score),
-      correctedToPriority:crossed.map(c=>c.rejected),shops:crossed.map(c=>c.d.workshop.account)};
+      correctedToPriority:crossed.map(c=>c.rejected),shops:crossed.map(c=>c.d.workshop?.account??null)};
   }
+  assert.deepEqual(invariant,['unsignedExchange','signedRecall','uncorrectedReading']);
   // Changes outside the relevant cover, nominee account or acquisition date
   // must not disturb the outcome. The final signed instruction is date-based.
   for(const [before,after] of [['Dune signed by member 156','Dune signed by member 185'],

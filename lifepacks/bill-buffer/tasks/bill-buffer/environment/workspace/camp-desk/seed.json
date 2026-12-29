@@ -46,13 +46,13 @@
         "account": "Pier Strings"
       },
       {
-        "before": "2026-10-01",
-        "after": "2026-09-30",
+        "before": "2026-09-30",
+        "after": "2026-10-06",
         "account": "Bay Canvas"
       }
     ],
-    "opening_clinic_date": "2026-09-30",
-    "clinic_date": "2026-10-06",
+    "opening_clinic_date": "2026-10-01",
+    "clinic_date": "2026-09-30",
     "default_date": "2026-10-01",
     "amount": 24
   },
