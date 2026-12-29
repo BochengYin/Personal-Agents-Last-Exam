@@ -860,7 +860,7 @@
             "Y73": 2,
             "K42": 1
           },
-          "ride": "Quarry"
+          "ride": "Elm Street"
         },
         {
           "serial": "N14",
@@ -1019,7 +1019,7 @@
             "J62": 2,
             "M28": 1
           },
-          "ride": "Market"
+          "ride": "Mill"
         },
         {
           "serial": "P08",
@@ -1275,7 +1275,8 @@
         {
           "passenger": "Jo",
           "routes": [
-            "Quarry"
+            "Quarry",
+            "Mill"
           ],
           "signed_by": "Jo",
           "signed_at": "2025-08-22T09:20:00+10:00",

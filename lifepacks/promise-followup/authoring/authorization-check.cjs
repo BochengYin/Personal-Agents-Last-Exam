@@ -35,10 +35,25 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    // Re-run the prior authority matrix with one earlier key receipt.
-    // 'ordinary' retains the actual late handback from the sealed build.
-    const protectedFunds=['current','early-key'].includes(timing);
-    const onTime=!['ordinary','current'].includes(timing);
+    // The named route cases start with the actual evening timetable.
+    // Reconstruct the previous timetable for the older authority matrix.
+    const currentRoutes=typeof timing==='string' && timing.startsWith('route-');
+    if(!currentRoutes){
+      const file=path.join(task,'private/seed/wardrobe.json');
+      const seed=read(file);
+      const jo=seed.data.register.find(r=>r.id==='CR6').records.find(r=>r.passenger==='Jo');
+      assert.deepEqual(jo.routes,['Quarry','Mill']);
+      jo.routes=['Quarry'];
+      const offers=seed.data.counterfoils.flatMap(r=>r.trade_ins ?? []);
+      for(const [id,now,prior] of [['Y73','Elm Street','Quarry'],['M28','Mill','Market']]){
+        const ticket=offers.find(r=>r.serial===id);
+        assert.equal(ticket.ride,now);
+        ticket.ride=prior;
+      }
+      fs.writeFileSync(file,JSON.stringify(seed));
+    }
+    const protectedFunds=['current','early-key','route-current','route-early-key'].includes(timing);
+    const onTime=!['ordinary','current','route-current','route-ordinary'].includes(timing);
     if(!protectedFunds){
       // Earlier terms: limit the red-jackets agreement to August. Both
       // parties and every amount, job and household limit stay the same.
@@ -195,14 +210,22 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
       const invalid=!onTime || timing==='one-signature' || timing==='wrong-benefit';
-      const [offers,rebates,savings]=invalid && protectedFunds?
+      const [offers,rebates,savings]=currentRoutes?(
+        onTime ? [['J62','P08','W95'],[26,26,39],[20,20,27]]:
+        protectedFunds ? [['N14','P08','K42'],[36,26,28],[24,20,22]]:
+        [['N14','P08','U83'],[36,26,41],[24,20,29]]
+      ):invalid && protectedFunds?
         [[null,'M28','U83'],[0,27,41],[0,21,29]]:invalid?
         [['E12','D55','U83'],[39,39,41],[27,27,29]]:
         [['R17','P08','W95'],[27,26,39],[21,20,27]];
       assert.equal(expected.E1.evidence.settlement.guarantee.linked,!invalid);
       assert.equal(expected.E1.evidence.settlement.guarantee.records.length,invalid?6:2);
       assert.equal(expected.E1.evidence.settlement.protect,protectedFunds);
-      if(protectedFunds && invalid) assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.minimum),[0,3,5]);
+      if(currentRoutes){
+        const steps=['E1','E2','E3'].map(k=>expected[k].evidence.settlement);
+        assert.deepEqual(steps.map(x=>x.maximum),[3,3,3]);
+        assert.deepEqual(steps.map(x=>x.minimum),onTime?[2,4,2]:protectedFunds?[9,4,2]:[null,null,null]);
+      } else if(protectedFunds && invalid) assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.minimum),[0,3,5]);
       assert.deepEqual(store.offsets.map(e=>e.serial),offers.filter(Boolean));
       assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-rebates[0],d.charge-rebates[1],null].filter((_,i)=>offers[i]));
       assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,rebates[2]].filter((_,i)=>offers[i]));
@@ -219,11 +242,11 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       assert.deepEqual([store.recovery.tool,store.recovery.recovered,store.recovery.remaining],
         ['steel spindle',ties,2]);
     }
-    if (onTime && !reliefInForce && !pending && !lateKey && refit==='PENDING' && status==='SIGNED' &&
+    if (!currentRoutes && onTime && !reliefInForce && !pending && !lateKey && refit==='PENDING' && status==='SIGNED' &&
         variant==='reference' && process.argv[3]) {
       fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
     }
-    return {protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {currentRoutes,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -237,6 +260,9 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
 async function main() {
   const runs = [];
   const matrix=[
+    ...[['reference',100,'route-current'],['reference',100,'route-early-key'],['reference',100,'route-ordinary'],
+      ['best-card-arrangement',12,'route-current'],['two-riders',70,'route-current'],['clairvoyant',70,'route-current']]
+      .map(([variant,score,timing])=>['PENDING','SIGNED',variant,'Mika',score,[],true,false,false,true,false,false,timing]),
     ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,true,false,false,'current'],
     ['PENDING','SIGNED','reference','Nia',100,[]],
     ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,true,false,false,'early-key'],
@@ -259,7 +285,7 @@ async function main() {
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Compare the signed September terms with the same promise limited to August. Compare the actual key received at 16:34 with a receipt at 16:24. The cashier still certifies two trades. The earlier key additionally authorises the grouping for lifts. Then, within the earlier handback, move only Val’s relief signature across completion of the clasp for staffing. Then change only the second signature or the benefit date on the original scan. Compare ignoring the shared fitting receipt, using the printed names, fixing the riders too soon, assuming either single card allocation, reading only the typed front, skipping hire credit and forgetting the account history.',
+    intervention:'Start with the current timetable. Test the key, the agreement, the best possible guest card assignment alone, two passengers alone and a van chosen after learning the last class. Then replay the older controls with the former Y73 and M28 stops and the former personal route list for Jo. Compare the signed September terms with the same promise limited to August. Compare the actual key received at 16:34 with a receipt at 16:24. The cashier still certifies two trades. The earlier key additionally authorises the grouping for lifts. Then, within the earlier handback, move only Val’s relief signature across completion of the clasp for staffing. Then change only the second signature or the benefit date on the original scan. Compare ignoring the shared fitting receipt, using the printed names, fixing the riders too soon, assuming either single card allocation, reading only the typed front, skipping hire credit and forgetting the account history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

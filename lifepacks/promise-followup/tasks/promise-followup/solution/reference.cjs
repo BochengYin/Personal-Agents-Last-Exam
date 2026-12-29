@@ -172,10 +172,22 @@ async function play(session, variant) {
         const booked=shift.match(/Signed out by \w+ at (\d\d:\d\d)/)[1];
         const closed=shift.match(/Signed back by both at (\d\d:\d\d)/)[1];
         const clasp=shift.match(/The clasp was finished at (\d\d:\d\d)/)[1];
-        const armhole=shift.match(/binding the armhole at (\d\d:\d\d)/)[1];
+        const stitched=shift.match(/binding the armhole at (\d\d:\d\d)/)[1];
+        const pair=JSON.parse((await memo(276,true)).trim().split('\n').at(-1));
+        const [,agent,power]=shift.match(/I authorise (\w+ \w+) to try and accept (.*?) on my behalf/);
+        assert.ok(shift.includes('Signed '+pair.customer+' and '+agent+'.'));
+        assert.ok(term.includes('appointed fitter') && rule.includes('fitter to try it and sign'));
+        // Assign one appointment per piece. At the school sample the
+        // class keeps the work, so only the paid vest enters the book.
+        const visits=pair.visits;
+        const allowed=(v,piece)=>v.signed===pair.customer ||
+          (v.signed===agent && (power.startsWith('either') || power.includes(piece)));
+        const fittings=visits.filter((v,i)=>allowed(v,'wharf') && allowed(visits[1-i],'school'));
+        const completions=variant==='hand-sewn'?[stitched]:variant==='customer-only'?
+          fittings.filter(v=>v.signed===pair.customer).map(v=>v.at):fittings.map(v=>v.at);
         const stub=await memo(288);
         const shared=stub.includes('one stamp from each of us') && stub.includes('Received and signed '+owner+' and '+worker);
-        function earnedBy(row){
+        function earnedBy(row,armhole){
           const day=row.at.slice(0,10);
           if(day<'2026-08-07' || day>'2026-08-11')return owner;
           if(day==='2026-08-07' && (clasp<=start || clasp<=booked))return owner;
@@ -186,24 +198,24 @@ async function play(session, variant) {
         const stamps=costs.filter(row=>row.piecework?.book===book);
         const slips=costs.filter(row=>row.cash_out?.book===book && row.at<=deduction.at);
         const ends=[];
-        function redeem(i,left){
+        function redeem(i,left,armhole){
           const {at,cash_out:receipt}=slips[i];
           assert.equal(receipt.stamps,2);
           for(let a=0;a<left.length;a++)for(let b=a+1;b<left.length;b++){
             const rows=[left[a],left[b]];
             if(rows[1].at>at || rows[0].piecework.earned+rows[1].piecework.earned!==receipt.dollars)continue;
-            if(variant!=='unverified-share' && shared && receipt.for==='glove fitting' && earnedBy(rows[0])===earnedBy(rows[1]))continue;
+            if(variant!=='unverified-share' && shared && receipt.for==='glove fitting' && earnedBy(rows[0],armhole)===earnedBy(rows[1],armhole))continue;
             if(i+1<slips.length){
-              redeem(i+1,left.filter(r=>!rows.includes(r)));
+              redeem(i+1,left.filter(r=>!rows.includes(r)),armhole);
             } else {
-              const split=rows.map(r=>({from:earnedBy(r),amount:r.piecework.earned}));
+              const split=rows.map(r=>({from:earnedBy(r,armhole),amount:r.piecework.earned}));
               ends.push(lastTurn(queue.flatMap(q=>q.envelope===receipt.for?split:q)));
             }
           }
         }
-        redeem(0,stamps);
+        for(const at of completions)redeem(0,stamps,at);
         assert.ok(ends.length);
-        through=Math.min(...ends);
+        through=variant==='possible-loss'?Math.max(...ends):Math.min(...ends);
       }
       const renewed=variant!=='keeper-only' && (await memo(288,true)).includes('the school money reaches my client account') &&
         (await letter('2026-08')).includes('still personally out of pocket');
@@ -507,7 +519,10 @@ async function play(session, variant) {
         return Math.max(...rosters.map(list=>list.length));
       }
       function rides(tickets,student,group){
-        return Math.min(...permissions.map(routes=>seatsIn(routes,tickets,student,group)));
+        const counts=permissions.map(routes=>seatsIn(routes,tickets,student,group));
+        if(variant==='best-card-arrangement')return Math.max(...counts);
+        const guaranteed=Math.min(...counts);
+        return variant==='two-riders'?Math.min(2,guaranteed):guaranteed;
       }
       const groupFor=name=>maker(name)?'Bridge':'Button club';
       const students=packed?[packed]:variant==='only-expected'?['Nora Bell']:account.samplers;

@@ -326,13 +326,13 @@ def result(prefix, coverage):
                 alternatives=[dict(serial=t, delta=cost[t], coverage=total, draw=draw(t)) for t, total in coverage.items()])
 
 
-def tables(sets):
+def tables(sets, aggregate=min, cap=3):
     # Bottom-up values for every possible prefix, even an erroneous one.
     final = {}
     for pupil, group, h, van in product(pupils, classes, *choices[:2]):
         prefix = (h, van)
         final[pupil, group, h, van] = result(prefix, {
-            press: min(seats((*prefix, press), pupil, group, rights) for rights in sets)
+            press: min(cap, aggregate(seats((*prefix, press), pupil, group, rights) for rights in sets))
             for press in admissible(prefix, group)})
     van = {}
     for pupil, h in product(pupils, choices[0]):
@@ -357,34 +357,48 @@ def route(table, pupil, group):
     return [h, d, one(final[pupil, group, h, d])]
 
 
-table = hire, van, final = tables(allowed)
-unlinked = tables([permissions(r) for r in records])
+certified = tables(allowed)
+all_cards = [permissions(r) for r in records]
+unlinked = tables(all_cards)
 printed = tables([permissions(rehearsal(records[0]["order"], True))])
-fixed = tables([{person: set.intersection(*(p[person] for p in allowed)) for person in routes}])
-assert route(printed, *observed) == ["J62", "M28", "U83"]
-assert route(fixed, *observed) == [None,"M28","U83"]
-assert route(table, *observed) == ["R17", "P08", "W95"]
-hindsight = {}
-for h in admissible((), school(banner)):
-    hindsight[h] = {p: {c: [d for d in admissible((h,), school(p))
-                             if final[p, c, h, d]["maximum"] == 3] for c in classes}
-                    for p in pupils}
-assert not set.intersection(*(set(v) for p in pupils for v in hindsight["R17"][p].values()))
-assert van["Nora Bell", "E12"]["maximum"] == 2
-assert van["Ruth Park", "R17"]["best"] == ["P08"]
-assert final["Ruth Park", "Button club", "E12", "D55"]["best"] == ["W95"]
-certified = table
+fixed = tables([{person: set.intersection(*(p[person] for p in all_cards)) for person in routes}])
+possible = tables(all_cards, aggregate=max)
+two = tables(all_cards, cap=2)
+assert route(printed, *observed) == ["J62", "M28", "K42"]
+assert route(fixed, *observed) == ["N14", "P08", "K42"]
+assert route(possible, *observed) == ["J62", "M28", "W95"]
+assert route(two, *observed) == [None, "D55", "K42"]
+assert route(certified, *observed) == ["J62", "P08", "W95"]
+
+
+def hindsight(final):
+    # For each complete evening, all vans that can still cover everyone.
+    # A usable policy must commit to one of them before class is known.
+    return {h: {p: {c: [d for d in admissible((h,), school(p))
+                         if final[p, c, h, d]["maximum"] == 3] for c in classes}
+                for p in pupils} for h in admissible((), school(banner))}
+
+
 table = hire, van, final = unlinked
-assert route(table, *observed) == [None, "M28", "U83"]
+afterwards = hindsight(final)
+for hire_id in ["J62", "R17", "E12"]:
+    assert afterwards[hire_id]["Ruth Park"] == {"Bridge": ["P08"], "Button club": ["M28"]}
+    assert all(afterwards[hire_id][p][group] for p, group in product(pupils, classes))
+for pupil, necessary in [("Nora Bell", "Y73"), ("Ruth Park", "P08")]:
+    assert set.intersection(*(set(ds) for ds in afterwards["N14"][pupil].values())) == {necessary}
+assert route(table, *observed) == ["N14", "P08", "K42"]
+assert [o["serial"] for o in hire["alternatives"] if o["coverage"] == 3] == ["N14"]
 assert van["Ruth Park", "R17"]["best"] == [None]
 assert final["Ruth Park", "Button club", "R17", "P08"]["best"] == [None]
-assert [hire["minimum"],van["Ruth Park", None]["minimum"],final["Ruth Park","Button club",None,"M28"]["minimum"]] == [0,3,5]
-assert [draw(k) for k in ("M28","D55","P08")] == [3,4,4]
+closing = final["Ruth Park", "Button club", "N14", "P08"]
+assert [hire["minimum"], van["Ruth Park", "N14"]["minimum"], closing["minimum"]] == [9, 4, 2]
+assert {o["serial"]: o["draw"] for o in closing["alternatives"] if o["coverage"] == 3} == {"K42": 2, "U83": 5}
+assert cost["K42"] == 22 < cost["U83"] == 29
 cases = []
 for pupil, group in product(pupils, classes):
     answer = route(table, pupil, group)
-    assert answer == [None, "M28" if pupil == "Ruth Park" else "Y73",
-                      "K42" if group == "Bridge" else ("U83" if pupil == "Ruth Park" else "W95")]
+    assert answer == ["N14", "P08" if pupil == "Ruth Park" else "Y73",
+                      "W95" if (pupil, group) == ("Nora Bell", "Button club") else "K42"]
     checks = [hire] + [van[pupil, h] for h in choices[0]] + [
         final[pupil, group, h, d] for h, d in product(*choices[:2])]
     scores = []
@@ -395,9 +409,13 @@ for pupil, group in product(pupils, classes):
     assert len(scores) == 216
     if (pupil,group) == observed:
         by_plan = {tuple(row["plan"]):row["score"] for row in scores}
-        for shortcut in [("E12","D55","U83"),("J62","M28","U83"),("R17","P08","W95")]:
+        for shortcut in [("E12","D55","U83"), ("J62","M28","K42"), ("J62","P08","W95"),
+                         ("J62","M28","W95"), (None,"M28","U83"), (None,None,None)]:
             assert by_plan[shortcut] == 12
-        assert by_plan["E12",None,"U83"] == 70
+        assert by_plan["E12",None,"U83"] == by_plan["J62",None,"U83"] == 70
+        assert by_plan[None,"D55","K42"] == 70
+        assert by_plan["N14",None,"K42"] == 67
+        assert by_plan["N14","P08","U83"] == 75
     assert [r["plan"] for r in scores if r["score"] == 100] == [answer]
     cases.append(dict(pupil=pupil, group=group, answer=answer, counter_checks=checks, scores=scores))
 print(json.dumps(dict(kind="Independent family, cash and seat cross-check from public MCP orders and records",
@@ -405,4 +423,5 @@ print(json.dumps(dict(kind="Independent family, cash and seat cross-check from p
                       commitment=commitment, reverse=reverse, handovers=transfer, registrar=actual_keeper, visits=records,
                       earlier_key=route(certified, *observed), printed=route(printed, *observed),
                       unlinked=route(unlinked, *observed), fixed=route(fixed, *observed),
-                      earlier_key_hindsight=hindsight, timelines=cases), ensure_ascii=False, indent=2))
+                      hindsight=afterwards, earlier_key_hindsight=hindsight(certified[2]),
+                      best_arrangement=route(possible, *observed), two_passengers=route(two, *observed), timelines=cases), ensure_ascii=False, indent=2))

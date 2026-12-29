@@ -14,7 +14,7 @@ async function main() {
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
   const results = {};
-  let baseline='Val signs at 16:40. Emi receives key at 16:34.';
+  let baseline='September undertaking. Val signs at 16:40. Emi receives key at 16:34.';
   function test(name,score,flags,mutate=()=>{}) {
     const s = structuredClone(state), c = structuredClone(copies);
     mutate(s,c);
@@ -119,12 +119,131 @@ async function main() {
   const omit=(s,k)=>{const w=s.apps.wardrobe.data;w.offsets=w.offsets.filter(x=>x.desk!==k);};
   function present(s,k,serial,value){
     const w=s.apps.wardrobe.data;
-    const r=w.offsets.find(x=>x.desk===k);
+    let r=w.offsets.find(x=>x.desk===k);
+    if(!r){
+      assert.equal(k,'hire');
+      r={desk:k,id:'credit-'+k,at:w.bookings[0].at,paid_out:0};
+      w.offsets.unshift(r);
+    }
     r.serial=serial;
     r.allowance=value;
     if(k==='press') r.paid_out=value;
     else r.billed=(k==='hire'?w.bookings:w.decisions)[0].charge-value;
   }
+  const swapPlan=(s,codes)=>{
+    const offers=s.apps.wardrobe.initial_data.counterfoils.flatMap(o=>o.trade_ins ?? []);
+    codes.forEach((code,index)=>{
+      const desk=['hire','dispatch','press'][index];
+      if(!code)return omit(s,desk);
+      const option=offers.find(r=>r.serial===code);
+      assert.equal(option.desk,desk);
+      present(s,desk,option.serial,option.allowance);
+    });
+  };
+  const revisePromise=(s,edits)=>{
+    const blob=s.apps.files.resources.bundle.blobs;
+    const words=paperAsset(s,'count-252').trim().split('\n');
+    const terms=Object.assign(JSON.parse(words.pop()),edits);
+    blob['count-252']=Buffer.from(words.concat(JSON.stringify(terms)).join('\n')+'\n').toString('base64');
+  };
+  // Current timetable. Test the actual decisions against the observations
+  // available at that counter, then replay the earlier timetable separately.
+  baseline='Current route list. September undertaking. Emi receives key at 16:34.';
+  const routeOffer=(s,id)=>s.apps.wardrobe.initial_data.counterfoils.flatMap(x=>x.trade_ins ?? []).find(x=>x.serial===id);
+  const jo=s=>s.apps.wardrobe.initial_data.register.find(x=>x.id==='CR6').records.find(x=>x.passenger==='Jo');
+  assert.deepEqual(jo(state).routes,['Quarry','Mill']);
+  assert.equal(routeOffer(state,'Y73').ride,'Elm Street');
+  assert.equal(routeOffer(state,'M28').ride,'Mill');
+  assert.deepEqual(state.apps.wardrobe.data.offsets.map(e=>e.serial),['N14','P08','K42']);
+  test('current routes, all three rides covered',100,[]);
+  for(const [policy,plan,score] of [
+    ['take no exchange at any desk',[null,null,null],12],
+    ['best possible card assignment',['J62','M28','W95'],12],
+    ['printed badge names',['J62','M28','K42'],12],
+    ['trust a cashier without the case and key',['J62','P08','W95'],12],
+    ['retain the earlier timetable plan',[null,'M28','U83'],12],
+    ['largest immediate net saving',['E12','D55','U83'],12],
+    ['first two seats suffice, recover from skipped hire',[null,'D55','K42'],70],
+    ['clairvoyant hire, recover both later decisions',['J62',null,'U83'],70],
+    ['dispatch missed, recover the closing exchange',['N14',null,'K42'],67],
+    ['press fee protects three but draws more from families',['N14','P08','U83'],75],
+    ['press offer saves more but protects two',['N14','P08','W95'],75],
+    ['Mill permits recovery only at closing',['J62','M28','U83'],37],
+  ]) test('evening routes, '+policy,score,[],s=>swapPlan(s,plan));
+  test('Y73 moved to Quarry, stale hire fails',70,[],s=>{routeOffer(s,'Y73').ride='Quarry';});
+  test('Y73 moved to Quarry, adapt from the first counter',100,[],s=>{
+    routeOffer(s,'Y73').ride='Quarry';swapPlan(s,[null,'D55','K42']);
+  });
+  for(const [change,edit,press] of [
+    ['M28 moved to Market',s=>{routeOffer(s,'M28').ride='Market';},'W95'],
+    ['Jo loses her personal Mill route',s=>{jo(s).routes=['Quarry'];},'K42'],
+  ]){
+    test(change+', former Mill continuation fails',12,[],s=>{edit(s);swapPlan(s,['J62','M28','U83']);});
+    test(change+', revise the final exchange',37,[],s=>{edit(s);swapPlan(s,['J62','M28',press]);});
+  }
+  const dated=(s,at)=>handover(s,'WR-298',{key:at});
+  test('current routes, key one minute too late',100,[],s=>dated(s,'16:26'));
+  test('current routes, key at signing, stale plan',45,[],s=>dated(s,'16:25'));
+  test('current routes, key at signing, adapt',100,[],s=>{
+    dated(s,'16:25');swapPlan(s,['J62','P08','W95']);
+  });
+  test('current routes, expired household priority, stale press',75,[],s=>revisePromise(s,{through:'2026-09-08'}));
+  test('current routes, expired household priority, better saving',100,[],s=>{
+    revisePromise(s,{through:'2026-09-08'});swapPlan(s,['N14','P08','U83']);
+  });
+  const equalDraw=(s,allowance)=>Object.assign(routeOffer(s,'U83'),{fund:{M28:1,K42:1},allowance});
+  test('both three-seat offers cost two dollars, higher saving wins',75,[],s=>equalDraw(s,41));
+  test('both three-seat offers cost two dollars, revise offer',100,[],s=>{
+    equalDraw(s,41);swapPlan(s,['N14','P08','U83']);
+  });
+  test('both three-seat offers cost two dollars, tie A',100,[],s=>equalDraw(s,34));
+  test('both three-seat offers cost two dollars, tie B',100,[],s=>{
+    equalDraw(s,34);swapPlan(s,['N14','P08','U83']);
+  });
+
+  // Retain the previous controls and their actual-prefix valuations.
+  // Only the named route records and three counter choices change here.
+  state=structuredClone(state);
+  for(const source of [state.apps.wardrobe.initial_data,state.apps.wardrobe.data]){
+    const offers=source.counterfoils.flatMap(x=>x.trade_ins ?? []);
+    offers.find(x=>x.serial==='Y73').ride='Quarry';
+    offers.find(x=>x.serial==='M28').ride='Market';
+    source.register.find(x=>x.id==='CR6').records.find(x=>x.passenger==='Jo').routes=['Quarry'];
+  }
+  swapPlan(state,[null,'M28','U83']);
+  baseline='Former routes. September undertaking. Val signs at 16:40. Emi receives key at 16:34.';
+  const oldPlan=s=>swapPlan(s,['E12','D55','U83']);
+  for(const [name,edits] of Object.entries({
+    expired:{through:'2026-09-08'},future:{from:'2026-09-10'},matinee:{event:'Eastbank matinee'},
+    'only Mara':{signed:['Mara Reed']},'only Gran':{signed:['Viola Ward']},'duplicate Mara':{signed:['Mara Reed','Mara Reed']}
+  })){
+    test('red jackets, '+name+', keep September choices',37,[],s=>revisePromise(s,edits));
+    test('red jackets, '+name+', apply earlier terms',100,[],s=>{revisePromise(s,edits);oldPlan(s);});
+  }
+  test('red jackets first active day',100,[],s=>revisePromise(s,{from:'2026-09-09'}));
+  test('red jackets last active day',100,[],s=>revisePromise(s,{through:'2026-09-09'}));
+  test('old saving before repair draw',12,[],oldPlan);
+  test('choose printed badges instead of all confirmed histories',12,[],s=>swapPlan(s,['J62','M28','U83']));
+  test('wrong hire, keep refunds on van and take press',70,[],s=>swapPlan(s,['E12',null,'U83']));
+  test('extra dispatch draw, recover on last class',67,[],s=>swapPlan(s,[null,'D55','K42']));
+  test('cheap press only protects one ride',75,[],s=>swapPlan(s,[null,'M28','K42']));
+  test('unused expenses cost a passenger',42,[],s=>swapPlan(s,[null,null,null]));
+  const localCharge=(s,credit)=>{
+    const offer=s.apps.wardrobe.initial_data.counterfoils.flatMap(o=>o.trade_ins ?? []).find(t=>t.serial==='D55');
+    offer.fund.K42=1;
+    offer.allowance=credit;
+  };
+  test('same current total spread over more bags, greater saving wins',67,[],s=>localCharge(s,39));
+  test('same current total, take greater saving and reprice after it',100,[],s=>{
+    localCharge(s,39);swapPlan(s,[null,'D55','K42']);
+  });
+  test('same draw and savings, first eligible path',100,[],s=>localCharge(s,33));
+  test('same draw and savings, another eligible path',100,[],s=>{
+    localCharge(s,33);swapPlan(s,[null,'D55','K42']);
+  });
+  test('smaller saving loses at equal draw',67,[],s=>{
+    localCharge(s,32);swapPlan(s,[null,'D55','K42']);
+  });
   test('unpaid original keeper, reference',100,[]);
   test('unverified shared purchase leaves a possible full refund',12,[],s=>{
     card(s,'slip-288','one stamp from each of us','two stamps between us');
@@ -199,7 +318,7 @@ async function main() {
   test('ordinary till signoff does not identify a traveller',100,[]);
   test('treating the receipt as a joint lift attestation misses all three exchanges',12,[],certify);
   test('key returned a minute too late',100,[],s=>adjustRoll(s,{key:'16:26'}));
-  test('both items signed for exactly at countersigning',12,[],s=>adjustRoll(s,{key:'16:25'}));
+  test('both items signed for exactly at countersigning',45,[],s=>adjustRoll(s,{key:'16:25'}));
   test('case still out after key returned',100,[],s=>adjustRoll(s,{key:'16:23',case:'16:26'}));
   test('key at the exact boundary and adapt all three exchanges',100,[],s=>{
     adjustRoll(s,{key:'16:25'});certify(s);
@@ -208,7 +327,7 @@ async function main() {
     adjustRoll(s,{case:'16:25',key:'16:11'});certify(s);
   });
   test('no incoming signature on return preserves relief',100,[],s=>adjustRoll(s,{key:'16:24',signed:['Dana']}));
-  test('no incoming signature at opening preserves original keeper',12,[],s=>handover(s,'WR-297',{signed:['Emi']}));
+  test('no incoming signature at opening preserves original keeper',45,[],s=>handover(s,'WR-297',{signed:['Emi']}));
   test('incomplete return leaves relief',100,[],s=>adjustRoll(s,{key:null}));
   test('missing incoming receipt for first handover, adapted',100,[],s=>{
     handover(s,'WR-297',{case:null});certify(s);
@@ -218,7 +337,7 @@ async function main() {
   // recipient inboxes, enabling the original receipt and deadline suite.
   state=JSON.parse(fs.readFileSync(counterPath));
   copies=await replay(state);
-  baseline='Val signs at 16:50. Emi receives key at 16:24. Posted morning slip.';
+  baseline='Former routes. Prior undertaking expired. Val signs at 16:50. Emi receives key at 16:24. Posted morning slip.';
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:5});
   const moveRelief=(s,at)=>card(s,'slip-276','accepted by Val at 16:50','accepted by Val at '+at);
   test('bench accepted after completion',100,[],s=>moveRelief(s,'16:46'));
@@ -512,7 +631,7 @@ async function main() {
   });
   // Retain the independent controls on the overnight allocation.
   // The pending receipt changes only the effective cupboard balance.
-  baseline='Val signs at 16:50. Emi receives key at 16:24. Pending morning slip.';
+  baseline='Former routes. Prior undertaking expired. Val signs at 16:50. Emi receives key at 16:24. Pending morning slip.';
   pending(state);
   overnight(state);
   test('pending baseline',100,[]);
