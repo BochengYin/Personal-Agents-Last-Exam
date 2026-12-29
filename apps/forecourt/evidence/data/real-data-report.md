@@ -15,11 +15,11 @@ Collected sources (dataset.json): vic-dtp (2026-12-14), au-2024-05 (2026-12-29),
 | listings | 2025-09 | 0 | 0 | 152 | 0 | real+mixed+filled 100% |
 | listings | 2025-10 | 0 | 0 | 159 | 0 | real+mixed+filled 100% |
 | listings | 2025-11 | 0 | 0 | 163 | 0 | real+mixed+filled 100% |
-| listings | 2025-12 | 0 | 0 | 144 | 14 | real+mixed+filled 91% |
-| listings | 2026-01 | 0 | 0 | 142 | 18 | real+mixed+filled 89% |
-| listings | 2026-02 | 0 | 0 | 150 | 10 | real+mixed+filled 94% |
-| listings | 2026-03 | 0 | 0 | 160 | 5 | real+mixed+filled 97% |
-| listings | 2026-04 | 0 | 0 | 163 | 2 | real+mixed+filled 99% |
+| listings | 2025-12 | 0 | 0 | 143 | 15 | real+mixed+filled 91% |
+| listings | 2026-01 | 0 | 0 | 135 | 25 | real+mixed+filled 84% |
+| listings | 2026-02 | 0 | 0 | 145 | 15 | real+mixed+filled 91% |
+| listings | 2026-03 | 0 | 0 | 158 | 7 | real+mixed+filled 96% |
+| listings | 2026-04 | 0 | 0 | 159 | 6 | real+mixed+filled 96% |
 | listings | 2026-05 | 0 | 0 | 160 | 0 | real+mixed+filled 100% |
 | listings | 2026-06 | 0 | 0 | 156 | 0 | real+mixed+filled 100% |
 | listings | 2026-07 | 0 | 0 | 156 | 0 | real+mixed+filled 100% |
@@ -140,7 +140,7 @@ Collected sources (dataset.json): vic-dtp (2026-12-14), au-2024-05 (2026-12-29),
 
 ## Examples: the saved page with personal data redacted beside the stored record
 
-- listings: 20261209-F25, 20261209-F18, 20261201-F24
+- listings: 20261209-F42, 20261209-F07, 20261209-F36
 
 ## Review notes (advisory)
 

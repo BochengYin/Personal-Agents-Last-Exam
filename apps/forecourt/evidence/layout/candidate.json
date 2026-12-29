@@ -1,7 +1,7 @@
 {
  "Inventory": {
   "facts_version": 9,
-  "url": "http://127.0.0.1:57615/",
+  "url": "http://127.0.0.1:64779/",
   "viewport": 1280,
   "scroll_h": 2200,
   "top": {
@@ -38,7 +38,7 @@
  },
  "Detail": {
   "facts_version": 9,
-  "url": "http://127.0.0.1:57615/vehicle?id=F04",
+  "url": "http://127.0.0.1:64779/vehicle?id=F04",
   "viewport": 1280,
   "scroll_h": 1699,
   "top": {
@@ -75,7 +75,7 @@
  },
  "Review": {
   "facts_version": 9,
-  "url": "http://127.0.0.1:57615/vehicle?id=F04",
+  "url": "http://127.0.0.1:64779/vehicle?id=F04",
   "viewport": 1280,
   "scroll_h": 1699,
   "top": {

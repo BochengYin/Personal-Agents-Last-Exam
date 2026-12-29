@@ -4,7 +4,7 @@
 
 | Kind | Public | Time sensitive | Basis | Local rows | Loaded rows | Real / mixed / filled / synthetic |
 | --- | --- | --- | --- | ---: | ---: | --- |
-| Listings | Yes | Yes | Victoria DTP registration groups and dated grade prices | 907 groups | 3,848 | 0 / 81 / 3,319 / 448 |
+| Listings | Yes | Yes | Victoria DTP registration groups and dated grade prices | 907 groups | 3,848 | 0 / 81 / 3,300 / 467 |
 | Accounts | No | No | One fictional balance and optional original order per episode | — | 96 | 0 / 0 / 0 / 96 |
 | Offers | No | No | Specific buyer terms, including direct and original-order routes | — | 6,725 | 0 / 0 / 0 / 6,725 |
 | Holds | No | No | Private VIN locks and receipt states | — | 106 | 0 / 0 / 0 / 106 |
@@ -18,6 +18,6 @@ The public rows are simulated stock. No observation establishes live dealer avai
 
 - The original product did not return a usable count. Its public Australian inventory responded with HTTP 403. No figure was inferred from that response. There is no verified historical Sydney listing feed.
 - The reference share falls below the 80% advisory level in January through April 2025 and December 2026. Earlier files only become eligible after release, the updated Model Y enters this simulation in April and December includes two episodes after the original registration collection day. The generator retains the actual coverage gaps. The 31-day freshness warnings reflect historical replay clocks.
-- The three sampled images compare credited source CSV lines and their projected listings. The third includes an upcoming listing from a loaded seed. Its appearance here does not imply visibility to the buyer before publication.
+- The three sampled images compare credited source CSV lines and their projected listings. The current draw covers the 9 December 2026 episode, including [F42](examples/20261209-F42.png), [F07](examples/20261209-F07.png) and [F36](examples/20261209-F36.png).
 - No private source identifiers were collected. The collection helper scanned zero such terms. The checker independently scanned the projected seed fields. Source URLs, file hashes and permitted uses are recorded in [the catalogue extract](../../data/registration.json), [the published price table](../../data/prices.json) and [the dataset manifest](../../contribution/dataset.json).
 - The monthly sample records agent-assisted case review. Human acceptance remains outstanding.

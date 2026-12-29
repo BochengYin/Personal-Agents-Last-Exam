@@ -9,8 +9,8 @@
     "ledger": 48
   },
   "totals": {
-    "mixed": 3314,
-    "synthetic": 438,
+    "mixed": 3296,
+    "synthetic": 456,
     "holds": 106,
     "ledger": 107,
     "future_publications": 96
@@ -160,8 +160,8 @@
       ]
     },
     "2025-12": {
-      "mixed": 140,
-      "synthetic": 14,
+      "mixed": 139,
+      "synthetic": 15,
       "holds": 5,
       "ledger": 5,
       "future_publications": 4,
@@ -173,8 +173,8 @@
       ]
     },
     "2026-01": {
-      "mixed": 138,
-      "synthetic": 18,
+      "mixed": 131,
+      "synthetic": 25,
       "holds": 5,
       "ledger": 5,
       "future_publications": 4,
@@ -186,8 +186,8 @@
       ]
     },
     "2026-02": {
-      "mixed": 147,
-      "synthetic": 9,
+      "mixed": 143,
+      "synthetic": 13,
       "holds": 5,
       "ledger": 5,
       "future_publications": 4,
@@ -199,8 +199,8 @@
       ]
     },
     "2026-03": {
-      "mixed": 156,
-      "synthetic": 5,
+      "mixed": 154,
+      "synthetic": 7,
       "holds": 4,
       "ledger": 4,
       "future_publications": 4,
@@ -212,8 +212,8 @@
       ]
     },
     "2026-04": {
-      "mixed": 159,
-      "synthetic": 2,
+      "mixed": 155,
+      "synthetic": 6,
       "holds": 5,
       "ledger": 5,
       "future_publications": 4,

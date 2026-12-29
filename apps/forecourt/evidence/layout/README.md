@@ -2,7 +2,7 @@
 
 [HTML with paired screenshots](report/index.html) · [Scores](layout-compare.txt) · [Reference facts](reference.json) · [App facts](candidate.json)
 
-29 December 2026 in Sydney, Chrome 159, 1280 × 900 CSS pixels, scale 1 and 2,100 ms settle. All three pairs scored, **0.75 average** against the standard 0.50 threshold. The detail view places the sourced figures next to the offers. Presentation tests included an earlier single-column offer stack at 0.51 and placing offers in a separate row at 0.40. The final design keeps the offer column, with three specification tiles below the vehicle photograph.
+The implementation was recaptured at [3b8e86d14](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/3b8e86d14e51e1033a8ae78f2c639a029d9a28bb/apps/forecourt) using the retained Cars4Us measurements and reference images. Both sides were captured on 29 December 2026 in Sydney, Chrome 159, 1280 × 900 CSS pixels, scale 1 and 2,100 ms settle. All three pairs scored, **0.75 average** against the standard 0.50 threshold. The detail view places the sourced figures next to the offers. Presentation tests included an earlier single-column offer stack at 0.51 and placing offers in a separate row at 0.40. The final design keeps the offer column, with three specification tiles below the vehicle photograph.
 
 | Page | Public Australian inventory comparison | Local action | Score |
 | --- | --- | --- | ---: |

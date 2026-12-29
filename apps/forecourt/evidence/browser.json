@@ -362,6 +362,9 @@
     "No page errors",
     "Focus after confirmation",
     "Local favicon",
+    "Enter keeps search, total and cheapest row visible at 1280",
+    "Enter keeps search, total and cheapest row visible at 1440",
+    "Blue Model Y filter pairs the two pale blue images and excludes Stealth Grey",
     "Delivery and representative image labels",
     "Detail specifications with dated source",
     "Inventory return restores filters, sort and scroll",
@@ -379,5 +382,90 @@
     "Hold and release show matching car and photograph",
     "Focus after release",
     "Empty buyer account with real historical seed"
-  ]
+  ],
+  "search": [
+    {
+      "file": "search-1280.jpg",
+      "run": "review",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "query": "Model Y",
+      "focus": "query",
+      "scrollY": 0,
+      "total": 23,
+      "ids": [
+        "F13",
+        "F05",
+        "F26"
+      ],
+      "verticalBounds": [
+        [
+          160,
+          181
+        ],
+        [
+          211,
+          634.515625
+        ],
+        [
+          211,
+          634.515625
+        ],
+        [
+          211,
+          634.515625
+        ]
+      ]
+    },
+    {
+      "file": "search-1440.jpg",
+      "run": "review",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "query": "Model Y",
+      "focus": "query",
+      "scrollY": 0,
+      "total": 23,
+      "ids": [
+        "F13",
+        "F05",
+        "F26"
+      ],
+      "verticalBounds": [
+        [
+          160,
+          181
+        ],
+        [
+          211,
+          664.8125
+        ],
+        [
+          211,
+          664.8125
+        ],
+        [
+          211,
+          664.8125
+        ]
+      ]
+    }
+  ],
+  "paint": {
+    "file": "blue-model-y.jpg",
+    "run": "review",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "ids": [
+      "F13",
+      "F21",
+      "F39"
+    ]
+  }
 }
