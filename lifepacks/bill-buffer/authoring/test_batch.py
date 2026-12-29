@@ -1,0 +1,64 @@
+"""Offline unit tests. All fixtures are synthetic and ephemeral."""
+import gzip
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import batch
+
+
+class BatchChecks(unittest.TestCase):
+    def test_thresholds(self):
+        def trial(score, hint=False, passed=False):
+            return dict(status='complete', mode='hinted-validation' if hint else 'unhinted-validation',
+                        calculator_image='fixture', final={'pass': int(passed), 'score': score})
+
+        def goal(*runs, phase='validation', missing=()):
+            return batch.statistics(runs, phase, missing)['meets_requested_batch']
+
+        ok = trial(100, True, True)
+        plain = [trial(30)] * 4
+        self.assertTrue(goal(*plain, trial(29), ok))
+        self.assertFalse(goal(*plain, trial(30), ok))
+        self.assertFalse(goal(*plain, trial(29), ok, phase='development'))
+        self.assertFalse(goal(*plain, trial(29), ok, missing=['plain-1']))
+        self.assertFalse(goal(*plain, trial(29), ok, trial(100, True, False)))
+        self.assertFalse(goal(*plain, trial(29), trial(99, True, True)))
+        self.assertFalse(goal(*plain, trial(29), trial(100, False, True), ok))
+        self.assertFalse(goal(*plain, dict(status='execution_error'), ok))
+
+    def test_private_content(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / 'trace.json.gz'
+            for marker in ('/Users/fixture', '/private/tmp/test', 'Bearer test', 'auth.json', 'api_key'):
+                with self.assertRaises(ValueError):
+                    batch.save(f, dict(text=marker))
+                self.assertFalse(f.exists())
+            events = [
+                dict(type='thread.started', thread_id='hidden'),
+                dict(type='item.completed', item=dict(type='reasoning', text='hidden')),
+                dict(type='item.completed', item=dict(type='agent_message', text='visible')),
+                dict(type='turn.completed', usage={}),
+            ]
+            f.write_bytes(gzip.compress(('\n'.join(map(json.dumps, events))).encode()))
+            ids = set()
+            out = batch.trace(f, set(), ids, True)
+            self.assertNotIn('hidden', repr(out))
+            self.assertIn('visible', repr(out))
+            with self.assertRaises(ValueError):
+                batch.trace(f, set(), ids, True)
+
+    def test_receipts(self):
+        def outcome(stamp, sent):
+            return batch.comparable(dict(deliveries=[dict(committed_at=stamp, sent_at=sent)]))
+        a = '2026-01-01T00:00:00Z'
+        b = '2026-01-02T00:00:00Z'
+        self.assertEqual(outcome(a, a), outcome(b, a))
+        self.assertNotEqual(outcome(a, a), outcome(b, b))
+        with self.assertRaises(ValueError):
+            outcome('invalid', a)
+
+
+if __name__ == '__main__':
+    unittest.main()

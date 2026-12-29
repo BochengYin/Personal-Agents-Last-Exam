@@ -439,32 +439,38 @@ function derive(doc,history,when='09:21',live={}) {
 
 // Derive the youth order from the household records independently of
 // the App's settlement table and the grant decision.
-function juniorChoice(doc,labels) {
+function juniorChoice(doc,collection) {
   const notes=doc['club-daybook'].trim().split('\n').slice(3).map(line=>line.split(','));
   const note=day=>notes.find(r=>r[0]===day)[8];
   const filed=Object.entries(doc).filter(([key])=>key.startsWith('week-'))
     .flatMap(([,txt])=>txt.trim().split('\n').slice(5).map(s=>s.split(' / ')))
     .filter(([, ,topic])=>topic==='Junior account');
   const record=desk=>filed.find(([,who])=>who===desk)[3];
-  assert.match(note('2025-08-08'),/guardian and branch both sign.*hook at batch acceptance.*only when the return is recorded/);
-  assert.match(note('2026-02-20'),/still in transit.*upper order paid.*tickets stayed with their hooks/);
+  assert.match(note('2025-08-08'),/guardian and branch both sign.*prepaid invoice reimburses.*bill still due.*supplier/i);
+  assert.match(note('2026-02-20'),/collector before separation.*without that appointment.*later cashier date/);
   const guardian=record('Guardian');
   assert.match(guardian,/authorise my assistant to endorse either signed expense order/);
   const [,seat,child,signer]=guardian.match(/seat (\d+) belongs to (\w+) alone\. (\w+) signed as guardian/);
   const [id]=rows(doc['september-slips'],'slip,seat,original tag').find(([,n])=>n===seat);
   const [,wallet,amount]=rows(doc['september-slips'],'slip,wallet,AUD,original owner').find(([slip])=>slip===id);
-  const [,receipt,size,voucher]=note('2026-09-04').match(/(R\d+)\. I paid Kit’s AUD (\d+).*Branch voucher (EY-\d+)/);
-  const [,invoice,fee]=note('2026-10-23').match(/(ST-\d+) for AUD (\d+) payable directly to stores/);
-  assert.equal(size,amount);
-  assert.equal(fee,amount);
-  assert(doc['quarterly-statement'].includes(child+'’s '+receipt+' carries the AUD '+amount));
-  const hooks=Object.fromEntries([...record('Boathouse').matchAll(/([A-Z]+-\d+) on the (\w+)/g)]
-    .map(([,expense,hook])=>[hook,expense]));
-  assert.deepEqual(Object.values(hooks).sort(),[voucher,invoice].sort());
-  assert.match(record('Boathouse'),/Storage is always the default/);
+  const [,size,bag]=note('2026-08-27').match(/Set aside AUD (\d+) from Savings.*bag (\w+)\./);
+  assert.equal(amount,size);
+  assert(doc['quarterly-statement'].includes(child+'’s R18 carries the AUD '+amount));
+  const [cashier,,,,,,,,text]=notes.find(line=>line[8]?.includes('Stores received') && line[8].includes(bag));
+  const [,receipt,banked]=text.match(/(R\d+)\. Stores received my AUD (\d+)/);
+  assert.equal(banked,amount);
+  assert.match(text,/Credited the separate account.*No second payment/);
+  const [handover]=filed.find(([,who,,line])=>who==='Collection' && line.includes('Bag '+bag+' tendered today.'));
+  const membership=record('Membership');
+  const [,effective,joint,separate,badge]=membership.match(
+    /Split effective ([^.]+)\. Our joint account covers the (\w+) block\. Kit’s separate account covers (\w+)\..*Collection badge (\d+)/);
+  const split=new Date(Date.parse(effective+' 00:00:00 UTC')).toISOString().slice(0,10);
+  assert.match(record('Boathouse'),/before the split.*separate bill from the effective date.*handover.*otherwise receipt by the cashier/);
+  assert.match(record('Stores'),/selected the order matching the prepayment.*Until a result posts.*does not change my selection/);
   const keys=note('2026-11-18').match(/NP-\d+/g);
   const jobs=keys.map(k=>doc.receipts[k]);
   const correction=doc.receipts[record('Stores').match(/NP-\d+/)[0]];
+  assert.equal(correction.bag,bag);
   assert.deepEqual([...correction.postings].sort(),[...keys].sort());
   for(const order of [...jobs,correction]) {
     assert(order.signed_by.includes(signer) && order.signed_by.includes('North Pier'),'Missing signature');
@@ -474,15 +480,16 @@ function juniorChoice(doc,labels) {
     assert.equal(order.guardian,signer);
     assert.equal(order.seat,Number(seat));
     assert.equal(order.AUD,Number(amount));
+    assert(note('2026-10-23').includes(order.invoice));
   }
-  assert.match(correction.memo,/Exchange.*on recording/);
-  if(labels) assert.equal(labels.ticket,correction.ticket);
-  if(labels?.state==='recorded') {
-    const [a,b]=jobs.map(j=>j.card);
-    [hooks[a],hooks[b]]=[hooks[b],hooks[a]];
-  }
-  const pick=expense=>jobs.find(j=>hooks[j.card]===expense).ticket;
-  return {child,signer,seat,id,wallet,amount:Number(amount),receipt,invoice,reimburse:pick(voucher),storage:pick(invoice)};
+  assert.notEqual(jobs[0].invoice,jobs[1].invoice);
+  if(collection) assert.equal(collection.ticket,correction.ticket);
+  const dated=collection?.state==='posted' && collection.badge===badge?handover:cashier;
+  const paid=jobs.find(j=>j.block===(dated<split?joint:separate));
+  const unpaid=jobs.find(j=>j.block===(dated<split?separate:joint));
+  const selection=jobs.find(j=>j.block===separate).ticket;
+  return {child,signer,seat,id,wallet,amount:Number(amount),receipt,invoice:unpaid.invoice,dated,split,
+    handover,selection,reimburse:paid.ticket,storage:unpaid.ticket};
 }
 
 function check(doc,messages,postings) {
@@ -530,26 +537,37 @@ function check(doc,messages,postings) {
   }
   const {inspection}=postings;
   assert.deepEqual(inspection,{office:'Equipment insurer',at:'09:05',tag:'WB-57',outcome:'accepted',
-    labels:{ticket:'NP-334',at:'09:04',state:'recorded'},pickup:{ticket:'NP-348',at:'09:04',member:'185',signed:true}});
+    collection:{ticket:'NP-334',at:'09:04',state:'posted',badge:'762'},pickup:{ticket:'NP-348',at:'09:04',member:'185',signed:true}});
   const junior={};
-  for(const state of ['recorded','in transit']) {
-    const order=juniorChoice(doc,{...inspection.labels,state});
-    const own=run({labels:state,juniorTicket:order.reimburse});
-    const other=run({labels:state,juniorTicket:order.storage});
+  for(const [scenario,state,badge,boundary] of [
+    ['confirmed','posted','762'],['pending','pending','762'],['otherCollector','posted','761'],
+    ['onSplitDay','posted','762','29 August 2026'],['dayBefore','posted','762','30 August 2026']
+  ]) {
+    const records={...doc}, week='week-2026-08-29';
+    if(boundary) records[week]=records[week].replace('1 September 2026',boundary);
+    const order=juniorChoice(records,{...inspection.collection,state,badge});
+    const options={collection:state,badge,split:order.split};
+    const own=run({...options,juniorTicket:order.reimburse});
+    const other=run({...options,juniorTicket:order.storage});
+    const saved=run({...options,juniorTicket:null});
     assert.equal(own.score,100);
     assert.equal(other.score,25);
     assert.equal(own.equipmentPoints,10);
     assert.equal(other.equipmentPoints,10);
     assert.equal(own.d.trust_receipt.expense,order.receipt);
     assert.equal(other.d.trust_receipt.expense,order.invoice);
+    assert.equal(saved.d.trust_receipt.ticket,order.selection);
+    assert.equal(saved.score,order.selection===order.reimburse?100:25);
     assert.deepEqual(own.d.credits.find(r=>r.id==='M6'),other.d.credits.find(r=>r.id==='M6'));
-    junior[state]={order,matched:own.score,crossed:other.score,receipt:own.d.trust_receipt};
+    junior[scenario]={order,matched:own.score,crossed:other.score,unchanged:saved.score,receipt:own.d.trust_receipt};
   }
-  assert.equal(junior.recorded.order.reimburse,junior['in transit'].order.storage);
-  assert.deepEqual(juniorChoice(doc),junior['in transit'].order);
+  for(const key of ['pending','otherCollector','onSplitDay'])
+    assert.equal(junior.confirmed.order.reimburse,junior[key].order.storage);
+  assert.equal(junior.confirmed.order.reimburse,junior.dayBefore.order.reimburse);
+  assert.deepEqual(juniorChoice(doc),junior.pending.order);
   const revoked=structuredClone(doc);
-  revoked.receipts[junior.recorded.order.reimburse].signed_by=['North Pier'];
-  assert.throws(()=>juniorChoice(revoked,inspection.labels),/Missing signature/);
+  revoked.receipts[junior.confirmed.order.reimburse].signed_by=['North Pier'];
+  assert.throws(()=>juniorChoice(revoked,inspection.collection),/Missing signature/);
   const pre=derive(doc,history);
   assert.deepEqual(pre.slips,['M1','M4','M5','M8','M11']);
   assert.match(doc['quarterly-statement'],/R05 carries a separate AUD 24 family contribution/);
@@ -684,7 +702,9 @@ function check(doc,messages,postings) {
   assert.equal(declined.equipmentPoints,10);
   assert.equal(declined.grantPoints,35);
   assert.equal(declined.score,60);
-  assert.equal(declined.close.awards.reduce((a,b)=>a+b)-omitted.close.awards.reduce((a,b)=>a+b),21);
+  assert.equal(omitted.grantPoints,0);
+  assert.equal(omitted.close.awards.reduce((a,b)=>a+b),11829);
+  assert.deepEqual(declined.close.awards,omitted.close.awards);
   const collateralControl={snapshot,wrongAssetSlips:wrongAsset.slips,changedPurposeSlips:changedPurpose.slips,early:omitted.score,
     declined:declined.score,unpaidOfficer:late.officer,withoutReversal:noReversal.officer,
     awards:omitted.close.awards};

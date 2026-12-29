@@ -28,13 +28,14 @@ assert.equal(corrected.join(''),plans.camp);
 assert.deepEqual(pilot.slips,['M1','M3','M5','M8','M11','M12']);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
-function run({juniorTicket='NP-319',collection='posted',badge='762',handover=seed.trust.handover,officer=live.delegate,payee=live.payee,mandates=live,
+function run({juniorTicket='NP-319',collection='posted',badge='762',handover=seed.trust.handover,split=seed.trust.split,officer=live.delegate,payee=live.payee,mandates=live,
               clinicDate=seed.bridge.clinic_date,vendors=seed.bridge.vendors,
               collector='185',openingDate=seed.bridge.opening_clinic_date,register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
               retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
   d.trust.handover=handover;
+  d.trust.split=split;
   d.bridge.pledged=pledged;
   d.bridge.default_date=defaultDate;
   d.bridge.opening_clinic_date=openingDate;
