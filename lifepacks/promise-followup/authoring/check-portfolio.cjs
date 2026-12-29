@@ -48,7 +48,7 @@ async function main(){
       prefixes.set(prefix,best);
     }
     if(result.score===100 || a===null && result.score===70 ||
-        ['Q19,Y73,V65','N14,P08,U83','N14,P08,K42','E12,D67,W95','J62,,W95','J62,D67,'].includes(plan.join(','))) samples.push(row);
+        ['Q19,Y73,V65','N14,D67,U83','J62,D67,W95','R17,,B32','R17,M28,'].includes(plan.join(','))) samples.push(row);
     scores[result.score]=(scores[result.score]??0)+1;
     checked++;
   }

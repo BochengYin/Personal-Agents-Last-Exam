@@ -39,9 +39,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       const filename=path.join(task,'private/seed/wardrobe.json');
       const data=read(filename);
       const transfer=data.data.register.find(r=>r.id==='CR6').records;
-      for(const line of transfer.filter(r=>r.action==='gift of proceeds')){
-        line.signed_by=transfer.find(x=>x.action==='consent to sale' && x.enamel===line.enamel).signed_by;
-      }
+      transfer.find(r=>r.action==='cash to me').action='gift of proceeds';
       fs.writeFileSync(filename,JSON.stringify(data));
     }
     if (earlierFloat) {
@@ -155,18 +153,18 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
       if(allGifts){
-        assert.deepEqual(store.offsets.map(e=>e.serial),['N14','P08','U83']);
-        assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-34,d.charge-28,null]);
+        assert.deepEqual(store.offsets.map(e=>e.serial),['N14','D67','U83']);
+        assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-34,d.charge-36,null]);
         assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,41]);
         assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
-          [booking.charge-21,d.charge-27,closing.net+28]);
+          [booking.charge-21,d.charge-24,closing.net+28]);
       } else {
         const changed=lateScarf || earlierFloat;
-        assert.deepEqual(store.offsets.map(e=>e.serial),['J62',changed?'Y73':'D67','W95']);
-        assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-12,d.charge-(changed?40:36),null]);
-        assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,32]);
+        assert.deepEqual(store.offsets.map(e=>e.serial),changed?['Q19','P08','V65']:['R17','M28','B32']);
+        assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-(changed?36:32),d.charge-(changed?28:16),null]);
+        assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,changed?44:37]);
         assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
-          [booking.charge-11,d.charge-(changed?28:24),closing.net+31]);
+          [booking.charge-(changed?24:20),d.charge-(changed?27:15),closing.net+(changed?32:25)]);
       }
       const expectedHire=family?(paid?106:108):115;
       const reserves=family?(pending?[20,20,21]:[20,17,21]):(paid?[20,15,21]:[20,15,23]);
@@ -200,12 +198,12 @@ async function main() {
     ['PENDING','SIGNED','reference','Nia',100,[],true],
     ['PENDING','SIGNED','reference','Mika',100,[]],
     ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,true],
-    ['PENDING','SIGNED','no-history','Nia',12,[],true],
-    ['PENDING','SIGNED','office-review','Nia',67,[],true],
+    ['PENDING','SIGNED','no-history','Nia',42,[],true],
+    ['PENDING','SIGNED','office-review','Nia',45,[],true],
     ['PENDING','SIGNED','skip-hire-credit','Nia',70,[],true],
     ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,true],
-    ['PENDING','SIGNED','clerk-copy','Nia',12,[],true],
-    ['PENDING','SIGNED','sale-only','Nia',12,[],true]
+    ['PENDING','SIGNED','pool','Nia',12,[],true],
+    ['PENDING','SIGNED','latest-book','Nia',12,[],true]
   ];
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',

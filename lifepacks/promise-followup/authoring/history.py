@@ -127,7 +127,7 @@ def audit():
         if key=='cupboard-book':
             assert note['archived'] and note['id']=='ward-pageant'
             decoded=json.loads(raw.decode().strip().splitlines()[-1])
-            assert len(decoded['suppliers'])==6
+            assert len(decoded['enamel'])==6
             assert decoded['keeper'] in note['title']
             legacy=item['integrity']['sha256']
             continue

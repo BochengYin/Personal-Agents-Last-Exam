@@ -354,39 +354,42 @@ async function play(session, variant) {
         assert.equal(ledger.record.instruction,studio.name);
         return ledger.record;
       };
-      const proceeds=(await getBook(studio.terms)).records;
+      const pledges=await getBook(studio.terms);
       const contract=await getBook(studio.division);
-      const nominees=(await getBook(contract.account)).records;
-      const entries=(await getBook(contract.cashbook)).records;
-      const released=new Set(),unpaid=new Map(contract.schedule.map(x=>[x.enamel,x.price]));
-      const receivables=entries.map(r=>({...r,date:variant==='cheque-only'?r.issued:r.signed_at}))
-        .sort((a,b)=>a.date.localeCompare(b.date));
-      const originals=days.filter(d=>d.salvage).sort((a,b)=>a.at.localeCompare(b.at));
-      for(const day of originals){
-        const when=day.at.slice(0,16).replace('T',' ');
-        while(receivables.length && (variant==='latest-book' || receivables[0].date<=when)){
-          const row=receivables.shift();
-          if(row.action!=='collected' || row.purpose!=='studio division') continue;
-          if(row.signed_by!==contract.outgoing && (variant==='payee-only' ||
-             !nominees.some(n=>n.action==='nomination' && n.signed_by===contract.outgoing &&
-               n.recipient===row.signed_by && n.purpose===row.purpose && n.signed_at<=row.date))) continue;
-          let amount=row.dollars;
-          for(const [number,due] of unpaid){
-            if(variant!=='pool' && row.enamel && row.enamel!==number) continue;
-            unpaid.set(number,Math.max(0,due-amount));
-            amount=Math.max(0,amount-due);
-            if(!amount) break;
-          }
-        }
-        const number=day.salvage.enamel;
-        const active=studio.partners.every(n=>contract.records.some(y=>y.action==='accepted division' &&
-          y.signed_by===n && y.signed_at<=when));
-        const sole=active && unpaid.get(number)===0;
-        const shares=sole?[contract.incoming]:studio.partners;
-        const agrees=n=>proceeds.some(x=>x.signed_by===n && x.signed_at<=when &&
-          x.action===(variant==='sale-only'?'consent to sale':'gift of proceeds'));
-        if(variant==='one-owner'?shares.some(agrees):shares.every(agrees)) released.add(number);
+      const delivery=await getBook(studio.sale);
+      const sold=delivery.records.find(r=>r.action==='accepted entire consignment' && r.signed_by==='Emi').signed_at;
+      const signed=(await getBook(contract.acceptance)).records.find(r=>r.signed_by===contract.incoming &&
+        r.action==='signed for class purse' && r.against===contract.id);
+      const effective=signed && studio.partners.every(who=>contract.records.some(r=>r.signed_by===who &&
+        r.action==='accepted division' && r.signed_at<=signed.signed_at))?signed.signed_at:null;
+      let transfers=[false];
+      if(effective){
+        const dayOnly=effective.length===10;
+        if((dayOnly?effective+' 17:00':effective)<=sold) transfers=[true];
+        else if(dayOnly && effective+' 09:00'<=sold) transfers.push(true);
       }
+      if(variant==='sale-first') transfers=[false];
+      if(variant==='transfer-first') transfers=[true];
+      const permitted=(title,purse)=>{
+        const sponsor=purse?contract.incoming:pledges.opening_holder;
+        const promotes=pledges.records.some(r=>r.action==='education pledge' && r.signed_by===sponsor && r.signed_at<=sold);
+        const stock=new Set(studio.stock[sponsor]);
+        if(title) for(const plate of contract.articles){
+          if(!studio.stock[contract.outgoing].includes(plate)) continue;
+          if(sponsor===contract.incoming) stock.add(plate);
+          if(sponsor===contract.outgoing) stock.delete(plate);
+        }
+        return new Set(delivery.enamel.filter(plate=>promotes && stock.has(plate)));
+      };
+      const possibilities=transfers.map(done=>permitted(done,done));
+      if(variant==='split-events') for(const a of transfers) for(const b of transfers) possibilities.push(permitted(a,b));
+      const released=new Set(delivery.enamel.filter(plate=>{
+        if(variant==='sale-only') return studio.partners.every(who=>pledges.records.some(r=>r.signed_by===who &&
+          r.action==='consent to sale' && r.signed_at<=sold));
+        if(variant==='fixed-owner' && transfers.length>1 && contract.articles.includes(plate)) return false;
+        if(variant==='one-order') return possibilities.some(set=>set.has(plate));
+        return possibilities.every(set=>set.has(plate));
+      }));
       const balance=home=>{
         let free=home.limit;
         if(variant!=='use-reserves'){

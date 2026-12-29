@@ -117,31 +117,32 @@ function settle(state,desk,base,policy=authority(state)){
   const deskRecords=state.apps.wardrobe.initial_data;
   const studio=deskRecords.counterfoils.find(o=>o.id===book.booking && o.company===book.programme).studio;
   const school=id=>deskRecords.register.find(r=>r.id===id && r.instruction===studio.name);
-  const orders=school(studio.terms).records;
-  const division=school(studio.division);
-  const agents=school(division.account).records;
-  const payments=school(division.cashbook).records;
-  const assents=studio.partners.map(name=>division.records.find(x=>x.signed_by===name && x.action==='accepted division'));
-  const giftsOfCash=Object.fromEntries(rows.filter(r=>r.salvage).map(({salvage,at})=>{
-    const when=at.slice(0,16).replace('T',' ');
-    const paid=Object.fromEntries(division.schedule.map(item=>[item.enamel,0]));
-    for(const receipt of payments.filter(r=>r.action==='collected' && r.purpose==='studio division' && r.signed_at<=when)
-      .sort((a,b)=>a.signed_at.localeCompare(b.signed_at))){
-      if(receipt.signed_by!==division.outgoing && !agents.some(a=>a.signed_by===division.outgoing &&
-        a.action==='nomination' && a.recipient===receipt.signed_by && a.purpose===receipt.purpose &&
-        a.signed_at<=receipt.signed_at)) continue;
-      let balance=receipt.dollars;
-      for(const line of division.schedule){
-        if(receipt.enamel && receipt.enamel!==line.enamel) continue;
-        const part=Math.min(line.price-paid[line.enamel],balance);
-        balance-=part;paid[line.enamel]+=part;
-      }
-    }
-    const price=division.schedule.find(r=>r.enamel===salvage.enamel).price;
-    const received=paid[salvage.enamel];
-    const owners=assents.every(r=>r && r.signed_at<=when) && received===price?[division.incoming]:studio.partners;
-    const given=owners.every(who=>orders.some(r=>r.signed_by===who && r.action==='gift of proceeds' && r.signed_at<=when));
-    return [salvage.serial,{when,price,received,owners,given}];
+  const terms=school(studio.terms), division=school(studio.division), sale=school(studio.sale);
+  const when=sale.records.find(r=>r.action==='accepted entire consignment' && r.signed_by==='Emi').signed_at;
+  const acceptance=school(division.acceptance).records.find(r=>r.action==='signed for class purse' &&
+    r.against===division.id && r.signed_by===division.incoming);
+  const ratified=acceptance && studio.partners.every(name=>division.records.some(x=>x.signed_by===name &&
+    x.action==='accepted division' && x.signed_at<=acceptance.signed_at));
+  const events=[];
+  if(!ratified) events.push(false);
+  else {
+    // The foyer book records a day, not necessarily an instant. The two
+    // changes under the one signature cannot be ordered independently.
+    const moment=acceptance.signed_at;
+    const first=moment.length===10?moment+' 09:00':moment;
+    const last=moment.length===10?moment+' 17:00':moment;
+    if(when<last) events.push(false);
+    if(first<=when) events.push(true);
+  }
+  const giftsOfCash=Object.fromEntries(rows.filter(r=>r.salvage).map(({salvage})=>{
+    const tag=salvage.enamel;
+    const original=studio.partners.find(n=>studio.stock[n].includes(tag));
+    const owners=events.map(done=>done && original===division.outgoing && division.articles.includes(tag)?
+      division.incoming:original);
+    const holders=events.map(done=>done?division.incoming:terms.opening_holder);
+    const eligible=owners.map((who,i)=>sale.enamel.includes(tag) && who===holders[i] &&
+      terms.records.some(r=>r.action==='education pledge' && r.signed_by===who && r.signed_at<=when));
+    return [salvage.serial,{when,owners,holders,eligible,given:eligible.every(Boolean)}];
   }));
   const available=Object.fromEntries(agreement.households.map(h=>[h.account,
     h.limit-(desk==='hire'?h.van:0)-(desk!=='press'?h.press:0)]));
