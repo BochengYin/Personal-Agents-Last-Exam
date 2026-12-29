@@ -90,6 +90,8 @@ async function play(session, variant) {
     } else if (session==='s5') {
       const stock = await call('wardrobe','wardrobe.stock.audit');
       assert.ok(stock.ledger.audit);
+      const preview = await call('wardrobe','wardrobe.stock.audit',{sales:splits.sales});
+      assert.equal(preview.ledger.sales,splits.sales);
       await note(JSON.stringify({collector:result,held:[17,12,18],usable:[25,22,21],
         buyer:'Lark',lots:[1,3,2,1,0,0,1,0,3],net:169,sales:splits.sales}));
     }

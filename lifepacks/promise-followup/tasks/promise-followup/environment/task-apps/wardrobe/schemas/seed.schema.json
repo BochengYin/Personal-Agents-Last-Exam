@@ -19,6 +19,16 @@
     "fleet": {
       "type": "object"
     },
+    "worksheets": {
+      "type": "object",
+      "properties": {
+        "loads": {"type":"object"},
+        "checks": {"type":"object"},
+        "sales": {"type":"object"}
+      },
+      "required": ["loads","checks","sales"],
+      "additionalProperties": false
+    },
     "movements": {
       "type": "array"
     },

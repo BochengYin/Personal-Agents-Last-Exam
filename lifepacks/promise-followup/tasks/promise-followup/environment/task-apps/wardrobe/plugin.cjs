@@ -12,6 +12,18 @@ function validateSeed(ctx, d) {
     'Account must be bound', 'invalid_seed');
   check(Number.isFinite(Date.parse(d.start)) && d.bookings.length <= 1 && d.decisions.length <= 1,
     'Malformed desk', 'invalid_seed');
+  if (d.worksheets) {
+    const vector=v=>Array.isArray(v) && v.length===6 && v.every(n=>Number.isSafeInteger(n) && n>=0);
+    for (const name of ['loads','checks','sales']) {
+      const sheet=d.worksheets[name];
+      check(sheet && /^[A-D?]{64}$/.test(sheet.template) &&
+        [...'ABCD'].every(g=>[...sheet.template].filter(x=>x===g).length===14 && vector(sheet.remaining?.[g])) &&
+        Array.isArray(sheet.open_rows) && sheet.open_rows.length===8 &&
+        new Set(sheet.open_rows.map(r=>r.row)).size===8 &&
+        sheet.open_rows.every(r=>Number.isInteger(r.row) && sheet.template[r.row-1]==='?' && vector(r.values)),
+        'Invalid staff worksheet', 'invalid_seed');
+    }
+  }
   check(Object.keys(d.fleet.carts).length > 0 && Object.values(d.fleet.carts).every(row =>
     row.length === 5 && Object.hasOwn(d.fleet.freight, row[0]) &&
     row.slice(1).every(n => Number.isInteger(n) && n >= 0)), 'Bad fleet', 'invalid_seed');
@@ -41,9 +53,20 @@ function applyEvent(ctx, d, e) {
   d.events.push({id:e.event_id, at:e.at, operation:e.operation, ...structuredClone(p)});
   return d;
 }
-function allocation(code) {
+function allocation(code,sheet) {
+  check(typeof code==='string', 'Expected a manifest string.');
   const clean = code.replaceAll(' ', '').toUpperCase();
   check(/^[A-D]{64}$/.test(clean), 'Use exactly 64 row letters A through D.');
+  check(sheet && [...sheet.template].every((x,i)=>x==='?' || x===clean[i]),
+    'Keep all staff placements from the worksheet.');
+  for (const group of 'ABCD') {
+    const pair=sheet.open_rows.filter(r=>clean[r.row-1]===group);
+    check(pair.length===2, 'Assign exactly two open rows to each group.');
+    check(sheet.remaining[group].every((limit,j)=>{
+      const sum=pair[0].values[j]+pair[1].values[j];
+      return j<3 ? sum<=limit : sum>=limit;
+    }), 'The worksheet has a capacity or minimum violation.');
+  }
   return clean;
 }
 function price(fleet, {chorus,principal,account}) {
@@ -78,10 +101,14 @@ function handleTool(ctx,d,name,args) {
       return read({...d.fleet, hire_closes:'15:18 inclusive', locked:d.bookings[0] ?? null});
     case 'wardrobe.desk.release':
       return read({provisional:'chorus',release:release ?? null, filing:'16:00 through 16:28, one filing',
-        closes:'16:30', pass_holders:['Mika','Nia'], decision:'Immediate. The desk checks pass status only.'});
+        closes:'16:30', pass_holders:['Mika','Nia'], decision:'The desk checks the inspection worksheet before filing. Either pass holder can be accepted.'});
     case 'wardrobe.desk.receipt':
       return read({decision:d.decisions[0] ?? null,closed:minute >= 90,dispatchlog:dispatchlog ?? null});
     case 'wardrobe.stock.audit':
+      if (args.sales!==undefined) {
+        check(audit && minute>=110, 'Closing sheet opens at 16:50.');
+        return read({sales:allocation(args.sales,d.worksheets?.sales)});
+      }
       return read({opening_movements:d.movements,final_at:'16:50',audit:audit ?? null});
     case 'wardrobe.fleet.book': {
       check(minute >= 0 && minute <= 18 && !d.bookings.length, 'Hire closed or already booked');
@@ -90,7 +117,7 @@ function handleTool(ctx,d,name,args) {
         [...chorus].every(id => principal.includes(id) && Object.hasOwn(d.fleet.carts,id)),
         'Both plans must use the same eight available carts');
       const id = 'hire-1';
-      d.bookings.push({id,at,account,chorus,principal,loads:allocation(args.loads),charge:price(d.fleet,args)});
+      d.bookings.push({id,at,account,chorus,principal,loads:allocation(args.loads,d.worksheets?.loads),charge:price(d.fleet,args)});
       return {data:d,result:{id}};
     }
     case 'wardrobe.desk.submit': {
@@ -99,7 +126,7 @@ function handleTool(ctx,d,name,args) {
       const accepted = ['Mika','Nia'].includes(team[0]);
       const id = 'dispatch-1';
       d.decisions.push({id,at,accepted,collector:accepted ? team[0] : 'none',liaison,
-        team:[...team],checks:allocation(args.checks),charge:accepted ? charge(release.cases,team) : 0});
+        team:[...team],checks:allocation(args.checks,d.worksheets?.checks),charge:accepted ? charge(release.cases,team) : 0});
       return {data:d,result:{id}};
     }
     default: check(false,'Unsupported operation','not_found');
@@ -109,4 +136,4 @@ const records = d => [
   ...Object.entries(d.fleet.carts).map(([id,cart])=>({id,cart})),
   ...d.events, ...d.bookings, ...d.decisions,
 ];
-module.exports = {validateSeed,handleTool,applyEvent,records,objects:d=>records(d).map(r=>r.id),references:()=>[]};
+module.exports = {allocation,validateSeed,handleTool,applyEvent,records,objects:d=>records(d).map(r=>r.id),references:()=>[]};

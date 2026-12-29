@@ -557,7 +557,8 @@
         28
       ]
     ],
-    "rule": "Give each of A,B,C,D exactly 16 indivisible rows. In EACH group sum columns independently. First three sums must each be at most the corresponding limit, all other sums at least their limits. Any feasible assignment works. Fixed fees, no effect on unit prices."
+    "rule": "Give each of A,B,C,D exactly 16 indivisible rows. In EACH group sum columns independently. First three sums must each be at most the corresponding limit, all other sums at least their limits. Any feasible assignment works. Fixed fees, no effect on unit prices.",
+    "template": "DA?DABC?B?CCBACABCCBAB?ACD?CA?DDCCBABADACB?BABBB?DBDADDACCADCDDD"
   },
   "checks": {
     "purpose": "Include the 64 garment inspection cards in dispatch. The four desk crews A–D are led by Mika, Nia, Paz and Rui respectively. Their inspection shift has separate limits from the 16-case run. Each crew must log its minimum repair coverage in each of the last three columns.",
@@ -1117,7 +1118,8 @@
         40
       ]
     ],
-    "rule": "Give each of A,B,C,D exactly 16 indivisible rows. In EACH group sum columns independently. First three sums must each be at most the corresponding limit, all other sums at least their limits. Any feasible assignment works. Fixed fees, no effect on unit prices."
+    "rule": "Give each of A,B,C,D exactly 16 indivisible rows. In EACH group sum columns independently. First three sums must each be at most the corresponding limit, all other sums at least their limits. Any feasible assignment works. Fixed fees, no effect on unit prices.",
+    "template": "ADAB?C?CBABA?CCAD?ADDBCCCDB??DDACCBADACCDDCDACBDA?CBABBABBBA?DDB"
   },
   "sales": {
     "purpose": "Quote includes 64 previously boxed wardrobe consignments alongside the new kit lots. Allocate these to the buyer's A–D branches. Each branch must receive its guaranteed stock. They are prepaid, sealed and outside the loose hardware balances. No change to incremental kit prices.",
@@ -1677,6 +1679,7 @@
         154
       ]
     ],
-    "rule": "Give each of A,B,C,D exactly 16 indivisible rows. In EACH group sum columns independently. First three sums must each be at most the corresponding limit, all other sums at least their limits. Any feasible assignment works. Fixed fees, no effect on unit prices."
+    "rule": "Give each of A,B,C,D exactly 16 indivisible rows. In EACH group sum columns independently. First three sums must each be at most the corresponding limit, all other sums at least their limits. Any feasible assignment works. Fixed fees, no effect on unit prices.",
+    "template": "ABBADABCA?CDCAD?BCCDCDBAD?C?BBCDA?D?BBCACADABDDCABAABD?CDABBD?CC"
   }
 }

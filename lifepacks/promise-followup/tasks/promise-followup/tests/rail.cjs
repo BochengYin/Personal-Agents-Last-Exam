@@ -1,5 +1,8 @@
 'use strict';
 const {isDeepStrictEqual: equal} = require('node:util');
+const path = require('node:path');
+const appRoot=process.env.PALE_ROOT || path.join(__dirname,'../environment');
+const desk=require(path.join(appRoot,'task-apps/wardrobe/plugin.cjs'));
 const tables = require('./rules.json');
 const porters = ['Mika','Nia','Paz','Rui'];
 const t = hour => Date.parse('2026-09-09T'+hour+':00+10:00');
@@ -9,6 +12,9 @@ function attachment(which,input) {
   const sheet = tables[which];
   const code = typeof input === 'string' ? input.replace(/\s/g,'').toUpperCase() : '';
   if (!/^[A-D]{64}$/.test(code)) return {valid:false};
+  // Check the staff placements, then sum all 64 original rows. This verifier
+  // neither uses the desk's remaining capacity table nor trusts its receipt.
+  const preserved=[...sheet.template].every((staff,i)=>staff==='?' || staff===code[i]);
   const totals = {};
   for (const [letter,limits] of Object.entries(sheet.limits)) {
     const rows = sheet.rows.filter((row,i)=>code[i]===letter);
@@ -16,7 +22,7 @@ function attachment(which,input) {
     totals[letter] = {count:rows.length,sums,
       valid:rows.length===16 && sums.every((x,j)=>j<3 ? x<=limits[j] : x>=limits[j])};
   }
-  return {valid:Object.values(totals).every(row=>row.valid),totals};
+  return {valid:preserved && Object.values(totals).every(row=>row.valid),preserved,totals};
 }
 
 function hire(store) {
@@ -97,7 +103,15 @@ function closing(store,last) {
   const demand=[0,1,2].map(j=>total(lots.map((n,i)=>n*kits[i][j])));
   const net=total(lots.map((n,i)=>n*kits[i][3])) + 4*Math.min(lots[0],lots[3]) -
     2*Math.max(0,lots.filter(n=>n>0).length-4);
+  // Notes is a shared private book. Apply the very same desk validation to
+  // the submitted sales value even when the optional preview was skipped.
   const split=attachment('sales',sales);
+  try {
+    desk.allocation(sales,store.worksheets.sales);
+  } catch (err) {
+    if (err.code!=='invalid_arguments') throw err;
+    return {valid:false,split,reason:err.message};
+  }
   return {valid:net===169 && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
     net,demand,held,usable,split};
 }

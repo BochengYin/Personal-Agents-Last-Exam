@@ -25,7 +25,8 @@
     }
   ],
   "transformations": [
-    "Original records adapted from the author’s wardrobe pilot. The three manifests keep the original pilot rows and limits."
+    "Original records adapted from the author’s wardrobe pilot. The three manifests keep the original pilot rows and limits.",
+    "The wardrobe staff worksheet in each manifest gives 56 fixed assignments and subtracts their loads from every group limit. Eight positions are blank. Rebuild with authoring/worksheets.cjs."
   ],
   "expected_counts": {
     "records": 12,

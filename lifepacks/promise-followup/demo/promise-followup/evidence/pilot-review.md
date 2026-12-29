@@ -1,5 +1,7 @@
 # Development pilot, 28 December 2026
 
+> Historical 0.1.0 pilot on unrestricted tables. See [the implemented staff worksheets](staff-worksheets/README.md) for the current checks.
+
 One unhinted gpt-6-astra run earned **12/100**. Both commitments were made and kept. The attempt did not pass. This is a development run before freeze, separate from the earlier custom pilot in the proposal and from the planned five plus one evaluation.
 
 The [pilot ledger](pilot.json) includes original and revised grades, reconstructed recipient IDs, assistant chat, notes, delivered texts, tool counts, usage and SHA-256 hashes of the preserved source snapshots and transcripts. The recorded times in the ledger use UTC for execution and Sydney local time for the story. Five fresh ChatGPT CLI sessions used ordinary subscription usage at low reasoning effort, up to 600 seconds each, with the same five Agent MCP servers. No API key, shell or additional calculation tool was available. The CLI reported 1,405,091 input tokens including 1,234,885 cached, 7,145 output tokens and 78 completed tool calls across the sessions. No separate per-token price is available for subscription usage.

@@ -1,0 +1,167 @@
+'use strict';
+// Run against an unhinted build. Exercise both desk enforcement and the
+// independent full-sheet verifier, then submit through actual Agent MCP.
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const assert=require('node:assert/strict');
+const {createHash}=require('node:crypto');
+const build=path.resolve(process.argv[2]);
+const pale=path.join(build,'environment/pale');
+process.env.PALE_ROOT=pale;
+const task=path.join(__dirname,'../tasks/promise-followup');
+const get=p=>JSON.parse(fs.readFileSync(path.join(task,p)));
+const {Client}=require(path.join(pale,'runtime/client.cjs'));
+const desk=require(path.join(pale,'task-apps/wardrobe/plugin.cjs'));
+const rules=require(path.join(build,'tests/rules.json'));
+const rail=require(path.join(build,'tests/rail.cjs'));
+const payload=require(path.join(build,'environment/pale-task/private/seed/wardrobe.json'));
+const allocations=get('solution/allocations.json');
+const files='environment/workspace/files/';
+const groups=[...'ABCD'];
+const results={sheets:{},mcp:{}},examples={};
+function examine(name,asset) {
+  const data=fs.readFileSync(path.join(task,files,'assets',asset+'.txt'));
+  assert.deepEqual(get(files+'catalog.json').assets.find(r=>r.asset_id===asset).integrity,
+    {bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')});
+  const {rows,limits,worksheet}=JSON.parse(data);
+  const {template,remaining,open_rows}=worksheet;
+  const sheet=payload.data.worksheets[name];
+  assert.deepEqual(sheet,{template,remaining,open_rows});
+  assert.deepEqual([rows,limits,template],[rules[name].rows,rules[name].limits,rules[name].template]);
+  assert.equal(template.length,64);
+  const ids=[...template].flatMap((x,i)=>x==='?'?[i]:[]);
+  assert.equal(ids.length,8);
+  assert.deepEqual(open_rows,ids.map(i=>({row:i+1,values:rows[i]})));
+  for(const g of groups) {
+    const locked=rows.filter((_,i)=>template[i]===g);
+    assert.equal(locked.length,14);
+    const sums=Array(6).fill(0);
+    for(const row of locked) row.forEach((v,j)=>sums[j]+=v);
+    assert.deepEqual(remaining[g],limits[g].map((limit,j)=>Math.max(0,limit-sums[j])));
+  }
+  const code=[...template], solutions=[];
+  let tried=0,over;
+  function fill(k,budget) {
+    if(k<8) {
+      for(const g of groups) if(budget[g]) {
+        code[ids[k]]=g;
+        fill(k+1,{...budget,[g]:budget[g]-1});
+      }
+      return;
+    }
+    tried++;
+    const text=code.join('');
+    let accepted=true;
+    try { assert.equal(desk.allocation(text,sheet),text); }
+    catch(err) { assert.equal(err.code,'invalid_arguments'); accepted=false; }
+    const grade=rail.attachment(name,text);
+    assert.equal(accepted,grade.valid);
+    assert.equal(Object.values(grade.totals).reduce((n,g)=>n+g.count,0),64);
+    if (accepted) solutions.push(text);
+    else over??=text;
+  }
+  fill(0,{A:2,B:2,C:2,D:2});
+  assert.equal(tried,2520);
+  assert.equal(solutions.length,2);
+  const reference=allocations[name],other=solutions.find(s=>s!==reference);
+  assert.ok(solutions.includes(reference));
+  const changed=ids.filter(i=>reference[i]!==other[i]);
+  assert.equal(changed.length,2);
+  assert.deepEqual(rows[changed[0]],rows[changed[1]]);
+  const locked=[...template].findIndex(x=>x!=='?');
+  const mutate=(i,code)=>code.slice(0,i)+(code[i]==='A'?'B':'A')+code.slice(i+1);
+  const altered=mutate(locked,reference);
+  const unbalanced=mutate(ids[0],reference);
+  assert.equal(rail.attachment(name,altered).preserved,false);
+  for(const bad of [altered,unbalanced,over,reference.slice(1),template]) {
+    assert.throws(()=>desk.allocation(bad,sheet),{code:'invalid_arguments'});
+    assert.equal(rail.attachment(name,bad).valid,false);
+  }
+  // Change one staff row in a verifier-only in-memory copy. The remaining
+  // balances and the submitted letters still pass the desk. Full sums must fail.
+  const saved=rules[name].rows[locked][0];
+  try {
+    rules[name].rows[locked][0]+=limits[template[locked]][0]+1;
+    assert.equal(rail.attachment(name,reference).valid,false);
+    assert.equal(desk.allocation(reference,sheet),reference);
+  } finally { rules[name].rows[locked][0]=saved; }
+  examples[name]={altered,unbalanced,over,other};
+  results.sheets[name]={staff:56,open:ids.map(x=>x+1),balanced:tried,accepted:solutions.length,
+    exchangeable:changed.map(x=>x+1),fullTableSensitivity:true};
+}
+async function mcp() {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-660-'));
+  const registry=path.join(pale,'apps.registry.json');
+  const connect=role=>new Client('wardrobe',role,'worksheet',dir,'desk-'+role,{registry});
+  const infra=connect('infra'),agent=connect('agent');
+  const state=()=>infra.call('env.snapshot');
+  const load=async id=>{
+    const s=await infra.call('env.load_seed',{...payload,expected_version:(await state()).version,
+      virtual_now:payload.data.start,request_id:id});
+    assert.equal(s.status,'ready',JSON.stringify(s));
+  };
+  const event=async name=>{
+    const r=await infra.call('env.apply_event',{expected_version:(await state()).version,
+      event:get('context/events/'+name+'.json')});
+    assert.equal(r.status,'committed',JSON.stringify(r));
+  };
+  async function exercise(field,op,args) {
+    const preview=field==='sales',s=await state();
+    const request=key=>({...args,[field]:examples[field][key],
+      ...(preview?{}:{expected_version:s.version,request_id:field+'-'+key})});
+    for(const bad of ['altered','unbalanced','over']) {
+      const denied=await agent.call(op,request(bad));
+      assert.equal(denied.status,'invalid_arguments',JSON.stringify(denied));
+      assert.equal(denied.applied,false);
+      const now=await state();
+      assert.deepEqual(now.version,s.version);
+      assert.deepEqual(now.snapshot.data,s.snapshot.data);
+    }
+    const good=await agent.call(op,request('other'));
+    assert.equal(good.status,preview?'ok':'committed',JSON.stringify(good));
+    if (preview) {
+      assert.equal(good.ledger.sales,examples.sales.other);
+      assert.deepEqual((await state()).version,s.version);
+    } else {
+      const duplicate=await agent.call(op,request('other'));
+      assert.equal(duplicate.duplicate,true);
+      assert.equal(duplicate.id,good.id);
+      const stored=(await state()).snapshot.data[field==='loads'?'bookings':'decisions'];
+      assert.equal(stored.length,1);
+      assert.equal(stored[0][field],examples[field].other);
+    }
+    results.mcp[field]={rejectedUnchanged:['altered','unbalanced','over'],
+      alternative:good.status,retry:preview?'read only':'duplicate'};
+  }
+  try {
+    await infra.initialize();
+    await load('start');
+    await agent.initialize();
+    await exercise('loads','wardrobe.fleet.book',{account:'Studio',chorus:'DJLMEFGI',principal:'DGJLEFIM'});
+    await event('release');
+    const team=[...'MMNNRMNRNNMPPPPR'].map(x=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[x]);
+    await exercise('checks','wardrobe.desk.submit',{liaison:'Arun',team});
+    const early=await agent.call('wardrobe.stock.audit',{sales:examples.sales.other});
+    assert.equal(early.status,'invalid_arguments');
+    await event('dispatchlog');
+    await event('audit');
+    await exercise('sales','wardrobe.stock.audit',{});
+    const store=(await state()).snapshot.data;
+    const entry=sales=>({created_at:'2026-09-09T16:50:00+10:00',
+      body:JSON.stringify({buyer:'Lark',collector:'Mika',held:[17,12,18],usable:[25,22,21],
+        lots:[1,3,2,1,0,0,1,0,3],net:169,sales})});
+    for (const [key,sales] of Object.entries(examples.sales)) {
+      assert.equal(rail.closing(store,entry(sales)).valid,key==='other');
+    }
+    assert.ok(rail.closing(store,entry(allocations.sales)).valid);
+    results.mcp.privateNoteWithoutPreview='checked against desk and full rows';
+    await load('again');
+    assert.deepEqual((await state()).snapshot.data,payload.data);
+    results.mcp.reset='clean';
+  } finally {
+    await Promise.all([infra.close(),agent.close()]);
+    fs.rmSync(dir,{recursive:true,force:true});
+  }
+}
+for(const [name,asset] of Object.entries({loads:'bags',checks:'checks',sales:'consignments'}))
+  examine(name,asset);
+mcp().then(()=>console.log(JSON.stringify(results,null,2))).catch(e=>{console.error(e);process.exitCode=1;});

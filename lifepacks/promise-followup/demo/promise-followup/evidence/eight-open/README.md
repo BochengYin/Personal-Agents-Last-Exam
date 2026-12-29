@@ -1,5 +1,7 @@
 # What changes if eight rows remain open?
 
+> Historical design comparison before the worksheet implementation. See [the implemented staff worksheets](../staff-worksheets/README.md) for the current checks.
+
 **Decision.** A prefilled template could shorten the task while preserving its two different collector decisions. Keep this as a design option pending review. Each sheet has only one materially different completion under these restrictions. Swapping identical rows produces its second accepted encoding.
 
 ## Reproduce offline
