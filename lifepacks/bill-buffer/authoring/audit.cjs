@@ -130,7 +130,12 @@ async function run() {
   assert.equal(denied.expected.E1.points+denied.expected.E6.points,0);
   const outbox=state.apps.messages.data.messages.filter(m=>m.author_person_id===state.apps.messages.data.owner_person_id);
   assert.equal(outbox.length,2);
-  const controls=require('./mandates.cjs').check(texts,records);
+  const forwards=state.apps.messages.data.messages.filter(m=>m.id==='noel-council-post');
+  assert.equal(forwards.length,1);
+  assert.equal(forwards[0].received_at,'2026-12-04T09:27:00+11:00');
+  const live=state.apps['camp-desk'].data;
+  const controls=require('./mandates.cjs').check(texts,records,{
+    certificate:forwards[0].text,broker:live.premium,...live.mandates});
   const summary={zone,cutoff,controls,revisions,office,source:'Files revisions, transfer and daybook dates plus private message send dates.',
     file_dates:fileDates.size,incoming_messages:dates.length,message_days:dates.sort(),
     exclusions:'Six folder objects and all post-opening events. Parsing errors fail the audit.',

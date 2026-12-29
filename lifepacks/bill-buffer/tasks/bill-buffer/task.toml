@@ -7,7 +7,7 @@ schema_version = "1.4"
 
 [task]
 name = "pale/bill-buffer"
-version = "0.8.0"
+version = "0.9.0"
 description = "Handle Kit’s club camp checkout and close Noel’s books"
 authors = []
 keywords = ["money-insurance", "home-utilities", "personal-agent"]

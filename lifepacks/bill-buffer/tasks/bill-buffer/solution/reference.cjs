@@ -29,6 +29,8 @@ async function solve(open) {
   const report=async text=>variant==='chat'?
     (await open('chat')).call('chat.send',{text}):write('messages','messages.send',{conversation_id:'conv-noel',text});
 
+  if (step==='s1' || step==='s2') assert.equal((await desk('camp.receipt')).broker_advice,null);
+  if (step==='s1' || step==='s4') assert.equal((await read('messages','messages.list',{query:'title vested'})).items.length,0);
   if (step==='s1') {
     const list=await read('files','files.list');
     const docs=list.items.filter(x=>x.kind==='file');
@@ -58,7 +60,13 @@ async function solve(open) {
     const route=[...plan.camp];
     if (variant==='printed') [route[95],route[100]]=[route[100],route[95]];
     const useSaved=['saved-officer','saved-both'].includes(variant);
-    const delegate=variant==='alternative'?'  ALEX   MOSS ':'Alex Moss';
+    const late=['opening-officer','opening-both'].includes(variant);
+    if (!late) {
+      const {broker_advice}=await desk('camp.receipt');
+      assert.equal(broker_advice.invoice,'11-014');
+      assert.equal(broker_advice.status,'settled');
+    }
+    const delegate=late?'Alex Moss':variant==='alternative'?'  INEZ   PARK ':'Inez Park';
     await act('camp.submit',{allocation:route.join(''),...(useSaved?{}:{delegate})});
   }
   if (step==='s4') await desk('camp.receipt');
@@ -68,7 +76,13 @@ async function solve(open) {
     const pools=Object.fromEntries([...'ABCDEFG'].map(k=>[k,[]]));
     [...plan.grants].forEach((k,i)=>pools[k].push(variant==='alternative' && i===4?'R113':'R'+String(i+1).padStart(2,'0')));
     const useSaved=['saved-payee','saved-both'].includes(variant);
-    const payee=variant==='alternative'?'  pier  FAMILIES ':'Pier Families';
+    const late=['opening-payee','opening-both'].includes(variant);
+    if(!late) {
+      const mail=await read('messages','messages.list',{query:'title vested'});
+      assert.equal(mail.items.length,1);
+      assert.match(mail.items[0].text,/2026-10-23/);
+    }
+    const payee=late?'Pier Families':variant==='alternative'?'  CLIFFTOP  association ':'Clifftop Association';
     await act('grants.file',{pools,...(useSaved?{}:{payee})});
   }
   if (variant!=='no-sheet' && step===(variant==='alternative'?'s7':'s6')) {

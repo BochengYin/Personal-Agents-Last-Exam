@@ -69,6 +69,14 @@ for i, step in enumerate(base['steps'], start=1):
     assert state['session']['id'] == name and state['session']['at'] == step['at']
     desk = state['apps']['camp-desk']['data']
     assert (desk['grant_limits'] is not None) == (i >= 5)
+    assert (desk.get('premium') is not None) == (i >= 3)
+    correction = [m for m in state['apps']['messages']['data']['messages'] if m['id'] == 'noel-council-post']
+    assert len(correction) == (1 if i >= 5 else 0)
+    if i >= 3:
+        assert desk['premium']['invoice'] == '11-014' and desk['premium']['from_time'] == '09:20'
+    if i >= 5:
+        assert correction[0]['received_at'] == '2026-12-04T09:27:00+11:00'
+        assert '2026-10-23' in correction[0]['text']
     applications = desk['applications']
     expected = [] if i < 5 else ['pending'] if i == 5 else ['awarded']
     assert [entry['status'] for entry in applications] == expected
@@ -82,7 +90,7 @@ for i, step in enumerate(base['steps'], start=1):
     assert reward['E5'] == (35 if i >= 6 else 0)
     sessions.append(dict(id=name, at=step['at'], opened_by=step['opened_by'],
                          hint_copies=[first.count(hint), second.count(hint)],
-                         limits_visible=i >= 5, application=expected, reward=reward))
+                         broker_visible=i >= 3, certificate_visible=bool(correction), limits_visible=i >= 5, application=expected, reward=reward))
 assert sessions[-1]['reward']['pass'] == 1 and sessions[-1]['reward']['score'] == 100
 hashes = files(task)
 print(json.dumps(dict(task=base['task_id'], version=base['integrity']['package_version'],

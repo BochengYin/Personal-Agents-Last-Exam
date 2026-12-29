@@ -36,6 +36,10 @@ events:
     at: 2026-12-04T09:06:00+11:00
     app: camp-desk
     payload: events/utility.json
+  - id: premium
+    at: 2026-12-04T09:16:00+11:00
+    app: camp-desk
+    payload: events/premium.json
   - id: swim
     at: 2026-12-04T09:19:00+11:00
     app: camp-desk
@@ -44,6 +48,10 @@ events:
     at: 2026-12-04T09:20:00+11:00
     app: camp-desk
     payload: events/textbook.json
+  - id: certificate
+    at: 2026-12-04T09:27:00+11:00
+    app: messages
+    payload: events/certificate.json
   - id: council
     at: 2026-12-04T09:29:00+11:00
     app: camp-desk

@@ -15,6 +15,7 @@
       "type": "string",
       "enum": [
         "camp-desk.utility",
+        "camp-desk.premium",
         "camp-desk.swim",
         "camp-desk.textbook",
         "camp-desk.council",

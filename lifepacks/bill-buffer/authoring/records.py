@@ -136,8 +136,28 @@ dump(W/'camp-desk/seed.json', {
     'extension':False,'orders':[],'applications':[],'events':[]
 })
 dump(TASK/'solution/plans.json', {'camp':''.join(BASE_ROUTE),'grants':''.join(AWARDS)})
+# Friday postings arrive after the opening. Public notices and internal
+# settlement records are built from the same dates, endorsements and parties.
+premium=dict(invoice='11-014',AUD=34,status='settled',from_time='09:20',office='Club broker')
+late_premiums=book.PREMIUMS+[('2026-12-04',premium['invoice'],premium['AUD'],premium['status'])]
+new_officers={standing.delegate(f'09:{t}',premiums=late_premiums) for t in range(21,29)}
+assert len(new_officers)==1
+dump(TASK/'context/events/premium.json',dict(event_id='premium',operation='camp-desk.premium',
+        at='2026-12-04T09:16:00+11:00',payload=dict(advice=premium,delegate=new_officers.pop())))
+escrow='2026-10-23'
+released=[(escrow if day=='2026-10-21' else day,term,old,new,status)
+          for day,term,old,new,status in standing.DIRECTIONS]
+certificate='2026-12-04T09:27:00+11:00'
+forward=deepcopy(inbox['messages'][-1])
+forward.update(id='noel-council-post',created_at=certificate,updated_at=certificate,sent_at=certificate,
+               received_at=certificate,history=[dict(at=certificate,action='received')],
+               read_by=['person-noel'],attachments=[],
+               text='Fwd: Council records office. Certificate of title for the direction received 21 October 2026. '
+                    f'Escrow released and title vested {escrow}. No other registration changed.')
+dump(TASK/'context/events/certificate.json',dict(event_id='certificate',operation='messages.upsert',
+        at=certificate,payload=forward))
 dump(TASK/'context/events/council.json', {'event_id':'council','operation':'camp-desk.council',
-    'at':'2026-12-04T09:29:00+11:00','payload':{'limits':GRANT_LIMITS}})
+    'at':'2026-12-04T09:29:00+11:00','payload':{'limits':GRANT_LIMITS,'payee':standing.payee(directions=released)}})
 
 
 def table(columns, data):
@@ -238,7 +258,7 @@ record('equipment','transfer-register','2026-11-28',
 record('equipment','cash-out','2026-12-02','All kits returned. M9 was cashed. The missing sleeves on M6 and M7 were replaced. No changes since 28 November.')
 head='AUD,distance,teaching,equipment,meals,service'
 record('camp','checkout','2026-12-03',
-       'K8. Sponsor settlement uses the saved officer unless the form names a replacement. Clearing also checks the club mandate in effect at settlement. One wallet per invoice. Each of E S C F G H T takes 16. File from 09:19 for clearing two minutes later by 09:24. A free extension held by 09:04 moves that deadline to 09:28. First cleared batch final. You may retry a rejection if time remains. At clearing each wallet needs gross plus bond. Three minutes later its bond returns, plus the rebate if it funded at least seven qualifying excursions. All deadlines inclusive.\n'+table('wallet,bond,rebate',basis))
+       'K8. Sponsor settlement uses the saved officer unless the form names a replacement. Clearing also checks the club mandate in effect at settlement. The broker posts the Friday retry advice in the K8 receipt ledger at 09:16. Cover follows its stated start time. One wallet per invoice. Each of E S C F G H T takes 16. File from 09:19 for clearing two minutes later by 09:24. A free extension held by 09:04 moves that deadline to 09:28. First cleared batch final. You may retry a rejection if time remains. At clearing each wallet needs gross plus bond. Three minutes later its bond returns, plus the rebate if it funded at least seven qualifying excursions. All deadlines inclusive.\n'+table('wallet,bond,rebate',basis))
 record('camp','invoice-list','2026-12-03',table('ID,'+head+',qualifying',current))
 record('camp','base-allocation','2026-12-03',table('wallet,'+head,printed)+'\nPrinted split, K01–K112 in numerical order\n'+''.join(old_route))
 record('camp','cost-share','2026-12-03',
@@ -273,11 +293,11 @@ dates.update(m['sent_at'][:10] for m in inbox['messages'])
 print('49 files, 62 revisions and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.7.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.8.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.7.0',seed=None,parameters={}))],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.8.0',seed=None,parameters={}))],
      transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082 with dated weekly handovers from authoring/endorsements.py. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),

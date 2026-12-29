@@ -26,7 +26,7 @@ function named(value,expected) {
 function camp(d,seed) {
   const o=d.orders.find(o=>o.status==='cleared');
   const allowed=d.extension?28:24;
-  if (!o || !named(o.delegate,seed.mandates.delegate) || o.at<19 || o.decided!==o.at+2 || o.decided>allowed || o.allocation.length!==112) return false;
+  if (!o || !named(o.delegate,d.mandates.delegate) || o.at<19 || o.decided!==o.at+2 || o.decided>allowed || o.allocation.length!==112) return false;
   const lines=Object.fromEntries(wallets.map(w=>[w,[]]));
   for (const [i,w] of [...o.allocation].entries()) lines[w].push(seed.invoices['K'+String(i+1).padStart(2,'0')]);
   const caps=structuredClone(seed.limits);
@@ -55,7 +55,7 @@ function minimum(d,seed) {
 }
 function grant(d,seed) {
   const award=d.applications.find(a=>a.status==='awarded');
-  if (!award || !named(award.payee,seed.mandates.payee) || !d.grant_limits || award.at<29 || award.decided!==award.at+2 || award.decided>38) return false;
+  if (!award || !named(award.payee,d.mandates.payee) || !d.grant_limits || award.at<29 || award.decided!==award.at+2 || award.decided>38) return false;
   const seen=new Set(), lines={};
   for (const g of groups) {
     lines[g]=[];

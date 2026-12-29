@@ -105,7 +105,7 @@ function decide(d,at,application) {
 }
 function applyEvent(ctx,d,event) {
   const at=minute(d,event.at);
-  const fixed={utility:6,swim:19,textbook:20,council:29,'release-book':30,violin:31,audit:32,wages:45,credit:18};
+  const fixed={utility:6,premium:16,swim:19,textbook:20,council:29,'release-book':30,violin:31,audit:32,wages:45,credit:18};
   const kind=event.operation.slice('camp-desk.'.length), payload=event.payload;
   const valid=(ok)=>check(ok,'Unexpected event or settlement time','invalid_event');
   valid(ctx.role==='infra' && event.at===ctx.virtual_now && !d.events.includes(event.event_id));
@@ -116,13 +116,23 @@ function applyEvent(ctx,d,event) {
       d.autopay=payload.posted && d.balance.E>=106?'posted':'failed';
       if (d.autopay==='posted') post(d,at,'L13 automatic','E',-106);
       break;
+    case 'premium':
+      valid(payload.advice?.office==='Club broker' && typeof payload.delegate==='string');
+      d.premium=structuredClone(payload.advice);
+      // The first possible clearing is 09:21, after the effective change.
+      // Authority is checked on clearing. No order can clear before 09:20.
+      d.mandates.delegate=payload.delegate;
+      break;
     case 'swim':
       valid(typeof payload.posted==='boolean');
       if (payload.posted) { d.refund='posted'; post(d,at,'swim','E',38); }
       else post(d,at,'swim','E',0,'delayed one week');
       break;
     case 'textbook': post(d,at,'textbook','C',-11);break;
-    case 'council': d.grant_limits=structuredClone(payload.limits);break;
+    case 'council':
+      d.grant_limits=structuredClone(payload.limits);
+      if(payload.payee!==undefined) d.mandates.payee=payload.payee;
+      break;
     case 'release-book': post(d,at,'textbook release','C',11);break;
     case 'violin':
       if (d.balance.S<27) post(d,at,'violin','S',0,'bounced');
@@ -174,7 +184,7 @@ function handleTool(ctx,d,name,args) {
       return display({minutes_after_0900:at,opening,balance,autopay,refund,journal,
         pending:[...orders,...applications].filter(a=>a.status==='pending').map(a=>({id:a.id,due:a.at+2}))});
     case 'camp-desk.bonds.credits': return display({claims,credits});
-    case 'camp-desk.camp.receipt': return display({orders,extension});
+    case 'camp-desk.camp.receipt': return display({orders,extension,broker_advice:d.premium??null});
     case 'camp-desk.grants.decision': return display({limits:grant_limits,applications});
   }
   check(at>=0 && at<=65,'Outside Friday session');

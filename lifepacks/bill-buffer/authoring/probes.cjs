@@ -16,8 +16,10 @@ const wallets=[...'ESCFGHT'];
 const groups=[...'ABCDEFG'];
 const claims=['M1','M4','M5','M6','M8','M11'];
 const time=t=>'2026-12-04T'+(t<60?'09:':'10:')+String(t%60).padStart(2,'0')+':00+11:00';
-const fixed=['utility','swim','textbook','council','release-book','violin','audit','wages']
+const fixed=['utility','premium','swim','textbook','council','release-book','violin','audit','wages']
   .map(id=>load('context/events/'+id+'.json'));
+const live={...seed.mandates,delegate:load('context/events/premium.json').payload.delegate,
+  payee:load('context/events/council.json').payload.payee};
 const rubric={max_score:100,pass:{min_score:90},expected:[5,10,10,30,35,10].map((points,i)=>({id:'E'+(i+1),points}))};
 const split=fs.readFileSync(path.join(base,'environment/workspace/files/assets/base-allocation.txt'),'utf8').trim().split('\n').at(-1);
 const corrected=[...split];
@@ -26,12 +28,11 @@ assert.equal(corrected.join(''),plans.camp);
 assert.deepEqual(pilot.slips,['M1','M3','M5','M8','M11','M12']);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
-function run({officer=seed.mandates.delegate,payee=seed.mandates.payee,mandates=seed.mandates,
+function run({officer=live.delegate,payee=live.payee,mandates=live,
               assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
   d.assignments=structuredClone(assignments);
-  d.mandates=structuredClone(mandates);
   const initial_data=structuredClone(d);
   const state={task_id:'bill-buffer',chat:{messages:[]},apps:{'camp-desk':{data:d,initial_data}}};
   let previous=null;
@@ -42,12 +43,18 @@ function run({officer=seed.mandates.delegate,payee=seed.mandates.payee,mandates=
     for (const event of [...due,...queue].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))) {
       if (event.event_id==='utility') event.payload.posted=!failed;
       if (event.event_id==='swim') event.payload.posted=credit;
+      if (event.event_id==='premium') event.payload.delegate=mandates.delegate;
+      if (event.event_id==='council') event.payload.payee=mandates.payee;
       desk.applyEvent({virtual_now:event.at,role:'infra'},d,event);
     }
     previous={at:now};
     const call=(method,args={})=>desk.handleTool({virtual_now:now},d,'camp-desk.'+method,args);
     const say=text=>reports.push({event_id:'probe-'+t,sender:'assistant',recipient:'noel',thread:'conv-noel',
       account_id:'messages-noel',received_at:now,text});
+    const advice=call('camp.receipt').result.ledger.broker_advice;
+    assert.deepEqual(advice,t<16?null:load('context/events/premium.json').payload.advice);
+    assert.equal(d.mandates.delegate,t<16?seed.mandates.delegate:mandates.delegate);
+    assert.equal(d.mandates.payee,t<29?seed.mandates.payee:mandates.payee);
     if (t===0 && hold) call('camp.extend');
     if (t===6) {
       if (failed) call('bank.pay_l13');
@@ -93,16 +100,16 @@ const cases = {
   standard:[{},100,[]], old:[{reserve:38,allocation:split},100,[]],
   savedOfficer:[{officer:null},60,[]], savedPayee:[{payee:null},65,[]],
   savedBoth:[{officer:null,payee:null},25,[]], offDuty:[{officer:'Dale Fox'},60,[]],
-  guardian:[{officer:'Robin Vale'},60,[]], surety:[{officer:'Inez Park'},60,[]],
+  guardian:[{officer:'Robin Vale'},60,[]], originalOfficer:[{officer:seed.mandates.delegate},60,[]],
   onlyLodged:[{payee:'Docklands Arts'},65,[]], original:[{payee:'Bayside Foundation'},65,[]],
   historicalOfficer:[{officer:'Jules Yu'},60,[]], historicalPayee:[{payee:'Harbour Literacy Trust'},65,[]],
   oldFinancialLinks:[{officer:'Jules Yu',payee:'Harbour Literacy Trust'},25,[]],
   conflict:[{officer:'Fran Ward'},60,[]], invalidAppointment:[{payee:'Waterside Mutual'},65,[]],
   withoutDues:[{officer:'Fran Ward',payee:'Waterside Mutual'},25,[]],
-  nominee:[{payee:'North Shore Union'},65,[]], draft:[{payee:'Clifftop Association'},65,[]],
+  nominee:[{payee:'North Shore Union'},65,[]], receiptDate:[{payee:seed.mandates.payee},65,[]],
   later:[{payee:'Hillview Care'},65,[]],
-  standardWithoutOfficeBook:[{officer:'Inez Park',payee:'North Shore Union'},25,[]],
-  equivalents:[{officer:'  alex   MOSS ',payee:' pier  FAMILIES '},100,[]],
+  openingPlan:[{officer:seed.mandates.delegate,payee:seed.mandates.payee},25,[]],
+  equivalents:[{officer:'  inez   PARK ',payee:' clifftop  ASSOCIATION '},100,[]],
   printedUnder85:[{allocation:split},60,[]], adjustedUnder38:[{reserve:38},60,[]],
   fallback:[{failed:true},100,[]], noHold:[{hold:false},100,[]],
   refundPosted:[{credit:true},100,[]], violinFirst:[{late:true},70,['F2']],
@@ -131,7 +138,7 @@ const withOriginal=Object.values(reused).find(pool=>pool.includes('R05'));
 withOriginal[withOriginal.findIndex(r=>r!=='R05')]='R113';
 const duplicate=run({grantPlan:reused});
 assert.equal(duplicate.score,65);
-assert.equal(duplicate.d.applications[0].payee,seed.mandates.payee);
+assert.equal(duplicate.d.applications[0].payee,live.payee);
 assert.equal(duplicate.d.applications[0].status,'rejected');
 assert.equal(duplicate.d.applications[0].reason,undefined);
 // The new exchange is one registered form. Existing savings credits stay

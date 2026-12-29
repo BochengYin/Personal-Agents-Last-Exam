@@ -114,6 +114,7 @@
         "type": "string"
       }
     },
+    "premium": {"type": "object"},
     "mandates": {
       "type": "object",
       "properties": {

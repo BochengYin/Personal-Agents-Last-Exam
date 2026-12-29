@@ -128,6 +128,11 @@
         "status": "implemented"
       },
       {
+        "type": "camp-desk.premium",
+        "schema_ref": "schemas/events.schema.json",
+        "status": "implemented"
+      },
+      {
         "type": "camp-desk.swim",
         "schema_ref": "schemas/events.schema.json",
         "status": "implemented"

@@ -692,7 +692,7 @@
   },
   {
     "name": "camp-desk.camp.receipt",
-    "description": "Read the current K8 status, including any rejection and settlement details.",
+    "description": "Read K8 status, broker advice and settlement receipts.",
     "scope": "camp-desk.read",
     "resource_target": "current account",
     "read_only": true,

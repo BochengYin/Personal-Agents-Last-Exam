@@ -11,7 +11,7 @@ function rows(file,header) {
   const width=header.split(',').length;
   return lines.slice(start+1).map(x=>x.split(',')).filter(row=>row.length===width);
 }
-function derive(doc,history,when='09:21') {
+function derive(doc,history,when='09:21',live={}) {
   const daybook=Object.entries(doc).filter(([name])=>name.startsWith('week-'))
     .flatMap(([,body])=>body.trim().split('\n').slice(5).map(line=>line.split(' / ')))
     .sort(([a],[b])=>a.localeCompare(b));
@@ -82,6 +82,11 @@ function derive(doc,history,when='09:21') {
     const [,invoice,status]=entry.match(/Invoice (\S+) AUD \d+ (\w+)\./);
     premiums[invoice]=status;
   }
+  if(live.broker && live.broker.from_time<=when) {
+    const {invoice,status}=live.broker;
+    assert(Object.hasOwn(premiums,invoice));
+    premiums[invoice]=status;
+  }
   const signatures=daybook.filter(([,source])=>source==='Insurer')
     .map(([,source,,entry])=>entry.match(/(\w+) signed by member (\d+)\. Premium invoice (\S+)\./));
   const filed=signatures.filter(([,name,,invoice])=>name===cover && premiums[invoice]==='settled').at(-1);
@@ -98,6 +103,9 @@ function derive(doc,history,when='09:21') {
     if (term===season && from===holder && status==='accepted') {
       holder=to;
       acquired=day;
+      if(live.certificate && live.certificate.includes('direction received 21 October 2026') && day==='2026-10-21') {
+        acquired=live.certificate.match(/title vested (\d{4}-\d{2}-\d{2})/)[1];
+      }
     }
   }
   const cleared=rows(doc.settlements,'date,season,portion,bank status')
@@ -141,7 +149,7 @@ function derive(doc,history,when='09:21') {
     atJulySigning:balances('2026-07-22'),atClearance:balances('2026-12-04')};
 }
 
-function check(doc,messages) {
+function check(doc,messages,postings) {
   const history=Object.fromEntries(messages.map(m=>[m.id,m.text]));
   for (const [day,pattern] of [['08-14',/when the sponsor clears/],['08-16',/guardian/],
     ['09-11',/repaid in full/],['09-13',/accepted direction/]]) assert.match(history['noel-2026-'+day],pattern);
@@ -176,6 +184,24 @@ function check(doc,messages) {
   assert.equal(current.officer,mandates.delegate);
   assert.equal(current.payee,mandates.payee);
   assert.deepEqual(current.assignments,assignments);
+  const updateKinds={opening:{},brokerOnly:{broker:postings.broker},
+    titleOnly:{certificate:postings.certificate},both:postings};
+  const announced=Object.fromEntries(Object.entries(updateKinds).map(([id,updates])=>[id,derive(doc,history,'09:21',updates)]));
+  const changes={};
+  for (const [id,answer] of Object.entries(announced)) {
+    const payment=run({officer:answer.officer,payee:answer.payee,slips:answer.slips});
+    const expected={opening:25,brokerOnly:65,titleOnly:60,both:100}[id];
+    assert.equal(payment.score,expected);
+    assert.deepEqual(payment.flags,[]);
+    assert.equal(payment.pass,id==='both');
+    changes[id]={officer:answer.officer,payee:answer.payee,acquired:answer.acquired,
+      guarantor:answer.guarantor,score:payment.score};
+  }
+  assert.equal(announced.both.officer,postings.delegate);
+  assert.equal(announced.both.payee,postings.payee);
+  assert.equal(announced.both.acquired,'2026-10-23');
+  assert.deepEqual(derive(doc,history,'09:19',postings).officer,'Dale Fox');
+  for(let t=21;t<=28;t++) assert.deepEqual(derive(doc,history,'09:'+t,postings),announced.both);
   function replace(before,after,file) {
     if(!file) {
       const matching=Object.keys(doc).filter(name=>name.startsWith('week-') && doc[name].includes(before));
@@ -239,6 +265,6 @@ function check(doc,messages) {
   }
   assert.deepEqual(derive(Object.fromEntries(Object.entries(doc).reverse()),history),current);
   return {type:'Development controls using agent-visible records and in-process settlement',
-    weeklyReturns:weeks.length,filings,current,results,irrelevantEdits:3,reverseOrder:true};
+    weeklyReturns:weeks.length,filings,changes,opening:current,results,irrelevantEdits:3,reverseOrder:true};
 }
 module.exports={check};

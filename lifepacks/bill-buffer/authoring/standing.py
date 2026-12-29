@@ -39,8 +39,8 @@ def reserve(register):
     return 38 if max(matched)[5] == 'confirmed' else 85
 
 
-def delegate(at, trip='K8', shifts=SHIFTS, trips=TRIPS, sureties=book.SURETIES):
-    excluded = {FAMILY[k] for k in FAMILY if trips[k] == trip} | {SUPPLIER[trip], book.surety(trip, sureties)}
+def delegate(at, trip='K8', shifts=SHIFTS, trips=TRIPS, sureties=book.SURETIES, premiums=book.PREMIUMS):
+    excluded = {FAMILY[k] for k in FAMILY if trips[k] == trip} | {SUPPLIER[trip], book.surety(trip, sureties, premiums)}
     excluded = set().union(*(book.household(name,'2026-12-04') for name in excluded))
     return next(name for name in ORDER if name not in excluded and shifts[name][0] <= at < shifts[name][1])
 
@@ -84,7 +84,8 @@ def documents(record):
     record('council','correspondence-register','2026-12-03',
            'Council post room, incoming directions for club advances through Thursday. These are the full legal entity names.\n'
            'date,season,from,to,council status\n'+'\n'.join(','.join(row) for row in DIRECTIONS)+
-           '\nNorth Shore Union. The Spring 2026 transfer uses its wharf account.')
+           '\nNorth Shore Union. The Spring 2026 transfer uses its wharf account. The dates above are receipt dates. '
+           'Where council certifies a different vesting date under escrow that date governs the acquisition.')
     record('bank','settlements','2026-12-03',
            'Harbourside Juniors clearing account. Reimbursement advice through close of business Thursday. Next processing Friday noon. '
            'Each spring advance is repaid in a deposit and a final balance. A returned item has not cleared.\n'
@@ -121,7 +122,7 @@ def messages():
         ('2026-11-28','Please leave the spring originals filed together with any December replacements.'),
         ('2026-11-30','The committee authorised the last spring instalment. The bank posts its own settlement record.'),
         ('2026-12-02','Both families signed after the sleeve repairs. I prefer the receipt in our private thread.'),
-        ('2026-12-03','Kit is at camp tomorrow. I will be on shift until after the treasurer sheet is due.'),
+        ('2026-12-03','I will be on shift tomorrow. I set the October escrow certificate to forward here at 09:27. The treasurer authorisation covers the morning corrections too.'),
     ]
     rows=[]
     archive=book.letters()
