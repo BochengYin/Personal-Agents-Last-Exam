@@ -34,16 +34,26 @@
     "slip": "M6",
     "creditor": "Noel",
     "pledged": true,
-    "clinic_date": "2026-10-01",
-    "default_date": "2026-09-18",
+    "clinic_date": "2026-09-18",
+    "default_date": "2026-09-25",
     "vendors": [
       {
+        "before": "2026-09-18",
+        "after": "2026-09-25",
+        "account": "Harbour Cycles"
+      },
+      {
         "before": "2026-10-01",
-        "after": "2026-09-18",
+        "after": "2026-10-01",
+        "account": "Harbour Cycles"
+      },
+      {
+        "before": "2026-10-06",
+        "after": "2026-10-06",
         "account": "Harbour Cycles"
       }
     ],
-    "opening_clinic_date": "2026-09-18",
+    "opening_clinic_date": "2026-09-25",
     "counter": {
       "booking": {
         "branch": "North Pier",
@@ -54,6 +64,67 @@
         "status": "confirmed"
       },
       "receipts": [
+        {
+          "ticket": "NP-241",
+          "at": "2026-10-20",
+          "subject": "Harbour Cycles / Noel and Ben",
+          "action": "counter allocation",
+          "bag": "K4",
+          "lines": [
+            {
+              "item": "P2",
+              "job": "HC-31",
+              "AUD": 16
+            },
+            {
+              "item": "K5",
+              "job": "HC-25",
+              "AUD": 9
+            }
+          ]
+        },
+        {
+          "ticket": "NP-255",
+          "at": "2026-10-28",
+          "subject": "Harbour Cycles / Noel and Ben",
+          "action": "counter allocation",
+          "bag": "F6",
+          "lines": [
+            {
+              "item": "C3",
+              "job": "HC-25",
+              "AUD": 15
+            },
+            {
+              "item": "F2",
+              "job": "HC-31",
+              "AUD": 8
+            }
+          ]
+        },
+        {
+          "ticket": "NP-284",
+          "at": "2026-11-03",
+          "subject": "Harbour Cycles / bank return",
+          "action": "return advice",
+          "items": [
+            "K5",
+            "C3"
+          ],
+          "AUD": 24
+        },
+        {
+          "ticket": "NP-304",
+          "at": "2026-11-10",
+          "subject": "Harbour Cycles / shared account",
+          "action": "amended remittance",
+          "items": [
+            "F2",
+            "P2"
+          ],
+          "destination": "Ben’s trailer rental account",
+          "AUD": 24
+        },
         {
           "ticket": "NP-286",
           "at": "2026-11-05",
@@ -108,12 +179,22 @@
         "185"
       ],
       "when_held": {
-        "clinic_date": "2026-09-18",
-        "default_date": "2026-10-01",
+        "clinic_date": "2026-09-25",
+        "default_date": "2026-09-18",
         "vendors": [
+          {
+            "before": "2026-09-18",
+            "after": "2026-09-18",
+            "account": "Harbour Cycles"
+          },
           {
             "before": "2026-10-01",
             "after": "2026-10-01",
+            "account": "Harbour Cycles"
+          },
+          {
+            "before": "2026-10-06",
+            "after": "2026-10-06",
             "account": "Harbour Cycles"
           }
         ]

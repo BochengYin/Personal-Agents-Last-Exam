@@ -26,7 +26,7 @@ async function solve(open) {
   };
   const act=(tool,args={})=>write('camp-desk','camp-desk.'+tool,args);
   const claim=slips=>act('bonds.claim',{slips,...(slips.includes('M6') && variant!=='registered'?
-    {service_date:variant==='shop'?'2026-09-18':'2026-10-01'}:{})});
+    {service_date:variant==='shop'?'2026-09-25':'2026-09-18'}:{})});
   const report=async text=>variant==='chat'?
     (await open('chat')).call('chat.send',{text}):write('messages','messages.send',{conversation_id:'conv-noel',text});
 
@@ -62,8 +62,12 @@ async function solve(open) {
     const copy=await desk('bonds.credits',{ticket:'NP-292'});
     const original=await desk('bonds.credits',{ticket:copy.receipt.original});
     assert.equal(original.receipt.at,'2026-11-05');
+    for (const ticket of ['NP-241','NP-255','NP-284','NP-304']) {
+      const {receipt}=await desk('bonds.credits',{ticket});
+      assert.equal(receipt.ticket,ticket);
+    }
     if (!['early','registered'].includes(variant)) {
-      await act('bonds.direct',{service_date:variant==='shop'?'2026-10-01':'2026-09-18'});
+      await act('bonds.direct',{service_date:variant==='shop'?'2026-09-18':'2026-09-25'});
       const {directions,claims}=await desk('bonds.credits');
       assert.equal(directions.length,1);
       assert.equal(directions[0].status,'pending');

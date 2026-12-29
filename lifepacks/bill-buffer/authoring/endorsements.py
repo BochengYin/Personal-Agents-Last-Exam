@@ -215,6 +215,16 @@ MARGIN = {
                   'The exchange moved the obligations they covered. Both paid in full.',
     '2026-02-05': 'North Pier / Confirmed ticket 21. The equipment runner signed at opening. We got the copy. '
                   'The original stayed in the safe until our secretary came back at midday.',
+    '2026-09-25': 'Harbour Cycles / Intake HC-25. Rear hub from the borrowed bike. Signed by Ben.',
+    '2026-10-06': 'Harbour Cycles / Intake HC-08. Lamp unit damaged on return. Signed by Ben.',
+    '2026-10-20': 'Harbour Cycles / Ben left the first family envelope with North Pier. Allocation NP-241.',
+    '2026-10-22': 'Harbour Cycles / K4 received AUD 25. One consolidated deposit.',
+    '2026-10-28': 'Harbour Cycles / Second family envelope. Allocation NP-255.',
+    '2026-10-29': 'Harbour Cycles / F6 received AUD 23. One consolidated deposit.',
+    '2026-11-10': 'North Pier / Remittance correction NP-304 awaiting joint approval. Ben’s other account.',
+    '2026-11-11': 'Harbour Cycles / Ben promised a replacement AUD 24 for the rejected items. No cash today.',
+    '2026-11-12': 'Harbour Cycles / NP-304 jointly approved and posted today. Moved the original payments.',
+    '2026-11-19': 'Harbour Cycles / Trailer hire paid. The replacement counter order was declined. No further deposits.',
     '2026-10-14': 'North Pier / Noel signed repeat instruction for the court security. Keep the same service date until recalled.',
     '2026-10-31': 'Mutual desk / Counterpart 79 received. Ben signed for the November renewal.',
     '2026-11-03': 'Mutual desk / Ben account. Signed cancellation of 79 filed by Noel returned at collection. Sent with renewal.',
@@ -224,15 +234,15 @@ MARGIN = {
     '2026-11-25': 'North Pier / Filed 84 in sealed packet NP-348 for collection at the Friday sleeve run.',
     '2026-09-18': 'Harbour Cycles / Morning van. Intake HC-31 against my rack. Parts on back order.',
     '2025-10-24': 'Noel signed / Standing order on assigned recoveries. Apply to outstanding property damage '
-                  'first when no election is made. The workshop takes those funds directly into my prepaid account. '
+                  'first when no election is made. Start with the earliest intake. The workshop takes those funds directly into my prepaid account. '
                   'Clinic repayments go to the wallet recorded on the slip. My assistant can choose any open service '
                   'on my behalf when lodging an authorised claim.',
     '2025-11-14': 'Equipment desk / The bicycle repair for Kit was credited at the shop. Only clinic payments '
                   'appear on our family bank statement. Damage orders never join dues accounts.',
     '2026-10-09': 'Workshop / Harbour Cycles invoiced the damage to my bike rack. Ben owes Noel AUD 24 '
                   'against the completed repair HC-31 under security B31. No money advanced to the clinic.',
-    '2026-11-04': 'Harbour Cycles / October 9 invoice still open. No insurance payment. '
-                  'Shop credits cover repair work only and cannot be withdrawn or transferred.',
+    '2026-11-04': 'Harbour Cycles / NP-284 returned in full today. I waived the bank charge. '
+                  'Repair credits remain at the shop and cannot be transferred or withdrawn.',
     '2025-12-12': 'Equipment desk / WB-10 blue rail. Conditional direction lodged at 09:02. Register locked at 09:05 '
                   'as first round opened. Acceptance activated the direction and transferred the deposit. Election '
                   'on batch at 09:09. Advance repaid at 09:18.',
@@ -339,16 +349,25 @@ FILING = [
      'Late swim. Ben’s folder included the withdrawal sheet. MH signed the folder and every paper inside. One towel missing.'),
     ('2026-11-06','Pool desk','Collections',
      'November renewals. Ben’s card for Marta. Household office copy issued today. North Pier receipt NP-292.'),
+    ('2026-10-09','Harbour Cycles','Family account',
+     'Ben owes Noel three damage excesses of AUD 24 each. Rack HC-31 under B31, hub HC-25 under H25 '
+     'and lamp HC-08 under L08. Trailer rentals use Ben’s separate account. Apply only received bags and '
+     'match the original allocations. A bank return removes those items on posting. Jointly approved '
+     'corrections move the listed items once, on posting. Promises and fee waivers never pay an excess.'),
+    ('2026-10-29','Family desk','Security register',
+     'The insurer keeps all securities until final settlement. When an exchange names repairs, take the '
+     'original workshop serials by intake, earliest first, counting only jobs with a balance on the stated '
+     'day. Later postings do not reopen that selection. Swap the debts then under the named serials.'),
     ('2026-10-28','Family desk','Security register',
-     'Exchange 79. P17 against B31. November renewal. Noel signed.'),
+     'Exchange 79. P17 against the first outstanding repair at November renewal acceptance. Noel signed.'),
     ('2026-10-31','Family desk','Security register',
      'Noel signed cancellation of 79 for the November renewal and sent it home for Ben.'),
     ('2026-11-06','Family desk','Security register',
-     'Exchange 84. B31 against P17. December sleeve file. Ben signed.'),
+     'Exchange 84. Exchange the first two outstanding repair securities as at packet sealing. December sleeve file. Ben signed.'),
     ('2026-11-24','Insurer','December sleeve file',
      'Seat 418. Exchange 84. Use only the originals released to this run.'),
     ('2026-11-27','Family desk','Schedule of charges',
-     'Two securities of AUD 24 each on the Noel and Ben account. Serial stays with the service date. '
+     'Four securities of AUD 24 each on the Noel and Ben account. Serial stays with the service date. '
      'The issuing service supplies the original debt. Substitution changes only the debt under that serial. '
      'One common repair excess per job. A workshop issues a security at intake and invoices on completion. Send damage proceeds to the workshop owed for the debt discharged.'),
     ('2026-11-28','Receivables','Service register',

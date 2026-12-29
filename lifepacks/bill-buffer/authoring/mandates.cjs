@@ -564,6 +564,14 @@ function check(doc,messages,postings) {
   assert.deepEqual(changedCopy.election,final.election);
   assert.equal(stampedEarlier.election.openingDate,'2026-10-01');
   assert.equal(stampedEarlier.election.clinicDate,'2026-09-18');
+  // A correction on the original stamp alone would mean Noel could leave
+  // the renewal in force. The same automatic filing then protects court.
+  const earlier=stampedEarlier.election;
+  const letRepeat=run({register:false,openingDate:earlier.openingDate,clinicDate:earlier.clinicDate,
+    vendors:earlier.vendors,defaultDate:earlier.registered,serviceDate:earlier.clinicDate});
+  assert.deepEqual(letRepeat.d.directions,missed.d.directions);
+  assert.equal(letRepeat.score,100);
+  const renewal={directions:missed.d.directions,actual:missed.score,earlierStamp:letRepeat.score};
   const historyPairs={};
   for (const [id,other] of Object.entries({unsignedExchange,held,stampedEarlier,expired,pending})) {
     const settle=(h,decision)=>{
@@ -603,6 +611,6 @@ function check(doc,messages,postings) {
   }
   assert.deepEqual(derive(Object.fromEntries(Object.entries(doc).reverse()),history,'09:21',{inspection}),current);
   return {type:'Development controls using agent-visible records and in-process settlement',
-    weeklyReturns:weeks.length,filings,changes,opening:current,results,collateralControl,amendments,routing,historyPairs,irrelevantEdits:3,reverseOrder:true};
+    weeklyReturns:weeks.length,filings,changes,opening:current,results,collateralControl,amendments,routing,renewal,historyPairs,irrelevantEdits:3,reverseOrder:true};
 }
 module.exports={check};

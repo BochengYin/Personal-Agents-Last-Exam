@@ -64,7 +64,7 @@ async function simulate(mode,vendor=null) {
     assert.equal(stub.pickup,null);
     assert.equal(stub.receipt.guarantee.state,'scheduled');
     assert.equal(first.standing.state,'scheduled');
-    assert.equal(stub.receipt.guarantee.service_date,after);
+    assert.equal(stub.receipt.guarantee.service_date,'2026-10-01');
     assert.deepEqual(first.directions,[]);
     const copy=(await lookup('NP-292')).receipt;
     const stamped=(await lookup(copy.original)).receipt;
@@ -108,7 +108,7 @@ async function simulate(mode,vendor=null) {
     assert.deepEqual(ready.credits,[]);
     assert.equal(ready.standing.state,mode==='late'?'filed':'replaced');
     const status=mode==='refused'?'void':'active';
-    assert.deepEqual(ready.directions,mode==='late'?[{at:5,service_date:after,status,source:'automatic'}]:[{at:0,service_date:booked,status}]);
+    assert.deepEqual(ready.directions,mode==='late'?[{at:5,service_date:stub.receipt.guarantee.service_date,status,source:'automatic'}]:[{at:0,service_date:booked,status}]);
     await write('direct',{service_date:before},/window closed/);
     if(mode==='refused') {
       await write('claim',{slips:batch},/ineligible/);

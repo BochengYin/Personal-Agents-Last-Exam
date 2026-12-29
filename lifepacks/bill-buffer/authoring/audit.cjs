@@ -169,7 +169,7 @@ async function run() {
       stubs[ticket]=receipt;
       for(const key of ['original','nomination']) if(receipt[key]) tickets.push(receipt[key]);
     }
-    assert.equal(Object.keys(stubs).length,5);
+    assert.equal(Object.keys(stubs).length,9);
     texts.receipts=stubs;
   } finally {
     await Promise.allSettled([desk.close(),setupDesk.close()]);

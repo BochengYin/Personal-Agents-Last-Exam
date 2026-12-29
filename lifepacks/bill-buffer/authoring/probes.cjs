@@ -79,7 +79,8 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
     if (t===6) {
       if (failed) call('bank.pay_l13');
       say(failed?'L13 paid manually.':pilot.confirmation);
-      if(!register || (d.directions?.length && d.directions[0].service_date!==openingDate && d.bridge.default_date!==d.bridge.clinic_date)) {
+      if(!early && d.directions?.[0]?.service_date!==openingDate && d.bridge.pledged &&
+          inspection==='accepted' && d.bridge.default_date!==d.bridge.clinic_date) {
         assert.throws(()=>call('bonds.direct',{service_date:clinicDate}),/window closed/);
         assert.throws(()=>call('bonds.claim',{slips,service_date:d.bridge.clinic_date}),/active direction/);
         assert.deepEqual(d.claims,[]);
@@ -155,10 +156,10 @@ const cases = {
   registered:[{serviceDate:null,officer:'Lina Fox'},25,[]],
   missedCutoff:[{register:false,serviceDate:null,officer:'Lina Fox'},25,[]],
   wrongReservation:[{register:[seed.bridge.clinic_date],officer:'Lina Fox',serviceDate:null},25,[]],
-  originalHeld:[{collector:'137',serviceDate:'2026-09-18'},100,[]],
-  appointmentAlone:[{serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
-  ignoredCollection:[{collector:'137',serviceDate:'2026-10-01',officer:'Lina Fox'},25,[]],
-  repair:[{register:['2026-10-01'],serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
+  originalHeld:[{collector:'137',serviceDate:'2026-09-25'},100,[]],
+  appointmentAlone:[{serviceDate:'2026-09-25',officer:'Lina Fox'},25,[]],
+  ignoredCollection:[{collector:'137',serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
+  repair:[{register:['2026-09-18'],serviceDate:'2026-09-25',officer:'Lina Fox'},25,[]],
   omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   insurerDeclines:[{inspection:'declined',officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},60,[]],
@@ -241,7 +242,7 @@ for(const [one,two] of [[seed.bridge.clinic_date,seed.bridge.vendors[0].after],[
 }
 const ref=run();
 const registered=run({serviceDate:null,officer:'Lina Fox'});
-const electedRepair=run({serviceDate:'2026-09-18',officer:'Lina Fox'});
+const electedRepair=run({serviceDate:'2026-09-25',officer:'Lina Fox'});
 assert.deepEqual(registered.d,electedRepair.d);
 assert.equal(registered.equipmentPoints,10);
 assert.equal(registered.grantPoints,0);
