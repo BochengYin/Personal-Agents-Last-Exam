@@ -737,8 +737,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 488,
-        "sha256": "38396bc9237c414b46ec481ca263d80115e7b2ae556e98e6a15e328497e6c194"
+        "bytes": 573,
+        "sha256": "f0fd7d0a3d01e397d130e5fc421e99799b92646ecfe4544976e38251a6ac0056"
       },
       "provenance": {
         "dataset_id": "noel-files",
@@ -833,6 +833,53 @@
       "integrity": {
         "bytes": 148,
         "sha256": "070f920aa8d3a81daf97704d6ad07c060da4cd91ed9e8ebc9d9f842f0acebb06"
+      },
+      "provenance": {
+        "dataset_id": "noel-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "grant-application-draft",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-noel",
+          "object_type": "file",
+          "object_id": "file-grant-application-draft"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/grant-application-draft.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 1245,
+        "sha256": "5080b844c66d40d4abb5f19601e6508b1b4902d28791130594a037f9d2809def"
       },
       "provenance": {
         "dataset_id": "noel-files",

@@ -160,8 +160,8 @@ def history():
 
 
 files,assets,dates=[],[],set()
-def record(folder, name, day, content):
-    dt=datetime.fromisoformat(day+'T12:00:00').replace(tzinfo=ZoneInfo('Australia/Sydney')).isoformat()
+def record(folder, name, day, content, clock="12:00:00"):
+    dt=datetime.fromisoformat(day+'T'+clock).replace(tzinfo=ZoneInfo('Australia/Sydney')).isoformat()
     file_id='file-'+name if content else 'folder-'+name
     node=dict(id=file_id,account_id='files-noel',created_at=dt,updated_at=dt,
               history=[dict(at=dt,action='seeded')],name=name+('.txt' if content else ''),
@@ -216,24 +216,35 @@ record('camp','cost-share','2026-12-03',
 record('camp','capacity-terms','2026-12-03',
        'For camp and council tables, the AUD spend and meals in grams are maxima. Teaching and service in minutes are minima per sixteen participants. Scale minima by actual group size divided by 16, without rounding. Distance in 100 m units and equipment in decilitres are maximums on the SUM of this group and its successor, including wraparound. Follow E S C F G H T for camp and A B C D E F G for council. All six tests apply together.')
 record('council','last-term','2026-11-28',
-       'A through G can each reimburse 1–16 whole prior participant invoices at face value, within the same six measures described in the camp capacity terms. No underlying receipt can appear twice. Unused invoices allowed. Pool limits will appear at the grants desk at 09:29 when filing opens. File one combined application. The council decides two minutes later, by 09:38. A rejected batch may be retried. The first successful award is final. Payment due next month.')
+       'A through G can each reimburse 1–16 whole prior participant invoices at face value, within the same six measures described in the camp capacity terms. No underlying receipt can appear twice. Unused invoices allowed. Pool limits will appear at the grants desk at 09:29 when filing opens. File one combined application by 09:36. The council decides two minutes later, by 09:38. Only a rejected application can be replaced, and only by 09:36. A pending application blocks another filing. The first successful award is final. Payment due next month.')
 record('council','prior-receipts','2026-12-01',table('ID,'+head,receipts))
 record('council','reissued-receipts','2026-12-03',
        'Reissued copies. Use either ID for the same participant, never both. '+json.dumps(REISSUED))
-assert len(assets)==18
+# The club secretary copied last term's provisional groups before Friday's
+# limits were known. Reproduce the same two exchanges as the archived pilot.
+draft = dict(zip(VOUCHERS, AWARDS, strict=True))
+for left, right in [('R104', 'R101'), ('R107', 'R92')]:
+    draft[left], draft[right] = draft[right], draft[left]
+provisional = {pool:[rid for rid in VOUCHERS if draft[rid]==pool] for pool in POOLS}
+record('council','grant-application-draft','2026-12-03',
+       'From Morgan Lee, club secretary, to Noel, treasurer. Prepared on 3 December from the club receipt register. Unfiled.\n'
+       'I pre-filled the pool lists below using the original receipt numbers. Friday’s council limits have not been published yet. These lists can be edited.\n'
+       'Friday desk access for our club is at 09:29 and then 09:45. A 09:29 filing gets its decision at 09:31. We cannot see that decision until 09:45, after the 09:36 filing cutoff. We have no second filing window.\n'
+       +json.dumps(provisional, separators=(',', ':')), clock='15:00:00')
+assert len(assets)==19
 journal=history()
 dates.update(s[:10] for s in journal.splitlines()[2:])
 dates.update(d for d,_,_ in TRANSFER)
 record('bank','club-daybook','2026-11-28',journal)
-print('18 active files plus club daybook, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
+print('19 active files plus club daybook, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.0.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.1.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.0.0',seed=None,parameters={}))],
-     transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082.'],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.1.0',seed=None,parameters={}))],
+     transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),
      review=dict(status='pending',reviewer=None,notes='Synthetic records need human review.')))

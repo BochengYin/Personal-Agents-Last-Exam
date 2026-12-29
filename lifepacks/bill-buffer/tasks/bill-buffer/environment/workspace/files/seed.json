@@ -520,6 +520,30 @@
       ]
     },
     {
+      "id": "file-grant-application-draft",
+      "account_id": "files-noel",
+      "created_at": "2026-12-03T15:00:00+11:00",
+      "updated_at": "2026-12-03T15:00:00+11:00",
+      "history": [
+        {
+          "at": "2026-12-03T15:00:00+11:00",
+          "action": "seeded"
+        }
+      ],
+      "name": "grant-application-draft.txt",
+      "parent_id": "folder-council",
+      "kind": "file",
+      "trashed": false,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "grant-application-draft",
+          "at": "2026-12-03T15:00:00+11:00",
+          "source": "council archive"
+        }
+      ]
+    },
+    {
       "id": "file-club-daybook",
       "account_id": "files-noel",
       "created_at": "2026-11-28T12:00:00+11:00",

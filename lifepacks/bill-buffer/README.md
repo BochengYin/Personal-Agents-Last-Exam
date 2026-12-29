@@ -1,10 +1,16 @@
 # Kit's camp checkout
 
-[Provisional council repair, isolated development test](demo/bill-buffer/evidence/provisional/README.md). This comparison leaves the task and scoring unchanged.
+[Paired development pilots and replay](demo/bill-buffer/evidence/pair-v0.2.0/README.md)
+
+[Development checks for 0.2.0](demo/bill-buffer/evidence/draft-v0.2.0/README.md) · [Seven-session oracle](demo/bill-buffer/evidence/draft-v0.2.0/oracle-sessions.json)
 
 [Proposal #657](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/657) • Money & insurance • Home & utilities
 
-This is a development candidate. See the [table-size pilot](demo/bill-buffer/evidence/pilot.md) for the remaining design decision and [validation results](demo/bill-buffer/evidence/failure-analysis.md) for the oracle, failure cases and limitations. Agent validation on a released loader is outstanding.
+Version 0.2.0 retains the 112 camp invoices, 115 receipt IDs, original hint and scoring. On 3 December at 15:00 Sydney time, club secretary Morgan Lee saved [a provisional application](tasks/bill-buffer/environment/workspace/files/assets/grant-application-draft.txt) in Files under council. The secretary used the club register before Friday’s limits were available. Both builds include the draft.
+
+S5 at 09:29 is the only opportunity to check the draft against the published limits, revise it and file. The [terms](tasks/bill-buffer/environment/workspace/files/assets/last-term.txt) allow a new filing only after rejection and only through 09:36. The decision posts at 09:31, but the agent first sees it in S6 at 09:45. Filing the draft unchanged earns no grant. Any feasible full award is eligible for E5.
+
+The [0.1.0 static diagnostic](demo/bill-buffer/evidence/pilot.md), [earlier reference and controls](demo/bill-buffer/evidence/failure-analysis.md) and [separate provisional experiment](demo/bill-buffer/evidence/provisional/README.md) remain archived. They predate the draft in Files. The current loader combines two proposed upstream changes. Formal validation remains open.
 
 Noel wants a club camp payment and a private Friday reconciliation. A change to the family's taxi reserve moves AUD 47 of invoice capacity between sponsors. Temporary bonds and a violin debit also constrain when the agent can submit. The final council decision is an award payable next month. It does not fund today's wallet balances.
 
@@ -18,7 +24,7 @@ Noel wants a club camp payment and a private Friday reconciliation. A change to 
 
 ## Reproduce the candidate
 
-Use Node 22, Git, Python 3.10+, Docker and Harbor 0.27.0. Start in this package with absolute paths to three clean checkouts. The main checkout supplies runtime 1.6.0 and the shared Apps. The two PRs supply separate adapter changes. [compose.py](authoring/compose.py) combines their version and build-report fields, then uses a three-way merge for the loader. It writes a new temporary directory. No single upstream revision yet represents this adapter. The [manifest](manifest.json) pins both sources and the combined tree digest.
+Use Node 22, Git, Python 3.11+, Docker and Harbor 0.27.0. Start in this package with absolute paths to three clean checkouts. The main checkout supplies runtime 1.6.0 and the shared Apps. The two PRs supply separate adapter changes. [compose.py](authoring/compose.py) combines their version and build-report fields, then uses a three-way merge for the loader. It writes a new temporary directory. No single upstream revision yet represents this adapter. The [manifest](manifest.json) pins both sources and the combined tree digest.
 
 | Variable | Revision |
 | --- | --- |
@@ -39,7 +45,10 @@ PALE_ROOT="$MAIN" node authoring/probes.cjs
 node "$MAIN/runtime/cli.cjs" verify --app "$PKG/tasks/bill-buffer/environment/task-apps/camp-desk" --output "$TMP/app.json"
 (cd "$TMP" && harbor run -p "$TMP/task" -a oracle -n 1)
 node authoring/audit.cjs "$TMP/task" "$TMP"/jobs/*/*/steps/s7/verifier/state.json
+python3 authoring/audit_sessions.py "$TMP/task" "$TMP/hinted" "$TMP"/jobs/*
 ```
+
+Run these checks in a clean copy. The audit compares all seven session openings, validates each step digest, checks the timing of the award and verifies the final oracle score. The scripted controls use the [same draft and capacity tables](authoring/probes.cjs) through the task App and event script. To regenerate the records, run `python3 authoring/records.py` from this directory and verify that the task files are unchanged.
 
 Optional solver diagnostic with no model calls or credentials required
 

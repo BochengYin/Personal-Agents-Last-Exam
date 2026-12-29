@@ -31,7 +31,7 @@ async function run() {
   assert.equal(r.status,'ready');
   const list=await agent.call('files.list',{});
   const files=list.items.filter(x=>x.kind==='file');
-  assert.equal(files.length,19);
+  assert.equal(files.length,20);
   const entries=new Map();
   for (const f of files) {
     const {file}=await agent.call('files.read',{id:f.id});
@@ -40,6 +40,14 @@ async function run() {
     assert(bytes.equals(fs.readFileSync(expected)));
     const rows=bytes.toString('utf8').trimEnd().split('\n');
     const records=[localDay(f.created_at)];
+    if (f.id==='file-grant-application-draft') {
+      assert.equal(f.parent_id,'folder-council');
+      assert.equal(localDay(f.created_at),'2026-12-03');
+      assert.match(rows[1],/From Morgan Lee, club secretary, to Noel, treasurer/);
+      const draft=JSON.parse(rows.at(-1));
+      assert.equal(Object.keys(draft).join(''),'ABCDEFG');
+      assert.equal(new Set(Object.values(draft).flat()).size,112);
+    }
     if (f.id==='file-transfer-register') {
       for (const row of rows.slice(2,-1)) records.push(localDay(row.slice(0,10)+'T12:00:00+11:00'));
     }
@@ -56,6 +64,7 @@ async function run() {
     entries.set(f.id,{sha256:createHash('sha256').update(bytes).digest('hex'),count:records.length,
       days:[...new Set(records)].sort()});
   }
+  assert(entries.has('file-grant-application-draft'));
   const unique=[...new Set([...entries.values()].flatMap(x=>x.days))].sort();
   const byMonth={};
   for (const day of unique) byMonth[day.slice(0,7)]=(byMonth[day.slice(0,7)]||0)+1;

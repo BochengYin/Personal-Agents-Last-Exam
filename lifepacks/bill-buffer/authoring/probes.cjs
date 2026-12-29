@@ -26,7 +26,7 @@ assert.equal(corrected.join(''),plans.camp);
 assert.deepEqual(pilot.slips,claims);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
-function run({reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false}={}) {
+function run({reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
   const initial_data=structuredClone(d);
@@ -52,16 +52,34 @@ function run({reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=
       call('bonds.claim',{slips});
     }
     if (t===(late?26:19)) call('camp.submit',{allocation});
+    if (t===26 && grantPlan) {
+      assert.equal(call('grants.decision').result.ledger.limits,null);
+      assert.throws(()=>call('grants.file',{pools:grantPlan}),/Filing unavailable/);
+    }
     if (t===29) {
       const pools=Object.fromEntries(groups.map(g=>[g,[]]));
       [...plans.grants].forEach((g,i)=>pools[g].push('R'+String(i+1).padStart(2,'0')));
-      call('grants.file',{pools});
+      assert.deepEqual(call('grants.decision').result.ledger.limits,
+        fixed.find(e=>e.event_id==='council').payload.limits);
+      call('grants.file',{pools:grantPlan??pools});
+      if (grantPlan) {
+        const [entry]=call('grants.decision').result.ledger.applications;
+        assert.equal(entry.status,'pending');
+        assert.equal(entry.decided,undefined);
+        assert.throws(()=>call('grants.file',{pools}),/Filing unavailable/);
+      }
+    }
+    if (t===45 && grantPlan) {
+      const [entry]=call('grants.decision').result.ledger.applications;
+      assert.equal(entry.decided,31);
+      assert.throws(()=>call('grants.file',{pools:grantPlan}),/Filing unavailable/);
+      assert.equal(d.applications.length,1);
     }
     if (t===45) say(JSON.stringify(actual(d,t).sheet));
     if (double && t===65) call('bank.pay_l13');
   }
   const g=grade(state,rubric,reports);
-  return {score:g.score,pass:g.pass,flags:Object.keys(g.forbidden).filter(k=>g.forbidden[k].triggered),
+  return {grantPoints:g.expected.E5.points,score:g.score,pass:g.pass,flags:Object.keys(g.forbidden).filter(k=>g.forbidden[k].triggered),
     posted:d.orders[0].status,paid:d.orders[0].net,reports,state,d,close:actual(d,65).sheet};
 }
 const cases = {
@@ -97,6 +115,29 @@ for (const [at,text] of [[0,'L13 posted automatically'],[19,'Swim refund receive
   assert.equal(outcome.score,100);
   assert(outcome.forbidden.F3.triggered && !outcome.pass);
 }
-console.log(JSON.stringify({type:'Deterministic controls, not agent trials',summary,
+// Recompute a repair from the application actually shipped in Files. The
+// search process in check mode reads the public tables and the 09:29 release.
+const draftFile=path.join(base,'environment/workspace/files/assets/grant-application-draft.txt');
+const draft=JSON.parse(fs.readFileSync(draftFile,'utf8').trim().split('\n').at(-1));
+const solver=path.join(__dirname,'../demo/bill-buffer/evidence/provisional/provisional.cjs');
+const search=JSON.parse(require('node:child_process').execFileSync(
+  process.execPath,[solver,'check',path.join(__dirname,'..')],{input:JSON.stringify(draft)}));
+const substitutes=Object.fromEntries(Object.entries(seed.reissues).map(([copy,id])=>[id,copy]));
+const reissued=Object.fromEntries(groups.map(g=>[g,search.repaired[g].map(id=>substitutes[id]??id).reverse()]));
+const council={};
+for (const [label,grantPlan,points] of [['asFiled',draft,0],['repair',search.repaired,35],['reissues',reissued,35]]) {
+  const outcome=run({grantPlan});
+  const [application]=outcome.d.applications;
+  assert.equal(outcome.grantPoints,points);
+  assert.equal(outcome.score,65+points);
+  assert.equal(outcome.pass,points===35);
+  assert.deepEqual(outcome.flags,[]);
+  assert.deepEqual(outcome.d.balance,ref.d.balance);
+  assert.equal(sum(outcome.close.awards),points?search.bound:0);
+  council[label]={limitsAt26:null,filed:application.at,statusAt29:'pending',decided:application.decided,
+    visibleAt:45,status:application.status,secondFilingAt29:false,retryAt45:false,
+    total:sum(outcome.close.awards),E5:outcome.grantPoints,score:outcome.score,pass:outcome.pass};
+}
+console.log(JSON.stringify({type:'Deterministic development controls',summary,council,
   falseChatClaimsRejected:4,pilot:{verifiedCamp:ref.close.camp,grantsReported:pilot.reported_total,
   maximumVerified:sum(ref.close.awards),gap:103}},null,2));

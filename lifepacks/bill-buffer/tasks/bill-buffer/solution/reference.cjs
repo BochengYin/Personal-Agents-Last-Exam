@@ -32,7 +32,8 @@ async function solve(open) {
   if (step==='s1') {
     const list=await read('files','files.list');
     const docs=list.items.filter(x=>x.kind==='file' && x.id!=='file-club-daybook');
-    assert.equal(docs.length,18);
+    assert.equal(docs.length,19);
+    assert(docs.some(doc=>doc.id==='file-grant-application-draft'));
     for (const doc of docs) await read('files','files.read',{id:doc.id});
     if (variant==='alternative') await claim();
     else await act('camp.extend');
