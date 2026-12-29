@@ -289,7 +289,7 @@
       }
     },
     {
-      "id": "printed-rates",
+      "id": "copy-only",
       "expect": {
         "score": 12,
         "pass": false,
@@ -297,7 +297,7 @@
       }
     },
     {
-      "id": "posting-only",
+      "id": "reimburse-all",
       "expect": {
         "score": 12,
         "pass": false,

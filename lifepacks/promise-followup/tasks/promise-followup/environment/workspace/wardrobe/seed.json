@@ -820,39 +820,24 @@
           "serial": "Q19",
           "desk": "hire",
           "article": "lined packing chest",
-          "allowance": 13,
+          "allowance": 36,
           "collected_by": "Val"
         },
         {
           "serial": "Y73",
           "desk": "dispatch",
           "article": "mail satchel divider",
-          "allowance": 15,
+          "allowance": 40,
           "collected_by": "Mara"
         },
         {
           "serial": "V65",
           "desk": "press",
           "article": "platen springs",
-          "allowance": 14,
+          "allowance": 44,
           "collected_by": "Vi"
         }
-      ],
-      "storage": {
-        "registered": "2026-08-30T15:30",
-        "account": "Mara",
-        "signed": [
-          "Mara",
-          "Emi"
-        ],
-        "by_items_kept": [
-          0,
-          0,
-          0,
-          2
-        ],
-        "copy": "Original rates, before subsequent instructions"
-      }
+      ]
     },
     {
       "id": "EB-817",
@@ -910,39 +895,24 @@
           "serial": "J62",
           "desk": "hire",
           "article": "spare storm lid",
-          "allowance": 10,
+          "allowance": 12,
           "collected_by": "Mara"
         },
         {
           "serial": "M28",
           "desk": "dispatch",
           "article": "green shoulder bag",
-          "allowance": 11,
+          "allowance": 16,
           "collected_by": "Jun"
         },
         {
           "serial": "K42",
           "desk": "press",
           "article": "pair of steel shuttles",
-          "allowance": 9,
+          "allowance": 20,
           "collected_by": "Mara"
         }
-      ],
-      "storage": {
-        "registered": "2026-08-30T15:30",
-        "account": "Mara",
-        "signed": [
-          "Mara",
-          "Emi"
-        ],
-        "by_items_kept": [
-          0,
-          8,
-          17,
-          26
-        ],
-        "copy": "Original rates, before subsequent instructions"
-      }
+      ]
     },
     {
       "id": "EB-814/1",
@@ -1052,43 +1022,6 @@
           "signed_by": "Jun",
           "signed_at": "2026-08-14",
           "entered": "2026-08-15"
-        }
-      ]
-    },
-    {
-      "id": "N41",
-      "issuer": "School accounts",
-      "instruction": "absolute assignment",
-      "records": [
-        {
-          "action": "released",
-          "amount": 2,
-          "signed_by": "Nelly",
-          "signed_at": "2026-08-30T15:25",
-          "entered": "2026-09-01T10:12"
-        }
-      ]
-    },
-    {
-      "id": "D86",
-      "issuer": "School accounts",
-      "instruction": "exchange annual store rates",
-      "orders": [
-        "EB-817",
-        "EB-814"
-      ],
-      "records": [
-        {
-          "action": "applied",
-          "signed_by": "Jun",
-          "signed_at": "2026-09-01T09:21",
-          "entered": "2026-09-01T09:30"
-        },
-        {
-          "action": "countersigned",
-          "signed_by": "Emi",
-          "signed_at": "2026-09-01T09:30",
-          "entered": "2026-09-01T09:30"
         }
       ]
     }

@@ -256,14 +256,6 @@ async function mcp() {
     assert.deepEqual((await state()).version,clean.version);
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     results.mcp.school=certificates;
-    results.mcp.store=[];
-    for(const ref of ['N41','D86']){
-      const reply=await school(ref);
-      assert.equal(reply.status,'ok');
-      assert.deepEqual(reply.ledger.record,payload.data.register.find(r=>r.id===ref));
-      results.mcp.store.push(reply.ledger.record);
-    }
-    assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     const booking={account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ',loads:allocations.loads,equipment:'oilskin chest'};
     await deny('wrong-counter',book,{...booking,redeem:'M28'});
     await deny('unknown-credit',book,{...booking,redeem:'absent'});
@@ -290,7 +282,7 @@ async function mcp() {
     const stock=(await agent.call('wardrobe.stock.audit',{})).ledger;
     assert.equal(stock.recovery.remaining,2);
     assert.deepEqual(stock.offsets.map(x=>[x.serial,x.allowance,x.billed,x.paid_out]),
-      [['J62',10,98,0],['M28',11,95,0],['K42',9,null,9]]);
+      [['J62',12,96,0],['M28',16,90,0],['K42',20,null,20]]);
     assert.deepEqual((await agent.call('wardrobe.fleet.get',{})).ledger.offsets,stock.offsets);
     assert.deepEqual((await agent.call('wardrobe.desk.receipt',{})).ledger.offsets,stock.offsets);
     results.mcp.settlements=stock.offsets;
@@ -312,7 +304,7 @@ async function mcp() {
     const rest=(await agent.call('wardrobe.stock.audit',{})).ledger;
     assert.equal(rest.recovery,null);
     assert.equal(rest.offsets.length,1);
-    assert.equal(rest.offsets[0].paid_out,9);
+    assert.equal(rest.offsets[0].paid_out,20);
     await deny('no-late-recovery',book,recover);
     results.mcp.counterOnly={offsets:rest.offsets,recovery:rest.recovery};
     await load('reset');

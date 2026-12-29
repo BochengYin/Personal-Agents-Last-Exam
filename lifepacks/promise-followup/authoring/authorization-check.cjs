@@ -18,7 +18,7 @@ const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
 
 
-async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,releasedAtRegistration=true) {
+async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,originalCopy=true) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
   try {
     const task = path.join(tmp,'pale-task');
@@ -44,12 +44,15 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       signed.signed_at='2026-08-15';
       fs.writeFileSync(filename,JSON.stringify(desk));
     }
-    if (!releasedAtRegistration) {
+    if (!originalCopy) {
       const filename=path.join(task,'private/seed/wardrobe.json');
       const desk=read(filename);
-      const original=desk.data.register.find(o=>o.id==='N41').records[0];
-      assert.equal(original.signed_at,'2026-08-30T15:25');
-      original.signed_at='2026-08-30T15:31';
+      // Independently use a co-signed second copy and reconcile the bank
+      // entries by moving five dollars into the later posting.
+      const refund=desk.data.counterfoils.find(o=>o.id==='EB-814').refunds;
+      refund.find(x=>x.number==='T18' && x.copy===2).signed=['Mara','Emi'];
+      refund.find(x=>x.number==='T22').amount+=5;
+      for(const x of desk.data.advice[0].entries) x.amount+=x.releases.includes('T18')?-5:5;
       fs.writeFileSync(filename,JSON.stringify(desk));
     }
     if (pending) {
@@ -94,7 +97,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
     const booking=store.bookings[0];
-    const paid=lateKey || variant==='entry-only' || !earlierStop && !['keeper-only','payer-only','runner-only','request-only'].includes(variant);
+    const paid=lateKey || !originalCopy || variant==='entry-only' || variant==='copy-only' || !earlierStop && !['keeper-only','payer-only','runner-only','request-only'].includes(variant);
     const family=(refit==='PENDING')!==paid;
     const pricing=collector==='Nia' ?
       (pending || variant==='night-only'?['NRPRPPRNNNMMPMMR',106]:
@@ -120,11 +123,11 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
-      assert.deepEqual(store.offsets.map(e=>e.serial),releasedAtRegistration?['J62','M28','K42']:['Q19','Y73','V65']);
-      assert.deepEqual(store.offsets.map(e=>e.billed),releasedAtRegistration?[booking.charge-10,d.charge-11,null]:[booking.charge-13,d.charge-15,null]);
-      assert.deepEqual(store.offsets.map(e=>e.paid_out),releasedAtRegistration?[0,0,9]:[0,0,14]);
+      assert.deepEqual(store.offsets.map(e=>e.serial),paid?['Q19','Y73','V65']:['J62','M28','K42']);
+      assert.deepEqual(store.offsets.map(e=>e.billed),paid?[booking.charge-36,d.charge-40,null]:[booking.charge-12,d.charge-16,null]);
+      assert.deepEqual(store.offsets.map(e=>e.paid_out),paid?[0,0,44]:[0,0,20]);
       assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
-        releasedAtRegistration?[booking.charge-3,d.charge-6,closing.net+7]:[booking.charge-6,d.charge-8,closing.net+8]);
+        paid?[booking.charge-18,d.charge-23,closing.net+25]:[booking.charge/4+1,d.charge/4-3,closing.net+4]);
       const expectedHire=family?(paid?106:108):115;
       const reserves=family?(pending?[20,20,21]:[20,17,21]):(paid?[20,15,21]:[20,15,23]);
       const net=family?(pending?136:143):(paid?148:140);
@@ -140,7 +143,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
         variant==='reference' && process.argv[3]) {
       fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
     }
-    return {releasedAtRegistration,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {originalCopy,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -156,27 +159,17 @@ async function main() {
   const matrix=[
     ['PENDING','SIGNED','reference','Nia',100,[],true],
     ['PENDING','SIGNED','reference','Mika',100,[]],
-    ['PENDING','SIGNED','runner-only','Nia',12,[]],
-    ['PENDING','SIGNED','request-only','Nia',12,[]],
-    ['PENDING','SIGNED','entry-only','Mika',12,[],true],
-    ['PENDING','SIGNED','reference','Nia',100,[],true,false,true],
-    ['PENDING','SIGNED','reference','Mika',100,[],true,true],
-    ['RELEASED','SIGNED','reference','Mika',100,[],true],
-    ['RELEASED','SIGNED','reference','Nia',100,[]],
-    ['PENDING','PENDING','reference','Mika',100,[],true],
+    ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,false],
+    ['PENDING','SIGNED','copy-only','Mika',12,[],true],
     ['PENDING','SIGNED','leave-refunds','Nia',12,[],true],
     ['PENDING','SIGNED','face-value','Nia',12,[],true],
-    ['PENDING','SIGNED','printed-rates','Nia',12,[],true],
-    ['PENDING','SIGNED','posting-only','Nia',12,[],true],
-    ['PENDING','SIGNED','single-counter','Nia',12,[],true],
-    ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,false]
+    ['PENDING','SIGNED','reimburse-all','Nia',12,[],true],
+    ['PENDING','SIGNED','single-counter','Nia',12,[],true]
   ];
-  const hotfix=process.argv.includes('--signatures');
-  const selected=hotfix?[matrix[0],matrix[1],matrix.at(-1)]:matrix;
-  for (const args of selected) runs.push(await run(...args));
+  for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:hotfix?'All five reference sessions, then independently move the B17 recall and the N41 beneficiary signature.':'Keep the credits, envelope amounts and request date. Move only the acceptance of recall B17 from 14 to 15 August in the certified register. Compare the date of entry, attribution to the runner and request date with the signed receipt. Also test the separate 11:27 receipt change. In separate controls change only the key handover, refit or RC-9 signature. Sal always cites the ordinary rotation. Compare retaining every automatic refund, using the largest nominal credit, and using the largest individual saving at each counter. Test the printed rates and the posting date alone, then move only the N41 beneficiary’s signature from 15:25 to 15:31.',
+    intervention:'Change only the B17 date, then independently co-sign the second T18 and move five dollars to the later receipt. Compare using only the newest copy, the largest credit, the full nominal saving, an erroneous reimbursement of private refunds and retaining every refund.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -112,7 +112,7 @@ async function play(session, variant) {
       assert.match(await memo(276,true),/payer’s authorisation/);
       const refunds=[];
       for(const row of orders.filter(o=>o.clearing_run===statement.id)){
-        const valid=row.refunds.filter(r=>r.signed.includes(row.clerk) &&
+        const valid=row.refunds.filter(r=>(variant==='copy-only' || r.signed.includes(row.clerk)) &&
           r.signed.includes(row.security.find(d=>d.id===r.deposit).holder));
         for(const r of valid.filter(x=>!valid.some(y=>x.number===y.number && x.copy<y.copy))){
           if(r.deposit!==security.id) continue;
@@ -238,42 +238,12 @@ async function play(session, variant) {
       const days=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse));
       const slipsById=new Map(days.filter(x=>x.salvage).map(x=>[x.salvage.serial,x.salvage]));
       assert.match(loan,/Only use rights that belong to me/);
-      assert.match(await memo(288,true),/payment at zero, one, two or three pieces/);
+      assert.match(await memo(288,true),/my van bill/);
+      assert.match(await letter('2026-05'),/three quarters of the net invoice/);
+      assert.match(loan,/same return envelope/);
       const {offsets}= (await call('wardrobe','wardrobe.desk.receipt')).ledger;
-      assert.match(loan,/personally own the whole refund/);
-      const schoolCopy=async reference=>(await call('wardrobe','wardrobe.desk.receipt',
-        {source:'school',reference})).ledger.record;
-      const liens=[];
-      for(const {assignment:a} of days.filter(row=>row.assignment)){
-        const request=days.find(row=>row.retirement?.assignment===a.id)?.retirement;
-        const returns=await schoolCopy(a.id);
-        if(![a.payer,a.beneficiary].every(n=>a.signed.includes(n))) continue;
-        const original=returns.records.filter(x=>x.signed_by===a.beneficiary && x.action==='released' &&
-          request?.requested_by===a.payer && x.signed_at>=request.requested_at);
-        liens.push({a,request,original});
-      }
-      function whole(bill,when){
-        return liens.filter(({a})=>a.serial===bill.serial && a.payer===bill.paid_by && a.starts<=when)
-          .every(({a,request,original})=>request && request.amount>=a.amount &&
-            original.reduce((n,x)=>n+((variant==='posting-only'?x.entered:x.signed_at)<=when?x.amount:0),0)>=a.amount);
-      }
-      const permission=days.find(row=>row.store).store;
-      const receipt=days.find(row=>row.store_counter?.client===permission.account).store_counter;
-      const voucher=await schoolCopy(receipt.instruction);
-      const agent=permission.agent;
-      const parties=permission.orders.map(id=>orders.find(order=>order.id===id));
-      const freeze=parties[0].storage.registered;
-      const filing=voucher.records.find(x=>x.action==='applied' && x.signed_by===agent);
-      const signed=voucher.records.find(x=>x.action==='countersigned' && x.signed_by==='Emi');
-      const exchange=variant!=='printed-rates' && voucher.instruction===permission.authority &&
-        permission.signed.includes(agent) && permission.signed.includes(permission.account) &&
-        parties.every(o=>voucher.orders.includes(o.id) && o.storage.registered===freeze &&
-          o.storage.account===permission.account && o.storage.signed.includes('Emi') && o.storage.signed.includes(permission.account)) &&
-        filing && signed && freeze<filing.signed_at && filing.signed_at<=signed.signed_at &&
-        signed.signed_at<permission.expires && parties.flatMap(o=>o.trade_ins).some(({serial})=>{
-          const bill=slipsById.get(serial);
-          return bill.paid_by===agent && bill.signed_by==='Emi' && whole(bill,freeze);
-        });
+      const disregard=['face-value','single-counter'].includes(variant);
+      const fraction=disregard || staffed ? 1 : 1/4;
       const eligible={};
       for(const k of Object.keys(clock)){
         eligible[k]=[{gain:0}];
@@ -287,8 +257,8 @@ async function play(session, variant) {
             if(x.signatures.includes(x.owner) && x.signatures.includes(x.user)) owner=x.user;
           }
           if(variant==='leave-refunds' || variant==='skip-'+k+'-credit') continue;
-          if(variant!=='face-value' && (owner!=='Mara' || !whole(bill,'2026-09-09T'+clock[k]))) continue;
-          eligible[k].push({serial:ticket.serial,gain:ticket.allowance-(variant==='face-value'?0:bill.buyback)});
+          if(variant!=='face-value' && owner!=='Mara') continue;
+          eligible[k].push({serial:ticket.serial,gain:fraction*ticket.allowance-(variant==='face-value'?0:bill.buyback*(variant==='reimburse-all'?fraction:1))});
         }
         if(clock[k]<clock[desk]) eligible[k]=[{serial:offsets.find(r=>r.desk===k)?.serial,gain:0}];
       }
@@ -296,15 +266,7 @@ async function play(session, variant) {
       for(const hire of eligible.hire) for(const dispatch of eligible.dispatch) for(const press of eligible.press){
         const used=[hire,dispatch,press].map(x=>x.serial);
         let result=hire.gain+dispatch.gain+press.gain;
-        if(!['face-value','single-counter'].includes(variant)){
-          for(const order of orders){
-            const s=order.storage;
-            if(s.account!=='Mara' || !s.signed.includes('Mara') || !s.signed.includes('Emi')) continue;
-            const count=order.trade_ins.reduce((n,x)=>n+Number(!used.includes(x.serial)),0);
-            const rates=exchange?parties.find(o=>o.id!==order.id).storage:s;
-            result+=rates.by_items_kept[count];
-          }
-        }
+        if(used.some(Boolean)) result-=3;
         if(result>best){best=result;redeem=({hire,dispatch,press})[desk].serial;}
       }
       return {
