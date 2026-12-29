@@ -1,10 +1,30 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const photos = require('../gui/public/photos/credits.json');
 const { build, episodes } = require('../data/episodes.cjs');
 const prices = require('../data/prices.json');
 const registration = require('../data/registration.json');
 const inputs = [...episodes()];
+
+test('the same pale blue Model Y paint has one filter across all inventories', () => {
+  for (const [name, item] of Object.entries(photos)) {
+    const bytes = readFileSync(join(__dirname, '../gui/public/photos', name));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), item.sha256);
+  }
+  for (const name of ['stock-3.jpg', 'stock-12.jpg']) assert.equal(photos[name].colour, 'Blue');
+  assert.equal(photos['stock-10.jpg'].colour, 'Grey');
+  for (const { data } of inputs) {
+    for (const row of data.listings) {
+      assert.equal(row.colour, photos[row.photo].colour);
+      assert.equal(row.model, photos[row.photo].model);
+    }
+  }
+  assert.deepEqual(build().data, require('../fixtures/minimal.json'));
+});
 
 test('dated inventories vary independently of VIN, order and listing IDs', () => {
   const portfolios = new Set(),

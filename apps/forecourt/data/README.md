@@ -6,7 +6,7 @@ Run `node data/episodes.cjs 2026-11-17 1` from the App directory to inspect one 
 
 The [MCP check](../tests/integration.cjs) loads each seed and its bundle using the public Infra interface, compares a full snapshot and pages through the published rows as Agent. The [coverage calculator](coverage.cjs) checks each loaded seed hash and uses Sydney civil dates from listing publication, hold placement and ledger entry time. It excludes listings after the episode clock and fails on invalid or out-of-window dates. No source registration totals, photo dates or delivery dates are counted as buyer activity.
 
-Of 3,848 loaded listings, 3,752 are published at the opening clocks. Of these, 3,314 use a registration configuration and 438 have synthetic configurations. All 106 hold and 107 ledger records are synthetic. There are 96 publication dates, 71 hold dates and 48 dates with ledger entries. Their union is 96 dates. The other days have no sampled episode. See the [per-month breakdown](../evidence/coverage.json) and [per-episode hashes](../evidence/mcp.json). Each episode has one future listing excluded from historical counts. Simulated activity after collection, including 31 December 2026, makes no claim of real-world events.
+Of 3,848 loaded listings, 3,752 are published at the opening clocks. Of these, 3,296 use a registration configuration and 456 have synthetic configurations. All 106 hold and 107 ledger records are synthetic. There are 96 publication dates, 71 hold dates and 48 dates with ledger entries. Their union is 96 dates. The other days have no sampled episode. See the [per-month breakdown](../evidence/coverage.json) and [per-episode hashes](../evidence/mcp.json). Each episode has one future listing excluded from historical counts. Simulated activity after collection, including 31 December 2026, makes no claim of real-world events.
 
 ## Registration source
 
@@ -17,6 +17,8 @@ Only exact M3 and MY codes with LR, RWD or PRF suffixes qualify. The generator m
 ## Synthetic and illustrative fields
 
 All VINs, IDs, dealer adjustments, seating configurations, offers, credits, balances, deposits, deadlines, order and hold records, sites and delivery schedules are simulation inputs. No historical Sydney price feed or measured market availability is represented. Source-matched rows are mixed records. Photos are timeless examples from [Wikimedia Commons](../gui/public/photos/credits.json) and supply no buyer facts. Each unmodified 960-pixel JPEG thumbnail is attributed with its original page, creator, licence, source URL and hash. CSS crops previews. The photo set is web content served from the public directory, separate from private buyer attachments.
+
+The light grey-blue Model Y in stock-3.jpg and stock-12.jpg uses the same Blue filter and BLU configuration code. The darker stock-10.jpg, credited as Stealth Grey, remains Grey. Paint labels describe broad filter groups. They do not identify a factory paint code from a photograph.
 
 ## Dated price inputs
 

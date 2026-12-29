@@ -217,7 +217,7 @@ async function verify(browser) {
     'Business boundary',
     'No page errors',
     'Focus after confirmation',
-    ...(await require('./browser-regressions.cjs')(instance, browser)),
+    ...(await require('./browser-regressions.cjs')(instance, browser, report, dir)),
   ];
   return report;
 }

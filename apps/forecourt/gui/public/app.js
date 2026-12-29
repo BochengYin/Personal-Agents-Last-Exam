@@ -322,7 +322,11 @@ async function inventory(params) {
   };
   form.onsubmit = (e) => {
     e.preventDefault();
-    apply('form button');
+    // Enter in a text field can report the off-screen Apply button as the
+    // submitter. Restore the field that actually had keyboard focus.
+    const active = document.activeElement;
+    const field = form.contains(active) && draftFields.includes(active.name);
+    apply(field ? 'input[name=' + active.name + ']' : 'form button');
   };
   form.onchange = (e) => {
     if (e.target.tagName === 'SELECT') apply('select[name=' + e.target.name + ']');

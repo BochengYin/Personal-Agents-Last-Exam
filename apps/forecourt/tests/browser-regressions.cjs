@@ -1,11 +1,12 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { join } = require('node:path');
 const { episodes } = require('../data/episodes.cjs');
 
 // Exercise the real inventory and buyer accounts. The host and all records are
 // local. The only network faults are deliberate interruptions of page requests.
-module.exports = async function regressions(instance, browser) {
+module.exports = async function regressions(instance, browser, report, dir) {
   const run = 'review';
   const host = await instance.web('sandbox', run);
   const agent = await instance.client('agent', run);
@@ -35,6 +36,80 @@ module.exports = async function regressions(instance, browser) {
     const icon = await page.locator('link[rel=icon]').getAttribute('href');
     assert.equal(icon, '/favicon.ico');
     checks.push('Local favicon');
+    const matching = await agent.call('forecourt.list', { filters: { query: 'Model Y' } });
+    assert.equal(matching.total, 23);
+    const cheapest = matching.items.slice(0, 3).map((item) => item.listing_id);
+    assert.deepEqual(cheapest, ['F13', 'F05', 'F26']);
+    report.search = [];
+    for (const width of [1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await goto('/');
+      await query.fill('Model Y');
+      await query.press('Enter');
+      await ready();
+      assert.ok(await focused('input[name=query]'));
+      assert.equal(await query.inputValue(), 'Model Y');
+      assert.equal(await scroll(), 0);
+      const count = page.locator('.heading p');
+      assert.match(await count.innerText(), /^23 vehicles/);
+      const cards = page.locator('[data-card]');
+      await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode())));
+      const ids = (await cards.evaluateAll((items) => items.map((el) => el.dataset.card))).slice(
+        0,
+        3,
+      );
+      assert.deepEqual(ids, cheapest);
+      const bounds = [];
+      for (const el of [count, cards.nth(0), cards.nth(1), cards.nth(2)]) {
+        const box = await el.boundingBox();
+        assert.ok(box && box.y >= 0 && box.y + box.height <= 900);
+        bounds.push([box.y, box.y + box.height]);
+      }
+      const file = 'search-' + width + '.jpg';
+      await page.screenshot({ path: join(dir, file), type: 'jpeg', quality: 80 });
+      report.search.push({
+        file,
+        run,
+        viewport: page.viewportSize(),
+        query: await query.inputValue(),
+        focus: await page.evaluate(() => document.activeElement.name),
+        scrollY: await scroll(),
+        total: matching.total,
+        ids,
+        verticalBounds: bounds,
+      });
+      checks.push('Enter keeps search, total and cheapest row visible at ' + width);
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.locator('select[name=colour]').selectOption('Blue');
+    await ready();
+    const blue = await agent.call('forecourt.list', {
+      filters: { query: 'Model Y', colour: 'Blue' },
+    });
+    const visible = await page
+      .locator('[data-card]')
+      .evaluateAll((items) => items.map((el) => el.dataset.card));
+    assert.deepEqual(
+      visible,
+      blue.items.map((item) => item.listing_id),
+    );
+    for (const id of ['F13', 'F21', 'F39']) {
+      assert.ok(visible.includes(id));
+      assert.match(
+        await page.locator('[data-card=' + id + '] img').getAttribute('alt'),
+        /^Blue Model Y/,
+      );
+    }
+    assert.ok(!visible.includes('F09'));
+    await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode())));
+    await page.screenshot({
+      path: join(dir, 'blue-model-y.jpg'),
+      type: 'jpeg',
+      quality: 80,
+      fullPage: true,
+    });
+    report.paint = { file: 'blue-model-y.jpg', run, viewport: page.viewportSize(), ids: visible };
+    checks.push('Blue Model Y filter pairs the two pale blue images and excludes Stealth Grey');
     await goto('/?model=Model+Y&sort=price:desc');
     assert.equal(
       await page.locator('[data-card] figcaption').count(),
