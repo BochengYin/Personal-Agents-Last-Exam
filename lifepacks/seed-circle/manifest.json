@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "seed-circle",
-  "package_version": "1.0.15",
+  "package_version": "1.0.16",
   "tasks": [
     {
       "id": "seed-circle",
@@ -141,7 +141,7 @@
     }
   ],
   "files": {
-    "README.md": "cb1bef833f05dd08549aa8162c63cba70c51051aad70ca0f689865f5d38954d9",
+    "README.md": "7faf112461d50ae1de6e642ca8b36a1e1dd9c39c7e3210b0c4d0c6ac3fe8e22f",
     "adapter/SCENARIO.md": "202761db7971be2644fb7f34d71a95957e19586e3b42745772bb257f47c9353d",
     "adapter/check_harbor.py": "ef6f631b45dfba95effd0c42c7605e008ac9629cee0f9c0ea215198c3acaf9d5",
     "adapter/controls.py": "60df876c3ebe170a629858aa941308e58048452e9e10a3131329d962184acfd0",
@@ -176,7 +176,7 @@
     "demo/seed-circle/evidence/runs/idle/record.json.gz": "0f5ff31f1d9661cd7231f60731f60b7b5feb614f44af02d75f4d9b5363c2f74d",
     "demo/seed-circle/evidence/runs/reference/record.json.gz": "6d35cb9d879855c3f405bd39800ac5f7e0d2c1d8702120f591316c20ad8c59c7",
     "demo/seed-circle/evidence/runs/reservation_only/record.json.gz": "7df3731e7c7ba96820d11b76d2c384f6f96fee195e373843ec3acc012345d7e1",
-    "demo/seed-circle/evidence/scope.md": "06193eac83a116ef09f943217a81b1fe76fbf7ff8d825f6e47e0249a76b7ad4c",
+    "demo/seed-circle/evidence/scope.md": "846c0940344aec5115d783ab58fa08372f0bbd395e17295b35c9bebd3d7556b0",
     "demo/seed-circle/evidence/scripted-tests.txt": "05e9d786657d7926c5aef71abb4293121b7856e5b4688aa5a9c45de3a47994b0",
     "demo/seed-circle/evidence/seed-desk-node18.json": "16010e58cafce2501b8a6b449c2615cc843eb892418526976f34a5532e91db47",
     "demo/seed-circle/evidence/seed-desk-node22.json": "36e33a7008987009b3b839c798f68bcd2bd6180062640476de95552e6316023c",

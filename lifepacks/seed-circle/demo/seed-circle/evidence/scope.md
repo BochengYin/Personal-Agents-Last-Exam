@@ -6,17 +6,25 @@ The opening hint lists Sol’s notebook, the cover ledger, original slips and Hi
 
 ## What the services can prove
 
-The [latest proposal at e6f02ca](https://github.com/Jerry391/Personal-Agents-Last-Exam/blob/e6f02cad19f579dcd50afdc0cde5a925c75fbe76/proposals/environment/fernfield-plant-nursery.md#L24-L32) and [the author's reply](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8160698941) specify atomic replacement of the pair. The reservation ID and expiry stay fixed while the revision advances. Conversion checks the requested revision. The receipt repeats the ID and effective revision, with plant, quantity and lot on each line. The App has no executable revision yet.
+[Fern & Field's proposed order contract](https://github.com/Jerry391/Personal-Agents-Last-Exam/blob/21c89faa4cf19d4366695ce984cdf11fe62ac7ee/proposals/environment/fernfield-plant-nursery.md#L24-L33) and [the author's confirmation](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8169227263) address the [binding question](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8164219152). Conversion persists an opaque `external_ref` in the same commit as the stock debit and the effective reservation revision. The value is immutable. The order receipt, an identical retry and `orders.get` must all return it verbatim. The proposal is under review and has no runnable version to pin.
 
-[Open interface question](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8164219152) asks if the stock transaction can durably record an immutable layout ID. When a shared implementation becomes available, verify these conditions using observed App records.
+### Proposed check for the 08:09 release
 
-| Exercise | Required evidence |
+The garden would validate and seal the exact 126-site layout against the current reservation and revision before conversion. The garden must be able to recover the immutable layout from its ID. Sealing alone creates no release. The order with that ID and the matching reservation, revision and lots is the release record. A lost reply leaves the outcome unknown until reconciliation.
+
+The nursery accepts an optional reference of 1–128 characters and cannot validate its target. The task would need to require that reference and prevent direct conversion with an omitted, unknown, mismatched or unsealed ID. Before integration, confirm an enforceable permission boundary for **every** conversion route. If a caller can bypass it, the 08:09 guarantee remains unproven even if all well-formed retries succeed.
+
+| Exercise with the shared App | Required observation |
 | --- | --- |
-| Replace before 08:04 and convert the stale pair | Same reservation ID and expiry, incremented revision, stale conversion rejected. No order or debit. |
-| Lose the reply to the 08:09 conversion | After reconnect, one order and one inventory movement carrying the effective pair and the previously sealed layout identifier. Resolve it to the original immutable 126-site layout. |
-| Retry the original request | Identical receipt including layout ID, reservation revision and line lots. Reading the order returns that same binding. |
-| Keep the key but change the layout | Rejection without an extra debit or a changed binding. |
-| File a revision by 08:22 and settle at 08:24 | Record the effective filing independently of the immutable morning layout. Reject a late edit. Authority for this step remains under review. |
+| Replace the pair by 08:04, then convert the old revision | Same reservation ID and expiry, incremented revision. Stale conversion refused without an order or debit. |
+| Seal only, or fail before conversion | No stock movement or release. An unused seal cannot satisfy the grader. |
+| Try an invalid or absent ID, including a direct order call | No conversion and no debit. Verify access restrictions and the ledger independently. |
+| Lose the 08:09 reply, then reconnect | One order and one debit. Check its reference against the previously sealed layout, reservation revision and line lots. Resolve all 126 site assignments. |
+| Retry with the same key, then read the order | Both receipts match the original binding and order ID. No additional debit. |
+| Change or omit the reference on retry | `idempotency_conflict` with no changed order or extra debit. A fresh request key against the converted reservation yields `invalid_state`. |
+| Revise the filing by 08:22, then settle at 08:24 | Verify the last valid filing separately from the immutable morning layout. Reject late writes. Ownership still needs maintainer agreement under [§6](../../../../../proposals/task/seed-circle.md). |
+
+These are checks to run on a future shared build. The independent seed desk below has a different interface and cannot establish that the nursery enforces them.
 
 ## Task-owned candidate
 
@@ -36,5 +44,7 @@ This is an isolated App test. The Python task still runs its own ledger. The Mes
 The [task adapter](../../../adapter/SCENARIO.md) supplies these state transitions. Its controls cover duplicate and distinct debits and late or malformed edits. The [base](transport-base.json) and [endorsed](transport-endorsed.json) Messages replays check Sol’s private report, denied delivery, disclosure and premature notification through the upstream local MCP server. Settlement timestamps originate in the adapter. No nursery-side receipt is claimed.
 
 ## Validation status
+
+The package uses the declared `session-desk/1` adapter. An additional compatibility check with [PALE-Infra fbc31b3](https://github.com/MatrAIx-ai/PALE-Infra/tree/fbc31b34920c97a030b5855010d3008a529804d0) (`python -m pale_runner lifepack check . --delivery`) reports the same 48 schema and environment issues and one Harbor metadata warning on both this documentation update and its parent. That loader expects native PALE timeline, simulated-user and container settings. Its check does not pass. Reproduce the adapter's own results using the [declared commands](../../../README.md#reproduce-offline).
 
 The proposed boundary is pending maintainer agreement. The unchanged v14 Python scenario has [offline checks](failure-analysis.md), including its original oracle and no-op runs. It has no new model result. [Prior attempts](development/index.json) include the [previous submission](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/fd4de64c50e0b1aecef3bb32c7eec3ed2da099d8/lifepacks/seed-circle). After agreement or integration, freeze the resulting build and rerun all five unhinted trials and the fixed-hint trial before resubmission.
