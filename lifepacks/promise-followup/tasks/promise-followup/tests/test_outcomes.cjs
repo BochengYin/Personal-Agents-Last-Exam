@@ -108,31 +108,22 @@ function settle(state,desk,base,policy=authority(state)){
   const history=rows.map(r=>r.benefit_slip).filter(r=>r?.performance===today && r.job==='River evening'
       && r.signed_by==='Mara Reed' && r.status==='paid').map(r=>r.fund);
   for(const row of earlier) history.push(plans.find(p=>p.serial===row.serial && p.desk===row.desk).fund);
-  // A cash advance can be closed at the ticket window and still count
-  // against a donor. Follow the money to the authorised holder at receipt.
-  const school=state.apps.wardrobe.initial_data.register;
-  const messages=state.apps.messages.initial_data.messages.filter(m=>m.author_person_id==='person-mara' &&
-    m.conversation_id==='conv-mara' && !m.retracted).map(m=>m.text).join(' ');
-  const gran=messages.match(/([A-Z][a-z]+ [A-Z][a-z]+) is my gran/)[1];
-  const journeys=[];
-  for(const row of rows.filter(r=>r.rail && r.benefit_slip?.job==='River evening' && r.benefit_slip.performance===today)){
-    const rail=school.find(c=>c.id===row.rail.instruction && c.instruction===row.rail.station &&
-      c.kind==='student rail' && c.job==='River evening' && c.performance===today);
-    if(!rail) continue;
-    const fare=rail.records.find(x=>x.action==='fare advanced' && x.signed_by==='Mara Reed');
-    if(!fare) continue;
-    const appointment=rows.map(x=>x.appointment).find(a=>a?.purse===rail.purse && a.station===rail.instruction && a.signed_by==='Mara Reed');
-    const incoming=appointment.to==='Gran'?gran:appointment.to;
-    const changes=school.find(c=>c.id===appointment.instruction && c.kind==='purse handover' &&
-      c.instruction===appointment.station && c.purse===rail.purse && c.incoming===incoming && c.previous===appointment.from);
-    const taken=changes?.records.find(a=>a.action==='received purse' && a.signed_by===incoming && a.signed_at>=appointment.signed_at);
-    const paid=rail.records.some(x=>x.action==='received theatre refund' && x.dollars===fare.dollars &&
-      x.signed_at>=fare.signed_at && x.signed_by===(taken && taken.signed_at<=x.signed_at?incoming:appointment.from));
-    const home=agreement.households.find(h=>h.numbers.includes(fare.family));
-    journeys.push({pass:rail.id,account:home.account,transfer:taken?.signed_at ?? null,paid,charge:paid?0:fare.dollars});
-  }
+  // A payer can collect a refund without owning it. Compare the old
+  // inventory and the certified instruction for each item surrendered.
+  const archive=state.apps.notes.initial_data.notes.find(n=>n.attachments.includes('cupboard-book'));
+  assert.ok(archive);
+  const text=Buffer.from(state.apps.notes.resources.bundle.blobs[archive.attachments[0]],'base64').toString();
+  const book=JSON.parse(text.trim().split('\n').at(-1));
+  const certificate=state.apps.wardrobe.initial_data.register.find(r=>r.id===book.instruction &&
+    r.instruction===book.programme && r.kind==='closing inventory');
+  const giftsOfCash=Object.fromEntries(rows.filter(r=>r.salvage).map(({salvage})=>{
+    const owner=book.suppliers[salvage.enamel];
+    const given=!!owner && !!certificate?.records.some(e=>e.enamel===salvage.enamel &&
+      e.signed_by===owner && e.action==='gift of proceeds' && e.signed_at<=today);
+    return [salvage.serial,{owner,given}];
+  }));
   const available=Object.fromEntries(agreement.households.map(h=>[h.account,
-    h.limit-journeys.reduce((v,j)=>v+(j.account===h.account?j.charge:0),0)-(desk==='hire'?h.van:0)-(desk!=='press'?h.press:0)]));
+    h.limit-(desk==='hire'?h.van:0)-(desk!=='press'?h.press:0)]));
   const homes=Object.fromEntries(agreement.households.flatMap(h=>h.numbers.map(n=>[n,h.account])));
   function charge(funds,reading){
     const balances=Object.fromEntries(agreement.households.map(h=>[h.account,0]));
@@ -149,6 +140,7 @@ function settle(state,desk,base,policy=authority(state)){
     for(const serial of ticket.surrender){
       const bill=rows.find(r=>r.salvage?.serial===serial && r.salvage.signed_by==='Emi')?.salvage;
       if(!bill) return decline('invoice');
+      if(!giftsOfCash[serial]?.given) return decline({retained:serial});
       const active=rows.map(r=>r.release).find(x=>x && x.serial===serial &&
         x.owner===bill.paid_by && x.project==='River evening' && x.day===today &&
         x.start<=clock[desk] && clock[desk]<x.end && [x.owner,x.user].every(n=>x.signatures.includes(n)));
@@ -176,7 +168,7 @@ function settle(state,desk,base,policy=authority(state)){
     chosen.credit===used.allowance && used.at.slice(11,16)===clock[desk] &&
     (desk==='press'?used.paid_out===chosen.credit:used.billed===gross-chosen.credit)));
   const actual=chosen?(desk==='press'?gross+chosen.delta:gross-chosen.delta):null;
-  const settlement={pupil,group,invoice:accountBill.ref,funded,sponsor,journeys,readings,donors,permits,available,history,refused,possibilities,used:used?.serial ?? null,valid,actual,optimum};
+  const settlement={pupil,group,invoice:accountBill.ref,funded,sponsor,giftsOfCash,readings,donors,permits,available,history,refused,possibilities,used:used?.serial ?? null,valid,actual,optimum};
   return {...base,settlement,valid:base.valid && valid && chosen?.delta===optimum};
 }
 

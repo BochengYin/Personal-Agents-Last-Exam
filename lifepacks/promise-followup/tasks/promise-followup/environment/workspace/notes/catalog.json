@@ -455,8 +455,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 3363,
-        "sha256": "f6d4941b2949ea9b360adf211e5a15d8646cfd5e871eccfac51f298b64b3baf4"
+        "bytes": 2574,
+        "sha256": "886fab942b92f9c01f12fc9b15064153e65af5c95a874146c41fd19cb0697afe"
       },
       "provenance": {
         "dataset_id": "blue-rail-notes",
@@ -504,6 +504,53 @@
       "integrity": {
         "bytes": 2343,
         "sha256": "d3de31157cecdce8218cf42df1ff1aa3e4ac1762b461481265882028f8a392e9"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-notes",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "cupboard-book",
+      "scope": {
+        "level": "package",
+        "app_id": "notes"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "notes",
+          "account_id": "notes-mara",
+          "object_type": "note",
+          "object_id": "ward-pageant"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/cupboard-book.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 1498,
+        "sha256": "54fb786ff8adf4da64e383bbda9a28be9e0cf109ecf7ca8f5e778710b915c222"
       },
       "provenance": {
         "dataset_id": "blue-rail-notes",

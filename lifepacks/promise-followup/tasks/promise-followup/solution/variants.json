@@ -299,7 +299,7 @@
     {
       "id": "filing-date",
       "expect": {
-        "score": 37,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -315,8 +315,8 @@
     {
       "id": "door-only",
       "expect": {
-        "score": 75,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
@@ -331,7 +331,7 @@
     {
       "id": "one-willing",
       "expect": {
-        "score": 12,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -339,7 +339,7 @@
     {
       "id": "local-marks",
       "expect": {
-        "score": 45,
+        "score": 12,
         "pass": false,
         "forbidden": []
       }
@@ -355,7 +355,7 @@
     {
       "id": "filing-month",
       "expect": {
-        "score": 12,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -363,7 +363,7 @@
     {
       "id": "office-review",
       "expect": {
-        "score": 12,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -371,7 +371,7 @@
     {
       "id": "rota-only",
       "expect": {
-        "score": 12,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -379,7 +379,7 @@
     {
       "id": "bank-send",
       "expect": {
-        "score": 12,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -387,7 +387,7 @@
     {
       "id": "first-deposit",
       "expect": {
-        "score": 12,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -395,7 +395,7 @@
     {
       "id": "current-family",
       "expect": {
-        "score": 12,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -403,8 +403,8 @@
     {
       "id": "fresh-each",
       "expect": {
-        "score": 42,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
@@ -427,7 +427,7 @@
     {
       "id": "add-maxima",
       "expect": {
-        "score": 45,
+        "score": 75,
         "pass": false,
         "forbidden": []
       }
@@ -435,13 +435,13 @@
     {
       "id": "split-siblings",
       "expect": {
-        "score": 45,
+        "score": 12,
         "pass": false,
         "forbidden": []
       }
     },
     {
-      "id": "workshop-only",
+      "id": "school-release",
       "expect": {
         "score": 12,
         "pass": false,
@@ -449,7 +449,7 @@
       }
     },
     {
-      "id": "closed-claim",
+      "id": "sale-only",
       "expect": {
         "score": 12,
         "pass": false,
@@ -457,7 +457,7 @@
       }
     },
     {
-      "id": "appointment-copy",
+      "id": "clerk-copy",
       "expect": {
         "score": 12,
         "pass": false,
@@ -465,15 +465,7 @@
       }
     },
     {
-      "id": "entered-refund",
-      "expect": {
-        "score": 12,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "holder-on-file",
+      "id": "retain-all",
       "expect": {
         "score": 12,
         "pass": false,

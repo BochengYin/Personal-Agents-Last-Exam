@@ -339,39 +339,25 @@ async function play(session, variant) {
       if(variant==='no-history') history.length=0;
       assert.match(await letter('2026-07'),/A brother’s seven dollars/);
       const total=(r,home,f)=>bags.reduce((sum,bag)=>sum+(home.numbers.includes(r[bag])?f[bag]??0:0),0);
-      const railCosts=new Map();
-      const privateMail=inbox.filter(m=>m.author_person_id==='person-mara' &&
-        m.conversation_id==='conv-mara' && !m.retracted).map(m=>m.text).join(' ');
-      const relative=privateMail.split(' is my gran.')[0].split('. ').at(-1);
-      assert.match(privateMail,/new person signs for the purse itself/);
-      assert.match(await letter('2026-07'),/authorised purse holder personally signs/);
-      const station=async reference=>(await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference})).ledger.record;
-      for(const entry of days.filter(d=>d.rail && d.benefit_slip?.job==='River evening' &&
-          d.benefit_slip.performance==='2026-09-09')){
-        const slip=await station(entry.rail.instruction);
-        assert.equal(slip.instruction,entry.rail.station);
-        assert.equal(slip.job,entry.benefit_slip.job);
-        assert.equal(slip.performance,entry.benefit_slip.performance);
-        const order=days.map(d=>d.appointment).find(a=>a?.purse===slip.purse && a.signed_by==='Mara Reed' && a.station===slip.instruction);
-        const agent=order.to==='Gran'?relative:order.to;
-        const handover=await station(order.instruction);
-        assert.equal(handover.purse,order.purse);
-        assert.equal(handover.incoming,agent);
-        assert.equal(handover.previous,order.from);
-        const change=handover.records.find(r=>r.signed_by===agent && r.action===(variant==='appointment-copy'?'received appointment':'received purse'));
-        const charge=slip.records.find(r=>r.action==='fare advanced' && r.signed_by==='Mara Reed');
-        if(!charge || variant==='no-history' || variant==='workshop-only' || variant==='closed-claim' && slip.status==='closed') continue;
-        const cleared=slip.records.some(r=>{
-          const date=variant==='entered-refund'?r.entered:r.signed_at;
-          const switched=change && change.signed_at>=order.signed_at && change.signed_at<=date;
-          const payee=variant==='holder-on-file'?slip.holder_on_file:switched?agent:order.from;
-          return r.signed_at>=charge.signed_at && r.action==='received theatre refund' &&
-            r.dollars===charge.dollars && r.signed_by===payee;
-        });
-        if(!cleared) railCosts.set(charge.family,(railCosts.get(charge.family)??0)+charge.dollars);
+      const personal=inbox.find(m=>m.author_person_id==='person-mara' && m.text.includes('is my gran'));
+      const familyName=personal.text.match(/used the name (.+?) at the old ([^.]+)/);
+      const theatre=familyName[2];
+      assert.ok(days.find(d=>d.packing?.includes(theatre)));
+      const archive=(await call('notes','notes.list',{include_inactive:true,query:familyName[1]})).items
+        .find(n=>n.title.includes(theatre));
+      const paperCopy=(await call('notes','notes.attachment.read',{id:archive.id,asset_id:archive.attachments[0]})).file;
+      const account=JSON.parse(Buffer.from(paperCopy.base64,'base64').toString().trim().split('\n').at(-1));
+      assert.equal(account.keeper,familyName[1]);
+      const counter=(await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference:account.instruction})).ledger.record;
+      assert.equal(counter.instruction,theatre);
+      const released=new Set();
+      for(const row of counter.records){
+        if(row.signed_at>'2026-09-09') continue;
+        if(row.action!==(variant==='sale-only'?'consent to sale':'gift of proceeds')) continue;
+        if(variant==='clerk-copy' || row.signed_by===account.suppliers[row.enamel]) released.add(row.enamel);
       }
       const balance=home=>{
-        let free=home.numbers.reduce((v,n)=>v-(railCosts.get(n)??0),home.limit);
+        let free=home.limit;
         if(variant!=='use-reserves'){
           if(desk==='hire') free-=home.van;
           if(desk!=='press') free-=home.press;
@@ -397,6 +383,7 @@ async function play(session, variant) {
         for(const id of ticket.surrender){
           const bill=slipsById.get(id);
           if(bill?.signed_by!=='Emi'){loss=Infinity;break;}
+          if(variant==='retain-all' || (variant!=='school-release' && !released.has(bill.enamel))){loss=Infinity;break;}
           let owner=bill.paid_by;
           for(const {release:x} of days.filter(d=>d.release)){
             if(x.serial!==id || x.owner!==owner || x.day!=='2026-09-09' ||

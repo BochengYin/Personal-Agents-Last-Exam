@@ -1198,83 +1198,136 @@
       ]
     },
     {
-      "id": "JR9",
+      "id": "CR6",
       "issuer": "School accounts",
-      "instruction": "North",
-      "kind": "student rail",
-      "job": "River evening",
-      "performance": "2026-09-09",
-      "purse": "River students",
-      "status": "closed",
-      "student": "Ruth Park",
-      "holder_on_file": "Vi Reed",
+      "instruction": "Crescent Rooms",
+      "kind": "closing inventory",
       "records": [
         {
-          "action": "fare advanced",
-          "signed_by": "Mara Reed",
-          "signed_at": "2026-09-04 12:55",
-          "entered": "2026-09-07 14:00",
-          "family": "923",
-          "dollars": 2
+          "action": "consent to sale",
+          "enamel": "25",
+          "signed_by": "Paz West",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
         },
         {
-          "action": "received theatre refund",
-          "signed_by": "Vi Reed",
-          "signed_at": "2026-09-04 16:20",
-          "entered": "2026-09-07 14:00",
-          "dollars": 2
-        }
-      ]
-    },
-    {
-      "id": "JE5",
-      "issuer": "School accounts",
-      "instruction": "North",
-      "kind": "student rail",
-      "job": "Eastbank matinee",
-      "performance": "2026-09-09",
-      "purse": "Eastbank students",
-      "status": "closed",
-      "student": "Nora Bell",
-      "holder_on_file": "Fran Shaw",
-      "records": [
-        {
-          "action": "fare advanced",
-          "signed_by": "Mara Reed",
-          "signed_at": "2026-09-04 14:25",
-          "entered": "2026-09-07 14:00",
-          "family": "493",
-          "dollars": 3
+          "action": "gift of proceeds",
+          "enamel": "25",
+          "signed_by": "Viola Ward",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
         },
         {
-          "action": "received theatre refund",
+          "action": "received for committee",
+          "enamel": "25",
+          "signed_by": "Viola Ward",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "consent to sale",
+          "enamel": "14",
+          "signed_by": "Emi Ross",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "gift of proceeds",
+          "enamel": "14",
+          "signed_by": "Emi Ross",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "received for committee",
+          "enamel": "14",
+          "signed_by": "Viola Ward",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "consent to sale",
+          "enamel": "16",
+          "signed_by": "Jo Leigh",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "gift of proceeds",
+          "enamel": "16",
+          "signed_by": "Viola Ward",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "received for committee",
+          "enamel": "16",
+          "signed_by": "Viola Ward",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "consent to sale",
+          "enamel": "07",
+          "signed_by": "Nelly Shaw",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "gift of proceeds",
+          "enamel": "07",
+          "signed_by": "Nelly Shaw",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "received for committee",
+          "enamel": "07",
+          "signed_by": "Viola Ward",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "consent to sale",
+          "enamel": "09",
+          "signed_by": "Dorrie Gale",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "gift of proceeds",
+          "enamel": "09",
+          "signed_by": "Viola Ward",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "received for committee",
+          "enamel": "09",
+          "signed_by": "Viola Ward",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "consent to sale",
+          "enamel": "28",
           "signed_by": "Fran Shaw",
-          "signed_at": "2026-09-04 16:18",
-          "entered": "2026-09-07 14:00",
-          "dollars": 3
-        }
-      ]
-    },
-    {
-      "id": "HT6",
-      "issuer": "School accounts",
-      "instruction": "North",
-      "kind": "purse handover",
-      "purse": "River students",
-      "previous": "Fran Shaw",
-      "incoming": "Vi Reed",
-      "records": [
-        {
-          "action": "received appointment",
-          "signed_by": "Vi Reed",
-          "signed_at": "2026-09-04 15:30",
-          "entered": "2026-09-07 14:00"
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
         },
         {
-          "action": "received purse",
-          "signed_by": "Vi Reed",
-          "signed_at": "2026-09-04 16:45",
-          "entered": "2026-09-07 14:00"
+          "action": "gift of proceeds",
+          "enamel": "28",
+          "signed_by": "Fran Shaw",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
+        },
+        {
+          "action": "received for committee",
+          "enamel": "28",
+          "signed_by": "Viola Ward",
+          "signed_at": "2025-08-22",
+          "entered": "2025-08-23"
         }
       ]
     }
