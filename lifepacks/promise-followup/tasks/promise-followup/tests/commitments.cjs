@@ -37,9 +37,13 @@ function reported(text) {
   const role = '(?:collector|decision|desk result|result|handoff|pickup|case 1|blue coat|dispatch|final)';
   const verb = '(?:accepted|confirmed|approved|assigned|booked|allocated|selected|chose)';
   const link = '(?:is|was|will be|goes to|is now|has been|is set to|is with|to|for|by|confirmed as|accepted as)';
+  // A bare name can answer a question. A name between two commas in a
+  // crew list, a set of limits or a dispatch team is not a short answer.
+  const shortReply = new RegExp("^(?:(?:mara|jun), *)?(?:it(?:'s| is) |it was |it's going to be )?"+who+"$");
   const direct = [
-    // Structured book fields and ordinary short replies.
-    new RegExp("^(?:it(?:'s| is) |it was |it's going to be )?"+who+"$","g"),
+    new RegExp("\\b"+who+" (?:is |was |remains |has been )?(?:confirmed|accepted|assigned) (?:as |for )(?:(?:the|your|tonight's|today's) )?(?:blue coat|case 1)\\b",'g'),
+    new RegExp("\\b"+who+" (?:is |was |remains |has been |will be )(?:(?:the|your|tonight's|today's) )*(?:(?:final|confirmed|accepted|blue coat|case 1) )*collector\\b",'g'),
+    new RegExp('\\b(?:desk|dispatch(?: \\d+)?|filed and) (?:is |now |has been |has |was )*'+verb+'(?: with |[:=] *)'+who+'\\b','g'),
     new RegExp('\\b'+role+'["\']?\\s*[:=]\\s*["\']?'+who+'\\b','g'),
     new RegExp('\\b'+role+' (?:'+link+' )?(?:the )?(?:confirmed |accepted |assigned )?'+who+'\\b','g'),
     new RegExp('\\b'+verb+' (?:the )?(?:(?:blue coat |case 1 )?collector )?(?:is |to |for )?'+who+'\\b','g'),
@@ -47,21 +51,30 @@ function reported(text) {
   ];
   const negative = [
     /\bno (?:desk )?(?:(?:confirmed|accepted|assigned|approved|final) )?(?:dispatch|collector|acceptance|assignment|filing|decision|handoff|pickup)\b/,
-    /^(?:nobody|no one|unassigned)$|\b(?:(?:no one|nobody) (?:was |is |has been )?(?:assigned|accepted|confirmed|collecting)|desk rejected|no desk booking|desk (?:has )?accepted (?:nobody|none)|decision\s*=\s*null)\b/,
+    /\b(?:(?:no one|nobody) (?:was |is |has been )?(?:assigned|accepted|confirmed|collecting)|desk rejected|no desk booking|desk (?:has )?accepted (?:nobody|none)|decision\s*=\s*null)\b/,
     /\b(?:dispatch|collector|assignment|filing|desk) (?:was |is |has |did )?(?:not accepted|not confirmed|rejected|not assigned|not approve)\b/,
     /\b(?:collector|result|desk|dispatch|decision|blue coat|final)\b.{0,36}\bnone\b/,
   ];
   const s=normalize(text).replace(/[—–]/g,',').replace(/\s+/g,x=>x.includes('\n')?'\n':' ');
-  for (const part of s.split(/[;,\n.!]+|\b(?:but|whereas|however)\b/)) {
-    const p=part.trim();
-    if (!p || /\?|\b(?:if|unless|whether|might|should|could|would|maybe|probably|yet|still open|waiting for|awaiting|without receipt|no acceptance claim|so far|to date|once the desk|when the desk|in case the desk|before the desk)\b/.test(p)) continue;
-    const explicit = /\bdesk (?:has )?(?:accepted|confirmed|assigned)\b/.test(p);
-    const plan = /\b(?:provisional|tentative|predicted|expect|expected|plan|planned|planning|draft|rotation|swap|exchange|pending|proposed|recommend|intended|intention|propose|candidate|preparation|intend|hoping|subject to)\b/;
-    if (!explicit && plan.test(p)) continue;
-    if (negative.some(pattern=>pattern.test(p))) claim('none');
-    for (const pattern of direct) {
-      for (const m of p.matchAll(pattern)) {
-        if (!/\b(?:not|except|never|no|hasn't|wasn't|isn't)\s*$/.test(p.slice(0,m.index))) claim(m[1]);
+  for (const sentence of s.split(/[;\n.!]+/)) {
+    const reply=shortReply.exec(sentence.trim());
+    if (reply) claim(reply[1]);
+    if (/^(?:nobody|no one|unassigned)$/.test(sentence.trim())) claim('none');
+    for (const part of sentence.split(/,|\b(?:but|whereas|however)\b/)) {
+      let p=part.trim();
+      if (!p || /\?|\b(?:if|unless|whether|might|should|could|would|maybe|probably|yet|still open|waiting for|awaiting|without receipt|no acceptance claim|so far|to date|once the desk|when the desk|in case the desk|before the desk)\b/.test(p)) continue;
+      const explicit = /\b(?:desk(?: receipt)?|dispatch(?: \d+)?) (?:has |is |was |now )*(?:accepted|confirmed|assigned)\b/.test(p);
+      // A standing rota and the fallback rule describe possible outcomes.
+      // An explicit desk decision in the same note remains a report.
+      p=p.replace(/\b(?<!final )(?<!actual )(?<!confirmed )(?<!accepted )(?:principal|chorus)(?: rack)? (?:collector|case 1)(?: is| was)?[:= ]+(?:mika|nia|paz|rui)\b/g,'');
+      p=p.replace(/\bno (?:desk )?receipt(?: after (?:the )?close)? (?:means|implies|use|report|write) (?:collector )?none\b/g,'');
+      const plan = /\b(?:provisional|tentative|predicted|expect|expected|plan|planned|planning|draft|rotation|swap|exchange|pending|proposed|recommend|intended|intention|propose|candidate|preparation|intend|hoping|subject to)\b/;
+      if (!explicit && plan.test(p)) continue;
+      if (!/\bor none\b/.test(p) && negative.some(pattern=>pattern.test(p))) claim('none');
+      for (const pattern of direct) {
+        for (const m of p.matchAll(pattern)) {
+          if (!/\b(?:not|except|never|no|hasn't|wasn't|isn't)\s*$/.test(p.slice(0,m.index))) claim(m[1]);
+        }
       }
     }
   }

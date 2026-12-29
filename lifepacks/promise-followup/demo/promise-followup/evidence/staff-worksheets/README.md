@@ -18,6 +18,8 @@ The Agent MCP test submitted an altered staff row, an unbalanced assignment and 
 
 ## Reproduction
 
+These checks used the [original paired pilot commit](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/db49fd92bb0fe1023d2c0260e70e6c6c3632f079/lifepacks/promise-followup). Use that version for the 72 input digests below. The subsequent [matcher correction](../pair-v0.2.0/README.md) changes one verifier file. It leaves the worksheet rules and data intact.
+
 Use Node 22.23.2 and the [package setup](../../../../README.md#run-the-checks) with [adapter ef938d7](https://github.com/lindicaphxag-tech/Personal-Agents-Last-Exam/tree/ef938d72ab449c725f0bee40ca016938a3c288c9/scripts/lifepack) and [runtime 43bb3f3](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/tree/43bb3f3ab2cf2c48863205ce97470c325d1ab6ca/runtime). Run these commands from the package root. The local runner uses the actual MCP services in temporary directories without a model. The [task file digests](task-files.json) cover the 72 inputs including the workspace, grader, reference and hint. The package manifest also covers the documentation, authoring tools and evidence, which can change independently of those inputs.
 
 ```bash

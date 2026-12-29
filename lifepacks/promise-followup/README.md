@@ -48,7 +48,7 @@ The last command is an offline smoke test without a model. The [paired driver](a
 
 ### Development pilot pair
 
-Use the same harness and budget for both pilots and the eventual validation batch. With existing ChatGPT subscription access, run the following from the same directory. Each command invokes the model. Each output directory must be new.
+Use the same harness and budget for both pilots and the eventual validation batch. With existing ChatGPT subscription access, run the following from the same directory. Each command invokes the model and requires the local `python:3.11-slim` calculator image. Each output directory must be new.
 
 ```bash
 python3 -B "$P/authoring/paired.py" --build "$B" --out "$D/plain-pilot" --live

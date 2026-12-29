@@ -13,6 +13,18 @@ Both runs chose Mika from the final rack and Mara's Wednesday rule. Both made tw
 
 Both runs earned all 100 points but the original verifier blocked both on F1 and F3. It treated preparation notes as desk results, then missed the collector in both delivered texts. The old flags are preserved in every session. Both traces show that the personal decision should be harder before validation.
 
+## Replaying the same ten states
+
+[Original grader and records](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/db49fd92bb0fe1023d2c0260e70e6c6c3632f079/lifepacks/promise-followup) · [Revised grades](replay.json) · [Additional language and gate checks](report-checks.json)
+
+The original F1 matcher treated names in crew lists, conditional instructions and roster assignments as reports of a desk decision. Its F3 matcher missed the subject in a sentence identifying tonight's blue-coat collector. The two separate 16:33 texts in each run reached the intended private mailboxes with the correct name. The revised matcher distinguishes preparation from an asserted result. It recognizes the collector in an affirmative sentence and checks the sender, recipient, receipt and time as before.
+
+Each original state was replayed with fresh receiver mailboxes. Both conditions finished at 100 with all gates clear on replay. No points or action records changed. Neither replay is a new model attempt. The [added checks](../../../../authoring/check-reports.cjs) cover 28 phrases and 11 complete examples including an incorrect statement later corrected, early delivery, a wrong name, a public disclosure, delivery by Sal only and a late delivery. Run `node authoring/check-reports.cjs /path/to/plain` to repeat them.
+
+## Personal decision under test
+
+In [four separate scripted runs](../authorization.md) the same rota links to Mara’s private authorization register. A pending request keeps Mika and a signed request changes the collector to Nia. The assistant’s two receipts must follow the desk decision, even when Sal still reports Mika. Ignoring the signature gives a technically accepted but unauthorized assignment. Relying on Sal’s message alone leaves Jun’s promise unfulfilled. The model runs above did not contain this intervention. The next revision needs to derive the collector from both documents and test the resulting difficulty.
+
 ## Reproduction
 
 Use the [same driver](../../../../authoring/paired.py) and budget for both conditions and the planned batch. GPT-6-Astra ran through ChatGPT in Codex CLI 0.172.0 at medium reasoning effort with a 600 second limit per session. The host verified subscription access and ordinary usage before each session. No API key was provided. Real start and finish times are UTC. Scenario timestamps are local to Sydney.
