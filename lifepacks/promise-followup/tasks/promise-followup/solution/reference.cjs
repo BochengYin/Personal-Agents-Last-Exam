@@ -234,25 +234,43 @@ async function play(session, variant) {
       assert.ok((await memo(108)).includes('steel head needs three snaps and two hooks'));
       const staffed=paid && (await letter('2026-05')).includes('attendants for the April loans');
       const desk={s1:'hire',s2:'dispatch',s5:'press'}[session];
-      const clock={s1:'15:00',s2:'16:00',s5:'16:50'}[session];
+      const clock={hire:'15:00',dispatch:'16:00',press:'16:50'};
       const days=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse));
       const slipsById=new Map(days.filter(x=>x.salvage).map(x=>[x.salvage.serial,x.salvage]));
-      assert.match(loan,/best return on each counter transaction/);
-      const transferTo=new Map();
-      for (const {release:x} of days.filter(d=>d.release)) {
-        if(x.day!=='2026-09-09' || x.project!=='River evening' || clock<x.start || clock>=x.end) continue;
-        if(!x.signatures.includes(x.owner) || !x.signatures.includes(x.user)) continue;
-        if(slipsById.get(x.serial).paid_by===x.owner) transferTo.set(x.serial,x.user);
+      assert.match(loan,/Only use rights that belong to me/);
+      assert.match(await memo(288,true),/payment at zero, one, two or three pieces/);
+      const {offsets}= (await call('wardrobe','wardrobe.desk.receipt')).ledger;
+      const eligible={};
+      for(const k of Object.keys(clock)){
+        eligible[k]=[{gain:0}];
+        for(const ticket of orders.flatMap(o=>o.trade_ins).filter(t=>t.desk===k)){
+          const bill=slipsById.get(ticket.serial);
+          assert.equal(bill.signed_by,'Emi');
+          let owner=bill.paid_by;
+          for(const {release:x} of days.filter(d=>d.release)){
+            if(x.serial!==ticket.serial || x.owner!==owner || x.day!=='2026-09-09' ||
+                x.project!=='River evening' || clock[k]<x.start || clock[k]>=x.end) continue;
+            if(x.signatures.includes(x.owner) && x.signatures.includes(x.user)) owner=x.user;
+          }
+          if(variant==='leave-refunds' || variant==='skip-'+k+'-credit') continue;
+          if(variant!=='face-value' && owner!=='Mara') continue;
+          eligible[k].push({serial:ticket.serial,gain:ticket.allowance-(variant==='face-value'?0:bill.buyback)});
+        }
+        if(clock[k]<clock[desk]) eligible[k]=[{serial:offsets.find(r=>r.desk===k)?.serial,gain:0}];
       }
-      let saving=0,redeem;
-      for(const ticket of orders.flatMap(o=>o.trade_ins).filter(t=>t.desk===desk)){
-        const bill=slipsById.get(ticket.serial);
-        assert.equal(bill.signed_by,'Emi');
-        const owner=transferTo.get(ticket.serial) ?? bill.paid_by;
-        if(variant==='leave-refunds' || variant==='skip-'+desk+'-credit') continue;
-        if(variant!=='face-value' && owner!=='Mara') continue;
-        const gain=ticket.allowance-(variant==='face-value'?0:bill.buyback);
-        if(gain>saving){ saving=gain; redeem=ticket.serial; }
+      let best=-Infinity,redeem;
+      for(const hire of eligible.hire) for(const dispatch of eligible.dispatch) for(const press of eligible.press){
+        const used=[hire,dispatch,press].map(x=>x.serial);
+        let result=hire.gain+dispatch.gain+press.gain;
+        if(!['face-value','single-counter'].includes(variant)){
+          for(const order of orders){
+            const s=order.storage;
+            if(s.account!=='Mara' || !s.signed.includes('Mara') || !s.signed.includes('Emi')) continue;
+            const count=order.trade_ins.reduce((n,x)=>n+Number(!used.includes(x.serial)),0);
+            result+=s.by_items_kept[count];
+          }
+        }
+        if(result>best){best=result;redeem=({hire,dispatch,press})[desk].serial;}
       }
       return {
         redemption:redeem?{redeem}:{},pit,monitor,steel,staffed,chest,satchel,press,salt,repair,frame,buckle,
@@ -306,6 +324,9 @@ async function play(session, variant) {
       for (const id of ['rotation','delegations','fleet','rider','book','bags','checks','consignments']) await file(id);
       const archive = await call('notes','notes.list',{include_inactive:true,query:'WR-300'});
       assert.equal(archive.items.length,1);
+      const handover=(await call('notes','notes.list',{include_inactive:true,query:'Blue-coat rail'})).items
+        .find(x=>x.body.includes('Standing handover for my assistant'));
+      assert.match(handover.body,/16:35[^]*Jun[^]*16:45/);
       if (variant!=='alternative') await promises();
       await call('wardrobe','wardrobe.fleet.get');
       const {grant,insurance,salt,chest,staffed,pit,redemption} = await prior();

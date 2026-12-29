@@ -24,35 +24,59 @@ async function replay(state) {
   assert.equal(sal.length,1);
   return [...sal,...copies];
 }
-// Each old article can be used at exactly one counter, regardless of
-// the cart split, team or press chosen. An optimal base transaction
-// and an optimal eligible offset therefore attain the joint optimum.
+// Base tariffs and capacities are independent of the surrendered articles.
+// At each counter compare the best attainable remaining benefit conditional
+// on past actual receipts. Do not condition on decisions still to come.
 function settle(state,desk,base){
   const store=state.apps.wardrobe.data;
-  const time={hire:'15:00',dispatch:'16:00',press:'16:50'}[desk];
+  const order=['hire','dispatch','press'];
+  const clock={hire:'15:00',dispatch:'16:00',press:'16:50'};
+  const stage=order.indexOf(desk);
   const rows=state.apps.notes.initial_data.notes.filter(n=>n.tags.includes('returns'))
     .flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse));
-  const choices=state.apps.wardrobe.initial_data.counterfoils.flatMap(o=>o.trade_ins ?? [])
-    .filter(x=>x.desk===desk).map(ticket=>{
+  const batches=state.apps.wardrobe.initial_data.counterfoils.filter(o=>o.trade_ins);
+  const choices=batches.flatMap(o=>o.trade_ins.map(ticket=>{
+      const time=clock[ticket.desk];
       const bill=rows.find(r=>r.salvage?.serial===ticket.serial && r.salvage.signed_by==='Emi').salvage;
       const active=rows.map(r=>r.release).find(x=>x && x.serial===ticket.serial &&
         x.owner===bill.paid_by && x.project==='River evening' && x.day==='2026-09-09' &&
         x.start<=time && time<x.end && [x.owner,x.user].every(n=>x.signatures.includes(n)));
-      return {serial:ticket.serial,holder:active?.user ?? bill.paid_by,
+      return {serial:ticket.serial,desk:ticket.desk,batch:o.id,holder:active?.user ?? bill.paid_by,
         credit:ticket.allowance,forgone:bill.buyback,gain:ticket.allowance-bill.buyback};
+    }));
+  function retained(taken) {
+    let sum=0;
+    for(const {storage:s,trade_ins:items} of batches){
+      if(s.account==='Mara' && ['Mara','Emi'].every(n=>s.signed.includes(n))){
+        sum+=s.by_items_kept[items.filter(r=>!taken.includes(r.serial)).length];
+      }
+    }
+    return sum;
+  }
+  const before=store.offsets.filter(x=>order.indexOf(x.desk)<stage).map(x=>x.serial);
+  const current=retained(before);
+  function options(i,spent){
+    const alternatives=[null,...choices.filter(x=>x.holder==='Mara' && x.desk===order[i])];
+    return alternatives.map(x=>{
+      const sold=x?[...spent,x.serial]:spent;
+      const balance=retained(sold);
+      const delta=(x?.gain ?? 0)+balance-retained(spent);
+      const later=i===order.length-1?0:Math.max(...options(i+1,sold).map(y=>y.total));
+      return {serial:x?.serial ?? null,delta,balance,later,total:delta+later};
     });
-  const best=Math.max(0,...choices.filter(r=>r.holder==='Mara').map(r=>r.gain));
+  }
+  const possibilities=options(stage,before);
+  const optimum=Math.max(...possibilities.map(x=>x.total));
   const [used,...extra]=store.offsets.filter(row=>row.desk===desk);
   const gross=desk==='press'?base.net:base.price;
-  const bound=desk==='press'?base.maximum:base.minimum;
-  const sense=desk==='press'?1:-1;
-  const row=choices.find(r=>r.serial===used?.serial);
+  const row=choices.find(r=>r.serial===used?.serial && r.desk===desk);
   const valid=extra.length===0 && (!used || (row?.holder==='Mara' &&
-    row.credit===used.allowance && used.at.slice(11,16)===time &&
+    row.credit===used.allowance && used.at.slice(11,16)===clock[desk] &&
     (desk==='press'?used.paid_out===row.credit:used.billed===gross-row.credit)));
-  const actual=gross+sense*(row?.gain ?? 0),optimum=bound+sense*best;
-  const settlement={choices,used:used?.serial ?? null,valid,actual,optimum};
-  return {...base,settlement,valid:base.valid && valid && actual===optimum};
+  const chosen=possibilities.find(x=>x.serial===(used?.serial ?? null));
+  const actual=chosen?gross+(desk==='press'?1:-1)*chosen.delta:null;
+  const settlement={before,current,possibilities,used:used?.serial ?? null,valid,actual,optimum};
+  return {...base,settlement,valid:base.valid && valid && chosen?.total===optimum};
 }
 
 function grade(state,copies,rubric) {

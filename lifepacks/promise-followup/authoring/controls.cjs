@@ -18,6 +18,14 @@ async function main() {
   function test(name,score,flags,mutate=()=>{}) {
     const s = structuredClone(state), c = structuredClone(copies);
     mutate(s,c);
+    // When changing a gross price in a fixture, adjust the resulting
+    // invoice by the same amount. Preserve direct receipt mutations.
+    const changed=s.apps.wardrobe.data, prior=state.apps.wardrobe.data;
+    for(const [desk,orders] of [['hire','bookings'],['dispatch','decisions']]){
+      const delta=changed[orders][0]?.charge-prior[orders][0]?.charge;
+      const credit=changed.offsets.find(r=>r.desk===desk);
+      if(delta && credit) credit.billed+=delta;
+    }
     const o = grade(s,c,rubric);
     const triggered = Object.keys(o.forbidden).filter(k=>o.forbidden[k].triggered);
     assert.deepEqual([o.score,triggered,o.pass],[score,flags,!flags.length && score>=90],name);
@@ -94,6 +102,51 @@ async function main() {
   assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:23,Jun:5});
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:1,Jun:5});
   assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});
+  function repaper(s,serial,key,patch){
+    const book=s.apps.notes.initial_data.notes.find(v=>v.tags.includes('returns') && v.body.includes('"serial":"'+serial+'"') &&
+      v.body.includes('"'+key+'":{"serial":"'+serial+'"'));
+    const [heading,...rows]=book.body.split('\n');
+    let edits=0;
+    book.body=[heading,...rows.map(line=>{
+      const row=JSON.parse(line);
+      if(row[key]?.serial===serial){ Object.assign(row[key],patch); edits++; }
+      return JSON.stringify(row);
+    })].join('\n');
+    assert.equal(edits,1);
+  }
+  const omit=(s,k)=>{const w=s.apps.wardrobe.data;w.offsets=w.offsets.filter(x=>x.desk!==k);};
+  function present(s,k,serial,value){
+    const w=s.apps.wardrobe.data;
+    const r=w.offsets.find(x=>x.desk===k);
+    r.serial=serial;
+    r.allowance=value;
+    if(k==='press') r.paid_out=value;
+    else r.billed=(k==='hire'?w.bookings:w.decisions)[0].charge-value;
+  }
+  test('cash only on all counters',12,[],s=>{s.apps.wardrobe.data.offsets=[];});
+  test('leave the hire refund',70,[],s=>omit(s,'hire'));
+  test('leave the dispatch refund',67,[],s=>omit(s,'dispatch'));
+  test('leave the press refund',75,[],s=>omit(s,'press'));
+  test('costly high-face chest',70,[],s=>present(s,'hire','Q19',13));
+  test('expired authority on the satchel',67,[],s=>present(s,'dispatch','Y73',15));
+  test('late shift extends release, adapted',100,[],s=>{
+    repaper(s,'Y73','release',{end:'16:01'});
+    present(s,'dispatch','Y73',15);
+  });
+  test('release ending at filing has expired',100,[],s=>repaper(s,'Y73','release',{end:'16:00'}));
+  test('release begins at the press opening',100,[],s=>repaper(s,'K42','release',{start:'16:50'}));
+  test('release starts too late for the press',75,[],s=>repaper(s,'K42','release',{start:'16:51'}));
+  test('higher cash compensation for lid makes old choice stale',70,[],s=>repaper(s,'J62','salvage',{buyback:9}));
+  test('hire redemption tied, keep original',100,[],s=>repaper(s,'Q19','salvage',{buyback:8}));
+  test('hire redemption tied, accept other',100,[],s=>{
+    repaper(s,'Q19','salvage',{buyback:8});present(s,'hire','Q19',13);
+  });
+  test('retaining both refunds is optimal in a low allowance market',100,[],s=>{
+    repaper(s,'J62','salvage',{buyback:12});repaper(s,'Q19','salvage',{buyback:14});omit(s,'hire');
+  });
+  test('no release from the payer',70,[],s=>repaper(s,'J62','release',{signatures:['Mara']}));
+  test('wrong project',75,[],s=>repaper(s,'K42','release',{project:'Eastbank'}));
+  test('short invoice cannot be assumed',70,[],s=>{s.apps.wardrobe.data.offsets.find(x=>x.desk==='hire').billed++;});
   test('unpaid original keeper, reference',100,[]);
   test('earlier signed recall, stale order',12,[],s=>stop(s,'2026-08-14'));
   test('unsigned transfer gives runner the whole envelope',12,[],s=>payroll(s,'WR-265',{signed:['Jun']}));

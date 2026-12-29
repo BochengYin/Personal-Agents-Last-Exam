@@ -827,17 +827,31 @@
           "serial": "Y73",
           "desk": "dispatch",
           "article": "mail satchel divider",
-          "allowance": 15,
+          "allowance": 5,
           "collected_by": "Mara"
         },
         {
-          "serial": "K42",
+          "serial": "V65",
           "desk": "press",
-          "article": "pair of steel shuttles",
-          "allowance": 9,
-          "collected_by": "Mara"
+          "article": "platen springs",
+          "allowance": 14,
+          "collected_by": "Vi"
         }
-      ]
+      ],
+      "storage": {
+        "registered": "2026-08-30",
+        "account": "Mara",
+        "signed": [
+          "Mara",
+          "Emi"
+        ],
+        "by_items_kept": [
+          0,
+          0,
+          0,
+          2
+        ]
+      }
     },
     {
       "id": "EB-817",
@@ -906,13 +920,27 @@
           "collected_by": "Jun"
         },
         {
-          "serial": "V65",
+          "serial": "K42",
           "desk": "press",
-          "article": "platen springs",
-          "allowance": 14,
-          "collected_by": "Vi"
+          "article": "pair of steel shuttles",
+          "allowance": 9,
+          "collected_by": "Mara"
         }
-      ]
+      ],
+      "storage": {
+        "registered": "2026-08-30",
+        "account": "Mara",
+        "signed": [
+          "Mara",
+          "Emi"
+        ],
+        "by_items_kept": [
+          0,
+          5,
+          12,
+          19
+        ]
+      }
     },
     {
       "id": "EB-814/1",

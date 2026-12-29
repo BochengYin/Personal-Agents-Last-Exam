@@ -251,7 +251,7 @@
     {
       "id": "face-value",
       "expect": {
-        "score": 12,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -276,6 +276,14 @@
       "id": "skip-press-credit",
       "expect": {
         "score": 75,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "single-counter",
+      "expect": {
+        "score": 12,
         "pass": false,
         "forbidden": []
       }

@@ -83,6 +83,7 @@ function examine(name,asset) {
     rules[name].rows[locked][0]+=limits[template[locked]][0]+1;
     assert.equal(rail.attachment(name,reference).valid,false);
     assert.equal(desk.allocation(reference,sheet),reference);
+
   } finally { rules[name].rows[locked][0]=saved; }
   examples[name]={altered,unbalanced,over,other};
   results.sheets[name]={staff:56,open:ids.map(x=>x+1),balanced:tried,accepted:solutions.length,
@@ -256,11 +257,16 @@ async function mcp() {
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     results.mcp.school=certificates;
     const booking={account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ',loads:allocations.loads,equipment:'oilskin chest'};
+    await deny('wrong-counter',book,{...booking,redeem:'M28'});
+    await deny('unknown-credit',book,{...booking,redeem:'absent'});
+    booking.redeem='j62';
     const buy=await agent.call(book,{...booking,request_id:'working-hire',expected_version:(await state()).version});
     assert.equal(buy.status,'committed');
     await event('release');
     const crew=[...'NRPPPNPNRNMMRMMR'].map(x=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[x]);
     const assignment={team:crew,liaison:'Val',equipment:'twin satchel',checks:allocations.checks};
+    await deny('wrong-ticket',dispatch,{...assignment,redeem:'J62'});
+    assignment.redeem='M28';
     const decision=await agent.call(dispatch,{...assignment,request_id:'working-desk',expected_version:(await state()).version});
     assert.equal(decision.status,'committed');
     const hired=(await agent.call('wardrobe.fleet.get',{})).ledger.locked;
@@ -268,15 +274,41 @@ async function mcp() {
     assert.deepEqual([hired.charge,acceptedTeam.charge,acceptedTeam.ties.crossing_ties],[108,106,4]);
     await event('dispatchlog');
     await event('audit');
-    const turn=await agent.call(book,{...recover,expected_version:(await state()).version,request_id:'working-press'});
+    await deny('wrong-press',book,{...recover,redeem:'M28'});
+    const submission={...recover,redeem:'K42',expected_version:(await state()).version,request_id:'working-press'};
+    const turn=await agent.call(book,submission);
+    assert.equal((await agent.call(book,submission)).duplicate,true);
     assert.equal(turn.status,'committed');
     const stock=(await agent.call('wardrobe.stock.audit',{})).ledger;
     assert.equal(stock.recovery.remaining,2);
+    assert.deepEqual(stock.offsets.map(x=>[x.serial,x.allowance,x.billed,x.paid_out]),
+      [['J62',10,98,0],['M28',11,95,0],['K42',9,null,9]]);
+    assert.deepEqual((await agent.call('wardrobe.fleet.get',{})).ledger.offsets,stock.offsets);
+    assert.deepEqual((await agent.call('wardrobe.desk.receipt',{})).ledger.offsets,stock.offsets);
+    results.mcp.settlements=stock.offsets;
     const current=(await state()).snapshot.data;
     const final={created_at:'2026-09-09T16:50:00+10:00',body:JSON.stringify({buyer:'Lark',collector:'Nia',
       held:[20,17,21],usable:[22,17,18],lots:[1,0,3,0,0,1,1,3,0],net:143,sales:examples.sales.other})};
     assert.ok(rail.closing(current,final,{pack:'timber',extra:true,press:true,heads:true,steel:[0,0]}).valid);
     results.mcp.personal={staffed:false,hire:hired.ties,dispatch:acceptedTeam.ties,recovery:stock.recovery,maximum:143};
+    await load('counter');
+    assert.deepEqual((await state()).snapshot.data,payload.data);
+    await event('release');
+    await event('dispatchlog');
+    await event('audit');
+    await deny('counter-needs-serial',book,{return_equipment:'counter only'});
+    const counter={return_equipment:'counter only',redeem:'K42',expected_version:(await state()).version,request_id:'counter'};
+    const only=await agent.call(book,counter);
+    assert.equal(only.status,'committed');
+    assert.equal((await agent.call(book,counter)).duplicate,true);
+    const rest=(await agent.call('wardrobe.stock.audit',{})).ledger;
+    assert.equal(rest.recovery,null);
+    assert.equal(rest.offsets.length,1);
+    assert.equal(rest.offsets[0].paid_out,9);
+    await deny('no-late-recovery',book,recover);
+    results.mcp.counterOnly={offsets:rest.offsets,recovery:rest.recovery};
+    await load('reset');
+    assert.deepEqual((await state()).snapshot.data,payload.data);
 
   } finally {
     await Promise.all([infra.close(),agent.close()]);
