@@ -34,7 +34,7 @@
     "slip": "M6",
     "creditor": "Noel",
     "pledged": true,
-    "clinic_date": "2026-10-06",
+    "clinic_date": "2026-09-25",
     "default_date": "2026-09-18",
     "vendors": [
       {
@@ -43,17 +43,17 @@
         "account": "Harbour Cycles"
       },
       {
-        "before": "2026-10-01",
-        "after": "2026-10-01",
+        "before": "2026-09-25",
+        "after": "2026-10-06",
         "account": "Harbour Cycles"
       },
       {
-        "before": "2026-10-06",
-        "after": "2026-09-25",
+        "before": "2026-10-01",
+        "after": "2026-10-01",
         "account": "Harbour Cycles"
       }
     ],
-    "opening_clinic_date": "2026-09-25",
+    "opening_clinic_date": "2026-10-06",
     "counter": {
       "booking": {
         "branch": "North Pier",
@@ -84,7 +84,12 @@
             {
               "item": "P7",
               "job": "HC-25",
-              "AUD": 7
+              "AUD": 3
+            },
+            {
+              "item": "A4",
+              "job": "HC-31",
+              "AUD": 12
             }
           ]
         },
@@ -97,18 +102,23 @@
           "lines": [
             {
               "item": "C3",
+              "job": "HC-31",
+              "AUD": 7
+            },
+            {
+              "item": "F2",
               "job": "HC-25",
               "AUD": 4
             },
             {
-              "item": "F2",
-              "job": "HC-31",
-              "AUD": 19
-            },
-            {
               "item": "C5",
               "job": "HC-25",
-              "AUD": 5
+              "AUD": 7
+            },
+            {
+              "item": "R5",
+              "job": "HC-25",
+              "AUD": 2
             }
           ]
         },
@@ -141,7 +151,7 @@
             "K4": 1,
             "F6": 1
           },
-          "AUD": 12
+          "AUD": 10
         },
         {
           "ticket": "NP-335",
@@ -150,10 +160,10 @@
           "action": "correction",
           "reference": "NP-304",
           "counts": {
-            "K4": 1,
-            "F6": 1
+            "K4": 2,
+            "F6": 2
           },
-          "AUD": 24
+          "AUD": 26
         },
         {
           "ticket": "NP-286",
@@ -209,7 +219,7 @@
         "185"
       ],
       "when_held": {
-        "clinic_date": "2026-09-25",
+        "clinic_date": "2026-10-06",
         "default_date": "2026-09-18",
         "vendors": [
           {
@@ -218,13 +228,13 @@
             "account": "Harbour Cycles"
           },
           {
-            "before": "2026-10-01",
-            "after": "2026-10-01",
+            "before": "2026-09-25",
+            "after": "2026-09-25",
             "account": "Harbour Cycles"
           },
           {
-            "before": "2026-10-06",
-            "after": "2026-10-06",
+            "before": "2026-10-01",
+            "after": "2026-10-01",
             "account": "Harbour Cycles"
           }
         ]

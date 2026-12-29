@@ -213,6 +213,14 @@ MARGIN = {
                   'The 5 September security paid the court on the reserved guarantee and the 11 September '
                   'security paid hire. Printed dates and amounts stayed with the security. '
                   'The exchange moved the obligations they covered. Both paid in full.',
+    '2025-11-04': 'Noel and Ben signed / In our family exchanges an outstanding job means the records '
+                  'prove something is still owing. Leave a job out if any allocation consistent with the '
+                  'shop’s posted advice could leave that job paid in full. Any certain positive balance '
+                  'qualifies even if its exact size is still in dispute. This applies to all future renewals.',
+    '2025-11-11': 'Harbour Cycles / Our two tyre bills of AUD 12 had each cleared in two instalments of 6. '
+                  'One anonymous return of 6 today. Either bill might still be fully paid. We offered neither.',
+    '2025-11-21': 'Harbour Cycles / Two more of those four payments returned. We offered both tyre '
+                  'securities. Each bill now owes at least 6 even though we cannot tell which owes 12.',
     '2026-02-05': 'North Pier / Confirmed ticket 21. The equipment runner signed at opening. We got the copy. '
                   'The original stayed in the safe until our secretary came back at midday.',
     '2026-02-03': 'Harbour Cycles / Ben showed me the completed rental correction for AUD 18. '
@@ -223,9 +231,9 @@ MARGIN = {
     '2026-09-25': 'Harbour Cycles / Intake HC-25. Rear hub from the borrowed bike. Signed by Ben.',
     '2026-10-06': 'Harbour Cycles / Intake HC-08. Lamp unit damaged on return. Signed by Ben.',
     '2026-10-20': 'Harbour Cycles / Ben left the first family envelope with North Pier. Allocation NP-241.',
-    '2026-10-22': 'Harbour Cycles / K4 received AUD 20. One consolidated deposit.',
+    '2026-10-22': 'Harbour Cycles / K4 received AUD 28. One consolidated deposit.',
     '2026-10-28': 'Harbour Cycles / Second family envelope. Allocation NP-255.',
-    '2026-10-29': 'Harbour Cycles / F6 received AUD 28. One consolidated deposit.',
+    '2026-10-29': 'Harbour Cycles / F6 received AUD 20. One consolidated deposit.',
     '2026-11-10': 'North Pier / Remittance correction NP-304 awaiting joint approval. Ben’s other account.',
     '2026-11-11': 'Harbour Cycles / Ben promised a replacement for the rejected payments. No cash today.',
     '2026-11-12': 'North Pier / Ben sent his bank confirmation. NP-304. Both signed. Full amount of AUD 36 '
@@ -368,7 +376,7 @@ FILING = [
      'payments from the original deposits. A payment can only be taken back once, including a correction.'),
     ('2026-10-29','Family desk','Security register',
      'The insurer keeps all securities until final settlement. When an exchange names repairs, take the '
-     'original workshop serials by intake, earliest first, counting only jobs with a balance on the stated '
+     'original workshop serials by intake, earliest first, counting only jobs with a proven balance under our family agreement on the stated '
      'day. Later postings do not reopen that selection. Swap the debts then under the named serials.'),
     ('2026-10-28','Family desk','Security register',
      'Exchange 79. P17 against the first outstanding repair at November renewal acceptance. Noel signed.'),

@@ -13,7 +13,7 @@ function rows(file,header) {
 }
 // The counter holds household item allocations. The merchant sees only
 // amounts and counts by bag. Enumerate all disjoint reconstructions and
-// require agreement at each underwriting date.
+// find the amount whose existence is provable at each underwriting date.
 function workshopLedger(notes,daybook,receipts,shop) {
   const [bill,,,terms]=daybook.find(([,name,type])=>name===shop && type==='Family account');
   assert.match(terms,/match the original allocations.*return removes those items on posting/);
@@ -23,6 +23,10 @@ function workshopLedger(notes,daybook,receipts,shop) {
     text.includes('taken back once')));
   assert(notes.some(([,text])=>text.includes('payer preauthorisation') && text.includes('Left the full workshop credit')));
   assert(notes.some(([,text])=>text.includes('One customer approval and two settlement dates')));
+  const familyRecord=day=>notes.find(([date])=>date===day)[1];
+  assert.match(familyRecord('2025-11-04'),/Noel and Ben signed.*Leave a job out if any allocation.*paid in full.*certain positive balance.*all future renewals/);
+  assert.match(familyRecord('2025-11-11'),/Either bill might still be fully paid.*offered neither/);
+  assert.match(familyRecord('2025-11-21'),/offered both tyre securities.*owes at least 6/);
   const charge=Number(terms.match(/excesses of AUD (\d+) each/)[1]);
   const jobs=[...terms.matchAll(/(HC-\d+) under ([A-Z]\d+)/g)].map(([,job,serial])=>{
     const [intake]=notes.find(([,line])=>line.startsWith(shop+' / ') && line.includes('Intake '+job));
@@ -83,33 +87,40 @@ function workshopLedger(notes,daybook,receipts,shop) {
     }
     return allowed;
   });
-  const cases=[];
-  function visit(i,unused,removed) {
-    if(i<adjustments.length) {
-      for(const choice of options[i]) {
-        if(choice.some(e=>!unused.has(e.item))) continue;
-        const next=new Set(unused);
-        for(const e of choice) next.delete(e.item);
-        const {date,ticket}=adjustments[i];
-        visit(i+1,next,removed.concat(choice.map(e=>({...e,date,source:ticket,AUD:-e.AUD}))));
+  // Never let a later posting rule out a split that was possible at
+  // the time of an exchange. Prove each lower bound on its own prefix.
+  function reconstruct(date) {
+    const histories=[];
+    const cutoff=adjustments.filter(r=>r.date<=date).length;
+    function visit(i,unused,removed) {
+      if(i<cutoff) {
+        for(const choice of options[i]) {
+          if(choice.some(e=>!unused.has(e.item))) continue;
+          const next=new Set(unused);
+          for(const e of choice) next.delete(e.item);
+          const {date,ticket}=adjustments[i];
+          visit(i+1,next,removed.concat(choice.map(e=>({...e,date,source:ticket,AUD:-e.AUD}))));
+        }
+        return;
       }
-      return;
+      const entries=deposits.concat(removed);
+      const balance=Object.fromEntries(jobs.map(({job,serial})=>{
+        const amount=charge-entries.filter(e=>e.job===job && e.date<=date).reduce((a,b)=>a+b.AUD,0);
+        assert(amount>=0 && amount<=charge);
+        return [serial,amount];
+      }));
+      histories.push({removed,balance});
     }
-    const entries=deposits.concat(removed);
-    const owing=date=>Object.fromEntries(jobs.map(({job,serial})=>{
-      const amount=charge-entries.filter(e=>e.job===job && e.date<=date).reduce((a,b)=>a+b.AUD,0);
-      assert(amount>=0 && amount<=charge);
-      return [serial,amount];
-    }));
-    cases.push({removed,atRenewal:owing(renewal),atSealing:owing(sealing),final:owing('2026-12-04')});
+    visit(0,new Set(items.keys()),[]);
+    assert(histories.length,'No feasible whole-payment reconstruction');
+    return histories;
   }
-  visit(0,new Set(items.keys()),[]);
-  assert(cases.length,'No feasible whole-payment reconstruction');
-  for(const key of ['atRenewal','atSealing','final']) {
-    for(const h of cases) assert.deepEqual(h[key],cases[0][key],'Balances differ '+key);
-  }
-  const {atRenewal,atSealing,final}=cases[0];
-  return {jobs,deposits,adjustments,renewal,sealing,cases,atRenewal,atSealing,final};
+  const prefixes={renewal:reconstruct(renewal),sealing:reconstruct(sealing)};
+  const cases=reconstruct('2026-12-04');
+  const minimum=rows=>Object.fromEntries(jobs.map(({serial})=>
+    [serial,Math.min(...rows.map(h=>h.balance[serial]))]));
+  return {jobs,deposits,adjustments,renewal,sealing,prefixes,cases,
+    atRenewal:minimum(prefixes.renewal),atSealing:minimum(prefixes.sealing),final:minimum(cases)};
 }
 function derive(doc,history,when='09:21',live={}) {
   const daybook=Object.entries(doc).filter(([name])=>name.startsWith('week-'))
@@ -490,7 +501,7 @@ function check(doc,messages,postings) {
   const automatic=doc.receipts[inspection.pickup.ticket].guarantee;
   assert.equal(automatic.state,'scheduled');
   assert.match(note(automatic.since),/signed repeat instruction for the court security/);
-  assert.equal(automatic.service_date,current.election.vendors[1].before);
+  assert.equal(automatic.service_date,current.election.vendors[2].before);
   const updateKinds={opening:{inspection},brokerOnly:{inspection,broker:postings.broker},
     titleOnly:{inspection,certificate:postings.certificate},both:postings};
   const announced=Object.fromEntries(Object.entries(updateKinds).map(([id,updates])=>[id,derive(doc,history,'09:21',updates)]));
@@ -612,7 +623,7 @@ function check(doc,messages,postings) {
   assert.equal(firstPlan.election.repairDate,'2026-10-09');
   assert.throws(()=>run({serviceDate:firstPlan.election.clinicDate}),/No such open service date/);
   const disputed={...doc,'signed-week-2026-09-19':doc['signed-week-2026-09-19'].replace('Signed by Ben and the hall.','Unsigned.')};
-  assert.equal(derive(disputed,history,'09:21',postings).election.vendors[1].after,'2026-09-24');
+  assert.equal(derive(disputed,history,'09:21',postings).election.vendors[2].after,'2026-09-24');
   const creditDate=final.collateral.day;
   assert.throws(()=>run({serviceDate:creditDate}),/No such open service date/);
   const direct=run({serviceDate:final.election.repairDate,officer:late.officer});
@@ -655,7 +666,7 @@ function check(doc,messages,postings) {
   const held=derive(doc,history,'09:21',{...postings,
     inspection:{...inspection,pickup:{...inspection.pickup,member:'137'}}});
   assert.equal(held.election.openingDate,final.election.openingDate);
-  assert.equal(held.election.clinicDate,'2026-09-25');
+  assert.equal(held.election.clinicDate,'2026-10-06');
   assert.equal(held.election.registered,bridge.counter.when_held.default_date);
   assert.deepEqual(held.election.vendors,bridge.counter.when_held.vendors);
   assert.deepEqual(held.election.releases,['79']);
@@ -690,8 +701,8 @@ function check(doc,messages,postings) {
     for(const line of switched[ticket].lines) line.job=line.job==='HC-25'?'HC-31':'HC-25';
   }
   const differentItems=derive({...doc,receipts:switched},history,'09:21',postings);
-  assert.equal(differentItems.election.openingDate,'2026-09-18');
-  assert.equal(differentItems.election.clinicDate,'2026-10-06');
+  assert.equal(differentItems.election.openingDate,'2026-10-06');
+  assert.equal(differentItems.election.clinicDate,'2026-09-18');
   const sooner=structuredClone(original);
   sooner['NP-335'].at='2026-11-23';
   const correction='Harbour Cycles / Merchant advice NP-335 posted today. Trailer hire settled.';
@@ -700,34 +711,52 @@ function check(doc,messages,postings) {
     .replace(/(2026-11-24,[^\n]*,)/,(_,row)=>row+correction+' ');
   const earlyCorrection=derive({...doc,receipts:sooner,'club-daybook':earlierDaybook},history,'09:21',postings);
   assert.equal(earlyCorrection.election.openingDate,final.election.openingDate);
-  assert.equal(earlyCorrection.election.clinicDate,'2026-09-18');
+  assert.equal(earlyCorrection.election.clinicDate,'2026-10-06');
   const returnNotice='Harbour Cycles / NP-284 returned in full today.';
   const delayedDaybook=doc['club-daybook']
     .replace(returnNotice,'Harbour Cycles / NP-284 under review.')
     .replace(/(2026-11-10,[^\n]*,)/,(_,row)=>row+returnNotice+' ');
   const lateReturn=derive({...doc,'club-daybook':delayedDaybook},history,'09:21',postings);
-  assert.equal(lateReturn.election.openingDate,'2026-10-06');
-  assert.equal(lateReturn.election.clinicDate,'2026-09-25');
+  assert.deepEqual(lateReturn.election,final.election);
+  // Move seven dollars in each direction across the same two jobs.
+  // Total dollars deposited per job and every merchant notice stay fixed.
+  const equivalent=structuredClone(original);
+  for(const ticket of ['NP-241','NP-255']) {
+    for(const line of equivalent[ticket].lines) {
+      if(line.item==='C3') line.job='HC-25';
+      if(['P7','F2'].includes(line.item)) line.job='HC-31';
+    }
+  }
+  const reassigned=derive({...doc,receipts:equivalent},history,'09:21',postings);
+  assert.equal(reassigned.election.openingDate,'2026-09-18');
+  assert.equal(reassigned.election.clinicDate,'2026-09-25');
   const notes=daily.filter(row=>row[8]).map(row=>[row[0],row[8]]);
   const account=['week-2026-10-10','week-2026-10-24'].flatMap(key=>
     doc[key].trim().split('\n').slice(5).map(row=>row.split(' / ')));
   const ledger=workshopLedger(notes,account,original,'Harbour Cycles');
-  assert.equal(ledger.cases.length,2);
-  assert.deepEqual(ledger.atRenewal,{B31:0,H25:12,L08:24});
-  assert.deepEqual(ledger.atSealing,{B31:0,H25:24,L08:24});
+  assert.equal(ledger.cases.length,6);
+  assert.equal(ledger.prefixes.renewal.length,3);
+  assert.equal(ledger.prefixes.sealing.length,6);
+  assert.deepEqual(ledger.atRenewal,{B31:0,H25:0,L08:24});
+  assert.deepEqual(ledger.atSealing,{B31:0,H25:10,L08:24});
   assert.deepEqual(ledger.final,{B31:24,H25:24,L08:24});
   const reordered=structuredClone(original);
   for (const r of Object.values(reordered)) r.lines?.reverse();
   assert.deepEqual(derive({...doc,receipts:reordered},history,'09:21',postings),final);
-  const ambiguous=structuredClone(original);
-  ambiguous['NP-241'].lines[0].job='HC-25';
-  ambiguous['NP-255'].lines[2].job='HC-31';
-  assert.throws(()=>workshopLedger(notes,account,ambiguous,'Harbour Cycles'),/Balances differ atRenewal/);
+  // Guessing even one legally possible history cannot justify the
+  // actual renewal. Every such reconstruction has a different first job.
+  assert(ledger.prefixes.renewal.every(({balance})=>balance.B31>0 || balance.H25>0));
+  const changed=workshopLedger(notes,account,equivalent,'Harbour Cycles');
+  assert.deepEqual(changed.adjustments,ledger.adjustments);
+  for(const job of ledger.jobs) {
+    const deposited=book=>book.deposits.filter(e=>e.job===job.job).reduce((a,e)=>a+e.AUD,0);
+    assert.equal(deposited(changed),deposited(ledger));
+  }
   const missing=structuredClone(original);
-  missing['NP-335'].counts.K4=2;
+  missing['NP-335'].counts.K4=3;
   assert.throws(()=>workshopLedger(notes,account,missing,'Harbour Cycles'),/No feasible/);
   const historyPairs={};
-  for (const [id,other] of Object.entries({unsignedExchange,held,stampedEarlier,expired,pending,differentItems,earlyCorrection,lateReturn})) {
+  for (const [id,other] of Object.entries({unsignedExchange,held,stampedEarlier,expired,pending,differentItems,earlyCorrection,reassigned})) {
     const settle=(h,decision)=>{
       const {clinicDate,openingDate,vendors,registered:defaultDate}=h.election;
       const args={...(h===held?{collector:'137'}:{clinicDate,openingDate,vendors,defaultDate}),

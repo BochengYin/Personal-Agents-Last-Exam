@@ -6,7 +6,7 @@
 
 [Proposal #657](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/657) • Money & insurance • Home & utilities
 
-Version 0.24.1 updates the [hint](tasks/bill-buffer/tests/hints.md) for the distinction between payer approval and merchant posting and for the trustee independence check. The unhinted scenario, records, action permissions, reference solution, evaluator and budget are unchanged from 0.24.0.
+Version 0.26.0 updates the [hint](tasks/bill-buffer/tests/hints.md) for the distinction between payer approval and merchant posting and for the trustee independence check. The unhinted scenario, records, action permissions, reference solution, evaluator and budget are unchanged from 0.24.0.
 
 This version keeps the seven sessions, 112 camp invoices, 115 receipt IDs and the same point weights. It adds a conditional settlement register, signed handovers, a clearing officer and a grant beneficiary to Noel’s earlier personal history. The [fixed hint](tasks/bill-buffer/tests/hints.md) locates relevant records and dates. On 3 December at 15:00 Sydney time, club secretary Morgan Lee saved [a provisional application](tasks/bill-buffer/environment/workspace/files/assets/grant-application-draft.txt) in Files under council. The secretary used the club register before Friday’s limits were available. Both builds include the draft.
 
