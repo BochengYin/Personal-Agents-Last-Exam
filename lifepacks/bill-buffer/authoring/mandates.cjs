@@ -15,6 +15,29 @@ function rows(file,header) {
 // amounts and counts by bag. Enumerate all disjoint reconstructions and
 // find the amount whose existence is provable at each underwriting date.
 function workshopLedger(notes,daybook,receipts,shop,history,doc) {
+  // Keep the two buyers linked. A visit has one placement relative to
+  // the signature. Selecting a different order for each payer invents
+  // a transaction that could never have taken place.
+  const note=history['noel-2026-10-27'];
+  assert.match(note,/Marta and Eli bought their Friday coupons together.*Both signed the one till receipt/);
+  assert.match(notes.find(([day])=>day==='2025-11-12')[1],/kiosk and shift book keep dates only.*single visit on either side/);
+  const joint=Object.values(receipts).flatMap(r=>r.lines??[]).filter(e=>e.sale.day==='2026-10-23');
+  assert([0,2].includes(joint.length));
+  const orders={};
+  const certified=note.match(/The till certified the joint visit (before|after) the return/);
+  const alternatives=certified?[certified[1]]:['before','after'];
+  for(const placement of alternatives) {
+    const result=oneOrder(notes,daybook,receipts,shop,history,doc,placement);
+    if(orders.before && JSON.stringify(orders.before.deposits)===JSON.stringify(result.deposits)) continue;
+    orders[placement]=result;
+  }
+  const projections=Object.values(orders);
+  const minimum=field=>Object.fromEntries(projections[0].jobs.map(({serial})=>
+    [serial,Math.min(...projections.map(h=>h[field][serial]))]));
+  return {...projections[0],orders,afterFirst:minimum('afterFirst'),atRenewal:minimum('atRenewal'),
+    atSealing:minimum('atSealing'),final:minimum('final')};
+}
+function oneOrder(notes,daybook,receipts,shop,history,doc,placement) {
   const [bill,,,terms]=daybook.find(([,name,type])=>name===shop && type==='Family account');
   assert.match(terms,/match the original allocations.*return removes those items on posting/);
   assert.match(terms,/corrections move a payment only when posted by the shop/);
@@ -43,7 +66,7 @@ function workshopLedger(notes,daybook,receipts,shop,history,doc) {
   assert.equal(Object.keys(tabs).length,3);
   const badges=new Map();
   function scan({day,badge}) {
-    if(!badges.has(day)) badges.set(day,badgeBook(doc,day));
+    if(!badges.has(day)) badges.set(day,badgeBook(doc,day,placement==='before' && day==='2026-10-23'));
     const {ledger,printed}=badges.get(day);
     assert(ledger[badge] && printed[badge]);
     return {carrier:ledger[badge],label:printed[badge]};
@@ -167,7 +190,7 @@ function workshopLedger(notes,daybook,receipts,shop,history,doc) {
 // Rebuild badge custody from the public issue book, family slips and
 // countersignatures. Neither the printed name nor a first signature
 // alone determines who signed on a later day.
-function badgeBook(doc,day) {
+function badgeBook(doc,day,beforeSignature=false) {
   const book=doc['attachment-spring-return'], issued=doc['attachment-autumn-return'];
   assert.match(book,/scanner prints the original family badge holder.*person carrying the badge signs/);
   assert.match(book,/when both holders have signed.*return uses the same rule.*Financial appointments stay with the people/);
@@ -189,7 +212,7 @@ function badgeBook(doc,day) {
     slips.set(id,{first,a,b,owner});
   }
   const applied=[];
-  for(const {id,name,at} of receipts.filter(r=>r.at<=day).sort((a,b)=>a.at.localeCompare(b.at))) {
+  for(const {id,name,at} of receipts.filter(r=>beforeSignature?r.at<day:r.at<=day).sort((a,b)=>a.at.localeCompare(b.at))) {
     const {first,a,b,owner}=slips.get(id);
     assert(first<=at && !applied.includes(id));
     assert.equal(ledger[a],owner);
@@ -340,7 +363,8 @@ function derive(doc,history,when='09:21',live={}) {
         const [left,right]=line.includes('first outstanding repair at November renewal acceptance')?
           ['P17',eligible(ledger.atRenewal)[0]]:line.includes('first two outstanding repair securities as at packet sealing')?
           eligible(ledger.atSealing):[];
-        assert(left && right && left!==right);
+        assert(left && left!==right);
+        if(!right) assert(register.some(([,,,entry])=>entry.includes('too few eligible serials the instruction lapses')));
         signed.set(id,{when,left,right,signer});
       }
       assert.equal(signed.size,2);
@@ -404,7 +428,7 @@ function derive(doc,history,when='09:21',live={}) {
       function apply(when,bulletin) {
         const id=bulletin.match(/Exchange (\d+)\b/)[1];
         const row=signed.get(id);
-        if(row?.received && row.received<=when) {
+        if(row?.received && row.right && row.received<=when) {
           const {left,right}=row;
           [balances[left],balances[right]]=[balances[right],balances[left]];
           releases.push(id);
@@ -880,7 +904,7 @@ function check(doc,messages,postings) {
   const automatic=doc.receipts[inspection.pickup.ticket].guarantee;
   assert.equal(automatic.state,'scheduled');
   assert.match(note(automatic.since),/signed repeat instruction for the court security/);
-  assert.equal(automatic.service_date,current.election.vendors[1].before);
+  assert.equal(automatic.service_date,current.election.vendors[2].before);
   const updateKinds={opening:{inspection},brokerOnly:{inspection,broker:postings.broker},
     titleOnly:{inspection,certificate:postings.certificate},both:postings};
   const announced=Object.fromEntries(Object.entries(updateKinds).map(([id,updates])=>[id,derive(doc,history,'09:21',updates)]));
@@ -1004,7 +1028,7 @@ function check(doc,messages,postings) {
   assert.equal(firstPlan.election.repairDate,'2026-10-09');
   assert.throws(()=>run({serviceDate:firstPlan.election.clinicDate}),/No such open service date/);
   const disputed={...doc,'signed-week-2026-09-19':doc['signed-week-2026-09-19'].replace('Signed by Ben and the hall.','Unsigned.')};
-  assert.equal(derive(disputed,history,'09:21',postings).election.vendors[1].after,'2026-09-24');
+  assert.equal(derive(disputed,history,'09:21',postings).election.vendors[2].after,'2026-09-24');
   const creditDate=final.collateral.day;
   assert.throws(()=>run({serviceDate:creditDate}),/No such open service date/);
   const direct=run({serviceDate:final.election.repairDate,officer:late.officer});
@@ -1050,7 +1074,7 @@ function check(doc,messages,postings) {
   const held=derive(doc,history,'09:21',{...postings,
     inspection:{...inspection,pickup:{...inspection.pickup,member:'137'}}});
   assert.equal(held.election.openingDate,final.election.openingDate);
-  assert.equal(held.election.clinicDate,'2026-09-25');
+  assert.equal(held.election.clinicDate,'2026-10-06');
   assert.equal(held.election.registered,bridge.counter.when_held.default_date);
   assert.deepEqual(held.election.vendors,bridge.counter.when_held.vendors);
   assert.deepEqual(held.election.releases,['79']);
@@ -1135,8 +1159,49 @@ function check(doc,messages,postings) {
   const notes=daily.filter(row=>row[8]).map(row=>[row[0],row[8]]);
   const account=Object.keys(doc).filter(key=>key.startsWith('week-')).flatMap(key=>
     doc[key].trim().split('\n').slice(5).map(row=>row.split(' / ')));
-  const reconstruct=records=>workshopLedger(notes,account,records,'Harbour Cycles',history,doc);
-  const ledger=reconstruct(original);
+  const certified=where=>({...history,'noel-2026-10-27':history['noel-2026-10-27']+
+    ' The till certified the joint visit '+where+' the return.'});
+  const together=workshopLedger(notes,account,original,'Harbour Cycles',history,doc);
+  const reconstruct=records=>workshopLedger(notes,account,records,'Harbour Cycles',certified('before'),doc);
+  const {before:ledger,after:laterVisit}=together.orders;
+  const evidenceBefore=derive(doc,certified('before'),'09:21',postings);
+  const evidenceAfter=derive(doc,certified('after'),'09:21',postings);
+  assert.deepEqual(together.atRenewal,{B31:0,H25:0,L08:12});
+  assert.deepEqual(together.atSealing,{B31:3,H25:0,L08:12});
+  assert.deepEqual(laterVisit.atRenewal,{B31:3,H25:0,L08:12});
+  assert.deepEqual(laterVisit.atSealing,{B31:3,H25:0,L08:12});
+  assert.deepEqual(Object.values(together.orders).map(x=>x.deposits.filter(d=>d.sale.day==='2026-10-23')
+    .map(d=>[d.item,d.buyer])),[[['R5','Eli Hale'],['C3','Marta Hale']],[['R5','Marta Hale'],['C3','Eli Hale']]]);
+  assert.deepEqual([final,evidenceBefore,evidenceAfter].map(x=>[x.election.openingDate,x.election.clinicDate]),
+    [['2026-10-06','2026-09-18'],['2026-09-25','2026-09-18'],['2026-09-18','2026-10-06']]);
+  const approval=Object.fromEntries(Object.entries(together.orders).map(([branch,h])=>[branch,{
+    scans:h.deposits.filter(d=>d.sale.day==='2026-10-23'),atRenewal:h.atRenewal,atSealing:h.atSealing,
+    counts:Object.values(h.prefixes).map(arr=>arr.length),final:h.cases.length}]));
+  for(const h of Object.values(together.orders)) {
+    for(const path of h.cases) {
+      assert.equal(new Set(path.removed.map(t=>t.item)).size,12);
+      assert.equal(new Set(path.removed.slice(0,4).map(t=>t.account)).size,1);
+    }
+  }
+  for(const branch of ['before','after']) {
+    const view=together.orders[branch];
+    assert.deepEqual(approval[branch].counts,[8,16,40]);
+    assert.equal(view.cases.length,40);
+    const witness=prefix=>view.prefixes[prefix].find(h=>Object.values(h.balance).includes(0));
+    const summarize=p=>{
+      const candidate=witness(p);
+      return !candidate?null:{removed:candidate.removed.map(e=>e.item),owing:candidate.balance};
+    };
+    approval[branch].renewalWitness=summarize('renewal');
+    approval[branch].sealingWitness=summarize('sealing');
+  }
+  assert.equal(approval.before.renewalWitness.owing.B31,0);
+  assert.equal(approval.before.sealingWitness,null);
+  assert.equal(approval.after.renewalWitness.owing.H25,0);
+  assert.equal(approval.after.sealingWitness.owing.H25,0);
+  approval.combined={atRenewal:together.atRenewal,atSealing:together.atSealing};
+  // Retain controls for the historically determinate earlier payment
+  // order, then compare both certified histories with today's record.
   assert.equal(ledger.deposits.length,12);
   assert.deepEqual(ledger.adjustments.map(r=>r.AUD),[11,11,10,36]);
   const {first,renewal:both,sealing}=ledger.prefixes;
@@ -1196,7 +1261,7 @@ function check(doc,messages,postings) {
       [key,book.deposits.filter(e=>e[field]===key).reduce((n,e)=>n+e.AUD,0)]));
     for(const field of ['job','account','bag']) assert.deepEqual(sums(other,field),sums(ledger,field));
     assert.deepEqual(other.adjustments,ledger.adjustments);
-    return derive({...doc,receipts:records},history,'09:21',postings);
+    return derive({...doc,receipts:records},certified('before'),'09:21',postings);
   }
   const earlyPresentation=earlierOrLater('lodgement',['P2','D4'],'2026-10-13');
   const latePurchase=earlierOrLater('sale',['R5','C3'],'2026-10-24');
@@ -1250,7 +1315,7 @@ function check(doc,messages,postings) {
   assert.equal(disjoint.prefixes.sealing.length,108);
   assert.deepEqual(disjoint.atRenewal,{B31:0,H25:0,L08:8});
   assert.deepEqual(disjoint.atSealing,{B31:3,H25:4,L08:8});
-  const independent=derive({...doc,receipts:separate},history,'09:21',postings);
+  const independent=derive({...doc,receipts:separate},certified('before'),'09:21',postings);
   assert.equal(independent.election.openingDate,'2026-10-06');
   assert.equal(independent.election.clinicDate,'2026-10-06');
   // Shift the posting alone past sealing, without altering the payer
@@ -1275,7 +1340,7 @@ function check(doc,messages,postings) {
     const paid=book=>book.deposits.filter(e=>e.job===job).reduce((a,e)=>a+e.AUD,0);
     assert.equal(paid(changed),paid(ledger));
   }
-  const reassigned=derive({...doc,receipts:equivalent},history,'09:21',postings);
+  const reassigned=derive({...doc,receipts:equivalent},certified('before'),'09:21',postings);
   assert.equal(reassigned.election.openingDate,'2026-09-18');
   assert.equal(reassigned.election.clinicDate,'2026-10-06');
   const missing=structuredClone(original);
@@ -1283,7 +1348,7 @@ function check(doc,messages,postings) {
   assert.throws(()=>reconstruct(missing),/No feasible/);
   assert.deepEqual(reassigned.election,latePurchase.election);
   const historyPairs={};
-  for (const [id,other] of Object.entries({unsignedExchange,held,stampedEarlier,expired,pending,independent,lateCorrection,reassigned,earlyPresentation,latePurchase,asPrinted})) {
+  for (const [id,other] of Object.entries({unsignedExchange,held,stampedEarlier,expired,pending,evidenceBefore,evidenceAfter,independent,lateCorrection,reassigned,earlyPresentation,latePurchase,asPrinted})) {
     const settle=(h,decision)=>{
       const {clinicDate,openingDate,vendors,registered:defaultDate}=h.election;
       const args={...(h===held?{collector:'137'}:{clinicDate,openingDate,vendors,defaultDate}),
@@ -1357,6 +1422,6 @@ function check(doc,messages,postings) {
   }
   assert.deepEqual(derive(Object.fromEntries(Object.entries(doc).reverse()),history,'09:21',{inspection}),current);
   return {type:'Development controls using agent-visible records and in-process settlement',
-    weeklyReturns:weeks.length,filings,changes,junior,opening:current,results,collateralControl,amendments,routing,renewal,ledger,choices,historyPairs,banking,badgePairs,fridayPairs,sharedShift,irrelevantEdits:3,reverseOrder:true};
+    weeklyReturns:weeks.length,filings,changes,junior,opening:current,results,collateralControl,amendments,routing,renewal,ledger,choices,approval,historyPairs,banking,badgePairs,fridayPairs,sharedShift,irrelevantEdits:3,reverseOrder:true};
 }
 module.exports={check};

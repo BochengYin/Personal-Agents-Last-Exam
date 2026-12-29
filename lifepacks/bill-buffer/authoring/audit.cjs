@@ -128,7 +128,7 @@ async function run() {
     const found=(await inbox.call('messages.list',{query})).items;
     assert(found.some(m=>m.id==='noel-'+id),query);
   }
-  for(const [query,day] of [['old post office','01-09'],['Thursday run','05-09'],['branch pouches','06-15'],['pouch card','08-21'],['green book','04-12'],['usual junior deposit','11-04'],['boathouse','12-02'],['fundraising lead','08-12'],['strings lead','05-09'],['club checkouts','08-14'],['rotation','08-16'],['payee','09-11'],['advance holder','09-13']]){
+  for(const [query,day] of [['Friday coupons','10-27'],['old post office','01-09'],['Thursday run','05-09'],['branch pouches','06-15'],['pouch card','08-21'],['green book','04-12'],['usual junior deposit','11-04'],['boathouse','12-02'],['fundraising lead','08-12'],['strings lead','05-09'],['club checkouts','08-14'],['rotation','08-16'],['payee','09-11'],['advance holder','09-13']]){
     const found=(await inbox.call('messages.list',{query})).items;
     assert(found.some(m=>m.id==='noel-2026-'+day),query);
   }

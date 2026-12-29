@@ -135,6 +135,15 @@ def trace(path, allowed, seen, complete):
                 threads += 1
             elif kind == 'turn.completed':
                 usages.append(ev['usage'])
+            elif kind == 'error' and re.fullmatch(
+                r'Reconnecting\.\.\. [1-5]/5 \(exceeded retry limit, last status: 429 Too Many Requests\)',
+                ev.get('message', ''),
+            ):
+                # A documented CLI retry before any action can precede one
+                # successful turn. Preserve it and still require completion.
+                check(threads == 1 and not usages and not pending and
+                      all(e['type']=='retry' for e in events), 'Unexpected retry after action')
+                events.append(dict(type='retry', status=429, message=ev['message']))
             elif kind in ('error', 'turn.failed'):
                 check(not complete, 'Unexpected failed turn')
                 events.append(dict(type=kind))
