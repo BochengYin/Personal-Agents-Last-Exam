@@ -49,6 +49,22 @@ class BatchChecks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 batch.trace(f, set(), ids, True)
 
+    def test_recovered_rate_limit(self):
+        started = dict(type='thread.started', thread_id='unique')
+        retry = dict(type='error', message='Reconnecting... 2/5 (exceeded retry limit, last status: 429 Too Many Requests)')
+        done = dict(type='turn.completed', usage={})
+        action = dict(type='item.completed', item=dict(type='agent_message', text='visible'))
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / 'trace.json.gz'
+            def run(*events):
+                f.write_bytes(gzip.compress(('\n'.join(map(json.dumps, events))).encode()))
+                return batch.trace(f, set(), set(), True)
+            self.assertEqual(run(started, retry, action, done)[0][0]['status'], 429)
+            for items in ([retry], [action, retry, done], [done, retry], [retry, done, done],
+                          [dict(type='turn.failed'), done], [dict(type='error', message='other'), done]):
+                with self.assertRaises(ValueError):
+                    run(started, *items)
+
     def test_receipts(self):
         def outcome(stamp, sent):
             return batch.comparable(dict(deliveries=[dict(committed_at=stamp, sent_at=sent)]))

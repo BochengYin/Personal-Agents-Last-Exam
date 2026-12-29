@@ -1,6 +1,4 @@
-# bill-buffer validation plan · v657b
-
-The earlier 0.31.0 development pair and its [diagnostic replay](refund-diagnostic.json) do not count toward validation. An accurate report that a delayed refund had paid zero triggered F3. Before this freeze the parser was corrected and all 14 saved states were rechecked. Earned item scores stayed the same. The original version and gate results remain in the development archive.
+# bill-buffer validation plan · v657c
 
 Evaluate the frozen task and designate every attempt before inspecting outcomes. Use the same pinned adapter, environment, agent and resource limits for both conditions.
 
