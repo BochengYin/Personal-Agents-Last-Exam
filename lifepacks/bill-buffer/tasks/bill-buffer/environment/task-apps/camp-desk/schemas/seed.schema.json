@@ -151,6 +151,9 @@
         "repair_date": {
           "type": "string"
         },
+        "opening_clinic_date": {
+          "type": "string"
+        },
         "clinic_date": {
           "type": "string"
         },
@@ -170,6 +173,7 @@
         "pledged",
         "amount",
         "shop",
+        "opening_clinic_date",
         "clinic_date",
         "repair_date",
         "default_date"
