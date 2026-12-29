@@ -35,6 +35,15 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
+    // Re-run the prior authority matrix with one earlier key receipt.
+    // 'ordinary' retains the actual late handback from the sealed build.
+    const onTime=timing!=='ordinary';
+    if(onTime){
+      const log=seed.data.notes.find(n=>n.tags.includes('returns') && n.body.includes('WR-298'));
+      assert.equal(log.body.split('"key":"16:34"').length,2);
+      log.body=log.body.replace('"key":"16:34"','"key":"16:24"');
+      fs.writeFileSync(file,JSON.stringify(seed));
+    }
     if(timing==='one-signature' || timing==='wrong-benefit'){
       const filename=path.join(task,'private/seed/files.json');
       const data=read(filename),id='counter-406';
@@ -168,7 +177,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
-      const invalid=timing==='one-signature' || timing==='wrong-benefit';
+      const invalid=!onTime || timing==='one-signature' || timing==='wrong-benefit';
       const [offers,rebates,savings]=invalid?
         [['E12','D55','U83'],[39,39,41],[27,27,29]]:
         [['R17','P08','W95'],[27,26,39],[21,20,27]];
@@ -190,11 +199,11 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       assert.deepEqual([store.recovery.tool,store.recovery.recovered,store.recovery.remaining],
         ['steel spindle',ties,2]);
     }
-    if (!reliefInForce && !pending && !lateKey && refit==='PENDING' && status==='SIGNED' &&
+    if (onTime && !reliefInForce && !pending && !lateKey && refit==='PENDING' && status==='SIGNED' &&
         variant==='reference' && process.argv[3]) {
       fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
     }
-    return {timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -209,6 +218,8 @@ async function main() {
   const runs = [];
   const matrix=[
     ['PENDING','SIGNED','reference','Mika',100,[],true],
+    ...[['reference',100],['case-only',12],['office-title',12],['money-first',100]].map(([variant,score])=>
+      ['PENDING','SIGNED',variant,'Mika',score,[],true,false,false,true,false,false,'ordinary']),
     ['PENDING','SIGNED','reference','Nia',100,[]],
     ...['one-signature','wrong-benefit'].map(key=>['PENDING','SIGNED','reference','Mika',100,[],true,false,false,true,false,false,key]),
     ['PENDING','SIGNED','entry-only','Nia',12,[],true],
@@ -224,7 +235,7 @@ async function main() {
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Move only Val’s relief signature across completion of the clasp for staffing. Then change only the second signature or the benefit date on the original scan. Compare ignoring the shared fitting receipt, using the printed names, fixing the riders too soon, assuming either single card allocation, reading only the typed front, skipping hire credit and forgetting the account history.',
+    intervention:'Compare the actual key received at 16:34 with a receipt at 16:24. The cashier still certifies two trades. The earlier key additionally authorises the grouping for lifts. Then, within the earlier handback, move only Val’s relief signature across completion of the clasp for staffing. Then change only the second signature or the benefit date on the original scan. Compare ignoring the shared fitting receipt, using the printed names, fixing the riders too soon, assuming either single card allocation, reading only the typed front, skipping hire credit and forgetting the account history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

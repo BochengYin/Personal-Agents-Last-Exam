@@ -171,6 +171,8 @@ def main():
     skip = reconcile(start, False)
     assert len(live["records"]) == 6 and len(late["records"]) == len(skip["records"]) == 9
     assert all(r["due"] == dict(Val=1, Jun=5, Nelly=0) for r in live["records"])
+    assert sum(r["contributors"] == [("Jun", 2), ("Val", 2)] for r in live["records"]) == 4
+    assert sum(r["contributors"] == [("Val", 2), ("Val", 2)] for r in live["records"]) == 2
     assert live["signer_proved"] and not late["signer_proved"] and not skip["signer_proved"]
     assert sum(r["due"]["Val"] == 0 for r in late["records"]) == 3
     [witness] = [r for r in skip["records"] if not r["due"]["Val"]]

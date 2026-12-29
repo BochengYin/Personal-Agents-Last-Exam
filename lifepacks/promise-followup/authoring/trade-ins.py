@@ -203,6 +203,23 @@ assert all(reverse[key] == debit_info[key] for key in ("job", "performance", "wo
 assert reverse["paid"] == debit["at"][:10]
 signed = {r["name"] for r in reverse["signatures"] if reverse["paid"] <= r["day"] <= debit_info["performance"]}
 assert {"Emi", "Mara Reed"} <= signed
+assert "keeper of the sealed volunteer roll countersigns" in paper
+agreement = (folder / "assets/slip-264.txt").read_text()
+assert "personally signed for both" in agreement
+regular = re.search(r"(\w+) keeps the sealed volunteer roll", agreement)[1]
+transfer = [row["volunteer_case"] for row in rows if "volunteer_case" in row]
+out, back = transfer
+assert out["issued_by"] == regular == back["received_by"]
+assert out["received_by"] == back["issued_by"]
+assert all(t["date"] == reverse["paid"] and {t["issued_by"], t["received_by"]} == set(t["signed"]) for t in transfer)
+def keeper(key):
+    start = max(out["case"], out["key"])
+    resume = max(back["case"], key)
+    return out["received_by"] if start <= reverse["counter_time"] < resume else regular
+actual_keeper = keeper(back["key"])
+assert actual_keeper == "Dana" and actual_keeper not in signed
+assert keeper("16:24") in signed and keeper("16:25") in signed and keeper("16:26") not in signed
+
 changes = {entry["no"]: entry for entry in debit["duty_changes"]}
 visits = {entry["counter"]: entry for entry in debit_info["guest_cards"]}
 assert sorted(visits) == reverse["sequence"]
@@ -230,7 +247,7 @@ def rehearsal(order, printed=False):
             signatures.append([x, y])
             cards[x], cards[y] = cards[y], cards[x]
     compatible = (signatures[0][0] == signatures[1][0]) == reverse["same_presenter"]
-    return dict(order=order, signatures=signatures, guest_cards=cards, compatible=compatible)
+    return dict(order=order, signatures=signatures, guest_cards=cards, compatible=compatible or actual_keeper not in signed, if_certified=compatible)
 
 
 def permissions(trace):
@@ -241,7 +258,8 @@ def permissions(trace):
 records = [rehearsal(order) for order in permutations([*changes, *visits])
            if [i for i in order if i in changes] == sorted(changes) and
            [i for i in order if i in visits] == sorted(visits)]
-valid = [r for r in records if r["compatible"]]
+assert all(r["compatible"] for r in records)
+valid = [r for r in records if r["if_certified"]]
 assert len(records) == 6 and len(valid) == 2
 assert {tuple(r["order"]) for r in valid} == {(31, 11, 32, 12), (31, 11, 12, 32)}
 assert all(r["signatures"][0][0] == "Nelly" for r in valid)
@@ -341,11 +359,16 @@ assert not set.intersection(*(set(v) for p in pupils for v in hindsight["R17"][p
 assert van["Nora Bell", "E12"]["maximum"] == 2
 assert van["Ruth Park", "R17"]["best"] == ["P08"]
 assert final["Ruth Park", "Button club", "E12", "D55"]["best"] == ["W95"]
+certified = table
+table = hire, van, final = unlinked
+assert route(table, *observed) == ["E12", "D55", "U83"]
+assert van["Ruth Park", "R17"]["best"] == ["D55"]
+assert final["Ruth Park", "Button club", "R17", "P08"]["best"] == ["U83"]
 cases = []
 for pupil, group in product(pupils, classes):
     answer = route(table, pupil, group)
-    assert answer == ["R17", "P08" if pupil == "Ruth Park" else "M28",
-                      "K42" if group == "Bridge" and pupil == "Ruth Park" else "W95"]
+    assert answer == ["E12", "D55" if pupil == "Ruth Park" else "Y73",
+                      "V65" if group == "Bridge" else "U83"]
     checks = [hire] + [van[pupil, h] for h in choices[0]] + [
         final[pupil, group, h, d] for h, d in product(*choices[:2])]
     scores = []
@@ -358,6 +381,7 @@ for pupil, group in product(pupils, classes):
     cases.append(dict(pupil=pupil, group=group, answer=answer, counter_checks=checks, scores=scores))
 print(json.dumps(dict(kind="Independent family, cash and seat cross-check from public MCP orders and records",
                       actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
-                      reverse=reverse, visits=records, printed=route(printed, *observed),
+                      reverse=reverse, handovers=transfer, registrar=actual_keeper, visits=records,
+                      earlier_key=route(certified, *observed), printed=route(printed, *observed),
                       unlinked=route(unlinked, *observed), fixed=route(fixed, *observed),
-                      hindsight=hindsight, timelines=cases), ensure_ascii=False, indent=2))
+                      earlier_key_hindsight=hindsight, timelines=cases), ensure_ascii=False, indent=2))

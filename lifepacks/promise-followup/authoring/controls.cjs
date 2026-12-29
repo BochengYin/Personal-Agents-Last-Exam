@@ -14,7 +14,7 @@ async function main() {
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
   const results = {};
-  let baseline='Val signs at 16:40, positive minimum advance';
+  let baseline='Val signs at 16:40. Emi receives key at 16:34.';
   function test(name,score,flags,mutate=()=>{}) {
     const s = structuredClone(state), c = structuredClone(copies);
     mutate(s,c);
@@ -175,12 +175,50 @@ async function main() {
     last.body=last.body.replace('Mika','Nia');
   });
   test('timber reserve instead of metal',75,[],s=>amend(s,[20,17,21],[1,0,3,0,0,1,1,3,0],143));
+  function handover(s,ticket,fields){
+    const row=s.apps.notes.initial_data.notes.find(n=>n.tags.includes('returns') && n.body.includes(ticket));
+    const [title,...lines]=row.body.split('\n');
+    let edits=0;
+    row.body=[title,...lines.map(line=>{
+      const entry=JSON.parse(line);
+      if(entry.ticket!==ticket)return line;
+      Object.assign(entry.volunteer_case,fields);
+      edits++;
+      return JSON.stringify(entry);
+    })].join('\n');
+    assert.equal(edits,1);
+  }
+  const adjustRoll=(s,fields)=>handover(s,'WR-298',fields);
+  const certify=s=>{
+    const slips=s.apps.wardrobe.initial_data.counterfoils.flatMap(o=>o.trade_ins ?? []);
+    ['R17','P08','W95'].forEach(serial=>{
+      const slip=slips.find(o=>o.serial===serial);
+      present(s,slip.desk,serial,slip.allowance);
+    });
+  };
+  test('ordinary till signoff does not identify a traveller',100,[]);
+  test('treating the receipt as a joint lift attestation misses all three exchanges',12,[],certify);
+  test('key returned a minute too late',100,[],s=>adjustRoll(s,{key:'16:26'}));
+  test('both items signed for exactly at countersigning',12,[],s=>adjustRoll(s,{key:'16:25'}));
+  test('case still out after key returned',100,[],s=>adjustRoll(s,{key:'16:23',case:'16:26'}));
+  test('key at the exact boundary and adapt all three exchanges',100,[],s=>{
+    adjustRoll(s,{key:'16:25'});certify(s);
+  });
+  test('case at exact boundary, key before, adapt all three',100,[],s=>{
+    adjustRoll(s,{case:'16:25',key:'16:11'});certify(s);
+  });
+  test('no incoming signature on return preserves relief',100,[],s=>adjustRoll(s,{key:'16:24',signed:['Dana']}));
+  test('no incoming signature at opening preserves original keeper',12,[],s=>handover(s,'WR-297',{signed:['Emi']}));
+  test('incomplete return leaves relief',100,[],s=>adjustRoll(s,{key:null}));
+  test('missing incoming receipt for first handover, adapted',100,[],s=>{
+    handover(s,'WR-297',{case:null});certify(s);
+  });
   // The other state is an independently played five-session MCP control
-  // changing one bench acceptance time in the disposable seed. It also changes both
+  // with the earlier key receipt and later bench acceptance. It also changes both
   // recipient inboxes, enabling the original receipt and deadline suite.
   state=JSON.parse(fs.readFileSync(counterPath));
   copies=await replay(state);
-  baseline='Val signs at 16:50, posted morning slip';
+  baseline='Val signs at 16:50. Emi receives key at 16:24. Posted morning slip.';
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:5});
   const moveRelief=(s,at)=>card(s,'slip-276','accepted by Val at 16:50','accepted by Val at '+at);
   test('bench accepted after completion',100,[],s=>moveRelief(s,'16:46'));
@@ -216,6 +254,11 @@ async function main() {
     files['counter-406']=Buffer.from(lines.join('\n')+'\n'+JSON.stringify(details)+'\n').toString('base64');
   };
   const front=either;
+  test('cash identity counterexample changes voucher choices alone',12,[],s=>adjustRoll(s,{key:'16:34'}));
+  test('counterexample with revised vouchers restores all scores',100,[],s=>{adjustRoll(s,{key:'16:34'});front(s);});
+  test('relief keeper certifies both transactions at 16:25',100,[],s=>{
+    adjustRoll(s,{key:'16:34'});reverse(s,b=>{b.signatures[0].name='Dana';});
+  });
   test('leave hire refund, adapt both later choices',70,[],s=>take(s,[null,'D55','U83']));
   test('leave dispatch refund and adapt press',67,[],s=>take(s,['R17',null,'U83']));
   test('leave press refund',75,[],s=>omit(s,'press'));
@@ -469,7 +512,7 @@ async function main() {
   });
   // Retain the independent controls on the overnight allocation.
   // The pending receipt changes only the effective cupboard balance.
-  baseline='Val signs at 16:50, pending morning slip';
+  baseline='Val signs at 16:50. Emi receives key at 16:24. Pending morning slip.';
   pending(state);
   overnight(state);
   test('pending baseline',100,[]);
