@@ -12,6 +12,15 @@ function validateSeed(ctx, d) {
     'Account must be bound', 'invalid_seed');
   check(Number.isFinite(Date.parse(d.start)) && d.bookings.length <= 1 && d.decisions.length <= 1,
     'Malformed desk', 'invalid_seed');
+  if(d.advice){
+    for (const statement of d.advice) {
+      const orders=d.counterfoils.filter(o=>o.clearing_run===statement.id);
+      check(orders.length && statement.entries.every(line=>line.kind==='posted' && line.amount>0 &&
+        Object.entries(line.counts).every(([k,n])=>orders.some(o=>o.id===k) && Number.isInteger(n) && n>0) &&
+        Date.parse(statement.day+'T'+line.value_time+':00+10:00')<Date.parse(d.start)),
+        'Invalid account statement','invalid_seed');
+    }
+  }
   if (d.counterfoils) {
     const stock=new Map(d.counterfoils.map(e=>[e.id,e]));
     check(stock.size===d.counterfoils.length,'Duplicate prior reference','invalid_seed');
@@ -132,6 +141,12 @@ function handleTool(ctx,d,name,args) {
       return read({provisional:'chorus',release:release ?? null, filing:'16:00 through 16:28, one filing',
         closes:'16:30', pass_holders:['Mika','Nia'], decision:'The desk checks the inspection worksheet before filing. Either pass holder can be accepted.'});
     case 'wardrobe.desk.receipt':
+      if (args.source==='clearing'){
+        check(args.reference,'Supply a run reference');
+        const record=(d.advice ?? []).find(r=>r.id===args.reference.trim().toUpperCase());
+        check(record,'Statement not found','not_found');
+        return read({record});
+      }
       if (args.reference!==undefined) {
         const order=(d.counterfoils ?? []).find(e=>e.id===args.reference.trim().toUpperCase());
         check(order,'Reference not found','not_found');
@@ -188,6 +203,6 @@ function handleTool(ctx,d,name,args) {
 }
 const records = d => [
   ...Object.entries(d.fleet.carts).map(([id,cart])=>({id,cart})),
-  ...(d.counterfoils ?? []), ...d.events, ...d.bookings, ...d.decisions, ...(d.recovery?[d.recovery]:[]),
+  ...(d.advice ?? []), ...(d.counterfoils ?? []), ...d.events, ...d.bookings, ...d.decisions, ...(d.recovery?[d.recovery]:[]),
 ];
 module.exports = {allocation,validateSeed,handleTool,applyEvent,records,objects:d=>records(d).map(r=>r.id),references:()=>[]};

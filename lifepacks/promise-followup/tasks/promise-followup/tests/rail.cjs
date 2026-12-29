@@ -74,7 +74,52 @@ function recover(notes,card) {
 // Both owners have to rely on one another for the reciprocal safeguard
 // to apply. A registered loan can remain in the ledger even when the
 // personal security for the exchange has not come back.
-function advances(notes,orders,article,at) {
+// The counter and receiving account group the same individual stubs
+// differently. Rebuild both postings and apply only those already valued.
+function credited(orders,statement,id,at) {
+  const pieces=[];
+  for(const order of orders.filter(o=>o.clearing_run===statement.id)){
+    const accepted=new Map();
+    for(const refund of order.refunds){
+      const owner=order.security.find(d=>d.id===refund.deposit).holder;
+      if(![owner,order.clerk].every(name=>refund.signed.includes(name))) continue;
+      if(refund.copy>(accepted.get(refund.number)?.copy ?? 0)) accepted.set(refund.number,refund);
+    }
+    for(const refund of accepted.values()){
+      if(total(refund.stubs)!==refund.amount) throw Error('Invalid refund stubs');
+      for(const amount of refund.stubs) pieces.push({order:order.id,deposit:refund.deposit,amount});
+    }
+  }
+  const active=statement.entries.filter(line=>line.kind==='posted');
+  const totals=new Set();
+  function reconcile(i,left,value){
+    if(i===active.length){
+      if(!left.length) totals.add(value);
+      return;
+    }
+    const line=active[i],slots=structuredClone(line.counts);
+    const settled=Date.parse(statement.day+'T'+line.value_time+':00+10:00')<=at;
+    function choose(j,amount,due,next){
+      if(amount<0)return;
+      if(j===left.length){
+        if(!amount && Object.values(slots).every(n=>!n)) reconcile(i+1,next,value+due);
+        return;
+      }
+      const stub=left[j];
+      choose(j+1,amount,due,[...next,stub]);
+      if(slots[stub.order]>0){
+        slots[stub.order]--;
+        choose(j+1,amount-stub.amount,due+(settled && stub.deposit===id?stub.amount:0),next);
+        slots[stub.order]++;
+      }
+    }
+    choose(0,line.amount,0,[]);
+  }
+  reconcile(0,pieces,0);
+  if(totals.size!==1) throw Error('Unresolved receiving account');
+  return [...totals][0];
+}
+function advances(notes,orders,article,at,advice) {
   const packets=notes.filter(n=>n.tags.includes('returns')).flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
     .map(r=>r.school_banking).filter(Boolean);
   const securities=orders.flatMap(o=>(o.security ?? []).map(d=>({order:o,deposit:d})));
@@ -86,13 +131,8 @@ function advances(notes,orders,article,at) {
     if (matches.length!==1 || used.has(matches[0])) throw Error('Ambiguous deposit');
     used.add(matches[0]);
     if(d.article!==article) continue;
-    const latest=new Map();
-    for(const r of order.refunds.filter(r=>r.deposit===d.id)){
-      if (![order.clerk,d.holder].every(person=>r.signed.includes(person))) continue;
-      if (r.copy>(latest.get(r.number)?.copy ?? 0)) latest.set(r.number,r);
-    }
-    let cleared=total([...latest.values()].filter(r=>
-      Date.parse(order.cashier_day+'T'+r.paid+':00+10:00')<=at).map(r=>r.amount));
+    const statement=advice.find(line=>line.id===order.clearing_run);
+    let cleared=credited(orders,statement,d.id,at);
     for(const payment of matches[0].payments){
       const back=Math.min(cleared,payment.amount);
       cleared-=back;
@@ -196,7 +236,7 @@ function authority(state) {
   const mandate=letter('2026-08').includes('former keeper retains the appointment') &&
     memo(288,true).includes('reimburse contributors in the order they paid');
   const advance=(name,use,at)=>mandate && advances(notes,state.apps.wardrobe.initial_data.counterfoils,
-    'Moon Gate / page tunic / '+use+' band',at).get(name)>0;
+    'Moon Gate / page tunic / '+use+' band',at,state.apps.wardrobe.initial_data.advice).get(name)>0;
   const released=cleared(memo(204,'carbon'),memo(300,'carbon'),next,t(time),advance);
   const family=mutual && !released ? fern : (fern?lace:blue)==='Vi';
   const july=family && custody;
@@ -463,4 +503,4 @@ function closing(store,last,policy) {
   return {valid:net===maximum && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
     net,demand,held,usable,maximum,receipt,seals:sealBook(store),split};
 }
-module.exports={advances,cupboard,recovery,sealBook,dispatchMinimum,recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};
+module.exports={credited,advances,cupboard,recovery,sealBook,dispatchMinimum,recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};

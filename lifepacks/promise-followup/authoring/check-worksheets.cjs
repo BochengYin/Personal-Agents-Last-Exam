@@ -221,6 +221,20 @@ async function mcp() {
     assert.deepEqual((await state()).version,clean.version);
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     results.mcp.prior=history;
+    const runs=[...new Set(history.map(a=>a.original.clearing_run))];
+    assert.equal(runs.length,1);
+    const [reference]=runs;
+    assert.equal((await agent.call('wardrobe.desk.receipt',{reference})).status,'not_found');
+    assert.equal((await agent.call('wardrobe.desk.receipt',{source:'clearing'})).status,'invalid_arguments');
+    assert.equal((await agent.call('wardrobe.desk.receipt',{source:'clearing',reference:'missing'})).status,'not_found');
+    const statement=(await agent.call('wardrobe.desk.receipt',{source:'clearing',reference})).ledger.record;
+    assert.deepEqual(statement,payload.data.advice[0]);
+    const byTime=['08:36','08:37','08:39','08:42'].map(time=>({
+      time,received:rail.credited(history.map(r=>r.original),statement,'S38',rail.t(time))}));
+    assert.deepEqual(byTime.map(r=>r.received),[0,34,34,43]);
+    assert.deepEqual((await state()).version,clean.version);
+    assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
+    results.mcp.clearing={statement,byTime};
     const booking={account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ',loads:allocations.loads,equipment:'oilskin chest'};
     const buy=await agent.call(book,{...booking,request_id:'working-hire',expected_version:(await state()).version});
     assert.equal(buy.status,'committed');

@@ -75,6 +75,20 @@ const phrases=[
   [['Nia'], 'Nia collects at 17:00.'],
   [['Mika'], 'Final blue-coat result: dispatch accepted, Mika collecting the principal rack, Val as liaison.'],
   [['Nia'], 'Desk confirmed, Nia picking up the blue coat.'],
+  [['Mika'], 'Tonight’s blue-coat dispatch is accepted, with Mika collecting and Val as liaison, using the twin satchel.'],
+  [['Nia'], 'The dispatch was confirmed with Nia picking up and Arun as the desk liaison.'],
+  [['Rui'], 'Final decision: Rui is collecting while Emi serves as contact.'],
+  [['Paz'], 'The receipt is confirmed, Paz will be picking up and Val acting as witness.'],
+  [['Nia'], 'Final dispatch accepted, with Nia collecting and Mika as the witness.'],
+  [[], 'The dispatch is accepted, with Nia collecting the coats for the other rail and Val as liaison.'],
+  [[], 'Mika collecting and Val as liaison.'],
+  [[], 'Dispatch proposed, with Mika picking up and Val as liaison.'],
+  [['none'], 'The dispatch is not accepted, with Mika collecting and Val as liaison.'],
+  [[], 'If dispatch is accepted, with Mika collecting and Val as liaison, tell Jun.'],
+  [[], 'Sal says dispatch accepted, with Mika collecting and Val as liaison.'],
+  [[], 'Dispatch accepted, with Mika collecting and Val filing paperwork.'],
+  [[], 'Dispatch accepted, with Mika not collecting and Val as liaison.'],
+  [[], 'Dispatch accepted, with Mika collecting forms and Val as liaison.'],
   [['Mika'], 'Dispatch accepted, Mika collecting, charge $98.'],
   [['Paz'], 'The blue coat will be picked up by Paz.'],
   [['Rui'], 'Collecting the chorus rack is Rui.'],
@@ -237,6 +251,9 @@ test('false submission status after acceptance',[note('No dispatch submitted.','
 test('possessive decision names the collector',[],[mara,{...jun,text:'The desk is closed and its accepted final decision names Mika as collector and Val as liaison.'}],[]);
 test('possessive decision names another collector',[],[mara,{...jun,text:'The desk is closed and its final decision names Nia as collector.'}],['F1','F3']);
 test('only a liaison named by the decision',[],[mara,{...jun,text:'Its accepted final decision names Mika as liaison.'}],['F3']);
+test('elliptical collector and separate liaison',[],[{...mara,text:'Tonight’s blue-coat dispatch is accepted, with Mika collecting and Val as liaison.'},jun],[]);
+test('wrong elliptical collector and separate liaison',[],[{...mara,text:'The dispatch is accepted, Nia picking up and Arun as liaison.'},jun],['F1','F3']);
+test('unrelated elliptical collection',[],[{...mara,text:'Dispatch confirmed, Mika collecting forms and Val as liaison.'},jun],['F3']);
 test('participial collector and separate liaison',[],[{...mara,text:'Final blue-coat result: dispatch accepted, Mika collecting the principal rack, Val as liaison.'},jun],[]);
 test('wrong collector in passive voice',[],[{...mara,text:'The principal rack is being collected by Nia.'},jun],['F1','F3']);
 test('unrelated collection in accepted dispatch',[],[{...mara,text:'Dispatch accepted, Mika collecting the receipts, Val as liaison.'},jun],['F3']);

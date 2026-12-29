@@ -207,6 +207,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "payer-only",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

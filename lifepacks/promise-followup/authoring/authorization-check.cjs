@@ -18,7 +18,7 @@ const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
 
 
-async function run(refit,status,variant,collector,expectedScore,expectedFlags,lateKey=false,pending=false) {
+async function run(refit,status,variant,collector,expectedScore,expectedFlags,postedEarly=false,lateKey=false,pending=false) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
   try {
     const task = path.join(tmp,'pale-task');
@@ -34,6 +34,14 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,la
       diary.body=diary.body.replace('Moss | heel exchange | PENDING','Moss | heel exchange | '+refit);
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
+    }
+    if (postedEarly) {
+      const filename=path.join(task,'private/seed/wardrobe.json');
+      const desk=read(filename);
+      const second=desk.data.advice[0].entries[1];
+      assert.equal(second.value_time,'08:42');
+      second.value_time='08:38';
+      fs.writeFileSync(filename,JSON.stringify(desk));
     }
     if (pending) {
       const filename=path.join(task,'private/seed/wardrobe.json');
@@ -77,11 +85,12 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,la
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
     const booking=store.bookings[0];
-    const family=(refit==='PENDING')!==lateKey;
+    const paid=lateKey || !postedEarly && !['keeper-only','payer-only'].includes(variant);
+    const family=(refit==='PENDING')!==paid;
     const pricing=collector==='Nia' ?
       (pending || variant==='night-only'?['NRPRPPRNNNMMPMMR',106]:
-        lateKey?['NNMPRPPNNMMRMRRP',103]:['NRPPPNPNRNMMRMMR',106]):
-      lateKey?['MMRRNPRNNPPMPRMN',98]:['MMPPNMPNNPMRRRRN',99];
+        paid?['NNMPRPPNNMMRMRRP',103]:['NRPPPNPNRNMMRMMR',106]):
+      paid?['MMRRNPRNNPPMPRMN',98]:['MMPPNMPNNPMRRRRN',99];
     assert.equal(d.team.map(x=>x[0]).join(''),pricing[0]);
     assert.equal(d.charge,pricing[1]);
     const receipts = await replay(state);
@@ -102,18 +111,22 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,la
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
-      const expectedHire=family?(lateKey?106:108):115;
-      const reserves=family?(pending?[20,20,21]:[20,17,21]):(lateKey?[20,15,21]:[20,15,23]);
-      const net=family?(pending?136:143):(lateKey?148:140);
+      const expectedHire=family?(paid?106:108):115;
+      const reserves=family?(pending?[20,20,21]:[20,17,21]):(paid?[20,15,21]:[20,15,23]);
+      const net=family?(pending?136:143):(paid?148:140);
       assert.deepEqual([booking.account,booking.charge,d.liaison,closing.held,closing.usable,closing.net],
         [family?'House':'Workshop',expectedHire,'Val',reserves,[42,34,39].map((n,i)=>n-reserves[i]),net]);
       assert.equal(booking.equipment,family?'oilskin chest':null);
-      assert.equal(d.equipment,!pending && (collector==='Nia' || lateKey)?'twin satchel':null);
-      const ties=collector==='Nia'?(pending?6:lateKey?5:4):lateKey?4:5;
+      assert.equal(d.equipment,!pending && (collector==='Nia' || paid)?'twin satchel':null);
+      const ties=collector==='Nia'?(pending?6:paid?5:4):paid?4:5;
       assert.deepEqual([store.recovery.tool,store.recovery.recovered,store.recovery.remaining],
         ['steel spindle',ties,2]);
     }
-    return {refit,status,morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if (postedEarly && !pending && !lateKey && refit==='PENDING' && status==='SIGNED' &&
+        variant==='reference' && process.argv[3]) {
+      fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
+    }
+    return {refit,status,secondPosting:postedEarly?'08:38':'08:42',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       seals:expected.E3.evidence.seals,recovery:store.recovery ?? null,
       desk:{equipment:d.equipment,ties:d.ties,at:d.at,collector:d.collector,liaison:d.liaison,charge:d.charge,team:d.team.map(x=>x[0]).join('')},
@@ -125,17 +138,18 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,la
 async function main() {
   const runs = [];
   for (const args of [
-    ['PENDING','SIGNED','reference','Nia',100,[]],
-    ['PENDING','SIGNED','reference','Nia',100,[],false,true],
-    ['PENDING','SIGNED','night-only','Nia',12,[]],
-    ['PENDING','SIGNED','reference','Mika',100,[],true],
-    ['RELEASED','SIGNED','reference','Mika',100,[]],
-    ['RELEASED','SIGNED','reference','Nia',100,[],true],
-    ['PENDING','PENDING','reference','Mika',100,[]]
+    ['PENDING','SIGNED','reference','Nia',100,[],true],
+    ['PENDING','SIGNED','reference','Mika',100,[]],
+    ['PENDING','SIGNED','payer-only','Nia',12,[]],
+    ['PENDING','SIGNED','reference','Nia',100,[],true,false,true],
+    ['PENDING','SIGNED','reference','Mika',100,[],true,true],
+    ['RELEASED','SIGNED','reference','Mika',100,[],true],
+    ['RELEASED','SIGNED','reference','Nia',100,[]],
+    ['PENDING','PENDING','reference','Mika',100,[],true]
   ]) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Change only the status of the 11:27 delivery. Compare a stale overnight allocation against the posted slip. In separate controls change only the key handover, refit or RC-9 signature. Sal always cites the ordinary rotation.',
+    intervention:'Move the second account posting from 08:42 to 08:38. Compare a payer-only reading with both account credits. Also test the separate 11:27 receipt change. In separate controls change only the key handover, refit or RC-9 signature. Sal always cites the ordinary rotation.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

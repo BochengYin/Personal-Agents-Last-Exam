@@ -766,11 +766,16 @@
           "copy": 1,
           "deposit": "S38",
           "amount": 34,
-          "paid": "08:18",
           "entered": "08:41",
           "signed": [
             "Mara",
             "Emi"
+          ],
+          "status": "completed",
+          "paid_at": "08:18",
+          "stubs": [
+            16,
+            18
           ]
         },
         {
@@ -778,23 +783,33 @@
           "copy": 1,
           "deposit": "S31",
           "amount": 45,
-          "paid": "08:27",
           "entered": "08:30",
           "signed": [
             "Mara",
             "Emi"
+          ],
+          "status": "completed",
+          "paid_at": "08:27",
+          "stubs": [
+            20,
+            25
           ]
         },
         {
           "number": "T18",
           "copy": 2,
           "deposit": "S38",
-          "amount": 36,
-          "paid": "08:36",
+          "amount": 34,
           "entered": "08:38",
           "signed": [
             "Mara",
             "Val"
+          ],
+          "status": "completed",
+          "paid_at": "08:36",
+          "stubs": [
+            17,
+            17
           ]
         },
         {
@@ -802,14 +817,20 @@
           "copy": 1,
           "deposit": "S38",
           "amount": 9,
-          "paid": "08:42",
           "entered": "08:45",
           "signed": [
             "Mara",
             "Emi"
+          ],
+          "status": "completed",
+          "paid_at": "08:34",
+          "stubs": [
+            4,
+            5
           ]
         }
-      ]
+      ],
+      "clearing_run": "RD-0909"
     },
     {
       "id": "EB-817",
@@ -852,14 +873,20 @@
           "copy": 1,
           "deposit": "S43",
           "amount": 15,
-          "paid": "08:30",
           "entered": "08:34",
           "signed": [
             "Mara",
             "Emi"
+          ],
+          "status": "completed",
+          "paid_at": "08:30",
+          "stubs": [
+            9,
+            6
           ]
         }
-      ]
+      ],
+      "clearing_run": "RD-0909"
     },
     {
       "id": "EB-814/1",
@@ -896,6 +923,37 @@
       "signed_by": "Nelly",
       "bags": [
         "repairs"
+      ]
+    }
+  ],
+  "advice": [
+    {
+      "id": "RD-0909",
+      "beneficiary": "Reed wardrobe client account",
+      "day": "2026-09-09",
+      "entries": [
+        {
+          "id": "3196",
+          "kind": "posted",
+          "value_time": "08:37",
+          "printed": "08:46",
+          "amount": 43,
+          "counts": {
+            "EB-814": 2,
+            "EB-817": 1
+          }
+        },
+        {
+          "id": "3197",
+          "kind": "posted",
+          "value_time": "08:42",
+          "printed": "08:46",
+          "amount": 60,
+          "counts": {
+            "EB-814": 4,
+            "EB-817": 1
+          }
+        }
       ]
     }
   ]

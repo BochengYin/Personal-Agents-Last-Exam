@@ -107,12 +107,31 @@ async function play(session, variant) {
       const packet=banking.filter(b=>b.branch===security.branch && b.banked===security.banked &&
         b.payments.reduce((n,r)=>n+r.amount,0)===security.deposit);
       assert.equal(packet.length,1);
-      const endorsed=holderOrder.refunds.filter(r=>r.deposit===security.id &&
-        r.signed.includes(security.holder) && r.signed.includes(holderOrder.clerk));
-      const refunds=endorsed.filter(r=>!endorsed.some(s=>s.number===r.number && s.copy>r.copy));
+      const {ledger:{record:statement}}=await call('wardrobe','wardrobe.desk.receipt',
+        {source:'clearing',reference:holderOrder.clearing_run});
+      assert.match(await memo(276,true),/payer’s authorisation/);
+      const slips=[];
+      for(const row of orders.filter(o=>o.clearing_run===statement.id)){
+        const valid=row.refunds.filter(r=>r.signed.includes(row.clerk) &&
+          r.signed.includes(row.security.find(d=>d.id===r.deposit).holder));
+        for(const r of valid.filter(x=>!valid.some(y=>x.number===y.number && x.copy<y.copy))){
+          for(const amount of r.stubs) slips.push({owner:row.id,deposit:r.deposit,amount,paid:r.paid_at});
+        }
+      }
+      const lines=statement.entries.filter(r=>r.kind==='posted');
+      assert.equal(lines.length,2);
+      const matches=[];
+      for(let mask=0;mask<2**slips.length;mask++){
+        const parts=lines.map((_,j)=>slips.filter((s,i)=>((mask>>i)&1)===j));
+        if(lines.every((line,j)=>parts[j].reduce((n,r)=>n+r.amount,0)===line.amount &&
+          Object.entries(line.counts).every(([k,v])=>parts[j].filter(r=>r.owner===k).length===v))) matches.push(parts);
+      }
+      assert.equal(matches.length,1);
+      const refunds=matches[0].flatMap((part,j)=>part.filter(x=>x.deposit===security.id)
+        .map(x=>({...x,paid:variant==='payer-only'?x.paid:lines[j].value_time})));
       const position=packet[0].payments.findIndex(e=>e.from===first);
       const through=packet[0].payments.slice(0,position+1).reduce((n,r)=>n+r.amount,0);
-      const renewed=variant!=='keeper-only' && (await memo(288,true)).includes('actual handover time') &&
+      const renewed=variant!=='keeper-only' && (await memo(288,true)).includes('the school money reaches my client account') &&
         (await letter('2026-08')).includes('still personally out of pocket');
       const paid=custodyRows.some(v=>{
         if (v.item!==deposit.item || v.braid!==deposit.braid) return false;

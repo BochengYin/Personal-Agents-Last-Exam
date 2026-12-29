@@ -491,7 +491,7 @@
   },
   {
     "name": "wardrobe.desk.receipt",
-    "description": "Read actual desk decision, closure status and dispatch log. Supply an optional reference to read a prior order or its counter slip instead.",
+    "description": "Read actual desk decision, closure status and dispatch log. Supply an optional reference to read a prior order or its counter slip instead. Set source to clearing for a statement from the receiving account, using the run reference. Default source is desk.",
     "scope": "wardrobe.desk.receipt",
     "resource_target": "current account",
     "read_only": true,
@@ -502,6 +502,13 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 80
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "desk",
+            "clearing"
+          ]
         }
       },
       "required": [],

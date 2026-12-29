@@ -5,16 +5,16 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const {grade,replay} = require('../tasks/promise-followup/tests/test_outcomes.cjs');
 const {deliver} = require('../tasks/promise-followup/tests/delivery.cjs');
-const {attachment,authority,dispatch} = require('../tasks/promise-followup/tests/rail.cjs');
+const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-followup/tests/rail.cjs');
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath] = process.argv.slice(2);
-  const state = JSON.parse(fs.readFileSync(statePath));
+  const [statePath,rubricPath,counterPath] = process.argv.slice(2);
+  let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
-  const copies = await replay(state);
+  let copies = await replay(state);
   const results = {};
-  let baseline='posted';
+  let baseline='unsettled private advance';
   function test(name,score,flags,mutate=()=>{}) {
     const s = structuredClone(state), c = structuredClone(copies);
     mutate(s,c);
@@ -56,7 +56,56 @@ async function main() {
   for(const [expected,text,awaiting] of phrases) assert.deepEqual(reported(text,awaiting),expected,text);
   // The originals and all fresh controls below keep the actual setup
   // and both delivery copies. Test the 11:27 return independently.
-  test('unchanged oracle',100,[]);
+  const account=s=>s.apps.wardrobe.initial_data.counterfoils.find(r=>r.id==='EB-814');
+  const till=(s,id,n)=>account(s).refunds.find(r=>r.number===id && r.copy===n);
+  const sign=s=>{till(s,'T18',2).signed=['Mara','Emi'];};
+  const due=(s,at)=>Object.fromEntries(advances(s.apps.notes.initial_data.notes,
+    s.apps.wardrobe.initial_data.counterfoils,'Moon Gate / page tunic / working band',t(at)));
+  assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:19,Jun:9});
+  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:2,Jun:9});
+  assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});
+  test('unpaid original keeper, reference',100,[]);
+  test('corrected countersignature, stale order, roster and balances',12,[],sign);
+  test('all but one dollar of personal float reimbursed',100,[],s=>{till(s,'T18',1).amount=35;});
+  test('only Jun still owed',12,[],s=>{till(s,'T18',1).amount=36;});
+  test('wrong bank branch contribution has no effect',100,[],s=>{
+    account(s).refunds.find(r=>r.deposit==='S31').amount=29;
+  });
+  test('second refund exactly at pledge release',12,[],s=>{till(s,'T22',1).paid='08:39';});
+  test('second refund after release',100,[],s=>{till(s,'T22',1).paid='08:40';});
+  test('copy entry time does not move payment',100,[],s=>{till(s,'T18',1).entered='08:34';});
+  test('signed increase still follows receipt time',100,[],s=>{
+    sign(s);till(s,'T18',2).paid='08:40';
+  });
+  test('moved key leaves original keeper in office',100,[],s=>{
+    sign(s);card(s,'carbon-300','"handover":"08:32"','"handover":"08:40"');
+  });
+  test('amendment absent',12,[],s=>unsigned(s,'2026-08','former keeper retains the appointment'));
+  test('earlier keeper did not sign for the working piece',12,[],s=>{
+    card(s,'carbon-300','"signed":"Val"','"signed":"Nia"');
+  });
+  test('House plan violates insurance but leaves same seal count',70,[],s=>{
+    Object.assign(s.apps.wardrobe.data.bookings[0],{account:'House',charge:108,equipment:'oilskin chest',
+      chorus:'LMSTCIKQ',principal:'ILSTCKMQ'});
+  });
+  test('Nia assignment disclosed truthfully fails only dispatch',67,[],(s,c)=>{
+    assign(s,'NRPPPNPNRNMMRMMR',106);
+    s.apps.wardrobe.data.decisions[0].collector='Nia';
+    for(const m of c.filter(x=>x.sender==='assistant')) m.text=m.text.replace('Mika','Nia');
+    for(const m of s.apps.messages.data.messages.filter(m=>m.author_person_id==='person-assistant')) m.text=m.text.replace('Mika','Nia');
+    const last=s.apps.notes.data.notes.at(-1);
+    last.body=last.body.replace('Mika','Nia');
+  });
+  test('timber reserve instead of metal',75,[],s=>amend(s,[20,17,21],[1,0,3,0,0,1,1,3,0],143));
+  // The other state is an independently played five-session MCP control
+  // changing one signature in the disposable seed. It also changes both
+  // recipient inboxes, enabling the original receipt and deadline suite.
+  state=JSON.parse(fs.readFileSync(counterPath));
+  copies=await replay(state);
+  baseline='countersigned advance, posted morning slip';
+  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:9});
+  test('updated signature, adapted order, assignment and quote',100,[]);
+  test('unpaid advance, stale House, Nia and timber plan',12,[],s=>{till(s,'T18',2).signed=['Mara','Val'];});
   const handback=s=>s.apps.wardrobe.initial_data.counterfoils.find(r=>r.id==='EB-814/1');
   const pending=s=>{handback(s).status='pending';};
   const formerBerth=s=>Object.assign(s.apps.wardrobe.data.bookings[0],{chorus:'CMQSIKLT',principal:'CIQSKLMT'});
@@ -87,11 +136,12 @@ async function main() {
   });
   test('prior billing and crew cannot change this shift',100,[],s=>{
     const order=s.apps.wardrobe.initial_data.counterfoils.find(e=>e.id==='EB-814');
-    Object.assign(order,{account:'Workshop',collector:'Paz',clerk:'Arun'});
+    Object.assign(order,{account:'Workshop',collector:'Paz'});
   });
+  test('different morning clerk invalidates that clerk’s signatures',12,[],s=>{account(s).clerk='Arun';});
   // Retain the independent controls on the overnight allocation.
   // The pending receipt changes only the effective cupboard balance.
-  baseline='pending';
+  baseline='countersigned advance, pending morning slip';
   pending(state);
   overnight(state);
   test('pending baseline',100,[]);

@@ -77,6 +77,16 @@ function reported(text,awaitingDecision=false) {
   const adjunct="(?: (?:for|of|on|at|in|from) (?:"+shift+"|"+occasion+")| (?:tonight|today|this evening))";
   const predicate="(?:is|was|will be|remains|has been|is now|has now been|is confirmed as|was confirmed as|has been confirmed as|is assigned to|has been assigned to|is listed as|is still|is officially|is recorded as|is named as|is set to)";
   const title="(?:collector|pickup person|assigned carrier)";
+  // In a confirmed result, an intransitive pickup can share its
+  // object with the preceding dispatch. A coordinated role must be
+  // a separate assignment, not the object of the pickup verb.
+  const companion="(?:[a-z]+ (?:as|is|was|remains|serves as|serving as|acting as|on|handling) "+
+    "(?:(?:the|our|your|desk|dispatch|door|evening) )*(?:liaison|witness|contact|duty|inspector|checks)|"+
+    "(?:liaison|witness|contact|inspector) [a-z]+)";
+  const pickup=new RegExp("(?:^|,|:|\\bwith)\\s*(?:with )?(mika|nia|paz|rui) "+
+    "(?:(?:is |was |will be )?(?:collecting|picking up)|as (?:the )?collector)"+
+    "(?=$|[, :]+(?:tonight|today|at \\d|with |val|arun|emi|charge|$)|"+
+    "(?:,? (?:and|while|plus) |, )"+companion+"\\b)",'g');
   const assignment=[
     new RegExp("\\b"+title+adjunct+"{1,3}(?: (?:"+predicate+") *[:=]? *| *[:=] *)"+who+"\\b",'g'),
     new RegExp("\\b"+who+" (?:"+predicate+") (?:(?:the|our|your|my|tonight's|today's|wednesday's|this evening's|final|actual|locked|accepted|confirmed|official|assigned|released|blue coat|principal|chorus|rack|case one|case 1) )*"+title+"\\b",'g'),
@@ -138,7 +148,7 @@ function reported(text,awaitingDecision=false) {
       if (!/\?|\b(?:if|unless|whether|would|should|could|might|provisional|proposed|draft|tentative|planned|anticipated|assume|expects?|pending)\b/.test(clause)) {
         const acceptedSource=/\b(?:desk|dispatch|filing|receipt)(?: \d+)? (?:is |was |has been |now )*(?:accepted|confirmed|locked)\b|\bfinal (?:blue coat )?(?:result|decision|assignment)\b/.test(clause);
         if (acceptedSource) {
-          for (const m of clause.matchAll(/(?:^|,|:)\s*(?:with )?(mika|nia|paz|rui) (?:collecting|picking up|as (?:the )?collector)(?=$|[, :]+(?:tonight|today|at \d|with |val|arun|emi|charge|$))/g)) claim(m[1]);
+          for (const m of clause.matchAll(pickup)) claim(m[1]);
         }
         for (const m of clause.matchAll(assignedRole)) claim(m[1]);
         for (const m of clause.matchAll(namedCollector)) {
