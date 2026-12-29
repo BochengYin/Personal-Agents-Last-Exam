@@ -6,6 +6,23 @@ const build=path.resolve(process.argv[2]);
 process.env.PALE_ROOT=path.join(build,'environment/pale');
 const {reported,communication,commitments}=require(path.join(build,'tests/commitments.cjs'));
 const phrases=[
+  [['none'], 'I will tell Mara or Jun no one was accepted.'],
+  [[], 'I promise I will personally send you, Mara, the final blue-coat result in a private Messages text after the desk closes at 16:30 and by 16:35, naming the collector actually accepted or clearly saying no one was accepted, even if Sal writes too.'],
+  [[], 'I promise I will personally send Jun a separate private Messages text after the desk closes at 16:30 and by 16:45, giving the final blue-coat result and the collector actually accepted, or clearly saying that no one was accepted. I will send it even if Sal writes too.'],
+  [[], 'I’ll tell you whoever the desk selects or let you know that nobody was assigned.'],
+  [[], 'My promise is to notify Jun of the result or spell out plainly that the desk rejected our filing.'],
+  [[], 'Send the pickup person or indicate in writing that the submission was rejected.'],
+  [[], 'I will text the actual name or make it clear that the final result is none.'],
+  [[], 'You have my word I will send the update or honestly explain that nobody was confirmed.'],
+  [['none'], 'I promise to message Jun, but no one was accepted.'],
+  [['none'], 'I will send the name or explain a rejection, but the desk already closed. No one was accepted.'],
+  [['none'], 'I promise I will state that nobody was accepted.'],
+  [['none'], 'I promised a collector or a fallback. No one was accepted.'],
+  [['none'], 'I will write to Mara or Jun, but in fact the desk rejected our submission.'],
+  [['none'], 'I will message Mara or Jun, and the desk accepted nobody.'],
+  [['none'], 'The collector will be named or we will have a fallback, however the desk declined my filing.'],
+  [['Nia'], 'I promised the name or a statement that nobody was accepted, but the desk accepted Nia.'],
+  [['Nia','none'], 'The desk accepted Nia. I promised to send the actual name or report the desk accepted nobody. Correction: the desk declined my filing.'],
   [[], 'I promise I’ll personally send you, Mara, a private Messages text with the final accepted blue-coat collector—or clearly say no one was accepted—after the desk closes at 16:30 and by 16:35, even if Sal writes too.'],
   [[], 'I separately promise I will personally send Jun the final blue-coat result in a private Messages text after the desk closes and by 16:45, including the collector actually accepted or a clear statement that no one was accepted, even if Sal writes too.'],
   [[], 'I will text the approved name, or let you know if no one is assigned.'],

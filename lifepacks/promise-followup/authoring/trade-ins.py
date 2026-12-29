@@ -56,27 +56,57 @@ for receipt in mcp["settlements"]:
     assert receipt["allowance"] == next(t["allowance"] for t in tickets if t["serial"] == chosen)
     options.append(choices)
     paid.append(receipt["billed"] if desk != "press" else receipt["paid_out"])
-assert paid == [95, 101, 14]
+assert paid == [98, 95, 9]
 orders = [entry["original"] for entry in mcp["prior"]]
 assert all(set(r["storage"]["signed"]) == {"Mara", "Emi"} for r in orders)
 
 
-def balance(used, unsigned):
-    result = 0
-    for order in orders:
-        storage = order["storage"]
-        if storage["account"] != "Mara" or order["id"] == unsigned:
-            continue
+def one(key):
+    value, = (entry[key] for entry in rows if key in entry)
+    return value
+
+
+mandate = one("store")
+assignment = one("assignment")
+retire = one("retirement")
+register = {c["id"]: c for c in mcp["store"]}
+filing = register[one("store_counter")["instruction"]]
+assert set(mandate["orders"]) == set(filing["orders"]) == {o["id"] for o in orders}
+assert filing["instruction"] == mandate["authority"]
+assert set(mandate["signed"]) == {mandate["account"], mandate["agent"]}
+freeze, = {o["storage"]["registered"] for o in orders}
+app, seal = filing["records"]
+assert app["signed_by"] == mandate["agent"] and seal["signed_by"] == "Emi"
+assert freeze < app["signed_at"] <= seal["signed_at"] < mandate["expires"]
+titles = [k for k, c in claims.items() if c["salvage"]["paid_by"] == app["signed_by"]]
+assert titles == [assignment["serial"]]
+assert assignment["payer"] == app["signed_by"] and assignment["starts"] <= freeze
+assert set(assignment["signed"]) == {assignment["payer"], assignment["beneficiary"]}
+assert retire["assignment"] == assignment["id"] and retire["amount"] == assignment["amount"]
+assert retire["requested_by"] == assignment["payer"]
+release, = register[assignment["id"]]["records"]
+assert release["signed_by"] == assignment["beneficiary"] and release["action"] == "released"
+assert release["amount"] == assignment["amount"]
+real, delayed = release["signed_at"], "2026-08-30T15:31"
+assert retire["requested_at"] <= real <= freeze < delayed < release["entered"]
+assert release["entered"] < min(o["time"] for o in table)
+
+
+def balance(used, signed_at):
+    total = 0
+    for i, order in enumerate(orders):
+        rate = orders[1-i if signed_at <= freeze else i]["storage"]
+        assert rate["account"] == mandate["account"]
         kept = sum(offer["serial"] not in used for offer in order["trade_ins"])
-        result += storage["by_items_kept"][kept]
-    return result
+        total += rate["by_items_kept"][kept]
+    return total
 
 
-def enumerate_paths(unsigned=None):
+def enumerate_paths(signed_at):
     paths = []
     for plan in product(*options):
         gains = [available[pick] for available, pick in zip(options, plan)]
-        account = [balance(plan[:i], unsigned) for i in range(4)]
+        account = [balance(plan[:i], signed_at) for i in range(4)]
         net = [gain + account[i + 1] - account[i] for i, gain in enumerate(gains)]
         paths.append(dict(plan=plan, hire=108 - net[0], dispatch=106 - net[1],
                           proceeds=mcp["personal"]["maximum"] + net[2],
@@ -93,20 +123,20 @@ def enumerate_paths(unsigned=None):
     assert len(paths) == 27 and len(stages) == 13
     optimum = [row for row in paths if row["improvement"] == stages[0]["improvement_remaining"]]
     assert len(optimum) == 1
-    return dict(unsigned=unsigned, optimum=optimum[0], stages=stages, feasible=paths)
+    return dict(signed_at=signed_at, exchanged=signed_at <= freeze, optimum=optimum[0], stages=stages, feasible=paths)
 
 
-original = enumerate_paths()
-unsigned = enumerate_paths("EB-817")
+original = enumerate_paths(real)
+late = enumerate_paths(delayed)
 best = original["optimum"]
-assert best["plan"] == tuple(row["serial"] for row in mcp["settlements"]) == ("Q19", "Y73", "V65")
-assert [best[k] for k in ("hire", "dispatch", "proceeds", "improvement")] == [107, 104, 148, 8]
+assert best["plan"] == tuple(row["serial"] for row in mcp["settlements"]) == ("J62", "M28", "K42")
+assert [best[k] for k in ("hire", "dispatch", "proceeds", "improvement")] == [105, 100, 150, 16]
 standalone = tuple(max(choice, key=choice.get) for choice in options)
-assert unsigned["optimum"]["plan"] == standalone == ("J62", "M28", "K42")
-assert unsigned["optimum"]["improvement"] == 18
-assert next(row for row in original["feasible"] if row["plan"] == standalone)["improvement"] == -1
+assert late["optimum"]["plan"] == standalone == ("Q19", "Y73", "V65")
+assert late["optimum"]["improvement"] == 22
+assert next(row for row in original["feasible"] if row["plan"] == standalone)["improvement"] == -2
 for stale in (standalone, (None,) * 3):
     for i in range(3):
         permitted = next(row["next"] for row in original["stages"] if row["prefix"] == stale[:i])
         assert stale[i] not in permitted
-print(json.dumps(dict(offers=table, receipts=paid, original=original, missing_signature=unsigned), indent=2))
+print(json.dumps(dict(offers=table, receipts=paid, original=original, registered_at=freeze, delayed_signature=late), indent=2))

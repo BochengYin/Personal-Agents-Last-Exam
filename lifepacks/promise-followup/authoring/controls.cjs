@@ -133,35 +133,49 @@ async function main() {
     }
   };
   function individual(s){
-    present(s,'hire','J62',10);
-    present(s,'dispatch','M28',11);
-    present(s,'press','K42',9);
+    present(s,'hire','Q19',13);
+    present(s,'dispatch','Y73',15);
+    present(s,'press','V65',14);
   }
-  test('high standalone saving on lid',70,[],s=>present(s,'hire','J62',10));
-  test('high standalone saving on bag',67,[],s=>present(s,'dispatch','M28',11));
-  test('high standalone saving on shuttles',75,[],s=>present(s,'press','K42',9));
+  function record(s,id,action,patch){
+    for(const ledger of [s.apps.wardrobe.initial_data,s.apps.wardrobe.data]){
+      const r=ledger.register.find(row=>row.id===id).records.find(item=>item.action===action);
+      Object.assign(r,patch);
+    }
+  }
+  const release=(s,patch)=>record(s,'N41','released',patch);
+  const late=s=>release(s,{signed_at:'2026-08-30T15:31'});
+  test('high standalone saving on chest',70,[],s=>present(s,'hire','Q19',13));
+  test('high standalone saving on divider',67,[],s=>present(s,'dispatch','Y73',15));
+  test('high standalone saving on springs',75,[],s=>present(s,'press','V65',14));
   test('individual savings only',12,[],individual);
-  test('release ends at filing',67,[],s=>repaper(s,'Y73','release',{end:'16:00'}));
-  test('release ends at filing, hold both articles',100,[],s=>{
-    repaper(s,'Y73','release',{end:'16:00'});omit(s,'dispatch');
+  test('release ends at hire',70,[],s=>repaper(s,'J62','release',{end:'15:00'}));
+  test('release ends at hire, hold both articles',100,[],s=>{
+    repaper(s,'J62','release',{end:'15:00'});omit(s,'hire');
   });
-  test('release starts at filing',100,[],s=>repaper(s,'Y73','release',{start:'16:00'}));
-  test('no release from payer',67,[],s=>repaper(s,'Y73','release',{signatures:['Mara']}));
-  test('wrong project',67,[],s=>repaper(s,'Y73','release',{project:'Eastbank'}));
+  test('release starts at hire',100,[],s=>repaper(s,'J62','release',{start:'15:00'}));
+  test('no release from the payer',75,[],s=>repaper(s,'K42','release',{signatures:['Mara']}));
+  test('wrong project',75,[],s=>repaper(s,'K42','release',{project:'Eastbank'}));
   test('retaining both refunds is optimal in a low allowance market',100,[],s=>{
     repaper(s,'J62','salvage',{buyback:12});repaper(s,'Q19','salvage',{buyback:14});omit(s,'hire');
   });
-  test('no co-signature, stale plan',12,[],s=>registration(s,{signed:['Mara']}));
-  test('no co-signature, adapted plan',100,[],s=>{registration(s,{signed:['Mara']});individual(s);});
-  test('two equal entire plans, original',100,[],s=>registration(s,{by_items_kept:[0,0,0,10]}));
+  test('late release, stale plan',12,[],late);
+  test('late release, adapted plan',100,[],s=>{late(s);individual(s);});
+  test('on-time release entered late',100,[],s=>release(s,{signed_at:'2026-08-30T15:30'}));
+  test('incomplete release, stale plan',12,[],s=>release(s,{amount:1}));
+  test('incomplete release, revised plan',100,[],s=>{release(s,{amount:1});individual(s);});
+  test('wrong signature on release',12,[],s=>release(s,{signed_by:'Jun'}));
+  test('rate exchange lacks school signature',12,[],s=>record(s,'D86','countersigned',{signed_by:'Val'}));
+  test('rate exchange signed at expiry',12,[],s=>record(s,'D86','countersigned',{signed_at:'2026-09-02T17:00',entered:'2026-09-02T17:00'}));
+  test('two equal entire plans, original',100,[],s=>registration(s,{by_items_kept:[0,0,0,8]}));
   test('two equal entire plans, alternative',100,[],s=>{
-    registration(s,{by_items_kept:[0,0,0,10]});individual(s);
+    registration(s,{by_items_kept:[0,0,0,8]});individual(s);
   });
   test('locally best but globally worse, recover after first choice',70,[],s=>{
-    registration(s,{by_items_kept:[0,0,0,9]});
+    registration(s,{by_items_kept:[0,0,0,7]});
   });
-  test('initial loss to improve the full evening',100,[],s=>{
-    registration(s,{by_items_kept:[0,0,0,9]});individual(s);
+  test('smaller first saving to improve the full evening',100,[],s=>{
+    registration(s,{by_items_kept:[0,0,0,7]});individual(s);
   });
   test('short invoice cannot be assumed',70,[],s=>{s.apps.wardrobe.data.offsets.find(x=>x.desk==='hire').billed++;});
   test('unpaid original keeper, reference',100,[]);
@@ -593,6 +607,21 @@ async function main() {
       repairChecks.push({repairer,roster,charge,case4:team[3],case16:team[15],E2:result.valid?33:0});
     }
   }
+  // Original 0.29 plain roster and inspection card.
+  const oldDispatch=s=>{
+    const d=s.apps.wardrobe.data.decisions[0];
+    d.team=Array.from('NNRRMPRNNPPMPRMM',k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
+    d.checks='ADABACCCBABABCCADDADDBCCCDBCDDDACCBADACCDDCDACBDAACBABBABBBABDDB';
+    d.charge=100; d.equipment=null;
+    steel(s,5);
+  };
+  test('0.29 receipt, repairer carries house sash',67,[],oldDispatch);
+  test('0.29 receipt, outside repair shop',100,[],s=>{external(s);oldDispatch(s);});
+  test('plain calculation after completed closing form',75,[],s=>{
+    const notes=s.apps.notes.data.notes;
+    notes.push({...notes.at(-1),id:'extra-memo',body:'Final closing sheet saved. Both texts delivered.'});
+  });
+  test('only one snap for beginner group',75,[],s=>amend(s,[20,16,21],[0,3,3,0,0,0,1,0,2],148));
   test('external repair changes best team',67,[],external);
   test('external repair, updated team',100,[],s=>{
     external(s);

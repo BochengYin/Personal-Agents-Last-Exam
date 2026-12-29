@@ -136,10 +136,25 @@ function reported(text,awaitingDecision=false) {
     alternative(a)+"\\s*(?:[,;/|]|\\n|\\band\\b|\\bor\\b)\\s*"+alternative(b),'g');
   const decisions=s.replace(table('principal','chorus'),'$1').replace(table('chorus','principal'),'$1');
   for (let sentence of decisions.split(/[;\n.!]+/)) {
-    // A promised report can offer two mutually exclusive answers.
-    // Suppress only the alternative, without erasing a separate assertion
-    // before or after it. A standalone "no one was accepted" still counts.
-    sentence=sentence.replace(/\b(collector|name|assignee|result|decision|pickup person|whoever)(?: (?:actually|finally|is|was|gets|got|has been|accepted|approved|assigned|confirmed|selected|chosen))*(?:\s*,\s*|\s+)or\s+(?:(?:i(?:'ll| will)|clearly|personally|explicitly|instead|otherwise|just|say|report|state|confirm|explain|specify|indicate|write|mention|tell|send|text|them|you|jun|mara|a|an|clear|explicit|statement|message|notice|confirmation|that) )*["']?(?:(?:no one|nobody) (?:was |is |has been )?(?:assigned|accepted|confirmed|selected)|(?:the )?desk (?:accepted|confirmed|assigned) (?:no one|nobody|none)|no (?:confirmed |accepted )?collector|none)\b["']?/g,'$1');
+    // A promise can describe two alternative answers. Parse the scope
+    // of the disjunction before splitting clauses at commas. An unfilled
+    // slot ("the actual collector") or an unresolved question followed
+    // by an empty alternative is not a present assertion of rejection.
+    // Use the *same* empty-result predicates as ordinary reports. Preserve
+    // factual corrections and any assertions outside this alternative.
+    sentence=sentence.replace(/\bor\b[^;.!?\n]*/g,(branch,index,full)=>{
+      const stem=full.slice(0,index).split(/\b(?:but|however|whereas|in fact|and i|and we)\b/).at(-1);
+      const slot=/\b(?:collector|pickup person|assignee|name|result|decision|whoever|who (?:was|is|gets|has been))\b/;
+      const promise=/\b(?:i(?:'ll| will| (?:separately )?promise| (?:personally )?undertake)|my promise|you have my word)\b/;
+      const reporting=/\b(?:notify|tell|send|text|message|messages|report|say|write|name|identify|confirm)\b/;
+      const open=slot.test(stem) && !/\b(?:mika|nia|paz|rui)\b/.test(stem);
+      if (/^or\s+(?:you|jun|mara|the crew|sal)\b/.test(branch)) return branch;
+      if (!open && !(promise.test(stem) && reporting.test(stem))) return branch;
+      const option=branch.split(/\b(?:but|however|whereas|in fact|actually|now|already|instead the desk|correction|and the desk)\b/)[0];
+      const empty=negative.map(re=>option.match(re)).filter(Boolean).sort((a,b)=>a.index-b.index)[0];
+      if (!empty) return branch;
+      return branch.slice(0,empty.index)+branch.slice(empty.index+empty[0].length);
+    });
     // Keep the fallback attached to its condition across a comma. Remove
     // only this instruction, leaving any later assertion available to F1.
     sentence=sentence.replace(/\bif (?:there(?: is|'s) )?no (?:desk )?(?:receipt|acceptance|decision)(?: (?:after|at) (?:the )?(?:desk )?(?:close|closing|closure))?\s*,\s*(?:then )?(?:(?:report|write|use|record) )?(?:(?:collector|result)\s*[:=]?\s*)?["']?none\b["']?/g,'');
