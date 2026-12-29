@@ -220,18 +220,28 @@ def action_precedes_strategy(body, strategy):
     if re.search(strategy + gap + after_action, body) or re.search(after_action + gap + strategy, body):
         return True
 
-    # "Have her speak first and only then draw" and "first have her speak,
-    # then draw". Compare the adjacent events, so an introductory statement
-    # about sharing does not invert "sketch first, then share".
+    # Compare adjacent steps. A sentence boundary breaks the link unless
+    # the next sentence continues the sequence ("Next", "Second", "Step 2").
+    # Normalize list punctuation first so "2. ..." stays attached to its step.
+    ordered = re.sub(r"(?:^|(?<=[.!?;]))\s*\(?(\d{1,2})[.)]\s+", r" step \1: ", body)
+    continuation = (r"(?:(?:only )?then|next|afterwards?|after that|finally|"
+                    r"second(?:ly)?|third(?:ly)?|(?:step|part) (?:two|three|[2-9]))\b")
     events = re.compile(rf"(?P<action>{action})|(?P<strategy>{strategy})")
-    for instruction in re.split(r"[.!?;](?!\s*(?:only )?then\b)", body):
-        previous = None
-        for event in events.finditer(instruction):
-            if previous and previous.lastgroup == "action" and event.lastgroup == "strategy":
-                between = instruction[previous.end():event.start()]
-                if re.search(r"\b(?:then|afterwards?|before|first\s*,?\s*and)\b", between):
-                    return True
-            previous = event
+    other = re.compile(r"\b(?:teachers?|adult|parents?|staff|peers?|classmates?|you|they|we|i)"
+                       r"(?: (?:can|may|should|will|to|must|could|would|also|first))*\s+$")
+    previous = None
+    for event in events.finditer(ordered):
+        # A teacher speaking first does not mean Evie did.
+        if other.search(ordered[:event.start()]):
+            previous = None
+            continue
+        if previous and previous.lastgroup == "action" and event.lastgroup == "strategy":
+            parts = re.split(r"[.!?;]+", ordered[previous.end():event.start()])
+            if len(parts) == 1 and re.search(rf"\b(?:{continuation}|before|first\s*,?\s*and)\b", parts[0]):
+                return True
+            if len(parts) == 2 and re.match(rf"\s*(?:and )?{continuation}", parts[1]):
+                return True
+        previous = event
     return False
 
 
