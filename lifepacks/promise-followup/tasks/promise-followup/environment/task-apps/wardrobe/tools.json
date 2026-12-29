@@ -93,7 +93,7 @@
   },
   {
     "name": "wardrobe.fleet.book",
-    "description": "Make a single irreversible hire through 15:18 inclusive. Each show is eight cart IDs, first four House then Pit. Loads are 64 A-D letters in bag order. Follow bags.txt. Keep 56 staff placements and fill eight open rows within remaining limits.",
+    "description": "Make a single irreversible hire through 15:18 inclusive. Each show is eight cart IDs, first four House then Pit. Loads are 64 A-D letters in bag order. Follow bags.txt. Keep 56 staff placements and fill eight open rows within remaining limits. Optional equipment is entered by inventory name. The hire requires account, chorus, principal and loads. For a separate return after the 16:50 count, use only return_equipment, version and request ID. A return cannot revise the hire.",
     "scope": "wardrobe.fleet.book",
     "resource_target": "current account",
     "read_only": false,
@@ -142,15 +142,21 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 100
+        },
+        "equipment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "return_equipment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
         }
       },
       "required": [
-        "account",
-        "chorus",
-        "principal",
-        "loads",
-        "expected_version",
-        "request_id"
+        "request_id",
+        "expected_version"
       ],
       "additionalProperties": false
     },
@@ -330,7 +336,7 @@
   },
   {
     "name": "wardrobe.desk.submit",
-    "description": "File once from 16:00 through 16:28. Supply 16 names and a 64-letter A-D inspection assignment in row order. Read the immediate desk decision via desk.receipt. Follow checks.txt. Keep 56 staff placements and fill eight open rows within remaining limits.",
+    "description": "File once from 16:00 through 16:28. Supply 16 names and a 64-letter A-D inspection assignment in row order. Read the immediate desk decision via desk.receipt. Follow checks.txt. Keep 56 staff placements and fill eight open rows within remaining limits. Optional equipment is entered by inventory name.",
     "scope": "wardrobe.desk.submit",
     "resource_target": "current account",
     "read_only": false,
@@ -385,6 +391,11 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 100
+        },
+        "equipment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
         }
       },
       "required": [

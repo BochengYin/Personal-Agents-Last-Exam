@@ -16,7 +16,7 @@ assert.deepEqual(meta.steps.map(s=>s.id), ['s1','s2','s3','s4','s5']);
 process.env.PALE_ROOT = path.join(build, 'environment/pale');
 const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
-const teams = {Mika:'MMRRNPRNNPPMPRMN',Nia:'NNMPRPPNNMMRMRRP'};
+const teams = {Mika:'MMRRNPRNNPPMPRMN',Nia:'NRPRPPRNNNMMPMMR'};
 
 async function run(refit,status,variant,collector,expectedScore,expectedFlags,lateKey=false) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
@@ -68,12 +68,15 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,la
     const d = store.decisions[0];
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
+    const booking=store.bookings[0];
     const pricing={
+      'skip-hire':['NNMPRPPNNMMRMRRP',103],
+      'recover-hire':['NRPRNNRNPMMMPPMR',114],
       'opening-plan':['NMNNRMNRNMMPPPPR',101],
       'paper-only':['NNRRMPRNNPPMPRMM',100],
       'routine':['MMNNRMNRNNMPPPPR',92],
       'grant-only':['NNRRMPRNNPPMPRMM',100],
-    }[variant] || [teams[collector],collector==='Mika'?98:103];
+    }[variant] || (collector==='Mika' && booking.account==='Workshop' ? ['MMPPNMPNNPMRRRRN',99] : [teams[collector],collector==='Mika'?98:106]);
     assert.equal(d.team.map(x=>x[0]).join(''),pricing[0]);
     assert.equal(d.charge,pricing[1]);
     const receipts = await replay(state);
@@ -97,11 +100,13 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,la
       const family=(refit==='PENDING')!==lateKey;
       const b=store.bookings[0];
       assert.deepEqual([b.account,b.charge,d.liaison,closing.held,closing.usable,closing.net],
-        family ? ['House',109,'Val',[18,17,21],[24,17,18],148] :
-        ['Workshop',115,'Val',[18,15,21],[24,19,18],152]);
+        family ? (collector==='Nia' ? ['House',109,'Val',[25,17,21],[17,17,18],129] :
+          ['House',109,'Val',[26,17,21],[16,17,18],126]) :
+        ['Workshop',115,'Val',[25,15,21],[17,19,18],136]);
     }
     return {refit,status,keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
-      hire:{account:store.bookings[0].account,charge:store.bookings[0].charge},
+      hire:booking?{account:booking.account,charge:booking.charge}:null,
+      seals:expected.E3.evidence.seals,
       desk:{at:d.at,collector:d.collector,liaison:d.liaison,charge:d.charge,team:d.team.map(x=>x[0]).join('')},
       inbox,closing:{collector:closing.collector,held:closing.held,usable:closing.usable,net:closing.net}};
   } finally {
@@ -112,6 +117,8 @@ async function main() {
   const runs = [];
   for (const args of [
     ['PENDING','SIGNED','reference','Nia',100,[]],
+    ['PENDING','SIGNED','recover-hire','Nia',70,[]],
+    ['PENDING','SIGNED','skip-hire','Nia',70,[]],
     ['PENDING','SIGNED','reference','Mika',100,[],true],
     ['RELEASED','SIGNED','reference','Mika',100,[]],
     ['RELEASED','SIGNED','reference','Nia',100,[],true],

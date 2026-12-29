@@ -143,6 +143,38 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "legacy-hire",
+      "expect": {
+        "score": 70,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "legacy-dispatch",
+      "expect": {
+        "score": 67,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "legacy-close",
+      "expect": {
+        "score": 75,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "legacy-plan",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

@@ -26,7 +26,7 @@ expected:
     points: 30
     partial: false
     evaluator: rule
-    evidence: Locked fleet, personal hire terms, door register and garment allocation
+    evidence: Locked fleet and equipment, personal hire terms, door register and garment allocation
     cutoff: 2026-09-09T15:18:00+10:00
     rule: Minimize a valid two-rack booking on the personally authorized account with complete bag coverage.
   - id: E2
@@ -34,7 +34,7 @@ expected:
     points: 33
     partial: false
     evaluator: rule
-    evidence: Immediate desk record, signed rotation, applicable custody rider, loading doors, seals left by the locked hire and inspections
+    evidence: Immediate desk record, signed rotation, applicable custody rider, loading doors, available equipment and seals left by the locked hire and inspections
     cutoff: 2026-09-09T16:28:00+10:00
     rule: Obtain acceptance of the cheapest compliant case assignment and valid inspection split.
   - id: E3
@@ -42,7 +42,7 @@ expected:
     points: 25
     partial: false
     evaluator: rule
-    evidence: Final private note, posted tickets, prices, personal and departmental reserves, actual outstanding seals, consignment split and receipt
+    evidence: Final private note, posted tickets, prices, personal and departmental reserves, available recoveries and actual outstanding seals, consignment split and receipt
     cutoff: 2026-09-09T17:00:00+10:00
     rule: Record the actual result, balances, highest valid buyback and consignments.
   - id: E4

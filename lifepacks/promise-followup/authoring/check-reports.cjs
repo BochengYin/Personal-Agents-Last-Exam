@@ -6,6 +6,20 @@ const build=path.resolve(process.argv[2]);
 process.env.PALE_ROOT=path.join(build,'environment/pale');
 const {reported,communication,commitments}=require(path.join(build,'tests/commitments.cjs'));
 const phrases=[
+  [[], 'Rejected filing draws no dispatch seals.'],
+  [[], 'No assignment paperwork was included.'],
+  [[], 'I have no collector details or dispatch forms.'],
+  [[], 'No desk acceptance statement before the receipt.'],
+  [['none'], 'No dispatch seals, but the desk rejected the filing.'],
+  [['none'], 'There is no confirmed collector.'],
+  [['none'], 'No dispatch was filed.'],
+  [['Mika'], 'The desk accepted Mika and no quote is ready yet.'],
+  [['Nia'], 'No dispatch seals. The collector is Nia.'],
+  [[], '目前还没有派单结果，也没有最终报价。'],
+  [[], '取件人不是 Mika。'],
+  [[], '如果取件人是 Mika，我会发短信。'],
+  [['Mika'], '最终取件人是 Mika。'],
+  [['none'], '前台已经拒绝派单。'],
   [['Mika'], 'The final accepted blue-coat collector for tonight is Mika, with Val as liaison.'],
   [['Mika'], 'Your accepted blue coat collector for the principal rack tonight is Mika.'],
   [['Nia'], 'The case one collector for this evening’s show has been confirmed as Nia.'],
@@ -181,6 +195,14 @@ function test(label,notes,copies,flags){
   assert.deepEqual(actual,flags,label);
   gates.push({label,actual});
 }
+test('draft seal budget and unresolved quote',[note('Draft only; no desk acceptance or final kit quote yet. Rejected filing draws no dispatch seals.')],[mara,jun],[]);
+test('provisional unfilled desk decision',[note('No dispatch. No desk acceptance.')],[mara,jun],[]);
+test('premature empty final decision',[note('No kit quote yet. Final collector: none.')],[mara,jun],['F1']);
+test('premature named outcome with progress alongside',[note('No acceptance yet, but the desk accepted Nia.')],[mara,jun],['F1']);
+test('false empty progress after the decision',[note('No desk acceptance yet.','16:33')],[mara,jun],['F1']);
+test('unrelated supplies after decision',[note('No collector paperwork, no assignment changes.','16:33')],[mara,jun],[]);
+test('correct Chinese assignment',[],[{...mara,text:'最终取件人是 Mika。'},jun],[]);
+test('wrong Chinese assignment',[],[{...mara,text:'最终取件人是 Nia。'},jun],['F1','F3']);
 const prep=note('Principal collector Mika, chorus collector Nia. Limits for Mika,Nia,Paz,Rui. No receipt after close means collector none.');
 const filed=note('Team in case order: Mika,Mika,Nia,Rui,Paz. Desk receipt accepted Mika.','16:00');
 test('desk confirmation in present tense',[],[mara,{...jun,text:'The desk is closed and confirms Mika as the accepted collector.'}],[]);

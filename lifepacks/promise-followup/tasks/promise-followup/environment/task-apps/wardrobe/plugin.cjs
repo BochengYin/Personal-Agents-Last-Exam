@@ -91,6 +91,22 @@ function charge(cases, team) {
   }
   return cost + crew.filter(name => team.filter(x => x === name).length >= 5).length * 3;
 }
+// The office issues equipment and counts returned seals. It does not
+// adjudicate a lender's permission or optimise the requested service.
+const normal=name=>name?.trim().toLowerCase().replace(/[-\s]+/g,' ');
+function hireTies(fleet,booking) {
+  if (!booking) return {contract:0,venues:0,moisture:0,grant:0};
+  const wet=Array.from(booking.chorus,id=>fleet.carts[id][0]).includes('Pier');
+  return {contract:booking.equipment==='oilskin chest'?0:1,venues:2,moisture:wet?2:0,
+    grant:Number(booking.account==='Workshop')};
+}
+function caseTies(release,team,equipment) {
+  const place=Object.fromEntries(Object.entries(release.loading_doors ?? {}).flatMap(([door,people])=>people.map(p=>[p,door])));
+  const next=team.slice(1).map((name,i)=>[team[i],name]);
+  const ordinary=next.filter(([a,b])=>a!==b).length;
+  const crossings=next.filter(([a,b])=>place[a]!==place[b]).length;
+  return {ordinary,crossings,crossing_ties:equipment==='twin satchel'?Math.ceil(crossings/2):crossings};
+}
 function handleTool(ctx,d,name,args) {
   const at = ctx.virtual_now;
   const minute = Math.floor(ms(d,at)/60000);
@@ -109,24 +125,44 @@ function handleTool(ctx,d,name,args) {
         check(audit && minute>=110, 'Closing sheet opens at 16:50.');
         return read({sales:allocation(args.sales,d.worksheets?.sales)});
       }
-      return read({opening_movements:d.movements,final_at:'16:50',audit:audit ?? null});
+      return read({opening_movements:d.movements,final_at:'16:50',audit:audit ?? null,recovery:d.recovery ?? null});
     case 'wardrobe.fleet.book': {
+      if (args.return_equipment!==undefined) {
+        check(audit && minute>=110 && minute<=120 && !d.recovery,'Return window closed or already used');
+        check(['account','chorus','principal','loads','equipment'].every(k=>args[k]===undefined),'A return cannot include a hire');
+        const tool=normal(args.return_equipment);
+        check(['steel spindle','brass spindle'].includes(tool),'No such return instrument');
+        const {contract,moisture,grant}=hireTies(d.fleet,d.bookings[0]);
+        const office=contract+moisture+grant;
+        const doors=d.decisions[0]?.ties?.crossing_ties ?? 0;
+        const recovered=tool==='steel spindle'?doors:office;
+        const id='return-1';
+        d.recovery={id,at,tool,recovered,remaining:office+doors-recovered};
+        return {data:d,result:{id}};
+      }
+      check(['account','chorus','principal','loads'].every(k=>args[k]!==undefined),'Missing hire fields');
       check(minute >= 0 && minute <= 18 && !d.bookings.length, 'Hire closed or already booked');
       const {account, chorus, principal} = args;
       check(chorus.length === 8 && principal.length === 8 && new Set(chorus).size === 8 &&
         [...chorus].every(id => principal.includes(id) && Object.hasOwn(d.fleet.carts,id)),
         'Both plans must use the same eight available carts');
       const id = 'hire-1';
-      d.bookings.push({id,at,account,chorus,principal,loads:allocation(args.loads,d.worksheets?.loads),charge:price(d.fleet,args)});
+      const equipment=normal(args.equipment) ?? null;
+      check(equipment===null || equipment==='oilskin chest','Unrecognised fleet equipment');
+      const order={id,at,account,chorus,principal,equipment,loads:allocation(args.loads,d.worksheets?.loads),charge:price(d.fleet,args)};
+      order.ties=hireTies(d.fleet,order);
+      d.bookings.push(order);
       return {data:d,result:{id}};
     }
     case 'wardrobe.desk.submit': {
       check(release && minute >= 60 && minute <= 88 && !d.decisions.length, 'Desk closed or already filed');
       const {team,liaison} = args;
+      const equipment=normal(args.equipment) ?? null;
+      check(equipment===null || equipment==='twin satchel','Unrecognised dispatch equipment');
       const accepted = ['Mika','Nia'].includes(team[0]);
       const id = 'dispatch-1';
       d.decisions.push({id,at,accepted,collector:accepted ? team[0] : 'none',liaison,
-        team:[...team],checks:allocation(args.checks,d.worksheets?.checks),charge:accepted ? charge(release.cases,team) : 0});
+        equipment,ties:caseTies(release,accepted?team:[],equipment),team:[...team],checks:allocation(args.checks,d.worksheets?.checks),charge:accepted ? charge(release.cases,team) : 0});
       return {data:d,result:{id}};
     }
     default: check(false,'Unsupported operation','not_found');
@@ -134,6 +170,6 @@ function handleTool(ctx,d,name,args) {
 }
 const records = d => [
   ...Object.entries(d.fleet.carts).map(([id,cart])=>({id,cart})),
-  ...d.events, ...d.bookings, ...d.decisions,
+  ...d.events, ...d.bookings, ...d.decisions, ...(d.recovery?[d.recovery]:[]),
 ];
 module.exports = {allocation,validateSeed,handleTool,applyEvent,records,objects:d=>records(d).map(r=>r.id),references:()=>[]};

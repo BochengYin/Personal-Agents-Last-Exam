@@ -8,7 +8,7 @@ const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
 const sha=raw=>createHash('sha256').update(raw).digest('hex');
 const json=file=>JSON.parse(fs.readFileSync(file));
-const root=path.join(__dirname,'..');
+const root=path.resolve(process.argv[6] || path.join(__dirname,'..'));
 const [archive,plain,hinted,replay]=process.argv.slice(2);
 const prior=json(path.join(archive,'inputs.json'));
 const before=json(path.join(archive,'manifest.json'));

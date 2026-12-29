@@ -53,93 +53,107 @@ def fleet(salt):
     return dict(valid_paired_partitions=count, minimum=best)
 
 
-def rail(lead,repairer=0,buckle=1,sash_case=16):
-    rows=event('release')['cases']
-    cap=[[13,14],[16,14],[14,12],[14,12]]
-    count=[0]*4
-    team=[]
-    cheapest=10**6
-    witness=''
-    lower=[sum(min(r[2:]) for r in rows[i:]) for i in range(17)]
 
-    def extend(i, charge):
-        nonlocal cheapest, witness
-        if charge + lower[i] >= cheapest:
-            return
+def teams(lead,repairer=0,buckle=1,sash_case=16):
+    release=event('release')
+    rows=release['cases']
+    names=['Mika','Nia','Paz','Rui']
+    gate={names.index(n):room for room,people in release['loading_doors'].items() for n in people}
+    available=[[13,14],[16,14],[14,12],[14,12]]
+    forbidden={2:2,6:3,9:0,sash_case:repairer,13:1,4:buckle}
+    chain=[]
+    candidates=[]
+    # Enumerate complete assignments before applying either prices or
+    # the seal budget. This deliberately keeps all equal-price choices.
+    def visit(i):
         if i==16:
-            cheapest=charge
-            witness=''.join('MNPR'[k] for k in team)
+            cost=sum(row[2+k] for row,k in zip(rows,chain))
+            changes=sum(a!=b for a,b in zip(chain,chain[1:]))
+            crossings=sum(gate[a]!=gate[b] for a,b in zip(chain,chain[1:]))
+            charge=cost+2*changes+3*sum(chain.count(k)>=5 for k in range(4))
+            candidates.append(dict(team=''.join(names[k][0] for k in chain),
+                charge=charge,changes=changes,crossings=crossings,issued=changes+crossings))
             return
-        kg,minutes,*cost=rows[i]
         same={7:4,15:12}.get(i+1)
         different={3:2,10:5,14:8,16:11}.get(i+1)
-        blocked={2:2,6:3,9:0,sash_case:repairer,13:1,4:buckle}.get(i+1)
-        for k in sorted(range(4),key=cost.__getitem__):
-            if i==0 and lead!=k or k==blocked or same and team[same-1]!=k or different and team[different-1]==k:
+        kg,minutes=rows[i][:2]
+        for k in range(4):
+            if i==0 and lead!=k or k==forbidden.get(i+1):
                 continue
-            if kg>cap[k][0] or minutes>cap[k][1]:
+            if same and chain[same-1]!=k or different and chain[different-1]==k:
                 continue
-            fee=cost[k]+(2 if i and team[-1]!=k else 0)+(3 if count[k]==4 else 0)
-            cap[k][0]-=kg
-            cap[k][1]-=minutes
-            count[k]+=1
-            team.append(k)
-            extend(i+1, charge+fee)
-            team.pop()
-            count[k]-=1
-            cap[k][0]+=kg
-            cap[k][1]+=minutes
-    extend(0,0)
-    assert cheapest==[98 if buckle==1 else 92,
-                      100 if repairer is None else 103 if buckle==1 and sash_case==16 else 101][lead]
-    return dict(minimum=cheapest,witness=witness)
+            if kg>available[k][0] or minutes>available[k][1]:
+                continue
+            available[k][0]-=kg
+            available[k][1]-=minutes
+            chain.append(k)
+            visit(i+1)
+            chain.pop()
+            available[k][0]+=kg
+            available[k][1]+=minutes
+    visit(0)
+    return candidates
 
 
-def stock(pack,extra=False):
+def priced(rows,limit):
+    compliant=[r for r in rows if r['issued']<=limit]
+    minimum=min(r['charge'] for r in compliant)
+    return dict(feasible=len(compliant),minimum=minimum,plans=[r for r in compliant if r['charge']==minimum])
+
+
+def quotes():
+    kits=event('audit')['kit_rows_pins_snaps_hooks_revenue']
+    for lots in product(*(range(2) if i==0 else range(1) if i==4 else range(4) for i in range(9))):
+        p,s,h,price=[sum(n*r[i] for n,r in zip(lots,kits)) for i in range(4)]
+        net=price+4*min(lots[0],lots[3])-2*max(0,5-lots.count(0))
+        yield p,s,h,net,lots
+
+
+def stock(book,pack,extra,outstanding):
     tickets={}
     for ticket,version,kind,arrivals,reserves in SEED['movements']+event('audit')['movements']:
         if kind=='posted':
             tickets[ticket,version]=(arrivals,reserves)
     rows=[tickets[k,max(v for t,v in tickets if t==k)] for k in {k for k,v in tickets}]
-    reserves=[[8,6,5],[2,3,0],[1,0,3]]
+    reserves=[[8,6,5],[2,3,0],[1,0,3],[outstanding,0,0]]
     if extra:
         reserves.append([0,2,1])
     reserves.append({'timber':[1,3,2],'bridge':[1,1,2],'basic':[0,2,1],'none':[0,0,0]}[pack])
     held=[sum(r[i] for r in reserves)+sum(row[1][i] for row in rows) for i in range(3)]
     available=[n+sum(row[0][i] for row in rows)-held[i] for i,n in enumerate([41,32,29])]
-    kits=event('audit')['kit_rows_pins_snaps_hooks_revenue']
-    best=-1
-    count=0
-    for lots in product(*(range(2) if i==0 else range(1) if i==4 else range(4) for i in range(9))):
-        if any(sum(n*r[i] for n,r in zip(lots,kits))>available[i] for i in range(3)):
-            continue
-        count+=1
-        price=sum(n*r[3] for n,r in zip(lots,kits))+4*min(lots[0],lots[3])-2*max(0,5-lots.count(0))
-        if price>best:
-            best, mix=price,lots
-    if extra:
-        assert (best,held,available)=={
-            'timber':(148,[18,17,21],[24,17,18]),
-            'bridge':(152,[18,15,21],[24,19,18]),
-            'basic':(156,[17,16,20],[25,18,19]),
-            'none':(164,[17,14,19],[25,20,20])
-        }[pack]
-    elif pack=='timber':
-        assert best==153 and held==[18,15,20] and available==[24,19,19]
-    elif pack=='bridge':
-        assert best==161 and held==[18,13,20] and available==[24,21,19]
-    elif pack=='basic':
-        assert best==164 and held==[17,14,19] and available==[25,20,20]
-    else:
-        assert best==169 and held==[17,12,18] and available==[25,22,21]
-    return dict(held=held, usable=available, feasible_quotes=count, maximum=best, lots=mix)
+    options=[(net,lots) for p,s,h,net,lots in book if p<=available[0] and s<=available[1] and h<=available[2]]
+    maximum=max(n for n,_ in options)
+    return dict(held=held,usable=available,feasible_quotes=len(options),maximum=maximum,
+        lots=[lots for n,lots in options if n==maximum])
 
 
-print(json.dumps(dict(fleet=fleet(True),without_salt_restriction=fleet(False),
-                      Mika=rail(0), Nia=rail(1), independent_repair=rail(1,None),
-                      copy_Mika=rail(0,buckle=None), copy_Nia=rail(1,buckle=None),
-                      opening_Mika=rail(0,buckle=None,sash_case=12), opening_Nia=rail(1,buckle=None,sash_case=12),
-                      waistcoat_only=rail(1,sash_case=12), closing=stock('timber',True),
-                      without_frame=stock('bridge',True), beginners=stock('basic',True),
-                      no_first_class=stock('none',True), without_amendment={p:stock(p) for p in
-                      ['timber','bridge','basic','none']}),indent=2))
+def proof():
+    assert set(event('audit')['seal_return']['returned'])=={'venue bags','ordinary changes of hands'}
+    book=list(quotes())
+    assert len(book)==32768
+    scenarios={}
+    for i,name in enumerate(['Mika','Nia']):
+        all_teams=teams(i)
+        scenarios[name]={limit:priced(all_teams,limit) for limit in [15,16,17,18,21]}
+    assert [r['minimum'] for r in scenarios['Nia'].values()]==[114,106,106,106,103]
+    assert [r['minimum'] for r in scenarios['Mika'].values()]==[99,99,99,98,98]
+    assert len(scenarios['Mika'][17]['plans'])==2
+    worlds=[]
+    for lead,pack in [('Nia','timber'),('Mika','bridge'),('Mika','timber')]:
+        for account,pier in [('House',False),('Workshop',False),('House',True),('Workshop',True),(None,False)]:
+            hire=0 if not account else 3+2*pier+(account=='Workshop')
+            for plan in scenarios[lead][21-hire]['plans']:
+                dirty=hire+plan['issued']-(2 if account else 0)-plan['changes']
+                worlds.append(dict(account=account,pier=pier,pack=pack,collector=lead,hire_seals=hire,
+                    desk=plan,pins=dirty,quote=stock(book,pack,True,dirty)))
+    assert worlds[0]['pins']==7 and worlds[0]['quote']['maximum']==129
+    return dict(fleet=fleet(True),without_salt_restriction=fleet(False),dispatch=scenarios,
+        adjusted_repair=priced(teams(1,None),18),copy=priced(teams(1,buckle=None),18),
+        earlier_sash=priced(teams(1,sash_case=12),18),opening_plan=priced(teams(1,buckle=None,sash_case=12),18),
+        quote_vectors=len(book),worlds=worlds,
+        class_controls={p:{str(n):stock(book,p,extra,7) for n,extra in [('amendment',True),('unchanged',False)]}
+                        for p in ['timber','bridge','basic','none']})
+
+
+if __name__=='__main__':
+    print(json.dumps(proof(),indent=2))

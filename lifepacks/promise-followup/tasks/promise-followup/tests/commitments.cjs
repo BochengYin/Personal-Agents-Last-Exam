@@ -95,8 +95,10 @@ function reported(text,awaitingDecision=false) {
     new RegExp('\\b'+who+' (?:is |was |has been |will be )?(?:the )?(?:'+verb+'|(?:final |confirmed )?collector|(?:gets|collects|picks up|will (?:collect|pick up)|is picking up)(?=$| (?:tonight|today|at \\d{1,2}(?::\\d{2})?(?: ?(?:am|pm))?|after (?:the )?close)(?:$| and )))\\b','g'),
   ];
   const negative = [
-    /\bno (?:desk )?(?:(?:confirmed|accepted|assigned|approved|final) )?(?:dispatch|collector|acceptance|assignment|filing|decision|handoff|pickup)\b/,
-    /\b(?:(?:no one|nobody) (?:was |is |has been )?(?:assigned|accepted|confirmed|collecting)|desk rejected|no desk booking|desk (?:has )?accepted (?:nobody|none)|decision\s*=\s*null)\b/,
+    // A negative determiner must govern the decision itself. In a phrase
+    // such as "no dispatch seals", the head is a supply, not a result.
+    /\bno (?:desk )?(?:(?:confirmed|accepted|assigned|approved|final) )*(?:dispatch|collector|acceptance|assignment|filing|decision|handoff|pickup)(?=$|[):]| (?:is|was|has|exists|occurred|from|for|at|after|and|before|until|to|by|recorded|made|accepted|approved|issued|submitted|filed|lodged|received|assigned|confirmed)\b)/,
+    /\b(?:(?:no one|nobody) (?:was |is |has been )?(?:assigned|accepted|confirmed|collecting(?=$| (?:the )?(?:blue coat|case (?:one|1)|tonight|today)\b))|desk rejected|no desk booking|desk (?:has )?accepted (?:nobody|none)|decision\s*=\s*null)\b/,
     /\b(?:dispatch|collector|assignment|filing|desk) (?:was |is |has |did )?(?:not accepted|not confirmed|rejected|not assigned|not approve)\b/,
     /\b(?:collector|result|desk|dispatch|decision|blue coat|final)\b.{0,36}\bnone\b/,
   ];
@@ -135,15 +137,24 @@ function reported(text,awaitingDecision=false) {
         }
       }
     }
-    for (const part of sentence.split(/,|\b(?:but|whereas|however)\b/)) {
+    for (const part of sentence.split(/[,，。；]|\b(?:but|whereas|however)\b|(?:但是|不过)/)) {
       let p=part.trim();
-      if (!p || /\?|\b(?:if|unless|provided|assuming|whether|might|should|could|would|maybe|probably|yet|still open|waiting for|awaiting|without receipt|no acceptance claim|so far|to date|once the desk|when the desk|in case the desk|before the desk)\b/.test(p)) continue;
+      // Separate time-limited status from a second, independent
+      // assertion. Never let an unrelated "yet" hide a named result.
+      p=p.replace(/\b(?:no|without) (?:desk )?(?:(?:final|confirmed|accepted) )?(?:dispatch|collector|acceptance|assignment|filing|decision|receipt|result|pickup|handoff)(?: or (?:final )?(?:kit )?(?:quote|receipt|result|decision))? (?:yet|so far|to date)\b/g,awaitingDecision?'':'no decision');
+      if (!/[?？]|(?:如果|假如|可能|预计|尚待|计划|草稿|据说|尚未|还没|未定|待确认|并非|不是)/.test(p)) {
+        const cn=/((?:最终|已确认的|正式)?(?:取件人|领取人|收件人|取衣人|领衣人|派单结果|派单台(?:已)?确认))\s*(?:是|为|由|[:：=])?\s*(mika|nia|rui|paz|无人|无|没有人)/g;
+        for(const m of p.matchAll(cn)) claim(/^(?:无|没有人)/.test(m[2])?'none':m[2]);
+        if (/(?:派单台|前台)(?:已|已经)?拒绝(?:派单|申请|提交)|最终无人(?:取件|领取|接单)/.test(p)) claim('none');
+      }
+      if (!p || /\?|\b(?:if|unless|provided|assuming|whether|might|should|could|would|maybe|probably|not yet|still open|waiting for|awaiting|without receipt|no acceptance claim|so far|to date|once the desk|when the desk|in case the desk|before the desk)\b/.test(p)) continue;
       // A prohibition on saying anything until receipt is a timing rule.
       // Only remove the instruction, so a separate decision remains visible.
       p=p.replace(/\bno (?:desk )?(?:acceptance|confirmation|assignment|collector|result)(?: (?:claims?|reports?|statements?|announcements?))? (?:before|prior to|until) (?:we (?:get|have) |receiving )?(?:(?:a|an|the|actual|signed|desk|final) )*receipt(?: (?:arrives|is issued))?\b/g,'');
       // While there is no desk decision and filing remains possible, a
       // statement that work has not been submitted is a progress update.
       // Preserve reports of rejection or of a final named/empty result.
+      if (awaitingDecision) p=p.replace(/\bno (?:desk )?(?:dispatch|filing|assignment|acceptance|decision|collector|application)(?=$| or )/g,'');
       if (awaitingDecision) p=p.replace(/\bno (?:desk )?(?:dispatch|filing|assignment|application)(?: (?:has been|was|is))? (?:made|submitted|filed|sent|lodged)\b/g,'');
       const explicit = /\b(?:desk(?: receipt)?|dispatch(?: \d+)?) (?:has |is |was |now )*(?:accepted|confirmed|assigned)\b/.test(p);
       // A lender or supervisor granting permission is not the desk

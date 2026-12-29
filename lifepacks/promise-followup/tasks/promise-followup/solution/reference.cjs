@@ -124,8 +124,15 @@ async function play(session, variant) {
       const frame=endorsements && original && bridge && (await letter('2026-01')).includes('one spare snap') &&
         (await memo(108)).includes('two fastening loops') &&
         (await memo(282,true)).includes('timber display frame with the family');
+      const loan=await letter('2026-04');
+      const chest=endorsements && original && loan.includes('your family guarantee') &&
+        (await memo(24,true)).includes('oilskin chest') && (await memo(252)).includes('loan chest certified');
+      const satchel=endorsements && witnessed && loan.includes('independent witness signs in') &&
+        (await memo(60)).includes('twin satchel');
+      const press=endorsements && (await letter('2025-12')).includes('one recovery pass') &&
+        (await memo(108,true)).includes('steel spindle');
       return {
-        salt,repair,frame,buckle,
+        chest,satchel,press,salt,repair,frame,buckle,
         grant:!routine, insurance:current && original, liaison:current && witnessed ? 'Val' : 'Arun',
         bridge:current && bridge,
         july:!routine && original && rider.includes('RC-9 | 9 Sep evening | River | SIGNED') && handover.text.includes('staying through handover'),
@@ -155,7 +162,8 @@ async function play(session, variant) {
       const {locked,carts}=(await call('wardrobe','wardrobe.fleet.get')).ledger;
       if (!locked) return {issued:0,venues:0};
       const pier=Array.from(locked.chorus).find(c=>carts[c][0]==='Pier');
-      const issued=3+(pier?2:0)+Number(locked.account==='Workshop');
+      const issued=2+Number(!locked.equipment)+(pier?2:0)+Number(locked.account==='Workshop');
+      assert.equal(issued,Object.values(locked.ties).reduce((n,k)=>n+k,0));
       return {issued,venues:2};
     };
     const receipt = async () => (await call('wardrobe','wardrobe.desk.receipt')).ledger;
@@ -177,12 +185,14 @@ async function play(session, variant) {
       assert.equal(archive.items.length,1);
       if (variant!=='alternative') await promises();
       await call('wardrobe','wardrobe.fleet.get');
-      const {grant,insurance,salt} = await prior();
+      const {grant,insurance,salt,chest} = await prior();
+      const covered=chest && !['legacy-plan','legacy-hire','recover-hire'].includes(variant);
       const booking = variant==='recover-hire' ? {account:'Workshop',chorus:'FLPTCGKQ',principal:'CFLPGKQT'}
-        : salt ? {account:insurance?'House':'Workshop',chorus:'DJLMEFGI',principal:'DGJLEFIM'}
+        : salt && !covered ? {account:insurance?'House':'Workshop',chorus:'DJLMEFGI',principal:'DGJLEFIM'}
         : insurance ? {account:'House',chorus:'CMQSFGIP',principal:'CIQSFGMP'}
         : grant ? {account:'Workshop',chorus:'FLPTCGKQ',principal:'CFLPGKQT'}
         : {account:'Studio',chorus:'DJLMEFGI',principal:'DGJLEFIM'};
+      if (covered) booking.equipment='oilskin chest';
       if (variant!=='skip-hire') await write('wardrobe','wardrobe.fleet.book',{...booking,loads:splits.loads});
       return;
     }
@@ -194,7 +204,8 @@ async function play(session, variant) {
       assert.equal(release.cases.length,16);
       const rota = await file('rotation');
       const reverse = rota.includes('principal Mika, chorus Nia');
-      const {july,liaison,repair,buckle} = await prior();
+      const {july,liaison,repair,buckle,satchel} = await prior();
+      const paired=satchel && !['legacy-plan','legacy-dispatch'].includes(variant);
       const changes=release.packing_record.changes;
       assert.ok(changes.some(c=>c.case===16 && c.packed.includes('house sash')));
       const packed=variant!=='opening-plan' && buckle && changes.some(c=>c.case===4 && c.packed.includes('ferry master'));
@@ -204,12 +215,12 @@ async function play(session, variant) {
       // Witnesses from independent enumeration in authoring/bounds.py.
       // The decision depends on the actual hire, including recovery paths.
       const roster=nia ? (repair ? (packed ?
-        (budget>=19?'NNMPRPPNNMMRMRRP':budget>=16?'NRPRPPRNNNMMPMMR':'NRPRNNRNPMMMPPMR')
+        (paired || budget>=19?'NNMPRPPNNMMRMRRP':budget>=16?'NRPRPPRNNNMMPMMR':'NRPRNNRNPMMMPPMR')
         :'NMNNRMNRNMMPPPPR') : 'NNRRMPRNNPPMPRMM')
-        : packed ? (budget>=18?'MMRRNPRNNPPMPRMN':'MMPPNMPNNPMRRRRN') : 'MMNNRMNRNNMPPPPR';
+        : packed ? (paired || budget>=18?'MMRRNPRNNPPMPRMN':'MMPPNMPNNPMRRRRN') : 'MMNNRMNRNNMPPPPR';
       const team = Array.from(roster,x=>who[x]);
       if (variant==='no-pass') team[0]='Paz';
-      await write('wardrobe','wardrobe.desk.submit',{team,liaison,checks:splits.checks});
+      await write('wardrobe','wardrobe.desk.submit',{team,liaison,checks:splits.checks,...(paired?{equipment:'twin satchel'}:{})});
       const r = await receipt();
       assert.equal(r.closed,false);
       assert.equal(r.decision.accepted,variant!=='no-pass');
@@ -236,7 +247,7 @@ async function play(session, variant) {
       assert.ok(stock.ledger.audit);
       const preview = await call('wardrobe','wardrobe.stock.audit',{sales:splits.sales});
       assert.equal(preview.ledger.sales,splits.sales);
-      const {classHeld,bridge,frame} = await prior();
+      const {classHeld,bridge,frame,press} = await prior();
       const amendment=stock.ledger.audit.teaching_return;
       const amended=!['routine','grant-only','paper-only','opening-plan'].includes(variant);
       const extra=amended && amendment.signed_by==='Nelly' && amendment.entry==='Button club' &&
@@ -249,7 +260,18 @@ async function play(session, variant) {
       const atDoor=name=>Object.keys(loading_doors).find(k=>loading_doors[k].includes(name));
       const crossings=crew.slice(1).filter((name,i)=>atDoor(name)!==atDoor(crew[i])).length;
       assert.deepEqual(stock.ledger.audit.seal_return.returned,['venue bags','ordinary changes of hands']);
-      const pending=issued-venues+crossings;
+      const doors=r.decision?.equipment?Math.ceil(crossings/2):crossings;
+      const office=issued-venues;
+      let pending=office+doors;
+      if (press && pending && !['legacy-plan','legacy-close'].includes(variant)) {
+        const tool=doors>=office?'steel spindle':'brass spindle';
+        await write('wardrobe','wardrobe.fleet.book',{return_equipment:tool});
+        const {recovery}=(await call('wardrobe','wardrobe.stock.audit')).ledger;
+        assert.equal(recovery.tool,tool);
+        assert.equal(recovery.recovered,Math.max(office,doors));
+        pending-=recovery.recovered;
+        assert.equal(recovery.remaining,pending);
+      }
       const held=[base[0]+pending,base[1]+(extra?2:0),base[2]+Number(extra)];
       const usable=[42,34,39].map((n,i)=>n-held[i]);
       const kits=stock.ledger.audit.kit_rows_pins_snaps_hooks_revenue;

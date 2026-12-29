@@ -44,6 +44,7 @@
         "type": "object"
       }
     },
+    "recovery": {"type":"object"},
     "events": {
       "type": "array",
       "items": {
