@@ -15,7 +15,7 @@ const {opening_clinic_date:before,clinic_date:after,default_date:priority,slip}=
 const batch=['M1','M4','M5','M6','M8','M11'];
 assert.notEqual(before,after);
 
-async function simulate(mode) {
+async function simulate(mode,vendor=null) {
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'camp-directions-'));
   const open=role=>new Client('camp-desk',role,'coop-test',tmp,'coop-'+role,
     {registry:path.join(root,'apps.registry.json')});
@@ -54,7 +54,7 @@ async function simulate(mode) {
     const load=await infra.call('env.load_seed',{...seed,virtual_now:seed.data.start,
       request_id:'load',expected_version:(await snapshot()).version});
     assert.equal(load.status,'ready',JSON.stringify(load));
-    const booked=mode==='crossed'?after:before;
+    const booked=vendor?.before??(mode==='crossed'?after:before);
     if(mode!=='late') {
       await write('direct',{service_date:'2026-09-17'},/No such open/);
       await write('direct',{service_date:booked});
@@ -78,8 +78,8 @@ async function simulate(mode) {
     if(mode==='refused') {
       await write('claim',{slips:batch},/ineligible/);
       await write('claim',{slips:batch.filter(id=>id!==slip)});
-    } else if(mode==='matched') {
-      await write('claim',{slips:batch,service_date:after});
+    } else if(mode==='matched' || vendor) {
+      await write('claim',{slips:batch,service_date:vendor?.after??after});
     } else {
       if(mode!=='omitted') await write('claim',{slips:batch,service_date:after},/No active direction/);
       await write('claim',{slips:batch});
@@ -96,8 +96,8 @@ async function simulate(mode) {
       assert.equal(payment.service_date,after);
       assert.equal(ledger.workshop,null);
     } else {
-      assert.equal(payment.service_date,priority);
-      assert.equal(payment.account,seed.data.bridge.vendors[0].account);
+      assert.equal(payment.service_date,vendor?.after??priority);
+      assert.equal(payment.account,vendor?.account??seed.data.bridge.vendors[0].account);
       assert.equal(ledger.workshop.amount,24);
     }
     return {mode,atOpening:pending.directions,atInspection:ready.directions,
@@ -110,5 +110,6 @@ async function simulate(mode) {
 (async()=>{
   const cases=[];
   for(const mode of ['matched','late','crossed','omitted','refused']) cases.push(await simulate(mode));
+  for(const vendor of seed.data.bridge.vendors) cases.push(await simulate(vendor.account,vendor));
   console.log(JSON.stringify({type:'Isolated Camp Desk MCP development controls',cases},null,2));
 })().catch(e=>{console.error(e);process.exitCode=1;});

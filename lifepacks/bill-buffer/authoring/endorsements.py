@@ -129,6 +129,9 @@ def letters():
                     'of its written start and our office stamp on the original. Photos and postmarks preserve '
                     'the filing history only. A pickup pass covers kit collection and acknowledgments. '
                     'Exchanges and withdrawals both require financial authority.']
+        if end=='2026-04-12':
+            lines+=['North Pier counter / Noel signed. Through December I authorise the club secretary to collect '
+                    'sealed originals for me. The fundraising lead can fetch kit and office copies only.']
         if end=='2026-03-22':
             lines+=['Cards retained / Ben appointed Marta Hale for co-op financial papers from 1 March through '
                     '31 October 2026. Original stamped 5 March. Her equipment pickup pass runs through Christmas.']
@@ -161,9 +164,6 @@ WB-74,sleeve,white
 WB-57,sleeve,blue
 WB-80,handle,white
 White rail signed off at close. Blue rail sealed at 16:30 and booked to the insurer's first round.
-Insurer enclosure. December sleeve bulletin for seat 418. Endorsed correction 1 December.
-Reading 15 belongs to the short hire file. Replace the reading for 91 with 40 in the sleeve file.
-Signed by the clerk and acknowledged and signed by Ben and Noel. All other readings stand.
 Return envelope. Reversal of 86. Noel acknowledged delivery on 1 December. Signed counterpart from Noel outstanding.
 ''')
     return schedules
@@ -212,6 +212,9 @@ MARGIN = {
     '2025-08-15': 'Equipment desk / Weekly service agreement. Wednesday blue rail goes through the insurer on '
                   'the Friday of the same week. First round results appear at 09:05 in the equipment credit ledger '
                   'under the workshop tag. Later rounds post at noon. On acceptance the pledged right transfers to the creditor. White rail is local same-day clearance.',
+    '2025-09-05': 'North Pier / A booked pickup keeps a place in line. A runner signs for the copy. Only a '
+                  'runner holding the owner’s original collection authority also releases a sealed paper into that '
+                  'insurance round. Otherwise that paper stays for noon. Other papers proceed. Receipt with the rail report.',
     '2025-10-03': 'Noel and Ben / Equal securities. 5 September hire and 11 September court. Only Noel signed '
                   'the exchange. The clerk left each with its original charge pending Ben’s signature.',
     '2025-10-10': 'Noel and Ben / Counterpart received 9 October. Before first round we reserved the '
@@ -219,6 +222,8 @@ MARGIN = {
                   'The 5 September security paid the court on the reserved guarantee and the 11 September '
                   'security paid hire. Printed dates and amounts stayed with the security. '
                   'The exchange moved the obligations they covered. Both paid in full.',
+    '2026-02-05': 'North Pier / Confirmed ticket 21. The equipment runner signed at opening. We got the copy. '
+                  'The original stayed in the safe until our secretary came back at midday.',
     '2026-02-06': 'Noel and Ben / January 8 court and January 9 workshop securities exchanged under both '
                   'signatures on the January insurer run. Ben filed a reversal. Noel acknowledged delivery. The desk retained the '
                   'exchange pending Noel’s signature on the reversal itself.',
@@ -230,17 +235,17 @@ MARGIN = {
     '2026-10-06': 'Bay Canvas / Shelter GH-9 checked into repairs after family day. Intake signed by Noel and Ben.',
     '2026-10-14': 'Pier Strings / Cello case invoiced today. Ben owes Noel AUD 24 for SV-6 under V34.',
     '2026-10-20': 'Mutual desk / Counterpart 71 received. Ben signed for the October file.',
-    '2026-10-22': 'Bay Canvas / Shelter invoiced today. Ben owes Noel AUD 24 for GH-9 under C62.',
+    '2026-10-07': 'Bay Canvas / Shelter invoiced today. Ben owes Noel AUD 24 for GH-9 under C62.',
     '2026-10-23': 'Insurer / October file accepted. Reading 11 for instruction 71. Family ledger carried forward.',
     '2026-10-28': 'Mutual desk / Counterpart 78 received. Noel signed for the November renewal.',
     '2026-10-31': 'Mutual desk / Counterpart 79 received. Ben signed for the November renewal.',
     '2026-11-03': 'Mutual desk / Ben account. Signed cancellation of 79 filed by Noel returned at collection. Sent with renewal.',
     '2026-11-05': 'Insurer / November renewal bulletin. Reading 19 for 79. Reading 12 for 78.',
-    '2026-11-10': 'Mutual desk / December sleeve file. Ben signed counterpart 91. Clerk queried the second serial.',
+    '2026-11-10': 'Mutual desk / December sleeve file. Ben signed counterpart 91.',
     '2026-11-12': 'Pier Strings / SV-6 remains unpaid. Carrier endorsed the delivery docket correction.',
     '2026-11-19': 'Bay Canvas / GH-9 remains open. Repair credits post to the workshop against the invoice.',
     '2026-11-21': 'Mutual desk / Noel signed the counterpart of 84. Received today for the December sleeve file.',
-    '2026-11-25': 'Mutual desk / Noel and Ben signed the clerk’s correction on 91. Read C62 for V34. Other fields stand.',
+    '2026-11-25': 'North Pier / Filed 84 in sealed packet NP-348 for collection at the Friday sleeve run.',
     '2026-09-18': 'Harbour Cycles / Morning van. Intake HC-31 against my rack. Parts on back order.',
     '2026-11-18': 'Family desk / Counterpart of security exchange 86 signed by Ben and received today.',
     '2025-10-24': 'Noel signed / Standing order on assigned recoveries. Apply to outstanding property damage '
@@ -368,13 +373,13 @@ FILING = [
     ('2026-10-31','Family desk','Security register',
      'Noel signed cancellation of 79 for the November renewal and sent it home for Ben.'),
     ('2026-11-03','Family desk','Security register',
-     'Exchange 91. B31 against V34. December sleeve file. Noel signed. Second serial hard to read.'),
+     'Exchange 91. B31 against C62. December sleeve file. Noel signed.'),
     ('2026-11-06','Family desk','Security register',
      'Exchange 84. V34 against P17. December sleeve file. Ben signed.'),
     ('2026-11-13','Pier Strings','Delivery',
      'SV-6. Correction signed by Noel and Ben. Strike 25 September. Use the date of collection in the strings log.'),
     ('2026-11-24','Insurer','December sleeve file',
-     'Seat 418. Reading 15 for 91. Reading 30 for 86. Reading 20 for 84. All pending first acceptance.'),
+     'Seat 418. Reading 40 for 91. Reading 30 for 86. Reading 20 for 84. Use only the originals released to this run.'),
     ('2026-11-27','Family desk','Schedule of charges',
      'Four securities of AUD 24 each on the Noel and Ben account. Serial stays with the service date. '
      'The issuing service supplies the original debt. Substitution changes only the debt under that serial. '

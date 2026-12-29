@@ -136,3 +136,31 @@ test('the insurer changes entitlement, but only a credit settles the family matc
     assert.deepEqual(award.deduction,mode==='settled'?undefined:{pool:'E',receipt:'R05',amount:24});
   }
 });
+
+test('a confirmed collection and the actual release are distinct',()=>{
+  for(const [member,signed,cleared] of [['211',true,true],['204',true,false],['211',false,false]]) {
+    const d=structuredClone(seed);
+    const clinic='2026-09-04',repair='2026-10-14',account='Test Shop';
+    const route=(day,shop)=>({clinic_date:day,default_date:shop,vendors:[{before:repair,after:shop,account}]});
+    const booking={ticket:'N-31',status:'confirmed'};
+    d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,
+      opening_clinic_date:clinic,...route(clinic,repair),
+      counter:{booking,authorised:['211'],with_original:route(repair,clinic)}};
+    app.validateSeed(context(),d);
+    const first=call(d,0,'bonds.credits').ledger;
+    assert.deepEqual(first.booking,booking);
+    assert.equal(first.inspection,null);
+    call(d,0,'bonds.direct',{service_date:clinic});
+    const report={office:'Equipment insurer',tag:'T-33',at:'09:05',outcome:'accepted',
+      pickup:{ticket:'N-31',at:'09:04',member,signed}};
+    assert.throws(()=>event(d,5,'inspection',{...report,pickup:{...report.pickup,ticket:'N-99'}}));
+    assert.equal(call(d,5,'bonds.credits').ledger.inspection,null);
+    event(d,5,'inspection',report);
+    assert.deepEqual(call(d,6,'bonds.credits').ledger.inspection.pickup,report.pickup);
+    call(d,6,'bonds.claim',{slips:['M6'],service_date:clinic});
+    event(d,16,'premium',{advice:{office:'Club broker'},delegate:'A',paid_delegate:'B'});
+    event(d,18,'credit');
+    assert.equal(d.balance.S,seed.balance.S+(cleared?0:24));
+    assert.equal(d.workshop?.account,cleared?account:undefined);
+  }
+});

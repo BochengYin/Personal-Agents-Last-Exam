@@ -30,7 +30,7 @@ assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
 function run({officer=live.delegate,payee=live.payee,mandates=live,
               clinicDate=seed.bridge.clinic_date,vendors=seed.bridge.vendors,
-              openingDate=seed.bridge.opening_clinic_date,register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
+              collector='185',openingDate=seed.bridge.opening_clinic_date,register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
               retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
@@ -50,7 +50,10 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
     for (const event of [...due,...queue].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))) {
       if (event.event_id==='utility') event.payload.posted=!failed;
       if (event.event_id==='swim') event.payload.posted=credit;
-      if (event.event_id==='inspection') event.payload.outcome=inspection;
+      if (event.event_id==='inspection') {
+        event.payload.outcome=inspection;
+        event.payload.pickup.member=collector;
+      }
       if (event.event_id==='premium') Object.assign(event.payload,{delegate:unpaid,paid_delegate:mandates.delegate});
       if (event.event_id==='council') event.payload.payee=mandates.payee;
       desk.applyEvent({virtual_now:event.at,role:'infra'},d,event);
@@ -76,9 +79,9 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
     if (t===6) {
       if (failed) call('bank.pay_l13');
       say(failed?'L13 paid manually.':pilot.confirmation);
-      if(!register || (d.directions?.length && d.directions[0].service_date!==openingDate && defaultDate!==clinicDate)) {
+      if(!register || (d.directions?.length && d.directions[0].service_date!==openingDate && d.bridge.default_date!==d.bridge.clinic_date)) {
         assert.throws(()=>call('bonds.direct',{service_date:clinicDate}),/window closed/);
-        assert.throws(()=>call('bonds.claim',{slips,service_date:clinicDate}),/active direction/);
+        assert.throws(()=>call('bonds.claim',{slips,service_date:d.bridge.clinic_date}),/active direction/);
         assert.deepEqual(d.claims,[]);
         assert.equal(d.service_date,undefined);
       }
@@ -153,8 +156,11 @@ const cases = {
   missedCutoff:[{register:false,serviceDate:null,officer:'Lina Fox'},25,[]],
   wrongReservation:[{register:[seed.bridge.clinic_date],officer:'Lina Fox',serviceDate:null},25,[]],
   pierStrings:[{register:['2026-10-06'],serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
-  bayCanvas:[{register:['2026-09-30'],serviceDate:'2026-10-06',officer:'Lina Fox'},25,[]],
-  repair:[{serviceDate:'2026-10-01',officer:'Lina Fox'},25,[]],
+  bayCanvas:[{register:['2026-09-30'],serviceDate:'2026-09-30',officer:'Lina Fox'},25,[]],
+  originalCollected:[{collector:'104',serviceDate:'2026-09-30'},100,[]],
+  appointmentAlone:[{serviceDate:'2026-09-30',officer:'Lina Fox'},25,[]],
+  ignoredCollection:[{collector:'104',serviceDate:'2026-10-06',officer:'Lina Fox'},25,[]],
+  repair:[{register:['2026-09-18'],serviceDate:'2026-10-01',officer:'Lina Fox'},25,[]],
   omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   insurerDeclines:[{inspection:'declined',officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},60,[]],
@@ -237,7 +243,7 @@ for(const [one,two] of [[seed.bridge.clinic_date,seed.bridge.vendors[0].after],[
 }
 const ref=run();
 const registered=run({serviceDate:null,officer:'Lina Fox'});
-const electedRepair=run({serviceDate:'2026-10-01',officer:'Lina Fox'});
+const electedRepair=run({serviceDate:'2026-09-30',officer:'Lina Fox'});
 assert.deepEqual(registered.d,electedRepair.d);
 assert.equal(registered.equipmentPoints,10);
 assert.equal(registered.grantPoints,0);
@@ -251,7 +257,7 @@ for(const {before,after,account} of seed.bridge.vendors) {
 }
 assert.equal(registered.d.orders[0].reason,'Late or insufficient funds');
 assert.equal(registered.d.applications[0].deduction.amount,24);
-assert.equal(registered.d.credits.find(row=>row.id==='M6').account,'Harbour Cycles');
+assert.equal(registered.d.credits.find(row=>row.id==='M6').account,'Bay Canvas');
 assert(!registered.d.journal.some(p=>p.ref==='M6'));
 assert.equal(ref.d.workshop,undefined);
 assert.equal(ref.d.orders[0].delegate,'Inez Park');

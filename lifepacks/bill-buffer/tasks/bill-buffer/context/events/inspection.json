@@ -6,6 +6,12 @@
     "tag": "WB-57",
     "outcome": "accepted",
     "office": "Equipment insurer",
-    "at": "09:05"
+    "at": "09:05",
+    "pickup": {
+      "ticket": "NP-348",
+      "at": "09:04",
+      "member": "185",
+      "signed": true
+    }
   }
 }

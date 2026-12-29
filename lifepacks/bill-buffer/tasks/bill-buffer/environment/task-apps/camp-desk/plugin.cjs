@@ -26,6 +26,14 @@ function validateSeed(ctx,d) {
     check(vendors.length>0 && vendors.every(v=>v.account) && new Set(before).size===before.length &&
           new Set(after).size===after.length && before.every(day=>after.includes(day)) && after.includes(default_date),
           'Invalid payment direction','invalid_seed');
+    if(d.bridge.counter) {
+      const {booking,authorised,with_original:alternate}=d.bridge.counter;
+      check(booking.ticket && authorised.length && alternate.vendors.length===vendors.length &&
+        alternate.vendors.every((v,i)=>v.before===vendors[i].before && v.account===vendors[i].account) &&
+        new Set([alternate.clinic_date,...alternate.vendors.map(v=>v.after)]).size===before.length &&
+        [alternate.clinic_date,...alternate.vendors.map(v=>v.after)].every(day=>before.includes(day)) &&
+        before.includes(alternate.default_date),'Invalid collection ledger','invalid_seed');
+    }
     check(typeof tag==='string' && tag.length>0 && d.receipts[receipt]?.[0]>amount && !Object.hasOwn(d.reissues,receipt) &&
       d.slips[slip]?.[1]===amount && !d.cashed.includes(slip) && ['Noel','Kit'].includes(creditor),
       'Invalid matching contribution','invalid_seed');
@@ -138,6 +146,15 @@ function applyEvent(ctx,d,event) {
     case 'inspection':
       valid(d.bridge && !d.inspection && payload.office==='Equipment insurer' &&
         payload.at==='09:05' && payload.tag===d.bridge.tag && ['accepted','declined'].includes(payload.outcome));
+      if(d.bridge.counter) {
+        const {booking,authorised,with_original}=d.bridge.counter;
+        const receipt=payload.pickup;
+        valid(receipt?.ticket===booking.ticket && receipt.at==='09:04' &&
+          typeof receipt.member==='string' && typeof receipt.signed==='boolean');
+        if(payload.outcome==='accepted' && receipt.signed && authorised.includes(receipt.member)) {
+          Object.assign(d.bridge,structuredClone(with_original));
+        }
+      }
       d.inspection=structuredClone(payload);
       for (const record of d.directions??[]) {
         if(record.status==='pending') record.status=payload.outcome==='accepted'?'active':'void';
@@ -236,7 +253,7 @@ function handleTool(ctx,d,name,args) {
     case 'camp-desk.bank.ledger':
       return display({minutes_after_0900:at,opening,balance,autopay,refund,journal,
         pending:[...orders,...applications].filter(a=>a.status==='pending').map(a=>({id:a.id,due:a.at+2}))});
-    case 'camp-desk.bonds.credits': return display({claims,credits,directions:d.directions??[],inspection:d.inspection??null,
+    case 'camp-desk.bonds.credits': return display({claims,credits,booking:d.bridge?.counter?.booking??null,directions:d.directions??[],inspection:d.inspection??null,
       service_date:d.service_date??null,workshop:d.workshop??null});
     case 'camp-desk.camp.receipt': return display({orders,extension,broker_advice:d.premium??null});
     case 'camp-desk.grants.decision': return display({limits:grant_limits,applications});

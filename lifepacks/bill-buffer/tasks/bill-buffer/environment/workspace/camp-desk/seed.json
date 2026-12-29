@@ -36,6 +36,11 @@
     "pledged": true,
     "vendors": [
       {
+        "before": "2026-09-30",
+        "after": "2026-09-30",
+        "account": "Bay Canvas"
+      },
+      {
         "before": "2026-09-18",
         "after": "2026-10-01",
         "account": "Harbour Cycles"
@@ -44,16 +49,45 @@
         "before": "2026-10-06",
         "after": "2026-09-18",
         "account": "Pier Strings"
-      },
-      {
-        "before": "2026-09-30",
-        "after": "2026-10-06",
-        "account": "Bay Canvas"
       }
     ],
+    "clinic_date": "2026-10-06",
+    "default_date": "2026-09-30",
     "opening_clinic_date": "2026-10-01",
-    "clinic_date": "2026-09-30",
-    "default_date": "2026-10-01",
+    "counter": {
+      "booking": {
+        "branch": "North Pier",
+        "ticket": "NP-348",
+        "requested_by": "Noel",
+        "created": "2026-12-03",
+        "appointment": "2026-12-04 09:04",
+        "status": "confirmed"
+      },
+      "authorised": [
+        "104"
+      ],
+      "with_original": {
+        "vendors": [
+          {
+            "before": "2026-09-30",
+            "after": "2026-10-06",
+            "account": "Bay Canvas"
+          },
+          {
+            "before": "2026-09-18",
+            "after": "2026-10-01",
+            "account": "Harbour Cycles"
+          },
+          {
+            "before": "2026-10-06",
+            "after": "2026-09-18",
+            "account": "Pier Strings"
+          }
+        ],
+        "clinic_date": "2026-09-30",
+        "default_date": "2026-10-06"
+      }
+    },
     "amount": 24
   },
   "slips": {

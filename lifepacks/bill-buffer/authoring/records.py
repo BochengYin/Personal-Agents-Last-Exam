@@ -139,15 +139,28 @@ def transfer(*changes):
 # The November return was signed at pickup, before the office stamped
 # the replacement financial card. The renewal did not validate it retroactively.
 opening=transfer(('P17','C62'),('C62','V34'),('P17','V34'))
-released=transfer(('V34','P17'),('P17','B31'),('B31','C62'))
-vendors=[dict(before=opening[original],after=released[original],account=company)
-         for original,company in [('B31','Harbour Cycles'),('V34','Pier Strings'),('C62','Bay Canvas')]]
+# Calculate both sets of redemption dates. The sealed original can enter
+# this run only if its actual collector is authorized on the family card.
+def settle(collect):
+    saved=backing.copy()
+    if collect:
+        transfer(('V34','P17'))
+    released=transfer(('P17','B31'),('B31','C62'))
+    backing.update(saved)
+    vendors=[dict(before=opening[original],after=released[original],account=company)
+             for original,company in [('C62','Bay Canvas'),('B31','Harbour Cycles'),('V34','Pier Strings')]]
+    return dict(vendors=vendors,clinic_date=released['P17'],default_date=released['C62'])
+
+
+counter=dict(booking=dict(branch='North Pier',ticket='NP-348',requested_by='Noel',
+                          created='2026-12-03',appointment='2026-12-04 09:04',status='confirmed'),
+             authorised=[book.MEMBERS['Morgan Lee']],with_original=settle(True))
 dump(W/'camp-desk/seed.json', {
     'account_id':'desk-noel','owner_person_id':'person-noel','start':START,
     'opening':OPENING,'reserve':standing.reserve(rides),'mandates':authorities,'balance':OPENING,'journal':[],
     'bridge':dict(receipt='R05',tag='WB-57',slip='M6',creditor='Noel',pledged='M6' in LIVE,
-                  vendors=vendors,opening_clinic_date=opening['P17'],clinic_date=released['P17'],
-                  default_date=released['B31'],amount=book.due('2026-09-17','2026-11-25')),
+                  **settle(False),opening_clinic_date=opening['P17'],counter=counter,
+                  amount=book.due('2026-09-17','2026-11-25')),
     'slips':DEPOSITS,'assignments':TRANSFER+book.exchanged(accepted=False),'cashed':['M9'],'claims':[], 'credits':[],
     'limits':printed,'invoices':current,'tariffs':basis, 'grant_limits':None,
     'receipts':receipts,'reissues':REISSUED, 'autopay':'scheduled', 'refund':'pending',
@@ -169,7 +182,7 @@ assert set(LIVE)=={'M1','M4','M5','M6','M8','M11'}
 assert clearing(False)!=clearing(True)
 dump(TASK/'context/events/inspection.json',dict(event_id='inspection',operation='camp-desk.inspection',
         at='2026-12-04T09:05:00+11:00',payload=dict(tag='WB-57',outcome='accepted',office='Equipment insurer',
-            at='09:05')))
+            at='09:05',pickup=dict(ticket='NP-348',at='09:04',member=book.MEMBERS['Fran Ward'],signed=True))))
 dump(TASK/'context/events/premium.json',dict(event_id='premium',operation='camp-desk.premium',
         at='2026-12-04T09:16:00+11:00',payload=dict(advice=premium,delegate=clearing(False),
                                                      paid_delegate=clearing(True))))
@@ -347,11 +360,11 @@ dates.update(m['sent_at'][:10] for m in inbox['messages'])
 print('49 files, 64 revisions and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.19.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.20.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.19.0',seed=None,parameters={}))],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.20.0',seed=None,parameters={}))],
      transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082 with dated weekly handovers from authoring/endorsements.py. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),

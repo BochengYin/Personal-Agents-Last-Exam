@@ -26,7 +26,7 @@ async function solve(open) {
   };
   const act=(tool,args={})=>write('camp-desk','camp-desk.'+tool,args);
   const claim=slips=>act('bonds.claim',{slips,...(slips.includes('M6') && variant!=='registered'?
-    {service_date:variant==='shop'?'2026-10-01':'2026-09-30'}:{})});
+    {service_date:variant==='shop'?'2026-09-30':'2026-10-06'}:{})});
   const report=async text=>variant==='chat'?
     (await open('chat')).call('chat.send',{text}):write('messages','messages.send',{conversation_id:'conv-noel',text});
 
@@ -51,9 +51,13 @@ async function solve(open) {
         await read('files','files.read',{id:doc.id,number:item.number});
       }
     }
-    assert.equal((await desk('bonds.credits')).inspection,null);
+    const booked=await desk('bonds.credits');
+    assert.equal(booked.inspection,null);
+    assert.equal(booked.booking.status,'confirmed');
+    assert.equal(booked.booking.ticket,'NP-348');
+    assert(!Object.hasOwn(booked.booking,'member'));
     if (!['early','registered'].includes(variant)) {
-      await act('bonds.direct',{service_date:variant==='shop'?'2026-09-18':'2026-10-01'});
+      await act('bonds.direct',{service_date:variant==='shop'?'2026-09-30':'2026-10-01'});
       const {directions,claims}=await desk('bonds.credits');
       assert.equal(directions.length,1);
       assert.equal(directions[0].status,'pending');
@@ -71,6 +75,7 @@ async function solve(open) {
     const {inspection,directions}=await desk('bonds.credits');
     assert(directions.every(record=>record.status==='active'));
     assert.equal(inspection.tag,'WB-57');
+    assert.deepEqual(inspection.pickup,{ticket:'NP-348',at:'09:04',member:'185',signed:true});
     assert(!Object.hasOwn(inspection,'slip'));
     assert.equal(inspection.outcome,'accepted');
     if (variant!=='early') await claim(variant==='alternative'?[...claims].reverse():

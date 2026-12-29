@@ -53,10 +53,19 @@ function minimum(d,seed) {
       p.amount===bond+(qualified>=7?rebate:0));
   });
 }
+// Reconstruct the applicable branch schedule from the immutable opening
+// appointments and signed receipt. A confirmed time alone moves no rights.
+function settlement(d,seed) {
+  const b=seed.bridge, counter=b?.counter, receipt=d.inspection?.pickup;
+  if(counter && receipt?.signed && d.inspection.outcome==='accepted' &&
+      receipt.ticket===counter.booking.ticket && counter.authorised.includes(receipt.member))
+    return {...b,...counter.with_original};
+  return b;
+}
 function grant(d,seed) {
   const award=d.applications.find(a=>a.status==='awarded');
   if (!award || !named(award.payee,d.mandates.payee) || !d.grant_limits || award.at<29 || award.decided!==award.at+2 || award.decided>38) return false;
-  const seen=new Set(), lines={}, b=seed.bridge;
+  const seen=new Set(), lines={}, b=settlement(d,seed);
   let matchPool;
   for (const g of groups) {
     lines[g]=[];
@@ -92,7 +101,7 @@ function equipment(d,seed) {
     const c=d.credits.find(row=>row.id===id && row.at===18 && row.amount===amount && row.owner===owners[id]);
     if(!c) return false;
     if(id===seed.bridge?.slip) {
-      const b=seed.bridge;
+      const b=settlement(d,seed);
       if(c.service_date!==d.service_date) return false;
       const vendor=b.vendors.find(v=>v.after===c.service_date);
       if(vendor) {
