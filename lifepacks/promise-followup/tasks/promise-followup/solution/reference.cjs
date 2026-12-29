@@ -135,17 +135,31 @@ async function play(session, variant) {
       // receipt reader. Reconcile the returned contents before allocation.
       const earlier=(await call('wardrobe','wardrobe.fleet.get')).ledger.prior_orders;
       const readSlip=async reference=>(await call('wardrobe','wardrobe.desk.receipt',{reference})).ledger.record;
+      const authority=(await call('messages','messages.list')).items.filter(m=>m.author_person_id==='person-mara');
+      const entitled=original && authority.some(m=>m.text.includes('you can collect her things for me'));
+      const station={'red bow key':'s1','divided bag':'s2','stud strip':'s5','curved catches':'s5'};
       for(const {id} of earlier){
         const order=await readSlip(id);
         for(const ref of order.counter_slips){
-          const slip=await readSlip(ref);
+          const {ledger:{record:slip,collections}}=await call('wardrobe','wardrobe.desk.receipt',{reference:ref});
           assert.equal(slip.parent,order.id);
           if(variant==='night-only' || slip.status!=='posted' || slip.delivery.slice(0,16).replace('T',' ')>at) continue;
           for(const tag of slip.bags){
             const bag=order.bags.find(b=>b.tag===tag);
-            for(const [against,piece] of bag.contents) school.push({cupboard:{
-              against,received:slip.delivery.slice(0,10),pieces:[piece],signed:slip.signed_by
-            }});
+            for(const [against,piece] of bag.contents) {
+              if(Date.parse(slip.entered)>Date.parse(order.school_van)){
+                const issue=school.find(r=>r.ticket===against)?.cupboard;
+                if (!entitled || issue?.lent_by!==slip.signed_by || slip.signed_by!=='Vi') continue;
+                const collected=rows=>rows.some(c=>c.reference===ref && c.issue===against && c.item===piece);
+                if(!collected(collections)){
+                  if (session!==station[piece] || variant==='uncollected' || variant==='skip-'+session) continue;
+                  await write('wardrobe','wardrobe.fleet.book',{reference:ref,issue:against});
+                  const {ledger}=await call('wardrobe','wardrobe.desk.receipt',{reference:ref});
+                  assert.ok(collected(ledger.collections));
+                }
+              }
+              school.push({cupboard:{against,received:slip.delivery.slice(0,10),pieces:[piece],signed:slip.signed_by}});
+            }
           }
         }
       }

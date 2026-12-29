@@ -93,7 +93,7 @@
   },
   {
     "name": "wardrobe.fleet.book",
-    "description": "Make a single irreversible hire through 15:18 inclusive. Each show is eight cart IDs, first four House then Pit. Loads are 64 A-D letters in bag order. Follow bags.txt. Keep 56 staff placements and fill eight open rows within remaining limits. Optional equipment is entered by inventory name. The hire requires account, chorus, principal and loads. For a separate return after the 16:50 count, use only return_equipment, version and request ID. A return cannot revise the hire.",
+    "description": "Make a single irreversible hire through 15:18 inclusive. Each show is eight cart IDs, first four House then Pit. Loads are 64 A-D letters in bag order. Follow bags.txt. Keep 56 staff placements and fill eight open rows within remaining limits. Optional equipment is entered by inventory name. The hire requires account, chorus, principal and loads. For a separate return after the 16:50 count, use only return_equipment, version and request ID. A return cannot revise the hire. For a locker collection, supply reference and issue together as a separate request.",
     "scope": "wardrobe.fleet.book",
     "resource_target": "current account",
     "read_only": false,
@@ -149,6 +149,16 @@
           "maxLength": 80
         },
         "return_equipment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "issue": {
           "type": "string",
           "minLength": 1,
           "maxLength": 80

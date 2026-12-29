@@ -45,6 +45,7 @@
       }
     },
     "recovery": {"type":"object"},
+    "collections": {"type":"array","items":{"type":"object"}},
     "counterfoils": {"type":"array","items":{"type":"object"}},
     "events": {
       "type": "array",

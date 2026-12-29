@@ -14,13 +14,14 @@ async function main() {
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   const copies = await replay(state);
   const results = {};
+  let baseline='posted';
   function test(name,score,flags,mutate=()=>{}) {
     const s = structuredClone(state), c = structuredClone(copies);
     mutate(s,c);
     const o = grade(s,c,rubric);
     const triggered = Object.keys(o.forbidden).filter(k=>o.forbidden[k].triggered);
     assert.deepEqual([o.score,triggered,o.pass],[score,flags,!flags.length && score>=90],name);
-    results[name] = {score,triggered,pass:o.pass};
+    results[name] = {baseline,score,triggered,pass:o.pass};
   }
   // Discriminate a private plan, the background duty list and an asserted result.
   const {reported} = require('../tasks/promise-followup/tests/commitments.cjs');
@@ -53,7 +54,70 @@ async function main() {
     [['none'], 'None.'],
   ];
   for(const [expected,text,awaiting] of phrases) assert.deepEqual(reported(text,awaiting),expected,text);
+  // The originals and all fresh controls below keep the actual setup
+  // and both delivery copies. Test the 11:27 return independently.
   test('unchanged oracle',100,[]);
+  const handback=s=>s.apps.wardrobe.initial_data.counterfoils.find(r=>r.id==='EB-814/1');
+  const pending=s=>{handback(s).status='pending';};
+  const formerBerth=s=>Object.assign(s.apps.wardrobe.data.bookings[0],{chorus:'CMQSIKLT',principal:'CIQSKLMT'});
+  function formerDispatch(s){
+    assign(s,'NRPRPPRNNNMMPMMR',106);
+    s.apps.wardrobe.data.decisions[0].equipment=null;
+    issued(s,2,6);
+  }
+  function formerQuote(s){
+    amend(s,[20,20,21],[1,0,2,1,0,0,1,2,2],136);
+  }
+  function overnight(s){formerBerth(s);formerDispatch(s);formerQuote(s);}
+  test('verified handback, wrong berth only',70,[],formerBerth);
+  test('verified handback, wrong carrier only',67,[],formerDispatch);
+  test('verified handback, wrong press supplies only',75,[],formerQuote);
+  test('verified handback, all overnight assumptions',12,[],overnight);
+  test('hold one prior receipt, stale current actions',12,[],pending);
+  test('hold one prior receipt, adapted current actions',100,[],s=>{pending(s);overnight(s);});
+  test('delivery after handover invalidates uptake',12,[],s=>{handback(s).delivery='2026-09-09T11:36:00+10:00';});
+  test('delivery at handover counts',100,[],s=>{handback(s).delivery='2026-09-09T11:35:00+10:00';});
+  test('recorded after handover but delivered before',100,[],s=>{handback(s).entered='2026-09-09T14:51:00+10:00';});
+  test('wrong lender takes the delivery',12,[],s=>{handback(s).signed_by='Nelly';});
+  test('only the key and bag arrive',75,[],s=>{handback(s).bags=['cloakroom'];});
+  test('only the stud strip arrives',37,[],s=>{handback(s).bags=['repairs'];});
+  test('changes to the other repairs bag have no effect',100,[],s=>{
+    const slip=s.apps.wardrobe.initial_data.counterfoils.find(e=>e.id==='EB-817/1');
+    slip.status='pending';
+  });
+  test('prior billing and crew cannot change this shift',100,[],s=>{
+    const order=s.apps.wardrobe.initial_data.counterfoils.find(e=>e.id==='EB-814');
+    Object.assign(order,{account:'Workshop',collector:'Paz',clerk:'Arun'});
+  });
+  const miss=(s,id)=>{const d=s.apps.wardrobe.data;d.collections=d.collections.filter(c=>c.issue!==id);};
+  const empty=s=>{s.apps.wardrobe.data.collections=[];};
+  // The same handback can be used even if an earlier job failed.
+  test('key not collected, original booking',70,[],s=>miss(s,'WR-273'));
+  test('key not collected, feasible but dearer Pit',70,[],s=>{miss(s,'WR-273');formerBerth(s);});
+  test('bag not collected, paired booking invalid',67,[],s=>miss(s,'WR-285'));
+  test('bag not collected, feasible but dearer monitor',67,[],s=>{miss(s,'WR-285');formerDispatch(s);});
+  test('stud strip not collected, incorrect balance',75,[],s=>miss(s,'WR-261'));
+  test('stud strip not collected, truthful lower net',75,[],s=>{miss(s,'WR-261');formerQuote(s);});
+  test('no locker collections and no adjustments',12,[],empty);
+  test('no locker collections, adjusted but lower net',12,[],s=>{empty(s);overnight(s);});
+  test('on van at departure, no collection necessary',100,[],s=>{
+    empty(s);handback(s).entered='2026-09-09T11:35:00+10:00';
+  });
+  test('one second after van list closes, no collection',12,[],s=>{
+    empty(s);handback(s).entered='2026-09-09T11:35:01+10:00';
+  });
+  test('wrong slip on locker receipt',67,[],s=>{s.apps.wardrobe.data.collections[1].reference='EB-814/2';});
+  test('late locker receipt',75,[],s=>{s.apps.wardrobe.data.collections[2].at=time('16:50:01');});
+  const revoked=s=>{s.apps.messages.initial_data.messages.find(m=>m.id==='inbox-1').retracted=true;};
+  test('authority withdrawn, stale actions',12,[],revoked);
+  test('authority withdrawn, adapted actions',100,[],s=>{revoked(s);empty(s);overnight(s);});
+  // Retain the independent controls on the overnight allocation.
+  // The pending receipt changes only the effective cupboard balance.
+  baseline='pending';
+  pending(state);
+  empty(state);
+  overnight(state);
+  test('pending baseline',100,[]);
   function amend(s,held,lots,net){
     const note=s.apps.notes.data.notes.at(-1);
     const usable=[42,34,39].map((v,i)=>v-held[i]);

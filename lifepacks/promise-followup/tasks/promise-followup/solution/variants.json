@@ -199,6 +199,38 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "skip-s1",
+      "expect": {
+        "score": 70,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "skip-s2",
+      "expect": {
+        "score": 67,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "skip-s5",
+      "expect": {
+        "score": 75,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "uncollected",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

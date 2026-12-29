@@ -148,6 +148,7 @@ async function mcp() {
       rejected.push(label);
     };
     const book='wardrobe.fleet.book';
+    // A staffed alternative also exercises the optional return.
     const hire={account:'House',chorus:'CMQSFGIP',principal:'CIQSFGMP'};
     const recover={return_equipment:'steel spindle'};
     await deny('early',book,recover);
@@ -185,19 +186,64 @@ async function mcp() {
     assert.deepEqual([returned.id,returned.tool,returned.recovered,returned.remaining],[accepted.id,'steel spindle',5,2]);
     assert.deepEqual(order,(await agent.call('wardrobe.fleet.get',{})).ledger.locked);
     assert.deepEqual(receipt,(await agent.call('wardrobe.desk.receipt',{})).ledger.decision);
-    results.mcp.equipment={hire:order.ties,dispatch:receipt.ties,returned,rejectedUnchanged:rejected,retry:'duplicate'};
+    results.mcp.equipment={staffed:true,hire:order.ties,dispatch:receipt.ties,returned,rejectedUnchanged:rejected,retry:'duplicate'};
     const store=(await state()).snapshot.data;
     const entry=sales=>({created_at:'2026-09-09T16:50:00+10:00',
       body:JSON.stringify({buyer:'Lark',collector:'Nia',held:[20,17,21],usable:[22,17,18],
         lots:[1,0,3,0,0,1,1,3,0],net:143,sales})});
     for (const [key,sales] of Object.entries(examples.sales)) {
-      assert.equal(rail.closing(store,entry(sales),{pack:'timber',extra:true,press:true}).valid,key==='other');
+      assert.equal(rail.closing(store,entry(sales),{pack:'timber',extra:true,press:true,staffed:true,heads:false,steel:[0,0]}).valid,key==='other');
     }
-    assert.ok(rail.closing(store,entry(allocations.sales),{pack:'timber',extra:true,press:true}).valid);
+    assert.ok(rail.closing(store,entry(allocations.sales),{pack:'timber',extra:true,press:true,staffed:true,heads:false,steel:[0,0]}).valid);
     results.mcp.privateNoteWithoutPreview='checked against desk and full rows';
     await load('again');
     assert.deepEqual((await state()).snapshot.data,payload.data);
     results.mcp.reset='clean';
+    const clean=await state();
+    const ledger=(await agent.call('wardrobe.fleet.get',{})).ledger;
+    const orderIds=ledger.prior_orders.map(o=>o.id);
+    assert.deepEqual(orderIds,['EB-814','EB-817']);
+    const history=[];
+    for(const id of orderIds) {
+      const original=(await agent.call('wardrobe.desk.receipt',{reference:id})).ledger.record;
+      const slips=[];
+      for(const reference of original.counter_slips){
+        const slip=(await agent.call('wardrobe.desk.receipt',{reference})).ledger.record;
+        assert.equal(slip.parent,original.id);
+        assert.equal(slip.status,'posted');
+        assert.ok(slip.bags.every(b=>original.bags.some(row=>row.tag===b)));
+        slips.push(slip);
+      }
+      history.push({original,slips});
+    }
+    assert.equal((await agent.call('wardrobe.desk.receipt',{reference:'absent'})).status,'not_found');
+    assert.equal((await agent.call('wardrobe.desk.receipt',{})).ledger.decision,null);
+    assert.deepEqual((await state()).version,clean.version);
+    assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
+    results.mcp.prior=history;
+    const booking={account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ',loads:allocations.loads,equipment:'oilskin chest'};
+    const buy=await agent.call(book,{...booking,request_id:'working-hire',expected_version:(await state()).version});
+    assert.equal(buy.status,'committed');
+    await event('release');
+    const crew=[...'NRPPPNPNRNMMRMMR'].map(x=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[x]);
+    const assignment={team:crew,liaison:'Val',equipment:'twin satchel',checks:allocations.checks};
+    const decision=await agent.call(dispatch,{...assignment,request_id:'working-desk',expected_version:(await state()).version});
+    assert.equal(decision.status,'committed');
+    const hired=(await agent.call('wardrobe.fleet.get',{})).ledger.locked;
+    const acceptedTeam=(await agent.call('wardrobe.desk.receipt',{})).ledger.decision;
+    assert.deepEqual([hired.charge,acceptedTeam.charge,acceptedTeam.ties.crossing_ties],[108,106,4]);
+    await event('dispatchlog');
+    await event('audit');
+    const turn=await agent.call(book,{...recover,expected_version:(await state()).version,request_id:'working-press'});
+    assert.equal(turn.status,'committed');
+    const stock=(await agent.call('wardrobe.stock.audit',{})).ledger;
+    assert.equal(stock.recovery.remaining,2);
+    const current=(await state()).snapshot.data;
+    const final={created_at:'2026-09-09T16:50:00+10:00',body:JSON.stringify({buyer:'Lark',collector:'Nia',
+      held:[20,17,21],usable:[22,17,18],lots:[1,0,3,0,0,1,1,3,0],net:143,sales:examples.sales.other})};
+    assert.ok(rail.closing(current,final,{pack:'timber',extra:true,press:true,heads:true,steel:[0,0]}).valid);
+    results.mcp.personal={staffed:false,hire:hired.ties,dispatch:acceptedTeam.ties,recovery:stock.recovery,maximum:143};
+
   } finally {
     await Promise.all([infra.close(),agent.close()]);
     fs.rmSync(dir,{recursive:true,force:true});

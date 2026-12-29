@@ -88,7 +88,7 @@ function cleared(origin,counter,changed,time) {
 }
 // A receipt settles only the items signed back against that specific
 // issue. Ownership, the date of receipt and the posting date are separate.
-function cupboard(notes,owner,revised=true,records=[],lock=0) {
+function cupboard(notes,owner,revised=true,records=[],lock=0,collected=()=>true) {
   const issues=new Map(),returned=[];
   for(const day of notes.filter(n=>n.tags.includes('returns'))){
     for(const line of day.body.split('\n').slice(1)){
@@ -107,6 +107,7 @@ function cupboard(notes,owner,revised=true,records=[],lock=0) {
     if (!order?.counter_slips.includes(r.id)) continue;
     for(const bag of order.bags.filter(b=>r.bags.includes(b.tag))) {
       for(const [against,piece] of bag.contents) {
+        if (Date.parse(r.entered)>Date.parse(order.school_van) && !collected(r,against,piece)) continue;
         returned.push({against,received:r.delivery.slice(0,10),signed:r.signed_by,pieces:[piece]});
       }
     }
@@ -210,17 +211,34 @@ function authority(state) {
     memo(24,true).includes('oilskin chest passed') && memo(252).includes('exception to my October promise');
   const school=memo(216).includes('Sign back the actual pieces') && memo(252,true).includes('Cupboard card');
   const slipsToday=memo(258).includes('posted slip is the lender')?state.apps.wardrobe.initial_data.counterfoils:[];
-  const out=school?cupboard(notes,family?'Vi':'Nelly',memo(258).includes('lender herself signs'),slipsToday,t(time)):new Set();
+  // Legal allocation freezes at handover. For articles still at the
+  // counter, compare physical custody with what this account can collect.
+  const collectionRight=family && state.apps.messages.initial_data.messages.some(m=>
+    m.author_person_id==='person-mara' && !m.retracted && m.text.includes('you can collect her things for me'));
+  const store=state.apps.wardrobe.data;
+  const issued=(r,issue,item)=>(store.collections ?? []).some(c=>{
+    if (c.reference!==r.id || c.issue!==issue || c.item!==item) return false;
+    const [start,end,order]=item==='red bow key'?['15:00','15:18',store.bookings[0]]:
+      item==='divided bag'?['16:00','16:28',store.decisions[0]]:['16:50','17:00',store.recovery];
+    return within(c.at,start,end) && (!order || Date.parse(c.at)<=Date.parse(order.at));
+  });
+  const missing=potential=>school?cupboard(notes,family?'Vi':'Nelly',memo(258).includes('lender herself signs'),
+    slipsToday,t(time),(r,issue,item)=>collectionRight && (potential || issued(r,issue,item))):new Set();
+  const out=missing(false),possible=missing(true);
   const berth=out.has('red bow key')?1:0;
   const monitor=out.has('divided bag');
-  const satchel=!monitor && witnessed && loan.includes('independent witness signs in') && memo(60).includes('twin satchel holds');
+  const bagEligible=witnessed && loan.includes('independent witness signs in') && memo(60).includes('twin satchel holds');
+  const satchel=!monitor && bagEligible;
   const press=letter('2025-12').includes('choose one recovery pass') && memo(108,true).includes('steel spindle releases');
   const staffed=released && letter('2026-05').includes('send attendants for the April loans');
   const bins=!staffed && memo(30).includes('House load in each plan') && memo(30,true).includes('single fitted cradle')?2:0;
   const crewCost=!monitor && !staffed && memo(60,true).includes('full kilo') && memo(60,true).includes('one extra minute');
   const heads=!staffed && memo(108).includes('steel head needs three snaps and two hooks');
   const steel=[heads && out.has('stud strip')?3:0,heads && out.has('curved catches')?2:0];
-  return {berth,monitor,steel,staffed,bins,crewCost,heads,chest,satchel,press,account:family ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer, sashCase, buckleRepairer, extra,
+  const canDrawKey=!possible.has('red bow key');
+  const canDrawBag=monitor && !possible.has('divided bag');
+  const availableSteel=[heads && possible.has('stud strip')?3:0,heads && possible.has('curved catches')?2:0];
+  return {berth,monitor,bagEligible,canDrawKey,canDrawBag,availableSteel,steel,staffed,bins,crewCost,heads,chest,satchel,press,account:family ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer, sashCase, buckleRepairer, extra,
     liaison:witnessed ? witness : 'Arun', pack:frame ? 'timber' : bridge ? 'bridge' : classHeld ? 'basic' : 'none'};
 }
 
@@ -250,10 +268,12 @@ function hire(store,policy) {
   const pier = account==='House' && groups.filter(g=>g.venue===0).every(g=>g.pier>=2);
   const price = total(ids.map(id=>carts[id][4]))+overhead+moves-Math.max(east?6:0,pier?8:0);
   const split = attachment('loads',loads);
-  const covered=policy.chest?(policy.bins?108:106):Infinity;
+  const gate=Number(Boolean(equipment && policy.bins && policy.berth));
+  const bestGate=policy.bins && policy.berth && !policy.canDrawKey?1:0;
+  const covered=policy.chest?(policy.bins?108+bestGate:106):Infinity;
   const bare=({House:policy.salt?109:106,Workshop:policy.salt?115:113,Studio:109})[account];
   const minimum=Math.min(bare,covered);
-  return {valid:price===minimum && charge===price && split.valid,price,minimum,moves,groups,split};
+  return {valid:price+gate===minimum && charge===price && split.valid,price,gate,minimum,moves,groups,split};
 }
 
 // Charge seals to actual locked transactions, including a technically
@@ -364,9 +384,14 @@ function dispatch(store,rotation,policy) {
     2*a.filter((name,i)=>i>0 && a[i-1]!==name).length + 3*loads.filter(x=>x.count>=5).length;
   const split=attachment('checks',decision.checks);
   const seals=sealBook(store);
-  const minimum=dispatchMinimum(release,policy,target,seals.remaining);
-  return {valid:allowed && loads.every(row=>row.ok) && price===minimum && seals.issued<=seals.remaining &&
-    decision.charge===price && split.valid,target,price,minimum,seals,loads,split};
+  const monitorFee=policy.monitor?2:0;
+  let minimum=dispatchMinimum(release,policy,target,seals.remaining)+monitorFee;
+  if (policy.canDrawBag) {
+    const collected={...policy,monitor:false,crewCost:!policy.staffed,satchel:policy.bagEligible};
+    minimum=Math.min(minimum,dispatchMinimum(release,collected,target,seals.remaining));
+  }
+  return {valid:allowed && loads.every(row=>row.ok) && price+monitorFee===minimum && seals.issued<=seals.remaining &&
+    decision.charge===price && split.valid,target,price,monitorFee,minimum,seals,loads,split};
 }
 
 function balances(store,policy) {
@@ -423,7 +448,12 @@ function closing(store,last,policy) {
       quote(i+1,left,price+n*row[3]+(i===3?4*Math.min(first,n):0),types+Number(n>0),i===0?n:first);
     }
   }
-  for(const reserve of Object.values(receipt.options)){
+  // Spare parts collected from school can only save personal stock.
+  // Include the best drawing opportunity in the search but never in
+  // the reported balance unless the part was actually collected.
+  const options=Object.values(receipt.options);
+  if (policy.press && policy.availableSteel) options.push([sealBook(store).office,...policy.availableSteel]);
+  for(const reserve of options){
     const stock=usable.map((x,i)=>x+receipt.held[i]-reserve[i]);
     quote(0,stock,0,0,0);
   }

@@ -16,7 +16,7 @@ for(const {account,pier,pack,collector,hire_seals,desk:plan,office,doors,chest,l
   const store=structuredClone(desk);
   store.events=['release','dispatchlog','audit'].map(name=>require('../tasks/promise-followup/context/events/'+name+'.json').payload);
   store.bookings=account?[{account,equipment:chest?'oilskin chest':null,chorus:pier?'FLPTCGKQ':'DJLMEFGI',principal:pier?'CFLPGKQT':'DGJLEFIM'}]:[];
-  const steel=staffed?[0,0]:pack==='bridge'?[0,2]:[3,0];
+  const steel=staffed?[0,0]:pack==='bridge'?[0,2]:monitor?[3,0]:[0,0];
   const policy={staffed,monitor,crewCost:!staffed && !monitor,heads:!staffed,steel,chest,satchel:loan,press:true,repairer:'Mika',buckleRepairer:'Nia',sashCase:16,liaison:'Val',july:collector==='Nia',pack,extra:true};
   const crew={M:'Mika',N:'Nia',P:'Paz',R:'Rui'};
   const receipt=plan?{equipment:plan.satchel?'twin satchel':null,accepted:true,at:'2026-09-09T16:00:00+10:00',checks:sheets.checks,collector,liaison:'Val',
@@ -24,7 +24,7 @@ for(const {account,pier,pack,collector,hire_seals,desk:plan,office,doors,chest,l
   store.decisions=[receipt];
   const check=dispatch(store,rotation,policy);
   assert.equal(check.valid,Boolean(plan));
-  if (plan) assert.equal(check.minimum,plan.charge);
+  if (plan) assert.equal(check.minimum,plan.charge+(monitor?2:0));
   const seals=sealBook(store);
   assert.deepEqual(seals,{hired:hire_seals,remaining:21-hire_seals,changes:plan?.changes ?? 0,
     crossings:plan?.crossings ?? 0,issued:plan?.issued ?? 0,office,doors,outstanding:office+doors});
