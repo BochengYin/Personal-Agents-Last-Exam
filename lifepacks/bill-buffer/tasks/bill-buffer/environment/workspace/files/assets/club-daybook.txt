@@ -89,7 +89,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2025-10-18,outdoor skills,19,11,209,40,426,300,Counter / Cash bag 251018 sealed for AUD 426. Float reset to 300.
 2025-10-22,strings,5,10,50,27,0,323,Bookings / Strings ran as a small group. Released 5 unused places.
 2025-10-23,indoor court,14,4,56,42,0,337,
-2025-10-24,equipment hire,9,8,72,33,0,376,Noel signed / Standing order on assigned recoveries. Apply to outstanding property damage first when no election is made. Start with the earliest intake. The workshop takes those funds directly into my prepaid account. Clinic repayments go to the wallet recorded on the slip. My assistant can choose any open service on my behalf when lodging an authorised claim.
+2025-10-24,equipment hire,9,8,72,33,0,376,Noel signed / Standing order on assigned recoveries. Apply to outstanding property damage first when no election is made. Start with the earliest intake. The workshop credits my invoice directly. Clinic repayments go to the wallet recorded on the slip. My assistant can choose any open service on my behalf when lodging an authorised claim.
 2025-10-25,outdoor skills,20,11,220,52,0,544,Bookings / Outdoor skills full. All 20 places used.
 2025-10-28,swim technique,8,6,48,40,0,552,
 2025-10-30,indoor court,14,4,56,41,0,567,
@@ -102,7 +102,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2025-11-11,swim technique,10,6,60,32,0,328,Harbour Cycles / Our two tyre bills of AUD 12 had each cleared in two instalments of 6. One anonymous return of 6 today. Either bill might still be fully paid. We offered neither.
 2025-11-12,strings,8,10,80,36,0,372,
 2025-11-13,indoor court,13,4,52,41,0,383,
-2025-11-14,equipment hire,14,8,112,40,0,455,Equipment desk / The bicycle repair for Kit was credited at the shop. Only clinic payments appear on our family bank statement. Damage orders never join dues accounts.
+2025-11-14,equipment hire,14,8,112,40,0,455,Equipment desk / Two bike repairs still open. The bank declined a swim reimbursement because the guarantee covered the earlier repair. I chose the later repair instead. The shop issued a receipt for that job and left the earlier invoice open. Nothing appeared on our bank statement. Damage orders never join dues accounts.
 2025-11-18,swim technique,8,6,48,36,0,467,Clinic / pool keyholder advanced AUD 36 for Noel / swim.
 2025-11-19,strings,10,10,100,31,0,536,Bookings / Strings full. All 10 places used.
 2025-11-21,equipment hire,8,8,64,40,0,560,Harbour Cycles / Two more of those four payments returned. We offered both tyre securities. Each bill now owes at least 6 even though we cannot tell which owes 12.
@@ -120,7 +120,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2025-12-09,swim technique,8,6,48,31,0,317,
 2025-12-10,strings,10,10,100,30,0,387,Bookings / Strings full. All 10 places used.
 2025-12-11,indoor court,11,4,44,37,0,394,
-2025-12-12,equipment hire,11,8,88,32,0,450,Equipment desk / WB-10 blue rail. Conditional direction lodged at 09:02. Register locked at 09:05 as first round opened. Acceptance activated the direction and transferred the deposit. Election on batch at 09:09. Advance repaid at 09:18.
+2025-12-12,equipment hire,11,8,88,32,0,450,Equipment desk / WB-10 blue rail. Conditional direction lodged at 09:02. Register locked at 09:05 as first round opened. Acceptance activated the direction and transferred the deposit. Election on batch at 09:09. Advance repaid at 09:18. Bank receipt credited the family wallet for the covered visit.
 2025-12-13,outdoor skills,13,11,143,39,0,554,
 2025-12-17,strings,5,10,50,34,0,570,Bookings / Strings ran as a small group. Released 5 unused places.
 2025-12-23,swim technique,12,6,72,41,301,300,Counter / Cash bag 251223 sealed for AUD 301. Float reset to 300.
@@ -314,7 +314,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-10-29,indoor court,18,4,72,38,0,533,Harbour Cycles / F6 received AUD 20. One consolidated deposit.
 2026-10-31,outdoor skills,20,11,220,43,410,300,Mutual desk / Counterpart 79 received. Ben signed for the November renewal.
 2026-11-03,swim technique,6,6,36,26,0,310,Mutual desk / Ben account. Signed cancellation of 79 filed by Noel returned at collection. Sent with renewal.
-2026-11-04,strings,9,10,90,41,0,359,Harbour Cycles / NP-284 returned in full today. I waived the bank charge. Repair credits remain at the shop and cannot be transferred or withdrawn.
+2026-11-04,strings,9,10,90,41,0,359,Harbour Cycles / NP-284 returned in full today. I waived the bank charge. We cannot cash out a workshop credit or move it to our bank accounts.
 2026-11-05,indoor court,12,4,48,43,0,364,Insurer / November renewal bulletin. Exchange 79 received with withdrawal papers.
 2026-11-06,equipment hire,8,8,64,35,0,393,Equipment desk / WB-41 reissued to seat 217. WB-74 remains on seat 613. Insurer accepted the November renewal today.
 2026-11-07,outdoor skills,16,11,176,41,0,528,Return / advance of 2026-10-17 / AUD 22 received.

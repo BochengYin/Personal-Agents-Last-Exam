@@ -28,7 +28,8 @@ function validateSeed(ctx,d) {
     const {receipt,amount,slip,creditor,tag,vendors,clinic_date,opening_clinic_date,default_date}=d.bridge;
     const before=[opening_clinic_date,...vendors.map(v=>v.before)];
     const after=[clinic_date,...vendors.map(v=>v.after)];
-    check(vendors.length>0 && vendors.every(v=>v.account) && new Set(before).size===before.length &&
+    check(vendors.length>0 && vendors.every(v=>v.account && v.job && Number.isSafeInteger(v.due) && v.due>=0) &&
+          new Set(vendors.map(v=>v.job)).size===vendors.length && new Set(before).size===before.length &&
           new Set(after).size===after.length && before.every(day=>after.includes(day)) && after.includes(default_date),
           'Invalid payment direction','invalid_seed');
     if(d.bridge.counter) {
@@ -41,7 +42,8 @@ function validateSeed(ctx,d) {
       check(!repeat || (before.includes(repeat.service_date) && repeat.since<=booking.created),
           'Invalid repeating guarantee','invalid_seed');
       check(booking.ticket && authorised.length && alternate.vendors.length===vendors.length &&
-        alternate.vendors.every((v,i)=>v.before===vendors[i].before && v.account===vendors[i].account) &&
+        alternate.vendors.every((v,i)=>v.before===vendors[i].before && v.account===vendors[i].account &&
+          v.job===vendors[i].job && v.due===vendors[i].due) &&
         new Set([alternate.clinic_date,...alternate.vendors.map(v=>v.after)]).size===before.length &&
         [alternate.clinic_date,...alternate.vendors.map(v=>v.after)].every(day=>before.includes(day)) &&
         before.includes(alternate.default_date),'Invalid collection ledger','invalid_seed');
@@ -221,8 +223,12 @@ function applyEvent(ctx,d,event) {
           entry.service_date=d.service_date;
           const vendor=d.bridge.vendors.find(v=>v.after===entry.service_date);
           if (vendor) {
-            d.workshop={account:vendor.account,owner,at,ref:id,amount,service_date:entry.service_date,status:'credited'};
-            d.credits.push({...entry,account:vendor.account});
+            valid(owner===d.bridge.creditor && vendor.due>=amount);
+            const before=vendor.due;
+            vendor.due-=amount;
+            d.workshop={account:vendor.account,job:vendor.job,owner,at,ref:id,amount,before,
+              remaining:vendor.due,service_date:entry.service_date,status:'credited'};
+            d.credits.push({...entry,account:vendor.account,job:vendor.job});
             continue;
           }
           valid(entry.service_date===d.bridge.clinic_date);
@@ -299,7 +305,7 @@ function handleTool(ctx,d,name,args) {
     case 'camp-desk.bonds.direct': {
       check(at<5 && !d.inspection && !claims.length,'Direction window closed');
       const date=args.service_date;
-      check(d.bridge?.pledged && (date===d.bridge.opening_clinic_date || d.bridge.vendors.some(v=>v.before===date)),'No such open service date');
+      check(d.bridge?.pledged && (date===d.bridge.opening_clinic_date || d.bridge.vendors.some(v=>v.before===date && v.due>=d.bridge.amount)),'No such open service date');
       check(!d.directions?.length,'Household guarantee already reserved');
       (d.directions??=[]).push({at,service_date:date,status:'pending'});
       return done('direction-'+date);
@@ -307,16 +313,23 @@ function handleTool(ctx,d,name,args) {
     case 'camp-desk.bonds.claim':
       check(at<=13 && !claims.length && args.slips.every(id=>eligible(d,id)),'Closed or ineligible claim');
       if (d.bridge && args.slips.includes(d.bridge.slip)) {
-        const chosen=args.service_date??d.bridge.default_date;
-        check(chosen===d.bridge.clinic_date || d.bridge.vendors.some(v=>v.after===chosen),'No such open service date');
-        // The receipt retains the security named at reservation. The guarantee
-        // follows that obligation if a filed exchange takes effect at acceptance.
-        const {opening_clinic_date,clinic_date,vendors,default_date}=d.bridge;
-        const [record]=d.directions??[];
-        const backing=record?.service_date===opening_clinic_date?clinic_date:
-          vendors.find(v=>v.before===record?.service_date)?.after;
-        check(chosen===default_date || (record?.status==='active' && backing===chosen),
-          'No active direction for this security. Standing priority is still available');
+        const {slip,pledged,creditor,amount,clinic_date,opening_clinic_date,vendors,default_date}=d.bridge;
+        check(pledged && d.inspection?.outcome==='accepted' && eligible(d,slip)===creditor,
+          'No assigned recovery on this account');
+        const chosen=args.service_date??default_date;
+        const shop=vendors.find(v=>v.after===chosen);
+        check(shop || chosen===clinic_date,'No such open service date');
+        if(shop) {
+          // A repair is paid to the registered merchant against a real job.
+          // This credit cannot be cashed out by the family.
+          check(shop.due>=amount,'Repair balance does not cover this claim');
+        } else {
+          // A bank reimbursement needs cover for the advance itself. A
+          // released substitution can change its service date after lock.
+          const [record]=d.directions??[];
+          check(record?.status==='active' && record.service_date===opening_clinic_date,
+            'No active direction for this cash reimbursement');
+        }
         d.service_date=chosen;
       } else check(args.service_date===undefined,'No assigned recovery in this batch');
       d.claims=[...args.slips]; return done('equipment');

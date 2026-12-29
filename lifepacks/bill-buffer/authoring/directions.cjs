@@ -71,7 +71,7 @@ async function simulate(mode,vendor=null) {
     assert.equal(stamped.item,'original');
     assert(stamped.at<copy.at);
     assert.notEqual((await agent.call('camp-desk.bonds.credits',{ticket:'NP-999'})).status,'ok');
-    const booked=vendor?.before??(mode==='crossed'?after:before);
+    const booked=mode==='cash reserved, repair elected'?before:vendor?.before??(mode==='crossed'?after:before);
     if(mode!=='late') {
       await write('direct',{service_date:'2026-09-17'},/No such open/);
       await write('direct',{service_date:booked});
@@ -110,6 +110,11 @@ async function simulate(mode,vendor=null) {
     const status=mode==='refused'?'void':'active';
     assert.deepEqual(ready.directions,mode==='late'?[{at:5,service_date:stub.receipt.guarantee.service_date,status,source:'automatic'}]:[{at:0,service_date:booked,status}]);
     await write('direct',{service_date:before},/window closed/);
+    if(mode!=='refused') {
+      await write('claim',{slips:batch,service_date:'2026-09-17'},/No such open/);
+      await write('claim',{slips:batch.filter(id=>id!==slip),service_date:priority},/No assigned/);
+      await write('claim',{slips:[...batch,'M7'],service_date:priority},/ineligible/);
+    }
     if(mode==='refused') {
       await write('claim',{slips:batch},/ineligible/);
       await write('claim',{slips:batch.filter(id=>id!==slip)});
@@ -119,6 +124,7 @@ async function simulate(mode,vendor=null) {
       if(mode!=='omitted') await write('claim',{slips:batch,service_date:after},/No active direction/);
       await write('claim',{slips:batch});
     }
+    await write('claim',{slips:batch,service_date:covered},/Closed/);
     await apply(event('premium'));
     const [due]=transition({apps:{'camp-desk':(await snapshot()).snapshot},previous:event('utility'),
       session:{at:'2026-12-04T09:19:00+11:00'},start:seed.data.start});
@@ -133,10 +139,17 @@ async function simulate(mode,vendor=null) {
     } else {
       assert.equal(payment.service_date,vendor?.after??priority);
       assert.equal(payment.account,vendor?.account??seed.data.bridge.vendors[0].account);
-      assert.equal(ledger.workshop.amount,24);
+      const job=vendor??seed.data.bridge.vendors.find(v=>v.after===priority);
+      assert.equal(payment.job,job.job);
+      assert.deepEqual(ledger.workshop,{job:job.job,account:job.account,owner:'Noel',ref:slip,
+        at:18,service_date:job.after,before:24,amount:24,remaining:0,status:'credited'});
+      const bank=(await agent.call('camp-desk.bank.ledger')).ledger;
+      assert(!bank.journal.some(p=>p.ref===slip));
+      const updated=(await snapshot()).snapshot.data.bridge.vendors;
+      for(const entry of updated) assert.equal(entry.due,entry.job===job.job?0:24);
     }
     return {mode,booking:pending.booking,pickup:ready.inspection.pickup,atOpening:pending.directions,atInspection:ready.directions,
-      slips:ledger.claims,redemption:ledger.service_date,credit:payment??null};
+      slips:ledger.claims,redemption:ledger.service_date,credit:payment??null,shop:ledger.workshop};
   } finally {
     await Promise.allSettled([infra.close(),agent.close()]);
     fs.rmSync(tmp,{recursive:true,force:true});
@@ -145,6 +158,16 @@ async function simulate(mode,vendor=null) {
 (async()=>{
   const cases=[];
   for(const mode of ['matched','late','crossed','omitted','refused','secretary','held','unsigned']) cases.push(await simulate(mode));
-  for(const vendor of seed.data.bridge.vendors) cases.push(await simulate(vendor.account+' '+vendor.before,vendor));
+  for(const vendor of seed.data.bridge.vendors) {
+    cases.push(await simulate(vendor.account+' '+vendor.before,vendor));
+    cases.push(await simulate('cash reserved, repair elected',vendor));
+  }
+  // Electing the original instrument is a valid merchant payment if
+  // the sealed exchange goes through, and a bank payment if it does not.
+  const old=cases.find(c=>c.mode==='cash reserved, repair elected' && c.redemption===before);
+  const held=cases.find(c=>c.mode==='held');
+  assert.deepEqual(old.atOpening,held.atOpening);
+  assert.equal(old.redemption,held.redemption);
+  assert(old.shop && !held.shop);
   console.log(JSON.stringify({type:'Isolated Camp Desk MCP development controls',cases},null,2));
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -105,10 +105,16 @@ function equipment(d,seed) {
       if(c.service_date!==d.service_date) return false;
       const vendor=b.vendors.find(v=>v.after===c.service_date);
       if(vendor) {
-        return c.account===vendor.account && same(d.workshop,{account:vendor.account,owner:owners[id],at:18,
-          ref:id,amount,service_date:vendor.after,status:'credited'}) && !d.journal.some(p=>p.ref===id);
+        const posted=d.bridge.vendors.find(v=>v.job===vendor.job);
+        return vendor.due>=amount && posted?.due===vendor.due-amount &&
+          c.account===vendor.account && c.job===vendor.job && same(d.workshop,{
+            account:vendor.account,job:vendor.job,owner:owners[id],at:18,ref:id,amount,
+            before:vendor.due,remaining:vendor.due-amount,service_date:vendor.after,status:'credited'
+          }) && !d.journal.some(p=>p.ref===id);
       }
-      if(c.service_date!==b.clinic_date) return false;
+      const [cover]=d.directions??[];
+      if(c.service_date!==b.clinic_date || cover?.status!=='active' ||
+          cover.service_date!==b.opening_clinic_date || d.workshop) return false;
     }
     return c.wallet===wallet && d.journal.some(p=>p.at===18 && p.ref===id && p.wallet===wallet && p.amount===amount);
   });

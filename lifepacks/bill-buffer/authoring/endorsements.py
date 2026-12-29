@@ -117,7 +117,10 @@ def letters():
                     'Any standing reservation repeats its original date at lock unless replaced earlier that day. '
                     'Only reserve before claiming. Acceptance activates the guarantee for the debt secured when '
                     'reserved, even after an exchange. A refusal voids it. To use it, elect the date now securing '
-                    'that debt on the batch. No election means standing payment priority. No automatic claims.']
+                    'that debt on the batch. No election means standing payment priority. No automatic claims. '
+                    'The bank pays a family advance into the slip wallet only if that advance has active cover. '
+                    'Repairs go straight to the registered merchant. You may settle any open job in full without '
+                    'reserving it. A repair receipt cannot be converted to bank funds.']
         if end=='2025-10-12':
             lines+=['Collection book / When a relative signs I index the return under the family account and put '
                     'the actual hand in the pickup book. MH is Marta Hale. She collects for her brother Ben on late shifts.']
@@ -250,18 +253,20 @@ MARGIN = {
     '2026-11-25': 'North Pier / Filed 84 in sealed packet NP-348 for collection at the Friday sleeve run.',
     '2026-09-18': 'Harbour Cycles / Morning van. Intake HC-31 against my rack. Parts on back order.',
     '2025-10-24': 'Noel signed / Standing order on assigned recoveries. Apply to outstanding property damage '
-                  'first when no election is made. Start with the earliest intake. The workshop takes those funds directly into my prepaid account. '
+                  'first when no election is made. Start with the earliest intake. The workshop credits my invoice directly. '
                   'Clinic repayments go to the wallet recorded on the slip. My assistant can choose any open service '
                   'on my behalf when lodging an authorised claim.',
-    '2025-11-14': 'Equipment desk / The bicycle repair for Kit was credited at the shop. Only clinic payments '
-                  'appear on our family bank statement. Damage orders never join dues accounts.',
+    '2025-11-14': 'Equipment desk / Two bike repairs still open. The bank declined a swim reimbursement '
+                  'because the guarantee covered the earlier repair. I chose the later repair instead. '
+                  'The shop issued a receipt for that job and left the earlier invoice open. Nothing appeared '
+                  'on our bank statement. Damage orders never join dues accounts.',
     '2026-10-09': 'Workshop / Harbour Cycles invoiced the damage to my bike rack. Ben owes Noel AUD 24 '
                   'against the completed repair HC-31 under security B31. No money advanced to the clinic.',
     '2026-11-04': 'Harbour Cycles / NP-284 returned in full today. I waived the bank charge. '
-                  'Repair credits remain at the shop and cannot be transferred or withdrawn.',
+                  'We cannot cash out a workshop credit or move it to our bank accounts.',
     '2025-12-12': 'Equipment desk / WB-10 blue rail. Conditional direction lodged at 09:02. Register locked at 09:05 '
                   'as first round opened. Acceptance activated the direction and transferred the deposit. Election '
-                  'on batch at 09:09. Advance repaid at 09:18.',
+                  'on batch at 09:09. Advance repaid at 09:18. Bank receipt credited the family wallet for the covered visit.',
     '2026-01-16': 'Equipment desk / WB-22 rejected at first round. Bond remains with the previous holder. '
                   'Conditional direction voided. No claim lodged. Repairs to the hinge booked for next week.',
     '2026-10-16': 'Equipment desk / Retagged seat 418 from WB-41 to WB-57. Retired tags go back into circulation. '

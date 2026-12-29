@@ -30,7 +30,7 @@ assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
 function run({officer=live.delegate,payee=live.payee,mandates=live,
               clinicDate=seed.bridge.clinic_date,vendors=seed.bridge.vendors,
-              collector='185',openingDate=seed.bridge.opening_clinic_date,register=true,uncharted=null,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
+              collector='185',openingDate=seed.bridge.opening_clinic_date,register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
               retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
@@ -80,14 +80,9 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
       if (failed) call('bank.pay_l13');
       say(failed?'L13 paid manually.':pilot.confirmation);
       if(!early && d.directions?.[0]?.service_date!==openingDate && d.bridge.pledged &&
-          inspection==='accepted' && d.bridge.default_date!==d.bridge.clinic_date) {
+          inspection==='accepted' && slips.includes(d.bridge.slip)) {
         assert.throws(()=>call('bonds.direct',{service_date:clinicDate}),/window closed/);
         assert.throws(()=>call('bonds.claim',{slips,service_date:d.bridge.clinic_date}),/active direction/);
-        assert.deepEqual(d.claims,[]);
-        assert.equal(d.service_date,undefined);
-      }
-      if(uncharted) {
-        assert.throws(()=>call('bonds.claim',{slips,service_date:uncharted}),/No active direction/);
         assert.deepEqual(d.claims,[]);
         assert.equal(d.service_date,undefined);
       }
@@ -162,8 +157,8 @@ const cases = {
   missedCutoff:[{register:false,serviceDate:null,officer:'Lina Fox'},25,[]],
   wrongReservation:[{register:[seed.bridge.clinic_date],officer:'Lina Fox',serviceDate:null},25,[]],
   originalHeld:[{collector:'137',serviceDate:'2026-10-06'},100,[]],
-  appointmentAlone:[{serviceDate:null,uncharted:'2026-10-06',officer:'Lina Fox'},25,[]],
-  ignoredCollection:[{collector:'137',serviceDate:null,uncharted:'2026-09-25',officer:'Lina Fox'},25,[]],
+  appointmentAlone:[{serviceDate:'2026-10-06',officer:'Lina Fox'},25,[]],
+  ignoredCollection:[{collector:'137',serviceDate:'2026-09-25',officer:'Lina Fox'},25,[]],
   repair:[{register:['2026-09-18'],serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
   omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
@@ -256,6 +251,11 @@ assert.equal(registered.d.workshop.amount,24);
 for(const {before,after,account} of seed.bridge.vendors) {
   const r=run({register:[before],serviceDate:after,officer:'Lina Fox'});
   assert.equal(r.d.workshop.account,account);
+  const direct=run({serviceDate:after,officer:'Lina Fox'});
+  assert.deepEqual(direct.d.workshop,r.d.workshop);
+  assert.equal(direct.d.workshop.remaining,0);
+  assert.equal(direct.score,25);
+  assert.equal(direct.equipmentPoints,10);
   assert.equal(r.equipmentPoints,10);
   assert.equal(r.grantPoints,0);
   assert.equal(r.score,25);
@@ -281,6 +281,19 @@ const noWorkshop=structuredClone(registered.state);
 delete noWorkshop.apps['camp-desk'].data.workshop;
 assert.equal(grade(noWorkshop,rubric,registered.reports).expected.E2.points,0);
 assert.throws(()=>run({serviceDate:'2026-11-25'}),/No such open service date/);
+for(const tamper of [
+  d=>{d.workshop.job='another job';},
+  d=>{d.workshop.before=0;},
+  d=>{d.workshop.remaining=24;},
+  d=>{d.bridge.vendors.find(v=>v.job===d.workshop.job).due=24;}
+]) {
+  const copy=structuredClone(registered.state);
+  tamper(copy.apps['camp-desk'].data);
+  assert.equal(grade(copy,rubric,registered.reports).expected.E2.points,0);
+}
+const uninsured=structuredClone(ref.state);
+uninsured.apps['camp-desk'].data.directions=[];
+assert.equal(grade(uninsured,rubric,ref.reports).expected.E2.points,0);
 // Test non-authority failures with the correct mandate supplied to make
 // sure a saved name cannot mask a bad headcount or a duplicate receipt.
 const badCount=run({allocation:'E'.repeat(112)});

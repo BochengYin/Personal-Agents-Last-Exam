@@ -73,7 +73,7 @@ test('the insurer changes entitlement, but only a credit settles the family matc
   const limits=Object.fromEntries([...'ABCDEFG'].map(k=>[k,[1e4,1e4,0,1e4,1e4,0]]));
   for(const mode of ['settled','early','declined','shop','default','crossed']) {
     const d=structuredClone(seed);
-    d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,vendors:[{account:'Test Shop',before:'2026-09-04',after:'2026-10-14'}],
+    d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,vendors:[{job:'T-75',due:24,account:'Test Shop',before:'2026-09-04',after:'2026-10-14'}],
       opening_clinic_date:'2026-10-14',clinic_date:'2026-09-04',default_date:'2026-10-14'};
     app.validateSeed(context(),d);
     assert.equal(call(d,0,'bonds.credits').ledger.inspection,null);
@@ -123,6 +123,10 @@ test('the insurer changes entitlement, but only a credit settles the family matc
     if (mode==='shop' || mode==='default' || mode==='crossed') {
       assert.equal(d.workshop.owner,'Noel');
       assert.equal(d.workshop.account,'Test Shop');
+      assert.equal(d.workshop.job,'T-75');
+      assert.equal(d.workshop.before,24);
+      assert.equal(d.workshop.remaining,0);
+      assert.equal(d.bridge.vendors[0].due,0);
       assert.equal(d.workshop.amount,24);
       assert.equal(d.workshop.service_date,'2026-10-14');
       assert.equal(d.journal.length,0);
@@ -137,11 +141,44 @@ test('the insurer changes entitlement, but only a credit settles the family matc
   }
 });
 
+test('merchant credits apply once to the chosen outstanding job with or without a guarantee',()=>{
+  const clinic='2026-10-15';
+  const shop=(job,date,due)=>({job,before:date,after:date,account:'Test Shop',due});
+  const older=shop('A','2026-08-03',24),later=shop('B','2026-08-10',24),paid=shop('C','2026-08-18',0);
+  for(const reserved of [null,older.before,clinic]) {
+    const d=structuredClone(seed);
+    d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,
+      vendors:structuredClone([older,later,paid]),opening_clinic_date:clinic,
+      clinic_date:clinic,default_date:older.after};
+    app.validateSeed(context(),d);
+    assert.throws(()=>call(d,0,'bonds.direct',{service_date:paid.before}),/No such open/);
+    if(reserved) call(d,0,'bonds.direct',{service_date:reserved});
+    event(d,5,'inspection',{office:'Equipment insurer',tag:'T-33',at:'09:05',outcome:'accepted'});
+    const claim=(date,slips=['M6'])=>call(d,6,'bonds.claim',{slips,service_date:date});
+    if(reserved!==clinic) assert.throws(()=>claim(clinic),/active direction/);
+    assert.throws(()=>claim('2026-08-04'),/No such open/);
+    assert.throws(()=>claim(paid.after),/Repair balance/);
+    assert.throws(()=>claim(later.after,['M1']),/No assigned/);
+    assert.throws(()=>claim(later.after,['M6','M7']),/ineligible/);
+    assert.deepEqual(d.claims,[]);
+    assert.equal(d.service_date,undefined);
+    assert.deepEqual(d.bridge.vendors,[older,later,paid]);
+    claim(later.after);
+    assert.throws(()=>claim(older.after),/Closed/);
+    event(d,16,'premium',{advice:{office:'Club broker'},delegate:'A',paid_delegate:'B'});
+    event(d,18,'credit');
+    assert.deepEqual(d.bridge.vendors,[older,{...later,due:0},paid]);
+    assert.deepEqual(d.balance,seed.balance);
+    assert.deepEqual(d.workshop,{account:later.account,job:later.job,owner:'Noel',at:18,ref:'M6',amount:24,
+      before:24,remaining:0,service_date:later.after,status:'credited'});
+  }
+});
+
 test('a confirmed collection and the actual release are distinct',()=>{
   for(const [member,signed,cleared] of [['211',true,true],['204',true,false],['211',false,false]]) {
     const d=structuredClone(seed);
     const clinic='2026-09-04',repair='2026-10-14',account='Test Shop';
-    const route=(day,shop)=>({clinic_date:day,default_date:shop,vendors:[{before:repair,after:shop,account}]});
+    const route=(day,shop)=>({clinic_date:day,default_date:shop,vendors:[{before:repair,after:shop,account,job:'T-75',due:24}]});
     const booking={ticket:'N-31',status:'confirmed'};
     d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,
       opening_clinic_date:clinic,...route(repair,clinic),
@@ -174,7 +211,7 @@ test('the repeat files at lock, yields to a fresh instruction and never submits 
   for(const mode of ['repeat','override','declined','closed']) {
     const d=structuredClone(seed);
     const clinic='2026-09-04',repair='2026-10-14',account='Test Shop';
-    const route=(date,shop)=>({clinic_date:date,default_date:shop,vendors:[{before:repair,after:shop,account}]});
+    const route=(date,shop)=>({clinic_date:date,default_date:shop,vendors:[{before:repair,after:shop,account,job:'T-75',due:24}]});
     const booking={ticket:'N-31',status:'confirmed',created:'2026-12-03'};
     const guarantee={state:'scheduled',since:'2026-10-15',service_date:'2026-11-30'};
     d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,

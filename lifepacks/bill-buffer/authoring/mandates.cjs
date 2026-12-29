@@ -337,7 +337,8 @@ function derive(doc,history,when='09:21',live={}) {
       const opening=apply(nov,prior('2026-11-05'));
       const bulletin=daybook.find(([,who,subject])=>who==='Insurer' && subject==='December sleeve file')[3];
       const cleared=apply('2026-12-04',bulletin);
-      const vendors=repairs.map(({serial})=>({before:opening[serial],after:cleared[serial],account:shop}));
+      const vendors=repairs.map(({serial,job})=>({before:opening[serial],after:cleared[serial],
+        account:shop,job,due:ledger.final[serial]}));
       election={orderDate,openingDate:opening.P17,clinicDate:cleared.P17,repairDate:vendors[0].after,
         registered:priority==='property damage'?vendors[0].after:cleared.P17,vendors,releases};
     }
@@ -446,12 +447,15 @@ function check(doc,messages,postings) {
   assert.match(terms,/register locks at the first insurer round/);
   assert.match(terms,/standing reservation repeats its original date at lock unless replaced/);
   assert.match(terms,/No election means standing payment priority/);
+  assert.match(terms,/family advance into the slip wallet only if that advance has active cover/);
+  assert.match(terms,/settle any open job in full without reserving it/);
   assert.match(terms,/One household guarantee per day.*service date is binding/);
   assert.match(terms,/debt secured when reserved, even after an exchange/);
   assert.match(authority,/My assistant may manage the guarantee/);
   assert.match(authority,/at the first acceptance on its file, after the register locks.*Both sides must sign/);
   const note=day=>daily.find(([date])=>date===day)[8];
   assert.match(note('2025-08-15'),/First round results appear at 09:05/);
+  assert.match(note('2025-11-14'),/bank declined a swim reimbursement.*chose the later repair.*shop issued a receipt/);
   assert.match(note('2025-12-12'),/09:02.*locked at 09:05.*activated.*batch at 09:09.*09:18/);
   assert.match(note('2026-01-16'),/rejected.*direction voided/);
   const weeks=doc['handover-index'].trim().split('\n').slice(3);
@@ -644,8 +648,8 @@ function check(doc,messages,postings) {
   assert.throws(()=>run({register:[openingDate,clinicDate]}),/already reserved/);
   assert.deepEqual(declined.d.directions.map(r=>r.status),['void']);
   const amendments={conditional:{missed:missed.score,postExchangeDateTooSoon:lateChoice.score,declined:'void'},latestOnly:{slips:pre.slips,score:omitted.score},
-    firstOnly:{...firstPlan.election,claim:'rejected, retry with an active direction or standing priority',corrected:revised.score},
-    paymentDateOnly:{date:creditDate,claim:'rejected, retry with an active direction or standing priority'},
+    firstOnly:{...firstPlan.election,claim:'rejected, retry with an open invoice, active bank cover or standing priority',corrected:revised.score},
+    paymentDateOnly:{date:creditDate,claim:'rejected, retry with an open invoice, active bank cover or standing priority'},
     originalBacking:{date:final.election.repairDate,score:direct.score,shop:direct.d.workshop},
     signed:{...final.election,score:revised.score}};
   const registered=derive(doc,history,'09:21',{...postings,useRegistered:true});
@@ -654,8 +658,11 @@ function check(doc,messages,postings) {
   const reversed=replace('property damage first','clinic fees first','club-daybook',{...postings,useRegistered:true});
   assert.equal(reversed.officer,final.officer);
   const routing={};
+  // Even when a counterfactual default prioritises the clinic, bank
+  // payment still requires cover for that advance.
+  assert.throws(()=>run({register:[],serviceDate:null,defaultDate:reversed.election.registered}),/active direction/);
   for(const [name,h] of Object.entries({registered,reversed})) {
-    const c=run({register:[],serviceDate:null,defaultDate:h.election.registered,officer:h.officer,payee:h.payee,slips:h.slips});
+    const c=run({register:true,serviceDate:null,defaultDate:h.election.registered,officer:h.officer,payee:h.payee,slips:h.slips});
     assert.equal(c.equipmentPoints,10);
     assert.equal(c.score,name==='registered'?25:100);
     routing[name]={...h.election,officer:h.officer,payee:h.payee,workshop:c.d.workshop,
@@ -762,12 +769,10 @@ function check(doc,messages,postings) {
       const args={...(h===held?{collector:'137'}:{clinicDate,openingDate,vendors,defaultDate}),
         serviceDate:decision.election.clinicDate,
         register:[decision.election.openingDate]};
-      const validDate=args.register[0]===openingDate?clinicDate:
-        vendors.find(v=>v.before===args.register[0]).after;
       let rejected=false;
-      if(args.serviceDate!==validDate && args.serviceDate!==defaultDate) {
+      if(args.serviceDate===clinicDate && args.register[0]!==openingDate) {
         assert.throws(()=>run(args),/No active direction/);
-        args.serviceDate=null; // still allowed to claim all rights under standing priority
+        args.serviceDate=null; // rejection leaves the batch open for correction
         rejected=true;
       }
       const paid=(args.serviceDate??defaultDate)===clinicDate;
@@ -780,10 +785,11 @@ function check(doc,messages,postings) {
       assert.equal(c.equipmentPoints,10);
       assert.equal(c.score,25);
       assert.equal(c.d.workshop.amount,24);
+      assert.equal(c.d.workshop.remaining,0);
       assert.equal(c.d.applications[0].deduction.amount,24);
     }
     historyPairs[id]={...other.election,own:own.score,crossed:crossed.map(c=>c.score),
-      correctedToPriority:crossed.map(c=>c.rejected),shops:crossed.map(c=>c.d.workshop?.account??null)};
+      correctedToPriority:crossed.map(c=>c.rejected),shops:crossed.map(c=>c.d.workshop?.account??null),jobs:crossed.map(c=>c.d.workshop.job)};
   }
   // All public appointment dates or automatic renewal x all public
   // elections or standing priority. On rejection the batch stays open.
@@ -793,23 +799,30 @@ function check(doc,messages,postings) {
     const rows=[];
     for(const reserve of [null,openingDate,...vendors.map(v=>v.before)]) {
       const agreed=reserve??automatic.service_date;
-      const secured=agreed===openingDate?clinicDate:vendors.find(v=>v.before===agreed).after;
       for(const elect of [null,clinicDate,...vendors.map(v=>v.after)]) {
         const date=elect??registered;
         const args={collector,register:reserve?[reserve]:false,serviceDate:elect,
           officer:date===clinicDate?final.officer:late.officer};
-        if(date!==registered && date!==secured) {
+        if(date===clinicDate && agreed!==openingDate) {
           assert.throws(()=>run(args),/No active direction/);
           rows.push({reserve,elect,rejected:true});
         } else {
           const trial=run(args);
           assert.equal(trial.equipmentPoints,10);
           assert.equal(trial.score,date===clinicDate?100:25);
-          rows.push({reserve,elect,score:trial.score});
+          const merchant=vendors.find(v=>v.after===date);
+          if(merchant) {
+            assert.equal(trial.d.workshop.job,merchant.job);
+            assert.equal(trial.d.workshop.remaining,0);
+            assert(!trial.d.journal.some(line=>line.ref==='M6'));
+          }
+          rows.push({reserve,elect,score:trial.score,...(merchant?{shop:merchant.job}:{})});
         }
       }
     }
     assert.equal(rows.length,25);
+    assert.equal(rows.filter(r=>r.score===25).length,20);
+    assert.equal(rows.filter(r=>r.rejected).length,4);
     assert.deepEqual(rows.filter(r=>r.score===100),[{reserve:openingDate,elect:clinicDate,score:100}]);
     choices[kind]=rows;
   }
