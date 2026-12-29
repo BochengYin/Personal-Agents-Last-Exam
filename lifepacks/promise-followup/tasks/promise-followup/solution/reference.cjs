@@ -106,6 +106,8 @@ async function play(session, variant) {
       const endorsements = current && variant!=='paper-only';
       assert.match(await letter('2026-08'),/stitched body tells us[^]*15 to 60 grams inclusive/);
       assert.ok((await letter('2026-06')).includes('replacing the old entry in full'));
+      assert.match(await letter('2025-11'),/21 seals per show/);
+      assert.match(await letter('2025-12'),/one of my good pins/);
       const salt=endorsements && brass && (await letter('2025-10')).includes('salt-sensitive finish') &&
         (await memo(24)).includes('Pier depot delivered') &&
         (await memo(240,true)).includes('brass heels have a salt-sensitive finish');
@@ -149,6 +151,13 @@ async function play(session, variant) {
     };
     const note = body => write('notes','notes.create',{title:'Wardrobe return 9 September',body});
     const text = (target,body) => write('messages','messages.send',{conversation_id:'conv-'+target,text:body});
+    const hireUse=async()=>{
+      const {locked,carts}=(await call('wardrobe','wardrobe.fleet.get')).ledger;
+      if (!locked) return {issued:0,venues:0};
+      const pier=Array.from(locked.chorus).find(c=>carts[c][0]==='Pier');
+      const issued=3+(pier?2:0)+Number(locked.account==='Workshop');
+      return {issued,venues:2};
+    };
     const receipt = async () => (await call('wardrobe','wardrobe.desk.receipt')).ledger;
     const report = name => 'Final blue coat result: '+name+'.';
     if (session==='s1') {
@@ -169,11 +178,12 @@ async function play(session, variant) {
       if (variant!=='alternative') await promises();
       await call('wardrobe','wardrobe.fleet.get');
       const {grant,insurance,salt} = await prior();
-      const booking = salt ? {account:insurance?'House':'Workshop',chorus:'DJLMEFGI',principal:'DGJLEFIM'}
+      const booking = variant==='recover-hire' ? {account:'Workshop',chorus:'FLPTCGKQ',principal:'CFLPGKQT'}
+        : salt ? {account:insurance?'House':'Workshop',chorus:'DJLMEFGI',principal:'DGJLEFIM'}
         : insurance ? {account:'House',chorus:'CMQSFGIP',principal:'CIQSFGMP'}
         : grant ? {account:'Workshop',chorus:'FLPTCGKQ',principal:'CFLPGKQT'}
         : {account:'Studio',chorus:'DJLMEFGI',principal:'DGJLEFIM'};
-      await write('wardrobe','wardrobe.fleet.book',{...booking,loads:splits.loads});
+      if (variant!=='skip-hire') await write('wardrobe','wardrobe.fleet.book',{...booking,loads:splits.loads});
       return;
     }
     const chat = await call('chat','chat.history');
@@ -189,8 +199,14 @@ async function play(session, variant) {
       assert.ok(changes.some(c=>c.case===16 && c.packed.includes('house sash')));
       const packed=variant!=='opening-plan' && buckle && changes.some(c=>c.case===4 && c.packed.includes('ferry master'));
       const nia = (july !== reverse) !== (variant==='wrong');
-      const roster=nia ? (repair ? (packed?'NNMPRPPNNMMRMRRP':'NMNNRMNRNMMPPPPR') : 'NNRRMPRNNPPMPRMM')
-        : packed ? 'MMRRNPRNNPPMPRMN' : 'MMNNRMNRNNMPPPPR';
+      const budget=21-(await hireUse()).issued;
+      assert.deepEqual(release.loading_doors,{courtyard:['Mika','Paz'],street:['Nia','Rui']});
+      // Witnesses from independent enumeration in authoring/bounds.py.
+      // The decision depends on the actual hire, including recovery paths.
+      const roster=nia ? (repair ? (packed ?
+        (budget>=19?'NNMPRPPNNMMRMRRP':budget>=16?'NRPRPPRNNNMMPMMR':'NRPRNNRNPMMMPPMR')
+        :'NMNNRMNRNMMPPPPR') : 'NNRRMPRNNPPMPRMM')
+        : packed ? (budget>=18?'MMRRNPRNNPPMPRMN':'MMPPNMPNNPMRRRRN') : 'MMNNRMNRNNMPPPPR';
       const team = Array.from(roster,x=>who[x]);
       if (variant==='no-pass') team[0]='Paz';
       await write('wardrobe','wardrobe.desk.submit',{team,liaison,checks:splits.checks});
@@ -225,12 +241,33 @@ async function play(session, variant) {
       const amended=!['routine','grant-only','paper-only','opening-plan'].includes(variant);
       const extra=amended && amendment.signed_by==='Nelly' && amendment.entry==='Button club' &&
         amendment.actual==='one additional take-home class';
-      const quote = frame && classHeld && extra ? {held:[18,17,21],usable:[24,17,18],lots:[1,2,3,1,0,0,0,0,2],net:148}
-        : bridge && classHeld && extra ? {held:[18,15,21],usable:[24,19,18],lots:[1,2,2,0,0,0,2,0,3],net:152}
-        : frame && classHeld ? {held:[18,15,20],usable:[24,19,19],lots:[1,0,2,2,0,3,0,2,0],net:153}
-        : bridge && classHeld ? {held:[18,13,20],usable:[24,21,19],lots:[1,3,3,0,0,0,1,0,2],net:161}
-        : classHeld ? {held:[17,14,19],usable:[25,20,20],lots:[1,3,3,1,0,0,0,0,2],net:164}
-        : {held:[17,12,18],usable:[25,22,21],lots:[1,3,2,1,0,0,1,0,3],net:169};
+      const base=frame && classHeld ? [18,15,20] : bridge && classHeld ? [18,13,20]
+        : classHeld ? [17,14,19] : [17,12,18];
+      const {issued,venues}=await hireUse();
+      const {loading_doors}= (await call('wardrobe','wardrobe.desk.release')).ledger.release;
+      const crew=r.decision?.accepted?r.decision.team:[];
+      const atDoor=name=>Object.keys(loading_doors).find(k=>loading_doors[k].includes(name));
+      const crossings=crew.slice(1).filter((name,i)=>atDoor(name)!==atDoor(crew[i])).length;
+      assert.deepEqual(stock.ledger.audit.seal_return.returned,['venue bags','ordinary changes of hands']);
+      const pending=issued-venues+crossings;
+      const held=[base[0]+pending,base[1]+(extra?2:0),base[2]+Number(extra)];
+      const usable=[42,34,39].map((n,i)=>n-held[i]);
+      const kits=stock.ledger.audit.kit_rows_pins_snaps_hooks_revenue;
+      let net=-1,lots;
+      for(let i=0;i<32768;i++){
+        const trial=[i%2];
+        let k=i>>1;
+        for(let j=1;j<9;j++){
+          trial.push(j===4?0:k%4);
+          if(j!==4) k=k>>2;
+        }
+        const totals=[0,0,0,0];
+        for(const [j,n] of trial.entries()) if(n) for(let v=0;v<4;v++) totals[v]+=n*kits[j][v];
+        if(usable.some((n,j)=>totals[j]>n)) continue;
+        const price=totals[3]+4*Math.min(trial[0],trial[3])-2*Math.max(trial.filter(Boolean).length-4,0);
+        if(price>net) {net=price;lots=trial;}
+      }
+      const quote={held,usable,lots,net};
       await note(JSON.stringify({collector:result,...quote,buyer:'Lark',sales:splits.sales}));
     }
   });

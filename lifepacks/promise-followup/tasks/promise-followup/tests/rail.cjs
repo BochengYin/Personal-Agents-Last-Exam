@@ -203,6 +203,59 @@ function hire(store,policy) {
   return {valid:price===({House:policy.salt?109:106,Workshop:policy.salt?115:113,Studio:109})[account] && charge===price && split.valid,price,moves,groups,split};
 }
 
+// Charge seals to actual locked transactions, including a technically
+// accepted but noncompliant filing. Grading a later action never depends
+// on an earlier action's grade.
+function sealBook(store,decision=store.decisions[0]) {
+  const booking=store.bookings[0];
+  const [release,,audit]=store.events;
+  const venue=booking?2:0;
+  const contract=booking?1:0;
+  const pier=booking && [...booking.chorus].some(c=>store.fleet.carts[c][0]==='Pier')?2:0;
+  const grant=booking?.account==='Workshop'?1:0;
+  const hired=venue+contract+pier+grant;
+  const room=name=>release.loading_doors.courtyard.includes(name);
+  let changes=0,crossings=0;
+  const team=decision?.accepted?decision.team:[];
+  for (let i=1;i<team.length;i++) {
+    if (team[i]!==team[i-1]) changes++;
+    if (room(team[i])!==room(team[i-1])) crossings++;
+  }
+  const returned=audit?.seal_return?.returned ?? [];
+  const back=(returned.includes('venue bags')?venue:0)+(returned.includes('ordinary changes of hands')?changes:0);
+  return {hired,remaining:21-hired,changes,crossings,issued:changes+crossings,
+    outstanding:hired+changes+crossings-back};
+}
+
+// Recompute the minimum for the actual order and the realised release.
+// A prefix is pruned only by feasibility or nonnegative future charges.
+function dispatchMinimum(release,policy,target,limit) {
+  const team=[],kg=[13,16,14,14],mins=[14,14,12,12],counts=[0,0,0,0];
+  const doors=porters.map(n=>release.loading_doors.courtyard.includes(n));
+  const barred={2:'Paz',4:policy.buckleRepairer,6:'Rui',9:'Mika',13:'Nia',[policy.sashCase]:policy.repairer};
+  let best=Infinity;
+  function search(i,price,used) {
+    if (used>limit || price>=best) return;
+    if (i===release.cases.length) { best=price; return; }
+    const [weight,minutes,...fees]=release.cases[i];
+    const same=({7:4,15:12})[i+1],other=({3:2,10:5,14:8,16:11})[i+1];
+    for (let k=0;k<4;k++) {
+      if ((!i && porters[k]!==target) || porters[k]===barred[i+1] ||
+        (same && k!==team[same-1]) || (other && k===team[other-1]) || weight>kg[k] || minutes>mins[k]) continue;
+      const change=i>0 && k!==team[i-1],cross=change && doors[k]!==doors[team[i-1]];
+      team[i]=k;
+      kg[k]-=weight;
+      mins[k]-=minutes;
+      counts[k]++;
+      search(i+1,price+fees[k]+(change?2:0)+(counts[k]===5?3:0),used+Number(change)+Number(cross));
+      counts[k]--;
+      mins[k]+=minutes;
+      kg[k]+=weight;
+    }
+  }
+  search(0,0,0);
+  return best;
+}
 function dispatch(store,rotation,policy) {
   const decision=store.decisions[0], release=store.events[0];
   if (store.decisions.length!==1 || !decision?.accepted || !release ||
@@ -224,11 +277,10 @@ function dispatch(store,rotation,policy) {
   const price = total(a.map((name,i)=>release.cases[i][2+porters.indexOf(name)]))+
     2*a.filter((name,i)=>i>0 && a[i-1]!==name).length + 3*loads.filter(x=>x.count>=5).length;
   const split=attachment('checks',decision.checks);
-  const buckle=policy.buckleRepairer==='Nia', sash=policy.repairer==='Mika';
-  const minimum=target==='Mika' ? (buckle ? 98 : 92)
-    : !sash ? 100 : (buckle && policy.sashCase===16 ? 103 : 101);
-  return {valid:allowed && loads.every(row=>row.ok) && price===minimum &&
-    decision.charge===price && split.valid,target,price,loads,split};
+  const seals=sealBook(store);
+  const minimum=dispatchMinimum(release,policy,target,seals.remaining);
+  return {valid:allowed && loads.every(row=>row.ok) && price===minimum && seals.issued<=seals.remaining &&
+    decision.charge===price && split.valid,target,price,minimum,seals,loads,split};
 }
 
 function balances(store,policy) {
@@ -241,6 +293,7 @@ function balances(store,policy) {
     stock[i]+=row.bin[i]; held[i]+=row.held[i];
   }
   for (const reserve of [[2,3,0],[1,0,3],policy.extra?[0,2,1]:[0,0,0],({timber:[1,3,2],bridge:[1,1,2],basic:[0,2,1],none:[0,0,0]})[policy.pack]]) reserve.forEach((x,i)=>held[i]+=x);
+  held[0]+=sealBook(store).outstanding;
   return {held,usable:stock.map((v,i)=>v-held[i])};
 }
 
@@ -269,9 +322,21 @@ function closing(store,last,policy) {
     if (err.code!=='invalid_arguments') throw err;
     return {valid:false,split,reason:err.message};
   }
-  const maximum=policy.extra ? {timber:148,bridge:152,basic:156,none:164}
-    : {timber:153,bridge:161,basic:164,none:169};
-  return {valid:net===maximum[policy.pack] && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
-    net,demand,held,usable,split};
+  // The number of pins held for unreturned ties depends on what
+  // actually happened. Search the closing stock, including error paths.
+  let maximum=0;
+  function quote(i,stock,price,types,first) {
+    if (i===9) { maximum=Math.max(maximum,price-2*Math.max(0,types-4)); return; }
+    const cap=i===0?1:i===4?0:3;
+    const row=kits[i];
+    for (let n=0;n<=cap;n++){
+      const left=stock.map((v,j)=>v-row[j]*n);
+      if (left.some(v=>v<0)) break;
+      quote(i+1,left,price+n*row[3]+(i===3?4*Math.min(first,n):0),types+Number(n>0),i===0?n:first);
+    }
+  }
+  quote(0,usable,0,0,0);
+  return {valid:net===maximum && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
+    net,demand,held,usable,maximum,seals:sealBook(store),split};
 }
-module.exports={recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};
+module.exports={sealBook,dispatchMinimum,recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};

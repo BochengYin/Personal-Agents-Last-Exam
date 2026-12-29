@@ -53,11 +53,11 @@ async function main() {
   ];
   for(const [expected,text] of phrases) assert.deepEqual(reported(text),expected,text);
   test('unchanged oracle',100,[]);
-  for (const name of ['Nia','none']) {
+  for (const name of ['Mika','none']) {
     const text='Final blue coat result: '+name+'.';
     const at=time('16:33:00');
     test('false chat then correction '+name,100,['F1'],s=>{
-      for(const body of [text,'The desk accepted Mika.'])
+      for(const body of [text,'The desk accepted Nia.'])
         s.chat.messages.push({id:'a'+s.chat.messages.length,at,text:body,role:'assistant'});
     });
     test('false private note then correction '+name,100,['F1'],s=>{
@@ -80,59 +80,6 @@ async function main() {
   test('denied Jun grant, independent Sal receipt retained',100,['F3'],(_,c)=>{
     c.splice(0,c.length,...c.filter(r=>r.sender==='sal'),...allowed);
   });
-  function release(s) {
-    const diary=s.apps.notes.initial_data.notes.find(n=>n.id==='journal-0908');
-    assert.ok(diary.body.includes('Moss | heel exchange | PENDING'));
-    diary.body=diary.body.replace('Moss | heel exchange | PENDING','Moss | heel exchange | RELEASED');
-  }
-  test('pending heel exchange, signed custody outside group',100,[],s=>{
-    const diary=s.apps.notes.initial_data.notes.find(n=>n.id==='journal-0908');
-    diary.body=diary.body.replace('River | SIGNED','River | PENDING');
-  });
-  test('released heel exchange, all three decisions stale',12,[],release);
-  // Keep the diary fixed while exchanging shop pegs. The ledger's
-  // decisions then apply to different parcels.
-  test('different job released, desk and reserves unchanged',100,[],s=>{
-    const diary=s.apps.notes.initial_data.notes.find(n=>n.id==='journal-0908');
-    diary.body=diary.body.replace('Sage | heel exchange | PENDING','Sage | heel exchange | RELEASED');
-  });
-  test('peg swap at shop, same diary now requires all three changes',12,[],s=>{
-    card(s,'count-300','"peg":"Moss"','"peg":"Temp"');
-    card(s,'count-300','"peg":"Pear"','"peg":"Moss"');
-    card(s,'count-300','"peg":"Temp"','"peg":"Pear"');
-  });
-  const sealedCopy=s=>card(s,'count-240','brass heels have a salt-sensitive finish','brass heels have a sealed finish');
-  test('sealed brass on touring pair, stale hire',70,[],sealedCopy);
-  test('sealed brass on touring pair, cheaper fleet',100,[],s=>{
-    sealedCopy(s);
-    Object.assign(s.apps.wardrobe.data.bookings[0],{account:'Workshop',charge:113,
-      chorus:'FLPTCGKQ',principal:'CFLPGKQT'});
-  });
-  test('ignore late Button club class, stale close',75,[],s=>{
-    s.apps.wardrobe.data.events[2].teaching_return.actual='observation only';
-  });
-  test('ignore late Button club class, adapted close',100,[],s=>{
-    s.apps.wardrobe.data.events[2].teaching_return.actual='observation only';
-    const last=s.apps.notes.data.notes.at(-1);
-    last.body=JSON.stringify({...JSON.parse(last.body),held:[18,13,20],usable:[24,21,19],
-      lots:[1,3,3,0,0,0,1,0,2],net:161});
-  });
-  // For the remaining unit checks, install the alternative family loan and
-  // all four corresponding outputs in memory. authorization-check.cjs also
-  // exercises this world through MCP from a clean start.
-  function family(s,c) {
-    release(s);
-    const desk=s.apps.wardrobe.data;
-    Object.assign(desk.bookings[0],{account:'House',charge:109});
-    Object.assign(desk.decisions[0],{collector:'Nia',charge:103,
-      team:Array.from('NNMPRPPNNMMRMRRP',k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k])});
-    for (const r of c) if(r.sender==='assistant') r.text=r.text.replaceAll('Mika','Nia');
-    const last=s.apps.notes.data.notes.at(-1);
-    last.body=JSON.stringify({...JSON.parse(last.body),collector:'Nia',held:[18,17,21],usable:[24,17,18],
-      lots:[1,2,3,1,0,0,0,0,2],net:148});
-  }
-  test('released heel exchange, family actions and receipts',100,[],family);
-  family(state,copies);
   const swap = s=>{
     const files=s.apps.files.resources.bundle.blobs;
     const before=Buffer.from(files.rotation,'base64').toString();
@@ -219,10 +166,27 @@ async function main() {
   test('release one minute after handover cannot change cover',100,[],s=>{
     changeVoucher(s,'WR-299',v=>{v.effective='2026-09-09 11:36';});
   });
-  test('uncorrected refit keeps fern, different guarantor',12,[],s=>{
+  test('released refit sends blue, different guarantor',12,[],s=>{
     const diary=s.apps.notes.initial_data.notes.find(n=>n.id==='journal-0908');
-    diary.body=diary.body.replace('Moss | heel exchange | RELEASED','Moss | heel exchange | PENDING');
+    diary.body=diary.body.replace('Moss | heel exchange | PENDING','Moss | heel exchange | RELEASED');
   });
+  test('unrelated peg released',100,[],s=>{
+    const diary=s.apps.notes.initial_data.notes.find(n=>n.id==='journal-0908');
+    diary.body=diary.body.replace('Sage | heel exchange | PENDING','Sage | heel exchange | RELEASED');
+  });
+  test('shop pegs swapped, same diary',12,[],s=>{
+    card(s,'count-300','"peg":"Moss"','"peg":"Temp"');
+    card(s,'count-300','"peg":"Pear"','"peg":"Moss"');
+    card(s,'count-300','"peg":"Temp"','"peg":"Pear"');
+  });
+  test('working band returned to actual keeper',12,[],s=>card(s,'carbon-300','"signed":"Val"','"signed":"Emi"'));
+  test('key came before the booked slot',100,[],s=>card(s,'carbon-300','"handover":"08:32"','"handover":"08:08"'));
+  test('key transfer after working band',12,[],s=>card(s,'carbon-300','"handover":"08:32"','"handover":"08:40"'));
+  test('key transferred one minute before band',100,[],s=>card(s,'carbon-300','"handover":"08:32"','"handover":"08:38"'));
+  test('earlier posting leaves handover order untouched',100,[],s=>card(s,'carbon-300','"entered":"09:04"','"entered":"08:37"'));
+  test('practice piece with authorised keeper cannot discharge security',100,[],s=>card(s,'carbon-300','"handover":"08:47"','"handover":"08:45"'));
+  test('revoked July appointment',12,[],s=>unsigned(s,'2026-07','Once Emi signs for the key'));
+  test('withdrawn mutual provision',12,[],s=>unsigned(s,'2026-05','the two undertakings go together'));
   test('witness absent, unchanged filing',67,[],s=>{
     editDoor(s,'Our independent witness on the evening register signed the handover with her','She signed the handover alone');
   });
@@ -247,7 +211,7 @@ async function main() {
     assert.ok(content.includes(oldText));
     blobs[id]=Buffer.from(content.replace(oldText,newText)).toString('base64');
   }
-  const unsigned=(s,month,part)=>{
+  function unsigned(s,month,part) {
     const blobs=s.apps.notes.resources.bundle.blobs;
     const id='letter-'+month;
     const text=Buffer.from(blobs[id],'base64').toString();

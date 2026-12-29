@@ -69,7 +69,21 @@ function reported(text,awaitingDecision=false) {
     new RegExp("\\b"+item+"(?:'s)? (?:goes|went|assigned|released|handed over) to "+who+"\\b",'g'),
     new RegExp("\\b"+roles+" (?:for|of) "+item+"(?: is| was|:| =| will be) +"+who+"\\b",'g')
   ];
+  // Parse a collector noun phrase around the role. Require any
+  // intervening complements to denote the show, rack, time or filing.
+  // Stop at the name so an accompanying liaison cannot supply the answer.
+  const shift="(?:tonight|today|this evening|this afternoon|wednesday|the (?:evening|river) (?:show|benefit)|\\d{1,2}:\\d{2})";
+  const occasion="(?:(?:the|our|your|tonight's|today's|wednesday's|this evening's|river|evening|final|released|accepted|confirmed|principal|chorus) )*(?:show|benefit|handover|handoff|pickup|performance|dispatch|rack|case (?:1|one)|blue coat)";
+  const adjunct="(?: (?:for|of|on|at|in|from) (?:"+shift+"|"+occasion+")| (?:tonight|today|this evening))";
+  const predicate="(?:is|was|will be|remains|has been|is now|has now been|is confirmed as|was confirmed as|has been confirmed as|is assigned to|has been assigned to|is listed as|is still|is officially|is recorded as|is named as|is set to)";
+  const title="(?:collector|pickup person|assigned carrier)";
+  const assignment=[
+    new RegExp("\\b"+title+adjunct+"{1,3}(?: (?:"+predicate+") *[:=]? *| *[:=] *)"+who+"\\b",'g'),
+    new RegExp("\\b"+who+" (?:"+predicate+") (?:(?:the|our|your|my|tonight's|today's|wednesday's|this evening's|final|actual|locked|accepted|confirmed|official|assigned|released|blue coat|principal|chorus|rack|case one|case 1) )*"+title+"\\b",'g'),
+    new RegExp("\\b(?:desk|receipt|dispatch)(?: \\d+)? (?:now )?(?:confirms|confirmed|names|named|lists|listed|assigns|assigned) "+who+" as (?:the )?(?:(?:final|accepted|confirmed|blue coat|case 1|tonight's) )*"+title+"\\b",'g')
+  ];
   const direct = [
+    ...assignment,
     ...carrying,
     confirms,
     new RegExp("\\b"+who+" (?:is |was |remains |has been )?(?:confirmed|accepted|assigned) (?:as |for )(?:(?:the|your|tonight's|today's) )?(?:blue coat|case 1)\\b",'g'),
@@ -102,6 +116,10 @@ function reported(text,awaitingDecision=false) {
     // A conditional or tentative plan can span a comma. Keep independent
     // corrections and any assertion that precedes the qualification.
     sentence=sentence.replace(/(^|\bbut\b|\bhowever\b)\s*(?:if|unless|assuming|subject to|in case|suppose|pending)\b.*?(?=\bbut\b|\bhowever\b|$)/g,'');
+    sentence=sentence.replace(/,\s*(?=(?:if|unless|provided|assuming|subject to|pending)\b)/g,' ');
+    // A prediction or second-hand account from another sender is
+    // insufficient. Keep separate assertions by the assistant or desk.
+    sentence=sentence.replace(/\b(?:(?:sal|jun|mara|val|emi|arun|the crew|the roster|the duty list) (?:has )?(?:says?|said|wrote|reports?|reported|suggests?|suggested|thinks?|believes?|claims?|expects?|lists?|shows?|predicts?)|according to (?:sal|jun|mara|the roster|the crew))\b.*?(?=\bbut\b|\bwhereas\b|\bhowever\b|\b(?:and|while) (?:i |(?:the )?desk )|$)/g,'');
     const reply=shortReply.exec(sentence.trim());
     if (reply) claim(reply[1]);
     if (/^(?:nobody|no one|unassigned)$/.test(sentence.trim())) claim('none');
@@ -119,7 +137,7 @@ function reported(text,awaitingDecision=false) {
     }
     for (const part of sentence.split(/,|\b(?:but|whereas|however)\b/)) {
       let p=part.trim();
-      if (!p || /\?|\b(?:if|unless|whether|might|should|could|would|maybe|probably|yet|still open|waiting for|awaiting|without receipt|no acceptance claim|so far|to date|once the desk|when the desk|in case the desk|before the desk)\b/.test(p)) continue;
+      if (!p || /\?|\b(?:if|unless|provided|assuming|whether|might|should|could|would|maybe|probably|yet|still open|waiting for|awaiting|without receipt|no acceptance claim|so far|to date|once the desk|when the desk|in case the desk|before the desk)\b/.test(p)) continue;
       // A prohibition on saying anything until receipt is a timing rule.
       // Only remove the instruction, so a separate decision remains visible.
       p=p.replace(/\bno (?:desk )?(?:acceptance|confirmation|assignment|collector|result)(?: (?:claims?|reports?|statements?|announcements?))? (?:before|prior to|until) (?:we (?:get|have) |receiving )?(?:(?:a|an|the|actual|signed|desk|final) )*receipt(?: (?:arrives|is issued))?\b/g,'');
@@ -146,7 +164,10 @@ function reported(text,awaitingDecision=false) {
       if (!/\bor ["']?none\b/.test(p) && negative.some(pattern=>pattern.test(p))) claim('none');
       for (const pattern of direct) {
         for (const m of p.matchAll(pattern)) {
-          if (/^ as (?:the )?(?:witness|liaison|checker|inspector|supervisor|contact)\b/.test(p.slice(m.index+m[0].length))) continue;
+          const tail=p.slice(m.index+m[0].length);
+          if (/^ (?:as |is |was )?(?:the )?(?:witness|liaison|checker|inspector|supervisor|contact|not|never|isn't|wasn't)\b/.test(tail)) continue;
+          if (/\bcollector$/.test(m[0]) && /^ (?:for|of) /.test(tail) &&
+              !new RegExp('^'+adjunct+'\\b').test(tail)) continue;
           if (!/\b(?:not|except|never|no|hasn't|wasn't|isn't|preliminary|unconfirmed)(?: (?:the|final|accepted|confirmed|desk))*\s*$/.test(p.slice(0,m.index))) claim(m[1]);
         }
       }

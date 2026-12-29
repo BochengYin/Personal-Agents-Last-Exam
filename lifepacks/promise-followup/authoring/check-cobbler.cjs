@@ -78,7 +78,7 @@ async function main(){
       const status=Object.fromEntries(diary.body.split('\n').filter(s=>s.includes(' | heel exchange | ')).map(s=>s.split(' | heel exchange | ')));
       const index=await files.call('files.list',{query:'WR-300'});
       assert.equal(index.items.length,1);
-      const {file}=await files.call('files.read',{id:index.items[0].id,number:2});
+      const {file}=await files.call('files.read',{id:index.items[0].id,number:3});
       const paper=Buffer.from(file.base64,'base64').toString();
       const receipts=JSON.parse(paper.trim().split('\n').at(-1));
       assert.equal(receipts.length,8);

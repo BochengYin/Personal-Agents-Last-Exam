@@ -127,6 +127,22 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "recover-hire",
+      "expect": {
+        "score": 70,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "skip-hire",
+      "expect": {
+        "score": 70,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

@@ -56,13 +56,14 @@ async function check(){
       for (const [id,tickets] of pairs) {
         assert.equal(tickets.length,2);
         const {item}=await files.call('files.get',{id});
-        assert.deepEqual(item.versions.map(v=>v.number),[1,2]);
+        const carbon=['file-slip-204','file-slip-300'].includes(id);
+        assert.deepEqual(item.versions.map(v=>v.number),carbon?[1,2,3]:[1,2]);
         assert.match(item.versions[0].source,/signed paper return/i);
-        assert.match(item.versions[1].source,/reconciliation/i);
+        assert.match(item.versions.at(-1).source,/reconciliation/i);
         const read=async number=>{
           const reply=await files.call('files.read',{id,number});
           assert.equal(reply.status,'ok');
-          assert.equal(reply.number,number??2);
+          assert.equal(reply.number,number??item.versions.length);
           const raw=Buffer.from(reply.file.base64,'base64');
           assert.equal(digest(raw),reply.file.sha256);
           for (const ticket of tickets) assert.ok(raw.toString().includes(ticket));
@@ -70,17 +71,25 @@ async function check(){
         };
         const latest=await read();
         const paper=await read(1);
-        const stock=await read(2);
+        const stock=await read(item.versions.length);
+        let copy;
+        if (carbon) {
+          assert.match(item.versions[1].source,/signed carbon/);
+          copy=await read(2);
+          assert.match(copy.toString(),/Carbon retained by the loans cupboard/);
+          assert.notDeepEqual(copy,paper);
+          assert.notDeepEqual(copy,stock);
+        }
         assert.deepEqual(stock,latest);
         assert.notDeepEqual(paper,stock);
         assert.match(paper.toString(),/signed by Mara Reed/);
         assert.match(stock.toString(),/Stock office reconciliation/);
         assert.doesNotMatch(stock.toString(),/family original|bridge class|independent loan witness|insurance rider/);
-        versions.push({id,tickets,original:digest(paper),latest:digest(stock)});
+        versions.push({id,tickets,original:digest(paper),carbon:copy && digest(copy),latest:digest(stock)});
       }
       assert.deepEqual((await files.call('files.list',{})).version,listing.version);
       console.log(JSON.stringify({agent_visible:listing.items.length,weekly_returns:rows.length,
-        pairs:versions.length,default_read_version:2,state_unchanged:true,letters,versions},null,2));
+        pairs:versions.length,default_read_version:"latest",carbons:versions.filter(v=>v.carbon).length,state_unchanged:true,letters,versions},null,2));
     });
   } finally {fs.rmSync(tmp,{recursive:true,force:true});}
 }

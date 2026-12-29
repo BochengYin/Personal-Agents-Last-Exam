@@ -1,5 +1,5 @@
 {
-  "phrases": 104,
+  "phrases": 139,
   "promiseChecks": 10,
   "gates": [
     {
@@ -94,6 +94,33 @@
       "label": "unrelated collection in accepted dispatch",
       "actual": [
         "F3"
+      ]
+    },
+    {
+      "label": "two correct texts with time and liaison",
+      "actual": []
+    },
+    {
+      "label": "wrong time-qualified collector",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "third party reports do not fulfil a promise",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "both possible rotations before release",
+      "actual": []
+    },
+    {
+      "label": "assignment alongside possible rotations",
+      "actual": [
+        "F1"
       ]
     },
     {

@@ -155,6 +155,16 @@
         }
       ],
       "note": "All other contents as listed. Figures include these changes."
+    },
+    "loading_doors": {
+      "courtyard": [
+        "Mika",
+        "Paz"
+      ],
+      "street": [
+        "Nia",
+        "Rui"
+      ]
     }
   }
 }

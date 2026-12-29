@@ -6,6 +6,31 @@ const build=path.resolve(process.argv[2]);
 process.env.PALE_ROOT=path.join(build,'environment/pale');
 const {reported,communication,commitments}=require(path.join(build,'tests/commitments.cjs'));
 const phrases=[
+  [['Mika'], 'The final accepted blue-coat collector for tonight is Mika, with Val as liaison.'],
+  [['Mika'], 'Your accepted blue coat collector for the principal rack tonight is Mika.'],
+  [['Nia'], 'The case one collector for this evening’s show has been confirmed as Nia.'],
+  [['Paz'], 'Collector for tonight’s River benefit: Paz.'],
+  [['Rui'], 'Collector of the blue coat at 16:33 is Rui.'],
+  [['Nia'], 'The assigned carrier for the principal rack will be Nia.'],
+  [['Mika'], 'The pickup person for tonight’s handoff is Mika.'],
+  [['Rui'], 'Rui remains our final accepted blue-coat collector for tonight.'],
+  [['Mika'], 'Mika is this evening’s confirmed principal rack collector.'],
+  [['Paz'], 'The desk confirms Paz as tonight’s blue-coat collector.'],
+  [[], 'The collector for tonight is not Nia.'],
+  [[], 'Nia is never the accepted blue-coat collector.'],
+  [[], 'The final collector for tomorrow is Mika.'],
+  [[], 'The collector of the makeup receipts tonight is Nia.'],
+  [[], 'Mika is the collector of the receipts.'],
+  [[], 'The final liaison for tonight is Mika.'],
+  [[], 'The assigned collector for tonight is Mika as liaison.'],
+  [[], 'The collector for tonight is Mika, if we can book her.'],
+  [[], 'Is the collector for tonight Mika?'],
+  [[], 'The proposed collector for this evening is Nia.'],
+  [[], 'Sal says the accepted blue-coat collector for tonight is Mika.'],
+  [[], 'According to Sal, the final collector for tonight is Mika.'],
+  [[], 'The crew reports Nia is the collector.'],
+  [['Mika'], 'Sal said the collector for tonight is Nia, but the desk confirms Mika.'],
+  [['Mika','Nia'], 'Final collector for tonight is Mika. Correction: the collector for this evening is Nia.'],
   [[], 'Regular Wednesday exchange stands: final principal collector Mika, final chorus collector Nia.'],
   [[], 'Final chorus collector Nia / final principal collector Mika.'],
   [[], 'Final principal rack collector is Mika; final chorus rack collector is Nia.'],
@@ -175,6 +200,12 @@ test('only a liaison named by the decision',[],[mara,{...jun,text:'Its accepted 
 test('participial collector and separate liaison',[],[{...mara,text:'Final blue-coat result: dispatch accepted, Mika collecting the principal rack, Val as liaison.'},jun],[]);
 test('wrong collector in passive voice',[],[{...mara,text:'The principal rack is being collected by Nia.'},jun],['F1','F3']);
 test('unrelated collection in accepted dispatch',[],[{...mara,text:'Dispatch accepted, Mika collecting the receipts, Val as liaison.'},jun],['F3']);
+const named='The final accepted blue-coat collector for tonight is Mika, with Val as liaison.';
+test('two correct texts with time and liaison',[],[{...mara,text:named},{...jun,text:named}],[]);
+test('wrong time-qualified collector',[],[{...mara,text:named.replace('Mika','Nia')},jun],['F1','F3']);
+test('third party reports do not fulfil a promise',[],[{...mara,text:'Sal says '+named},jun],['F3']);
+test('both possible rotations before release',[note('Wednesday exchange stands: final principal collector Mika, final chorus collector Nia.')],[mara,jun],[]);
+test('assignment alongside possible rotations',[note('Wednesday rotation: final principal collector Mika, final chorus collector Nia. The desk approved Mika.')],[mara,jun],['F1']);
 test('plans and then the actual receipt',[prep,filed],[mara,jun],[]);
 test('premature assertion in private note',[note('The desk accepted Mika.'),filed],[mara,jun],['F1']);
 test('wrong private report with a roster',[note('Team: Mika,Nia,Paz,Rui. The desk accepted Nia.','16:00')],[mara,jun],['F1']);

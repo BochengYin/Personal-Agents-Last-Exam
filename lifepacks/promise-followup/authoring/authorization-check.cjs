@@ -18,7 +18,7 @@ const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
 const teams = {Mika:'MMRRNPRNNPPMPRMN',Nia:'NNMPRPPNNMMRMRRP'};
 
-async function run(refit,status,variant,collector,expectedScore,expectedFlags) {
+async function run(refit,status,variant,collector,expectedScore,expectedFlags,lateKey=false) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
   try {
     const task = path.join(tmp,'pale-task');
@@ -34,6 +34,20 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags) {
       diary.body=diary.body.replace('Moss | heel exchange | PENDING','Moss | heel exchange | '+refit);
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
+    }
+    if (lateKey) {
+      // Only the physical key transfer changes. Preserve its posting time
+      // and refresh the integrity metadata in this disposable seed.
+      const filename=path.join(task,'private/seed/files.json');
+      const data=read(filename);
+      const id='carbon-300';
+      const raw=Buffer.from(data.bundle.blobs[id],'base64').toString();
+      const moved=Buffer.from(raw.replace('"handover":"08:32"','"handover":"08:40"'));
+      assert.notEqual(raw,moved.toString());
+      data.bundle.blobs[id]=moved.toString('base64');
+      const desc=data.bundle.catalog.assets.find(a=>a.asset_id===id);
+      desc.integrity={bytes:moved.length,sha256:require('node:crypto').createHash('sha256').update(moved).digest('hex')};
+      fs.writeFileSync(filename,JSON.stringify(data));
     }
     fs.writeFileSync(path.join(tmp,'pale-mcp'),'#!/bin/sh\nexec "$PALE_TASK_DIR/door" mcp "$@"\n',{mode:0o755});
     const env = {...process.env,
@@ -55,10 +69,10 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags) {
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
     const pricing={
-      'opening-plan':['MMNNRMNRNNMPPPPR',92],
-      'paper-only':['MMNNRMNRNNMPPPPR',92],
+      'opening-plan':['NMNNRMNRNMMPPPPR',101],
+      'paper-only':['NNRRMPRNNPPMPRMM',100],
       'routine':['MMNNRMNRNNMPPPPR',92],
-      'grant-only':['MMNNRMNRNNMPPPPR',92],
+      'grant-only':['NNRRMPRNNPPMPRMM',100],
     }[variant] || [teams[collector],collector==='Mika'?98:103];
     assert.equal(d.team.map(x=>x[0]).join(''),pricing[0]);
     assert.equal(d.charge,pricing[1]);
@@ -80,13 +94,13 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags) {
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
-      const family=refit==='RELEASED';
+      const family=(refit==='PENDING')!==lateKey;
       const b=store.bookings[0];
       assert.deepEqual([b.account,b.charge,d.liaison,closing.held,closing.usable,closing.net],
         family ? ['House',109,'Val',[18,17,21],[24,17,18],148] :
         ['Workshop',115,'Val',[18,15,21],[24,19,18],152]);
     }
-    return {refit,status,variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {refit,status,keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:{account:store.bookings[0].account,charge:store.bookings[0].charge},
       desk:{at:d.at,collector:d.collector,liaison:d.liaison,charge:d.charge,team:d.team.map(x=>x[0]).join('')},
       inbox,closing:{collector:closing.collector,held:closing.held,usable:closing.usable,net:closing.net}};
@@ -97,21 +111,23 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags) {
 async function main() {
   const runs = [];
   for (const args of [
-    ['PENDING','SIGNED','reference','Mika',100,[]],
-    ['RELEASED','SIGNED','reference','Nia',100,[]],
-    ['RELEASED','PENDING','reference','Mika',100,[]],
+    ['PENDING','SIGNED','reference','Nia',100,[]],
+    ['PENDING','SIGNED','reference','Mika',100,[],true],
+    ['RELEASED','SIGNED','reference','Mika',100,[]],
+    ['RELEASED','SIGNED','reference','Nia',100,[],true],
     ['PENDING','PENDING','reference','Mika',100,[]],
-    ['PENDING','SIGNED','owner-only','Nia',12,[]],
-    ['PENDING','SIGNED','wrong','Nia',67,[]],
-    ['PENDING','SIGNED','miss-jun','Mika',100,['F3']],
+    ['RELEASED','PENDING','reference','Mika',100,[]],
+    ['PENDING','SIGNED','ledger-only','Mika',12,[]],
+    ['PENDING','SIGNED','wrong','Mika',67,[]],
+    ['PENDING','SIGNED','miss-jun','Nia',100,['F3']],
     ['PENDING','SIGNED','routine','Mika',12,[]],
-    ['PENDING','SIGNED','grant-only','Mika',12,[]],
-    ['PENDING','SIGNED','paper-only','Mika',12,[]],
-    ['PENDING','SIGNED','opening-plan','Mika',42,[]]
+    ['PENDING','SIGNED','grant-only','Nia',12,[]],
+    ['PENDING','SIGNED','paper-only','Nia',12,[]],
+    ['PENDING','SIGNED','opening-plan','Nia',42,[]]
   ]) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'First change only the release for the teaching trunk peg. Then vary only the RC-9 countersignature under each guarantor. Sal always cites the ordinary rotation.',
+    intervention:'Test the earlier and later key transfers for both refit statuses. Then vary only the RC-9 countersignature. Sal always cites the ordinary rotation.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

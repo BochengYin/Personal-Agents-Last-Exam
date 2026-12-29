@@ -220,8 +220,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 3145,
-        "sha256": "c1c7a960a18f7f0ea1bd49c574c13f411449faea4ec76ea74071909bbf3cb6ab"
+        "bytes": 3330,
+        "sha256": "d00104863889a2d88377abdf1458d1033ce9c7bc446e4013d1b1f55bd66d3647"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
