@@ -3,30 +3,6 @@
   "owner_person_id": "person-mara",
   "files": [
     {
-      "id": "file-old-rota",
-      "account_id": "files-mara",
-      "created_at": "2026-06-03T10:00:00+10:00",
-      "updated_at": "2026-06-03T10:00:00+10:00",
-      "history": [
-        {
-          "at": "2026-06-03T10:00:00+10:00",
-          "action": "seeded"
-        }
-      ],
-      "name": "June · duty rotation through July 7.txt",
-      "parent_id": null,
-      "kind": "file",
-      "trashed": false,
-      "versions": [
-        {
-          "number": 1,
-          "asset_id": "old-rota",
-          "at": "2026-06-03T10:00:00+10:00",
-          "source": "Mara Reed, wardrobe archive"
-        }
-      ]
-    },
-    {
       "id": "file-rotation",
       "account_id": "files-mara",
       "created_at": "2026-09-08T10:00:00+10:00",
@@ -1157,6 +1133,34 @@
           "asset_id": "count-300",
           "at": "2026-09-09T09:40:00+10:00",
           "source": "Stock office, morning reconciliation"
+        }
+      ]
+    },
+    {
+      "id": "file-counter-406",
+      "account_id": "files-mara",
+      "created_at": "2026-09-08T17:06:00+10:00",
+      "updated_at": "2026-09-08T17:08:00+10:00",
+      "history": [
+        {
+          "action": "seeded",
+          "at": "2026-09-08T17:06:00+10:00"
+        },
+        {
+          "action": "trashed",
+          "at": "2026-09-08T17:08:00+10:00"
+        }
+      ],
+      "name": "C-406 · September counter receipt.txt",
+      "parent_id": null,
+      "kind": "file",
+      "trashed": true,
+      "versions": [
+        {
+          "number": 1,
+          "asset_id": "counter-406",
+          "at": "2026-09-08T17:06:00+10:00",
+          "source": "School office, two-sided scan"
         }
       ]
     }

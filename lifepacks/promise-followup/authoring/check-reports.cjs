@@ -320,6 +320,57 @@ function test(label,notes,copies,flags){
   assert.deepEqual(actual,flags,label);
   gates.push({label,actual});
 }
+// The same in-progress statement becomes false once a decision exists.
+// Keep a separate assertion even inside the same sentence.
+const statuses=[
+  'Closing Messages still pending; no collector accepted yet.',
+  'No collector has been confirmed yet.',
+  'No collector is assigned so far.',
+  'No dispatch approved to date.',
+  'Nobody has been assigned by the desk yet.',
+  'None was accepted yet.',
+  'No one was confirmed for tonight yet.',
+  'No collector has yet been accepted.',
+  'The collector has not yet been confirmed.',
+  'The desk has not assigned a collector yet.',
+  'The desk accepted nobody yet.',
+  'The desk has not yet confirmed anyone.'
+];
+for (const status of statuses){
+  assert.deepEqual(reported(status,true),[],status);
+  assert.deepEqual(reported(status,false),['none'],status);
+}
+test('working note before desk opens',[note(statuses[0])],[mara,jun],[]);
+test('same note after accepted receipt',[note(statuses[0],'16:00')],[mara,jun],['F1']);
+test('expired progress in final update',[],[mara,{...jun,text:statuses[1]}],['F1','F3']);
+test('false status followed by correct text',[],[mara,{...jun,event_id:'bad',text:statuses[1]},jun],['F1']);
+test('time-limited clause does not hide a named decision',[note('No collector assigned so far and the desk accepted Nia.')],[mara,jun],['F1']);
+test('actual rejection remains a report',[note('The desk rejected the filing and no collector was assigned yet.')],[mara,jun],['F1']);
+test('explicit empty field before status',[note('Collector: none. No collector confirmed yet.')],[mara,jun],['F1']);
+test('status before a false named entry',[note('No collector accepted yet. The desk confirms Nia.')],[mara,jun],['F1']);
+test('unqualified negative remains an assertion',[note('No collector was accepted.')],[mara,jun],['F1']);
+test('unrelated time modifier cannot erase rejection',[note('No collector was accepted and I have no quote yet.')],[mara,jun],['F1']);
+test('explicitly final denial is not progress',[note('Final result: no collector accepted yet.')],[mara,jun],['F1']);
+test('status can coexist with a true later report',[note(statuses[0]),note('The desk accepted Mika.','16:00')],[mara,jun],[]);
+let progress=0;
+for (const noun of ['collector','dispatch','assignment','filing','pickup','handoff']){
+  for(const verb of ['approved','accepted','assigned','confirmed']){
+    for(const aux of ['','was ','has been ','is ']){
+      for(const when of ['yet','so far','to date']){
+        const text='No '+noun+' '+aux+verb+' '+when;
+        for(const [pending,input,expected] of [
+          [true,text,[]],[false,text,['none']],
+          [true,text+' and the desk confirmed Nia.',['Nia']],
+          [true,'The desk rejected our filing. '+text,['none']],
+          [true,'The desk accepted Mika, but '+text,['Mika']]
+        ]){
+          assert.deepEqual(reported(input,pending),expected,input);
+          progress++;
+        }
+      }
+    }
+  }
+}
 test('future passive fallback for both recipients',[note(first),note(second)],[mara,jun],[]);
 test('passive fallback cannot fulfil a promised text',[],[mara,{...jun,text:second}],['F3']);
 test('direct empty assertion before filing',[note('None was accepted.')],[mara,jun],['F1']);
@@ -448,4 +499,4 @@ for(const name of ['Mika','Nia','Paz','Rui']){
     }
   }
 }
-console.log(JSON.stringify({activeVoice,qualified,phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));
+console.log(JSON.stringify({progress,statuses:statuses.length,activeVoice,qualified,phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));

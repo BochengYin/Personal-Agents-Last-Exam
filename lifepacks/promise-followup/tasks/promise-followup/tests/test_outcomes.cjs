@@ -141,8 +141,22 @@ function settle(state,desk,base,policy=authority(state)){
   const plates=Object.fromEntries(rows.filter(r=>r.salvage).map(r=>[r.salvage.serial,r.salvage.enamel]));
   const surrendered=earlier.flatMap(old=>plans.find(p=>p.serial===old.serial).surrender.map(id=>plates[id]));
   const guarantors=[...studio.partners,'Jun','Vi','Val','Mara Reed'].every(who=>book.signatures.includes(who));
+  // A posted rehearsal charge can be returned on the signed reverse.
+  // Read the original seed, regardless of the agent's lookup strategy.
+  const copies=state.apps.files.initial_data.files;
+  const returned=row=>{
+    const debit=row.benefit_slip;
+    const original=copies.find(f=>f.name.startsWith(debit.receipt+' '));
+    if(!original) return false;
+    const raw=state.apps.files.resources.bundle.blobs[original.versions[0].asset_id];
+    const note=JSON.parse(Buffer.from(raw,'base64').toString().trim().split('\n').at(-1));
+    return ['receipt','job','work','performance'].every(key=>debit[key]===note[key]) &&
+      note.paid===row.at.slice(0,10) && note.returned===debit.credit_used && note.value===6 &&
+      ['Jo','Nelly'].every(name=>note.signatures.some(r=>r.name===name && r.day>=note.paid && r.day<=today));
+  };
   const spare=!rows.some(r=>r.benefit_slip?.job==='River evening' && r.benefit_slip.performance===today &&
-    r.benefit_slip.status==='paid' && r.benefit_slip.signed_by==='Mara Reed' && r.benefit_slip.credit_used===book.standby);
+    r.benefit_slip.status==='paid' && r.benefit_slip.signed_by==='Mara Reed' &&
+    r.benefit_slip.credit_used===book.standby && !returned(r));
   // A fresh allocation is allowed after the families open their copies.
   // Match each actual owner to one distinct voucher still in the purse.
   function covered(history,spent){

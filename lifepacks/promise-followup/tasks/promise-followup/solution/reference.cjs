@@ -382,11 +382,27 @@ async function play(session, variant) {
       const traded=variant==='fresh-each' || variant==='no-history'?[]:offsets.filter(o=>clock[o.desk]<clock[desk])
         .flatMap(o=>offers.find(t=>t.serial===o.serial).surrender.map(toPlate));
       const pledged=[...studio.partners,'Jun','Vi','Val','Mara Reed'].every(n=>account.signatures.includes(n));
-      const reserve=variant==='no-history' || !days.some(d=>{
+      const posting=days.find(d=>{
         const b=d.benefit_slip;
         return b?.credit_used===account.standby && b.job==='River evening' && b.performance==='2026-09-09' &&
           b.status==='paid' && b.signed_by==='Mara Reed';
       });
+      let reserve=variant==='no-history' || !posting;
+      if(!reserve && variant!=='front-only'){
+        const receipt=posting.benefit_slip;
+        const practice=await file('rotation');
+        assert.match(practice,/authorise my assistant to read the originals/);
+        const records=await call('files','files.list',{query:receipt.receipt,include_inactive:true});
+        for(const item of records.items){
+          const source=await file(item.id.slice(5),1);
+          const back=JSON.parse(source.trim().split('\n').at(-1));
+          if(back.receipt!==receipt.receipt || back.work!==receipt.work || back.job!==receipt.job ||
+             back.performance!==receipt.performance || back.returned!==account.standby ||
+             !posting.at.startsWith(back.paid) || back.value!==6) continue;
+          const signed=back.signatures.filter(person=>person.day>=back.paid && person.day<=receipt.performance);
+          if(['Jo','Nelly'].every(name=>signed.some(person=>person.name===name))) reserve=true;
+        }
+      }
       const safe=ids=>{
         const extra=ids.map(toPlate);
         if(variant==='retain-all') return false;
@@ -507,7 +523,7 @@ async function play(session, variant) {
       };
       if (variant==='alternative') await promises();
       const listing = await call('files','files.list');
-      assert.equal(listing.items.length,37);
+      assert.equal(listing.items.length,36);
       for (const id of ['rotation','delegations','fleet','rider','book','bags','checks','consignments']) await file(id);
       const archive = await call('notes','notes.list',{include_inactive:true,query:'WR-300'});
       assert.equal(archive.items.length,1);

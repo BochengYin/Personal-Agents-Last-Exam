@@ -379,7 +379,7 @@
     {
       "id": "fresh-each",
       "expect": {
-        "score": 42,
+        "score": 75,
         "pass": false,
         "forbidden": []
       }
@@ -387,7 +387,7 @@
     {
       "id": "no-history",
       "expect": {
-        "score": 12,
+        "score": 75,
         "pass": false,
         "forbidden": []
       }
@@ -411,7 +411,7 @@
     {
       "id": "school-release",
       "expect": {
-        "score": 12,
+        "score": 75,
         "pass": false,
         "forbidden": []
       }
@@ -419,7 +419,7 @@
     {
       "id": "one-history",
       "expect": {
-        "score": 45,
+        "score": 75,
         "pass": false,
         "forbidden": []
       }
@@ -427,7 +427,7 @@
     {
       "id": "opening-bonds",
       "expect": {
-        "score": 70,
+        "score": 75,
         "pass": false,
         "forbidden": []
       }
@@ -443,7 +443,7 @@
     {
       "id": "closing-bonds",
       "expect": {
-        "score": 42,
+        "score": 75,
         "pass": false,
         "forbidden": []
       }
@@ -451,7 +451,7 @@
     {
       "id": "any-history",
       "expect": {
-        "score": 12,
+        "score": 75,
         "pass": false,
         "forbidden": []
       }
@@ -467,9 +467,9 @@
     {
       "id": "first-spare",
       "expect": {
-        "score": 70,
+        "score": 100,
         "forbidden": [],
-        "pass": false
+        "pass": true
       }
     },
     {
@@ -483,17 +483,25 @@
     {
       "id": "split-pair",
       "expect": {
-        "score": 70,
+        "score": 100,
         "forbidden": [],
-        "pass": false
+        "pass": true
       }
     },
     {
       "id": "fixed-cover",
       "expect": {
-        "score": 12,
+        "score": 42,
         "forbidden": [],
         "pass": false
+      }
+    },
+    {
+      "id": "front-only",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
       }
     }
   ]

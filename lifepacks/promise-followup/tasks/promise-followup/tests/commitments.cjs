@@ -146,6 +146,20 @@ function reported(text,awaitingDecision=false) {
   // Once there is a decision, an assertion of no filing or decision can
   // contradict it. Require the decision noun to be the head of its phrase.
   const statusOnly=/\bno (?:desk )?(?:dispatch|collector|assignment|filing|decision|acceptance|booking|handoff|pickup)(?=$| (?:from|for|at|after|by|(?:was |is |has been )?(?:submitted|filed|made|lodged|received|recorded))\b)/;
+  // A time limit attached to an unresolved assignment is a progress
+  // update. It can contradict an actual acceptance. Never strip an
+  // explicit rejection, a final result or a separate assertion.
+  const subject='(?:collector|dispatch|assignment|filing|pickup|handoff|submission|decision)';
+  const nobody='(?:nobody|no one|none|no (?:desk )?'+subject+')';
+  const action='(?:accepted|approved|confirmed|assigned)';
+  const limit='(?:yet|so far|to date|as of now)';
+  const scope='(?: by (?:the )?desk| for (?:tonight|today))?';
+  const temporal=new RegExp('\\b(?:'+
+    nobody+' (?:(?:(?:is|was|has been) )?'+action+scope+' '+limit+'|has yet been '+action+')|'+
+    subject+' (?:has not yet been|is not yet|was not yet) '+action+'|'+
+    'desk (?:has )?'+action+' '+nobody+' '+limit+'|'+
+    'desk (?:has not|hasn\'t) (?:yet '+action+' (?:a collector|anyone)|'+action+' (?:a collector|anyone) '+limit+')'+
+    ')\\b','g');
   // In a dispatch worksheet “Mika!=9” is an exclusion. Keep the operator
   // intact so its left operand never becomes a bare-name reply.
   const s=normalize(text).replace(/!\s*={1,2}/g,'≠').replace(/[—–]/g,',').replace(/\s+/g,x=>x.includes('\n')?'\n':' ');
@@ -203,6 +217,10 @@ function reported(text,awaitingDecision=false) {
       let p=part.trim();
       // Separate time-limited status from a second, independent
       // assertion. Never let an unrelated "yet" hide a named result.
+      p=p.replace(temporal,(_,index,full)=>{
+        const final=/\b(?:final|locked) (?:desk )?(?:result|decision|outcome)\s*(?::|=|is|was)?\s*$/.test(full.slice(0,index));
+        return awaitingDecision && !final ? '' : 'no collector accepted';
+      });
       p=p.replace(/\b(?:no|without) (?:desk )?(?:(?:final|confirmed|accepted) )?(?:dispatch|collector|acceptance|assignment|filing|decision|receipt|result|pickup|handoff)(?: or (?:final )?(?:kit )?(?:quote|receipt|result|decision))? (?:yet|so far|to date)\b/g,awaitingDecision?'':'no decision');
       if (!/[?？]|(?:如果|假如|可能|预计|尚待|计划|草稿|据说|尚未|还没|未定|待确认|并非|不是)/.test(p)) {
         const cn=/((?:最终|已确认的|正式)?(?:取件人|领取人|收件人|取衣人|领衣人|派单结果|派单台(?:已)?确认))\s*(?:是|为|由|[:：=])?\s*(mika|nia|rui|paz|无人|无|没有人)/g;
