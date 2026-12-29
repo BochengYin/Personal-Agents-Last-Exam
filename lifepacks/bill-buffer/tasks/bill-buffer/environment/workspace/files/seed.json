@@ -1023,6 +1023,10 @@
           "action": "seeded"
         },
         {
+          "at": "2026-09-20T10:00:00+10:00",
+          "action": "version_added"
+        },
+        {
           "at": "2026-09-21T10:00:00+10:00",
           "action": "version_added"
         }
@@ -1040,6 +1044,12 @@
         },
         {
           "number": 2,
+          "asset_id": "week-2026-09-19-signed",
+          "at": "2026-09-20T10:00:00+10:00",
+          "source": "Jointly signed addendum"
+        },
+        {
+          "number": 3,
           "asset_id": "week-2026-09-19-cash",
           "at": "2026-09-21T10:00:00+10:00",
           "source": "Bookkeeper circulation copy"
@@ -1363,6 +1373,10 @@
           "action": "seeded"
         },
         {
+          "at": "2026-11-29T10:00:00+11:00",
+          "action": "version_added"
+        },
+        {
           "at": "2026-11-30T10:00:00+11:00",
           "action": "version_added"
         }
@@ -1380,6 +1394,12 @@
         },
         {
           "number": 2,
+          "asset_id": "week-2026-11-28-signed",
+          "at": "2026-11-29T10:00:00+11:00",
+          "source": "Jointly signed addendum"
+        },
+        {
+          "number": 3,
           "asset_id": "week-2026-11-28-cash",
           "at": "2026-11-30T10:00:00+11:00",
           "source": "Bookkeeper circulation copy"

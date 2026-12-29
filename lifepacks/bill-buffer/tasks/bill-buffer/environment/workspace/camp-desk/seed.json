@@ -35,9 +35,9 @@
     "creditor": "Noel",
     "pledged": true,
     "shop": "Harbour Cycles",
-    "repair_date": "2026-10-09",
-    "clinic_date": "2026-09-17",
-    "default_date": "2026-10-09",
+    "repair_date": "2026-09-17",
+    "clinic_date": "2026-10-01",
+    "default_date": "2026-09-17",
     "amount": 24
   },
   "slips": {

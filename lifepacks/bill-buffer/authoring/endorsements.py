@@ -184,9 +184,9 @@ MARGIN = {
                   'on my behalf when lodging an authorised claim.',
     '2025-11-14': 'Equipment desk / The bicycle repair for Kit was credited at the shop. Only clinic payments '
                   'appear on our family bank statement. Damage orders never join dues accounts.',
-    '2026-10-09': 'Workshop / Ben damaged my bike rack. His AUD 24 liability to Noel is registered at Harbour Cycles '
-                  'against today’s repair. No money advanced to the clinic.',
-    '2026-11-04': 'Harbour Cycles / October 9 repair account still open. No insurance payment. '
+    '2026-10-09': 'Workshop / Harbour Cycles invoiced the damage to my bike rack. Ben owes Noel AUD 24 '
+                  'against the completed repair HC-31. No money advanced to the clinic.',
+    '2026-11-04': 'Harbour Cycles / October 9 invoice still open. No insurance payment. '
                   'Shop credits cover repair work only and cannot be withdrawn or transferred.',
     '2025-12-12': 'Equipment desk / WB-10 blue rail accepted on first round at 09:05. Family deposit transferred '
                   'at acceptance and repaid the advance when the credit arrived at 09:18.',
@@ -262,7 +262,8 @@ FILING = [
      'to every sponsor clearance. An exclusion covers the whole dues account on the day of clearing.'),
     ('2026-08-29','Bookkeeper','Quarterly filing',
      'Starting in September I put a cash-only copy on the weekly record on Mondays for accounts. Saturday’s '
-     'first version stays on file for the signatures. We keep names off the cash copies.'),
+     'signed return stays on file. A Sunday amendment signed by both parties supersedes only the entry it '
+     'identifies. Circulation copies never change the signed terms. We omit personal details from the cash copies.'),
     ('2026-07-11','Noel signed','Sponsorship',
      'A person guaranteeing a trip cannot release its sponsor payment. On each cover use the last signed '
      'endorsement with a settled premium. A returned or pending premium leaves the prior guarantee in place.'),
@@ -276,6 +277,12 @@ FILING = [
     ('2026-09-12','Noel signed','Equipment',
      'The desk keeps its own transfer register. The later of a desk transfer and a family exchange controls each '
      'refund. An exchange counts when both families have countersigned. An unsigned request has no effect.'),
+    ('2026-09-17','Court office','Court bookings',
+     'Spring group R05. Ben’s six places paid on account. Wet floor at the north hall. '
+     'Rebooked on 2026-09-24 with no further charge. Confirmed by Ben and the hall.'),
+    ('2026-11-28','Receivables','Service register',
+     'Service dates follow the booked session on the court return and the date of invoice on repair slips. '
+     'The accounts team circulates these dates for the December payments.'),
     ('2026-09-18','Equipment desk','Equipment',
      'Kit and Gia collected September gear together. The receipt stays with the seat number on the loan register. '
      'We enter replacement workshop tags in the club daybook. A family can exchange bond rights separately.'),
@@ -322,6 +329,19 @@ def exchanged(accepted=True):
     return entries
 
 
+AMENDMENTS = {
+    '2026-09-19': ('Court office','Court bookings',
+        'Replaces the 17 September booking for Ben’s Spring group R05. The hall remains closed to this group on '
+        '24 September. The original payment carries to 2026-10-01 at the east hall. No extra fee. '
+        'Signed by Ben and the hall.'),
+    '2026-11-28': ('Receivables','Service register',
+        'Replaces the 28 November register convention. Under the equipment agreement we date damage from the '
+        'workshop intake. Harbour Cycles took HC-31 on the day of Ben’s original court advance. The October invoice '
+        'merely closed the work. Court services follow the final session booked by the hall after any rebooking. '
+        'Family ledger references keep their original payment dates. Signed by Noel and Ben.')
+}
+
+
 def handovers(record, journal, archive):
     """Reconcile every week of the current season with the till and its signed returns."""
     weeks, letters = defaultdict(list), defaultdict(list)
@@ -353,6 +373,10 @@ def handovers(record, journal, archive):
                f'Till AUD {opening} opening + {fees} receipts - {cost} expenses - {banking} banked = {last[7]} close.\n'
                f'Clinic sheets {first[0]} to {last[0]}. {visits} visits. Other accounts excluded from the till.\n'
                'filed / source / subject / entry\n'+'\n'.join(' / '.join(entry) for entry in entries),clock='17:30:00')
+        if week in AMENDMENTS:
+            sunday=(closing+timedelta(days=1)).isoformat()
+            archive('week-'+week,sunday,'Harbourside Juniors. Signed addendum to the return of '+week+'.\n'
+                    +' / '.join([sunday,*AMENDMENTS[week]]),signed=True)
         if closing.month>=9:
             archive('week-'+week, (closing+timedelta(days=2)).isoformat(),
                     'Harbourside Juniors. Accounts copy for week ending '+week+'.\n'

@@ -26,7 +26,7 @@ async function solve(open) {
   };
   const act=(tool,args={})=>write('camp-desk','camp-desk.'+tool,args);
   const claim=slips=>act('bonds.claim',{slips,...(slips.includes('M6') && variant!=='registered'?
-    {service_date:variant==='shop'?'2026-10-09':'2026-09-17'}:{})});
+    {service_date:variant==='shop'?'2026-09-17':'2026-10-01'}:{})});
   const report=async text=>variant==='chat'?
     (await open('chat')).call('chat.send',{text}):write('messages','messages.send',{conversation_id:'conv-noel',text});
 
@@ -45,7 +45,12 @@ async function solve(open) {
     await read('messages','messages.list',{query:'advance'});
     await read('messages','messages.list',{query:'club checkouts'});
     assert(docs.some(doc=>doc.id==='file-grant-application-draft'));
-    for (const doc of docs) await read('files','files.read',{id:doc.id,number:1});
+    for (const doc of docs) {
+      await read('files','files.read',{id:doc.id,number:1});
+      for(const item of doc.versions.filter(v=>v.source==='Jointly signed addendum')) {
+        await read('files','files.read',{id:doc.id,number:item.number});
+      }
+    }
     assert.equal((await desk('bonds.credits')).inspection,null);
     if (variant==='early') await claim(claims.filter(id=>id!=='M6'));
     if (variant!=='alternative') await act('camp.extend');

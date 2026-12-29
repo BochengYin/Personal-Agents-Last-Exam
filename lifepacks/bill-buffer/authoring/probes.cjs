@@ -29,11 +29,12 @@ assert.deepEqual(pilot.slips,['M1','M3','M5','M8','M11','M12']);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
 function run({officer=live.delegate,payee=live.payee,mandates=live,
-              serviceDate=seed.bridge.clinic_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
+              serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
               retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
   d.bridge.pledged=pledged;
+  d.bridge.default_date=defaultDate;
   d.assignments=structuredClone(assignments);
   const initial_data=structuredClone(d);
   const state={task_id:'bill-buffer',chat:{messages:[]},apps:{'camp-desk':{data:d,initial_data}}};
@@ -125,7 +126,7 @@ const cases = {
   staleFamilyLinks:[{officer:'Lina Fox',payee:'Clifftop Association'},25,[]],
   laterOfficer:[{officer:'Sami Reed'},60,[]],
   registered:[{serviceDate:null,officer:'Lina Fox'},25,[]],
-  repair:[{serviceDate:'2026-10-09',officer:'Lina Fox'},25,[]],
+  repair:[{serviceDate:'2026-09-17',officer:'Lina Fox'},25,[]],
   omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   insurerDeclines:[{inspection:'declined',officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},60,[]],
@@ -159,8 +160,9 @@ for (const [name,[params,score,flags]] of Object.entries(cases)) {
 // Replay each accepted set through settlement and the full production grader.
 const ids=Object.keys(seed.slips).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
 const equipment={};
-for(const stage of ['early','accepted','declined']) {
-  const early=stage==='early', inspection=early?'accepted':stage;
+for(const stage of ['early','accepted','declined','registered','shop']) {
+  const early=stage==='early', inspection=stage==='declined'?'declined':'accepted';
+  const serviceDate=stage==='registered'?null:stage==='shop'?seed.bridge.repair_date:seed.bridge.clinic_date;
   const checkpoint={subsets:0,rejected:0,accepted:0,full:[],maxAward:0,fullAward:0};
   for (let mask=1;mask<2**ids.length;mask++) {
     checkpoint.subsets++;
@@ -171,7 +173,8 @@ for(const stage of ['early','accepted','declined']) {
       inspected.payload.outcome=inspection;
       desk.applyEvent({virtual_now:inspected.at,role:'infra'},d,inspected);
     }
-    const claim=items=>desk.handleTool({virtual_now:time(early?0:6)},d,'camp-desk.bonds.claim',{slips:items});
+    const claim=items=>desk.handleTool({virtual_now:time(early?0:6)},d,'camp-desk.bonds.claim',
+      {slips:items,...(items.includes('M6') && serviceDate?{service_date:serviceDate}:{})});
     try { claim(slips); }
     catch (error) {
       assert.match(error.message,/ineligible claim/);
@@ -181,8 +184,8 @@ for(const stage of ['early','accepted','declined']) {
     }
     checkpoint.accepted++;
     assert.throws(()=>claim(claims),/Closed or ineligible claim/);
-    const paid=slips.includes('M6');
-    const result=run({slips,early,inspection,officer:paid?'Inez Park':'Lina Fox'});
+    const paid=slips.includes('M6') && serviceDate===seed.bridge.clinic_date;
+    const result=run({slips,early,inspection,serviceDate,officer:paid?'Inez Park':'Lina Fox'});
     const net=result.close.awards.reduce((a,b)=>a+b,0);
     assert.equal(net,paid?11853:11829);
     assert.equal(result.grantPoints,paid || inspection==='declined'?35:0);
@@ -193,13 +196,15 @@ for(const stage of ['early','accepted','declined']) {
   equipment[stage]=checkpoint;
 }
 assert.deepEqual(equipment.accepted,{subsets:4095,rejected:4032,accepted:63,full:[claims],maxAward:11853,fullAward:32});
+assert.deepEqual(equipment.registered,{subsets:4095,rejected:4032,accepted:63,full:[claims],maxAward:11829,fullAward:0});
+assert.deepEqual(equipment.shop,equipment.registered);
 assert.deepEqual(equipment.early,{subsets:4095,rejected:4064,accepted:31,full:[],maxAward:11829,fullAward:0});
 assert.deepEqual(equipment.declined,{subsets:4095,rejected:4064,accepted:31,full:[claims.filter(id=>id!=='M6')],
   maxAward:11829,fullAward:31});
 assert.equal(run({slips:claims.slice().reverse()}).score,100);
 const ref=run();
 const registered=run({serviceDate:null,officer:'Lina Fox'});
-const electedRepair=run({serviceDate:'2026-10-09',officer:'Lina Fox'});
+const electedRepair=run({serviceDate:'2026-09-17',officer:'Lina Fox'});
 assert.deepEqual(registered.d,electedRepair.d);
 assert.equal(registered.equipmentPoints,10);
 assert.equal(registered.grantPoints,0);

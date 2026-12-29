@@ -77,6 +77,9 @@ for i, step in enumerate(base['steps'], start=1):
     correction = [m for m in state['apps']['messages']['data']['messages'] if m['id'] == 'noel-council-post']
     assert len(correction) == (1 if i >= 5 else 0)
     if i >= 3:
+        assert desk['service_date'] == '2026-09-17' and 'workshop' not in desk
+        match, = [item for item in desk['credits'] if item['id'] == 'M6']
+        assert match['owner'] == 'Noel' and match['wallet'] == 'S' and match['amount'] == 24
         assert desk['premium']['invoice'] == '11-014' and desk['premium']['from_time'] == '09:20'
     if i >= 5:
         assert correction[0]['received_at'] == '2026-12-04T09:27:00+11:00'

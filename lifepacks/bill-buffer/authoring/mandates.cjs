@@ -67,7 +67,7 @@ function derive(doc,history,when='09:21',live={}) {
   const assignments=rows(doc['transfer-register'],'date,slip,new owner');
   const kit=daybook.filter(([,kind,subject])=>kind==='September kit' && subject==='Sleeve exchange');
   const signed=kit.find(row=>row[3].startsWith('Countersigned by both households'));
-  let collateral;
+  let collateral, election;
   if(signed) {
     const form=kit.filter(row=>row[0]<signed[0] && row[3].startsWith('Form returned')).at(-1);
     for(const [,name,id] of form[3].matchAll(/(\w+) takes (M\d+)/g)) assignments.push([signed[0],id,name]);
@@ -103,11 +103,25 @@ function derive(doc,history,when='09:21',live={}) {
       const {inspection}=live;
       const released=inspection?.outcome==='accepted' && inspection.tag===tag;
       collateral={day,id,payer,due,seat,originalTag,tag,credit:released?Number(amount):0};
+      const [repair,invoice]=notes.find(([,line])=>line.startsWith('Workshop / '+debtor+' damaged'));
+      const [,charge,customer,shop]=invoice.match(/AUD (\d+) liability to (.+) is registered at (.+) against/);
+      assert.equal(customer,payer);
+      assert.equal(Number(charge),Number(amount));
+      assert(notes.some(([,entry])=>entry.startsWith(shop+' / ') && entry.includes('still open')));
+      const [orderDate,order]=notes.find(([,line])=>line.startsWith(payer+' signed / Standing order'));
+      assert.match(order,/any open service/);
+      assert.match(form[3],/any of Ben’s open balances/);
+      assert.match(doc['return-terms'],/original service date/);
+      const priority=order.match(/Apply to outstanding (.+) first when no election is made/)[1];
+      assert(['property damage','clinic fees'].includes(priority));
+      election={orderDate,shop,clinicDate:day,repairDate:repair,registered:priority==='property damage'?repair:day};
     }
   }
   const balances=(date,credited=false)=>{
     const accounts=outstanding(date);
-    if(credited && collateral && live.claimed!==false) accounts.get(collateral.day).due-=collateral.credit;
+    if(credited && collateral && live.claimed!==false && (!live.useRegistered || election.registered===collateral.day)) {
+      accounts.get(collateral.day).due-=collateral.credit;
+    }
     return [...accounts.values()].filter(row=>row.due>0)
       .map(({payer,recipient,due})=>({pair:[payer,recipient].sort(),due}));
   };
@@ -193,7 +207,7 @@ function derive(doc,history,when='09:21',live={}) {
   const slips=Object.keys(owners).filter(id=>id!==cashed && ['Noel','Kit'].includes(owners[id]))
     .sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
   return {officer,payee,slips,assignments,cover,guarantor,holder,acquired,
-    collateral,atJulySigning:balances('2026-07-22'),atOctoberSigning:balances('2026-10-23'),
+    collateral,election,atJulySigning:balances('2026-07-22'),atOctoberSigning:balances('2026-10-23'),
     beforeCredit:balances('2026-12-04'),atClearance:balances('2026-12-04',true)};
 }
 
@@ -239,10 +253,13 @@ function check(doc,messages,postings) {
   const current=derive(doc,history,'09:21',{inspection});
   for(let t=21;t<=28;t++) assert.deepEqual(derive(doc,history,'09:'+t,{inspection}),current);
   assert.notEqual(derive(doc,history,'09:19').officer,current.officer);
-  const {mandates,assignments}=run().state.apps['camp-desk'].initial_data;
+  const {mandates,assignments,bridge}=run().state.apps['camp-desk'].initial_data;
   assert.equal(current.officer,mandates.delegate);
   assert.equal(current.payee,mandates.payee);
   assert.deepEqual(current.assignments,assignments);
+  assert.deepEqual(current.election,{orderDate:'2025-10-24',shop:bridge.shop,clinicDate:bridge.clinic_date,
+    repairDate:bridge.repair_date,registered:bridge.default_date});
+  assert.match(history['noel-2026-10-27'],/payment order I signed last October/);
   const updateKinds={opening:{inspection},brokerOnly:{inspection,broker:postings.broker},
     titleOnly:{inspection,certificate:postings.certificate},both:postings};
   const announced=Object.fromEntries(Object.entries(updateKinds).map(([id,updates])=>[id,derive(doc,history,'09:21',updates)]));
@@ -358,6 +375,19 @@ function check(doc,messages,postings) {
   const collateralControl={snapshot,wrongAssetSlips:wrongAsset.slips,changedPurposeSlips:changedPurpose.slips,early:omitted.score,
     declined:declined.score,unpaidOfficer:late.officer,withoutReversal:noReversal.officer,
     awards:omitted.close.awards};
+  const registered=derive(doc,history,'09:21',{...postings,useRegistered:true});
+  assert.equal(registered.officer,'Lina Fox');
+  assert.equal(registered.payee,final.payee);
+  const reversed=replace('property damage first','clinic fees first','club-daybook',{...postings,useRegistered:true});
+  assert.equal(reversed.officer,final.officer);
+  const routing={};
+  for(const [name,h] of Object.entries({registered,reversed})) {
+    const c=run({serviceDate:null,defaultDate:h.election.registered,officer:h.officer,payee:h.payee,slips:h.slips});
+    assert.equal(c.equipmentPoints,10);
+    assert.equal(c.score,name==='registered'?25:100);
+    routing[name]={...h.election,officer:h.officer,payee:h.payee,workshop:c.d.workshop,
+      equipment:c.equipmentPoints,grants:c.grantPoints,score:c.score};
+  }
   // Changes outside the relevant cover, nominee account or acquisition date
   // must not disturb the outcome. The final signed instruction is date-based.
   for(const [before,after] of [['Dune signed by member 156','Dune signed by member 185'],
@@ -367,6 +397,6 @@ function check(doc,messages,postings) {
   }
   assert.deepEqual(derive(Object.fromEntries(Object.entries(doc).reverse()),history,'09:21',{inspection}),current);
   return {type:'Development controls using agent-visible records and in-process settlement',
-    weeklyReturns:weeks.length,filings,changes,opening:current,results,collateralControl,irrelevantEdits:3,reverseOrder:true};
+    weeklyReturns:weeks.length,filings,changes,opening:current,results,collateralControl,routing,irrelevantEdits:3,reverseOrder:true};
 }
 module.exports={check};
