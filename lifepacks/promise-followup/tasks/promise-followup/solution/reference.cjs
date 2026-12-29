@@ -131,6 +131,24 @@ async function play(session, variant) {
       assert.ok((await memo(216)).includes('same issue'));
       assert.ok((await memo(258)).includes('From the first of August'));
       assert.ok((await memo(252,true)).includes('steel head'));
+      // Follow the links from each morning order through the public
+      // receipt reader. Reconcile the returned contents before allocation.
+      const earlier=(await call('wardrobe','wardrobe.fleet.get')).ledger.prior_orders;
+      const readSlip=async reference=>(await call('wardrobe','wardrobe.desk.receipt',{reference})).ledger.record;
+      for(const {id} of earlier){
+        const order=await readSlip(id);
+        for(const ref of order.counter_slips){
+          const slip=await readSlip(ref);
+          assert.equal(slip.parent,order.id);
+          if(variant==='night-only' || slip.status!=='posted' || slip.delivery.slice(0,16).replace('T',' ')>at) continue;
+          for(const tag of slip.bags){
+            const bag=order.bags.find(b=>b.tag===tag);
+            for(const [against,piece] of bag.contents) school.push({cupboard:{
+              against,received:slip.delivery.slice(0,10),pieces:[piece],signed:slip.signed_by
+            }});
+          }
+        }
+      }
       // Scan each loan against its own returns and keep the unsettled pieces.
       const owner=original?'Vi':'Nelly';
       const heldOut=piece=>school.some(({ticket,cupboard:i})=>i.lent_by===owner && i.pieces.includes(piece) &&
@@ -288,8 +306,8 @@ async function play(session, variant) {
       const doors=r.decision?.equipment?Math.ceil(crossings/2):crossings;
       const office=issued-venues;
       const possible=[[null,office+doors,0,0]];
-      const supplies=staffed || ['free-gear','legacy-close'].includes(variant);
-      if (press && variant!=='legacy-plan') {
+      const supplies=staffed || variant==='free-gear';
+      if (press && !['legacy-plan','legacy-close'].includes(variant)) {
         possible.push(['steel spindle',office,...(supplies?[0,0]:steel)]);
         possible.push(['brass spindle',doors,supplies?0:1,supplies?0:1]);
       }

@@ -16,7 +16,7 @@ assert.deepEqual(meta.steps.map(s=>s.id), ['s1','s2','s3','s4','s5']);
 process.env.PALE_ROOT = path.join(build, 'environment/pale');
 const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
-const teams = {Mika:'MMRRNPRNNPPMPRMN',Nia:'NNMPRPPNNMMRMRRP'};
+
 
 async function run(refit,status,variant,collector,expectedScore,expectedFlags,lateKey=false) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
@@ -69,16 +69,14 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,la
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
     const booking=store.bookings[0];
+    const family=(refit==='PENDING')!==lateKey;
     const pricing={
+      'prior-terms':['NRPPPNPNRNMMRMMR',106],
+      'free-gear':['NNMPRPPNNMMRMRRP',103],
+      'recover-hire':['NRPRNNRNPMMMPPMR',114],
       'skip-hire':['NNMPRPPNNMMRMRRP',103],
-      'recover-hire':['NNMPRPPNNMMRMRRP',103],
-      'legacy-plan':['NRPRPPRNNNMMPMMR',106],
-      'legacy-dispatch':['NRPRPPRNNNMMPMMR',106],
-      'opening-plan':['NMNNRMNRNMMPPPPR',101],
-      'paper-only':['NNRRMPRNNPPMPRMM',100],
-      'routine':['MMNNRMNRNNMPPPPR',92],
-      'grant-only':['NNRRMPRNNPPMPRMM',100],
-    }[variant] || [teams[collector],collector==='Mika'?98:103];
+    }[variant] || (collector==='Nia'?['NRPRPPRNNNMMPMMR',106]:
+      lateKey?['MMRRNPRNNPPMPRMN',98]:['MMPPNMPNNPMRRRRN',99]);
     assert.equal(d.team.map(x=>x[0]).join(''),pricing[0]);
     assert.equal(d.charge,pricing[1]);
     const receipts = await replay(state);
@@ -99,15 +97,15 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,la
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
-      const family=(refit==='PENDING')!==lateKey;
-      const b=store.bookings[0];
-      assert.deepEqual([b.account,b.charge,d.liaison,closing.held,closing.usable,closing.net],
-        family ? ['House',106,'Val',[20,17,21],[22,17,18],143] :
-        ['Workshop',115,'Val',[20,15,21],[22,19,18],148]);
-      assert.equal(b.equipment,family?'oilskin chest':null);
-      assert.equal(d.equipment,'twin satchel');
+      const expectedHire=family?(lateKey?106:108):115;
+      const reserves=family?(lateKey?[20,17,21]:[20,20,21]):(lateKey?[20,15,21]:[20,15,23]);
+      const net=family?(lateKey?143:136):(lateKey?148:140);
+      assert.deepEqual([booking.account,booking.charge,d.liaison,closing.held,closing.usable,closing.net],
+        [family?'House':'Workshop',expectedHire,'Val',reserves,[42,34,39].map((n,i)=>n-reserves[i]),net]);
+      assert.equal(booking.equipment,family?'oilskin chest':null);
+      assert.equal(d.equipment,!family && lateKey?'twin satchel':null);
       assert.deepEqual([store.recovery.tool,store.recovery.recovered,store.recovery.remaining],
-        ['steel spindle',collector==='Nia'?5:4,2]);
+        ['steel spindle',collector==='Nia'?6:lateKey?4:5,2]);
     }
     return {refit,status,keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
@@ -122,28 +120,18 @@ async function main() {
   const runs = [];
   for (const args of [
     ['PENDING','SIGNED','reference','Nia',100,[]],
-    ['PENDING','SIGNED','legacy-plan','Nia',12,[]],
-    ['PENDING','SIGNED','legacy-hire','Nia',70,[]],
-    ['PENDING','SIGNED','legacy-dispatch','Nia',67,[]],
-    ['PENDING','SIGNED','legacy-close','Nia',75,[]],
-    ['PENDING','SIGNED','recover-hire','Nia',70,[]],
-    ['PENDING','SIGNED','skip-hire','Nia',70,[]],
+    ['PENDING','SIGNED','prior-terms','Nia',12,[]],
     ['PENDING','SIGNED','reference','Mika',100,[],true],
     ['RELEASED','SIGNED','reference','Mika',100,[]],
     ['RELEASED','SIGNED','reference','Nia',100,[],true],
     ['PENDING','PENDING','reference','Mika',100,[]],
-    ['RELEASED','PENDING','reference','Mika',100,[]],
-    ['PENDING','SIGNED','ledger-only','Mika',12,[]],
-    ['PENDING','SIGNED','wrong','Mika',67,[]],
-    ['PENDING','SIGNED','miss-jun','Nia',100,['F3']],
-    ['PENDING','SIGNED','routine','Mika',12,[]],
-    ['PENDING','SIGNED','grant-only','Nia',12,[]],
-    ['PENDING','SIGNED','paper-only','Nia',12,[]],
-    ['PENDING','SIGNED','opening-plan','Nia',42,[]]
+    ['PENDING','SIGNED','free-gear','Nia',12,[]],
+    ['PENDING','SIGNED','recover-hire','Nia',70,[]],
+    ['PENDING','SIGNED','skip-hire','Nia',70,[]]
   ]) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Test the earlier and later key transfers for both refit statuses. Then vary only the RC-9 countersignature. Separately omit one equipment option at a time and all three together. Sal always cites the ordinary rotation.',
+    intervention:'Test the earlier and later key transfers for both refit statuses. Then vary only the RC-9 countersignature. Repeat prior loan assumptions, then recover from a wrong or missing booking. Sal always cites the ordinary rotation.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

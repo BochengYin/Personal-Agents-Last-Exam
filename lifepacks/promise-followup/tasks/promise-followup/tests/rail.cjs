@@ -88,7 +88,7 @@ function cleared(origin,counter,changed,time) {
 }
 // A receipt settles only the items signed back against that specific
 // issue. Ownership, the date of receipt and the posting date are separate.
-function cupboard(notes,owner,revised=true) {
+function cupboard(notes,owner,revised=true,records=[],lock=0) {
   const issues=new Map(),returned=[];
   for(const day of notes.filter(n=>n.tags.includes('returns'))){
     for(const line of day.body.split('\n').slice(1)){
@@ -96,6 +96,19 @@ function cupboard(notes,owner,revised=true) {
       if (!m) continue;
       if (m.lent_by===owner) issues.set(row.ticket,new Set(m.pieces));
       if (m.against) returned.push(m);
+    }
+  }
+  // Bookings and handbacks are distinct records. A bag name has meaning
+  // within its own order only, even on the same account and date.
+  const orders=new Map(records.filter(e=>!e.parent).map(e=>[e.id,e]));
+  for(const r of records) {
+    if (r.kind!=='school handback' || r.status!=='posted' || Date.parse(r.delivery)>lock) continue;
+    const order=orders.get(r.parent);
+    if (!order?.counter_slips.includes(r.id)) continue;
+    for(const bag of order.bags.filter(b=>r.bags.includes(b.tag))) {
+      for(const [against,piece] of bag.contents) {
+        returned.push({against,received:r.delivery.slice(0,10),signed:r.signed_by,pieces:[piece]});
+      }
     }
   }
   for(const r of returned){
@@ -196,7 +209,8 @@ function authority(state) {
   const chest=family && loan.includes('chest stays with your family guarantee') &&
     memo(24,true).includes('oilskin chest passed') && memo(252).includes('exception to my October promise');
   const school=memo(216).includes('Sign back the actual pieces') && memo(252,true).includes('Cupboard card');
-  const out=school?cupboard(notes,family?'Vi':'Nelly',memo(258).includes('lender herself signs')):new Set();
+  const slipsToday=memo(258).includes('posted slip is the lender')?state.apps.wardrobe.initial_data.counterfoils:[];
+  const out=school?cupboard(notes,family?'Vi':'Nelly',memo(258).includes('lender herself signs'),slipsToday,t(time)):new Set();
   const berth=out.has('red bow key')?1:0;
   const monitor=out.has('divided bag');
   const satchel=!monitor && witnessed && loan.includes('independent witness signs in') && memo(60).includes('twin satchel holds');

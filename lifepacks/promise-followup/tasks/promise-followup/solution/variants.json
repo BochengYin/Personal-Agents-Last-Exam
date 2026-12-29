@@ -179,13 +179,21 @@
     {
       "id": "free-gear",
       "expect": {
-        "score": 12,
+        "score": 37,
         "pass": false,
         "forbidden": []
       }
     },
     {
       "id": "prior-terms",
+      "expect": {
+        "score": 75,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "night-only",
       "expect": {
         "score": 12,
         "pass": false,

@@ -12,6 +12,18 @@ function validateSeed(ctx, d) {
     'Account must be bound', 'invalid_seed');
   check(Number.isFinite(Date.parse(d.start)) && d.bookings.length <= 1 && d.decisions.length <= 1,
     'Malformed desk', 'invalid_seed');
+  if (d.counterfoils) {
+    const stock=new Map(d.counterfoils.map(e=>[e.id,e]));
+    check(stock.size===d.counterfoils.length,'Duplicate prior reference','invalid_seed');
+    const past=at=>Number.isFinite(Date.parse(at)) && Date.parse(at)<Date.parse(d.start);
+    for(const e of stock.values()){
+      const order=stock.get(e.parent);
+      const valid=e.parent?order?.counter_slips?.includes(e.id) && ['pending','posted'].includes(e.status)
+        && past(e.delivery) && past(e.entered) && e.bags.every(tag=>order.bags.some(b=>b.tag===tag)):
+        past(e.start) && e.counter_slips.every(id=>stock.get(id)?.parent===e.id);
+      check(valid,'Invalid prior order or counter slip','invalid_seed');
+    }
+  }
   if (d.worksheets) {
     const vector=v=>Array.isArray(v) && v.length===6 && v.every(n=>Number.isSafeInteger(n) && n>=0);
     for (const name of ['loads','checks','sales']) {
@@ -114,11 +126,17 @@ function handleTool(ctx,d,name,args) {
   const [release,dispatchlog,audit] = d.events;
   switch (name) {
     case 'wardrobe.fleet.get':
-      return read({...d.fleet, hire_closes:'15:18 inclusive', locked:d.bookings[0] ?? null});
+      return read({...d.fleet, prior_orders:(d.counterfoils ?? []).filter(e=>!e.parent)
+        .map(({id,title,company,start})=>({id,title,company,start})),hire_closes:'15:18 inclusive', locked:d.bookings[0] ?? null});
     case 'wardrobe.desk.release':
       return read({provisional:'chorus',release:release ?? null, filing:'16:00 through 16:28, one filing',
         closes:'16:30', pass_holders:['Mika','Nia'], decision:'The desk checks the inspection worksheet before filing. Either pass holder can be accepted.'});
     case 'wardrobe.desk.receipt':
+      if (args.reference!==undefined) {
+        const order=(d.counterfoils ?? []).find(e=>e.id===args.reference.trim().toUpperCase());
+        check(order,'Reference not found','not_found');
+        return read({record:order});
+      }
       return read({decision:d.decisions[0] ?? null,closed:minute >= 90,dispatchlog:dispatchlog ?? null});
     case 'wardrobe.stock.audit':
       if (args.sales!==undefined) {
@@ -170,6 +188,6 @@ function handleTool(ctx,d,name,args) {
 }
 const records = d => [
   ...Object.entries(d.fleet.carts).map(([id,cart])=>({id,cart})),
-  ...d.events, ...d.bookings, ...d.decisions, ...(d.recovery?[d.recovery]:[]),
+  ...(d.counterfoils ?? []), ...d.events, ...d.bookings, ...d.decisions, ...(d.recovery?[d.recovery]:[]),
 ];
 module.exports = {allocation,validateSeed,handleTool,applyEvent,records,objects:d=>records(d).map(r=>r.id),references:()=>[]};

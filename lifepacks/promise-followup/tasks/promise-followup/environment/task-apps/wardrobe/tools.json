@@ -491,13 +491,19 @@
   },
   {
     "name": "wardrobe.desk.receipt",
-    "description": "Read actual desk decision, closure status and dispatch log.",
+    "description": "Read actual desk decision, closure status and dispatch log. Supply an optional reference to read a prior order or its counter slip instead.",
     "scope": "wardrobe.desk.receipt",
     "resource_target": "current account",
     "read_only": true,
     "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
       "required": [],
       "additionalProperties": false
     },

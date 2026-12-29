@@ -11,7 +11,7 @@ def event(name):
     return json.loads((ROOT/f'context/events/{name}.json').read_text())['payload']
 
 
-def fleet(salt,occupied=0):
+def fleet(salt,occupied=0,berth=0):
     stock = SEED['fleet']
     carts = stock['carts']
     venues = stock['minimum_rails_bins_trays_house_then_pit']
@@ -25,7 +25,7 @@ def fleet(salt,occupied=0):
             for side in range(2):
                 if show=='chorus' and side==1 and 'West' in depots:
                     continue
-                if all(a >= b+(occupied if side==0 and j==1 else 0) for j,(a,b) in enumerate(zip(total,needs[side]))):
+                if all(a >= b+(occupied if side==berth and j==1 else 0) for j,(a,b) in enumerate(zip(total,needs[side]))):
                     candidates.setdefault((show, side), []).append((mask, 'East' in depots))
     masks = {}
     for show in venues:
@@ -155,11 +155,14 @@ def proof():
     assert {r['minimum'] for r in scenarios['Nia'].values()}=={106}
     assert {r['minimum'] for r in scenarios['Nia staffed'].values()}=={103}
     assert {r['minimum'] for r in scenarios['Mika staffed'].values()}=={98}
+    assert [r['minimum'] for r in scenarios['Nia staffed unpaired'].values()]==[114,106,106,106,103,103,103]
     worlds=[]
     memo={}
     def choices(pack,office,doors,staffed):
         options=[]
-        for tool,pins,snaps,hooks in [('steel spindle',office,3,2),('brass spindle',doors,1,1),(None,doors+office,0,0)]:
+        # The family cupboard has the catches. The circle has the stud strip.
+        kit=(0,2) if pack=='bridge' else (3,0)
+        for tool,pins,snaps,hooks in [('steel spindle',office,*kit),('brass spindle',doors,1,1),(None,doors+office,0,0)]:
             key=pack,pins,0 if staffed else snaps,0 if staffed else hooks
             if key not in memo:
                 memo[key]=stock(book,pack,True,*key[1:])
@@ -170,25 +173,25 @@ def proof():
                                   ('Workshop',False,False),('House',True,False),('Workshop',True,False),(None,False,False)]:
             hire=0 if not account else 3-chest+2*pier+(account=='Workshop')
             office=hire-(2 if account else 0)
-            for loan,staffed in [(True,False),(True,True),(False,False)]:
-                key=lead+(' staffed' if staffed else '')+('' if loan else ' unpaired')
+            for loan,staffed,monitor in [(False,False,True),(True,False,False),(True,True,False),(False,True,True)]:
+                key=lead+(' staffed' if staffed or monitor else '')+('' if loan else ' unpaired')
                 for plan in scenarios[key][21-hire]['plans']:
                     doors=plan['issued']-plan['changes']
                     options=choices(pack,office,doors,staffed)
                     maximum=max(o['quote']['maximum'] for o in options)
                     worlds.append(dict(account=account,pier=pier,chest=chest,pack=pack,collector=lead,hire_seals=hire,
-                        staffed=staffed,loan=loan,desk=plan,office=office,doors=doors,maximum=maximum,options=options))
+                        staffed=staffed,monitor=monitor,loan=loan,desk=plan,office=office,doors=doors,maximum=maximum,options=options))
     for office in [0,1,2]:
         options=choices('timber',office,0,False)
         worlds.append(dict(account='House' if office else None,pier=office==2,chest=office==2,
-            pack='timber',collector='none',hire_seals=office+2 if office else 0,loan=True,staffed=False,desk=None,
+            pack='timber',collector='none',hire_seals=office+2 if office else 0,loan=False,staffed=False,monitor=True,desk=None,
             office=office,doors=0,maximum=max(o['quote']['maximum'] for o in options),options=options))
-    assert worlds[0]['office']==2 and worlds[0]['doors']==4 and worlds[0]['maximum']==135
-    return dict(unprotected_fleet=fleet(True),staffed_fleet=fleet(False),loaded_fleet=fleet(False,2),dispatch=scenarios,
-        adjusted_repair=priced(teams(1,None),17),copy=priced(teams(1,buckle=None),17),
-        earlier_sash=priced(teams(1,sash_case=12),17),opening_plan=priced(teams(1,buckle=None,sash_case=12),17),
+    assert worlds[0]['office']==2 and worlds[0]['doors']==6 and worlds[0]['maximum']==136
+    return dict(unprotected_fleet=fleet(True),staffed_fleet=fleet(False),loaded_House=fleet(False,2),loaded_Pit=fleet(False,2,1),dispatch=scenarios,
+        adjusted_repair=priced(teams(1,None),17,False,True),copy=priced(teams(1,buckle=None),17,False,True),
+        earlier_sash=priced(teams(1,sash_case=12),17,False,True),opening_plan=priced(teams(1,buckle=None,sash_case=12),17,False,True),
         quote_vectors=len(book),worlds=worlds,
-        class_controls={p:{n:choices(p,2,4,False) if extra else [stock(book,p,extra,6),stock(book,p,extra,2,3,2),stock(book,p,extra,4,1,1)]
+        class_controls={p:{n:choices(p,2,6,False) if extra else [stock(book,p,extra,8),stock(book,p,extra,2,3,0),stock(book,p,extra,6,1,1)]
                        for n,extra in [('amendment',True),('unchanged',False)]}
                         for p in ['timber','bridge','basic','none']})
 

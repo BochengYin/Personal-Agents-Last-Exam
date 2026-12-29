@@ -12,11 +12,12 @@ const desk=require('../tasks/promise-followup/environment/workspace/wardrobe/see
 const rotation=require('node:fs').readFileSync(path.join(__dirname,'../tasks/promise-followup/environment/workspace/files/assets/rotation.txt'),'utf8');
 const bounds=require(path.resolve(process.argv[3]));
 const observed=[];
-for(const {account,pier,pack,collector,hire_seals,desk:plan,office,doors,chest,loan,staffed,maximum,options} of bounds.worlds){
+for(const {account,pier,pack,collector,hire_seals,desk:plan,office,doors,chest,loan,staffed,monitor,maximum,options} of bounds.worlds){
   const store=structuredClone(desk);
   store.events=['release','dispatchlog','audit'].map(name=>require('../tasks/promise-followup/context/events/'+name+'.json').payload);
   store.bookings=account?[{account,equipment:chest?'oilskin chest':null,chorus:pier?'FLPTCGKQ':'DJLMEFGI',principal:pier?'CFLPGKQT':'DGJLEFIM'}]:[];
-  const policy={staffed,crewCost:!staffed,heads:!staffed,chest,satchel:loan,press:true,repairer:'Mika',buckleRepairer:'Nia',sashCase:16,liaison:'Val',july:collector==='Nia',pack,extra:true};
+  const steel=staffed?[0,0]:pack==='bridge'?[0,2]:[3,0];
+  const policy={staffed,monitor,crewCost:!staffed && !monitor,heads:!staffed,steel,chest,satchel:loan,press:true,repairer:'Mika',buckleRepairer:'Nia',sashCase:16,liaison:'Val',july:collector==='Nia',pack,extra:true};
   const crew={M:'Mika',N:'Nia',P:'Paz',R:'Rui'};
   const receipt=plan?{equipment:plan.satchel?'twin satchel':null,accepted:true,at:'2026-09-09T16:00:00+10:00',checks:sheets.checks,collector,liaison:'Val',
     charge:plan.charge,team:Array.from(plan.team,x=>crew[x])}:{accepted:false,collector:'none'};
@@ -37,7 +38,7 @@ for(const {account,pier,pack,collector,hire_seals,desk:plan,office,doors,chest,l
       assert.equal(close({...result,net:result.net-1}).valid,false);
       assert.equal(close({...result,held:[quote.held[0]+1,...quote.held.slice(1)]}).valid,false);
     }
-    observed.push({account,pier,chest,staffed,collector,pack,team:plan?.team,satchel:plan?.satchel,minimum:check.minimum,seals,
+    observed.push({account,pier,chest,staffed,monitor,collector,pack,team:plan?.team,satchel:plan?.satchel,minimum:check.minimum,seals,
       tool,maximum,actual:quote.maximum,accepted:optimal,checked:quote.lots.length});
   }
 }

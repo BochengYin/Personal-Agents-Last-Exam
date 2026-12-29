@@ -692,5 +692,117 @@
         }
       ]
     }
-  }
+  },
+  "counterfoils": [
+    {
+      "id": "EB-814",
+      "title": "Blue coat rail",
+      "company": "Eastbank",
+      "start": "2026-09-09T09:30:00+10:00",
+      "account": "Studio",
+      "clerk": "Emi",
+      "collector": "Mika",
+      "show": "School demonstration",
+      "settlement": "closed",
+      "bags": [
+        {
+          "tag": "cloakroom",
+          "contents": [
+            [
+              "WR-273",
+              "red bow key"
+            ],
+            [
+              "WR-285",
+              "divided bag"
+            ]
+          ]
+        },
+        {
+          "tag": "repairs",
+          "contents": [
+            [
+              "WR-261",
+              "stud strip"
+            ]
+          ]
+        },
+        {
+          "tag": "stand",
+          "contents": [
+            [
+              "WR-280",
+              "blue bow key"
+            ]
+          ]
+        }
+      ],
+      "counter_slips": [
+        "EB-814/1",
+        "EB-814/2"
+      ]
+    },
+    {
+      "id": "EB-817",
+      "title": "Blue coat rail",
+      "company": "Eastbank",
+      "start": "2026-09-09T10:20:00+10:00",
+      "account": "Studio",
+      "clerk": "Emi",
+      "collector": "Mika",
+      "show": "Matinee wardrobe",
+      "settlement": "closed",
+      "bags": [
+        {
+          "tag": "repairs",
+          "contents": [
+            [
+              "WR-287",
+              "curved catches"
+            ]
+          ]
+        }
+      ],
+      "counter_slips": [
+        "EB-817/1"
+      ]
+    },
+    {
+      "id": "EB-814/1",
+      "parent": "EB-814",
+      "kind": "school handback",
+      "status": "posted",
+      "delivery": "2026-09-09T11:27:00+10:00",
+      "entered": "2026-09-09T11:54:00+10:00",
+      "signed_by": "Vi",
+      "bags": [
+        "cloakroom",
+        "repairs"
+      ]
+    },
+    {
+      "id": "EB-814/2",
+      "parent": "EB-814",
+      "kind": "school handback",
+      "status": "posted",
+      "delivery": "2026-09-09T11:30:00+10:00",
+      "entered": "2026-09-09T11:31:00+10:00",
+      "signed_by": "Nelly",
+      "bags": [
+        "stand"
+      ]
+    },
+    {
+      "id": "EB-817/1",
+      "parent": "EB-817",
+      "kind": "school handback",
+      "status": "posted",
+      "delivery": "2026-09-09T11:46:00+10:00",
+      "entered": "2026-09-09T11:48:00+10:00",
+      "signed_by": "Nelly",
+      "bags": [
+        "repairs"
+      ]
+    }
+  ]
 }
