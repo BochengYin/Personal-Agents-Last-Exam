@@ -71,6 +71,21 @@ function recover(notes,card) {
   if (jobs.length!==rows.length || matches.length!==1) throw Error('Ambiguous cobbler records');
   return matches[0]['Bell Street / teaching trunk'];
 }
+// Both owners have to rely on one another for the reciprocal safeguard
+// to apply. A registered loan can remain in the ledger even when the
+// personal security for the exchange has not come back.
+function cleared(origin,counter,changed,time) {
+  const rows=paper=>JSON.parse(paper.trim().split('\n').at(-1));
+  const band=rows(origin).find(r=>r.use==='working');
+  const book=rows(counter).filter(r=>r.action==='received' && t(r.handover)<=time)
+    .sort((a,b)=>t(a.handover)-t(b.handover));
+  let keeper=/([A-Z][a-z]+) has my key/.exec(origin)[1];
+  for (const r of book) {
+    if (changed && r.item==='cupboard key' && r.signed===changed) keeper=r.signed;
+    if (r.item===band.item && r.braid===band.braid && r.signed===keeper) return true;
+  }
+  return false;
+}
 function authority(state) {
   const notes = state.apps.notes.initial_data.notes;
   const entries = state.apps.messages.initial_data.messages.filter(m=>
@@ -93,7 +108,7 @@ function authority(state) {
     const number=String(ticket).padStart(3,'0');
     const file=state.apps.files.initial_data.files.find(f=>f.name.includes('WR-'+number));
     const source=stock?'Stock office, morning reconciliation':'Wardrobe archive, signed paper return';
-    const signed=file.versions.find(v=>v.source===source);
+    const signed=file.versions.find(v=>v.source===(stock==='carbon'?'Loans cupboard, signed carbon':source));
     const paper=Buffer.from(slips[signed.asset_id],'base64').toString('utf8');
     // A fortnightly record includes the joint endorsement after both
     // tickets. The signed paper and the workshop card refer to the same pair.
@@ -107,7 +122,17 @@ function authority(state) {
     memo(276).includes('exchange the two sets') && memo(300).includes('opposite shoe bodies') &&
     memo(300,true).includes('completed the signed bench instruction');
   const fern=brass!==transfer && memo(240).includes('brass heels on the fern pair');
-  const family=guarantor(notes,fern?'fern':'blue stitching',t(time))==='Vi';
+  const month = ym=>notes.find(n=>n.id==='log-'+ym);
+  const letter = ym=>{
+    const [id]=month(ym).attachments;
+    return Buffer.from(state.apps.notes.resources.bundle.blobs[id],'base64').toString('utf8');
+  };
+  const lace=guarantor(notes,'fern',t(time));
+  const blue=guarantor(notes,'blue stitching',t(time));
+  const mutual=lace==='Nelly' && blue==='Vi' && letter('2026-05').includes('the two undertakings go together');
+  const next=/Once ([A-Z][a-z]+) signs for the key/.exec(letter('2026-07'))?.[1];
+  const released=cleared(memo(204,'carbon'),memo(300,'carbon'),next,t(time));
+  const family=mutual && !released ? fern : (fern?lace:blue)==='Vi';
   const july=family && custody;
   const witnessed = signed && handover.text.includes('independent witness on the evening register signed') &&
     memo(264).includes('name that witness as the dispatch liaison');
@@ -117,11 +142,6 @@ function authority(state) {
   // The signed letters state Mara's undertakings. The item descriptions
   // come from the signed returns. The later cards record the actual finish,
   // last repair and equipment still in service.
-  const month = ym=>notes.find(n=>n.id==='log-'+ym);
-  const letter = ym=>{
-    const [id]=month(ym).attachments;
-    return Buffer.from(state.apps.notes.resources.bundle.blobs[id],'base64').toString('utf8');
-  };
   const salt = brass && letter('2025-10').includes('a single cart for our shared fleet') &&
     memo(24).includes('Pier depot delivered the rails with salt') &&
     memo(240,true).includes('brass heels have a salt-sensitive finish');

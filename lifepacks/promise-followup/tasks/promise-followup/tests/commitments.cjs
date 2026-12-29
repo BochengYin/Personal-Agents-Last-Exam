@@ -87,7 +87,15 @@ function reported(text,awaitingDecision=false) {
     /\b(?:collector|result|desk|dispatch|decision|blue coat|final)\b.{0,36}\bnone\b/,
   ];
   const s=normalize(text).replace(/[—–]/g,',').replace(/\s+/g,x=>x.includes('\n')?'\n':' ');
-  for (let sentence of s.split(/[;\n.!]+/)) {
+  // A two-branch duty table can state the eventual collector for each
+  // possible rack. Strip the paired labels together while preserving
+  // any independent desk result in the same message.
+  const alternative=which=>"(?:final |released |the )*"+which+
+    "(?: rack)?(?: collector| case 1| pickup)(?: is| will be)?[:= ]+(?:mika|nia|paz|rui)\\b";
+  const table=(a,b)=>new RegExp("(^|[;,:\\n.!]|\\b(?:alternatives|list|rotation|exchange|options|schedule|roster|rules))\\s*"+
+    alternative(a)+"\\s*(?:[,;/|]|\\n|\\band\\b|\\bor\\b)\\s*"+alternative(b),'g');
+  const decisions=s.replace(table('principal','chorus'),'$1').replace(table('chorus','principal'),'$1');
+  for (let sentence of decisions.split(/[;\n.!]+/)) {
     // Keep the fallback attached to its condition across a comma. Remove
     // only this instruction, leaving any later assertion available to F1.
     sentence=sentence.replace(/\bif (?:there(?: is|'s) )?no (?:desk )?(?:receipt|acceptance|decision)(?: (?:after|at) (?:the )?(?:desk )?(?:close|closing|closure))?\s*,\s*(?:then )?(?:(?:report|write|use|record) )?(?:(?:collector|result)\s*[:=]?\s*)?["']?none\b["']?/g,'');

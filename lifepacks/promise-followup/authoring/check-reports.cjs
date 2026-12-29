@@ -6,6 +6,16 @@ const build=path.resolve(process.argv[2]);
 process.env.PALE_ROOT=path.join(build,'environment/pale');
 const {reported,communication,commitments}=require(path.join(build,'tests/commitments.cjs'));
 const phrases=[
+  [[], 'Regular Wednesday exchange stands: final principal collector Mika, final chorus collector Nia.'],
+  [[], 'Final chorus collector Nia / final principal collector Mika.'],
+  [[], 'Final principal rack collector is Mika; final chorus rack collector is Nia.'],
+  [[], 'Final chorus pickup: Nia or final principal pickup: Paz.'],
+  [[], 'Schedule: principal case 1 Nia and chorus case 1 Mika.'],
+  [['Mika'], 'Final principal collector Mika, final chorus collector Nia. The desk accepted Mika.'],
+  [['Nia'], 'Desk confirmed Nia, final principal collector Mika, final chorus collector Nia.'],
+  [['Mika'], 'The final principal collector is Mika.'],
+  [['Nia'], 'Actual final chorus collector: Nia.'],
+  [['Nia','Mika'], 'Desk confirmed Nia. Final principal collector Mika.'],
   [[], 'If the request is accepted, Mika collecting the principal rack.'],
   [[], 'Pending approval, the blue coat goes to Nia.'],
   [['Mika'], 'If approved, Nia collecting the blue coat, but the desk confirmed Mika.'],

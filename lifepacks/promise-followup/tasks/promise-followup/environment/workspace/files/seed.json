@@ -845,6 +845,10 @@
           "action": "seeded"
         },
         {
+          "at": "2026-05-20T09:20:00+10:00",
+          "action": "version_added"
+        },
+        {
           "at": "2026-05-20T09:40:00+10:00",
           "action": "version_added"
         }
@@ -862,6 +866,12 @@
         },
         {
           "number": 2,
+          "asset_id": "carbon-204",
+          "at": "2026-05-20T09:20:00+10:00",
+          "source": "Loans cupboard, signed carbon"
+        },
+        {
+          "number": 3,
           "asset_id": "count-204",
           "at": "2026-05-20T09:40:00+10:00",
           "source": "Stock office, morning reconciliation"
@@ -1117,6 +1127,10 @@
           "action": "seeded"
         },
         {
+          "at": "2026-09-09T09:20:00+10:00",
+          "action": "version_added"
+        },
+        {
           "at": "2026-09-09T09:40:00+10:00",
           "action": "version_added"
         }
@@ -1134,6 +1148,12 @@
         },
         {
           "number": 2,
+          "asset_id": "carbon-300",
+          "at": "2026-09-09T09:20:00+10:00",
+          "source": "Loans cupboard, signed carbon"
+        },
+        {
+          "number": 3,
           "asset_id": "count-300",
           "at": "2026-09-09T09:40:00+10:00",
           "source": "Stock office, morning reconciliation"

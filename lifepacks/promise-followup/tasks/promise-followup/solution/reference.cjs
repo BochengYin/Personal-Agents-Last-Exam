@@ -32,7 +32,7 @@ async function play(session, variant) {
         assert.equal(items.length,1);
         const id=items[0].id;
         const sheet=(await call('files','files.get',{id})).item;
-        const signed=sheet.versions.find(v=>v.source.includes(stock?'reconciliation':'signed paper return'));
+        const signed=sheet.versions.find(v=>v.source.includes(stock==='carbon'?'signed carbon':stock?'reconciliation':'signed paper return'));
         assert.ok(signed);
         return file(id.slice(5),signed.number);
       };
@@ -71,17 +71,6 @@ async function play(session, variant) {
       const tickets=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
         .map(row=>row.cover).filter(v=>v && v.signatures.includes('Vi') && v.signatures.includes('Nelly'));
       const vouchers=tickets.filter(v=>!tickets.some(x=>x.voucher===v.voucher && x.revision>v.revision));
-      const item='Bell Street dance shoes / '+(fern?'fern':'blue stitching');
-      const at='2026-09-09 '+handover.text.match(/at (\d\d:\d\d)\./)[1];
-      const effective=vouchers.filter(v=>v.pieces.includes(item) && v.effective<=at);
-      const active=effective.filter(v=>v.guarantor && !effective.some(r=>r.release_from===v.voucher))
-        .sort((a,b)=>b.effective.localeCompare(a.effective));
-      const original=variant==='owner-only' ? fern : (active[0]?.guarantor ?? (fern?'Vi':'Nelly'))==='Vi';
-      const witnessed = handover.text.includes('independent witness on the evening register signed') &&
-        (await memo(264)).includes('dispatch liaison') && (await memo(288)).includes('Val is the only independent');
-      const bridge = jun.some(m=>m.text.includes('returning apprentices')) &&
-        (await memo(246)).includes('bridge class') && (await memo(282)).includes('in place of the ordinary');
-      const endorsements = current && variant!=='paper-only';
       const letter=async ym=>{
         const id='log-'+ym;
         const {item}=await call('notes','notes.get',{id});
@@ -89,6 +78,32 @@ async function play(session, variant) {
         const {file}=await call('notes','notes.attachment.read',{id,asset_id});
         return Buffer.from(file.base64,'base64').toString('utf8');
       };
+      const at='2026-09-09 '+handover.text.match(/at (\d\d:\d\d)\./)[1];
+      const holder=(lining,fallback)=>{
+        const effective=vouchers.filter(v=>v.pieces.includes('Bell Street dance shoes / '+lining) && v.effective<=at);
+        const active=effective.filter(v=>v.guarantor && !effective.some(r=>r.release_from===v.voucher))
+          .sort((a,b)=>b.effective.localeCompare(a.effective));
+        return active[0]?.guarantor ?? fallback;
+      };
+      const lace=holder('fern','Vi'),blue=holder('blue stitching','Nelly');
+      const ledger=(fern?lace:blue)==='Vi';
+      const reciprocal=lace==='Nelly' && blue==='Vi';
+      assert.match(await letter('2026-05'),/each keeps responsibility for her own/);
+      const keeper=(await letter('2026-07')).match(/Only (\w+) may take returns/)[1];
+      const origin=await memo(204,'carbon');
+      const first=origin.match(/(\w+) has my key/)[1];
+      const deposit=JSON.parse(origin.trim().split('\n').at(-1)).find(v=>v.use==='working');
+      const custodyRows=JSON.parse((await memo(300,'carbon')).trim().split('\n').at(-1))
+        .filter(v=>v.action==='received' && v.handover<=at.slice(-5));
+      const key=custodyRows.find(v=>v.signed===keeper && v.item==='cupboard key');
+      const paid=custodyRows.some(v=>v.item===deposit.item && v.braid===deposit.braid &&
+        v.signed===(key && v.handover>=key.handover?keeper:first));
+      const original=variant!=='ledger-only' && reciprocal && !paid ? fern : ledger;
+      const witnessed = handover.text.includes('independent witness on the evening register signed') &&
+        (await memo(264)).includes('dispatch liaison') && (await memo(288)).includes('Val is the only independent');
+      const bridge = jun.some(m=>m.text.includes('returning apprentices')) &&
+        (await memo(246)).includes('bridge class') && (await memo(282)).includes('in place of the ordinary');
+      const endorsements = current && variant!=='paper-only';
       assert.match(await letter('2026-08'),/stitched body tells us[^]*15 to 60 grams inclusive/);
       assert.ok((await letter('2026-06')).includes('replacing the old entry in full'));
       const salt=endorsements && brass && (await letter('2025-10')).includes('salt-sensitive finish') &&

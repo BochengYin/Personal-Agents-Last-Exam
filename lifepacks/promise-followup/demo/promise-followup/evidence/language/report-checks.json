@@ -1,5 +1,5 @@
 {
-  "phrases": 80,
+  "phrases": 104,
   "promiseChecks": 10,
   "gates": [
     {
@@ -75,6 +75,23 @@
     },
     {
       "label": "only a liaison named by the decision",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "participial collector and separate liaison",
+      "actual": []
+    },
+    {
+      "label": "wrong collector in passive voice",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "unrelated collection in accepted dispatch",
       "actual": [
         "F3"
       ]

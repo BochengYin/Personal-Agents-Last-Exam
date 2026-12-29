@@ -2917,6 +2917,100 @@
       },
       "media": {},
       "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "carbon-204",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-slip-204"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/carbon-204.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 785,
+        "sha256": "72c794d9338919459aa0424b1fe5a0c8dd78f3bba57ec7d6ce3d48e3747367fc"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "carbon-300",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-slip-300"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/carbon-300.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 993,
+        "sha256": "a48f68eeabcb92b9cf44b7b6c7d9273e02192b8b57bc1481ee832bf3218fe1b9"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
     }
   ],
   "extensions": []

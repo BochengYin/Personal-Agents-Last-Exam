@@ -121,7 +121,7 @@
       }
     },
     {
-      "id": "owner-only",
+      "id": "ledger-only",
       "expect": {
         "score": 12,
         "pass": false,
