@@ -262,7 +262,28 @@ async function mcp() {
     assert.equal(loan.docket,pair.docket);
     assert.deepEqual(pair.counterfoils.map(v=>[v.woven_tape===loan.woven_tape,v.hanger_clip===loan.hanger_clip]),
       [[false,true],[true,false]]);
-    results.mcp.school=certificates;
+    const working=history.flatMap(h=>h.original.security).find(x=>x.id==='S38').wage_slip;
+    async function certificate(ref){
+      assert.equal((await agent.call('wardrobe.desk.receipt',{reference:ref})).status,'not_found');
+      const reply=await school(ref);
+      assert.equal(reply.status,'ok');
+      assert.deepEqual(reply.ledger.record,payload.data.register.find(r=>r.id===ref));
+      return reply.ledger.record;
+    }
+    const ledgerCopy=await certificate(working.receipt);
+    const received=ledgerCopy.records.find(t=>t.batch===working.batch);
+    const office=await certificate(received.office);
+    const [issued]=office.records;
+    const returnedRubbing=await certificate(issued.supersedes);
+    const firstTransit=ledgerCopy.records.find(t=>t.office===returnedRubbing.id);
+    assert.equal(firstTransit.batch,returnedRubbing.records[0].batch);
+    assert.equal(returnedRubbing.records[0].action,'returned to workers');
+    assert.equal(issued.action,'accepted intact');
+    assert.equal(issued.batch,received.batch);
+    assert.equal(issued.sealed,'2026-08-11T17:40:00+10:00');
+    assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
+    assert.deepEqual((await state()).version,clean.version);
+    results.mcp.school=certificates.concat(ledgerCopy,returnedRubbing,office);
     const booking={account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ',loads:allocations.loads,equipment:'oilskin chest'};
     await deny('wrong-counter',book,{...booking,redeem:'M28'});
     await deny('unknown-credit',book,{...booking,redeem:'absent'});

@@ -35,13 +35,35 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    const proof=typeof timing==='string' && timing.startsWith('proof-');
+    const transit=typeof timing==='string' && timing.startsWith('transit-');
+    const pouch=transit || typeof timing==='string' && timing.startsWith('pouch-');
+    const firstAccepted=timing==='transit-first';
+    const earlyReplacement=timing==='transit-earlier';
+    const proof=pouch || typeof timing==='string' && timing.startsWith('proof-');
+    const later=timing==='pouch-late-sleeve';
+    const shortened=timing==='pouch-later-start' || timing==='pouch-earlier-end';
+    // For the later seal, keep the duty signatures and both customer
+    // visits fixed. Restore the pre-sleeve ledger for historical runs.
+    if(!pouch || later){
+      const pathToFiles=path.join(task,'private/seed/files.json');
+      const files=read(pathToFiles),id='slip-276';
+      const original=Buffer.from(files.bundle.blobs[id],'base64').toString();
+      const marked=later?original.replace('2026-08-11T17:20:00+10:00','2026-08-11T17:40:00+10:00'):
+        original.replace(/\n\nVan docket, Tuesday\.[^\n]+\n\{"sleeve":[^\n]+/,'');
+      assert.notEqual(marked,original);
+      const raw=Buffer.from(marked);
+      files.bundle.blobs[id]=raw.toString('base64');
+      files.bundle.catalog.assets.find(x=>x.asset_id===id).integrity={
+        bytes:raw.length,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')
+      };
+      fs.writeFileSync(pathToFiles,JSON.stringify(files));
+    }
     const collection=proof || typeof timing==='string' && timing.startsWith('collection-');
     const escort=proof || timing==='collection-current';
     // Keep both counters and both dated scarf signatures. Vary just a
     // boundary of the recorded forwarding window, or restore the earlier
     // filing convention for the historical comparisons below.
-    if(timing!=='proof-current'){
+    if(!pouch || shortened){
       const filename=path.join(task,'private/seed/files.json');
       const data=read(filename),id='slip-300';
       const source=Buffer.from(data.bundle.blobs[id],'base64').toString();
@@ -64,15 +86,25 @@ All four of us sign for this change. The school keeps the guardian’s name on i
         const parts=source.trimEnd().split('\n');
         const signed=JSON.parse(parts.pop());
         assert.deepEqual(signed.forwarded,{first:'2026-09-02',last:'2026-09-06'});
-        if(timing==='proof-later-start'){
-          signed.forwarded.first='2026-09-03';
-        }else{
-          assert.equal(timing,'proof-earlier-end');
-          signed.forwarded.last='2026-09-05';
+        assert.equal(signed.same_tray,'Vi Reed');
+        let terms=parts.join('\n');
+        if(!pouch){
+          delete signed.same_tray;
+          terms=parts.filter(line=>!line.startsWith('Bag 9, collection docket.')).join('\n');
+          assert.notEqual(terms,parts.join('\n'));
         }
-        const boundary=timing==='proof-later-start'?'3 through 6':'2 through 5';
-        const terms=parts.join('\n').replace('2 through 6 September inclusive',boundary+' September inclusive');
-        assert.notEqual(terms,parts.join('\n'));
+        if(timing!=='proof-current'){
+          const after=timing.endsWith('-later-start');
+          if(after)signed.forwarded.first='2026-09-03';
+          else{
+            assert.ok(timing.endsWith('-earlier-end'));
+            signed.forwarded.last='2026-09-05';
+          }
+          const boundary=after?'3 through 6':'2 through 5';
+          const updated=terms.replace('2 through 6 September inclusive',boundary+' September inclusive');
+          assert.notEqual(updated,terms);
+          terms=updated;
+        }
         changed=terms+'\n'+JSON.stringify(signed)+'\n';
       }else if(escort){
         changed=previousCopy;
@@ -112,7 +144,12 @@ All four of us sign for this change. The school keeps the guardian’s name on i
         const r=JSON.parse(line);
         if(r.family_insert){
           inserts.push(r.ticket);
+          if(!pouch)delete r.family_insert.tray;
           if(!proof)delete r.family_insert;
+        }
+        if(r.ticket==='WR-279'){
+          if(!transit)delete r.cash_out.school_receipt.number;
+          if(!pouch)delete r.cash_out.school_receipt;
         }
         if(!frame){
           delete r.finishing;
@@ -135,6 +172,42 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     const loanFile=path.join(task,'private/seed/wardrobe.json');
     const wardrobe=read(loanFile);
     const series=wardrobe.data.register;
+    const workingBand=wardrobe.data.counterfoils.flatMap(o=>o.security??[]).find(s=>s.id==='S38');
+    const vanBook=series.find(t=>t.id===workingBand.wage_slip.receipt);
+    const initial=series.find(t=>t.id===vanBook.records[0].office);
+    const replacement=series.find(t=>t.id===vanBook.records[1].office);
+    if(!transit){
+      // The earlier receipts reported only the sleeve number.
+      delete workingBand.wage_slip;
+      for(const entry of [vanBook,initial,replacement])series.splice(series.indexOf(entry),1);
+    }else if(firstAccepted){
+      // The office could read the first rubbing, so it paid that run.
+      // No sheet was returned and the second trip never happened.
+      workingBand.wage_slip.batch=vanBook.records[0].batch;
+      vanBook.records.pop();
+      series.splice(series.indexOf(replacement),1);
+      const page=initial.records[0];
+      page.action='accepted intact';
+      delete page.received_by;
+      delete page.reason;
+    }else if(earlyReplacement){
+      // Hold the actual handback and both visits fixed. The replacement
+      // is sealed before the later fitting, after the first was returned.
+      const stamp=replacement.records[0];
+      stamp.sealed=stamp.sealed.replace('17:40','17:32');
+    }
+    if(!pouch){
+      const lift=series.find(r=>r.id==='CR6').records;
+      const vi=lift.find(v=>v.passenger==='Vi Reed');
+      const pupil=lift.find(v=>v.passenger==='Ruth Park');
+      assert.deepEqual(vi.guest,['Meadow']);
+      vi.guest.push('Mill');
+      assert.deepEqual(pupil.routes,['Canal','Elm Street','Quarry']);
+      pupil.routes.splice(2,0,'Market');
+      const last=wardrobe.data.counterfoils.flatMap(o=>o.trade_ins??[]).find(t=>t.serial==='K42');
+      assert.equal(last.ride,'Mill');
+      last.ride='Market';
+    }
     if(!proof){
       // The older admission matrix predates the stop and ticket changes.
       const coach=series.find(r=>r.id==='CR6').coaches;
@@ -320,7 +393,8 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
     const booking=store.bookings[0];
-    const paid=lateKey || !originalCopy || variant==='copy-only' ||
+    const paid=transit?(firstAccepted || earlyReplacement || variant!=='reference') : pouch ? !later && !['payday-only','unverified-share'].includes(variant) :
+      lateKey || !originalCopy || variant==='copy-only' ||
       ['hand-sewn','customer-only','possible-loss'].includes(variant) ||
       (limited || earlyPair || originalPair && variant==='reference' && !frame ||
         !collection && frame && (['frame-later','frame-short'].includes(timing) || variant!=='reference')) && reliefInForce && !['keeper-only','payer-only','runner-only','request-only','entry-only','unverified-share'].includes(variant);
@@ -348,7 +422,17 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     }
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
-    if(proof && variant!=='reference'){
+    if(transit && variant!=='reference'){
+      assert.ok(['sleeve-only','van-only'].includes(variant));
+      assert.deepEqual(store.offsets.map(x=>x.serial),['R17','P08','K42']);
+      assert.deepEqual([booking.account,d.collector,closing.held,closing.net],['Workshop','Mika',[20,15,21],148]);
+      assert.deepEqual(['E1','E2','E3','E4'].map(k=>expected[k].points),[0,0,0,12]);
+    }else if(pouch && variant!=='reference'){
+      assert.deepEqual(store.offsets.map(x=>x.serial),paid?['J62','D55','W95']:['R17','P08','K42']);
+      assert.deepEqual([booking.account,d.collector,closing.held,closing.net],paid?
+        ['Workshop','Mika',[20,15,21],148]:['House','Nia',[20,17,21],143]);
+      assert.deepEqual(['E1','E2','E3','E4'].map(k=>expected[k].points),[0,0,0,12]);
+    }else if(proof && variant!=='reference'){
       const useHelper=variant==='display-helper';
       assert.ok(useHelper || variant==='latest-register');
       assert.deepEqual(store.offsets.map(x=>x.serial),useHelper?['J62','P08','B32']:['J62','D55','W95']);
@@ -358,10 +442,15 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     }
     if (variant==='reference') {
       const invalid=!onTime || timing==='one-signature' || timing==='wrong-benefit';
-      const companion=timing==='proof-later-start'?['Ruth Park']:
+      const companion=timing==='pouch-earlier-end'?['Nora Bell']:
+        timing==='pouch-later-start' || timing==='proof-later-start'?['Ruth Park']:
         timing==='proof-earlier-end'?['Nora Bell']:
         proof?['Nora Bell','Ruth Park']:escort?'Ruth Park':null;
-      const [offers,rebates,savings]=timing==='proof-later-start'?[
+      const [offers,rebates,savings]=timing==='pouch-earlier-end'?[
+        ['J62','D55','U83'],[26,39,41],[20,27,29]
+      ]:pouch && !shortened?[
+        ['R17','P08','K42'],[27,26,28],[21,20,22]
+      ]:timing==='pouch-later-start' || timing==='proof-later-start'?[
         ['J62','D55','W95'],[26,39,39],[20,27,27]
       ]:timing==='proof-earlier-end'?[
         ['J62','P08','B32'],[26,26,30],[20,20,24]
@@ -379,12 +468,14 @@ All four of us sign for this change. The school keeps the guardian’s name on i
         assert.deepEqual(expected[key].evidence.settlement.guarantee.accompanied,companion);
       }
       assert.equal(expected.E1.evidence.settlement.guarantee.linked,!invalid);
-      assert.equal(expected.E1.evidence.settlement.guarantee.records.length,invalid?6:2);
+      assert.equal(expected.E1.evidence.settlement.guarantee.records.length,shortened?(timing==='pouch-later-start'?2:4):invalid?6:2);
       assert.equal(expected.E1.evidence.settlement.protect,protectedFunds);
       if(currentRoutes){
         const steps=['E1','E2','E3'].map(k=>expected[k].evidence.settlement);
         assert.deepEqual(steps.map(x=>x.maximum),[3,3,3]);
-        const draw=timing==='proof-later-start'?[2,4,2]:timing==='proof-earlier-end'?[2,4,4]:
+        const draw=timing==='pouch-earlier-end'?[2,4,5]:
+          pouch && !shortened?[3,4,2]:
+          timing==='pouch-later-start' || timing==='proof-later-start'?[2,4,2]:timing==='proof-earlier-end'?[2,4,4]:
           proof?[3,4,4]:escort?[3,3,2]:onTime?[2,4,2]:protectedFunds?[9,4,2]:[null,null,null];
         assert.deepEqual(steps.map(x=>x.minimum),draw);
       } else if(protectedFunds && invalid) assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.minimum),[0,3,5]);
@@ -399,6 +490,7 @@ All four of us sign for this change. The school keeps the guardian’s name on i
       // household expenses separately from that quote.
       const net=family?(pending?136:143):(paid?148:140);
       if(proof)assert.equal(booking.charge+d.charge-savings.reduce((sum,n)=>sum+n,0),
+        pouch?(later || transit && !paid?151:shortened?(timing==='pouch-later-start'?139:137):150):
         timing==='proof-later-start'?140:timing==='proof-earlier-end'?150:149);
       assert.deepEqual([booking.account,booking.charge,d.liaison,closing.held,closing.usable,closing.net],
         [family?'House':'Workshop',expectedHire,'Val',reserves,[42,34,39].map((n,i)=>n-reserves[i]),net]);
@@ -427,7 +519,13 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     if(timing==='collection-current' && variant==='reference' && process.argv[8]){
       fs.writeFileSync(process.argv[8],JSON.stringify(state));
     }
-    return {proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if(timing==='proof-current' && variant==='reference' && process.argv[9]){
+      fs.writeFileSync(process.argv[9],JSON.stringify(state));
+    }
+    if(timing==='pouch-current' && variant==='reference' && process.argv[10]){
+      fs.writeFileSync(process.argv[10],JSON.stringify(state));
+    }
+    return {transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -441,6 +539,18 @@ All four of us sign for this change. The school keeps the guardian’s name on i
 async function main() {
   const runs = [];
   const current=[
+    ...['transit-current','transit-first','transit-earlier'].map(mode=>
+      ['PENDING','SIGNED','reference',mode==='transit-current'?'Nia':'Mika',100,[],true,false,false,true,false,false,mode]),
+    ...['sleeve-only','van-only'].map(variant=>
+      ['PENDING','SIGNED',variant,'Mika',12,[],true,false,false,true,false,false,'transit-current'])
+  ];
+  const transitPrior=[
+    ...['pouch-current','pouch-later-start','pouch-earlier-end','pouch-late-sleeve'].map(mode=>
+      ['PENDING','SIGNED','reference',mode==='pouch-late-sleeve'?'Nia':'Mika',100,[],true,false,false,true,false,false,mode]),
+    ...['payday-only','unverified-share','independent-trays'].map(variant=>
+      ['PENDING','SIGNED',variant,variant==='independent-trays'?'Mika':'Nia',12,[],true,false,false,true,false,false,'pouch-current'])
+  ];
+  const printed=[
     ...['proof-current','proof-later-start','proof-earlier-end'].map(mode=>
       ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
     ...['display-helper','latest-register'].map(variant=>
@@ -491,13 +601,13 @@ async function main() {
     ['PENDING','SIGNED','skip-hire-credit','Mika',70,[],true],
     ['PENDING','SIGNED','no-history','Mika',42,[],true]
   ];
-  const baselines=[evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
-  const matrix=current.concat(process.argv[9]==='all'?evening.concat(framing,earlier):baselines);
-  const selected=!process.argv[9] || process.argv[9]==='all'?matrix:[matrix[Number(process.argv[9])]];
+  const baselines=[transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
+  const matrix=current.concat(process.argv[11]==='all'?transitPrior.concat(printed,evening,framing,earlier):baselines);
+  const selected=!process.argv[11] || process.argv[11]==='all'?matrix:[matrix[Number(process.argv[11])]];
   for (const args of selected) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Hold the school signatures and seats fixed across the forwarding windows. Compare the family insert with the display helper and the latest signed register. Repeat a five-session reference per previous baseline, restoring the prior copy and timetable. Pass all as the last argument to run all 54 older comparisons too.',
+    intervention:'Match the wage counterfoil to its school trips. Replay acceptance on the original run and an earlier replacement, then two partial readings and eight earlier baselines. Supply all as the final argument to replay all 66 historical controls too.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -196,7 +196,32 @@ function armholeTimes(bench,agreement,card,stitched,register,summer,returns) {
   if(!hours.length)throw Error('No authorised acceptance of the pair');
   return [...new Set(hours)];
 }
-function fundingOptions(notes,packet,register,bench,agreement,shared,card,summer,terms) {
+// A receipt number identifies a series of trips, not an individual
+// rubbing. Only the paid batch and signed office originals can fix it.
+function acceptedRubbing(receipt,slip,desk,register,terms,posted){
+  if(!slip || !receipt.number)return slip;
+  if(desk?.receipt!==receipt.number || !terms.includes('the batch paid'))return null;
+  const rows=(id,subject)=>register.find(entry=>entry.id===id &&
+    entry.issuer==='School accounts' && entry.instruction===subject)?.records ?? [];
+  const trips=rows(desk.receipt,slip.book).filter(r=>r.sleeve===receipt.sleeve &&
+    r.signed_by===receipt.checked_by && r.signed_at<=posted);
+  const record=(trip,action)=>rows(trip.office,desk.receipt).find(r=>
+    r.batch===trip.batch && r.sleeve===slip.sleeve && r.action===action &&
+    r.sealed<=trip.signed_at && trip.signed_at<=r.signed_at &&
+    r.signed_at<=posted && r.signed_by===receipt.checked_by);
+  const paid=trips.find(r=>r.batch===desk.batch);
+  const received=paid && record(paid,'accepted intact');
+  if(!received)return null;
+  if(!received.supersedes)return received.sealed===slip.sealed?slip:null;
+  const earlier=trips.find(r=>r.office===received.supersedes);
+  const returned=earlier && record(earlier,'returned to workers');
+  if(!returned || returned.sealed!==slip.sealed || returned.signed_at>=received.sealed ||
+    !slip.signed.every(n=>returned.received_by?.includes(n) &&
+      received.joint_signatures?.includes(n)))return null;
+  return {...slip,sealed:received.sealed};
+}
+
+function fundingOptions(notes,packet,register,bench,agreement,shared,card,summer,terms,desk) {
   const queue=contributors(notes,packet,register);
   const original=queue.map(({from,amount})=>({from,amount}));
   const rows=notes.filter(n=>n.tags.includes('returns'))
@@ -216,10 +241,11 @@ function fundingOptions(notes,packet,register,bench,agreement,shared,card,summer
   // fitting must agree with the same sleeve as the eventual cash-out.
   const receipt=posted.cash_out.school_receipt;
   const slips=bench.split('\n').filter(l=>l.startsWith('{"sleeve":')).map(JSON.parse);
-  const sleeve=receipt?.condition==='intact' && receipt.checked_by==='Emi' &&
+  const originalSlip=receipt?.condition==='intact' && receipt.checked_by==='Emi' &&
     terms.includes('Only stamps already earned') && terms.includes('no substitutions') &&
     slips.find(s=>s.book===book && s.sleeve===receipt.sleeve && s.sealed<=posted.at &&
       [home,substitute].every(n=>s.signed.includes(n)));
+  const sleeve=acceptedRubbing(receipt,originalSlip,desk,register,terms,posted.at);
   const claims=[];
   let stock=[[]];
   for(const row of rows){
@@ -269,7 +295,7 @@ function advances(notes,orders,article,at,advice,register,bench,agreement,shared
     if(d.article!==article) continue;
     const statement=advice.find(line=>line.id===order.clearing_run);
     const creditedCash=credited(orders,statement,d.id,at);
-    const positions=fundingOptions(notes,matches[0],register,bench,agreement,shared,card,summer,terms);
+    const positions=fundingOptions(notes,matches[0],register,bench,agreement,shared,card,summer,terms,d.wage_slip);
     const balances=positions.map(contributions=>{
       let cleared=creditedCash;
       const balance=new Map();

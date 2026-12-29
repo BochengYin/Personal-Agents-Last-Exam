@@ -247,6 +247,41 @@ async function play(session, variant) {
           envelope?.sleeve===proof.sleeve && envelope.book===book &&
           [owner,worker].every(name=>envelope.signed.includes(name)) &&
           envelope.sealed<=deduction.at && rule.includes('no substitutions');
+        let sealedAt=reserved?envelope.sealed:null;
+        if(reserved && proof.number && variant!=='sleeve-only'){
+          const depository=security.wage_slip;
+          assert.equal(depository.receipt,proof.number);
+          const story=await letter('2026-03');
+          assert.ok(story.includes('school') && story.includes('van book') &&
+            rule.includes('signed office copy'));
+          const certified=async number=>(await call('wardrobe','wardrobe.desk.receipt',
+            {source:'school',reference:number})).ledger.record;
+          const dispatches=await certified(proof.number);
+          assert.equal(dispatches.instruction,book);
+          const trips=dispatches.records.filter(t=>t.sleeve===proof.sleeve &&
+            t.signed_by===proof.checked_by && t.signed_at<=deduction.at);
+          const trip=trips.find(t=>t.batch===depository.batch);
+          const office=async t=>{
+            const page=await certified(t.office);
+            assert.equal(page.instruction,proof.number);
+            return page.records.find(r=>r.batch===t.batch && r.sleeve===t.sleeve &&
+              r.signed_by===t.signed_by && r.sealed<=t.signed_at &&
+              r.signed_at>=t.signed_at && r.signed_at<=deduction.at);
+          };
+          if(variant!=='van-only'){
+            const paid=await office(trip);
+            assert.equal(paid.action,'accepted intact');
+            if(paid.supersedes){
+              const prior=await office(trips.find(t=>t.office===paid.supersedes));
+              assert.equal(prior.action,'returned to workers');
+              assert.equal(prior.sealed,envelope.sealed);
+              assert.ok(prior.signed_at<paid.sealed);
+              assert.ok([worker,owner].every(n=>prior.received_by.includes(n) &&
+                paid.joint_signatures.includes(n)));
+            }else assert.equal(paid.sealed,envelope.sealed);
+            sealedAt=paid.sealed;
+          }
+        }
         const completed=(row,visit)=>row.at.slice(0,11)+(row.piecework.work==='bind armhole'?
           visit:row.piecework.work==='replace clasp'?clasp:row.at.slice(11,16));
         const slips=costs.filter(row=>row.cash_out?.book===book && row.at<=deduction.at);
@@ -259,7 +294,7 @@ async function play(session, variant) {
             if(rows[1].at>at || rows[0].piecework.earned+rows[1].piecework.earned!==receipt.dollars)continue;
             if(variant!=='unverified-share' && shared && receipt.for==='glove fitting' && earnedBy(rows[0],armhole)===earnedBy(rows[1],armhole))continue;
             if(receipt===deduction.cash_out && reserved && variant!=='payday-only' &&
-              rows.some(row=>completed(row,armhole)>envelope.sealed.slice(0,16)))continue;
+              rows.some(row=>completed(row,armhole)>sealedAt.slice(0,16)))continue;
             if(i+1<slips.length){
               redeem(i+1,left.filter(r=>!rows.includes(r)),armhole);
             } else {

@@ -20,7 +20,7 @@ async function main(){
   const originalPupil=structuredClone(sampler), originalLast=structuredClone(last);
   const results=[];
   const common=new Map();
-  for(const {pupil,group,answer,counter_checks,scores:cases} of book.timelines){
+  for(const {pupil,group,answer,counter_checks,placements,scores:cases} of book.timelines){
     Object.assign(sampler,originalPupil);
     Object.assign(last,originalLast);
     note.body=originalNote;
@@ -29,6 +29,11 @@ async function main(){
       Object.assign(last,{actual:'observation only',note:'Only the earlier class used the press.'});
       note.body=JSON.stringify({...JSON.parse(note.body),held:[20,15,20],usable:[22,19,19],lots:[1,3,3,0,0,0,0,0,2],net:149});
     }
+    const byVisit=(a,b)=>a.positions[0]-b.positions[0] || a.positions[1]-b.positions[1];
+    const expectedMailings=placements.map(({order,pickup})=>({
+      positions:[order.indexOf(31),order.indexOf(32)-1],
+      matching:[...new Set(pickup.mailing.map(x=>x.maker))].sort()
+    })).sort(byVisit);
     const scores={},prefixes=new Set(),samples=[];
     const expected=new Map(cases.map(row=>[JSON.stringify(row.plan),row]));
     assert.equal(expected.size,216);
@@ -53,6 +58,8 @@ async function main(){
         const prefix=JSON.stringify(plan.slice(0,i));
         const settlement=entry.evidence.settlement;
         assert.deepEqual(settlement.guarantee.accompanied,book.accompanied);
+        const actualMailings=settlement.guarantee.records.map(({positions,matching})=>({positions,matching}));
+        assert.deepEqual(actualMailings.sort(byVisit),expectedMailings);
         const best=settlement.possibilities.filter(x=>
           x.delta===settlement.optimum && x.draw===settlement.minimum && x.coverage===settlement.maximum).map(x=>x.serial).sort();
         const wanted=counter_checks.find(x=>JSON.stringify(x.prefix)===prefix);
@@ -69,7 +76,7 @@ async function main(){
         prefixes.add(prefix);
       }
       if(result.score===100 || a===null && result.score===70 ||
-          ['J62,P08,B32','J62,D55,W95','R17,,K42','J62,D55,B32','R17,P08,K42','R17,D55,B32','N14,P08,K42','N14,M28,U83','R17,,W95','R17,M28,K42',',D55,K42',',P08,U83',
+          ['J62,D55,K42','J62,D55,U83','J62,D55,','R17,D55,','J62,P08,B32','J62,D55,W95','R17,,K42','J62,D55,B32','R17,P08,K42','R17,D55,B32','N14,P08,K42','N14,M28,U83','R17,,W95','R17,M28,K42',',D55,K42',',P08,U83',
            'J62,,U83','N14,,K42','N14,P08,U83',',M28,U83',',,','J62,M28,K42','J62,M28,W95',
            'J62,P08,W95','E12,,U83','J62,M28,U83','R17,P08,W95','H96,Y73,V65','R17,,U83','E12,P08,W95','E12,D55,U83','R17,D55,W95'].includes(plan.join(','))) samples.push(row);
       scores[result.score]=(scores[result.score]??0)+1;

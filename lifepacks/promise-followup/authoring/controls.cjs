@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -100,7 +100,8 @@ async function main() {
   const paperAsset=(s,id)=>Buffer.from(s.apps.files.resources.bundle.blobs[id],'base64').toString();
   const due=(s,at)=>Object.fromEntries(advances(s.apps.notes.initial_data.notes,
     s.apps.wardrobe.initial_data.counterfoils,'Moon Gate / page tunic / working band',t(at),s.apps.wardrobe.initial_data.advice,s.apps.wardrobe.initial_data.register,
-    paperAsset(s,'slip-276'),paperAsset(s,'slip-216'),paperAsset(s,'slip-288'),paperAsset(s,'count-276'),paperAsset(s,'slip-264')));
+    paperAsset(s,'slip-276'),paperAsset(s,'slip-216'),paperAsset(s,'slip-288'),paperAsset(s,'count-276'),paperAsset(s,'slip-264'),
+    Buffer.from(s.apps.notes.resources.bundle.blobs['letter-2026-07'],'base64').toString()));
   const book=(s,id)=>s.apps.wardrobe.initial_data.register.find(r=>r.id===id).records[0];
   const tags=s=>book(s,'FT83').counterfoils;
   const sample=s=>book(s,'CL29');
@@ -160,6 +161,94 @@ async function main() {
     })].join('\n');
     assert.ok(changed);
   };
+  baseline='School van. The sealed rubbing and the pay-day receipt describe the same stamps.';
+  const changeSeal=(s,at)=>card(s,'slip-276','2026-08-11T17:20:00','2026-08-11T'+at+':00');
+  const changePay=(s,patch)=>{
+    const monthly=s.apps.notes.initial_data.notes.find(n=>n.tags.includes('returns') && n.body.includes('WR-279'));
+    const [heading,...rows]=monthly.body.split('\n');
+    monthly.body=[heading,...rows.map(line=>{
+      const item=JSON.parse(line);
+      if(item.ticket==='WR-279')Object.assign(item.cash_out.school_receipt,patch);
+      return JSON.stringify(item);
+    })].join('\n');
+  };
+  assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:21,Jun:5});
+  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:1,Jun:5});
+  assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});
+  for(const [name,stillDue,edit] of [
+    ['earlier van before both appointments',true,s=>changeSeal(s,'16:50')],
+    ['last minute before the later signature',true,s=>changeSeal(s,'17:34')],
+    ['van after both appointments',false,s=>changeSeal(s,'17:40')],
+    ['second visit only, sleeve still intact',true,duty('Paz',{on:'17:20'})],
+    ['second visit only, late van',false,s=>{duty('Paz',{on:'17:20'})(s);changeSeal(s,'17:40');}],
+    ['first visit only, late van',true,s=>{duty('Nia',{on:'16:45'})(s);changeSeal(s,'17:40');}],
+    ['different sleeve on file',false,s=>changePay(s,{sleeve:'Aster 19'})],
+    ['sleeve opened in transit',false,s=>changePay(s,{condition:'open'})],
+    ['sleeve not checked in',false,s=>changePay(s,{checked_by:null})],
+    ['missing bench signature',false,s=>card(s,'slip-276','"signed":["Jun","Val"]','"signed":["Jun"]')],
+    ['no joint glove evidence',false,s=>card(s,'slip-288','one stamp from each of us','our two stamps')],
+    ['rubbing from different book',false,s=>card(s,'slip-276','"book":"North J"','"book":"West K"')]
+  ]){
+    test('van, '+name,stillDue?100:12,[],s=>{
+      edit(s);
+      assert.equal(due(s,'08:39').Val,stillDue?1:0,name);
+    });
+  }
+  baseline='The sealed programme and final guest card were collected together.';
+  const pickupResults=grade(state,copies,rubric).expected;
+  for(const k of ['E1','E2','E3']){
+    const leg=pickupResults[k].evidence.settlement;
+    assert.deepEqual(leg.guarantee.accompanied,['Nora Bell','Ruth Park']);
+    assert.equal(leg.maximum,3);
+    assert.equal(leg.guarantee.records.length,6);
+    const maker=leg.guarantee.records.map(r=>r.matching);
+    assert.ok(maker.every(m=>m.length===1));
+    assert.equal(maker.filter(([name])=>name==='Ruth Park').length,2);
+  }
+  test('tray, proof and traded card selected together',100,[]);
+  const firstBag=['J62','D55','U83'],lastBag=['J62','D55','W95'];
+  const changeSleeve=(s,person,stop)=>{
+    const list=timetable(s).records.find(r=>r.passenger===person).guest;
+    assert.ok(!list.includes(stop));
+    list.push(stop);
+  };
+  const changePress=s=>{
+    const rates=s.apps.wardrobe.initial_data.counterfoils.flatMap(o=>o.trade_ins ?? []);
+    rates.find(o=>o.serial==='K42').ride='Market';
+  };
+  for(const [name,mutation,newPlan,retained] of [
+    ['receipts identify different trays independently',s=>collectionTerms(s,{same_tray:null}),lastBag,37],
+    ['only Fig fits the postmark',s=>collectionTerms(s,{forwarded:{first:'2026-09-02',last:'2026-09-05'}}),firstBag,37],
+    ['only Plum fits the postmark',s=>collectionTerms(s,{forwarded:{first:'2026-09-03',last:'2026-09-06'}}),lastBag,12],
+    ['Jo collected the programme and the card',s=>collectionTerms(s,{same_tray:'Jo'}),lastBag,12],
+    ['Nelly collected the programme and the card',s=>collectionTerms(s,{same_tray:'Nelly'}),lastBag,37],
+    ['post trays interchanged',s=>{
+      editedInsert(s,'WR-295',{tray:'Office'});editedInsert(s,'WR-299',{tray:'North'});
+    },lastBag,12],
+    ['guest card issued to Vi also lists Mill',s=>changeSleeve(s,'Vi Reed','Mill'),['J62','D55','K42'],37],
+    ['guest card issued to Jo also lists Mill',s=>changeSleeve(s,'Jo','Mill'),lastBag,12],
+    ['earlier return of the key',s=>handover(s,'WR-298',{key:'16:25'}),lastBag,12],
+    ['return to Market on the final offer',changePress,['R17','P08','B32'],75]
+  ]){
+    test('tray, '+name+', keep receipts',retained,[],mutation);
+    test('tray, '+name+', update bookings',100,[],s=>{mutation(s);choose(s,newPlan);});
+  }
+  for(const [name,plan,score] of [
+    ['assume all card and printing combinations',lastBag,12],
+    ['assume Fig alone',firstBag,12],
+    ['one guessed guest card',['J62','D55','K42'],12],
+    ['retain the refunds on the last two wrong receipts',['J62','D55',null],37],
+    ['recover after a wrong hire',['J62','M28','W95'],70],
+    ['recover after keeping the first refund',[null,'D55','K42'],70],
+    ['recover without a van exchange',['R17',null,'K42'],67],
+    ['recover after a wrong van exchange',['R17','D55',null],67],
+    ['former timetable and higher family charge',['R17','P08','B32'],75],
+    ['assume Bridge teaches last',['R17','P08','W95'],75]
+  ])test('tray, '+name,score,[],s=>choose(s,plan));
+  state=JSON.parse(fs.readFileSync(noPouchPath));
+  copies=await replay(state);
+  baseline='Forwarded programme. Gran sees the printing and the cards after closing.';
+
   const verified=grade(state,copies,rubric).expected;
   for(const k of ['E1','E2','E3']){
     const leg=verified[k].evidence.settlement;

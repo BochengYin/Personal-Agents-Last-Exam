@@ -293,10 +293,46 @@ def main():
     assert only_first["wharf_times"] == ["17:35"] and not only_first["signer_proved"]
     assert balance(prior) == dict(Val=0,Jun=6,Nelly=0)
     assert balance(payments) == dict(Val=0,Mara=1,Jun=5,Nelly=0)
+    # The fitting histories above form the unconstrained comparison.
+    # Preserve both appointments. A wage rubbing fixes whole stamps
+    # before pay day, independently of who owns the book when posted.
+    receipt = receipts[-1][2]["school_receipt"]
+    [docket] = [json.loads(line) for line in shift.splitlines() if line.startswith('{"sleeve"')]
+    assert receipt == dict(sleeve=docket["sleeve"], condition="intact", checked_by="Emi")
+    assert set(docket["signed"]) == {other, station} and docket["book"] == book_id
+    assert "Only stamps already earned" in protocol and "no substitutions" in protocol
+
+    def sealed_at(cutoff):
+        groups = []
+        for accepted in live["assignments"]:
+            visit = accepted["wharf"]["at"]
+            if visit not in certified["wharf_times"]:
+                continue
+            completed = {k: t[:11] + {"bind armhole": visit, "replace clasp": when}.get(
+                values[k]["work"], t[11:16]) for k, t in times.items()}
+            possible, rejected = [], []
+            for row in accepted["records"]:
+                selected = row["draws"][-1]
+                (possible if max(completed[k] for k in selected) <= cutoff[:16] else rejected).append(row)
+            assert possible
+            groups.append(dict(wharf=visit, assignments=possible, unavailable=[r["draws"] for r in rejected]))
+        balances = [r["due"] for g in groups for r in g["assignments"]]
+        return dict(sealed=cutoff, groups=groups, count=len(balances),
+                    settled=sum(r[signer] == 0 for r in balances),
+                    minimum=min(r[signer] for r in balances))
+
+    matched = sealed_at(docket["sealed"])
+    later = sealed_at(docket["sealed"].replace("17:20", "17:40"))
+    assert [len(g["assignments"]) for g in matched["groups"]] == [6, 2]
+    assert all(r["due"] == {"Val": 1, "Jun": 5, "Nelly": 0}
+               for g in matched["groups"] for r in g["assignments"])
+    assert (matched["count"], matched["settled"], matched["minimum"]) == (8, 0, 1)
+    assert (later["count"], later["settled"], later["minimum"]) == (12, 4, 0)
     print(json.dumps(dict(source=statement["id"], linked=linked, invalid=invalid, certified=mcp["school"],
                           security=target, signer=signer, time=instant, nominal=paid_by,
                           received=credited, book=book_id, relief=start, completed=when,
-                          docket=job, actual=certified, fitting_orders=live, later_arrival=delayed,
+                          docket=job, actual=matched, later_seal=later, sleeve=docket,
+                          schedule_before_wage_receipt=certified, unconstrained_orders=live, later_arrival=delayed,
                           earlier_end=short, only_first=only_first, no_refacing=correct, hanger=clipped,
                           settlement_witness=witness, earlier_pair=earlier, proxy_sample_only=limited,
                           earlier_visit_late_relief=late, earlier_visit_ignoring_shared_receipt=skip,
