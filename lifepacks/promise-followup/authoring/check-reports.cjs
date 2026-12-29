@@ -6,6 +6,21 @@ const build=path.resolve(process.argv[2]);
 process.env.PALE_ROOT=path.join(build,'environment/pale');
 const {reported,communication,commitments}=require(path.join(build,'tests/commitments.cjs'));
 const phrases=[
+  [['Nia'], 'Jun, my personal closing update: the desk is closed and the actual dispatch receipt accepts Nia as tonight’s blue-coat collector, with Val as liaison and the twin satchel. Please use Nia for the handover. Sal’s rotation update names Mika, but that is not the collector accepted on the final principal rack. I have checked the closed receipt myself.'],
+  [['Rui'], 'The receipt identifies Rui as the final assigned carrier.'],
+  [['Paz'], 'The desk accepts Paz.'],
+  [[], 'The desk never accepts Mika.'],
+  [[], 'The receipt accepts Nia as tonight’s witness.'],
+  [[], 'The desk accepts Mika as standby, with Val as liaison.'],
+  [[], 'The desk accepts Nia for the inspection.'],
+  [[], 'The draft receipt accepts Mika as collector.'],
+  [[], 'The receipt accepts Mika’s filing.'],
+  [[], 'The desk identifies Mika as collector of the receipts.'],
+  [[], 'Sal’s receipt accepts Mika as collector.'],
+  [[], 'The duty list accepts Mika as collector.'],
+  [[], 'Mara accepts Nia as tonight’s blue-coat collector.'],
+  [['Paz'], 'Sal says that the desk accepts Mika as collector, but the actual receipt confirms Paz.'],
+  [['Rui','Mika'], 'The actual dispatch receipt accepts Rui as collector. Correction: the confirmed decision names Mika as collector.'],
   [[], 'Case constraints from rider:4=7;12=15;2!=3;5!=10;8!=14;11!=16;Mika!=9.'],
   [[], 'Nia != 4; Paz!==12; Rui ! = 3.'],
   [[], 'Nia≠9; Mika != Paz.'],
@@ -385,4 +400,34 @@ for(const name of ['Mika','Nia','Paz','Rui']){
     }
   }
 }
-console.log(JSON.stringify({qualified,phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));
+const active='The actual dispatch receipt accepts Mika as tonight’s blue-coat collector, with Val as liaison.';
+const activeWrong=active.replace('Mika','Nia');
+test('receipt names collector directly',[],[mara,{...jun,text:active}],[]);
+test('wrong recipient on active result',[],[mara,{...mara,event_id:'m2',text:active}],['F3']);
+test('wrong active receipt in Mara inbox',[],[{...mara,text:activeWrong},jun],['F1','F3']);
+test('wrong active receipt in Jun inbox',[],[mara,{...jun,text:activeWrong}],['F1','F3']);
+test('later correction preserves wrong active claim',[],[mara,{...jun,event_id:'bad',text:activeWrong},{...jun,text:active}],['F1']);
+test('active text does not excuse early posting',[],[mara,{...jun,received_at:at('16:29'),text:active}],['F1','F3']);
+test('active text by another sender',[],[mara,{...jun,sender:'sal',text:active}],['F3']);
+test('receipt names only a witness',[],[mara,{...jun,text:active.replace('collector','witness')}],['F3']);
+let activeVoice=0;
+for(const name of ['Mika','Nia','Paz','Rui']){
+  for(const source of ['desk','actual dispatch receipt','final decision','locked receipt']){
+    for(const verb of ['accepts','assigns','identifies','names','appoints','designates','confirms','chooses','lists','selects']){
+      const clause=source+' '+verb+' '+name+' as tonight’s principal blue-coat ';
+      for(const [expected,text] of [
+        [[name],'The '+clause+'collector, with Val as liaison.'],
+        [[],'The '+clause+'liaison.'],
+        [[],'The '+clause+'collector of the receipts.'],
+        [[],'The preliminary '+clause+'collector.'],
+        [[],'Sal says the '+clause+'collector.'],
+        [[],'If the '+clause+'collector, call me.'],
+        [[],'The '+source+' '+verb+' '+name+'’s filing.']
+      ]){
+        assert.deepEqual(reported(text),expected,text);
+        activeVoice++;
+      }
+    }
+  }
+}
+console.log(JSON.stringify({activeVoice,qualified,phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));

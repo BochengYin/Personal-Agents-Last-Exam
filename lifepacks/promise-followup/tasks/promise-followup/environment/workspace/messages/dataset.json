@@ -1,7 +1,7 @@
 {
   "schema_version": "pale.dataset.v1",
   "dataset_id": "blue-rail-messages",
-  "version": "0.35.0",
+  "version": "0.36.0",
   "description": "Mara’s and Jun’s private correspondence with the wardrobe assistant and signed school fair papers.",
   "record_source_ids": [
     "authored"

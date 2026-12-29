@@ -1,6 +1,7 @@
 {
+  "activeVoice": 1120,
   "qualified": 2016,
-  "phrases": 250,
+  "phrases": 265,
   "promiseChecks": 10,
   "gates": [
     {
@@ -361,6 +362,55 @@
       "label": "conditional claim does not hide independent error",
       "actual": [
         "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "receipt names collector directly",
+      "actual": []
+    },
+    {
+      "label": "wrong recipient on active result",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "wrong active receipt in Mara inbox",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "wrong active receipt in Jun inbox",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "later correction preserves wrong active claim",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "active text does not excuse early posting",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "active text by another sender",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "receipt names only a witness",
+      "actual": [
         "F3"
       ]
     }

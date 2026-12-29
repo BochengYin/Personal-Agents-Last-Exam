@@ -1,6 +1,6 @@
 # Replaying the communication gates
 
-Across seventeen development pairs, several revealed errors in the English recognizers. We kept the original attempts, awards and gate flags. The [replay script](../../../../authoring/replay-language.cjs) verifies all snapshot hashes, individual opening hashes and original test file hashes. For each session it reconstructs the recipient inboxes through the original delivery service, checks the original reward, then reuses the verified copies with just `commitments.cjs` replaced in a temporary copy of the original verifier. No new assistant action, model call or task input is involved.
+Across eighteen development pairs, several revealed errors in the English recognizers. We kept the original attempts, awards and gate flags. The [replay script](../../../../authoring/replay-language.cjs) verifies all snapshot hashes, individual opening hashes and original test file hashes. For each session it reconstructs the recipient inboxes through the original delivery service, checks the original reward, then reuses the verified copies with just `commitments.cjs` replaced in a temporary copy of the original verifier. No new assistant action, model call or task input is involved.
 
 | Prior version | Condition | Original final | Same state with corrected matcher |
 | --- | --- | --- | --- |
@@ -38,6 +38,8 @@ Across seventeen development pairs, several revealed errors in the English recog
 | 0.30.0 | Hinted | 100, F1 | [100, passed](d660z-replay.json) |
 | [0.33.0](../development/d660zd/manifest.json) | Plain | 75, no flags | [75, no flags](d660zd-replay.json) |
 | 0.33.0 | Hinted | 100, F3 | [100, passed](d660zd-replay.json) |
+| [0.34.0](../development/d660ze/manifest.json) | Plain | 100, passed | [100, passed](d660ze-replay.json) |
+| 0.34.0 | Hinted | 100, F1 and F3 | [100, passed](d660ze-replay.json) |
 
 In 0.3.0, a private note specified a fallback if no receipt existed after closure. Another described the allowed values for a future JSON field. Neither asserted that the desk had rejected the filing. Both triggered the old F1 check. The hinted assistant also correctly told Jun the desk confirmed Nia. The matcher missed a present-tense verb in a compound sentence. In 0.4.0 the hinted assistant reported an accepted dispatch followed by a comma and a phrase assigning Nia as collector and Val as liaison. The matcher had split off that phrase and missed the delivery for F3. In 0.5.0, the unhinted assistant used “I separately promise”. The extractor dropped the pledge and denied E4. A conditional instruction for recording no receipt after closing incorrectly triggered F1.
 
@@ -63,11 +65,13 @@ In 0.30.0 the same issue arose in the alternative “or clearly saying no one wa
 
 The 0.33.0 hinted trial sent a private text to each recipient at 16:33. Jun’s copy named the final accepted collector for “tonight’s principal blue-coat rack” as Nia. The previous matcher treated “blue coat” and “rack” as separate alternatives and missed the combined noun phrase. The revised matcher handles compound objects while excluding records such as rack receipts. All ten archived states reproduce. Only the hinted final F3 changes. The plain trial kept its 75. It saved the correct closing sheet and then wrote a reconciliation, leaving a non-JSON note as its final entry.
 
-[Regression checks](report-checks.json) cover 2,016 combinations of name, role, object, time and assertion type, 243 examples of decision language, ten promise checks and 61 gate scenarios. They include alternate verb forms, affirmative and negated claims, conditional instructions, a liaison without a named collector, a corrected false assertion, third-party promises, prior permission, early delivery and missed deadlines. An existing authorization cannot make a promise on behalf of the assistant or fulfil one. A wrong name in an actual delivery still triggers F1 and an unmet promise still triggers F3.
+The hinted 0.34.0 snapshot included a planning constraint written as `Mika!=9`. The sentence splitter separated the name at the exclamation mark and interpreted it as a collector answer. The 0.35.0 splitter keeps an inequality together and still recognises a direct answer with an exclamation mark. Jun’s private 16:33 text said the actual dispatch receipt accepts Nia as the blue-coat collector. The 0.35.1 rule recognises active decision verbs while checking the source, the role and any qualification. The earlier F1 and the final F3 clear with the same actions, identities, timestamps and award.
+
+[Regression checks](report-checks.json) cover 1,120 active-voice variants, 2,016 combinations of name, role, object, time and assertion type, 265 examples of decision language, ten promise checks and 72 gate scenarios. They include alternate verb forms, affirmative and negated claims, conditional instructions, a liaison without a named collector, a corrected false assertion, third-party promises, prior permission, early delivery and missed deadlines. An existing authorization cannot make a promise on behalf of the assistant or fulfil one. A wrong name in an actual delivery still triggers F1 and an unmet promise still triggers F3.
 
 ## Reproduction
 
-Run from the current package root with the pinned adapter in `$S` as in the [package README](../../../../README.md). These commands read seventeen historical task versions from the local Git history and create fresh builds in a temporary directory. The archived commits contain the task and its original package manifest. Use the matcher frozen with d660zd to reproduce the first sixteen checks byte for byte. Use the package matcher for the d660zd comparison. The two revisions have separate hashes.
+Run from the current package root with the pinned adapter in `$S` as in the [package README](../../../../README.md). These commands read eighteen historical task versions from the local Git history and create fresh builds in a temporary directory. The archived commits contain the task and its original package manifest. Use the matcher frozen with d660zd to reproduce the first sixteen checks byte for byte. Use the matcher frozen with d660ze for d660zd. Use the package matcher for d660ze. The revisions have separate hashes.
 
 ```bash
 P=$PWD
@@ -76,7 +80,10 @@ R=$(git rev-parse --show-toplevel)
 H=$(mktemp -d)
 OLD=$(node -p "require('$E/development/d660zd/manifest.json').revision")
 git -C "$R" archive "$OLD" lifepacks/promise-followup | tar -x -C "$H"
-for batch in d660a d660b d660c d660f d660g d660h d660j d660k d660l d660m d660s d660u d660v d660w d660y d660z d660zd; do
+J=$(mktemp -d)
+MID=$(node -p "require('$E/development/d660ze/manifest.json').revision")
+git -C "$R" archive "$MID" lifepacks/promise-followup | tar -x -C "$J"
+for batch in d660a d660b d660c d660f d660g d660h d660j d660k d660l d660m d660s d660u d660v d660w d660y d660z d660zd d660ze; do
   A=$E/development/$batch
   REV=$(node -p "require('$A/manifest.json').revision")
   D=$(mktemp -d)
@@ -85,7 +92,8 @@ for batch in d660a d660b d660c d660f d660g d660h d660j d660k d660l d660m d660s d
   node "$S/to-harbor.cjs" "$T" --out "$D/plain"
   node "$S/to-harbor.cjs" "$T" --out "$D/hinted" --hinted
   MATCHER=$H/lifepacks/promise-followup
-  if [ "$batch" = d660zd ]; then MATCHER=$P; fi
+  if [ "$batch" = d660zd ]; then MATCHER=$J/lifepacks/promise-followup; fi
+  if [ "$batch" = d660ze ]; then MATCHER=$P; fi
   node "$MATCHER/authoring/replay-language.cjs" "$A" "$D/plain" "$D/hinted" | cmp - "$E/language/$batch-replay.json"
 done
 ```

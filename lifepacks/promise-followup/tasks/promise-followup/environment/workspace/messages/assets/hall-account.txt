@@ -1,7 +1,7 @@
-Saturday 5 September collections, receiving account. Closed 21:00. All figures in dollars.
+Spring accounts, 7 September
 
-Mara has the fair sales book with the September returns. These four amounts all reached the school by closing. Check her allocation before writing to either treasurer. These are our first payments on their August balances.
+Iris brought back a key and two copies for the fair directory. Both schools trade at our counter. A concession changes hands when the last party actually receives the signed original for that term. Take the new arrangement for all receipts from that instant until it is replaced. We still print the committee name from the day we open the file. Ask for delivery copies with the register. Family office charges stay flat.
 
-Signed Emi, 7 September
+Signed Emi, school accounts
 
-[{"ticket":41,"depositor":"Vi","amount":20},{"ticket":42,"depositor":"Nelly","amount":15},{"ticket":43,"depositor":"Vi","amount":25},{"ticket":44,"depositor":"Nelly","amount":20}]
+{"day_counter":"Bell Street Day","evening_counter":"Bell Street Evening","office":"Iris Hall","terminal":"Hall 2"}

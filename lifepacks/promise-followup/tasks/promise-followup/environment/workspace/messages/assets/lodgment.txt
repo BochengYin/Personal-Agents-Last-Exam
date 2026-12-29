@@ -1,5 +1,5 @@
-School statement, 9 September. Since Saturday only one further lodgment has been made. Reconciled both sides of the transfer at lunch. No split instruction. All times Sydney.
+9 September. I paid the sewing office its agreed service fee on both counters this morning. The desks sometimes print the agent’s name. The concessions cover all salvage business and the whole partner schedule applies, including the small interests. These are the two partnerships’ distributions for the term ending 30 September.
 
-Signed Emi for school accounts and Vi Reed, 12:15
+Signed Emi and Nelly Shaw
 
-{"ticket":45,"depositor":"Vi","amount":20,"bank_instruction":"11:20","debit_completed":"11:32","school_credit":"11:37","receipt_signed":"12:15"}
+[{"firm":"West Cloth","office":"Terry Moss","profit":{"Loom Works":25,"Evan Bell":75}},{"firm":"East Cloth","office":"Ada Vale","profit":{"Lantern Stitch":40,"Oliver Hill":60}}]

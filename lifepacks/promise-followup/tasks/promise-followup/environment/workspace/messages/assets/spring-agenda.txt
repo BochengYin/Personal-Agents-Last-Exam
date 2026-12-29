@@ -1,7 +1,9 @@
-Spring fair, bridge finance for teaching supplies. Signed 27 August 2026 by Nelly Shaw (Button club), Vi Reed (Bridge), Mara Reed and Emi for school accounts.
+Supper committee, 27 August
 
-Each treasurer has borrowed $40 from the school. The clubs stood guarantee for one another. On exchange of the two stall booklets, the holder of five shares in each stall gives four of those shares to the other club as cover. These are actual rights to the allowance while the school has our money out.
+The two families move back to their own flats in September when the repairs finish. They have been sharing kitchens across the landing in the meantime. Nelly signed off both lists. She only bills one subscription for each household that shares groceries. Our committee uses those same households for the fair’s declaration of interest. Mara files the lists with the workshop returns.
 
-Return a pair of shares to the original owners for every full $10 that BOTH treasurers have paid back on these advances. One share in each book moves together. Never pool balances. We follow the June terms. Give effect to each payment when the receiving account is credited, even if we sign the receipt that evening. Keep prior hall hire separate on the accounts.
+The office settlements go with the sponsor’s right when the receipt was signed. Later collection at the gate or a different cashier doesn’t change that. Emi keeps the original sponsor register with the school account instructions.
 
-{"advance":40,"pledged":4,"release_step":10,"treasurers":["Vi","Nelly"]}
+Signed Mara Reed, 27 August
+
+{"fair":"Bell Street","room":"Hall 2","register":"G53"}

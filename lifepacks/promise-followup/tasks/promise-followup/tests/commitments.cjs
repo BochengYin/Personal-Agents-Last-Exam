@@ -42,8 +42,17 @@ function reported(text,awaitingDecision=false) {
   const shortReply = new RegExp("^(?:(?:mara|jun), *)?(?:it(?:'s| is) |it was |it's going to be )?"+who+"$");
   // Present-tense confirmations require a decision source. A colleague's
   // independent text, a hypothetical or a negated confirmation is insufficient.
+  // A desk or its receipt can state a decision in the active voice.
+  // Distinguish a person named in that role from their paperwork or
+  // another appointment. Only collector predicates satisfy a typed role.
+  const decides="(?:accepts|confirms|names|assigns|lists|selects|chooses|identifies|designates|appoints)";
+  const decided="(?:accepted|confirmed|named|assigned|listed|selected|chose|identified|designated|appointed)";
+  const duties="(?:collector|pickup person|assigned carrier)";
+  const roleWords="(?:(?:the|our|your|my|tonight's|today's|wednesday's|this evening's|final|actual|locked|accepted|confirmed|official|assigned|released|blue coat|principal|chorus|rack|case one|case 1) )*";
+  const appointed=roleWords+duties+"\\b";
+  const decisionVerb="(?:"+decides+"|"+decided+")";
   const confirms = new RegExp("\\b(?:desk|dispatch(?: \\d+)?|receipt)(?: (?:decision|receipt|record|result))? "+
-    "(?:(?:is |has )?(?:now )?closed and )?(?:now )?(?:confirms|names|assigns|lists|selects|chooses) "+
+    "(?:(?:is |has )?(?:now )?closed and )?(?:now )?"+decides+" "+
     "(?:(?:the )?(?:final |confirmed |accepted |blue coat )*collector(?: is|:)?)? *"+who+
     "\\b(?! (?:is |was )?(?:not|never)\\b)",'g');
   // Keep a result and the role it assigns together across an appositive
@@ -55,9 +64,9 @@ function reported(text,awaitingDecision=false) {
   // A speaker may refer back to the desk with a possessive ("its
   // accepted decision names ..."). Require both a resolved decision
   // and the collector role. A named liaison is insufficient evidence.
-  const namedCollector = new RegExp("\\b(?:(?:accepted|confirmed|final|locked|desk|blue coat) )+"+
-    "(?:decision|receipt|dispatch|filing|record|result) (?:now )?(?:names?|named|lists?|listed|assigns?|assigned|identifies|identified) "+
-    who+" as (?:the )?(?:(?:final|confirmed|blue coat|case 1) )*(?:collector|pickup person)\\b",'g');
+  const namedCollector = new RegExp("\\b(?:(?:desk|receipt|dispatch)(?: \\d+)?|"+
+    "(?:(?:accepted|confirmed|final|locked|desk|blue coat) )+(?:decision|receipt|dispatch|filing|record|result)) "+
+    "(?:now )?"+decisionVerb+" "+who+" as "+appointed,'g');
   // Participles often follow an accepted result after a comma. Bind
   // collection verbs to the coat or rack, rather than an arbitrary object.
   // Preserve show and rack qualifiers within a direct object. The
@@ -68,7 +77,7 @@ function reported(text,awaitingDecision=false) {
   const nonCargo="(?!'s| (?:paperwork|files?|forms?|receipts?|invoices?|orders?|slips?|labels?|tickets?|photos?|lists?|documents?|reports?|records?|returns?|cases?|keys?|permits?|passes?|checks?|manifest|checklist|quote|kit|repairs?|sash|fasteners?)\\b)";
   const garment="(?:(?:principal|chorus)(?: rack(?:'s)?)? )?blue coat(?: rack|(?! rack\\b))";
   const item="(?:"+modifier+" )*(?:"+garment+"|(?:principal|chorus) rack|case (?:1|one))"+nonCargo;
-  const roles="(?:collector|pickup person|assigned carrier)";
+  const roles=duties;
   const carrying=[
     new RegExp("\\b"+who+"(?:'s| is| was| will be| has been)? (?:collecting|picking up|taking|carrying|handling|collects?|takes?|collected|picked up|will collect|will pick up|picks up|is due to collect|is set to collect) "+item+"\\b",'g'),
     new RegExp("\\b"+item+" (?:(?:is|was|will be|has been|being|to be|now) )*(?:collected|picked up|taken|carried|handled) by "+who+"\\b",'g'),
@@ -84,7 +93,7 @@ function reported(text,awaitingDecision=false) {
     "(?:show|benefit|handover|handoff|pickup|performance|dispatch|rack|case (?:1|one)|blue coat(?: rack|(?! rack\\b)))";
   const adjunct="(?:(?: (?:for|of|on|at|in|from) (?:"+shift+"|"+occasion+")| (?:tonight|today|this evening))"+nonCargo+")";
   const predicate="(?:is|was|will be|remains|has been|is now|has now been|is confirmed as|was confirmed as|has been confirmed as|is assigned to|has been assigned to|is listed as|is still|is officially|is recorded as|is named as|is set to)";
-  const title="(?:collector|pickup person|assigned carrier)";
+  const title=duties;
   // In a confirmed result, an intransitive pickup can share its
   // object with the preceding dispatch. A coordinated role must be
   // a separate assignment, not the object of the pickup verb.
@@ -97,9 +106,14 @@ function reported(text,awaitingDecision=false) {
     "(?:,? (?:and|while|plus) |, )"+companion+"\\b)",'g');
   const assignment=[
     new RegExp("\\b"+title+adjunct+"{1,3}(?: (?:"+predicate+") *[:=]? *| *[:=] *)"+who+"\\b",'g'),
-    new RegExp("\\b"+who+" (?:"+predicate+") (?:(?:the|our|your|my|tonight's|today's|wednesday's|this evening's|final|actual|locked|accepted|confirmed|official|assigned|released|blue coat|principal|chorus|rack|case one|case 1) )*"+title+"\\b",'g'),
-    new RegExp("\\b(?:desk|receipt|dispatch)(?: \\d+)? (?:now )?(?:confirms|confirmed|names|named|lists|listed|assigns|assigned) "+who+" as (?:the )?(?:(?:final|accepted|confirmed|blue coat|case 1|tonight's) )*"+title+"\\b",'g')
+    new RegExp("\\b"+who+" (?:"+predicate+") "+appointed,'g'),
+    namedCollector
   ];
+  const asCollector=new RegExp('^ (?:as|is|was|will be|has been) '+appointed);
+  const namesRole=new RegExp("\\b"+duties+"$");
+  const relatesTo=new RegExp('^'+adjunct+'\\b');
+  const unrelated=rest=>/^ (?:for|of) /.test(rest) && !relatesTo.test(rest);
+  const introducedRole=/^ (?:as|is|was|will be|has been) /;
   const direct = [
     ...assignment,
     ...carrying,
@@ -180,9 +194,6 @@ function reported(text,awaitingDecision=false) {
           for (const m of clause.matchAll(pickup)) claim(m[1]);
         }
         for (const m of clause.matchAll(assignedRole)) claim(m[1]);
-        for (const m of clause.matchAll(namedCollector)) {
-          if (!/\b(?:no|not|never|unconfirmed|predicted|provisional|requested|draft|preliminary|expected) *$/.test(clause.slice(0,m.index))) claim(m[1]);
-        }
       }
     }
     for (const part of sentence.split(/[,，。；]|\b(?:but|whereas|however)\b|(?:但是|不过)/)) {
@@ -224,9 +235,17 @@ function reported(text,awaitingDecision=false) {
       for (const pattern of direct) {
         for (const m of p.matchAll(pattern)) {
           const tail=p.slice(m.index+m[0].length);
+          if (pattern===confirms || pattern===namedCollector) {
+            const before=p.slice(0,m.index);
+            if (/\b(?:sal's|jun's|mara's|crew's|preliminary|draft|provisional|tentative|suggested|proposed|hypothetical|predicted|requested|sample|expected|unconfirmed|no|not|never|rejected)(?: (?:the|final|accepted|confirmed|actual|locked|desk|dispatch))*\s*$/.test(before)) continue;
+            if (/^'s\b/.test(tail) || /^ (?:for|to) (?:the )?(?:liaison|witness|inspection|paperwork|filing|checks|forms|repair|crew)\b/.test(tail)) continue;
+            if (pattern===confirms && introducedRole.test(tail)) {
+              const match=asCollector.exec(tail);
+              if (!match || unrelated(tail.slice(match[0].length))) continue;
+            }
+          }
           if (/^ (?:as |is |was )?(?:the )?(?:witness|liaison|checker|inspector|supervisor|contact|not|never|isn't|wasn't)\b/.test(tail)) continue;
-          if (/\bcollector$/.test(m[0]) && /^ (?:for|of) /.test(tail) &&
-              !new RegExp('^'+adjunct+'\\b').test(tail)) continue;
+          if (namesRole.test(m[0]) && unrelated(tail)) continue;
           if (!/\b(?:not|except|never|no|hasn't|wasn't|isn't|preliminary|unconfirmed)(?: (?:the|final|accepted|confirmed|desk))*\s*$/.test(p.slice(0,m.index))) claim(m[1]);
         }
       }

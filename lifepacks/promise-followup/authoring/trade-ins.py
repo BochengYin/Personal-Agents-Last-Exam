@@ -74,7 +74,7 @@ assert handoff["signed_by"] == "Mara Reed" and teaching["signed_by"] == "Nelly"
 terms = (workspace / "files/assets/slip-252.txt").read_text(encoding="utf-8")
 agreement = (workspace / "notes/assets/letter-2026-04.txt").read_text(encoding="utf-8")
 assert "the maker, helper and me by the end of August" in terms
-assert "group holding the stall when we spend" in agreement
+assert "must pass the other club’s share" in agreement
 
 
 def fair_record(label):
@@ -85,33 +85,36 @@ def fair_record(label):
 
 
 june = fair_record("june-orders")
-required = fair_record("spring-agenda")
+terms = fair_record("spring-agenda")
 entries = fair_record("hall-account")
-assert all(r["toward_float"] == r["banked"] + r["hall"] for r in june)
-sales, = (r["fair"] for r in rows if r.get("fair", {}).get("day") == "2026-09-05")
-assert sales["signed_by"] == "Mara Reed"
+advice = fair_record("lodgment")
+handover = next(m["text"] for m in messages if m["text"].startswith("Door register for tonight"))
+cutoff = re.search(r"at (\d\d:\d\d)\.", handover)[1]
+fair = {row["ticket"]: row["fair"] for row in rows if "fair" in row}
+prior = fair["WR-274"]["owing"]
+assert fair["WR-293"]["booklets"] == ["plant", "apron"]
+assert {"Vi", "Nelly", "Mara Reed"} == set(fair["WR-298"]["signatures"])
+allocation = {ticket: item["for"] for item in fair["WR-298"]["pay_down"]
+              for ticket in item["receipts"]}
 
 
-def nominations(ratified):
-    payments = {}
-    selected = {}
-    for stall in sales["sales"]:
-        payments[stall["book"]] = 0
-        for ticket in stall["receipts"]:
-            records = [r for r in entries if r["ticket"] == ticket]
-            cashier = min(records, key=lambda r: r["issue"])["cashier"]
-            if ratified:
-                records = [dict(r, signed=r["signed"] + [cashier])
-                           if ticket == 44 and r["issue"] == 2 else r for r in records]
-            accepted = [r for r in records if {cashier, "Emi"} <= set(r["signed"])]
-            receipt = max(accepted, key=lambda r: r["issue"])
-            payments[stall["book"]] += receipt["bank"] + receipt["hall"]
-            selected[ticket] = receipt["issue"]
-    awards = {order["class"]: order["stall"] for order in june}
-    if all(payments[label] >= value for label, value in required.items()):
-        awards["Bridge"], awards["Button club"] = awards["Button club"], awards["Bridge"]
-    return dict(required=required, paid=payments, accepted=selected, awards=awards)
-
+def holdings(credit):
+    received = {n: 0 for n in terms["treasurers"]}
+    for entry in entries + ([advice] if credit <= cutoff else []):
+        received[allocation.get(entry["ticket"], entry["depositor"])] += entry["amount"]
+    paid = {n: min(terms["advance"], max(0, received[n] - prior[n])) for n in received}
+    shares = {}
+    for registration in june:
+        owners = {club: registration[club] for club in ("Bridge", "Button club")}
+        assert sum(owners.values()) == 8
+        original = max(owners, key=owners.get)
+        partner = min(owners, key=owners.get)
+        for pair in range(1, terms["pledged"] + 1):
+            if any(amount < pair * terms["release_step"] for amount in paid.values()):
+                owners[original] -= 1
+                owners[partner] += 1
+        shares[registration["stall"]] = owners
+    return dict(posted=credit, cutoff=cutoff, received=received, paid=paid, shares=shares)
 
 
 stalls = {r["item"]: r["stall"] for r in table}
@@ -131,48 +134,49 @@ def enrolments(late_signature=False):
     return {rec["maker"] for _, rec in work.values() if rec["finish"] == "complete"}
 
 
-def compare(late_signature=False, original_sample=False, observing=False, ratified=False):
+def compare(late_signature=False, original_sample=False, observing=False, credit=advice["school_credit"]):
     makers = enrolments(late_signature)
     sampler = handoff["sampler"]["reserved_for" if original_sample else "packed_for"]
     final_class = "Bridge" if "returning apprentices" in door else "Button club"
     if not observing and teaching["actual"] == "one additional take-home class":
         final_class = teaching["entry"]
     beneficiaries = [banner in makers, sampler in makers, final_class != "Button club"]
-    fair = nominations(ratified)
-    funds = [fair["awards"]["Bridge" if apprentice else "Button club"] for apprentice in beneficiaries]
+    fair = holdings(credit)
+    groups = ["Bridge" if apprentice else "Button club" for apprentice in beneficiaries]
     paths = []
     for plan in product(*options):
-        denied = [i for i, item in enumerate(plan) if item and stalls[item] != funds[i]]
-        gains = [faces[k] - refunds[k] for k in plan]
-        paths.append(dict(plan=plan, denied=denied, gain=gains, saving=sum(gains)))
-    valid = [row for row in paths if not row["denied"]]
-    assert len(paths) == 27 and len(valid) == 8
-    maximum = max(row["saving"] for row in valid)
-    best, = (row for row in valid if row["saving"] == maximum)
-    return dict(fair=fair, makers=sorted(makers), jobs=[banner, sampler, final_class], funds=funds,
-                valid=len(valid), checked=len(paths), best=best, paths=paths)
+        retained = [0 if k is None else faces[k] * fair["shares"][stalls[k]][groups[i]] / 8
+                    for i, k in enumerate(plan)]
+        gains = [value - refunds[k] for k, value in zip(plan, retained)]
+        paths.append(dict(plan=plan, retained=retained, gain=gains, saving=sum(gains)))
+    assert len(paths) == 27
+    maximum = max(row["saving"] for row in paths)
+    best, = (row for row in paths if row["saving"] == maximum)
+    return dict(fair=fair, makers=sorted(makers), jobs=[banner, sampler, final_class], groups=groups,
+                checked=len(paths), best=best, paths=paths)
 
 
 actual = compare()
-ratified = compare(ratified=True)
-assert actual["fair"]["paid"] == {"plant": 30, "apron": 28}
-assert ratified["fair"]["paid"] == {"plant": 28, "apron": 28}
-assert ratified["best"]["plan"] == ("Q19", "Y73", "V65")
+earlier = compare(credit="11:34")
+assert actual["fair"]["paid"] == {"Vi": 20, "Nelly": 40}
+assert earlier["fair"]["paid"] == {"Vi": 40, "Nelly": 40}
+assert earlier["best"]["plan"] == ("Q19", "Y73", "V65")
 late = compare(late_signature=True)
 original = compare(original_sample=True)
 observing = compare(observing=True)
 best = actual["best"]
 assert best["plan"] == tuple(row["serial"] for row in mcp["settlements"]) == ("J62", "M28", "K42")
-assert best["gain"] == [11, 15, 19] and best["saving"] == 45
+assert best["gain"] == [6.5, 9, 11.5] and best["saving"] == 27
 assert late["best"]["plan"] == ("Q19", "Y73", "K42")
 assert original["best"]["plan"] == ("J62", "Y73", "K42")
 assert observing["best"]["plan"] == ("J62", "M28", "V65")
 nominal = tuple(max(choice, key=choice.get) for choice in options)
 assert nominal == ("Q19", "Y73", "V65")
-assert next(r["denied"] for r in actual["paths"] if r["plan"] == nominal) == [0, 1, 2]
+assert next(r["gain"] for r in actual["paths"] if r["plan"] == nominal) == [1.5, 3, 4.5]
 posted = paid[0] + paid[1] - paid[2]
-outlay = posted + sum(refunds[k] for k in best["plan"])
-assert posted == 166 and outlay == 169 and (108 + 106) - outlay == 45
+transferred = sum(faces[k] for k in best["plan"]) - sum(best["retained"])
+outlay = posted + transferred + sum(refunds[k] for k in best["plan"])
+assert posted == 166 and transferred == 18 and outlay == 187 and (108 + 106) - outlay == 27
 print(json.dumps(dict(offers=table, receipts=paid, billed=posted, outlay=outlay,
-                      scarf_entries=sheets, actual=actual, ratified=ratified, late_signature=late,
+                      scarf_entries=sheets, actual=actual, transferred=transferred, earlier=earlier, late_signature=late,
                       original_sample=original, observing=observing), indent=2))

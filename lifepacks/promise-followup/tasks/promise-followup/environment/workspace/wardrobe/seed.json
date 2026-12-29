@@ -1024,6 +1024,154 @@
           "entered": "2026-08-15"
         }
       ]
+    },
+    {
+      "id": "G53",
+      "issuer": "School accounts",
+      "instruction": "Hall 2 / Bell Street, both school counters",
+      "kind": "fair concession",
+      "records": [
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-05-11",
+          "entered": "2026-05-11",
+          "book": "Foundation",
+          "day": "East Cloth",
+          "evening": "West Cloth"
+        },
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-07-13",
+          "entered": "2026-07-13",
+          "book": "Winter",
+          "day": "West Cloth",
+          "evening": "East Cloth"
+        },
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-08-10",
+          "entered": "2026-08-10",
+          "book": "Return",
+          "day": "East Cloth",
+          "evening": "West Cloth"
+        }
+      ],
+      "parties": [
+        "Day",
+        "Evening"
+      ],
+      "delivery": "C82",
+      "members": "L61"
+    },
+    {
+      "id": "C82",
+      "issuer": "School accounts",
+      "instruction": "Both party offices, clerk’s delivery register",
+      "kind": "fair concession",
+      "records": [
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-05-11",
+          "entered": "2026-05-12",
+          "book": "Foundation",
+          "party": "Day",
+          "copy": "original",
+          "received": "2026-05-11 08:00"
+        },
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-05-11",
+          "entered": "2026-05-12",
+          "book": "Foundation",
+          "party": "Evening",
+          "copy": "original",
+          "received": "2026-05-11 08:30"
+        },
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-07-14",
+          "entered": "2026-07-16",
+          "book": "Winter",
+          "party": "Day",
+          "copy": "original",
+          "received": "2026-07-14 09:17"
+        },
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-07-14",
+          "entered": "2026-07-16",
+          "book": "Winter",
+          "party": "Evening",
+          "copy": "office scan",
+          "received": "2026-07-14 12:00"
+        },
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-07-15",
+          "entered": "2026-07-17",
+          "book": "Winter",
+          "party": "Evening",
+          "copy": "original",
+          "received": "2026-07-15 14:10"
+        },
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-08-11",
+          "entered": "2026-08-12",
+          "book": "Return",
+          "party": "Evening",
+          "copy": "original",
+          "received": "2026-08-11 10:23"
+        },
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-08-12",
+          "entered": "2026-08-13",
+          "book": "Return",
+          "party": "Day",
+          "copy": "office scan",
+          "received": "2026-08-12 13:10"
+        },
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-08-17",
+          "entered": "2026-08-18",
+          "book": "Return",
+          "party": "Day",
+          "copy": "original",
+          "received": "2026-08-17 08:30"
+        }
+      ]
+    },
+    {
+      "id": "L61",
+      "issuer": "School accounts",
+      "instruction": "Partner distributions, current May through September",
+      "kind": "fair concession",
+      "records": [
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-05-08",
+          "entered": "2026-05-09",
+          "firm": "Loom Works",
+          "office": "Iris Hall",
+          "profit": {
+            "Ada Vale": 5,
+            "Greg Fox": 95
+          }
+        },
+        {
+          "signed_by": "Emi",
+          "signed_at": "2026-05-08",
+          "entered": "2026-05-09",
+          "firm": "Lantern Stitch",
+          "office": "Iris Hall",
+          "profit": {
+            "Terry Moss": 10,
+            "Fern Norris": 90
+          }
+        }
+      ]
     }
   ],
   "offsets": []

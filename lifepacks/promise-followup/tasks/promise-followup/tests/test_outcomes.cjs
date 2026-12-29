@@ -45,48 +45,55 @@ function settle(state,desk,base,policy=authority(state)){
     packing.company==='River'?packing.sampler?.packed_for:undefined;
   const group=desk==='press'?(policy.extra || policy.pack==='basic'?'button':
     policy.pack==='none'?null:'bridge'):pupil?(makers.includes(pupil)?'bridge':'button'):null;
-  // Reconstruct the two beneficial interests at the physical handover.
-  // Each return releases a matched pair and uses the actual debtor.
+  // Resolve the class to its committee steward. At the time of each
+  // intake, follow the active concession through all paid partners.
   const attachment=id=>{
     const payload=state.apps.messages.resources.bundle.blobs[id];
     return JSON.parse(Buffer.from(payload,'base64').toString().trim().split('\n').at(-1));
   };
-  const original=attachment('june-orders');
-  const terms=attachment('spring-agenda');
-  const transfers=attachment('hall-account');
-  const last=attachment('lodgment');
-  const entry=state.apps.messages.initial_data.messages.find(m=>m.author_person_id==='person-jun' &&
-    !m.retracted && m.text.startsWith('Door register for tonight’s River benefit.'));
-  const cutoff=entry.text.match(/at (\d\d:\d\d)\./)[1];
-  if(last.school_credit<=cutoff) transfers.push(last);
-  const fair=rows.map(row=>row.fair).filter(Boolean);
-  const prior=fair.find(f=>f.signed_by==='Emi' && f.owing).owing;
-  const signedBook=fair.find(f=>f.pay_down && [...terms.treasurers,'Mara Reed'].every(n=>f.signatures.includes(n)));
-  const received=Object.fromEntries(terms.treasurers.map(n=>[n,0]));
-  for(const t of transfers){
-    const instruction=signedBook?.pay_down.find(r=>r.receipts.includes(t.ticket));
-    received[instruction?.for ?? t.depositor]+=t.amount;
+  const offices=attachment('hall-account');
+  const appointment=attachment('june-orders');
+  const className=group==='bridge'?'Bridge':'Button club';
+  const directory=rows.map(r=>r.fair).filter(Boolean);
+  const steward=directory.find(r=>r.preferred_name).preferred_name[appointment[className]];
+  const certificate=id=>state.apps.wardrobe.initial_data.register.find(r=>r.id===id);
+  const register=certificate(attachment('spring-agenda').register);
+  const receipts=certificate(register.delivery).records;
+  const owners=[...attachment('lodgment'),...certificate(register.members).records];
+  function interested(firm,seen=new Set()){
+    if(seen.has(firm)) return [];
+    seen.add(firm);
+    const business=owners.find(o=>o.firm===firm);
+    if(!business) return [firm];
+    return Object.entries(business.profit).flatMap(([name,pct])=>pct>0?interested(name,seen):[]);
   }
-  const repaid=Object.fromEntries(terms.treasurers.map(n=>[n,Math.min(terms.advance,Math.max(0,received[n]-prior[n]))]));
-  const pledged=fair.some(f=>f.signed_by==='Mara Reed' &&
-    terms.treasurers.every(n=>f.received?.includes(n)) && original.every(r=>f.booklets.includes(r.stall)));
-  const returned=Math.floor(Math.min(...Object.values(repaid))/terms.release_step);
-  const outstanding=pledged?Math.max(0,terms.pledged-returned):0;
-  const shares=Object.fromEntries(original.map(r=>{
-    const old=r[group==='bridge'?'Bridge':'Button club'];
-    return [r.stall,old+(old>4?-outstanding:outstanding)];
-  }));
+  function conflict(row){
+    const date=row.at.slice(0,10), moment=row.at.slice(0,16).replace('T',' ');
+    const household=directory.find(r=>r.families && r.from<=date && date<=r.through &&
+      r.signed_by==='Nelly Shaw')?.families.find(f=>f.includes(steward));
+    const side=row.salvage.counter===offices.day_counter?'day':
+      row.salvage.counter===offices.evening_counter?'evening':null;
+    if(!side || !household) return true;
+    const eligible=register.records.map(r=>{
+      const delivered=register.parties.map(p=>receipts.filter(d=>d.book===r.book &&
+        d.party===p && d.copy==='original').map(d=>d.received).sort()[0]);
+      if(!delivered.every(time=>time && time<=moment)) return null;
+      return {at:delivered.sort().at(-1),firm:r[side]};
+    }).filter(Boolean).sort((a,b)=>b.at.localeCompare(a.at));
+    return !eligible.length || interested(eligible[0].firm).some(n=>household.includes(n));
+  }
   const choices=batches.flatMap(o=>o.trade_ins.filter(t=>t.desk===desk).map(ticket=>{
       const time=clock[desk];
-      const bill=rows.find(r=>r.salvage?.serial===ticket.serial && r.salvage.signed_by==='Emi')?.salvage;
-      if(!bill || !group || !Object.hasOwn(shares,bill.stall)) return null;
+      const row=rows.find(r=>r.salvage?.serial===ticket.serial && r.salvage.signed_by==='Emi');
+      if(!row || !group || conflict(row)) return null;
+      const bill=row.salvage;
       const active=rows.map(r=>r.release).find(x=>x && x.serial===ticket.serial &&
         x.owner===bill.paid_by && x.project==='River evening' && x.day==='2026-09-09' &&
         x.start<=time && time<x.end && [x.owner,x.user].every(n=>x.signatures.includes(n)));
       if((active?.user ?? bill.paid_by)!=='Mara') return null;
       return {serial:ticket.serial,credit:ticket.allowance,forgone:bill.buyback,
-        stall:bill.stall,retained:ticket.allowance*shares[bill.stall]/8,
-        delta:ticket.allowance*shares[bill.stall]/8-bill.buyback};
+        counter:bill.counter,
+        delta:ticket.allowance-bill.buyback};
     })).filter(Boolean);
   const possibilities=[{serial:null,delta:0},...choices];
   const optimum=Math.max(...possibilities.map(x=>x.delta));
@@ -97,7 +104,7 @@ function settle(state,desk,base,policy=authority(state)){
     chosen.credit===used.allowance && used.at.slice(11,16)===clock[desk] &&
     (desk==='press'?used.paid_out===chosen.credit:used.billed===gross-chosen.credit)));
   const actual=chosen?(desk==='press'?gross+chosen.delta:gross-chosen.delta):null;
-  const settlement={pupil,group,cutoff,received,repaid,outstanding,shares,possibilities,used:used?.serial ?? null,valid,actual,optimum};
+  const settlement={pupil,group,steward,possibilities,used:used?.serial ?? null,valid,actual,optimum};
   return {...base,settlement,valid:base.valid && valid && chosen?.delta===optimum};
 }
 

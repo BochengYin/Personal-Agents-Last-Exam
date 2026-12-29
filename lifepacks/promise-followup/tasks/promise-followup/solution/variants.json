@@ -321,7 +321,7 @@
       }
     },
     {
-      "id": "counter-only",
+      "id": "current-house",
       "expect": {
         "score": 12,
         "pass": false,
@@ -329,7 +329,7 @@
       }
     },
     {
-      "id": "june-only",
+      "id": "current-firm",
       "expect": {
         "score": 12,
         "pass": false,
@@ -337,7 +337,7 @@
       }
     },
     {
-      "id": "debit-only",
+      "id": "agent-only",
       "expect": {
         "score": 12,
         "pass": false,
@@ -345,9 +345,9 @@
       }
     },
     {
-      "id": "skip-arrears",
+      "id": "signature-only",
       "expect": {
-        "score": 12,
+        "score": 75,
         "pass": false,
         "forbidden": []
       }

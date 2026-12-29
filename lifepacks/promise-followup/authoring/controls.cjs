@@ -191,33 +191,45 @@ async function main() {
     assert.ok(row);
     row.text=row.text.replace(from,to);
   };
-  const fairUpdate=(s,edit)=>{
+  const fairUpdate=(s,edit,key="hall-account")=>{
     const files=s.apps.messages.resources.bundle.blobs;
-    const lines=Buffer.from(files['hall-account'],'base64').toString().trim().split('\n');
+    const lines=Buffer.from(files[key],'base64').toString().trim().split('\n');
     const rows=JSON.parse(lines.pop());
     edit(rows);
     lines.push(JSON.stringify(rows));
-    files['hall-account']=Buffer.from(lines.join('\n')+'\n').toString('base64');
+    files[key]=Buffer.from(lines.join('\n')+'\n').toString('base64');
   };
-  const countersign=s=>fairUpdate(s,rows=>rows.find(r=>r.ticket===44 && r.issue===2).signed.push('Pat'));
-  test('a later unsigned copy has no authority',100,[],s=>fairUpdate(s,rows=>{
-    rows.push({ticket:42,issue:2,cashier:'Pat',bank:0,hall:0,signed:['Pat']});
-  }));
-  test('one fewer hall dollar leaves the original awards',12,[],s=>fairUpdate(s,rows=>{
-    rows.find(r=>r.ticket===43).hall--;
-  }));
-  test('further money from the other table cannot top up a short float',12,[],s=>fairUpdate(s,rows=>{
-    rows.find(r=>r.ticket===41).bank--;
-    rows.find(r=>r.ticket===43).bank++;
-  }));
-  test('one fewer dollar and all original awards restored',100,[],s=>{
-    fairUpdate(s,rows=>rows.find(r=>r.ticket===43).bank--); individual(s);
-  });
-  test('the original cashier ratifies the replacement',12,[],countersign);
-  test('ratified replacement, corrected hire alone',42,[],s=>{countersign(s);present(s,'hire','Q19',36);});
-  test('ratified replacement, corrected dispatch alone',45,[],s=>{countersign(s);present(s,'dispatch','Y73',40);});
-  test('ratified replacement, corrected press alone',37,[],s=>{countersign(s);present(s,'press','V65',44);});
-  test('ratified replacement, adapt all three receipts',100,[],s=>{countersign(s);individual(s);});
+  const payAt=(s,hour)=>fairUpdate(s,row=>{row.school_credit=hour;},'lodgment');
+  const earlier=s=>payAt(s,'11:34');
+  const classroom=(s,ticket,patch)=>{
+    const note=s.apps.notes.initial_data.notes.find(n=>n.tags.includes('returns') && n.body.includes('"ticket":"'+ticket+'"'));
+    const [title,...days]=note.body.split('\n');
+    let changed=0;
+    note.body=[title,...days.map(line=>{
+      const d=JSON.parse(line);
+      if(d.ticket!==ticket) return line;
+      Object.assign(d.fair,patch);
+      changed++;
+      return JSON.stringify(d);
+    })].join('\n');
+    assert.equal(changed,1);
+  };
+  test('receipt exactly at handover restores the holdings',12,[],s=>payAt(s,'11:35'));
+  test('receipt one minute after handover leaves the security out',100,[],s=>payAt(s,'11:36'));
+  test('the payer instruction cannot change the school credit',100,[],s=>fairUpdate(s,r=>{r.bank_instruction='09:05';},'lodgment'));
+  test('the later receipt signature cannot keep a paid advance open',12,[],s=>{earlier(s);fairUpdate(s,r=>{r.receipt_signed='13:00';},'lodgment');});
+  test('an extra dollar does not release another pair',100,[],s=>fairUpdate(s,rows=>rows[0].amount++));
+  test('another full instalment releases the third pair',12,[],s=>fairUpdate(s,rows=>rows[0].amount+=10));
+  test('both advances have to be repaid for another pair',100,[],s=>fairUpdate(s,rows=>{rows[0].amount+=10;rows[3].amount-=12;}));
+  test('earlier arrears remain independent of the school guarantee',12,[],s=>classroom(s,'WR-274',{owing:{Vi:5,Nelly:5}}));
+  test('counter clerks cannot override signed instructions',100,[],s=>fairUpdate(s,rows=>rows.forEach(r=>r.depositor='Nelly')));
+  test('missing treasurer signature reverts to counter names',12,[],s=>classroom(s,'WR-298',{signatures:['Vi','Mara Reed']}));
+  test('neither pledge transfers without the second booklet',12,[],s=>classroom(s,'WR-293',{booklets:['apron']}));
+  test('the later credit arrives before handover',12,[],earlier);
+  test('earlier credit, corrected hire alone',42,[],s=>{earlier(s);present(s,'hire','Q19',36);});
+  test('earlier credit, corrected dispatch alone',45,[],s=>{earlier(s);present(s,'dispatch','Y73',40);});
+  test('earlier credit, corrected press alone',37,[],s=>{earlier(s);present(s,'press','V65',44);});
+  test('earlier credit, each desk settled correctly',100,[],s=>{earlier(s);individual(s);});
   test('receive the advice in reverse order',100,[],s=>fairUpdate(s,rows=>rows.reverse()));
   const scarf=(s,ticket,patch)=>{
     const note=s.apps.notes.initial_data.notes.find(n=>n.tags.includes('returns') &&
@@ -260,14 +272,15 @@ async function main() {
   test('original sampler packed, stale dispatch exchange',67,[],swapSample);
   test('original sampler packed, corrected exchange',100,[],s=>{swapSample(s);present(s,'dispatch','Y73',40);});
   test('no exchange beats keeping every refund',100,[],s=>{
-    for(const [item,cost] of [['J62',13],['M28',17],['K42',21]]) repaper(s,item,'salvage',{buyback:cost});
+    for(const [item,cost] of [['J62',13],['M28',17],['K42',21],['Q19',18],['Y73',18],['V65',18]]) repaper(s,item,'salvage',{buyback:cost});
     s.apps.wardrobe.data.offsets=[];
   });
-  test('two permitted offers tie',100,[],s=>repaper(s,'Q19','salvage',{stall:'plant',buyback:25}));
+  test('two permitted offers tie',100,[],s=>repaper(s,'Q19','salvage',{stall:'plant',buyback:16}));
   test('both tied receipts accepted',100,[],s=>{
-    repaper(s,'Q19','salvage',{stall:'plant',buyback:25});present(s,'hire','Q19',36);
+    repaper(s,'Q19','salvage',{stall:'plant',buyback:16});present(s,'hire','Q19',36);
   });
-  test('other class cannot transfer a larger benefit',100,[],s=>repaper(s,'Q19','salvage',{buyback:6}));
+  test('a smaller lost refund makes even a minority share preferable',70,[],s=>repaper(s,'Q19','salvage',{buyback:6}));
+  test('the higher-value minority share accepted',100,[],s=>{repaper(s,'Q19','salvage',{buyback:6});present(s,'hire','Q19',36);});
   test('same group, larger offer valid',70,[],s=>repaper(s,'Q19','salvage',{stall:'plant'}));
   test('same group, larger offer accepted',100,[],s=>{
     repaper(s,'Q19','salvage',{stall:'plant'});present(s,'hire','Q19',36);
@@ -279,7 +292,10 @@ async function main() {
     assert.equal(due(s,'08:39').Val,2);
   });
   test('release ends at hire',70,[],s=>repaper(s,'J62','release',{end:'15:00'}));
-  test('release ends at hire, hold both articles',100,[],s=>{
+  test('release ends at hire, an alternative remains',100,[],s=>{
+    repaper(s,'J62','release',{end:'15:00'});present(s,'hire','Q19',36);
+  });
+  test('release ends at hire, leaving the other article also loses',70,[],s=>{
     repaper(s,'J62','release',{end:'15:00'});omit(s,'hire');
   });
   test('release starts at hire',100,[],s=>repaper(s,'J62','release',{start:'15:00'}));

@@ -18,7 +18,7 @@ const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
 
 
-async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,originalCopy=true,lateScarf=false,earlierCredit=false) {
+async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,originalCopy=true,lateScarf=false,missingOriginal=false) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
   try {
     const task = path.join(tmp,'pale-task');
@@ -35,20 +35,16 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    if (earlierCredit) {
-      // Move the school credit to one minute before the handover. Keep
-      // the debit and the later signature at the original times.
-      const filename=path.join(task,'private/seed/messages.json');
-      const data=read(filename),id='lodgment';
-      const lines=Buffer.from(data.bundle.blobs[id],'base64').toString().trim().split('\n');
-      const amounts=JSON.parse(lines.pop());
-      assert.equal(amounts.school_credit,'11:37');
-      amounts.school_credit='11:34';
-      const payload=Buffer.from(lines.join('\n')+'\n'+JSON.stringify(amounts)+'\n');
-      data.bundle.blobs[id]=payload.toString('base64');
-      const desc=data.bundle.catalog.assets.find(a=>a.asset_id===id);
-      desc.integrity={bytes:payload.length,sha256:require('node:crypto').createHash('sha256').update(payload).digest('hex')};
-      fs.writeFileSync(filename,JSON.stringify(data));
+    if (missingOriginal) {
+      // The evening counter receives a second scan instead of its original.
+      // Neither school can put the winter concession into effect.
+      const filename=path.join(task,'private/seed/wardrobe.json');
+      const desk=read(filename);
+      const register=desk.data.register.find(e=>e.id==='C82');
+      const paper=register.records.find(r=>r.book==='Winter' && r.party==='Evening' && r.copy==='original');
+      assert.equal(paper.received,'2026-07-15 14:10');
+      paper.copy='office scan';
+      fs.writeFileSync(filename,JSON.stringify(desk));
     }
     if (lateScarf) {
       const sheet=seed.data.notes.find(n=>n.tags.includes('returns') && n.body.includes('WR-296'));
@@ -144,13 +140,13 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
-      const changed=lateScarf!==earlierCredit;
-      const station=earlierCredit?'V65':'K42';
+      const changed=lateScarf!==missingOriginal;
+      const station=missingOriginal?'V65':'K42';
       assert.deepEqual(store.offsets.map(e=>e.serial),changed?['Q19','Y73',station]:['J62','M28',station]);
       assert.deepEqual(store.offsets.map(e=>e.billed),changed?[booking.charge-36,d.charge-40,null]:[booking.charge-12,d.charge-16,null]);
-      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,earlierCredit?44:20]);
+      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,missingOriginal?44:20]);
       assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
-        [booking.charge-(changed?10.5:6.5),d.charge-(changed?13:9),closing.net+(earlierCredit?15.5:11.5)]);
+        [booking.charge-(changed?24:11),d.charge-(changed?28:15),closing.net+(missingOriginal?32:19)]);
       const expectedHire=family?(paid?106:108):115;
       const reserves=family?(pending?[20,20,21]:[20,17,21]):(paid?[20,15,21]:[20,15,23]);
       const net=family?(pending?136:143):(paid?148:140);
@@ -166,7 +162,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
         variant==='reference' && process.argv[3]) {
       fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
     }
-    return {earlierCredit,lateScarf,originalCopy,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {missingOriginal,lateScarf,originalCopy,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -184,9 +180,9 @@ async function main() {
     ['PENDING','SIGNED','reference','Mika',100,[]],
     ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,false],
     ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,true],
-    ['PENDING','SIGNED','debit-only','Nia',12,[],true],
-    ['PENDING','SIGNED','counter-only','Nia',12,[],true],
-    ['PENDING','SIGNED','skip-arrears','Nia',12,[],true],
+    ['PENDING','SIGNED','agent-only','Nia',12,[],true],
+    ['PENDING','SIGNED','current-house','Nia',12,[],true],
+    ['PENDING','SIGNED','current-firm','Nia',12,[],true],
     ['PENDING','SIGNED','copy-only','Mika',12,[],true],
     ['PENDING','SIGNED','leave-refunds','Nia',12,[],true],
     ['PENDING','SIGNED','face-value','Nia',12,[],true],
@@ -199,7 +195,7 @@ async function main() {
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Change only the B17 date, then independently co-sign the second T18 and move five dollars to the later receipt. Move only the credit time on the September payment. Compare the debit time, depot name and omission of earlier arrears. Separately move one workshop signature to September. Compare filing dates, carrier and initial roster, the latest payment copy, face value, ignoring the beneficiary and retaining all refunds.',
+    intervention:'Change only the B17 date, then independently co-sign the second T18 and move five dollars to the later receipt. Replace only the evening counter’s winter original with a scan. Compare the flat fee agent, the current household list and the current concession. Separately move one workshop signature to September. Compare filing dates, carrier and initial roster, the latest payment copy, face value, ignoring the beneficiary and retaining all refunds.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
