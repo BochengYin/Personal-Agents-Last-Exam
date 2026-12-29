@@ -175,15 +175,15 @@ test('merchant credits apply once to the chosen outstanding job with or without 
 });
 
 test('junior orders require both authorities and follow confirmed delivery across membership split',()=>{
-  for(const [state,badge,day,prepaid] of [
+  for(const [state,badge,day,prepaid,first='2026-09-26'] of [
     ['posted','712','2026-08-31','A'],['pending','712','2026-08-31','B'],
     ['posted','715','2026-08-31','B'],['posted','712','2026-09-01','B'],
-    ['posted','712','2026-09-02','B']
-  ]) for(const choice of ['A','B',null]) {
+    ['posted','712','2026-09-02','B'],['posted','712','2026-08-31','C','2026-10-07']
+  ]) for(const choice of ['A','B','C',null]) {
     const d=structuredClone(seed), clinic='2026-09-04',repair='2026-10-14';
     const scope={guardian:'Noel',beneficiary:'Kit',seat:308,AUD:21,signed_by:['Noel','Branch']};
     const order=ticket=>({ticket,invoice:'S-'+ticket,...structuredClone(scope),action:'expense order',at:'2026-11-21'});
-    const receipts=[order('A'),order('B'),{...order('Q'),postings:['A','B'],action:'expense correction'}];
+    const receipts=[order('A'),order('B'),order('C'),{...order('Q'),postings:['A','B','C'],action:'expense correction'}];
     const route={clinic_date:clinic,default_date:repair,
       vendors:[{before:repair,after:repair,job:'Bike',account:'Garage',due:24}]};
     d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,
@@ -191,10 +191,14 @@ test('junior orders require both authorities and follow confirmed delivery acros
         when_held:structuredClone(route),receipts}};
     d.assignments.push(['2026-11-25','M4','Kit']);
     d.trust={owner:'Kit',guardian:'Noel',branch:'Branch',slip:'M4',seat:308,receipt:'R18',
-      amount:21,correction:'Q',joint:'A',separate:'B',selection:'B',vendor:'Stores',
+      amount:21,correction:'Q',joint:[{ticket:'A',closed:first},{ticket:'C',closed:'2026-10-03'}],separate:'B',selection:'B',vendor:'Stores',
       split:'2026-09-01',handover:day,cashier:'2026-09-04',collector:'712'};
     const endorse=(ticket,at=6)=>call(d,at,'bonds.endorse',{ticket});
     app.validateSeed(context(),d);
+    d.trust.joint[0].closed=d.trust.joint[1].closed;
+    assert.throws(()=>app.validateSeed(context(),d),/Invalid junior/);
+    d.trust.joint[0].closed=first;
+    d.trust.joint.reverse();
     for(const key of ['guardian','seat','beneficiary','signed_by','AUD','invoice']) {
       const original=receipts[0][key];
       receipts[0][key]=key==='signed_by'?['Branch']:null;

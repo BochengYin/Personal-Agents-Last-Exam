@@ -11,7 +11,7 @@ week ending,first clinic,last clinic,visits,banked,filings,subjects
 2026-08-29,2026-08-25,2026-08-29,63,0,8,Dues / Junior account / Premium account / Quarterly filing / Shift cover / Sponsor meeting
 2026-09-05,2026-09-01,2026-09-05,51,303,1,Endorsement
 2026-09-12,2026-09-08,2026-09-12,40,412,2,Equipment / Premium account
-2026-09-19,2026-09-15,2026-09-19,49,0,2,Court bookings / Equipment
+2026-09-19,2026-09-15,2026-09-19,49,0,3,Court bookings / Equipment / Storage returns
 2026-09-26,2026-09-22,2026-09-26,63,302,2,Appointment / Dues
 2026-10-03,2026-09-30,2026-10-03,44,363,1,Countersignature
 2026-10-10,2026-10-06,2026-10-09,27,0,2,Appointment / Family account

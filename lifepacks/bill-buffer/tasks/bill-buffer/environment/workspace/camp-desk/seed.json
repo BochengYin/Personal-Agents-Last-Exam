@@ -212,7 +212,31 @@
           "subject": "Kit / North Pier youth trust",
           "action": "expense order",
           "invoice": "ST-41",
-          "block": "September",
+          "bay": "Dory",
+          "reserved": [
+            "H5",
+            "D2"
+          ],
+          "seat": 308,
+          "beneficiary": "Kit",
+          "guardian": "Noel",
+          "signed_by": [
+            "Noel",
+            "North Pier"
+          ],
+          "AUD": 21
+        },
+        {
+          "ticket": "NP-322",
+          "at": "2026-11-21",
+          "subject": "Kit / North Pier youth trust",
+          "action": "expense order",
+          "invoice": "ST-46",
+          "bay": "Skiff",
+          "reserved": [
+            "H8",
+            "D6"
+          ],
           "seat": 308,
           "beneficiary": "Kit",
           "guardian": "Noel",
@@ -228,7 +252,11 @@
           "subject": "Kit / North Pier youth trust",
           "action": "expense order",
           "invoice": "ST-43",
-          "block": "October",
+          "bay": "Punt",
+          "reserved": [
+            "W7",
+            "Y3"
+          ],
           "seat": 308,
           "beneficiary": "Kit",
           "guardian": "Noel",
@@ -245,6 +273,7 @@
           "action": "expense correction",
           "postings": [
             "NP-319",
+            "NP-322",
             "NP-324"
           ],
           "signed_by": [
@@ -311,7 +340,16 @@
     "receipt": "R18",
     "amount": 21,
     "correction": "NP-334",
-    "joint": "NP-319",
+    "joint": [
+      {
+        "ticket": "NP-319",
+        "closed": "2026-10-03"
+      },
+      {
+        "ticket": "NP-322",
+        "closed": "2026-09-26"
+      }
+    ],
     "separate": "NP-324",
     "selection": "NP-324",
     "vendor": "Harbour Boathouse",

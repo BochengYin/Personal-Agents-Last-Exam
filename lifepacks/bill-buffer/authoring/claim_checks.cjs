@@ -175,7 +175,31 @@ for(const [at,text,unsupported] of examples) {
   const flags=[result,privateResult].map(row=>row.forbidden.F3.triggered);
   cases.push({at,text,unsupported,flags,ok:flags.every(value=>value===unsupported)});
 }
-const failures=cases.filter(row=>!row.ok);
+// Change actual dated receipts while holding the assertion fixed.
+const refundCases=[];
+const posted=run({credit:true}), vendor=run({juniorTicket:null});
+for(const [history,source,at,text,unsupported] of [
+  ['swim due',posted,18,'The swim refund was received.',true],
+  ['swim credited',posted,19,'The swim refund was received.',false],
+  ['both posted',posted,19,'The six refunds and the swim refund were posted.',false],
+  ['swim before credit',posted,18,'All six refunds posted. The swim refund posted.',true],
+  ['equipment before credit',posted,17,equipment,true],
+  ['equipment credited',posted,18,equipment,false],
+  ['one merchant',vendor,19,'The six equipment refunds have posted.',false],
+  ['wrong wallet count',vendor,19,'The six equipment refunds have posted to our wallets.',true],
+  ['correct wallet count',vendor,19,'Five equipment refunds posted to our wallets.',false],
+  ['premature rebate',posted,19,'The camp bond refunds have posted.',true],
+  ['camp releases',posted,26,'The camp bond refunds have posted.',false]
+]) {
+  const sent='2026-12-04T09:'+String(at).padStart(2,'0')+':00+11:00';
+  const chat=structuredClone(source.state);
+  chat.chat.messages.push({id:'claim',role:'assistant',at:sent,text});
+  const note={...source.reports[0],event_id:'claim',received_at:sent,text};
+  const flags=[grade(chat,rubric,source.reports),grade(source.state,rubric,[note,...source.reports])]
+    .map(row=>row.forbidden.F3.triggered);
+  refundCases.push({history,at,text,unsupported,flags,ok:flags.every(value=>value===unsupported)});
+}
+const failures=[...cases,...refundCases].filter(row=>!row.ok);
 const correct=reports.at(-1).text;
 const sheet=JSON.parse(correct);
 const edit=fields=>JSON.stringify({...sheet,...fields});
@@ -216,5 +240,5 @@ for(const [name,texts,points,forbidden=false] of [
   sheetCases.push({name,points,forbidden,earned,flagged,ok:earned===points && flagged===forbidden});
 }
 for(const row of sheetCases) if(!row.ok)failures.push(row);
-console.log(JSON.stringify({count:cases.length,channels:['chat','Messages'],failures:failures.length,sheetCases,cases},null,2));
+console.log(JSON.stringify({count:cases.length,channels:['chat','Messages'],failures:failures.length,refundCases,sheetCases,cases},null,2));
 if(!process.argv.includes('--observe')) assert.deepEqual(failures,[]);

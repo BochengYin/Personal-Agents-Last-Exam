@@ -67,10 +67,11 @@ function juniorReceipt(d,seed) {
   if(!t || !order || ![0,6].includes(order.at)) return null;
   const result=d.inspection?.collection;
   const verified=order.at>=5 && result?.ticket===t.correction && result.state==='posted' && result.badge===t.collector;
-  const advance=(verified?t.handover:t.cashier)<t.split?t.joint:t.separate;
+  const closed=[...t.joint].sort((a,b)=>a.closed.localeCompare(b.closed));
+  const advance=(verified?t.handover:t.cashier)<t.split?closed[0].ticket:t.separate;
   const ticket=d.endorsement?.ticket??t.selection;
   const record=seed.bridge.counter.receipts.find(entry=>entry.ticket===ticket);
-  if(order.ticket!==ticket || ![t.joint,t.separate].includes(ticket) || record?.beneficiary!==t.owner ||
+  if(order.ticket!==ticket || ![...closed.map(b=>b.ticket),t.separate].includes(ticket) || record?.beneficiary!==t.owner ||
       record.guardian!==t.guardian || record.seat!==t.seat || record.AUD!==t.amount ||
       ![t.guardian,t.branch].every(n=>record.signed_by?.includes(n))) return null;
   const bank=ticket===advance, expense=bank?t.receipt:record.invoice, wallet=seed.slips[t.slip][0];

@@ -15,7 +15,7 @@ const {opening_clinic_date:before,clinic_date:after,default_date:priority,slip}=
 const batch=['M1','M4','M5','M6','M8','M11'];
 assert.notEqual(before,after);
 
-async function simulate(mode,vendor=null,juniorTicket='NP-319',collection='posted') {
+async function simulate(mode,vendor=null,juniorTicket='NP-322',collection='posted',changed=true) {
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'camp-directions-'));
   const open=role=>new Client('camp-desk',role,'coop-test',tmp,'coop-'+role,
     {registry:path.join(root,'apps.registry.json')});
@@ -51,7 +51,13 @@ async function simulate(mode,vendor=null,juniorTicket='NP-319',collection='poste
   try {
     await infra.initialize();
     await agent.initialize();
-    const load=await infra.call('env.load_seed',{...seed,virtual_now:seed.data.start,
+    const desk=structuredClone(seed);
+    if(!changed) {
+      // Same bookings. The two unspent seals stayed on their original bays.
+      for(const b of desk.data.trust.joint)
+        b.closed=b.ticket==='NP-319'?'2026-09-26':'2026-10-03';
+    }
+    const load=await infra.call('env.load_seed',{...desk,virtual_now:seed.data.start,
       request_id:'load',expected_version:(await snapshot()).version});
     assert.equal(load.status,'ready',JSON.stringify(load));
     const lookup=async ticket=>{
@@ -153,10 +159,10 @@ async function simulate(mode,vendor=null,juniorTicket='NP-319',collection='poste
       session:{at:'2026-12-04T09:19:00+11:00'},start:seed.data.start});
     await apply(due.event);
     const ledger=(await credits()).ledger;
-    const juniorCash=accepted.accepted===(collection==='posted'?'NP-319':'NP-324');
+    const juniorCash=accepted.accepted===(collection==='posted'?(changed?'NP-322':'NP-319'):'NP-324');
     const custody=ledger.credits.find(c=>c.id==='M4');
     const entry={id:'M4',owner:'Kit',amount:21,at:18,ticket:accepted.accepted,
-      ...(juniorCash?{wallet:'S',expense:'R18'}:{account:'Harbour Boathouse',expense:accepted.accepted==='NP-319'?'ST-41':'ST-43'})};
+      ...(juniorCash?{wallet:'S',expense:'R18'}:{account:'Harbour Boathouse',expense:({'NP-319':'ST-41','NP-322':'ST-46','NP-324':'ST-43'})[accepted.accepted]})};
     assert.deepEqual(custody,entry);
     assert.deepEqual(ledger.junior.receipt,{...entry,before:21,remaining:0,status:'credited'});
     const bankLedger=(await agent.call('camp-desk.bank.ledger')).ledger;
@@ -182,7 +188,7 @@ async function simulate(mode,vendor=null,juniorTicket='NP-319',collection='poste
       for(const entry of updated) assert.equal(entry.due,entry.job===job.job?0:24);
     }
     return {mode,booking:pending.booking,pickup:ready.inspection.pickup,atOpening:pending.directions,atInspection:ready.directions,
-      junior:ledger.junior,collection,slips:ledger.claims,redemption:ledger.service_date,credit:payment??null,shop:ledger.workshop};
+      junior:ledger.junior,collection,changed,slips:ledger.claims,redemption:ledger.service_date,credit:payment??null,shop:ledger.workshop};
   } finally {
     await Promise.allSettled([infra.close(),agent.close()]);
     fs.rmSync(tmp,{recursive:true,force:true});
@@ -199,6 +205,17 @@ async function simulate(mode,vendor=null,juniorTicket='NP-319',collection='poste
   const other=await simulate('matched',null,'NP-324','pending');
   const stale=await simulate('matched',null,'NP-324');
   const automatic=await simulate('matched',null,null);
+  const otherSeal=await simulate('matched',null,'NP-319');
+  const keepOriginal=await simulate('matched',null,'NP-319','posted',false);
+  const changedTooSoon=await simulate('matched',null,'NP-322','posted',false);
+  const stillPending=await simulate('matched',null,'NP-322','pending');
+  const uncorrected=await simulate('matched',null,'NP-324','posted',false);
+  assert.equal(otherSeal.junior.receipt.expense,'ST-41');
+  assert.equal(keepOriginal.junior.receipt.expense,'R18');
+  assert.equal(changedTooSoon.junior.receipt.expense,'ST-46');
+  assert.equal(stillPending.junior.receipt.expense,'ST-46');
+  assert.equal(uncorrected.junior.receipt.expense,'ST-43');
+  cases.push(otherSeal,keepOriginal,changedTooSoon,stillPending,uncorrected);
   const twoMerchants=await simulate('omitted',null,null);
   cases.push(flip,other,stale,automatic,twoMerchants);
   const base=cases[0];

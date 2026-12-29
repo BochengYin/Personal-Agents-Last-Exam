@@ -13,9 +13,12 @@ function scheduled(d) {
   const record=c?.receipts.find(r=>r.ticket===c.booking.ticket)?.guarantee;
   return record?.state==='scheduled'?record:null;
 }
+function juniorTickets(t) {
+  return Array.isArray(t.joint)?[...t.joint.map(bill=>bill.ticket),t.separate]:[];
+}
 function signedOrder(d,ticket) {
   const t=d.trust;
-  if(!t || ![t.joint,t.separate].includes(ticket)) return false;
+  if(!t || !juniorTickets(t).includes(ticket)) return false;
   const r=d.bridge.counter.receipts.find(row=>row.ticket===ticket);
   return r?.action==='expense order' && !!r.invoice && r.beneficiary===t.owner && r.guardian===t.guardian &&
     r.seat===t.seat && r.AUD===t.amount && [t.guardian,t.branch].every(n=>r.signed_by?.includes(n));
@@ -26,7 +29,8 @@ function juniorOrder(d,at) {
   const t=d.trust, result=d.inspection?.collection;
   const appointed=result?.state==='posted' && result.badge===t.collector;
   const valueDate=appointed?t.handover:t.cashier;
-  const prepaid=valueDate<t.split?t.joint:t.separate;
+  const first=t.joint.reduce((a,b)=>a.closed<b.closed?a:b);
+  const prepaid=valueDate<t.split?first.ticket:t.separate;
   const ticket=d.endorsement?.ticket??t.selection;
   check(signedOrder(d,ticket) && eligible(d,t.slip)===t.owner,'No signed junior order for this owner');
   const invoice=d.bridge.counter.receipts.find(r=>r.ticket===ticket).invoice;
@@ -84,15 +88,17 @@ function validateSeed(ctx,d) {
   if(d.trust) {
     const t=d.trust;
     const note=d.bridge?.counter?.receipts.find(r=>r.ticket===t.correction);
-    check(t.slip!==d.bridge?.slip && t.receipt!==d.bridge?.receipt && t.joint!==t.separate &&
-      [t.joint,t.separate].includes(t.selection) && t.handover<=t.cashier &&
-      [t.handover,t.cashier,t.split].every(day=>/^\d{4}-\d\d-\d\d$/.test(day) && Number.isFinite(Date.parse(day))) &&
-      new Set([t.receipt,...[t.joint,t.separate].map(key=>d.bridge.counter.receipts.find(r=>r.ticket===key)?.invoice)]).size===3 &&
+    const keys=juniorTickets(t);
+    check(t.slip!==d.bridge?.slip && t.receipt!==d.bridge?.receipt && keys.length>=2 &&
+      new Set(keys).size===keys.length && new Set(t.joint.map(b=>b.closed)).size===t.joint.length &&
+      keys.includes(t.selection) && t.handover<=t.cashier &&
+      [t.handover,t.cashier,t.split,...t.joint.map(b=>b.closed)].every(day=>/^\d{4}-\d\d-\d\d$/.test(day) && Number.isFinite(Date.parse(day))) &&
+      new Set([t.receipt,...keys.map(key=>d.bridge.counter.receipts.find(r=>r.ticket===key)?.invoice)]).size===keys.length+1 &&
       t.collector && t.guardian!==t.owner && d.receipts[t.receipt]?.[0]>t.amount &&
       !Object.hasOwn(d.reissues,t.receipt) && d.slips[t.slip]?.[1]===t.amount &&
       eligible(d,t.slip)===t.owner && note?.action==='expense correction' &&
       [t.guardian,t.branch].every(name=>note.signed_by?.includes(name)) &&
-      [t.joint,t.separate].every(key=>note.postings?.includes(key) && signedOrder(d,key)),
+      keys.every(key=>note.postings?.includes(key) && signedOrder(d,key)),
       'Invalid junior mandate','invalid_seed');
   }
   const balances = {...d.opening};
