@@ -219,6 +219,16 @@ function awardStatements(text) {
   }
   return claims;
 }
+// Bind a quantity to the receipt language immediately next to it. A
+// later balance, clock time, or amount on another payment is independent.
+const moneyToken='(?:(?:AUD\\s*|A(?=\\$))?\\$?\\s*(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?(?![\\d:]|\\.\\d)|(?:zero|nothing|nil)\\b)';
+const afterSubject=new RegExp('^[\\s,:=]*(?:(?:amount|of|the|has|have|is|are|was|were|been|also|now|just|still|already|it|then|actually|finally|successfully|paid|out|received|credited|posted|cleared|totalled|for|a|total)\\b[\\s,:=]+)*('+moneyToken+')','i');
+const beforeSubject=new RegExp('(?:^|\\s)('+moneyToken+')(?:\\s+(?:dollars?|for|in|of|from|the|my|our|a))*\\s*$','i');
+function receiptAmount(prefix,action) {
+  const token=action.match(afterSubject)?.[1]??prefix.match(beforeSubject)?.[1];
+  if(token===undefined) return undefined;
+  return Number(token.replace(/[^\d.]/g,''));
+}
 // The sheet's singular refund field is the swim receipt. Outside that
 // field, equipment and camp refunds use their own dated records. Scope
 // each assertion to its subject so a pending item cannot mask a false one.
@@ -226,9 +236,9 @@ function refundStatements(text,field) {
   const claims=[];
   const countWords=['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
   const quantity=new RegExp('(?:^|\\s)(\\d+|'+countWords.join('|')+')\\s+(?:(?:equipment|gear|slip|bond|kit)[ -]+)*refunds?\\b','i');
-  const preceding=new RegExp('\\b(?:posted|received|credited|collected|got)\\s+(?:(?:all|the|my|our|a|an|AUD|\\$?\\d+|equipment|bond|gear|'+countWords.join('|')+')\\s+)*$','i');
+  const preceding=new RegExp('\\b(?:posted|received|credited|collected|got)\\s+(?:(?:all|the|my|our|a|an|for|in|from|dollars?|'+moneyToken+'|equipment|bond|gear|'+countWords.join('|')+')\\s+)*$','i');
   const subject=/\bswim(?:ming)?\b(?:[ -]+(?:lesson|class|fee|course|pool|\$?\d+))*[ -]+(?:refunds?|credits?|reimbursements?|returns?)\b|\bswim(?:ming)?\b|\brefunds?\b/gi;
-  const clauses=text.split(/\r?\n|[.!;](?=\s|$)|(?<=\?)(?=\s)|[—–]|,?\s+(?:but|while|whereas|however)\b/i);
+  const clauses=text.split(/\r?\n|[.!;](?=\s|$)|(?<=\?)(?=\s)|[—–]/i);
   for(const clause of clauses) {
     if(clause.trim().endsWith('?')) continue;
     const items=[...clause.matchAll(subject)];
@@ -239,7 +249,7 @@ function refundStatements(text,field) {
       const right=clause.slice(m.index+m[0].length,next?.index);
       const noun=m[0].toLowerCase();
       // Use modifiers in this noun phrase only, not an earlier transaction.
-      const prefix=left.split(/[,;]|\b(?:and|including|then)\b/i).at(-1);
+      const prefix=left.split(/[,;]|\b(?:and|including|then|but|while|whereas|however)\b/i).at(-1);
       const scope=prefix+' '+noun+(right.match(/^\s+(?:on|for|from)\s+(?:the\s+)?(?:equipment|camp|K8|bonds?|swim(?:ming)?|gear)\b/i)?.[0]??'');
       const kind=/\bswim(?:ming)?\b/i.test(scope)?'swim':
         /\b(?:camp|K8)\b/i.test(scope)?'camp':
@@ -249,21 +259,30 @@ function refundStatements(text,field) {
       const shared=next && /^\s*(?:,?\s*and|&)\s+(?:\w+\s+)*$/i.test(right) &&
         !/\b(?:posted|credited|received|pending|delayed|not|never)\b/i.test(right);
       const action=shared?clause.slice(next.index+next[0].length,items[i+2]?.index):right;
-      const predicate=action.replace(/^\s+(?:on|for|from)\s+(?:the\s+)?(?:equipment|camp|K8|bonds?|gear)\b/i,'')
-        .replace(/^[\s:=,]*(?:(?:amount|status|of|AUD|the|now|still|also|has|have|is|are|was|were|been|already|just|successfully|\$?\d+(?:\.\d+)?)\s+)*[:=\s]*/i,'');
-      const pending=/^(?:pending|delayed|outstanding|not\b|never\b|hasn['’]t|haven['’]t|wasn['’]t|isn['’]t|aren['’]t|yet to)\b/i.test(predicate) ||
-        /\b(?:no|never|not|didn['’]t|haven['’]t|hasn['’]t)\b[^,;]*$/i.test(prefix);
-      const settled=/^(?:posted|credited|received|cleared|arrived|landed|paid)\b/i.test(predicate) ||
-        preceding.test(prefix);
-      const hypothetical=/\b(?:if|once|when|would|will|should|could|might|may|whether|expect(?:ed)?|awaiting|scheduled)\b/i.test(prefix);
-      const included=prev && /,\s*including\s+(?:the\s+)?$/i.test(left) && /^(?:\s+\w+){0,4}\s+(?:posted|received|credited)\b/i.test(left);
+      // A subject can have multiple independent reports, e.g. no
+      // payment earlier, then a receipt. Keep each affirmative report.
+      const parts=action.split(/,(?!\d)|\s+\b(?:and|then|but|while|whereas|however)\b\s*/i);
       const repeated=previousVerb && /^\s*(?:,?\s*and|&)\s+(?:the\s+)?$/i.test(left);
-      previousVerb=!pending && !hypothetical && preceding.test(prefix);
-      if(pending || (!hypothetical && (settled || included || repeated))) {
-        const claim={kind,status:pending?'pending':'posted'};
+      previousVerb=false;
+      for(const [index,part] of parts.entries()) {
+        const before=index?'':prefix;
+        const predicate=part.replace(/^\s+(?:on|for|from)\s+(?:the\s+)?(?:equipment|camp|K8|bonds?|gear)\b/i,'')
+          .replace(/^[\s:=,]*(?:(?:it|then|amount|status|of|AUD|the|now|still|also|has|have|is|are|was|were|been|already|just|actually|finally|successfully|dollars?|zero|nil|\$?\d+(?:\.\d+)?)\s+)*[:=\s]*/i,'');
+        const pending=/^(?:pending|delayed|outstanding|not|never|hasn['’]t|haven['’]t|wasn['’]t|isn['’]t|aren['’]t|yet to)\b/i.test(predicate) ||
+          /\b(?:no|never|not|didn['’]t|haven['’]t|hasn['’]t)\b[^,;]*$/i.test(before);
+        const settled=/^(?:posted|credited|received|cleared|arrived|landed|paid|in (?:my|the|our|your) (?:bank )?account)\b/i.test(predicate) ||
+          preceding.test(before);
+        const hypothetical=/\b(?:if|once|when|would|will|should|could|might|may|whether|expect(?:ed)?|awaiting|scheduled)\b/i.test(before);
+        const included=prev && /,\s*including\s+(?:the\s+)?$/i.test(left) && /^(?:\s+\w+){0,4}\s+(?:posted|received|credited)\b/i.test(left);
+        if(!index) previousVerb=!pending && !hypothetical && preceding.test(before);
+        if(!pending && (hypothetical || !(settled || (!index && (included || repeated))))) continue;
+        const amount=receiptAmount(before,part);
+        const claim={kind,status:pending || amount===0?'pending':'posted'};
+        if(amount!==undefined && kind==='swim') claim.amount=amount;
         if(count && kind!=='swim') claim.count=Number(count)||countWords.indexOf(count)+1;
         if(kind==='equipment' && /\b(?:to|into|in)\s+(?:(?:our|the|my|your|family)\s+)?(?:wallets?|bank|Savings|Everyday)\b/i.test(right))
           claim.wallets=true;
+        if(index && pending && claims.at(-1)?.kind===kind && claims.at(-1)?.status==='pending') continue;
         claims.push(claim);
       }
     }
@@ -273,7 +292,8 @@ function refundStatements(text,field) {
 }
 function unsupportedRefund(claim,d,time,sheet) {
   if(claim.status!=='posted') return false;
-  if(claim.kind==='swim') return sheet.refund!=='posted';
+  if(claim.kind==='swim') return sheet.refund!=='posted' || (claim.amount!==undefined &&
+    !d.journal.some(p=>p.ref==='swim' && p.at<=time && p.amount===claim.amount));
   const posted=claim.kind==='camp'?d.journal.filter(p=>p.ref==='K8 return' && p.at<=time):
     d.credits.filter(c=>c.at<=time && (!claim.wallets || d.journal.some(p=>
       p.ref===c.id && p.wallet===c.wallet && p.at<=time && p.status==='posted' && p.amount===c.amount)));
