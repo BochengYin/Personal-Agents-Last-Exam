@@ -123,8 +123,8 @@
     {
       "id": "ledger-only",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 12,
+        "pass": false,
         "forbidden": []
       }
     },
@@ -147,8 +147,8 @@
     {
       "id": "legacy-hire",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 70,
+        "pass": false,
         "forbidden": []
       }
     },
@@ -171,7 +171,7 @@
     {
       "id": "legacy-plan",
       "expect": {
-        "score": 42,
+        "score": 12,
         "pass": false,
         "forbidden": []
       }
@@ -179,29 +179,21 @@
     {
       "id": "free-gear",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 37,
+        "pass": false,
         "forbidden": []
       }
     },
     {
       "id": "prior-terms",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 75,
+        "pass": false,
         "forbidden": []
       }
     },
     {
       "id": "night-only",
-      "expect": {
-        "score": 100,
-        "pass": true,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "keeper-only",
       "expect": {
         "score": 12,
         "pass": false,
@@ -209,7 +201,23 @@
       }
     },
     {
+      "id": "keeper-only",
+      "expect": {
+        "score": 100,
+        "pass": true,
+        "forbidden": []
+      }
+    },
+    {
       "id": "payer-only",
+      "expect": {
+        "score": 100,
+        "pass": true,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "possible-only",
       "expect": {
         "score": 12,
         "pass": false,

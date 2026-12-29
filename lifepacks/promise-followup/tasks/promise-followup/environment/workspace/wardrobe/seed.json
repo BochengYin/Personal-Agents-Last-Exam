@@ -791,8 +791,8 @@
           "status": "completed",
           "paid_at": "08:27",
           "stubs": [
-            20,
-            25
+            8,
+            37
           ]
         },
         {
@@ -937,9 +937,9 @@
           "kind": "posted",
           "value_time": "08:37",
           "printed": "08:46",
-          "amount": 43,
+          "amount": 48,
           "counts": {
-            "EB-814": 2,
+            "EB-814": 3,
             "EB-817": 1
           }
         },
@@ -948,9 +948,9 @@
           "kind": "posted",
           "value_time": "08:42",
           "printed": "08:46",
-          "amount": 60,
+          "amount": 55,
           "counts": {
-            "EB-814": 4,
+            "EB-814": 3,
             "EB-817": 1
           }
         }

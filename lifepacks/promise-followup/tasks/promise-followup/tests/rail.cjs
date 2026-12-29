@@ -116,8 +116,8 @@ function credited(orders,statement,id,at) {
     choose(0,line.amount,0,[]);
   }
   reconcile(0,pieces,0);
-  if(totals.size!==1) throw Error('Unresolved receiving account');
-  return [...totals][0];
+  if(!totals.size) throw Error('Unresolved receiving account');
+  return [...totals].sort((a,b)=>a-b);
 }
 function advances(notes,orders,article,at,advice) {
   const packets=notes.filter(n=>n.tags.includes('returns')).flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
@@ -132,7 +132,10 @@ function advances(notes,orders,article,at,advice) {
     used.add(matches[0]);
     if(d.article!==article) continue;
     const statement=advice.find(line=>line.id===order.clearing_run);
-    let cleared=credited(orders,statement,d.id,at);
+    // Every later contribution is repaid after earlier contributions.
+    // The largest compatible credit gives the guaranteed lower bound on
+    // each person's outstanding advance. It is not an estimate of cash.
+    let cleared=Math.max(...credited(orders,statement,d.id,at));
     for(const payment of matches[0].payments){
       const back=Math.min(cleared,payment.amount);
       cleared-=back;
@@ -234,6 +237,7 @@ function authority(state) {
   const mutual=lace==='Nelly' && blue==='Vi' && letter('2026-05').includes('the two undertakings go together');
   const next=/Once ([A-Z][a-z]+) signs for the key/.exec(letter('2026-07'))?.[1];
   const mandate=letter('2026-08').includes('former keeper retains the appointment') &&
+    letter('2026-08').includes('whichever way the paperwork permits') &&
     memo(288,true).includes('reimburse contributors in the order they paid');
   const advance=(name,use,at)=>mandate && advances(notes,state.apps.wardrobe.initial_data.counterfoils,
     'Moon Gate / page tunic / '+use+' band',at,state.apps.wardrobe.initial_data.advice).get(name)>0;

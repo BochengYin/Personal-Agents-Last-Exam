@@ -126,9 +126,11 @@ async function play(session, variant) {
         if(lines.every((line,j)=>parts[j].reduce((n,r)=>n+r.amount,0)===line.amount &&
           Object.entries(line.counts).every(([k,v])=>parts[j].filter(r=>r.owner===k).length===v))) matches.push(parts);
       }
-      assert.equal(matches.length,1);
-      const refunds=matches[0].flatMap((part,j)=>part.filter(x=>x.deposit===security.id)
-        .map(x=>({...x,paid:variant==='payer-only'?x.paid:lines[j].value_time})));
+      assert.ok(matches.length>0);
+      const refunds=matches.map(parts=>parts.flatMap((part,j)=>part.filter(x=>x.deposit===security.id)
+        .map(x=>({...x,paid:variant==='payer-only'?x.paid:lines[j].value_time}))));
+      assert.match(await letter('2026-08'),/whichever way the paperwork permits/);
+      assert.match(paper,/both cases went by the agreement of 28 August/i);
       const position=packet[0].payments.findIndex(e=>e.from===first);
       const through=packet[0].payments.slice(0,position+1).reduce((n,r)=>n+r.amount,0);
       const renewed=variant!=='keeper-only' && (await memo(288,true)).includes('the school money reaches my client account') &&
@@ -136,9 +138,11 @@ async function play(session, variant) {
       const paid=custodyRows.some(v=>{
         if (v.item!==deposit.item || v.braid!==deposit.braid) return false;
         if (v.signed===(key && v.handover>=key.handover?keeper:first)) return true;
-        const received=refunds.filter(r=>r.paid<=v.handover).reduce((n,r)=>n+r.amount,0);
+        const unpaid=refunds.map(possible=>possible.filter(r=>r.paid<=v.handover)
+          .reduce((n,r)=>n+r.amount,0)<through);
+        const established=variant==='possible-only'?unpaid.some(Boolean):unpaid.every(Boolean);
         return renewed && key && v.handover>=key.handover && v.signed===first &&
-          position>=0 && received<through;
+          position>=0 && established;
       });
       const original=variant!=='ledger-only' && reciprocal && !paid ? fern : ledger;
       const witnessed = handover.text.includes('independent witness on the evening register signed') &&

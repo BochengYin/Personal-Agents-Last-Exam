@@ -58,27 +58,41 @@ async function main() {
   // and both delivery copies. Test the 11:27 return independently.
   const account=s=>s.apps.wardrobe.initial_data.counterfoils.find(r=>r.id==='EB-814');
   const till=(s,id,n)=>account(s).refunds.find(r=>r.number===id && r.copy===n);
-  const sign=s=>{till(s,'T18',2).signed=['Mara','Emi'];};
+  const statement=s=>s.apps.wardrobe.initial_data.advice[0];
+  const postedEarly=s=>{statement(s).entries[1].value_time='08:38';};
+  function reallocate(s,value) {
+    const note=s.apps.notes.initial_data.notes.find(n=>n.tags.includes('returns') && n.body.includes('WR-279'));
+    const [first,...rows]=note.body.split('\n');
+    note.body=[first,...rows.map(line=>{
+      const day=JSON.parse(line);
+      if (day.ticket==='WR-279'){
+        const payments=day.school_banking.payments;
+        payments.find(p=>p.from==='Val').amount=value;
+        payments.find(p=>p.from==='Jun').amount=28-value;
+      }
+      return JSON.stringify(day);
+    })].join('\n');
+  }
   const due=(s,at)=>Object.fromEntries(advances(s.apps.notes.initial_data.notes,
-    s.apps.wardrobe.initial_data.counterfoils,'Moon Gate / page tunic / working band',t(at)));
+    s.apps.wardrobe.initial_data.counterfoils,'Moon Gate / page tunic / working band',t(at),s.apps.wardrobe.initial_data.advice));
   assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:19,Jun:9});
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:2,Jun:9});
   assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});
   test('unpaid original keeper, reference',100,[]);
-  test('corrected countersignature, stale order, roster and balances',12,[],sign);
-  test('all but one dollar of personal float reimbursed',100,[],s=>{till(s,'T18',1).amount=35;});
-  test('only Jun still owed',12,[],s=>{till(s,'T18',1).amount=36;});
-  test('wrong bank branch contribution has no effect',100,[],s=>{
-    account(s).refunds.find(r=>r.deposit==='S31').amount=29;
+  test('08:38 credit, stale order, roster and balances',12,[],postedEarly);
+  test('all but one dollar of personal float reimbursed',100,[],s=>reallocate(s,18));
+  test('only Jun still owed',12,[],s=>reallocate(s,17));
+  test('receipt callback on the other branch has no effect',100,[],s=>{
+    till(s,'T19',1).paid_at='08:35';
   });
-  test('second refund exactly at pledge release',12,[],s=>{till(s,'T22',1).paid='08:39';});
-  test('second refund after release',100,[],s=>{till(s,'T22',1).paid='08:40';});
+  test('second posting exactly at pledge release',12,[],s=>{statement(s).entries[1].value_time='08:39';});
+  test('second posting after pledge release',100,[],s=>{statement(s).entries[1].value_time='08:40';});
   test('copy entry time does not move payment',100,[],s=>{till(s,'T18',1).entered='08:34';});
-  test('signed increase still follows receipt time',100,[],s=>{
-    sign(s);till(s,'T18',2).paid='08:40';
-  });
+  test('printing a statement later does not invalidate a receipt',100,[],s=>{statement(s).entries[0].printed='08:47';});
+  test('earlier approval does not move actual credit',100,[],s=>{till(s,'T22',1).paid_at='08:29';});
+  assert.throws(()=>{const s=structuredClone(state);account(s).clerk='Arun';due(s,'08:39');},/Unresolved receiving account/);
   test('moved key leaves original keeper in office',100,[],s=>{
-    sign(s);card(s,'carbon-300','"handover":"08:32"','"handover":"08:40"');
+    postedEarly(s);card(s,'carbon-300','"handover":"08:32"','"handover":"08:40"');
   });
   test('amendment absent',12,[],s=>unsigned(s,'2026-08','former keeper retains the appointment'));
   test('earlier keeper did not sign for the working piece',12,[],s=>{
@@ -98,14 +112,14 @@ async function main() {
   });
   test('timber reserve instead of metal',75,[],s=>amend(s,[20,17,21],[1,0,3,0,0,1,1,3,0],143));
   // The other state is an independently played five-session MCP control
-  // changing one signature in the disposable seed. It also changes both
+  // changing one value time in the disposable seed. It also changes both
   // recipient inboxes, enabling the original receipt and deadline suite.
   state=JSON.parse(fs.readFileSync(counterPath));
   copies=await replay(state);
-  baseline='countersigned advance, posted morning slip';
-  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:9});
-  test('updated signature, adapted order, assignment and quote',100,[]);
-  test('unpaid advance, stale House, Nia and timber plan',12,[],s=>{till(s,'T18',2).signed=['Mara','Val'];});
+  baseline='08:38 credit, posted morning slip';
+  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:2});
+  test('earlier credit, adapted order, assignment and quote',100,[]);
+  test('unpaid advance, stale House, Nia and timber plan',12,[],s=>{statement(s).entries[1].value_time='08:42';});
   const handback=s=>s.apps.wardrobe.initial_data.counterfoils.find(r=>r.id==='EB-814/1');
   const pending=s=>{handback(s).status='pending';};
   const formerBerth=s=>Object.assign(s.apps.wardrobe.data.bookings[0],{chorus:'CMQSIKLT',principal:'CIQSKLMT'});
@@ -138,10 +152,9 @@ async function main() {
     const order=s.apps.wardrobe.initial_data.counterfoils.find(e=>e.id==='EB-814');
     Object.assign(order,{account:'Workshop',collector:'Paz'});
   });
-  test('different morning clerk invalidates that clerk’s signatures',12,[],s=>{account(s).clerk='Arun';});
   // Retain the independent controls on the overnight allocation.
   // The pending receipt changes only the effective cupboard balance.
-  baseline='countersigned advance, pending morning slip';
+  baseline='08:38 credit, pending morning slip';
   pending(state);
   overnight(state);
   test('pending baseline',100,[]);

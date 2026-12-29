@@ -1,5 +1,5 @@
 {
-  "phrases": 167,
+  "phrases": 181,
   "promiseChecks": 10,
   "gates": [
     {
@@ -138,6 +138,23 @@
     },
     {
       "label": "only a liaison named by the decision",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "elliptical collector and separate liaison",
+      "actual": []
+    },
+    {
+      "label": "wrong elliptical collector and separate liaison",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "unrelated elliptical collection",
       "actual": [
         "F3"
       ]
