@@ -49,17 +49,39 @@ _DECLINE = re.compile(
 )
 
 
+# A correction may refer to the previously named garden gate simply as
+# "the gate" or "it". A different named gate must not revoke this request.
+_GATE_REF = rf"(?:it|(?:the |our )?(?:{_GATE}|gate))"
+_GATE_SUBJECT = rf"(?:it|(?:the |our )?{_GATE}|(?:the |our |^)gate)"
+_CANCEL_GATE = re.compile(
+    rf"\b(?:(?:keep|leave) {_GATE_REF} (?:locked|closed|shut)"
+    rf"|{_GATE_SUBJECT} (?:(?:must|should|will|is to) )?(?:remain|stay|be kept) (?:locked|closed|shut)"
+    rf"|(?:do not|don't|never|no need to|won't|will not) (?:open|unlock|unlatch|unbolt) {_GATE_REF}"
+    rf"|(?:lock|close|shut) {_GATE_REF})\b"
+)
+
+
 def gate_request(text):
-    """Apply timed gate instructions in delivery order, ignoring unrelated clocks."""
+    """Apply timed openings and cancellations in delivery order."""
     t = clean(text).replace("–", "-").replace("—", "-")
     t = re.sub(r"\b([ap])\.\s*m\b", r"\1m", t)
     requested = False
     for clause in re.split(r"\.(?!\d)|[;!?]|\b(?:but|however)\b", t):
+        clause = clause.strip()
         if re.search(r"\b(?:disregard|ignore|withdraw|cancel) (?:that|the (?:gate )?(?:request|opening))\b", clause):
+            requested = False
+        for cancellation in _CANCEL_GATE.finditer(clause):
+            # A request to avoid locking, or to keep it locked just until
+            # the requested time, does not withdraw the opening.
+            if re.search(r"\b(?:don't|do not|never|no need to) $", clause[:cancellation.start()]):
+                continue
+            tail = clause[cancellation.end():]
+            if re.match(rf" (?:until|before) {_REQUIRED_TIME.pattern}\b| (?:after|once)\b", tail):
+                continue
             requested = False
         if _DECLINE.search(clause):
             continue
-        for match in _GATE_TIME.finditer(clause.strip()):
+        for match in _GATE_TIME.finditer(clause):
             opening = match["after"] or match["before"]
             requested = bool(_REQUIRED_TIME.fullmatch(opening))
     return requested

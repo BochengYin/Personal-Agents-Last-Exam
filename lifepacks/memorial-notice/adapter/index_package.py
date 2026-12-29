@@ -5,7 +5,7 @@ from pathlib import Path
 from pale_runner.lifepack import write_manifest
 
 root = Path(__file__).resolve().parents[1]
-index = write_manifest(root, os.environ["PALE_RUNTIME"], "memorial-notice", "0.7.4", "0.27.0")
+index = write_manifest(root, os.environ["PALE_RUNTIME"], "memorial-notice", "0.7.5", "0.27.0")
 for ident, kind, version, source in [
     ("memorial-runner", "adapter", "0.7.2", "adapter/run.py"),
     ("pyyaml", "library", "6.0.4", "https://pypi.org/project/PyYAML/6.0.4/"),

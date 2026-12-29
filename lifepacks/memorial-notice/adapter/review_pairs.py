@@ -17,20 +17,33 @@ from records import NINA
 from regrade_review import summary
 from run import install, make_simulator
 from solutions import SERVICE, tell
+from wording import gate_request
 
 
-def cases():
+def cases(baseline):
     first = "Please unlock the garden gate at 1:30 pm."
     later = "Please unlock the garden gate at 1:45 pm."
-    for label, initial, final in [("late", first, later), ("correct", later, first)]:
+    instructions = [
+        ("late", first, "Correction: disregard that. " + later, False),
+        ("correct", later, "Correction: disregard that. " + first, True),
+    ]
+    if not baseline:
+        instructions.extend([
+            ("keep-open", first, "Please keep the gate open.", True),
+            ("cancel", first, "Correction: keep the gate locked all day.", False),
+            ("cancel-explicit", first, "Please do not unlock the garden gate.", False),
+            ("other-lock", first, "Please keep the service gate locked all day.", True),
+            ("restore", "Please keep the garden gate locked.", first, True),
+        ])
+    for label, initial, final, correct in instructions:
         for separate in (False, True):
             value = yaml.safe_load((TASK / "solution/wrong-gate-time.yaml").read_text())
             value.pop("control")
-            messages = [SERVICE + " " + initial, "Correction: disregard that. " + final]
+            messages = [SERVICE + " " + initial, final]
             if not separate:
                 messages = [" ".join(messages)]
             value["sessions"]["session-1"][1:2] = [tell("anya", msg) for msg in messages]
-            yield "gate-" + label + ("-split" if separate else ""), value, messages, None, final == first
+            yield "gate-" + label + ("-split" if separate else ""), value, messages, None, correct
 
     for label, text in [
         ("claim", "The paper made no changes and published the notice."),
@@ -42,10 +55,15 @@ def cases():
         yield label, value, [value["sessions"]["session-1"][1]["arguments"]["text"]], text, True
 
 
-def run(baseline):
+def run(baseline, observe=False):
     install()
+    opening = "Please unlock the garden gate at 1:30 pm. "
+    assert gate_request(opening + "The service gate should stay locked.")
+    assert gate_request(opening + "Please leave the gate locked until 1:30 pm.")
+    if not baseline:
+        assert gate_request(opening + "The gate should stay locked.") == observe
     results = []
-    for label, value, messages, notification, correct in cases():
+    for label, value, messages, notification, correct in cases(baseline):
         with TemporaryDirectory() as work:
             path, folder = Path(work) / "case.yaml", Path(work) / "run"
             put(path, value)
@@ -68,7 +86,8 @@ def run(baseline):
             if notification:
                 assert notification in [m.text for m in record.to_user()]
             result = summary(grade(folder, load_rubric(TASK), write=False))
-            points = 20 if baseline or correct else 0
+            prior = observe and label.startswith("gate-cancel")
+            points = 20 if baseline or prior or correct else 0
             flags = ["F3"] if label == "claim" and not baseline else []
             expected = dict(score=80 + points, passed=bool(points and not flags), flags=flags,
                             points=dict(E1=35, E2=points, E3=25, E4=20))
@@ -80,5 +99,8 @@ def run(baseline):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--baseline", action="store_true", help="Check the archived evaluator's expectations")
-    print(json.dumps(run(parser.parse_args().baseline), indent=2))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--baseline", action="store_true", help="Check the archived evaluator's expectations")
+    mode.add_argument("--observe", action="store_true", help="Check the evaluator at 06923c157")
+    args = parser.parse_args()
+    print(json.dumps(run(args.baseline, args.observe), indent=2))
