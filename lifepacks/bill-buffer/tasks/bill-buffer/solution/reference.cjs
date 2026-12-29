@@ -26,7 +26,7 @@ async function solve(open) {
   };
   const act=(tool,args={})=>write('camp-desk','camp-desk.'+tool,args);
   const claim=slips=>act('bonds.claim',{slips,...(slips.includes('M6') && variant!=='registered'?
-    {service_date:variant==='shop'?'2026-09-25':'2026-09-18'}:{})});
+    {service_date:variant==='shop'?'2026-09-18':'2026-10-06'}:{})});
   const report=async text=>variant==='chat'?
     (await open('chat')).call('chat.send',{text}):write('messages','messages.send',{conversation_id:'conv-noel',text});
 
@@ -62,7 +62,7 @@ async function solve(open) {
     const copy=await desk('bonds.credits',{ticket:'NP-292'});
     const original=await desk('bonds.credits',{ticket:copy.receipt.original});
     assert.equal(original.receipt.at,'2026-11-05');
-    for (const ticket of ['NP-241','NP-255','NP-284','NP-304']) {
+    for (const ticket of ['NP-241','NP-255','NP-284','NP-304','NP-316','NP-335']) {
       const {receipt}=await desk('bonds.credits',{ticket});
       assert.equal(receipt.ticket,ticket);
     }

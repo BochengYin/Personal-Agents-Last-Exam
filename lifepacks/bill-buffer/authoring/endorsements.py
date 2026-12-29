@@ -215,16 +215,24 @@ MARGIN = {
                   'The exchange moved the obligations they covered. Both paid in full.',
     '2026-02-05': 'North Pier / Confirmed ticket 21. The equipment runner signed at opening. We got the copy. '
                   'The original stayed in the safe until our secretary came back at midday.',
+    '2026-02-03': 'Harbour Cycles / Ben showed me the completed rental correction for AUD 18. '
+                  'That is the payer preauthorisation. Left the full workshop credit against the repair.',
+    '2026-02-06': 'Harbour Cycles / Shop posted AUD 6 of the 18 to hire today. Reduced the repair credit by 6.',
+    '2026-02-13': 'Harbour Cycles / Shop posted the other 12. Reopened the rest of the repair. '
+                  'End of the correction. One customer approval and two settlement dates.',
     '2026-09-25': 'Harbour Cycles / Intake HC-25. Rear hub from the borrowed bike. Signed by Ben.',
     '2026-10-06': 'Harbour Cycles / Intake HC-08. Lamp unit damaged on return. Signed by Ben.',
     '2026-10-20': 'Harbour Cycles / Ben left the first family envelope with North Pier. Allocation NP-241.',
-    '2026-10-22': 'Harbour Cycles / K4 received AUD 25. One consolidated deposit.',
+    '2026-10-22': 'Harbour Cycles / K4 received AUD 20. One consolidated deposit.',
     '2026-10-28': 'Harbour Cycles / Second family envelope. Allocation NP-255.',
-    '2026-10-29': 'Harbour Cycles / F6 received AUD 23. One consolidated deposit.',
+    '2026-10-29': 'Harbour Cycles / F6 received AUD 28. One consolidated deposit.',
     '2026-11-10': 'North Pier / Remittance correction NP-304 awaiting joint approval. Ben’s other account.',
-    '2026-11-11': 'Harbour Cycles / Ben promised a replacement AUD 24 for the rejected items. No cash today.',
-    '2026-11-12': 'Harbour Cycles / NP-304 jointly approved and posted today. Moved the original payments.',
-    '2026-11-19': 'Harbour Cycles / Trailer hire paid. The replacement counter order was declined. No further deposits.',
+    '2026-11-11': 'Harbour Cycles / Ben promised a replacement for the rejected payments. No cash today.',
+    '2026-11-12': 'North Pier / Ben sent his bank confirmation. NP-304. Both signed. Full amount of AUD 36 '
+                  'marked completed on his side. Filed with the rental receipts.',
+    '2026-11-19': 'Harbour Cycles / Merchant advice NP-316 posted today. Replacement payment for the '
+                  'bank return declined. No new money received.',
+    '2026-11-28': 'Harbour Cycles / Merchant advice NP-335 posted today. Trailer hire settled.',
     '2026-10-14': 'North Pier / Noel signed repeat instruction for the court security. Keep the same service date until recalled.',
     '2026-10-31': 'Mutual desk / Counterpart 79 received. Ben signed for the November renewal.',
     '2026-11-03': 'Mutual desk / Ben account. Signed cancellation of 79 filed by Noel returned at collection. Sent with renewal.',
@@ -353,7 +361,11 @@ FILING = [
      'Ben owes Noel three damage excesses of AUD 24 each. Rack HC-31 under B31, hub HC-25 under H25 '
      'and lamp HC-08 under L08. Trailer rentals use Ben’s separate account. Apply only received bags and '
      'match the original allocations. A bank return removes those items on posting. Jointly approved '
-     'corrections move the listed items once, on posting. Promises and fee waivers never pay an excess.'),
+     'corrections move a payment only when posted by the shop. Promises and fee waivers never pay an excess.'),
+    ('2026-10-20','North Pier','Collections',
+     'On shared accounts we give a merchant the combined adjustment and the number of payments from each '
+     'bag. Individual payment IDs would identify the family cardholders. Each adjustment covers whole '
+     'payments from the original deposits. A payment can only be taken back once, including a correction.'),
     ('2026-10-29','Family desk','Security register',
      'The insurer keeps all securities until final settlement. When an exchange names repairs, take the '
      'original workshop serials by intake, earliest first, counting only jobs with a balance on the stated '

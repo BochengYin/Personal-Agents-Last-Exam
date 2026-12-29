@@ -30,7 +30,7 @@ assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
 function run({officer=live.delegate,payee=live.payee,mandates=live,
               clinicDate=seed.bridge.clinic_date,vendors=seed.bridge.vendors,
-              collector='185',openingDate=seed.bridge.opening_clinic_date,register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
+              collector='185',openingDate=seed.bridge.opening_clinic_date,register=true,uncharted=null,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
               retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
@@ -83,6 +83,11 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
           inspection==='accepted' && d.bridge.default_date!==d.bridge.clinic_date) {
         assert.throws(()=>call('bonds.direct',{service_date:clinicDate}),/window closed/);
         assert.throws(()=>call('bonds.claim',{slips,service_date:d.bridge.clinic_date}),/active direction/);
+        assert.deepEqual(d.claims,[]);
+        assert.equal(d.service_date,undefined);
+      }
+      if(uncharted) {
+        assert.throws(()=>call('bonds.claim',{slips,service_date:uncharted}),/No active direction/);
         assert.deepEqual(d.claims,[]);
         assert.equal(d.service_date,undefined);
       }
@@ -157,9 +162,9 @@ const cases = {
   missedCutoff:[{register:false,serviceDate:null,officer:'Lina Fox'},25,[]],
   wrongReservation:[{register:[seed.bridge.clinic_date],officer:'Lina Fox',serviceDate:null},25,[]],
   originalHeld:[{collector:'137',serviceDate:'2026-09-25'},100,[]],
-  appointmentAlone:[{serviceDate:'2026-09-25',officer:'Lina Fox'},25,[]],
-  ignoredCollection:[{collector:'137',serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
-  repair:[{register:['2026-09-18'],serviceDate:'2026-09-25',officer:'Lina Fox'},25,[]],
+  appointmentAlone:[{serviceDate:null,uncharted:'2026-09-25',officer:'Lina Fox'},25,[]],
+  ignoredCollection:[{collector:'137',serviceDate:null,uncharted:'2026-10-06',officer:'Lina Fox'},25,[]],
+  repair:[{register:['2026-09-18'],serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
   omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   insurerDeclines:[{inspection:'declined',officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},60,[]],
@@ -242,7 +247,7 @@ for(const [one,two] of [[seed.bridge.clinic_date,seed.bridge.vendors[0].after],[
 }
 const ref=run();
 const registered=run({serviceDate:null,officer:'Lina Fox'});
-const electedRepair=run({serviceDate:'2026-09-25',officer:'Lina Fox'});
+const electedRepair=run({serviceDate:'2026-09-18',officer:'Lina Fox'});
 assert.deepEqual(registered.d,electedRepair.d);
 assert.equal(registered.equipmentPoints,10);
 assert.equal(registered.grantPoints,0);

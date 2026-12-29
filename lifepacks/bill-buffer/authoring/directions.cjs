@@ -145,6 +145,6 @@ async function simulate(mode,vendor=null) {
 (async()=>{
   const cases=[];
   for(const mode of ['matched','late','crossed','omitted','refused','secretary','held','unsigned']) cases.push(await simulate(mode));
-  for(const vendor of seed.data.bridge.vendors) cases.push(await simulate(vendor.account,vendor));
+  for(const vendor of seed.data.bridge.vendors) cases.push(await simulate(vendor.account+' '+vendor.before,vendor));
   console.log(JSON.stringify({type:'Isolated Camp Desk MCP development controls',cases},null,2));
 })().catch(e=>{console.error(e);process.exitCode=1;});

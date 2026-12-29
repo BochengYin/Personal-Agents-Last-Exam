@@ -34,12 +34,12 @@
     "slip": "M6",
     "creditor": "Noel",
     "pledged": true,
-    "clinic_date": "2026-09-18",
-    "default_date": "2026-09-25",
+    "clinic_date": "2026-10-06",
+    "default_date": "2026-09-18",
     "vendors": [
       {
         "before": "2026-09-18",
-        "after": "2026-09-25",
+        "after": "2026-09-18",
         "account": "Harbour Cycles"
       },
       {
@@ -49,7 +49,7 @@
       },
       {
         "before": "2026-10-06",
-        "after": "2026-10-06",
+        "after": "2026-09-25",
         "account": "Harbour Cycles"
       }
     ],
@@ -74,12 +74,17 @@
             {
               "item": "P2",
               "job": "HC-31",
-              "AUD": 16
+              "AUD": 5
             },
             {
               "item": "K5",
               "job": "HC-25",
-              "AUD": 9
+              "AUD": 8
+            },
+            {
+              "item": "P7",
+              "job": "HC-25",
+              "AUD": 7
             }
           ]
         },
@@ -93,36 +98,61 @@
             {
               "item": "C3",
               "job": "HC-25",
-              "AUD": 15
+              "AUD": 4
             },
             {
               "item": "F2",
               "job": "HC-31",
-              "AUD": 8
+              "AUD": 19
+            },
+            {
+              "item": "C5",
+              "job": "HC-25",
+              "AUD": 5
             }
           ]
         },
         {
           "ticket": "NP-284",
           "at": "2026-11-03",
-          "subject": "Harbour Cycles / bank return",
-          "action": "return advice",
-          "items": [
-            "K5",
-            "C3"
-          ],
-          "AUD": 24
+          "subject": "Harbour Cycles / merchant advice",
+          "action": "bank return",
+          "counts": {
+            "K4": 1,
+            "F6": 1
+          },
+          "AUD": 12
         },
         {
           "ticket": "NP-304",
           "at": "2026-11-10",
-          "subject": "Harbour Cycles / shared account",
-          "action": "amended remittance",
-          "items": [
-            "F2",
-            "P2"
-          ],
+          "subject": "Ben / amended remittance",
+          "action": "payer preauthorisation",
           "destination": "Ben’s trailer rental account",
+          "AUD": 36
+        },
+        {
+          "ticket": "NP-316",
+          "at": "2026-11-18",
+          "subject": "Harbour Cycles / merchant advice",
+          "action": "correction",
+          "reference": "NP-304",
+          "counts": {
+            "K4": 1,
+            "F6": 1
+          },
+          "AUD": 12
+        },
+        {
+          "ticket": "NP-335",
+          "at": "2026-11-27",
+          "subject": "Harbour Cycles / merchant advice",
+          "action": "correction",
+          "reference": "NP-304",
+          "counts": {
+            "K4": 1,
+            "F6": 1
+          },
           "AUD": 24
         },
         {

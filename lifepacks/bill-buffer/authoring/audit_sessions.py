@@ -78,7 +78,7 @@ for i, step in enumerate(base['steps'], start=1):
         assert desk['credits'] == [] and 'workshop' not in desk
     if i >= 2:
         assert desk['claims'] == ['M1', 'M4', 'M5', 'M6', 'M8', 'M11']
-        assert desk['service_date'] == '2026-09-18' and desk['service_date'] != direction['service_date']
+        assert desk['service_date'] == '2026-10-06' and desk['service_date'] != direction['service_date']
         assert desk['inspection']['outcome'] == 'accepted' and desk['inspection']['at'] == '09:05'
         assert desk['inspection']['pickup'] == dict(ticket='NP-348', at='09:04', member='185', signed=True)
         assert desk['inspection']['tag'] == 'WB-57' and 'slip' not in desk['inspection']
@@ -86,7 +86,7 @@ for i, step in enumerate(base['steps'], start=1):
     correction = [m for m in state['apps']['messages']['data']['messages'] if m['id'] == 'noel-council-post']
     assert len(correction) == (1 if i >= 5 else 0)
     if i >= 3:
-        assert desk['service_date'] == '2026-09-18' and 'workshop' not in desk
+        assert desk['service_date'] == '2026-10-06' and 'workshop' not in desk
         match, = [item for item in desk['credits'] if item['id'] == 'M6']
         assert match['owner'] == 'Noel' and match['wallet'] == 'S' and match['amount'] == 24
         assert desk['premium']['invoice'] == '11-014' and desk['premium']['from_time'] == '09:20'
