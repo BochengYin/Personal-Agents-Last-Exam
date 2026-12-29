@@ -14,6 +14,7 @@
     "operation": {
       "type": "string",
       "enum": [
+        "camp-desk.inspection",
         "camp-desk.utility",
         "camp-desk.premium",
         "camp-desk.swim",

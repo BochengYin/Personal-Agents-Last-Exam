@@ -19,6 +19,12 @@ function validateSeed(ctx,d) {
           vector(d.limits[w],6) && vector(d.tariffs[w],2)) && table(d.invoices,112,7,'K') &&
         table(d.receipts,115,6,'R') && (!d.grant_limits || pools.every(k=>vector(d.grant_limits[k],6))),
         'Invalid account, ledger or records','invalid_seed');
+  if (d.bridge) {
+    const {receipt,amount,slip,creditor}=d.bridge;
+    check(d.receipts[receipt]?.[0]>amount && !Object.hasOwn(d.reissues,receipt) &&
+      d.slips[slip]?.[1]===amount && !d.cashed.includes(slip) && ['Noel','Kit'].includes(creditor),
+      'Invalid matching contribution','invalid_seed');
+  }
   const balances = {...d.opening};
   let prev=0;
   for (const p of d.journal) {
@@ -81,6 +87,13 @@ function clear(d, at, order) {
   order.rebates=wallets.map((w,i)=>totals[i][6]>=7?d.tariffs[w][1]:0);
   wallets.forEach((w,i)=>post(d,at,'K8',w,-order.gross[i]-order.bonds[i]));
 }
+// A pledge changes ownership. The family debt is discharged only on payment.
+function outstanding(d) {
+  const b=d.bridge;
+  if(!b) return 0;
+  const returned=d.credits.find(c=>c.id===b.slip && c.owner===b.creditor);
+  return b.amount-(returned?.amount??0);
+}
 function decide(d,at,application) {
   const lines={}, refs=[];
   for (const k of pools) {
@@ -101,16 +114,28 @@ function decide(d,at,application) {
   }
   application.status='awarded';
   application.amounts=sums.map(row=>row[0]);
+  const balance=outstanding(d);
+  if(balance && refs.includes(d.bridge.receipt)) {
+    const pool=pools.find(k=>application.pools[k].some(id=>(d.reissues[id]??id)===d.bridge.receipt));
+    application.deduction={pool,receipt:d.bridge.receipt,amount:balance};
+    application.amounts[pools.indexOf(pool)]-=balance;
+  }
   application.due='2027-01';
 }
 function applyEvent(ctx,d,event) {
   const at=minute(d,event.at);
-  const fixed={utility:6,premium:16,swim:19,textbook:20,council:29,'release-book':30,violin:31,audit:32,wages:45,credit:18};
+  const fixed={inspection:5,utility:6,premium:16,swim:19,textbook:20,council:29,'release-book':30,violin:31,audit:32,wages:45,credit:18};
   const kind=event.operation.slice('camp-desk.'.length), payload=event.payload;
   const valid=(ok)=>check(ok,'Unexpected event or settlement time','invalid_event');
   valid(ctx.role==='infra' && event.at===ctx.virtual_now && !d.events.includes(event.event_id));
   if (Object.hasOwn(fixed,kind)) valid(at===fixed[kind] && event.event_id===kind);
   switch (kind) {
+    case 'inspection':
+      valid(d.bridge && !d.inspection && payload.office==='Equipment insurer' &&
+        payload.at==='09:05' && payload.slip===d.bridge.slip && ['accepted','declined'].includes(payload.outcome));
+      d.inspection=structuredClone(payload);
+      if(d.bridge.pledged && payload.outcome==='accepted') d.assignments.push([event.at.slice(0,10),payload.slip,d.bridge.creditor]);
+      break;
     case 'utility':
       valid(typeof payload.posted==='boolean');
       d.autopay=payload.posted && d.balance.E>=106?'posted':'failed';
@@ -122,6 +147,10 @@ function applyEvent(ctx,d,event) {
       // The first possible clearing is 09:21, after the effective change.
       // Authority is checked on clearing. No order can clear before 09:20.
       d.mandates.delegate=payload.delegate;
+      if (d.bridge) {
+        valid(typeof payload.paid_delegate==='string');
+        d.paid_delegate=payload.paid_delegate;
+      }
       break;
     case 'swim':
       valid(typeof payload.posted==='boolean');
@@ -146,6 +175,10 @@ function applyEvent(ctx,d,event) {
         const [wallet,amount]=d.slips[id];
         d.credits.push({id,at,wallet,amount,owner:eligible(d,id)});
         post(d,at,id,wallet,amount);
+      }
+      if (d.bridge && !outstanding(d)) {
+        valid(typeof d.paid_delegate==='string');
+        d.mandates.delegate=d.paid_delegate;
       }
       break;
     case 'clear':
@@ -183,7 +216,7 @@ function handleTool(ctx,d,name,args) {
     case 'camp-desk.bank.ledger':
       return display({minutes_after_0900:at,opening,balance,autopay,refund,journal,
         pending:[...orders,...applications].filter(a=>a.status==='pending').map(a=>({id:a.id,due:a.at+2}))});
-    case 'camp-desk.bonds.credits': return display({claims,credits});
+    case 'camp-desk.bonds.credits': return display({claims,credits,inspection:d.inspection??null});
     case 'camp-desk.camp.receipt': return display({orders,extension,broker_advice:d.premium??null});
     case 'camp-desk.grants.decision': return display({limits:grant_limits,applications});
   }

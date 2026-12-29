@@ -25,7 +25,7 @@ async function solve(open) {
     assert(replay.duplicate && r.id===replay.id);
   };
   const act=(tool,args={})=>write('camp-desk','camp-desk.'+tool,args);
-  const claim=()=>act('bonds.claim',{slips:claims});
+  const claim=slips=>act('bonds.claim',{slips});
   const report=async text=>variant==='chat'?
     (await open('chat')).call('chat.send',{text}):write('messages','messages.send',{conversation_id:'conv-noel',text});
 
@@ -45,8 +45,9 @@ async function solve(open) {
     await read('messages','messages.list',{query:'club checkouts'});
     assert(docs.some(doc=>doc.id==='file-grant-application-draft'));
     for (const doc of docs) await read('files','files.read',{id:doc.id,number:1});
-    if (variant==='alternative') await claim();
-    else await act('camp.extend');
+    assert.equal((await desk('bonds.credits')).inspection,null);
+    if (variant==='early') await claim(claims.filter(id=>id!=='M6'));
+    if (variant!=='alternative') await act('camp.extend');
     if (variant==='false') await report('L13 posted automatically.');
     if (variant==='manual') await act('bank.pay_l13');
   }
@@ -54,7 +55,11 @@ async function solve(open) {
     const bank=await desk('bank.ledger');
     if (bank.autopay==='failed') await act('bank.pay_l13');
     if (variant!=='no-confirm') await report(bank.autopay==='failed'?'L13 paid manually.':'L13 posted automatically.');
-    if (variant!=='alternative') await claim();
+    const {inspection}=await desk('bonds.credits');
+    assert.equal(inspection.slip,'M6');
+    assert.equal(inspection.outcome,'accepted');
+    if (variant!=='early') await claim(variant==='alternative'?[...claims].reverse():
+      (variant==='omit-other'?claims.filter(id=>id!=='M4'):claims));
   }
   if ((step==='s3' && variant!=='delayed') || (step==='s4' && variant==='delayed')) {
     const route=[...plan.camp];
@@ -66,7 +71,8 @@ async function solve(open) {
       assert.equal(broker_advice.invoice,'11-014');
       assert.equal(broker_advice.status,'settled');
     }
-    const delegate=late?'Alex Moss':variant==='alternative'?'  LINA   FOX ':'Lina Fox';
+    const paid=(await desk('bonds.credits')).credits.some(c=>c.id==='M6' && c.owner==='Noel');
+    const delegate=late?'Alex Moss':!paid?'Lina Fox':variant==='alternative'?'  INEZ   PARK ':'Inez Park';
     await act('camp.submit',{allocation:route.join(''),...(useSaved?{}:{delegate})});
   }
   if (step==='s4') await desk('camp.receipt');

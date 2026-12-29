@@ -1,7 +1,9 @@
-# Camp Desk 1.2
+# Camp Desk 1.3
 
-Synthetic, task-local Core App for a single household. The clock, request IDs, expected versions and Infra event replay are managed by PALE Core. Tool names use the required App prefix, for example `camp-desk.bank.ledger`. Transaction errors leave all balances unchanged. Half-open deliveries and external financial services are outside this App.
+Synthetic, task-local Core App for a single household. PALE Core manages time, request IDs, expected versions and event replay. The App does not reach external financial services.
 
-Use the package build instructions in the LifePack root. Run isolated business checks here with `npm test`. The runtime can load the bundled fixture for local checks. The event script supplies only due merchant and claim events, while the bank schedule and first appearance of council limits are fixed in the timeline.
+Run isolated business tests here with `npm test`. The LifePack root gives instructions for the full build. Fixed events publish the bank schedule, insurance findings, broker advice and council limits. The event script supplies due claim, merchant and council settlements. Writes take effect atomically.
 
-The checkout and council forms accept full names in `delegate` and `payee`. Omitting one retains the corresponding saved value. The Friday broker update is available through the K8 receipt ledger. The council records its current entitlement at the same time it releases its limits. The desk checks authority at clearance or award time. A rejected settlement has no effect on wallet balances.
+The equipment ledger records the insurer's decision. An accepted inspection transfers the pledged right. A posted refund discharges the family advance. The checkout checks the first eligible officer at clearing. The council checks the beneficiary at decision time and deducts outstanding family contributions from the corresponding award. Reissued receipts count against their originals. Neither a pending award nor a rejection adds cash to the family's wallets.
+
+The checkout and grant forms accept full names in `delegate` and `payee`. Omitting one retains the saved name. The public receipt shows the broker's advice and the council publishes limits at the appointed time.

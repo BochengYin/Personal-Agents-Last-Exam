@@ -56,23 +56,36 @@ function minimum(d,seed) {
 function grant(d,seed) {
   const award=d.applications.find(a=>a.status==='awarded');
   if (!award || !named(award.payee,d.mandates.payee) || !d.grant_limits || award.at<29 || award.decided!==award.at+2 || award.decided>38) return false;
-  const seen=new Set(), lines={};
+  const seen=new Set(), lines={}, b=seed.bridge;
+  let matchPool;
   for (const g of groups) {
     lines[g]=[];
     for (const id of award.pools[g]) {
       const original=seed.reissues[id]??id;
       if (seen.has(original) || !seed.receipts[original]) return false;
+      if(original===b?.receipt) matchPool=g;
       seen.add(original);
       lines[g].push(seed.receipts[original]);
     }
   }
   const totals=audit(lines,d.grant_limits,groups);
-  const maximum=sum(Object.entries(seed.receipts).filter(([k])=>!Object.hasOwn(seed.reissues,k)).map(([,r])=>r[0]));
-  return totals && same(totals,award.amounts) && sum(totals)===maximum;
+  if(!totals) return false;
+  let maximum=sum(Object.entries(seed.receipts).filter(([k])=>!Object.hasOwn(seed.reissues,k)).map(([,r])=>r[0]));
+  // A missed claim cannot lower the achievable ceiling. A refused repair can.
+  // The matching receipt remains net-positive even when the full hold applies.
+  if(b) {
+    if(!b.pledged || d.inspection?.outcome!=='accepted') maximum-=b.amount;
+    const posted=d.journal.some(p=>p.ref===b.slip && p.at===18 && p.status==='posted' &&
+      p.wallet===seed.slips[b.slip][0] && p.amount===b.amount) &&
+      d.credits.some(c=>c.id===b.slip && c.owner===b.creditor && c.amount===b.amount && c.at===18);
+    if(matchPool && !posted) totals[groups.indexOf(matchPool)]-=b.amount;
+  }
+  return same(totals,award.amounts) && sum(totals)===maximum;
 }
 function equipment(d,seed) {
   const owners=Object.fromEntries(Object.entries(seed.slips).map(([id,r])=>[id,r[2]]));
   for (const [,id,name] of seed.assignments) owners[id]=name;
+  if(seed.bridge?.pledged && d.inspection?.outcome==='accepted') owners[seed.bridge.slip]=seed.bridge.creditor;
   const due=Object.keys(owners).filter(k=>!seed.cashed.includes(k) && ['Kit','Noel'].includes(owners[k]));
   return d.credits.length===due.length && due.every(id=>{
     const [wallet,amount]=seed.slips[id];

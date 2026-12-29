@@ -123,6 +123,11 @@
   "events": {
     "accepts": [
       {
+        "type": "camp-desk.inspection",
+        "schema_ref": "schemas/events.schema.json",
+        "status": "implemented"
+      },
+      {
         "type": "camp-desk.utility",
         "schema_ref": "schemas/events.schema.json",
         "status": "implemented"

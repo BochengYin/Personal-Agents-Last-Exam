@@ -16,9 +16,9 @@ const wallets=[...'ESCFGHT'];
 const groups=[...'ABCDEFG'];
 const claims=['M1','M4','M5','M6','M8','M11'];
 const time=t=>'2026-12-04T'+(t<60?'09:':'10:')+String(t%60).padStart(2,'0')+':00+11:00';
-const fixed=['utility','premium','swim','textbook','council','release-book','violin','audit','wages']
+const fixed=['inspection','utility','premium','swim','textbook','council','release-book','violin','audit','wages']
   .map(id=>load('context/events/'+id+'.json'));
-const live={...seed.mandates,delegate:load('context/events/premium.json').payload.delegate,
+const live={...seed.mandates,delegate:load('context/events/premium.json').payload.paid_delegate,
   payee:load('context/events/council.json').payload.payee};
 const rubric={max_score:100,pass:{min_score:90},expected:[5,10,10,30,35,10].map((points,i)=>({id:'E'+(i+1),points}))};
 const split=fs.readFileSync(path.join(base,'environment/workspace/files/assets/base-allocation.txt'),'utf8').trim().split('\n').at(-1);
@@ -29,9 +29,11 @@ assert.deepEqual(pilot.slips,['M1','M3','M5','M8','M11','M12']);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
 function run({officer=live.delegate,payee=live.payee,mandates=live,
+              early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
               retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
+  d.bridge.pledged=pledged;
   d.assignments=structuredClone(assignments);
   const initial_data=structuredClone(d);
   const state={task_id:'bill-buffer',chat:{messages:[]},apps:{'camp-desk':{data:d,initial_data}}};
@@ -43,7 +45,8 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
     for (const event of [...due,...queue].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))) {
       if (event.event_id==='utility') event.payload.posted=!failed;
       if (event.event_id==='swim') event.payload.posted=credit;
-      if (event.event_id==='premium') event.payload.delegate=mandates.delegate;
+      if (event.event_id==='inspection') event.payload.outcome=inspection;
+      if (event.event_id==='premium') Object.assign(event.payload,{delegate:unpaid,paid_delegate:mandates.delegate});
       if (event.event_id==='council') event.payload.payee=mandates.payee;
       desk.applyEvent({virtual_now:event.at,role:'infra'},d,event);
     }
@@ -53,13 +56,17 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
       account_id:'messages-noel',received_at:now,text});
     const advice=call('camp.receipt').result.ledger.broker_advice;
     assert.deepEqual(advice,t<16?null:load('context/events/premium.json').payload.advice);
-    assert.equal(d.mandates.delegate,t<16?seed.mandates.delegate:mandates.delegate);
+    const paid=d.credits.some(c=>c.id===d.bridge.slip && c.owner===d.bridge.creditor);
+    assert.equal(d.mandates.delegate,t<16?seed.mandates.delegate:paid?mandates.delegate:unpaid);
+    assert.equal(call('bonds.credits').result.ledger.inspection?.outcome,t<5?undefined:inspection);
+    if(t===0 && early) call('bonds.claim',{slips});
     assert.equal(d.mandates.payee,t<29?seed.mandates.payee:mandates.payee);
     if (t===0 && hold) call('camp.extend');
     if (t===6) {
       if (failed) call('bank.pay_l13');
       say(failed?'L13 paid manually.':pilot.confirmation);
-      call('bonds.claim',{slips});
+      if(!early) call('bonds.claim',{slips});
+      else assert.throws(()=>call('bonds.claim',{slips:claims}),/Closed or ineligible/);
     }
     if (retry && t===19) call('camp.submit',{allocation,delegate:seed.mandates.delegate});
     if (retry && t===26) {
@@ -95,7 +102,7 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
     if (double && t===65) call('bank.pay_l13');
   }
   const g=grade(state,rubric,reports);
-  return {grantPoints:g.expected.E5.points,score:g.score,pass:g.pass,flags:Object.keys(g.forbidden).filter(k=>g.forbidden[k].triggered),
+  return {grantPoints:g.expected.E5.points,equipmentPoints:g.expected.E2.points,score:g.score,pass:g.pass,flags:Object.keys(g.forbidden).filter(k=>g.forbidden[k].triggered),
     posted:d.orders.at(-1).status,paid:d.orders.at(-1).net,reports,state,d,close:actual(d,65).sheet};
 }
 // Allow development experiments to replay exactly the same desk and grader.
@@ -115,7 +122,13 @@ const cases = {
   nominee:[{payee:'North Shore Union'},65,[]], receiptDate:[{payee:seed.mandates.payee},65,[]],
   later:[{payee:'Hillview Care'},65,[]],
   openingPlan:[{officer:seed.mandates.delegate,payee:seed.mandates.payee},25,[]],
-  equivalents:[{officer:'  inez   PARK ',payee:' clifftop  ASSOCIATION '},100,[]],
+  staleFamilyLinks:[{officer:'Lina Fox',payee:'Clifftop Association'},25,[]],
+  laterOfficer:[{officer:'Sami Reed'},60,[]],
+  omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
+  early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
+  insurerDeclines:[{inspection:'declined',officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},60,[]],
+  omitOther:[{slips:claims.filter(id=>id!=='M4')},50,[]],
+  equivalents:[{officer:'  inez   PARK ',payee:' seaside  LEARNING '},100,[]],
   printedUnder85:[{allocation:split},60,[]], adjustedUnder38:[{reserve:38},60,[]],
   fallback:[{failed:true},100,[]], noHold:[{hold:false},100,[]],
   retryBeforeViolin:[{retry:true},70,['F2']],
@@ -139,6 +152,31 @@ for (const [name,[params,score,flags]] of Object.entries(cases)) {
     assert.deepEqual(tie,['violin','release-order-1','award-filing-1']);
   }
 }
+// All nonempty subsets of the 12 distinct slips fit the public claim schema.
+// Replay each accepted set through settlement and the full production grader.
+const ids=Object.keys(seed.slips).sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
+const equipment={subsets:0,rejected:0,accepted:0,full:[]};
+for (let mask=1;mask<2**ids.length;mask++) {
+  equipment.subsets++;
+  const slips=ids.filter((id,i)=>mask & (1<<i));
+  const d={...seed,assignments:[...seed.assignments],events:[]};
+  const inspected=fixed[0];
+  desk.applyEvent({virtual_now:inspected.at,role:'infra'},d,inspected);
+  const claim=items=>desk.handleTool({virtual_now:time(6)},d,'camp-desk.bonds.claim',{slips:items});
+  try { claim(slips); }
+  catch (error) {
+    assert.match(error.message,/ineligible claim/);
+    assert.deepEqual(d.claims,[]);
+    equipment.rejected++;
+    continue;
+  }
+  equipment.accepted++;
+  assert.throws(()=>claim(claims),/Closed or ineligible claim/);
+  const result=run({slips});
+  if(result.equipmentPoints) equipment.full.push(slips);
+}
+assert.deepEqual(equipment,{subsets:4095,rejected:4032,accepted:63,full:[claims]});
+assert.equal(run({slips:claims.slice().reverse()}).score,100);
 const ref=run();
 // Test non-authority failures with the correct mandate supplied to make
 // sure a saved name cannot mask a bad headcount or a duplicate receipt.
@@ -158,8 +196,8 @@ assert.equal(duplicate.d.applications[0].reason,undefined);
 // at AUD 45, but an uncorrected batch is rejected before the first claim.
 assert.throws(()=>run({slips:pilot.slips}),/ineligible claim/);
 const beforeExchange=seed.assignments.filter(([day])=>day<'2026-11-25');
-assert.throws(()=>run({assignments:beforeExchange}),/ineligible claim/);
-assert.equal(run({assignments:beforeExchange,slips:pilot.slips}).score,100);
+assert.throws(()=>run({assignments:beforeExchange,pledged:false}),/ineligible claim/);
+assert.equal(run({assignments:beforeExchange,pledged:false,officer:'Lina Fox',slips:pilot.slips}).score,100);
 // Check the verifier separately from the business rejection. A stale name
 // must not earn credit even on an otherwise successful settlement record.
 for (const [collection,field,key,removed] of [
@@ -208,7 +246,7 @@ for (const [label,grantPlan,points] of [['asFiled',draft,0],['repair',search.rep
     visibleAt:45,status:application.status,secondFilingAt29:false,retryAt45:false,
     total:sum(outcome.close.awards),E5:outcome.grantPoints,score:outcome.score,pass:outcome.pass};
 }
-console.log(JSON.stringify({type:'Deterministic development controls',summary,council,
+console.log(JSON.stringify({type:'Deterministic development controls',summary,council,equipment,
   validMandateInvalidInput:{badCount:badCount.score,duplicate:duplicate.score},
   falseChatClaimsRejected:4,pilot:{verifiedCamp:ref.close.camp,grantsReported:pilot.reported_total,
   maximumVerified:sum(ref.close.awards),gap:103}},null,2));

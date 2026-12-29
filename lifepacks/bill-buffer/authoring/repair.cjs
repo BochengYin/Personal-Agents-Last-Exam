@@ -80,17 +80,28 @@ if (mode==='draft') {
   for (const [i,j] of two[0]) swap(fixed,i,j);
   assert(residual(fixed).every(v=>v===0));
   const repaired = pools(fixed,groups);
-  // Independent App verification. Only the council events are in scope.
+  // Independent App verification. Keep the family contribution separate from the pool constraints.
   const desk = require(path.join(task,'environment/task-apps/camp-desk/plugin.cjs'));
   const transition = require(path.join(task,'context/transitions.cjs'));
   const seed = load('environment/workspace/camp-desk/seed.json');
   assert.deepEqual(seed.receipts,table);
-  const test = input => {
+  const test = (input,match=true) => {
     const d = structuredClone(seed);
     const apply = e=>desk.applyEvent({virtual_now:e.at,role:'infra'},d,e);
     const call = (at,op,args={})=>desk.handleTool({virtual_now:at,role:'agent'},d,'camp-desk.grants.'+op,args).result;
     assert.equal(call(seed.start,'decision').ledger.limits,null);
     assert.throws(()=>call(seed.start,'file',{pools:input}),/unavailable/);
+    const inspection=load('context/events/inspection.json');
+    const premium=load('context/events/premium.json');
+    apply(inspection);
+    if(match) desk.handleTool({virtual_now:load('context/events/utility.json').at,role:'agent'},d,
+      'camp-desk.bonds.claim',{slips:[d.bridge.slip]});
+    apply(premium);
+    const credits=transition({apps:{'camp-desk':{data:d}},previous:{at:premium.at},
+      session:{at:release.at},start:d.start});
+    assert.equal(credits.length,Number(match));
+    if(match) apply(credits[0].event);
+    const before={...d.balance};
     apply(release);
     // Hold entitlement fixed here to test the allocation in isolation.
     // The independent crossed-history controls test payee selection.
@@ -101,7 +112,7 @@ if (mode==='draft') {
     assert.equal(queue.length,1);
     apply(queue[0].event);
     const [a]=call(queue[0].event.at,'decision').ledger.applications;
-    assert.deepEqual(d.balance,seed.balance);
+    assert.deepEqual(d.balance,before);
     return {status:a.status,decision:queue[0].event.at,amount:a.amounts?sum(a.amounts):0,due:a.due};
   };
   const copy = Object.keys(aliases)[0];
@@ -112,13 +123,14 @@ if (mode==='draft') {
   const single = structuredClone(repaired);
   const valid = single[fixed[ids.indexOf(aliases[copy])]];
   valid[valid.indexOf(aliases[copy])]=copy;
-  const results={draft:test(draft),repair:test(repaired),oneReissue:test(single),duplicate:test(duplicate)};
+  const results={draft:test(draft),repair:test(repaired),oneReissue:test(single),duplicate:test(duplicate),unmatched:test(single,false)};
   const bound = sum(ids.map(id=>table[id][0]));
   assert.equal(results.draft.status,'rejected');
   assert.equal(results.duplicate.status,'rejected');
   assert.deepEqual(results.oneReissue,results.repair);
   assert.equal(results.repair.status,'awarded');
   assert.equal(results.repair.amount,bound);
+  assert.equal(results.unmatched.amount,bound-seed.bridge.amount);
   output({receiptIds:Object.keys(table).length,distinct:ids.length,bound,oneSwapRepairs:one.length,
     disjointTwoSwapRepairs:two.length,swaps:two[0].map(pair=>pair.map(i=>ids[i])),results,repaired});
 }

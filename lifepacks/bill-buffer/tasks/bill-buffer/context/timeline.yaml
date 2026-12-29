@@ -32,6 +32,10 @@ sessions:
     opened_by: system
     opening: context/return.md
 events:
+  - id: inspection
+    at: 2026-12-04T09:05:00+11:00
+    app: camp-desk
+    payload: events/inspection.json
   - id: utility
     at: 2026-12-04T09:06:00+11:00
     app: camp-desk

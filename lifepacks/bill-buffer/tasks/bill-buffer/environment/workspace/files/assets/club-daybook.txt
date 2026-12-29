@@ -175,7 +175,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-03-20,equipment hire,11,8,88,42,0,419,
 2026-03-21,outdoor skills,14,11,154,46,0,527,
 2026-03-25,strings,8,10,80,35,0,572,
-2026-03-26,indoor court,10,4,40,31,0,581,Clinic / Noel advanced AUD 32 for Ben / court.
+2026-03-26,indoor court,10,4,40,31,0,581,
 2026-03-27,equipment hire,9,8,72,35,318,300,
 2026-03-28,outdoor skills,16,11,176,45,0,431,
 2026-04-01,strings,9,10,90,37,0,484,
@@ -287,7 +287,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-09-12,outdoor skills,19,11,209,46,412,300,
 2026-09-15,swim technique,7,6,42,31,0,311,
 2026-09-16,strings,5,10,50,29,0,332,Return / advance of 2026-03-17 / AUD 12 received.
-2026-09-17,indoor court,12,4,48,39,0,341,
+2026-09-17,indoor court,12,4,48,39,0,341,Clinic / Noel advanced AUD 24 for Ben / court.
 2026-09-18,equipment hire,11,8,88,32,0,397,
 2026-09-19,outdoor skills,14,11,154,39,0,512,
 2026-09-22,swim technique,9,6,54,41,0,525,

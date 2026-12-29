@@ -28,6 +28,13 @@
     "T": 1723
   },
   "journal": [],
+  "bridge": {
+    "receipt": "R05",
+    "slip": "M6",
+    "creditor": "Noel",
+    "pledged": true,
+    "amount": 24
+  },
   "slips": {
     "M1": [
       "E",
@@ -145,11 +152,6 @@
       "2026-11-25",
       "M4",
       "Kit"
-    ],
-    [
-      "2026-11-25",
-      "M6",
-      "Noel"
     ]
   ],
   "cashed": [

@@ -78,6 +78,8 @@ def documents(record):
            '\n'.join(','.join(row) for row in book.COVER.items()))
     record('council','quarterly-statement','2026-11-28',
            'Harbourside Juniors. Finance committee. The last term receipt register closing today covers Spring 2026. '
+           'Spring family match register. Ben’s R05 carries a separate AUD 24 family contribution, fronted at the 17 September court clinic. '
+           'Council requires that advance to be repaid to the family that fronted it. All other contributions are clear. '
            'Each term was paid as a single advance. The original funder ledger is kept at face value even if the receivable moves.\n'
            'season,original funder\n'+'\n'.join(','.join(row) for row in ADVANCES.items())+
            '\nThe separate clearing account is outside Noel’s seven wallets. See the settlements ledger and correspondence with Noel.')
@@ -121,7 +123,7 @@ def messages():
         ('2026-11-18','The tender register is approved. The family declaration forms go with the August minutes.'),
         ('2026-11-28','Please leave the spring originals filed together with any December replacements.'),
         ('2026-11-30','The committee authorised the last spring instalment. The bank posts its own settlement record.'),
-        ('2026-12-02','Both families signed after the sleeve repairs. I prefer the receipt in our private thread.'),
+        ('2026-12-02','Both families signed after the replacement agreement. The insurer has yet to inspect the repaired sleeves. I prefer the receipt in our private thread.'),
         ('2026-12-03','I will be on shift tomorrow. I set the October escrow certificate to forward here at 09:27. The treasurer authorisation covers the morning corrections too.'),
     ]
     rows=[]

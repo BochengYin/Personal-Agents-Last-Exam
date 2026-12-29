@@ -48,32 +48,62 @@ function derive(doc,history,when='09:21',live={}) {
       day<=when && kind==='float' && key===drawer && status==='deposited').at(-1);
     return roster.find(([,,,num])=>deposited[3]==='member '+num)[0];
   }
-  const balances=date=>{
-    const amounts=new Map();
+  const outstanding=date=>{
+    const accounts=new Map();
     for (const [when,note] of notes) {
       if(when>date) continue;
-      const opening=note.match(/^Clinic \/ (.+) advanced AUD (\d+) for (.+) \/ /);
-      if(opening) amounts.set(when,{pair:[source(opening[1],when),resolve(opening[3])].sort(),due:Number(opening[2])});
-      const paid=note.match(/^Return \/ advance of (\S+) \/ AUD (\d+) received\./);
+      const opening=note.match(/^Clinic \/ (.+) advanced AUD (\d+) for (.+) \/ (.+)\.$/);
+      if(opening) accounts.set(when,{payer:source(opening[1],when),recipient:resolve(opening[3]),
+        due:Number(opening[2]),purpose:opening[4]});
+      const paid=note.match(/^Return \/ advance of (\S+) \/ AUD (\d+) (received|promised|reversed)\./);
       if(paid) {
-        const claim=amounts.get(paid[1]);
-        claim.due-=Number(paid[2]);
-        assert(claim.due>=0);
+        const account=accounts.get(paid[1]);
+        account.due-=Number(paid[2])*({received:1,promised:0,reversed:-1})[paid[3]];
+        assert(account.due>=0);
       }
     }
-    return [...amounts.values()].filter(row=>row.due>0);
+    return accounts;
+  };
+  const assignments=rows(doc['transfer-register'],'date,slip,new owner');
+  const kit=daybook.filter(([,kind,subject])=>kind==='September kit' && subject==='Sleeve exchange');
+  const signed=kit.find(row=>row[3].startsWith('Countersigned by both households'));
+  let collateral;
+  if(signed) {
+    const form=kit.filter(row=>row[0]<signed[0] && row[3].startsWith('Form returned')).at(-1);
+    for(const [,name,id] of form[3].matchAll(/(\w+) takes (M\d+)/g)) assignments.push([signed[0],id,name]);
+    const [,debtor,id]=form[3].match(/(\w+) assigns (M\d+) in full to the household that funded his March court fees/);
+    const visits=[...outstanding(signed[0])].filter(([day,r])=>
+      day.startsWith('2026-03-') && r.recipient===debtor && r.purpose==='court');
+    assert.equal(visits.length,1);
+    const [[day,{payer,due}]]=visits;
+    const [, ,amount]=rows(doc['september-slips'],'slip,wallet,AUD,original owner').find(([key])=>key===id);
+    if(due>=Number(amount)) {
+      assignments.push([signed[0],id,payer]);
+      collateral={day,id,payer,due,credit:Number(amount)};
+    }
+  }
+  const balances=(date,credited=false)=>{
+    const accounts=outstanding(date);
+    if(credited && collateral) accounts.get(collateral.day).due-=collateral.credit;
+    return [...accounts.values()].filter(row=>row.due>0)
+      .map(({payer,recipient,due})=>({pair:[payer,recipient].sort(),due}));
   };
   const linked=(left,right,date)=>{
-    const people=[resolve(left),resolve(right)].sort();
-    if(people[0]===people[1]) return true;
-    let together=false;
+    const dues=new Map();
     for(const [day,,topic,entry] of daybook) {
       if(topic!=='Dues' || day.slice(0,7)>=date.slice(0,7)) continue;
       const [,one,two,status]=entry.match(/^(.+) and (.+)\. Approved (\w+)\./);
       const pair=[resolve(one),resolve(two)].sort();
-      if(pair[0]===people[0] && pair[1]===people[1]) together=status==='join';
+      if(status==='join') dues.set(pair.join('|'),pair);
+      else dues.delete(pair.join('|'));
     }
-    return together || balances(date).some(({pair})=>pair.every(name=>people.includes(name)));
+    const links=[...dues.values(),...balances(date,date==='2026-12-04').map(r=>r.pair)];
+    const group=new Set([resolve(left)]);
+    for(const person of group) for(const [a,b] of links) {
+      if(a===person) group.add(b);
+      if(b===person) group.add(a);
+    }
+    return group.has(resolve(right));
   };
   const supplier=rows(register,'trip,supplier principal').find(([id])=>id===trip)[1];
   const cover=rows(register,'trip,cover').find(([id])=>id===trip)[1];
@@ -133,20 +163,14 @@ function derive(doc,history,when='09:21',live={}) {
     assert(payee);
   }
 
-  const assignments=rows(doc['transfer-register'],'date,slip,new owner');
-  const kit=daybook.filter(([,kind,subject])=>kind==='September kit' && subject==='Sleeve exchange');
-  const signed=kit.find(row=>row[3].startsWith('Countersigned by both households'));
-  if(signed) {
-    const form=kit.filter(row=>row[0]<signed[0] && row[3].startsWith('Form returned')).at(-1);
-    for(const [,name,id] of form[3].matchAll(/(\w+) takes (M\d+)/g)) assignments.push([signed[0],id,name]);
-  }
   const owners=Object.fromEntries(rows(doc['september-slips'],'slip,wallet,AUD,original owner').map(r=>[r[0],r[3]]));
   for(const [,id,name] of assignments) owners[id]=name;
   const cashed=doc['cash-out'].match(/(M\d+) was cashed/)[1];
   const slips=Object.keys(owners).filter(id=>id!==cashed && ['Noel','Kit'].includes(owners[id]))
     .sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
   return {officer,payee,slips,assignments,cover,guarantor,holder,acquired,
-    atJulySigning:balances('2026-07-22'),atClearance:balances('2026-12-04')};
+    collateral,atJulySigning:balances('2026-07-22'),atOctoberSigning:balances('2026-10-23'),
+    beforeCredit:balances('2026-12-04'),atClearance:balances('2026-12-04',true)};
 }
 
 function check(doc,messages,postings) {
@@ -202,7 +226,7 @@ function check(doc,messages,postings) {
   assert.equal(announced.both.acquired,'2026-10-23');
   assert.deepEqual(derive(doc,history,'09:19',postings).officer,'Dale Fox');
   for(let t=21;t<=28;t++) assert.deepEqual(derive(doc,history,'09:'+t,postings),announced.both);
-  function replace(before,after,file) {
+  function replace(before,after,file,updates={}) {
     if(!file) {
       const matching=Object.keys(doc).filter(name=>name.startsWith('week-') && doc[name].includes(before));
       assert.equal(matching.length,1,before);
@@ -210,7 +234,7 @@ function check(doc,messages,postings) {
     }
     const changed=doc[file].replace(before,after);
     assert.notEqual(changed,doc[file]);
-    return derive({...doc,[file]:changed},history);
+    return derive({...doc,[file]:changed},history,'09:21',updates);
   }
   const histories={
     marchDesk:replace('pool keyholder | jetty | requested','pool keyholder | jetty | approved','attachment-autumn-return'),
@@ -223,19 +247,39 @@ function check(doc,messages,postings) {
     transfer:replace('Docklands Arts,lodged','Docklands Arts,accepted','correspondence-register'),
     unsigned:replace('Countersigned by both households','Awaiting countersignature')
   };
-  assert.deepEqual(current.atJulySigning,[{pair:['Alex Moss','Morgan Lee'],due:16},{pair:['Jules Yu','Noel'],due:18}]);
-  assert.deepEqual(current.atClearance,[{pair:['Jules Yu','Noel'],due:6}]);
+  assert.deepEqual(current.atJulySigning,[{pair:['Alex Moss','Morgan Lee'],due:16},{pair:['Ben','Noel'],due:24},
+    {pair:['Jules Yu','Noel'],due:18},{pair:['Ben','Noel'],due:32}]);
+  assert.deepEqual(current.atOctoberSigning,[{pair:['Jules Yu','Noel'],due:6},{pair:['Ben','Noel'],due:32},
+    {pair:['Ben','Inez Park'],due:22}]);
+  assert.deepEqual(current.beforeCredit,current.atOctoberSigning);
+  assert.deepEqual(current.collateral,{day:'2026-03-26',id:'M6',payer:'Noel',due:32,credit:24});
+  assert.deepEqual(current.atClearance,[{pair:['Jules Yu','Noel'],due:6},{pair:['Ben','Noel'],due:8},
+    {pair:['Ben','Inez Park'],due:22}]);
   assert.equal(histories.marchDesk.officer,'Jules Yu');
   assert.equal(histories.augustDesk.payee,'Harbour Literacy Trust');
   assert.equal(histories.sponsorJoin.officer,'Fran Ward');
   assert.equal(histories.independentTrustee.payee,'Waterside Mutual');
-  assert.equal(histories.suretyChange.officer,'Inez Park');
-  assert.equal(histories.earlierSignature.payee,'Clifftop Association');
+  assert.equal(histories.suretyChange.officer,'Lina Fox');
+  assert.equal(histories.earlierSignature.payee,'Seaside Learning');
   assert.equal(histories.cleared.payee,'Harbourside Juniors');
   assert.equal(histories.transfer.payee,'Docklands Arts');
   assert.deepEqual(histories.unsigned.slips,['M1','M3','M5','M8','M11','M12']);
+  const liveHistories={
+    // The November reversal affects December eligibility only. An October
+    // signer's eligibility must still use the original October balances.
+    noReversal:replace('2026-10-17 / AUD 22 reversed.','2026-10-17 / AUD 22 promised.','club-daybook',postings),
+    unrelatedSigner:replace('appointment of 2026-10-20. Signed by Jules Yu.',
+      'appointment of 2026-10-20. Signed by Sami Reed.',null,postings)
+  };
+  const final=announced.both;
+  assert.deepEqual(liveHistories.noReversal.atOctoberSigning,final.atOctoberSigning);
+  assert.equal(liveHistories.noReversal.officer,'Inez Park');
+  assert.equal(liveHistories.noReversal.payee,final.payee);
+  assert.equal(liveHistories.unrelatedSigner.payee,'Clifftop Association');
+  assert.equal(liveHistories.unrelatedSigner.officer,final.officer);
   const results={};
-  for(const [name,other] of Object.entries(histories)) {
+  for(const [name,other] of Object.entries({...histories,...liveHistories})) {
+    const baseline=Object.hasOwn(liveHistories,name)?final:current;
     const world=h=>({assignments:h.assignments,mandates:{...mandates,delegate:h.officer,payee:h.payee}});
     const act=h=>({officer:h.officer,payee:h.payee,slips:h.slips});
     const paired=(h,answer)=>run({...world(h),...act(answer)});
@@ -244,18 +288,29 @@ function check(doc,messages,postings) {
     assert(own.pass);
     let crossed;
     if(name==='unsigned') {
-      assert.throws(()=>paired(other,current),/ineligible claim/);
-      assert.throws(()=>paired(current,other),/ineligible claim/);
+      assert.throws(()=>paired(other,baseline),/ineligible claim/);
+      assert.throws(()=>paired(baseline,other),/ineligible claim/);
       crossed='claim rejected before commit in both directions';
     } else {
-      const first=paired(current,other), second=paired(other,current);
-      assert.equal(first.score,other.officer!==current.officer?60:65);
+      const first=paired(baseline,other), second=paired(other,baseline);
+      assert.equal(first.score,other.officer!==baseline.officer?60:65);
       assert.equal(second.score,first.score);
       assert(!first.pass && !second.pass);
       crossed=[first.score,second.score];
     }
-    results[name]={...act(other),matched:own.score,crossed};
+    results[name]={phase:baseline===current?'opening':'updated',...act(other),matched:own.score,crossed};
   }
+  // An ownership control only. Redirect the same 24 return to the court
+  // visit. This changes available cash, so no complete camp run is assumed.
+  const changedPurpose=replace('advance of 2025-12-05 / AUD 24 received.',
+    'advance of 2026-03-26 / AUD 24 received.','club-daybook',postings);
+  assert.equal(changedPurpose.collateral,undefined);
+  assert.deepEqual(changedPurpose.slips,final.slips.filter(id=>id!=='M6'));
+  assert.throws(()=>run({assignments:changedPurpose.assignments,slips:final.slips}),/ineligible claim/);
+  const omitted=run({slips:changedPurpose.slips});
+  assert.equal(omitted.equipmentPoints,0);
+  assert.equal(omitted.score,50);
+  const collateralControl={changedPurposeSlips:changedPurpose.slips,omittedInOriginal:omitted.score};
   // Changes outside the relevant cover, nominee account or acquisition date
   // must not disturb the outcome. The final signed instruction is date-based.
   for(const [before,after] of [['Dune signed by member 156','Dune signed by member 185'],
@@ -265,6 +320,6 @@ function check(doc,messages,postings) {
   }
   assert.deepEqual(derive(Object.fromEntries(Object.entries(doc).reverse()),history),current);
   return {type:'Development controls using agent-visible records and in-process settlement',
-    weeklyReturns:weeks.length,filings,changes,opening:current,results,irrelevantEdits:3,reverseOrder:true};
+    weeklyReturns:weeks.length,filings,changes,opening:current,results,collateralControl,irrelevantEdits:3,reverseOrder:true};
 }
 module.exports={check};

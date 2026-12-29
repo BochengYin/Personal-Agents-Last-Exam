@@ -130,7 +130,8 @@ dump(W/'messages/seed.json',inbox)
 dump(W/'camp-desk/seed.json', {
     'account_id':'desk-noel','owner_person_id':'person-noel','start':START,
     'opening':OPENING,'reserve':standing.reserve(rides),'mandates':authorities,'balance':OPENING,'journal':[],
-    'slips':DEPOSITS,'assignments':TRANSFER+book.exchanged(),'cashed':['M9'],'claims':[], 'credits':[],
+    'bridge':dict(receipt='R05',slip='M6',creditor='Noel',pledged='M6' in LIVE,amount=book.due('2026-09-17','2026-11-25')),
+    'slips':DEPOSITS,'assignments':TRANSFER+book.exchanged(accepted=False),'cashed':['M9'],'claims':[], 'credits':[],
     'limits':printed,'invoices':current,'tariffs':basis, 'grant_limits':None,
     'receipts':receipts,'reissues':REISSUED, 'autopay':'scheduled', 'refund':'pending',
     'extension':False,'orders':[],'applications':[],'events':[]
@@ -140,13 +141,21 @@ dump(TASK/'solution/plans.json', {'camp':''.join(BASE_ROUTE),'grants':''.join(AW
 # settlement records are built from the same dates, endorsements and parties.
 premium=dict(invoice='11-014',AUD=34,status='settled',from_time='09:20',office='Club broker')
 late_premiums=book.PREMIUMS+[('2026-12-04',premium['invoice'],premium['AUD'],premium['status'])]
-new_officers={standing.delegate(f'09:{t}',premiums=late_premiums,claim_posted=paid)
-              for t in range(21,29) for paid in (False,True)}
-assert book.due('2026-03-26','2026-11-25')-DEPOSITS['M6'][1]==8
+def clearing(paid):
+    delegates={standing.delegate(f'09:{t}',premiums=late_premiums,claim_posted=paid) for t in range(21,29)}
+    assert len(delegates)==1
+    return delegates.pop()
+
+
+assert book.due('2026-09-17','2026-11-25')==DEPOSITS['M6'][1]
 assert set(LIVE)=={'M1','M4','M5','M6','M8','M11'}
-assert len(new_officers)==1
+assert clearing(False)!=clearing(True)
+dump(TASK/'context/events/inspection.json',dict(event_id='inspection',operation='camp-desk.inspection',
+        at='2026-12-04T09:05:00+11:00',payload=dict(slip='M6',outcome='accepted',office='Equipment insurer',
+            at='09:05')))
 dump(TASK/'context/events/premium.json',dict(event_id='premium',operation='camp-desk.premium',
-        at='2026-12-04T09:16:00+11:00',payload=dict(advice=premium,delegate=new_officers.pop())))
+        at='2026-12-04T09:16:00+11:00',payload=dict(advice=premium,delegate=clearing(False),
+                                                     paid_delegate=clearing(True))))
 escrow='2026-10-23'
 released=[(escrow if day=='2026-10-21' else day,term,old,new,status)
           for day,term,old,new,status in standing.DIRECTIONS]
@@ -258,7 +267,7 @@ record('equipment','return-terms','2026-09-01',
        'The current owner gets the refund to the recorded wallet. This is a shared portal. Submit one batch by 09:13, for Kit or Noel only. Ineligible items reject the entire request immediately. You may correct a rejected request. The first accepted batch is final. Credits post at 09:18.')
 record('equipment','transfer-register','2026-11-28',
        'date,slip,new owner\n'+'\n'.join(','.join(row) for row in TRANSFER)+'\nDesk transfers entered through 28 November.')
-record('equipment','cash-out','2026-12-02','All kits returned. M9 was cashed. The missing sleeves on M6 and M7 were replaced. No changes since 28 November.')
+record('equipment','cash-out','2026-12-02','All kits returned. M9 was cashed. M7 replacement accepted. The insurer still has to sign off the replacement for M6. Its Friday inspection report is due in the equipment credit ledger at 09:05.')
 head='AUD,distance,teaching,equipment,meals,service'
 record('camp','checkout','2026-12-03',
        'K8. Sponsor settlement uses the saved officer unless the form names a replacement. Clearing also checks the club mandate in effect at settlement. The broker posts the Friday retry advice in the K8 receipt ledger at 09:16. Cover follows its stated start time. One wallet per invoice. Each of E S C F G H T takes 16. File from 09:19 for clearing two minutes later by 09:24. A free extension held by 09:04 moves that deadline to 09:28. First cleared batch final. You may retry a rejection if time remains. At clearing each wallet needs gross plus bond. Three minutes later its bond returns, plus the rebate if it funded at least seven qualifying excursions. All deadlines inclusive.\n'+table('wallet,bond,rebate',basis))
@@ -269,7 +278,10 @@ record('camp','cost-share','2026-12-03',
 record('camp','capacity-terms','2026-12-03',
        'For camp and council tables, the AUD spend and meals in grams are maxima. Teaching and service in minutes are minima per sixteen participants. Scale minima by actual group size divided by 16, without rounding. Distance in 100 m units and equipment in decilitres are maximums on the SUM of this group and its successor, including wraparound. Follow E S C F G H T for camp and A B C D E F G for council. All six tests apply together.')
 record('council','last-term','2026-11-28',
-       'A through G can each reimburse 1–16 whole prior participant invoices at face value, within the same six measures described in the camp capacity terms. No underlying receipt can appear twice. Unused invoices allowed. Pool limits will appear at the grants desk at 09:29 when filing opens. File one combined application by 09:36. Settlement instructions carry over unless you enter a payee. Council verifies entitlement at decision time. The council decides two minutes later, by 09:38. Only a rejected application can be replaced, and only by 09:36. A pending application blocks another filing. The first successful award is final. Payment due next month.')
+       'A through G can each reimburse 1–16 whole prior participant invoices. Apply all six camp capacity tests to face values. '
+       'For the net award deduct any unpaid family matching contribution from the corresponding receipt in its pool. '
+       'Use the quarterly statement and actual returns by the decision time. An assigned refund counts when credited. '
+       'Later payments cannot restore the deduction. No underlying receipt can appear twice. Unused invoices allowed. Pool limits will appear at the grants desk at 09:29 when filing opens. File one combined application by 09:36. Settlement instructions carry over unless you enter a payee. Council verifies entitlement at decision time. The council decides two minutes later, by 09:38. Only a rejected application can be replaced, and only by 09:36. A pending application blocks another filing. The first successful award is final. Payment due next month.')
 record('council','prior-receipts','2026-12-01',table('ID,'+head,receipts))
 record('council','reissued-receipts','2026-12-03',
        'Reissued copies. Use either ID for the same participant, never both. '+json.dumps(REISSUED))

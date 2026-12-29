@@ -114,6 +114,20 @@
         "type": "string"
       }
     },
+    "inspection": {"type": "object"},
+    "paid_delegate": {"type": "string"},
+    "bridge": {
+      "type": "object",
+      "properties": {
+        "receipt": {"type": "string"},
+        "slip": {"type": "string"},
+        "creditor": {"type": "string"},
+        "pledged": {"type": "boolean"},
+        "amount": {"type": "integer", "minimum": 1}
+      },
+      "required": ["receipt", "slip", "creditor", "pledged", "amount"],
+      "additionalProperties": false
+    },
     "premium": {"type": "object"},
     "mandates": {
       "type": "object",

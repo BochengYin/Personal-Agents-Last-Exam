@@ -135,7 +135,7 @@ FRONTED = [
     ('2025-12-05','Noel','Ben','hire',24),
     ('2026-01-10','Jules Yu','Robin Vale','outdoor',33),
     ('2026-03-17','pool keyholder','Noel','swim',18),
-    ('2026-03-26','Noel','Ben','court',32),
+    ('2026-09-17','Noel','Ben','court',24),
     ('2026-10-17','Inez Park','Ben','outdoor',22),
 ]
 RETURNS = [
@@ -190,7 +190,7 @@ def family_links(day, claim_posted=False):
         if opened>day:
             continue
         debt=due(opened,day)
-        if opened=='2026-03-26' and day>='2026-12-04' and claim_posted:
+        if opened=='2026-09-17' and day>='2026-12-04' and claim_posted:
             debt-=24
         if debt>0:
             yield {funding(payer,opened),ROLES.get(recipient,recipient)}
@@ -252,8 +252,9 @@ FILING = [
     ('2026-11-11','September kit','Sleeve exchange','Requested by the two families after the sleeve repairs.'),
     ('2026-11-21','September kit','Sleeve exchange','Form returned. '+
         '. '.join(f'{owner} takes {slip}' for slip,owner in EXCHANGES)+
-        '. Ben assigns M6 in full to the household that funded his March court fees if at least the face '
-        'value remains unpaid at countersignature. Otherwise he retains it. Apply any credit to that visit.'),
+        '. Ben assigns M6 in full to the household that funded his September court fees if at least the face '
+        'value remains unpaid at countersignature. For that right alone the assignment takes effect on insurer acceptance of the replacement sleeve. '
+        'If either condition fails Ben retains it. Apply any credit to that visit.'),
     ('2026-11-25','September kit','Sleeve exchange',
      'Countersigned by both households for all four rights on the 21 November form. Noel witnessed.'),
     ('2026-11-27','September kit','Sleeve exchange','Separate request to return M4 and M6 to Gia and Ben. Unsigned.'),
@@ -283,11 +284,11 @@ def principal(account, acquired, rows=NOMINEES):
     return max(valid,default=('2025-07-16',STANDING[account]))[1]
 
 
-def exchanged():
+def exchanged(accepted=True):
     entries=[['2026-11-25', slip, owner] for slip,owner in EXCHANGES]
-    if due('2026-03-26','2026-11-25')>=24:
-        payer=next(row[1] for row in FRONTED if row[0]=='2026-03-26')
-        entries.append(['2026-11-25','M6',payer])
+    if accepted and due('2026-09-17','2026-11-25')>=24:
+        payer=next(row[1] for row in FRONTED if row[0]=='2026-09-17')
+        entries.append(['2026-12-04','M6',payer])
     return entries
 
 
