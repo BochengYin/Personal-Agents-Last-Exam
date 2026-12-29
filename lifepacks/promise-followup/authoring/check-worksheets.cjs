@@ -253,7 +253,7 @@ async function mcp() {
       certificates.push(copy.ledger.record);
     }
     const signature=certificates[1].records.find(r=>r.action==='received recall' && r.signed_by==='Jun');
-    assert.deepEqual([signature.signed_at,signature.entered],['2026-08-14','2026-08-15']);
+    assert.deepEqual([signature.signed_at,signature.entered],['2026-08-15','2026-08-15']);
     assert.deepEqual((await state()).version,clean.version);
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     results.mcp.school=certificates;

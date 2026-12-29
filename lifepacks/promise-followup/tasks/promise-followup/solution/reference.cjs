@@ -145,17 +145,56 @@ async function play(session, variant) {
             ends=ack?.signed_at;
           }
           if (ends && ends<=security.banked) continue;
-          queue.push({from:r.subscriber,amount:r.first});
+          queue.push({from:r.subscriber,amount:r.first,envelope:r.envelope});
           own-=r.first;
         }
         assert.ok(own>=0);
         if(own) queue.push({from:p.from,amount:own});
       }
-      const through=queue.reduce((a,p)=>{
+      // Reconstruct the wharf account in issue order. Branch on each
+      // receipt and require a personal balance under every split.
+      const costs=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
+        .sort((x,y)=>x.at.localeCompare(y.at));
+      const deduction=costs.find(day=>day.cash_out && day.at.startsWith(security.banked) &&
+        queue.some(q=>q.envelope===day.cash_out.for && day.cash_out.dollars===q.amount));
+      const lastTurn=items=>items.reduce((a,p)=>{
         a.paid+=p.amount;
-        if(p.from===first) a.end=a.paid;
+        if(p.from===first)a.end=a.paid;
         return a;
       },{paid:0,end:0}).end;
+      let through=lastTurn(queue);
+      if(deduction && variant!=='entry-only'){
+        const rule=await letter('2026-07'), term=await memo(216), shift=await memo(276);
+        assert.match(rule,/oldest earnings first/);
+        assert.match(await letter('2026-08'),/in every split allowed/);
+        const owner=term.match(/(\w+) runs this station/)[1];
+        const [_,work,when]=shift.match(/Finished the (.+?) at (\d\d:\d\d)/);
+        const [,worker,start]=shift.match(/accepted by (\w+) at (\d\d:\d\d)/);
+        const booked=shift.match(/Signed out by \w+ at (\d\d:\d\d)/)[1];
+        const closed=shift.match(/Signed back by both at (\d\d:\d\d)/)[1];
+        const substitute=booked<when && start<when && when<closed?worker:owner;
+        const book=deduction.cash_out.book;
+        const stamps=costs.filter(row=>row.piecework?.book===book);
+        const slips=costs.filter(row=>row.cash_out?.book===book && row.at<=deduction.at);
+        const ends=[];
+        function redeem(i,left){
+          const {at,cash_out:receipt}=slips[i];
+          assert.equal(receipt.stamps,2);
+          for(let a=0;a<left.length;a++)for(let b=a+1;b<left.length;b++){
+            const rows=[left[a],left[b]];
+            if(rows[1].at>at || rows[0].piecework.earned+rows[1].piecework.earned!==receipt.dollars)continue;
+            if(i+1<slips.length){
+              redeem(i+1,left.filter(r=>!rows.includes(r)));
+            } else {
+              const split=rows.map(({piecework:r})=>({from:r.work===work?substitute:owner,amount:r.earned}));
+              ends.push(lastTurn(queue.flatMap(q=>q.envelope===receipt.for?split:q)));
+            }
+          }
+        }
+        redeem(0,stamps);
+        assert.ok(ends.length);
+        through=Math.min(...ends);
+      }
       const renewed=variant!=='keeper-only' && (await memo(288,true)).includes('the school money reaches my client account') &&
         (await letter('2026-08')).includes('still personally out of pocket');
       const paid=custodyRows.some(v=>{
@@ -383,26 +422,21 @@ async function play(session, variant) {
             [then[visit.presenter],then[visit.other]];
         });
         if(same!==undefined && same!==(actors[0][0]===actors[1][0])) continue;
-        const cards=Object.fromEntries(volunteers.map(r=>[r.passenger,r]));
+        const cards=Object.fromEntries(volunteers.map(r=>[r.passenger,r.guest]));
         for(const [a,b] of actors){
           if(variant==='original-guest'){
-            cards[a]=volunteers.find(x=>x.passenger===b);
-            cards[b]=volunteers.find(x=>x.passenger===a);
+            cards[a]=volunteers.find(x=>x.passenger===b).guest;
+            cards[b]=volunteers.find(x=>x.passenger===a).guest;
           } else if(variant!=='original-cards') [cards[a],cards[b]]=[cards[b],cards[a]];
         }
-        permissions.push(cards);
+        permissions.push(Object.fromEntries(crewList.map(r=>
+          [r.passenger,[...r.routes,...(cards[r.passenger] ?? [])]])));
       }
       assert.ok(permissions.length);
       if(variant==='first-duty') permissions=permissions.slice(0,1);
       if(variant==='last-duty') permissions=permissions.slice(-1);
-      assert.match(await letter('2026-07'),/The cashier pointed to the family number/);
-      const sponsor=new Map(consent.fuel_book.map(fee=>{
-        const household=consent.households.find(h=>h.numbers.includes(fee.number));
-        return [fee.card,{household,fee:fee.fare}];
-      }));
-      // The signed list uses a separate household per card. A volunteer
-      // can claim at most one seat and every transfer is an exchange.
-      assert.equal(new Set([...sponsor.values()].map(r=>r.household.account)).size,sponsor.size);
+      if(variant==='fixed-passengers') permissions=[Object.fromEntries(crewList.map(({passenger})=>
+        [passenger,permissions[0][passenger].filter(route=>permissions.every(q=>q[passenger].includes(route)))]))];
       const eligible=(step,group,debited)=>{
         const options=[{saving:0,fund:{}}];
         outer:for(const ticket of offers.filter(t=>t.desk===step)){
@@ -451,21 +485,7 @@ async function play(session, variant) {
         return Math.max(...rosters.map(list=>list.length));
       }
       function rides(tickets,student,group){
-        const repairs=history.concat(tickets.slice(0,variant==='before-press'?-1:undefined).map(t=>t.fund));
-        const after=permissions.map(cards=>Object.fromEntries(crewList.map(r=>{
-          const card=cards[r.passenger];
-          if(!card) return [r.passenger,r.routes];
-          const {household,fee}=sponsor.get(variant==='charge-holder'?r.card:card.card);
-          const balance=repairs.reduce((free,fund)=>free-total(readings[0],household,fund),household.limit);
-          const usable=variant==='free-guests' || balance>=fee;
-          return [r.passenger,usable?r.routes.concat(card.guest):r.routes];
-        })));
-        if(variant==='fixed-passengers'){
-          const fixed=Object.fromEntries(crewList.map(({passenger})=>
-            [passenger,after[0][passenger].filter(route=>after.every(q=>q[passenger].includes(route)))]));
-          return seatsIn(fixed,tickets,student,group);
-        }
-        return Math.min(...after.map(routes=>seatsIn(routes,tickets,student,group)));
+        return Math.min(...permissions.map(routes=>seatsIn(routes,tickets,student,group)));
       }
       const groupFor=name=>maker(name)?'Bridge':'Button club';
       const students=packed?[packed]:variant==='only-expected'?['Nora Bell']:account.samplers;

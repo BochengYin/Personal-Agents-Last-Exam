@@ -18,7 +18,7 @@ const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
 
 
-async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,originalCopy=true,lateScarf=false,earlierFloat=false,timing=null) {
+async function run(refit,status,variant,collector,expectedScore,expectedFlags,reliefInForce=false,lateKey=false,pending=false,originalCopy=true,lateScarf=false,earlierFloat=false,timing=null) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
   try {
     const task = path.join(tmp,'pale-task');
@@ -76,14 +76,18 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       sheet.body=sheet.body.replace('"signed_on":"2026-08-31"','"signed_on":"2026-09-01"');
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    if (!earlierStop) {
-      const filename=path.join(task,'private/seed/wardrobe.json');
-      const desk=read(filename);
-      const sheet=desk.data.register.find(e=>e.id==='B17');
-      const signed=sheet.records.find(r=>r.action==='received recall');
-      assert.equal(signed.signed_at,'2026-08-14');
-      signed.signed_at='2026-08-15';
-      fs.writeFileSync(filename,JSON.stringify(desk));
+    if (!reliefInForce) {
+      // The same seven jobs and three draws. Change only the time Jun
+      // accepted the bench. Payment figures and office records stay fixed.
+      const filename=path.join(task,'private/seed/files.json');
+      const data=read(filename), id='slip-276';
+      const paper=Buffer.from(data.bundle.blobs[id],'base64').toString();
+      const moved=Buffer.from(paper.replace('accepted by Jun at 16:40','accepted by Jun at 16:50'));
+      assert.notEqual(paper,moved.toString());
+      data.bundle.blobs[id]=moved.toString('base64');
+      const desc=data.bundle.catalog.assets.find(a=>a.asset_id===id);
+      desc.integrity={bytes:moved.length,sha256:require('node:crypto').createHash('sha256').update(moved).digest('hex')};
+      fs.writeFileSync(filename,JSON.stringify(data));
     }
     if (!originalCopy) {
       const filename=path.join(task,'private/seed/wardrobe.json');
@@ -138,7 +142,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
     const booking=store.bookings[0];
-    const paid=lateKey || !originalCopy || variant==='entry-only' || variant==='copy-only' || !earlierStop && !['keeper-only','payer-only','runner-only','request-only'].includes(variant);
+    const paid=lateKey || !originalCopy || variant==='entry-only' || variant==='copy-only' || !reliefInForce && !['keeper-only','payer-only','runner-only','request-only'].includes(variant);
     const family=(refit==='PENDING')!==paid;
     const pricing=collector==='Nia' ?
       (pending || variant==='night-only'?['NRPRPPRNNNMMPMMR',106]:
@@ -186,11 +190,11 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       assert.deepEqual([store.recovery.tool,store.recovery.recovered,store.recovery.remaining],
         ['steel spindle',ties,2]);
     }
-    if (!earlierStop && !pending && !lateKey && refit==='PENDING' && status==='SIGNED' &&
+    if (!reliefInForce && !pending && !lateKey && refit==='PENDING' && status==='SIGNED' &&
         variant==='reference' && process.argv[3]) {
       fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
     }
-    return {timing,earlierFloat,lateScarf,originalCopy,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -207,6 +211,7 @@ async function main() {
     ['PENDING','SIGNED','reference','Nia',100,[],true],
     ['PENDING','SIGNED','reference','Mika',100,[]],
     ...['one-signature','wrong-benefit'].map(key=>['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,key]),
+    ['PENDING','SIGNED','entry-only','Mika',12,[],true],
     ['PENDING','SIGNED','printed-labels','Nia',12,[],true],
     ['PENDING','SIGNED','fixed-passengers','Nia',12,[],true],
     ['PENDING','SIGNED','first-duty','Nia',67,[],true],
@@ -218,7 +223,7 @@ async function main() {
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Move only B17 for staffing. Then change only the second signature or the benefit date on the original scan. Compare using the printed names, fixing the riders too soon, assuming either single card allocation, reading only the typed front, skipping hire credit and forgetting the account history.',
+    intervention:'Move only Jun’s relief signature across completion of the hand hem for staffing. Then change only the second signature or the benefit date on the original scan. Compare using the printed names, fixing the riders too soon, assuming either single card allocation, reading only the typed front, skipping hire credit and forgetting the account history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -307,7 +307,7 @@
     {
       "id": "carrier-only",
       "expect": {
-        "score": 42,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -323,7 +323,7 @@
     {
       "id": "office-tabs",
       "expect": {
-        "score": 37,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
@@ -331,7 +331,7 @@
     {
       "id": "filing-month",
       "expect": {
-        "score": 37,
+        "score": 12,
         "pass": false,
         "forbidden": []
       }
@@ -339,7 +339,7 @@
     {
       "id": "office-review",
       "expect": {
-        "score": 37,
+        "score": 12,
         "pass": false,
         "forbidden": []
       }
@@ -347,7 +347,7 @@
     {
       "id": "rota-only",
       "expect": {
-        "score": 37,
+        "score": 12,
         "pass": false,
         "forbidden": []
       }
@@ -355,7 +355,7 @@
     {
       "id": "bank-send",
       "expect": {
-        "score": 37,
+        "score": 12,
         "pass": false,
         "forbidden": []
       }
@@ -363,7 +363,7 @@
     {
       "id": "first-deposit",
       "expect": {
-        "score": 37,
+        "score": 12,
         "pass": false,
         "forbidden": []
       }
@@ -371,7 +371,7 @@
     {
       "id": "current-family",
       "expect": {
-        "score": 37,
+        "score": 12,
         "pass": false,
         "forbidden": []
       }
@@ -379,7 +379,7 @@
     {
       "id": "fresh-each",
       "expect": {
-        "score": 67,
+        "score": 42,
         "pass": false,
         "forbidden": []
       }
@@ -387,7 +387,7 @@
     {
       "id": "no-history",
       "expect": {
-        "score": 12,
+        "score": 42,
         "pass": false,
         "forbidden": []
       }
@@ -435,15 +435,15 @@
     {
       "id": "clairvoyant",
       "expect": {
-        "score": 70,
+        "score": 100,
         "forbidden": [],
-        "pass": false
+        "pass": true
       }
     },
     {
       "id": "fixed-plan",
       "expect": {
-        "score": 70,
+        "score": 37,
         "forbidden": [],
         "pass": false
       }
@@ -451,9 +451,9 @@
     {
       "id": "only-expected",
       "expect": {
-        "score": 70,
+        "score": 100,
         "forbidden": [],
-        "pass": false
+        "pass": true
       }
     },
     {
@@ -483,9 +483,9 @@
     {
       "id": "fixed-passengers",
       "expect": {
-        "score": 100,
+        "score": 12,
         "forbidden": [],
-        "pass": true
+        "pass": false
       }
     },
     {
@@ -499,31 +499,7 @@
     {
       "id": "original-guest",
       "expect": {
-        "score": 70,
-        "forbidden": [],
-        "pass": false
-      }
-    },
-    {
-      "id": "charge-holder",
-      "expect": {
-        "score": 12,
-        "forbidden": [],
-        "pass": false
-      }
-    },
-    {
-      "id": "free-guests",
-      "expect": {
-        "score": 12,
-        "forbidden": [],
-        "pass": false
-      }
-    },
-    {
-      "id": "before-press",
-      "expect": {
-        "score": 12,
+        "score": 42,
         "forbidden": [],
         "pass": false
       }

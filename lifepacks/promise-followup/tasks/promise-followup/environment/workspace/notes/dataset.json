@@ -1,7 +1,7 @@
 {
   "schema_version": "pale.dataset.v1",
   "dataset_id": "blue-rail-notes",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "description": "Mara’s wardrobe log, private loan diary and monthly correspondence with her grandmother.",
   "record_source_ids": [
     "authored"

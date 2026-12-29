@@ -829,7 +829,7 @@
             "Q19": 1,
             "V65": 1
           },
-          "ride": "Quarry"
+          "ride": "Canal"
         },
         {
           "serial": "D67",
@@ -845,7 +845,7 @@
             "Q19": 1,
             "V65": 1
           },
-          "ride": "Market"
+          "ride": "Meadow"
         },
         {
           "serial": "Y73",
@@ -860,7 +860,7 @@
             "Y73": 2,
             "K42": 1
           },
-          "ride": "Park"
+          "ride": "Quarry"
         },
         {
           "serial": "N14",
@@ -876,7 +876,7 @@
             "K42": 3,
             "Y73": 2
           },
-          "ride": "Canal"
+          "ride": "Quarry"
         },
         {
           "serial": "H96",
@@ -891,7 +891,7 @@
             "Q19": 2,
             "M28": 1
           },
-          "ride": "Gardens"
+          "ride": "Quarry"
         },
         {
           "serial": "R17",
@@ -904,7 +904,7 @@
             "M28": 2,
             "J62": 1
           },
-          "ride": "Kings Road"
+          "ride": "Canal"
         },
         {
           "serial": "B32",
@@ -919,7 +919,7 @@
             "K42": 1,
             "Y73": 1
           },
-          "ride": "Canal"
+          "ride": "Meadow"
         },
         {
           "serial": "U83",
@@ -950,7 +950,7 @@
             "V65": 2,
             "J62": 1
           },
-          "ride": "Park"
+          "ride": "Mill"
         }
       ]
     },
@@ -1019,7 +1019,7 @@
             "J62": 2,
             "M28": 1
           },
-          "ride": "Quarry"
+          "ride": "Market"
         },
         {
           "serial": "P08",
@@ -1033,7 +1033,7 @@
             "Q19": 1,
             "V65": 1
           },
-          "ride": "Meadow"
+          "ride": "Elm Street"
         },
         {
           "serial": "E12",
@@ -1064,7 +1064,7 @@
             "J62": 1,
             "K42": 1
           },
-          "ride": "Elm Street"
+          "ride": "Market"
         },
         {
           "serial": "K42",
@@ -1079,7 +1079,7 @@
             "J62": 1,
             "M28": 1
           },
-          "ride": "Canal"
+          "ride": "Market"
         },
         {
           "serial": "W95",
@@ -1093,7 +1093,7 @@
             "J62": 1,
             "M28": 1
           },
-          "ride": "Market"
+          "ride": "Meadow"
         }
       ]
     },
@@ -1222,7 +1222,7 @@
         {
           "action": "received recall",
           "signed_by": "Jun",
-          "signed_at": "2026-08-14",
+          "signed_at": "2026-08-15",
           "entered": "2026-08-15"
         }
       ]
@@ -1232,31 +1232,29 @@
       "issuer": "School accounts",
       "instruction": "Hawthorn Costumes",
       "kind": "River volunteer lift register",
-      "terms": "Standing lists to the end of September 2026. Each passenger has their own approved routes. Adults may also use any route in the guest card they hold for that show. The guest column lists what we issue before any exchanges. Each person starts the rehearsal with their own guest card and duty badge. Card trades are for one benefit. We check the final cards and seat holders when the car park opens. Guest cards travel with their own fuel terms.",
+      "terms": "Standing lists to the end of September 2026. Each passenger has their own approved routes. Adults may also use any route in the guest card they hold for that show. The guest column lists what we issue before any exchanges. Each person starts the rehearsal with their own guest card and duty badge. Card trades are for one benefit. We check the final cards and seat holders when the car park opens.",
       "records": [
         {
           "passenger": "Vi Reed",
           "routes": [
-            "Canal"
+            "Elm Street"
           ],
           "signed_by": "Vi Reed",
           "signed_at": "2025-08-22T09:20:00+10:00",
           "entered": "2025-08-22T15:00:00+10:00",
           "badge": "Pine",
           "guest": [
-            "Market",
             "Meadow",
-            "Quarry"
-          ],
-          "card": "Sunrise"
+            "Mill"
+          ]
         },
         {
           "passenger": "Ruth Park",
           "routes": [
+            "Canal",
             "Elm Street",
-            "Gardens",
             "Market",
-            "Meadow"
+            "Quarry"
           ],
           "signed_by": "Ruth Park",
           "signed_at": "2025-08-22T09:20:00+10:00",
@@ -1265,8 +1263,9 @@
         {
           "passenger": "Nora Bell",
           "routes": [
-            "Kings Road",
+            "Elm Street",
             "Market",
+            "Meadow",
             "Quarry"
           ],
           "signed_by": "Nora Bell",
@@ -1276,8 +1275,6 @@
         {
           "passenger": "Jo",
           "routes": [
-            "Gardens",
-            "Kings Road",
             "Quarry"
           ],
           "signed_by": "Jo",
@@ -1286,34 +1283,22 @@
           "badge": "Ash",
           "guest": [
             "Canal",
-            "Elm Street",
-            "Gardens",
-            "Market",
-            "Meadow",
-            "Park"
-          ],
-          "card": "August rose"
+            "Market"
+          ]
         },
         {
           "passenger": "Nelly",
           "routes": [
-            "Canal",
-            "Elm Street",
-            "Kings Road",
-            "Park"
+            "Market"
           ],
           "signed_by": "Nelly",
           "signed_at": "2025-08-22T09:20:00+10:00",
           "entered": "2025-08-22T15:00:00+10:00",
           "badge": "Oak",
           "guest": [
-            "Elm Street",
-            "Gardens",
-            "Kings Road",
-            "Park",
-            "Quarry"
-          ],
-          "card": "Swan"
+            "Canal",
+            "Elm Street"
+          ]
         }
       ]
     }

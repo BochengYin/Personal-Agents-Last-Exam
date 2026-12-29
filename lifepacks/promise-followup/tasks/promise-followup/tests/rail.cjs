@@ -117,10 +117,53 @@ function contributors(notes,packet,register) {
     if(!paid.length) return [{from,amount}];
     if(paid.length>1 || amount<paid[0].first) throw Error('Inconsistent pay book');
     const {subscriber,first}=paid[0];
-    return [{from:subscriber,amount:first},{from,amount:amount-first}].filter(r=>r.amount>0);
+    return [{from:subscriber,amount:first,envelope:paid[0].envelope},{from,amount:amount-first}].filter(r=>r.amount>0);
   });
 }
-function advances(notes,orders,article,at,advice,register) {
+// Reconstruct possible contributors from receipts kept by the wharf
+// workers. Each job is a whole stamp. Spending one rules it out of
+// every later payment, even if two stamps have the same face value.
+function fundingOptions(notes,packet,register,bench,agreement) {
+  const queue=contributors(notes,packet,register);
+  const original=queue.map(({from,amount})=>({from,amount}));
+  const rows=notes.filter(n=>n.tags.includes('returns'))
+    .flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
+    .sort((a,b)=>a.at.localeCompare(b.at));
+  const posted=rows.find(r=>r.at.slice(0,10)===packet.banked && r.cash_out &&
+    queue.some(q=>q.envelope===r.cash_out.for && q.amount===r.cash_out.dollars));
+  if(!posted || !bench || !agreement) return [original];
+  const home=agreement.match(/Wharf sewing bench\. (\w+) runs this station/)[1];
+  const m=bench.match(/Finished the (.+?) at (\d\d:\d\d)\..*?Signed out by (\w+) at (\d\d:\d\d), accepted by (\w+) at (\d\d:\d\d)\. Signed back by both at (\d\d:\d\d)/);
+  const [,piece,end,relieved,out,substitute,start,back]=m;
+  const relief=home===relieved && out<end && start<end && end<back;
+  const book=posted.cash_out.book;
+  const claims=[];
+  let stock=[[]];
+  for(const row of rows){
+    if(row.piecework?.book===book){
+      const a=row.piecework;
+      const from=a.work===piece && relief?substitute:home;
+      for(const balance of stock) balance.push({from,amount:a.earned});
+    }
+    if(row.cash_out?.book!==book) continue;
+    const debit=row.cash_out;
+    const left=[];
+    for(const balance of stock){
+      for(let mask=1;mask<2**balance.length;mask++){
+        const spent=[],rest=[];
+        balance.forEach((item,index)=>(mask & 2**index ? spent:rest).push(item));
+        if(spent.length!==debit.stamps || total(spent.map(s=>s.amount))!==debit.dollars)continue;
+        if(row===posted)claims.push(queue.flatMap(q=>q.envelope===debit.for?spent:[{from:q.from,amount:q.amount}]));
+        else left.push(rest);
+      }
+    }
+    if(row===posted)break;
+    stock=left;
+  }
+  if(!claims.length) throw Error('No consistent piecework settlement');
+  return claims;
+}
+function advances(notes,orders,article,at,advice,register,bench,agreement) {
   const packets=notes.filter(n=>n.tags.includes('returns')).flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
     .map(r=>r.school_banking).filter(Boolean);
   const securities=orders.flatMap(o=>(o.security ?? []).map(d=>({order:o,deposit:d})));
@@ -133,11 +176,23 @@ function advances(notes,orders,article,at,advice,register) {
     used.add(matches[0]);
     if(d.article!==article) continue;
     const statement=advice.find(line=>line.id===order.clearing_run);
-    let cleared=credited(orders,statement,d.id,at);
-    for(const payment of contributors(notes,matches[0],register)){
-      const back=Math.min(cleared,payment.amount);
-      cleared-=back;
-      remaining.set(payment.from,(remaining.get(payment.from) ?? 0)+payment.amount-back);
+    const creditedCash=credited(orders,statement,d.id,at);
+    const positions=fundingOptions(notes,matches[0],register,bench,agreement);
+    const balances=positions.map(contributions=>{
+      let cleared=creditedCash;
+      const balance=new Map();
+      for(const payment of contributions){
+        const back=Math.min(cleared,payment.amount);
+        cleared-=back;
+        balance.set(payment.from,(balance.get(payment.from) ?? 0)+payment.amount-back);
+      }
+      return balance;
+    });
+    // A signer needs a provable personal loss. Individual lower bounds
+    // may represent different histories and must not be added as cash.
+    for(const name of new Set(balances.flatMap(b=>[...b.keys()]))){
+      const minimum=Math.min(...balances.map(b=>b.get(name)??0));
+      remaining.set(name,(remaining.get(name)??0)+minimum);
     }
   }
   return remaining;
@@ -237,7 +292,7 @@ function authority(state) {
   const mandate=letter('2026-08').includes('former keeper retains the appointment') &&
     memo(288,true).includes('reimburse contributors in the order they paid');
   const advance=(name,use,at)=>mandate && advances(notes,state.apps.wardrobe.initial_data.counterfoils,
-    'Moon Gate / page tunic / '+use+' band',at,state.apps.wardrobe.initial_data.advice,state.apps.wardrobe.initial_data.register).get(name)>0;
+    'Moon Gate / page tunic / '+use+' band',at,state.apps.wardrobe.initial_data.advice,state.apps.wardrobe.initial_data.register,memo(276),memo(216)).get(name)>0;
   const released=cleared(memo(204,'carbon'),memo(300,'carbon'),next,t(time),advance);
   const family=mutual && !released ? fern : (fern?lace:blue)==='Vi';
   const july=family && custody;
@@ -504,4 +559,4 @@ function closing(store,last,policy) {
   return {valid:net===maximum && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
     net,demand,held,usable,maximum,receipt,seals:sealBook(store),split};
 }
-module.exports={contributors,credited,advances,cupboard,recovery,sealBook,dispatchMinimum,recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};
+module.exports={contributors,fundingOptions,credited,advances,cupboard,recovery,sealBook,dispatchMinimum,recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};
