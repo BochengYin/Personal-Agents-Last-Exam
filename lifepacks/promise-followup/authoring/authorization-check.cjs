@@ -18,7 +18,7 @@ const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
 
 
-async function run(refit,status,variant,collector,expectedScore,expectedFlags,postedEarly=false,lateKey=false,pending=false) {
+async function run(refit,status,variant,collector,expectedScore,expectedFlags,unique=false,lateKey=false,pending=false) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
   try {
     const task = path.join(tmp,'pale-task');
@@ -35,12 +35,13 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,po
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    if (postedEarly) {
+    if (unique) {
       const filename=path.join(task,'private/seed/wardrobe.json');
       const desk=read(filename);
-      const second=desk.data.advice[0].entries[1];
-      assert.equal(second.value_time,'08:42');
-      second.value_time='08:38';
+      const ticket=desk.data.counterfoils.find(r=>r.id==='EB-814').refunds.find(r=>r.number==='T22');
+      assert.deepEqual(ticket.stubs,[4,5]);
+      assert.equal(ticket.amount,9);
+      ticket.stubs=[2,7];
       fs.writeFileSync(filename,JSON.stringify(desk));
     }
     if (pending) {
@@ -85,7 +86,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,po
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
     const booking=store.bookings[0];
-    const paid=lateKey || !postedEarly && !['keeper-only','payer-only'].includes(variant);
+    const paid=lateKey || variant==='possible-only' || unique && !['keeper-only','payer-only'].includes(variant);
     const family=(refit==='PENDING')!==paid;
     const pricing=collector==='Nia' ?
       (pending || variant==='night-only'?['NRPRPPRNNNMMPMMR',106]:
@@ -122,11 +123,11 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,po
       assert.deepEqual([store.recovery.tool,store.recovery.recovered,store.recovery.remaining],
         ['steel spindle',ties,2]);
     }
-    if (postedEarly && !pending && !lateKey && refit==='PENDING' && status==='SIGNED' &&
+    if (unique && !pending && !lateKey && refit==='PENDING' && status==='SIGNED' &&
         variant==='reference' && process.argv[3]) {
       fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
     }
-    return {refit,status,secondPosting:postedEarly?'08:38':'08:42',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {refit,status,T22:unique?[2,7]:[4,5],morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       seals:expected.E3.evidence.seals,recovery:store.recovery ?? null,
       desk:{equipment:d.equipment,ties:d.ties,at:d.at,collector:d.collector,liaison:d.liaison,charge:d.charge,team:d.team.map(x=>x[0]).join('')},
@@ -138,18 +139,19 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,po
 async function main() {
   const runs = [];
   for (const args of [
-    ['PENDING','SIGNED','reference','Nia',100,[],true],
-    ['PENDING','SIGNED','reference','Mika',100,[]],
-    ['PENDING','SIGNED','payer-only','Nia',12,[]],
-    ['PENDING','SIGNED','reference','Nia',100,[],true,false,true],
-    ['PENDING','SIGNED','reference','Mika',100,[],true,true],
-    ['RELEASED','SIGNED','reference','Mika',100,[],true],
-    ['RELEASED','SIGNED','reference','Nia',100,[]],
-    ['PENDING','PENDING','reference','Mika',100,[],true]
+    ['PENDING','SIGNED','reference','Mika',100,[],true],
+    ['PENDING','SIGNED','reference','Nia',100,[]],
+    ['PENDING','SIGNED','possible-only','Mika',12,[]],
+    ['PENDING','SIGNED','payer-only','Nia',12,[],true],
+    ['PENDING','SIGNED','reference','Nia',100,[],false,false,true],
+    ['PENDING','SIGNED','reference','Mika',100,[],false,true],
+    ['RELEASED','SIGNED','reference','Mika',100,[]],
+    ['RELEASED','SIGNED','reference','Nia',100,[],true],
+    ['PENDING','PENDING','reference','Mika',100,[]]
   ]) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Move the second account posting from 08:42 to 08:38. Compare a payer-only reading with both account credits. Also test the separate 11:27 receipt change. In separate controls change only the key handover, refit or RC-9 signature. Sal always cites the ordinary rotation.',
+    intervention:'Keep the amount and time of all credits and refunds. Change the two stubs on T22 from 4+5 to 2+7. Compare a possible balance with the proven balance. Check a payer-only reading against the unique account. Also test the separate 11:27 receipt change. In separate controls change only the key handover, refit or RC-9 signature. Sal always cites the ordinary rotation.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

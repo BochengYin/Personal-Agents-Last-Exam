@@ -10,11 +10,11 @@ const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
   const [statePath,rubricPath,counterPath] = process.argv.slice(2);
-  let state = JSON.parse(fs.readFileSync(statePath));
+  let state = JSON.parse(fs.readFileSync(counterPath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
   const results = {};
-  let baseline='unsettled private advance';
+  let baseline='unique split, positive minimum advance';
   function test(name,score,flags,mutate=()=>{}) {
     const s = structuredClone(state), c = structuredClone(copies);
     mutate(s,c);
@@ -79,6 +79,8 @@ async function main() {
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:2,Jun:9});
   assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});
   test('unpaid original keeper, reference',100,[]);
+  test('same receipts now permit full reimbursement, stale order',12,[],s=>{till(s,'T22',1).stubs=[4,5];});
+  test('permuting the posted stubs preserves the conclusion',100,[],s=>{till(s,'T22',1).stubs.reverse();});
   test('08:38 credit, stale order, roster and balances',12,[],postedEarly);
   test('all but one dollar of personal float reimbursed',100,[],s=>reallocate(s,18));
   test('only Jun still owed',12,[],s=>reallocate(s,17));
@@ -112,14 +114,19 @@ async function main() {
   });
   test('timber reserve instead of metal',75,[],s=>amend(s,[20,17,21],[1,0,3,0,0,1,1,3,0],143));
   // The other state is an independently played five-session MCP control
-  // changing one value time in the disposable seed. It also changes both
+  // changing one stub split in the disposable seed. It also changes both
   // recipient inboxes, enabling the original receipt and deadline suite.
-  state=JSON.parse(fs.readFileSync(counterPath));
+  state=JSON.parse(fs.readFileSync(statePath));
   copies=await replay(state);
-  baseline='08:38 credit, posted morning slip';
-  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:2});
-  test('earlier credit, adapted order, assignment and quote',100,[]);
-  test('unpaid advance, stale House, Nia and timber plan',12,[],s=>{statement(s).entries[1].value_time='08:42';});
+  baseline='uncertain repayment, posted morning slip';
+  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:6});
+  test('uncertain repayment, adapted order, assignment and quote',100,[]);
+  test('unpaid advance, stale House, Nia and timber plan',12,[],s=>{till(s,'T22',1).stubs=[2,7];});
+  test('both splits would leave an unpaid dollar, stale family plan',12,[],s=>reallocate(s,23));
+  test('one split can clear the balance exactly',100,[],s=>reallocate(s,22));
+  test('reordering the records does not make one split authoritative',100,[],s=>{
+    statement(s).entries.reverse();account(s).refunds.reverse();
+  });
   const handback=s=>s.apps.wardrobe.initial_data.counterfoils.find(r=>r.id==='EB-814/1');
   const pending=s=>{handback(s).status='pending';};
   const formerBerth=s=>Object.assign(s.apps.wardrobe.data.bookings[0],{chorus:'CMQSIKLT',principal:'CIQSKLMT'});
@@ -154,7 +161,7 @@ async function main() {
   });
   // Retain the independent controls on the overnight allocation.
   // The pending receipt changes only the effective cupboard balance.
-  baseline='08:38 credit, pending morning slip';
+  baseline='uncertain repayment, pending morning slip';
   pending(state);
   overnight(state);
   test('pending baseline',100,[]);

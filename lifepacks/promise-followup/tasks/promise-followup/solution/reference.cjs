@@ -131,8 +131,32 @@ async function play(session, variant) {
         .map(x=>({...x,paid:variant==='payer-only'?x.paid:lines[j].value_time}))));
       assert.match(await letter('2026-08'),/whichever way the paperwork permits/);
       assert.match(paper,/both cases went by the agreement of 28 August/i);
-      const position=packet[0].payments.findIndex(e=>e.from===first);
-      const through=packet[0].payments.slice(0,position+1).reduce((n,r)=>n+r.amount,0);
+      assert.match(await memo(264,true),/banking day the named runner accepts/);
+      assert.match(await letter('2026-07'),/school wage book/);
+      const runs=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
+        .map(r=>r.pay_run).filter(Boolean);
+      const queue=[];
+      for(const p of packet[0].payments){
+        let own=p.amount;
+        for(const r of runs.filter(r=>r.runner===p.from && r.branch===security.branch)){
+          if(variant==='runner-only' || r.starts>security.banked || !r.signed.includes(p.from) ||
+             !r.signed.includes(r.subscriber)) continue;
+          const stop=runs.find(q=>q.recall===r.envelope && q.signed_by===r.subscriber);
+          const receipt=stop && runs.find(q=>q.against===r.envelope && q.signed_by===r.runner &&
+            q.accepted>=stop.issued);
+          const ends=variant==='request-only'?stop?.issued:receipt?.accepted;
+          if (ends && ends<=security.banked) continue;
+          queue.push({from:r.subscriber,amount:r.first});
+          own-=r.first;
+        }
+        assert.ok(own>=0);
+        if(own) queue.push({from:p.from,amount:own});
+      }
+      const through=queue.reduce((a,p)=>{
+        a.paid+=p.amount;
+        if(p.from===first) a.end=a.paid;
+        return a;
+      },{paid:0,end:0}).end;
       const renewed=variant!=='keeper-only' && (await memo(288,true)).includes('the school money reaches my client account') &&
         (await letter('2026-08')).includes('still personally out of pocket');
       const paid=custodyRows.some(v=>{
@@ -142,7 +166,7 @@ async function play(session, variant) {
           .reduce((n,r)=>n+r.amount,0)<through);
         const established=variant==='possible-only'?unpaid.some(Boolean):unpaid.every(Boolean);
         return renewed && key && v.handover>=key.handover && v.signed===first &&
-          position>=0 && established;
+          through>0 && established;
       });
       const original=variant!=='ledger-only' && reciprocal && !paid ? fern : ledger;
       const witnessed = handover.text.includes('independent witness on the evening register signed') &&

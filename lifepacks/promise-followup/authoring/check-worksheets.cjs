@@ -231,7 +231,7 @@ async function mcp() {
     assert.deepEqual(statement,payload.data.advice[0]);
     const byTime=['08:36','08:37','08:39','08:42'].map(time=>({
       time,received:rail.credited(history.map(r=>r.original),statement,'S38',rail.t(time))}));
-    assert.deepEqual(byTime.map(r=>r.received),[0,34,34,43]);
+    assert.deepEqual(byTime.map(r=>r.received),[[0],[34,39],[34,39],[43]]);
     assert.deepEqual((await state()).version,clean.version);
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     results.mcp.clearing={statement,byTime};

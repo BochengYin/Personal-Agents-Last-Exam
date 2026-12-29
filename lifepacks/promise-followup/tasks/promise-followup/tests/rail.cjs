@@ -119,6 +119,23 @@ function credited(orders,statement,id,at) {
   if(!totals.size) throw Error('Unresolved receiving account');
   return [...totals].sort((a,b)=>a-b);
 }
+// A school packet lists the person at the counter. A contributor can
+// also advance money in someone else's envelope at a later queue position.
+function contributors(notes,packet) {
+  const records=notes.filter(n=>n.tags.includes('returns')).flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
+    .map(r=>r.pay_run).filter(Boolean);
+  const active=records.filter(r=>r.envelope && r.branch===packet.branch && r.starts<=packet.banked &&
+    [r.subscriber,r.runner].every(n=>r.signed.includes(n)) &&
+    !records.some(c=>c.recall===r.envelope && c.signed_by===r.subscriber && records.some(a=>
+      a.against===r.envelope && a.signed_by===r.runner && c.issued<=a.accepted && a.accepted<=packet.banked)));
+  return packet.payments.flatMap(({from,amount})=>{
+    const paid=active.filter(r=>r.runner===from);
+    if(!paid.length) return [{from,amount}];
+    if(paid.length>1 || amount<paid[0].first) throw Error('Inconsistent pay book');
+    const {subscriber,first}=paid[0];
+    return [{from:subscriber,amount:first},{from,amount:amount-first}].filter(r=>r.amount>0);
+  });
+}
 function advances(notes,orders,article,at,advice) {
   const packets=notes.filter(n=>n.tags.includes('returns')).flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
     .map(r=>r.school_banking).filter(Boolean);
@@ -136,7 +153,7 @@ function advances(notes,orders,article,at,advice) {
     // The largest compatible credit gives the guaranteed lower bound on
     // each person's outstanding advance. It is not an estimate of cash.
     let cleared=Math.max(...credited(orders,statement,d.id,at));
-    for(const payment of matches[0].payments){
+    for(const payment of contributors(notes,matches[0])){
       const back=Math.min(cleared,payment.amount);
       cleared-=back;
       remaining.set(payment.from,(remaining.get(payment.from) ?? 0)+payment.amount-back);
@@ -507,4 +524,4 @@ function closing(store,last,policy) {
   return {valid:net===maximum && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
     net,demand,held,usable,maximum,receipt,seals:sealBook(store),split};
 }
-module.exports={credited,advances,cupboard,recovery,sealBook,dispatchMinimum,recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};
+module.exports={contributors,credited,advances,cupboard,recovery,sealBook,dispatchMinimum,recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};
