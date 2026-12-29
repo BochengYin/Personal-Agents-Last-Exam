@@ -242,8 +242,8 @@ MARGIN = {
     '2025-11-11': 'Harbour Cycles / Our two tyre bills of AUD 12 had each cleared in two instalments of 6. '
                   'One anonymous return of 6 today. Either bill might still be fully paid. We offered neither.',
     '2025-11-12': 'Pool / Flo and Theo both signed a till purchase and swapped shifts that same day. '
-                  'The kiosk and shift book keep dates only. Neither family remembered the order. We treated '
-                  'the two sales on the one signed receipt as a single visit on either side of the swap. '
+                  'The kiosk and shift book keep dates only. We file same-day notes by subject. Neither family remembered the order. We treated '
+                  'two purchases or lodgements on one joint receipt as a single visit on either side of the swap. '
                   'One reading left the brake job fully paid so we left it out of the pledge.',
     '2025-11-21': 'Harbour Cycles / Two more of those four payments returned. We offered both tyre '
                   'securities. Each bill now owes at least 6 even though we cannot tell which owes 12.',
@@ -303,6 +303,7 @@ MARGIN = {
                   'End of the correction. One customer approval and two settlement dates.',
     '2026-09-25': 'Harbour Cycles / Intake HC-25. Rear hub from the borrowed bike. Signed by Ben.',
     '2026-10-06': 'Harbour Cycles / Intake HC-08. Lamp unit damaged on return. Signed by Ben.',
+    '2026-10-23': 'Pool / The adult who bought R5 completed swim card 63. Second punch. One free swim issued.',
     '2026-10-20': 'Harbour Cycles / Ben left the first pool coupon envelope with North Pier. Allocation NP-241.',
     '2026-10-22': 'Harbour Cycles / K4 received AUD 28. One consolidated deposit. '
                   'Stores / Late launch. Receipt BH27 signed by Noel and stores. Bay names on booking slips unchanged.',
@@ -476,6 +477,8 @@ FILING = [
      'Family tabs for this season. Ben Hale covers HC-31. Marta Hale covers HC-25. Eli Hale covers HC-08. '
      'Each signed to help with Ben’s excesses through the pool coupon scheme. Individual purchases use '
      'each buyer’s own authority. Any amount left on these invoices remains Ben’s debt to Noel.'),
+    ('2026-10-16','Pool desk','Attendance',
+     'Free swimming. First punch on card 63 for the person lodging P2. Received with the paired lodgement.'),
     ('2026-10-20','North Pier','Collections',
      'On shared accounts we give a merchant the combined adjustment and the number of payments from each '
      'bag. Individual payment IDs would identify the family cardholders. Each adjustment covers whole '
@@ -490,7 +493,7 @@ FILING = [
     ('2026-10-31','Family desk','Security register',
      'Noel signed cancellation of 79 for the November renewal and sent it home for Ben.'),
     ('2026-11-06','Family desk','Security register',
-     'Exchange 84. Exchange the first two outstanding repair securities as at packet sealing. December sleeve file. Ben signed.'),
+     'Exchange 84. Exchange the last two outstanding repair securities in intake order as at packet sealing. December sleeve file. Ben signed.'),
     ('2026-11-24','Insurer','December sleeve file',
      'Seat 418. Exchange 84. Use only the originals released to this run.'),
     ('2026-11-27','Family desk','Schedule of charges',

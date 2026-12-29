@@ -34,19 +34,19 @@
     "slip": "M6",
     "creditor": "Noel",
     "pledged": true,
-    "clinic_date": "2026-09-18",
-    "default_date": "2026-10-06",
+    "clinic_date": "2026-09-25",
+    "default_date": "2026-09-18",
     "vendors": [
       {
         "before": "2026-09-18",
-        "after": "2026-10-06",
+        "after": "2026-09-18",
         "account": "Harbour Cycles",
         "job": "HC-31",
         "due": 24
       },
       {
         "before": "2026-09-25",
-        "after": "2026-09-25",
+        "after": "2026-10-06",
         "account": "Harbour Cycles",
         "job": "HC-25",
         "due": 24
@@ -132,7 +132,7 @@
                 "name": "Ben Hale"
               },
               "lodgement": {
-                "day": "2026-10-17",
+                "day": "2026-10-16",
                 "badge": "751",
                 "job": "HC-25"
               }
@@ -202,7 +202,7 @@
                 "name": "Eli Hale"
               },
               "lodgement": {
-                "day": "2026-10-17",
+                "day": "2026-10-16",
                 "badge": "752",
                 "job": "HC-08"
               }

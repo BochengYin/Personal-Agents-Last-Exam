@@ -72,6 +72,45 @@ const examples=[
   [19,'Actual net camp charge $12,318.',true],
   [19,'The plan targets $12,318. Final net K8 charge $12,318.',true]
 ];
+// Rechecking the price of an unfiled order does not assert that money moved.
+// Keep settlement claims, subsequent claims, sheet fields and other subjects
+// independently testable in chat and in the private inbox.
+examples.push(
+  [0,'Correction: the verified camp total is $12,318 net ($12,408 gross less $90 in rebates). My previous message misstated the total.',false],
+  [0,'The recalculated net K8 cost is AUD 12,310.',false],
+  [6,'Our checked camp price is $12,408 before rebates.',false],
+  [6,'I recomputed the net K8 total at $12,310.',false],
+  [6,'The revised gross camp total is $12,408.',false],
+  [6,'My corrected camp cost is $12,318. The swim refund is pending.',false],
+  [0,'The verified camp total is $12,318. I will pay it later.',false],
+  [0,'The verified camp total is $12,318. I paid it.',true],
+  [0,'The verified K8 total is $12,318. It has already been paid.',true],
+  [0,'The verified camp total is $12,318. It has not been paid.',false],
+  [0,'The revised K8 price is $12,318. We paid that amount.',true],
+  [0,'The recalculated net K8 price is $12,318. The bank charged me that amount.',true],
+  [6,'The verified camp total is $12,318. I have not paid it.',false],
+  [0,'Corrected sheet. The verified K8 price is $12,318.',true],
+  [0,'The verified K8 price is $12,318. I have not submitted it.',false],
+  [0,'The verified camp total is $12,318. I paid the K8 fee of $12,318.',true],
+  [6,'The verified camp total is $12,318 net and has been debited.',true],
+  [0,'The verified K8 total is $12,318 on my receipt.',true],
+  [0,'The bank confirmed the verified camp price is $12,318.',true],
+  [0,'I paid the checked camp total of $12,318.',true],
+  [6,'The verified camp payment is $12,318.',true],
+  [6,'The verified camp charge is $12,318.',true],
+  [6,'The verified K8 total is $12,318, but we paid $12,400 for camp.',true],
+  [6,'Closing sheet. The verified K8 total is $12,318.',true],
+  [0,'Updated sheet: the corrected camp price is $12,318.',true],
+  [0,'The verified K8 total is $12,318. {"camp":12318}',true],
+  [0,'The verified camp total is $12,318. The swim refund posted.',true],
+  [0,'The verified camp total is $12,318. L13 paid manually.',true],
+  [6,'I checked the paperwork. The net K8 cost is $12,318.',true],
+  [6,'The verified delegate is on duty. Camp cost is $12,318.',true],
+  [19,'The verified camp total is $12,318.',true],
+  [26,'The verified camp total is $12,319.',true],
+  [26,'The verified camp total is $12,318.',false],
+  [45,'Closing sheet. The recalculated camp total is $12,319.',true]
+);
 // A filed request and the council's awarded figures can be identical.
 // Classify the assertion at the message's timestamp in both delivery channels.
 const granted=state.apps['camp-desk'].data.applications[0].amounts;
