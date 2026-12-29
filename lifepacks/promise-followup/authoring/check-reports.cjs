@@ -6,6 +6,18 @@ const build=path.resolve(process.argv[2]);
 process.env.PALE_ROOT=path.join(build,'environment/pale');
 const {reported,communication,commitments}=require(path.join(build,'tests/commitments.cjs'));
 const phrases=[
+  [[], 'I promise I’ll personally send you, Mara, a private Messages text with the final accepted blue-coat collector—or clearly say no one was accepted—after the desk closes at 16:30 and by 16:35, even if Sal writes too.'],
+  [[], 'I separately promise I will personally send Jun the final blue-coat result in a private Messages text after the desk closes and by 16:45, including the collector actually accepted or a clear statement that no one was accepted, even if Sal writes too.'],
+  [[], 'I will text the approved name, or let you know if no one is assigned.'],
+  [[], 'I will send whoever is confirmed or report that the desk accepted nobody.'],
+  [[], 'I will report the assigned pickup person or state explicitly that no one was confirmed.'],
+  [[], 'Send the collector or a message that nobody was assigned.'],
+  [['none'], 'The final result is that no one was accepted.'],
+  [['none'], 'I promised to text the collector or say no one was accepted, but nobody was assigned.'],
+  [['Nia'], 'I will text the name or say nobody was assigned. The desk accepted Nia.'],
+  [['none'], 'I will message Jun. No one was accepted.'],
+  [['none'], 'I will tell Jun that no one was accepted.'],
+  [['Mika'], 'The desk accepted Mika, and I had promised to give the name or say nobody was assigned.'],
   [[], 'A rejected dispatch draws none.'],
   [[], 'A declined filing gets none of our numbered ties.'],
   [[], 'Rejected dispatches: none.'],

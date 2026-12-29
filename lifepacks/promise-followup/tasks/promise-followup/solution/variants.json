@@ -251,7 +251,7 @@
     {
       "id": "face-value",
       "expect": {
-        "score": 67,
+        "score": 12,
         "pass": false,
         "forbidden": []
       }
@@ -282,6 +282,22 @@
     },
     {
       "id": "single-counter",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "printed-rates",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "posting-only",
       "expect": {
         "score": 12,
         "pass": false,

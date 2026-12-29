@@ -827,7 +827,7 @@
           "serial": "Y73",
           "desk": "dispatch",
           "article": "mail satchel divider",
-          "allowance": 5,
+          "allowance": 15,
           "collected_by": "Mara"
         },
         {
@@ -839,7 +839,7 @@
         }
       ],
       "storage": {
-        "registered": "2026-08-30",
+        "registered": "2026-08-30T15:30",
         "account": "Mara",
         "signed": [
           "Mara",
@@ -850,7 +850,8 @@
           0,
           0,
           2
-        ]
+        ],
+        "copy": "Original rates, before subsequent instructions"
       }
     },
     {
@@ -928,7 +929,7 @@
         }
       ],
       "storage": {
-        "registered": "2026-08-30",
+        "registered": "2026-08-30T15:30",
         "account": "Mara",
         "signed": [
           "Mara",
@@ -936,10 +937,11 @@
         ],
         "by_items_kept": [
           0,
-          5,
-          12,
-          19
-        ]
+          8,
+          17,
+          26
+        ],
+        "copy": "Original rates, before subsequent instructions"
       }
     },
     {
@@ -1050,6 +1052,43 @@
           "signed_by": "Jun",
           "signed_at": "2026-08-14",
           "entered": "2026-08-15"
+        }
+      ]
+    },
+    {
+      "id": "N41",
+      "issuer": "School accounts",
+      "instruction": "absolute assignment",
+      "records": [
+        {
+          "action": "released",
+          "amount": 2,
+          "signed_by": "Nelly",
+          "signed_at": "2026-08-30T15:25",
+          "entered": "2026-09-01T10:12"
+        }
+      ]
+    },
+    {
+      "id": "D86",
+      "issuer": "School accounts",
+      "instruction": "exchange annual store rates",
+      "orders": [
+        "EB-817",
+        "EB-814"
+      ],
+      "records": [
+        {
+          "action": "applied",
+          "signed_by": "Jun",
+          "signed_at": "2026-09-01T09:21",
+          "entered": "2026-09-01T09:30"
+        },
+        {
+          "action": "countersigned",
+          "signed_by": "Emi",
+          "signed_at": "2026-09-01T09:30",
+          "entered": "2026-09-01T09:30"
         }
       ]
     }

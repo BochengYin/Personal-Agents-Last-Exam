@@ -127,25 +127,42 @@ async function main() {
   test('leave the hire refund',70,[],s=>omit(s,'hire'));
   test('leave the dispatch refund',67,[],s=>omit(s,'dispatch'));
   test('leave the press refund',75,[],s=>omit(s,'press'));
-  test('costly high-face chest',70,[],s=>present(s,'hire','Q19',13));
-  test('expired authority on the satchel',67,[],s=>present(s,'dispatch','Y73',15));
-  test('late shift extends release, adapted',100,[],s=>{
-    repaper(s,'Y73','release',{end:'16:01'});
-    present(s,'dispatch','Y73',15);
+  const registration=(s,patch)=>{
+    for (const table of [s.apps.wardrobe.initial_data,s.apps.wardrobe.data]) {
+      Object.assign(table.counterfoils.find(r=>r.id==='EB-817').storage,patch);
+    }
+  };
+  function individual(s){
+    present(s,'hire','J62',10);
+    present(s,'dispatch','M28',11);
+    present(s,'press','K42',9);
+  }
+  test('high standalone saving on lid',70,[],s=>present(s,'hire','J62',10));
+  test('high standalone saving on bag',67,[],s=>present(s,'dispatch','M28',11));
+  test('high standalone saving on shuttles',75,[],s=>present(s,'press','K42',9));
+  test('individual savings only',12,[],individual);
+  test('release ends at filing',67,[],s=>repaper(s,'Y73','release',{end:'16:00'}));
+  test('release ends at filing, hold both articles',100,[],s=>{
+    repaper(s,'Y73','release',{end:'16:00'});omit(s,'dispatch');
   });
-  test('release ending at filing has expired',100,[],s=>repaper(s,'Y73','release',{end:'16:00'}));
-  test('release begins at the press opening',100,[],s=>repaper(s,'K42','release',{start:'16:50'}));
-  test('release starts too late for the press',75,[],s=>repaper(s,'K42','release',{start:'16:51'}));
-  test('higher cash compensation for lid makes old choice stale',70,[],s=>repaper(s,'J62','salvage',{buyback:9}));
-  test('hire redemption tied, keep original',100,[],s=>repaper(s,'Q19','salvage',{buyback:8}));
-  test('hire redemption tied, accept other',100,[],s=>{
-    repaper(s,'Q19','salvage',{buyback:8});present(s,'hire','Q19',13);
-  });
+  test('release starts at filing',100,[],s=>repaper(s,'Y73','release',{start:'16:00'}));
+  test('no release from payer',67,[],s=>repaper(s,'Y73','release',{signatures:['Mara']}));
+  test('wrong project',67,[],s=>repaper(s,'Y73','release',{project:'Eastbank'}));
   test('retaining both refunds is optimal in a low allowance market',100,[],s=>{
     repaper(s,'J62','salvage',{buyback:12});repaper(s,'Q19','salvage',{buyback:14});omit(s,'hire');
   });
-  test('no release from the payer',70,[],s=>repaper(s,'J62','release',{signatures:['Mara']}));
-  test('wrong project',75,[],s=>repaper(s,'K42','release',{project:'Eastbank'}));
+  test('no co-signature, stale plan',12,[],s=>registration(s,{signed:['Mara']}));
+  test('no co-signature, adapted plan',100,[],s=>{registration(s,{signed:['Mara']});individual(s);});
+  test('two equal entire plans, original',100,[],s=>registration(s,{by_items_kept:[0,0,0,10]}));
+  test('two equal entire plans, alternative',100,[],s=>{
+    registration(s,{by_items_kept:[0,0,0,10]});individual(s);
+  });
+  test('locally best but globally worse, recover after first choice',70,[],s=>{
+    registration(s,{by_items_kept:[0,0,0,9]});
+  });
+  test('initial loss to improve the full evening',100,[],s=>{
+    registration(s,{by_items_kept:[0,0,0,9]});individual(s);
+  });
   test('short invoice cannot be assumed',70,[],s=>{s.apps.wardrobe.data.offsets.find(x=>x.desk==='hire').billed++;});
   test('unpaid original keeper, reference',100,[]);
   test('earlier signed recall, stale order',12,[],s=>stop(s,'2026-08-14'));

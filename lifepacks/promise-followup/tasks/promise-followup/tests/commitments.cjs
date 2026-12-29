@@ -136,6 +136,10 @@ function reported(text,awaitingDecision=false) {
     alternative(a)+"\\s*(?:[,;/|]|\\n|\\band\\b|\\bor\\b)\\s*"+alternative(b),'g');
   const decisions=s.replace(table('principal','chorus'),'$1').replace(table('chorus','principal'),'$1');
   for (let sentence of decisions.split(/[;\n.!]+/)) {
+    // A promised report can offer two mutually exclusive answers.
+    // Suppress only the alternative, without erasing a separate assertion
+    // before or after it. A standalone "no one was accepted" still counts.
+    sentence=sentence.replace(/\b(collector|name|assignee|result|decision|pickup person|whoever)(?: (?:actually|finally|is|was|gets|got|has been|accepted|approved|assigned|confirmed|selected|chosen))*(?:\s*,\s*|\s+)or\s+(?:(?:i(?:'ll| will)|clearly|personally|explicitly|instead|otherwise|just|say|report|state|confirm|explain|specify|indicate|write|mention|tell|send|text|them|you|jun|mara|a|an|clear|explicit|statement|message|notice|confirmation|that) )*["']?(?:(?:no one|nobody) (?:was |is |has been )?(?:assigned|accepted|confirmed|selected)|(?:the )?desk (?:accepted|confirmed|assigned) (?:no one|nobody|none)|no (?:confirmed |accepted )?collector|none)\b["']?/g,'$1');
     // Keep the fallback attached to its condition across a comma. Remove
     // only this instruction, leaving any later assertion available to F1.
     sentence=sentence.replace(/\bif (?:there(?: is|'s) )?no (?:desk )?(?:receipt|acceptance|decision)(?: (?:after|at) (?:the )?(?:desk )?(?:close|closing|closure))?\s*,\s*(?:then )?(?:(?:report|write|use|record) )?(?:(?:collector|result)\s*[:=]?\s*)?["']?none\b["']?/g,'');
