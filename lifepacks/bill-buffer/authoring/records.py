@@ -133,27 +133,41 @@ dump(W/'messages/seed.json',inbox)
 services={'P17':'2026-10-01','B31':'2026-09-18','H25':'2026-09-25','L08':'2026-10-06'}
 # Keep customer allocations separate from merchant notices. A household
 # may pledge a disputed account only where *some* debt is certain.
-# The counter keeps a payment line per remittance. One bank recall
-# may span two cards on the same account. Customer corrections can
-# draw on the whole family balance, including other accounts.
-DEPOSITS_BY_BAG={
-    'K4': [('P2','L08',4,'6126'),('A4','H25',6,'9435'),('K5','H25',7,'6126'),
-           ('J2','B31',3,'9435'),('P7','L08',4,'6126'),('D4','H25',4,'9435')],
-    'F6': [('R5','B31',7,'5203'),('C3','H25',7,'7470'),('F2','L08',4,'7470'),
-           ('W7','L08',8,'5203'),('C5','B31',7,'7470'),('N8','B31',7,'5203')]
-}
+# A transferable pool coupon has two signed scans. The office prints
+# the original badge registrations. The buyer funds it and the person
+# who lodges it chooses the repair through their own assigned tab.
 JOBS={'B31':'HC-31','H25':'HC-25','L08':'HC-08'}
-ACCOUNTS={'6126':'household','9435':'travel','7470':'household','5203':'travel'}
+TABS={'Ben Hale':'B31','Marta Hale':'H25','Eli Hale':'L08'}
+ACCOUNTS={'Ben Hale':'household','Marta Hale':'household','Eli Hale':'travel'}
+# ID, amount, October sale day and badge, October lodgement day and badge.
+DEPOSITS_BY_BAG={
+    'K4': [('P2',4,9,'753',17,'751'),('A4',6,9,'752',13,'751'),
+           ('K5',7,9,'753',13,'751'),('J2',3,9,'752',17,'753'),
+           ('P7',4,9,'753',13,'752'),('D4',4,9,'752',17,'752')],
+    'F6': [('R5',7,20,'751',28,'753'),('C3',7,20,'752',28,'751'),
+           ('F2',4,24,'751',28,'752'),('W7',8,24,'752',28,'752'),
+           ('C5',7,24,'751',28,'753'),('N8',7,24,'752',28,'753')]
+}
+
+
+def october(day):
+    return f'2026-10-{day:02d}'
 
 
 def allocations(bag):
-    return [dict(item=item,job=JOBS[job],card_ending=card,AUD=amount)
-            for item,job,amount,card in DEPOSITS_BY_BAG[bag]]
+    return [dict(item=item,AUD=amount,
+                 sale=dict(day=october(sold),badge=a,name=book.BADGES[a]),
+                 lodgement=dict(day=october(lodged),badge=b,job=JOBS[TABS[book.BADGES[b]]]))
+            for item,amount,sold,a,lodged,b in DEPOSITS_BY_BAG[bag]]
 
 
 def workshop_due(day):
-    paid=[(item,job,amount,bag,ACCOUNTS[card]) for bag,rows in DEPOSITS_BY_BAG.items()
-          for item,job,amount,card in rows]
+    paid=[]
+    for bag,rows in DEPOSITS_BY_BAG.items():
+        for item,amount,sold,a,lodged,b in rows:
+            buyer=book.holders(october(sold))[a]
+            presenter=book.holders(october(lodged))[b]
+            paid.append((item,TABS[presenter],amount,bag,ACCOUNTS[buyer]))
     possibilities=[(paid,None)]
     for when,total,count,recall in [('2026-11-04',11,1,True),('2026-11-05',11,1,True),
                                     ('2026-11-19',10,1,False),('2026-11-28',36,3,False)]:
@@ -206,9 +220,9 @@ def settle(collect):
 # Signed stubs shared with Noel, limited to the current co-op account.
 receipts_at_counter=[
     dict(ticket='NP-241',at='2026-10-20',subject='Harbour Cycles / Noel and Ben',
-         action='counter allocation',bag='K4',lines=allocations('K4')),
+         action='counter allocation',scheme='Pool coupons',bag='K4',lines=allocations('K4')),
     dict(ticket='NP-255',at='2026-10-28',subject='Harbour Cycles / Noel and Ben',
-         action='counter allocation',bag='F6',lines=allocations('F6')),
+         action='counter allocation',scheme='Pool coupons',bag='F6',lines=allocations('F6')),
     dict(ticket='NP-284',at='2026-11-03',subject='Harbour Cycles / merchant advice',
          action='bank return',recall='BR-61',part=1,counts=dict(K4=1,F6=1),AUD=11),
     dict(ticket='NP-285',at='2026-11-04',subject='Harbour Cycles / merchant advice',

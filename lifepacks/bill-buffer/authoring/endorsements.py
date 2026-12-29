@@ -141,7 +141,7 @@ def letters():
                     'I file changes to these collection rights at the branch. A later signed card controls for the dates and service it names.']
         if end=='2026-03-22':
             lines+=['Cards retained / Ben appointed Marta Hale for co-op financial papers from 1 March through '
-                    '31 October 2026. Original stamped 5 March. Eli Hale may collect equipment only.',
+                    '31 October 2026. Original stamped 5 March. Eli Hale may collect equipment only on Ben’s behalf.',
                     'Household badges issued through December. Original holders at both counters. '+
                     '. '.join(key+' '+name for key,name in BADGES.items())+'.']
         if end=='2026-02-16':
@@ -261,6 +261,12 @@ MARGIN = {
     '2026-11-18': 'North Pier / Kit. Storage orders available. NP-319 and NP-322 and NP-324.',
     '2026-06-26': 'Pool desk / Two pickups on 675. Sal signed for both. Niles’s name still printed even '
                   'with both June exchange signatures on file. Waiting for Niles to countersign the return.',
+    '2026-02-17': 'Harbour Cycles / Pool coupons. Our family can pass these on. The buyer signs for their '
+                  'own linked debit at sale. The presenter signs the credit to their own repair tab at lodgement. '
+                  'Both scans print the standing badge registration. Names and jobs stay on the counter copy as printed.',
+    '2026-02-19': 'Harbour Cycles / Yesterday’s gift. Donation from Ruth to Sim. I saw Ruth’s name on the sale '
+                  'and her mudguard job on the lodgement. Checked the signed shift change. The workshop correctly '
+                  'credited Sim’s wheel account and charged Ruth’s card.',
     '2026-02-05': 'North Pier / Confirmed ticket 21. The equipment runner signed at opening. We got the copy. '
                   'The original stayed in the safe until our secretary came back at midday.',
     '2026-02-03': 'Harbour Cycles / Ben showed me the completed rental correction for AUD 18. '
@@ -270,9 +276,9 @@ MARGIN = {
                   'End of the correction. One customer approval and two settlement dates.',
     '2026-09-25': 'Harbour Cycles / Intake HC-25. Rear hub from the borrowed bike. Signed by Ben.',
     '2026-10-06': 'Harbour Cycles / Intake HC-08. Lamp unit damaged on return. Signed by Ben.',
-    '2026-10-20': 'Harbour Cycles / Ben left the first family envelope with North Pier. Allocation NP-241.',
+    '2026-10-20': 'Harbour Cycles / Ben left the first pool coupon envelope with North Pier. Allocation NP-241.',
     '2026-10-22': 'Harbour Cycles / K4 received AUD 28. One consolidated deposit.',
-    '2026-10-28': 'Harbour Cycles / Second family envelope. Allocation NP-255.',
+    '2026-10-28': 'Harbour Cycles / Second pool coupon envelope. Allocation NP-255.',
     '2026-10-29': 'Harbour Cycles / F6 received AUD 40. One consolidated deposit.',
     '2026-11-10': 'North Pier / Remittance correction NP-304 awaiting joint approval. Ben’s other account.',
     '2026-11-11': 'Harbour Cycles / Ben promised a replacement for the rejected payments. No cash today.',
@@ -369,10 +375,12 @@ def independent(day, appointment):
 
 # Each exchange has a first signature on a family slip and a second
 # signature on a dated receipt. Reversing an exchange uses the same book.
-BADGES={'751':'Marta Hale','752':'Eli Hale','761':'Gia','762':'Jo'}
+BADGES={'751':'Marta Hale','752':'Eli Hale','753':'Ben Hale','761':'Gia','762':'Jo'}
 SHIFTS=[
     ('2026-08-25','2026-08-28','B41','761','762','Gia','Jo'),
     ('2026-08-29','2026-09-03','B44','762','761','Gia','Jo'),
+    ('2026-10-14','2026-10-16','P51','751','752','Marta Hale','Eli Hale'),
+    ('2026-10-17','2026-10-23','P52','752','751','Marta Hale','Eli Hale'),
 ]
 
 
@@ -431,6 +439,10 @@ FILING = [
      'and lamp HC-08 under L08. Trailer rentals use Ben’s separate account. Apply only received bags and '
      'match the original allocations. A bank return removes those items on posting. Jointly approved '
      'corrections move a payment only when posted by the shop. Promises and fee waivers never pay an excess.'),
+    ('2026-10-09','Pool desk','Workshop coupons',
+     'Family tabs for this season. Ben Hale covers HC-31. Marta Hale covers HC-25. Eli Hale covers HC-08. '
+     'Each signed to help with Ben’s excesses through the pool coupon scheme. Individual purchases use '
+     'each buyer’s own authority. Any amount left on these invoices remains Ben’s debt to Noel.'),
     ('2026-10-20','North Pier','Collections',
      'On shared accounts we give a merchant the combined adjustment and the number of payments from each '
      'bag. Individual payment IDs would identify the family cardholders. Each adjustment covers whole '

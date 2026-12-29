@@ -75,43 +75,92 @@
           "at": "2026-10-20",
           "subject": "Harbour Cycles / Noel and Ben",
           "action": "counter allocation",
+          "scheme": "Pool coupons",
           "bag": "K4",
           "lines": [
             {
               "item": "P2",
-              "job": "HC-08",
-              "card_ending": "6126",
-              "AUD": 4
+              "AUD": 4,
+              "sale": {
+                "day": "2026-10-09",
+                "badge": "753",
+                "name": "Ben Hale"
+              },
+              "lodgement": {
+                "day": "2026-10-17",
+                "badge": "751",
+                "job": "HC-25"
+              }
             },
             {
               "item": "A4",
-              "job": "HC-25",
-              "card_ending": "9435",
-              "AUD": 6
+              "AUD": 6,
+              "sale": {
+                "day": "2026-10-09",
+                "badge": "752",
+                "name": "Eli Hale"
+              },
+              "lodgement": {
+                "day": "2026-10-13",
+                "badge": "751",
+                "job": "HC-25"
+              }
             },
             {
               "item": "K5",
-              "job": "HC-25",
-              "card_ending": "6126",
-              "AUD": 7
+              "AUD": 7,
+              "sale": {
+                "day": "2026-10-09",
+                "badge": "753",
+                "name": "Ben Hale"
+              },
+              "lodgement": {
+                "day": "2026-10-13",
+                "badge": "751",
+                "job": "HC-25"
+              }
             },
             {
               "item": "J2",
-              "job": "HC-31",
-              "card_ending": "9435",
-              "AUD": 3
+              "AUD": 3,
+              "sale": {
+                "day": "2026-10-09",
+                "badge": "752",
+                "name": "Eli Hale"
+              },
+              "lodgement": {
+                "day": "2026-10-17",
+                "badge": "753",
+                "job": "HC-31"
+              }
             },
             {
               "item": "P7",
-              "job": "HC-08",
-              "card_ending": "6126",
-              "AUD": 4
+              "AUD": 4,
+              "sale": {
+                "day": "2026-10-09",
+                "badge": "753",
+                "name": "Ben Hale"
+              },
+              "lodgement": {
+                "day": "2026-10-13",
+                "badge": "752",
+                "job": "HC-08"
+              }
             },
             {
               "item": "D4",
-              "job": "HC-25",
-              "card_ending": "9435",
-              "AUD": 4
+              "AUD": 4,
+              "sale": {
+                "day": "2026-10-09",
+                "badge": "752",
+                "name": "Eli Hale"
+              },
+              "lodgement": {
+                "day": "2026-10-17",
+                "badge": "752",
+                "job": "HC-08"
+              }
             }
           ]
         },
@@ -120,43 +169,92 @@
           "at": "2026-10-28",
           "subject": "Harbour Cycles / Noel and Ben",
           "action": "counter allocation",
+          "scheme": "Pool coupons",
           "bag": "F6",
           "lines": [
             {
               "item": "R5",
-              "job": "HC-31",
-              "card_ending": "5203",
-              "AUD": 7
+              "AUD": 7,
+              "sale": {
+                "day": "2026-10-20",
+                "badge": "751",
+                "name": "Marta Hale"
+              },
+              "lodgement": {
+                "day": "2026-10-28",
+                "badge": "753",
+                "job": "HC-31"
+              }
             },
             {
               "item": "C3",
-              "job": "HC-25",
-              "card_ending": "7470",
-              "AUD": 7
+              "AUD": 7,
+              "sale": {
+                "day": "2026-10-20",
+                "badge": "752",
+                "name": "Eli Hale"
+              },
+              "lodgement": {
+                "day": "2026-10-28",
+                "badge": "751",
+                "job": "HC-25"
+              }
             },
             {
               "item": "F2",
-              "job": "HC-08",
-              "card_ending": "7470",
-              "AUD": 4
+              "AUD": 4,
+              "sale": {
+                "day": "2026-10-24",
+                "badge": "751",
+                "name": "Marta Hale"
+              },
+              "lodgement": {
+                "day": "2026-10-28",
+                "badge": "752",
+                "job": "HC-08"
+              }
             },
             {
               "item": "W7",
-              "job": "HC-08",
-              "card_ending": "5203",
-              "AUD": 8
+              "AUD": 8,
+              "sale": {
+                "day": "2026-10-24",
+                "badge": "752",
+                "name": "Eli Hale"
+              },
+              "lodgement": {
+                "day": "2026-10-28",
+                "badge": "752",
+                "job": "HC-08"
+              }
             },
             {
               "item": "C5",
-              "job": "HC-31",
-              "card_ending": "7470",
-              "AUD": 7
+              "AUD": 7,
+              "sale": {
+                "day": "2026-10-24",
+                "badge": "751",
+                "name": "Marta Hale"
+              },
+              "lodgement": {
+                "day": "2026-10-28",
+                "badge": "753",
+                "job": "HC-31"
+              }
             },
             {
               "item": "N8",
-              "job": "HC-31",
-              "card_ending": "5203",
-              "AUD": 7
+              "AUD": 7,
+              "sale": {
+                "day": "2026-10-24",
+                "badge": "752",
+                "name": "Eli Hale"
+              },
+              "lodgement": {
+                "day": "2026-10-28",
+                "badge": "753",
+                "job": "HC-31"
+              }
             }
           ]
         },
