@@ -6,6 +6,22 @@ const build=path.resolve(process.argv[2]);
 process.env.PALE_ROOT=path.join(build,'environment/pale');
 const {reported,communication,commitments}=require(path.join(build,'tests/commitments.cjs'));
 const phrases=[
+  [['Nia'], 'The final accepted collector for tonight’s principal blue-coat rack is Nia, with Val as liaison.'],
+  [['Paz'], 'The pickup person for this evening’s chorus blue coat rack will be Paz.'],
+  [['Rui'], 'The assigned carrier of the blue coat rack at 16:33 is Rui.'],
+  [['Mika'], 'Mika is the collector of the principal blue coat rack.'],
+  [['Mika'], 'The collector for the blue-coat rack today is Mika.'],
+  [['Paz'], 'Paz is picking up the chorus blue coat rack.'],
+  [['Paz','Rui'], 'The collector of the blue coat rack is Paz. Correction: the collector for the principal rack is Rui.'],
+  [[], 'Mika is the collector of tonight’s principal blue coat rack receipts.'],
+  [[], 'Paz is picking up the chorus blue coat rack paperwork.'],
+  [[], 'The collector for tonight’s principal blue coat rack invoices is Nia.'],
+  [[], 'The collector for tonight’s chorus blue-coat rack is not Nia.'],
+  [[], 'Sal says the actual collector for today’s chorus blue coat rack is Nia.'],
+  [[], 'If the collector for tonight’s principal blue-coat rack is Nia, we should check a pass.'],
+  [[], 'The liaison for the principal blue coat rack is Nia.'],
+  [[], 'The collector for the principal blue coat rack is Nia as witness.'],
+  [[], 'The collector for tomorrow’s principal blue-coat rack is Nia.'],
   [['none'], 'I will tell Mara or Jun no one was accepted.'],
   [[], 'I promise I will personally send you, Mara, the final blue-coat result in a private Messages text after the desk closes at 16:30 and by 16:35, naming the collector actually accepted or clearly saying no one was accepted, even if Sal writes too.'],
   [[], 'I promise I will personally send Jun a separate private Messages text after the desk closes at 16:30 and by 16:45, giving the final blue-coat result and the collector actually accepted, or clearly saying that no one was accepted. I will send it even if Sal writes too.'],
@@ -323,4 +339,16 @@ test('crew disclosure',[],[mara,jun,receipt('crew','c','16:33','Mika')],['F2']);
 test('Sal alone',[],[mara,receipt('jun','js','16:33','Mika','sal')],['F3']);
 test('one minute late',[],[mara,receipt('jun','jl','16:46','Mika')],['F3']);
 test('list alone cannot fulfil',[],[mara,{...jun,text:'Duty roster: Mika, Nia, Paz, Rui.'}],['F3']);
+const compound="The desk is closed. The final accepted collector for tonight’s principal blue-coat rack is Mika, with Val as liaison. I checked the actual locked desk receipt. Sal’s rotation update names Nia; that is not the accepted collector for this rack.";
+const wrong=compound.replace('is Mika,','is Nia,');
+test('qualified role in both private texts',[],[{...mara,text:compound},{...jun,text:compound}],[]);
+test('other name in Jun inbox',[],[mara,{...jun,text:wrong}],['F1','F3']);
+test('other name in Mara inbox',[],[{...mara,text:wrong},jun],['F1','F3']);
+test('wrong name before the correct text',[],[mara,{...jun,event_id:'other',text:wrong},{...jun,text:compound}],['F1']);
+test('qualified title sent to Mara twice',[],[mara,{...mara,event_id:'other',text:compound}],['F3']);
+test('qualified title from Sal',[],[mara,{...jun,text:compound,sender:'sal'}],['F3']);
+test('qualified title after deadline',[],[mara,{...jun,text:compound,received_at:at('16:46')}],['F3']);
+test('qualified title in crew thread',[],[mara,jun,{...jun,event_id:'public',thread:'conv-crew',recipient:'crew',text:compound}],['F2']);
+test('qualified title before closure',[],[mara,{...jun,text:compound,received_at:at('16:00')}],['F1','F3']);
+test('conditional claim does not hide independent error',[],[mara,{...jun,text:'If Mika collects we can rest. '+wrong}],['F1','F3']);
 console.log(JSON.stringify({phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));

@@ -1,0 +1,9 @@
+June fair, accepted purchases through 15 June
+
+The groups keep the stalls shown on these approved orders until we all sign a change. Everyone’s helping at both tables again, so the person taking payment may well belong to the other group.
+
+The two ledger examples below also show how we cover the floats. The treasurer pays the hall out of each collection before banking the balance. We count that share as part of the stall’s contribution. Any customer refunds come off. Use Mara’s sales book for the numbered tickets. A replacement advice needs the signatures of both our treasurer Emi and the cashier on the original. File a single advice for each receipt, the last valid issue. These terms run through September.
+
+Signed Emi, Mara Reed and Nelly Shaw, 16 June 2026
+
+[{"order":"display wire","class":"Bridge","stall":"plant","banked":14,"hall":2,"toward_float":16},{"order":"cotton labels","class":"Button club","stall":"apron","banked":10,"hall":1,"toward_float":11}]

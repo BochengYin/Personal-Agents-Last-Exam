@@ -38,13 +38,15 @@
       ],
       "conversation_id": "conv-jun",
       "author_person_id": "person-jun",
-      "text": "Just the Eastbank fitting this week. Fran dropped off the key but there was no trunk in the van.",
+      "text": "Just the Eastbank fitting this week. Fran dropped off the key but there was no trunk in the van. Here are the June fair sheets you wanted for the office.",
       "sent_at": "2026-06-16T11:40:00+10:00",
       "received_at": "2026-06-16T11:40:00+10:00",
       "read_by": [
         "person-assistant"
       ],
-      "attachments": [],
+      "attachments": [
+        "june-orders"
+      ],
       "edits": [],
       "retracted": false
     },
@@ -61,13 +63,15 @@
       ],
       "conversation_id": "conv-mara",
       "author_person_id": "person-mara",
-      "text": "I pencilled in the Wednesday requests after meeting Gran. I haven't signed off the custody changes yet.",
+      "text": "I pencilled in the Wednesday requests after meeting Gran. I haven't signed off the custody changes yet. We did get the fair business signed yesterday. Copy attached.",
       "sent_at": "2026-08-28T12:55:00+10:00",
       "received_at": "2026-08-28T12:55:00+10:00",
       "read_by": [
         "person-assistant"
       ],
-      "attachments": [],
+      "attachments": [
+        "spring-agenda"
+      ],
       "edits": [],
       "retracted": false
     },
@@ -84,13 +88,15 @@
       ],
       "conversation_id": "conv-jun",
       "author_person_id": "person-jun",
-      "text": "Wednesday's door list has two groups for the evening and a demonstration at the matinee. I'll check what they're actually doing once they're in.",
+      "text": "Wednesday's door list has two groups for the evening and a demonstration at the matinee. I'll check what they're actually doing once they're in. Saturday’s hall account is attached. I’ve handed in the takings.",
       "sent_at": "2026-09-07T14:45:00+10:00",
       "received_at": "2026-09-07T14:45:00+10:00",
       "read_by": [
         "person-assistant"
       ],
-      "attachments": [],
+      "attachments": [
+        "hall-account"
+      ],
       "edits": [],
       "retracted": false
     },

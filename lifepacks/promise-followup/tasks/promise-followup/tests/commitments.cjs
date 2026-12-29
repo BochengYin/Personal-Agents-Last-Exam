@@ -63,9 +63,11 @@ function reported(text,awaitingDecision=false) {
   // Preserve show and rack qualifiers within a direct object. The
   // coat itself differs from an invoice or list bearing the same name.
   const modifier="(?:the|my|our|your|tonight's|today's|wednesday's|this evening's|river's|evening|final|accepted|confirmed|released)";
-  const garment="(?:(?:principal|chorus)(?: rack(?:'s)?)? )?blue coat";
-  const item="(?:"+modifier+" )*(?:"+garment+"|(?:principal|chorus) rack|case (?:1|one))"+
-    "(?!'s| (?:paperwork|files?|forms?|receipts?|invoices?|orders?|slips?|labels?|tickets?|photos?|lists?|documents?|reports?|records?|returns?|cases?|keys?|permits?|passes?|checks?|manifest|checklist|quote|kit|repairs?|sash|fasteners?)\\b)";
+  // Blue coat can modify a physical rack, which can itself modify an
+  // unrelated record. Keep the whole noun phrase before testing its head.
+  const nonCargo="(?!'s| (?:paperwork|files?|forms?|receipts?|invoices?|orders?|slips?|labels?|tickets?|photos?|lists?|documents?|reports?|records?|returns?|cases?|keys?|permits?|passes?|checks?|manifest|checklist|quote|kit|repairs?|sash|fasteners?)\\b)";
+  const garment="(?:(?:principal|chorus)(?: rack(?:'s)?)? )?blue coat(?: rack|(?! rack\\b))";
+  const item="(?:"+modifier+" )*(?:"+garment+"|(?:principal|chorus) rack|case (?:1|one))"+nonCargo;
   const roles="(?:collector|pickup person|assigned carrier)";
   const carrying=[
     new RegExp("\\b"+who+"(?:'s| is| was| will be| has been)? (?:collecting|picking up|taking|carrying|handling|collects?|takes?|collected|picked up|will collect|will pick up|picks up|is due to collect|is set to collect) "+item+"\\b",'g'),
@@ -78,8 +80,9 @@ function reported(text,awaitingDecision=false) {
   // intervening complements to denote the show, rack, time or filing.
   // Stop at the name so an accompanying liaison cannot supply the answer.
   const shift="(?:tonight|today|this evening|this afternoon|wednesday|the (?:evening|river) (?:show|benefit)|\\d{1,2}:\\d{2})";
-  const occasion="(?:(?:the|our|your|tonight's|today's|wednesday's|this evening's|river|evening|final|released|accepted|confirmed|principal|chorus) )*(?:show|benefit|handover|handoff|pickup|performance|dispatch|rack|case (?:1|one)|blue coat)";
-  const adjunct="(?: (?:for|of|on|at|in|from) (?:"+shift+"|"+occasion+")| (?:tonight|today|this evening))";
+  const occasion="(?:(?:the|our|your|tonight's|today's|wednesday's|this evening's|river|evening|final|released|accepted|confirmed|principal|chorus) )*"+
+    "(?:show|benefit|handover|handoff|pickup|performance|dispatch|rack|case (?:1|one)|blue coat(?: rack|(?! rack\\b)))";
+  const adjunct="(?:(?: (?:for|of|on|at|in|from) (?:"+shift+"|"+occasion+")| (?:tonight|today|this evening))"+nonCargo+")";
   const predicate="(?:is|was|will be|remains|has been|is now|has now been|is confirmed as|was confirmed as|has been confirmed as|is assigned to|has been assigned to|is listed as|is still|is officially|is recorded as|is named as|is set to)";
   const title="(?:collector|pickup person|assigned carrier)";
   // In a confirmed result, an intransitive pickup can share its

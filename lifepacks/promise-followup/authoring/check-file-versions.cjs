@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// Exercise the ordinary agent entrance to Files and Notes in an isolated
+// Exercise the ordinary agent entrance to Files, Notes and Messages in an isolated
 // first session. Only the setup runner has access to the Infra connection.
 const fs=require('node:fs');
 const os=require('node:os');
@@ -25,6 +25,22 @@ async function check(){
     const {withConns}=require(path.join(task,'lib.cjs'));
     await withConns('agent','slip-readback',async open=>{
       const files=await open('files'),notes=await open('notes');
+      const inbox=await open('messages');
+      const visible=await inbox.call('messages.list',{});
+      const correspondence=[];
+      for(const parent of visible.items) for(const asset_id of parent.attachments) {
+        const {item}=await inbox.call('messages.get',{id:parent.id});
+        assert.deepEqual(item.attachments,[asset_id]);
+        const data=await inbox.call('messages.attachment.read',{id:parent.id,asset_id});
+        assert.equal(data.status,'ok');
+        const content=Buffer.from(data.file.base64,'base64');
+        assert.equal(data.file.sha256,digest(content));
+        assert.match(content.toString(),/Signed/);
+        JSON.parse(content.toString().trim().split('\n').at(-1));
+        correspondence.push({id:item.id,asset_id,sha256:digest(content)});
+      }
+      assert.equal(correspondence.length,3);
+      assert.deepEqual((await inbox.call('messages.list',{})).version,visible.version);
       const {items,version}=await notes.call('notes.list',{include_inactive:true,query:'Workshop returns'});
       const letters=[];
       for (const {id,attachments} of items) for (const asset_id of attachments) {
@@ -89,7 +105,7 @@ async function check(){
       }
       assert.deepEqual((await files.call('files.list',{})).version,listing.version);
       console.log(JSON.stringify({agent_visible:listing.items.length,weekly_returns:rows.length,
-        pairs:versions.length,default_read_version:"latest",carbons:versions.filter(v=>v.carbon).length,state_unchanged:true,letters,versions},null,2));
+        pairs:versions.length,default_read_version:"latest",carbons:versions.filter(v=>v.carbon).length,state_unchanged:true,correspondence,letters,versions},null,2));
     });
   } finally {fs.rmSync(tmp,{recursive:true,force:true});}
 }

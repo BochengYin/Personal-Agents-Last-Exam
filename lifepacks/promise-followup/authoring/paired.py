@@ -178,7 +178,7 @@ def relay(cid, calc, app):
             reply=json.loads(proc.stdout.readline())
             requested=req.get('params',{}).get('name')
             read_file=app=='files' and requested=='files.read'
-            read_attachment=app=='notes' and requested=='notes.attachment.read'
+            read_attachment=app in ('notes','messages') and requested==app+'.attachment.read'
             if read_file or read_attachment:
                 result=reply.get('result',{})
                 f=result.get('structuredContent',{}).get('file',{})
@@ -281,6 +281,7 @@ def smoke_attachment(cid, calc, app):
 
 def smoke(cid, calc):
     smoke_attachment(cid, calc, 'notes')
+    smoke_attachment(cid, calc, 'messages')
     for app in APPS:
         tool,params={'files':('files.read',{'id':'file-rotation'}),'notes':('notes.list',{}),
             'camp-desk':('camp-desk.bank.ledger',{}),

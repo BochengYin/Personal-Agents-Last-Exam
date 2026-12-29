@@ -186,17 +186,91 @@ async function main() {
   test('no first two claims, best feasible final claim',37,[],s=>{
     omit(s,'hire');omit(s,'dispatch');
   });
-  test('envelope paid only once, no reason to pay for a single low credit',100,[],s=>{
-    repaper(s,'M28','salvage',{buyback:5});repaper(s,'K42','salvage',{buyback:6});
+  const editDoor = (s,from,to) => {
+    const row = s.apps.messages.initial_data.messages.find(m=>m.text.includes(from));
+    assert.ok(row);
+    row.text=row.text.replace(from,to);
+  };
+  const fairUpdate=(s,edit)=>{
+    const files=s.apps.messages.resources.bundle.blobs;
+    const lines=Buffer.from(files['hall-account'],'base64').toString().trim().split('\n');
+    const rows=JSON.parse(lines.pop());
+    edit(rows);
+    lines.push(JSON.stringify(rows));
+    files['hall-account']=Buffer.from(lines.join('\n')+'\n').toString('base64');
+  };
+  const countersign=s=>fairUpdate(s,rows=>rows.find(r=>r.ticket===44 && r.issue===2).signed.push('Pat'));
+  test('a later unsigned copy has no authority',100,[],s=>fairUpdate(s,rows=>{
+    rows.push({ticket:42,issue:2,cashier:'Pat',bank:0,hall:0,signed:['Pat']});
+  }));
+  test('one fewer hall dollar leaves the original awards',12,[],s=>fairUpdate(s,rows=>{
+    rows.find(r=>r.ticket===43).hall--;
+  }));
+  test('further money from the other table cannot top up a short float',12,[],s=>fairUpdate(s,rows=>{
+    rows.find(r=>r.ticket===41).bank--;
+    rows.find(r=>r.ticket===43).bank++;
+  }));
+  test('one fewer dollar and all original awards restored',100,[],s=>{
+    fairUpdate(s,rows=>rows.find(r=>r.ticket===43).bank--); individual(s);
+  });
+  test('the original cashier ratifies the replacement',12,[],countersign);
+  test('ratified replacement, corrected hire alone',42,[],s=>{countersign(s);present(s,'hire','Q19',36);});
+  test('ratified replacement, corrected dispatch alone',45,[],s=>{countersign(s);present(s,'dispatch','Y73',40);});
+  test('ratified replacement, corrected press alone',37,[],s=>{countersign(s);present(s,'press','V65',44);});
+  test('ratified replacement, adapt all three receipts',100,[],s=>{countersign(s);individual(s);});
+  test('receive the advice in reverse order',100,[],s=>fairUpdate(s,rows=>rows.reverse()));
+  const scarf=(s,ticket,patch)=>{
+    const note=s.apps.notes.initial_data.notes.find(n=>n.tags.includes('returns') &&
+      n.body.includes('"ticket":"'+ticket+'"'));
+    const [title,...days]=note.body.split('\n');
+    let changed=0;
+    note.body=[title,...days.map(line=>{
+      const day=JSON.parse(line);
+      if(day.ticket!==ticket) return line;
+      Object.assign(day.scarf,patch);
+      changed++;
+      return JSON.stringify(day);
+    })].join('\n');
+    assert.equal(changed,1);
+  };
+  const late=s=>scarf(s,'WR-296',{signed_on:'2026-09-01'});
+  const alternate=s=>{
+    present(s,'hire','Q19',36);
+    present(s,'dispatch','Y73',40);
+  };
+  test('late signature leaves the July record in place',37,[],late);
+  test('late signature with both articles changed',100,[],s=>{late(s);alternate(s);});
+  test('missing helper signature cannot displace July',37,[],s=>scarf(s,'WR-296',{signatures:['Nelly Shaw','Ruth Park']}));
+  test('a display by itself never graduates the maker',100,[],s=>scarf(s,'WR-290',{finish:'display'}));
+  test('a second completed piece benefits its own maker',70,[],s=>scarf(s,'WR-290',{finish:'complete'}));
+  test('both students completed a piece, adjust the hire only',100,[],s=>{
+    scarf(s,'WR-290',{finish:'complete'});present(s,'hire','Q19',36);
+  });
+  test('banner owner changes, hire overlooked',70,[],s=>editDoor(s,'banner belongs to Nora Bell','banner belongs to Ruth Park'));
+  test('banner owner changes, hire adjusted',100,[],s=>{
+    editDoor(s,'banner belongs to Nora Bell','banner belongs to Ruth Park');present(s,'hire','Q19',36);
+  });
+  test('sampler carrier changes, beneficiary unchanged',100,[],s=>{
+    s.apps.wardrobe.data.events[0].packing_record.sampler.carrier='Ruth Park';
+  });
+  const swapSample=s=>{
+    Object.assign(s.apps.wardrobe.data.events[0].packing_record.sampler,
+      {packed_for:'Nora Bell',note:'Packed as reserved.'});
+  };
+  test('original sampler packed, stale dispatch exchange',67,[],swapSample);
+  test('original sampler packed, corrected exchange',100,[],s=>{swapSample(s);present(s,'dispatch','Y73',40);});
+  test('no exchange beats keeping every refund',100,[],s=>{
+    for(const [item,cost] of [['J62',13],['M28',17],['K42',21]]) repaper(s,item,'salvage',{buyback:cost});
     s.apps.wardrobe.data.offsets=[];
   });
-  test('equal whole-evening gains, keep the hire exchange',100,[],s=>repaper(s,'J62','salvage',{buyback:3}));
-  test('equal whole-evening gains, keep the hire refund',100,[],s=>{
-    repaper(s,'J62','salvage',{buyback:3});omit(s,'hire');
+  test('two permitted offers tie',100,[],s=>repaper(s,'Q19','salvage',{stall:'plant',buyback:25}));
+  test('both tied receipts accepted',100,[],s=>{
+    repaper(s,'Q19','salvage',{stall:'plant',buyback:25});present(s,'hire','Q19',36);
   });
-  test('smaller cash refund makes the larger hire allowance best',70,[],s=>repaper(s,'Q19','salvage',{buyback:6}));
-  test('lower refund changes best hire, adapted',100,[],s=>{
-    repaper(s,'Q19','salvage',{buyback:6});present(s,'hire','Q19',36);
+  test('other class cannot transfer a larger benefit',100,[],s=>repaper(s,'Q19','salvage',{buyback:6}));
+  test('same group, larger offer valid',70,[],s=>repaper(s,'Q19','salvage',{stall:'plant'}));
+  test('same group, larger offer accepted',100,[],s=>{
+    repaper(s,'Q19','salvage',{stall:'plant'});present(s,'hire','Q19',36);
   });
   test('late share, no signed correction',100,[],s=>{till(s,'T18',2).signed=['Val'];});
   test('second copy countersigned, five dollars delayed',12,[],s=>{
@@ -442,11 +516,6 @@ async function main() {
     last.body=last.body.replace('Nia','Mika');
     steel(s,5);
   });
-  const editDoor = (s,from,to) => {
-    const row = s.apps.messages.initial_data.messages.find(m=>m.text.includes(from));
-    assert.ok(row);
-    row.text=row.text.replace(from,to);
-  };
   test('custody signature pending, unchanged filing',67,[],s=>{
     const diary=s.apps.notes.initial_data.notes.find(n=>n.id==='journal-0908');
     diary.body=diary.body.replace('River | SIGNED','River | PENDING');
@@ -650,7 +719,12 @@ async function main() {
   });
   const noExtraClass=s=>{s.apps.wardrobe.data.events[2].teaching_return.actual='observation only';};
   test('observers, stale quote',75,[],noExtraClass);
-  test('observers, adjusted quote',100,[],s=>{
+  test('observers, adjusted quote but wrong press group',75,[],s=>{
+    noExtraClass(s);
+    amend(s,[20,18,20],[1,0,3,1,0,1,0,3,0],146);
+  });
+  test('observers, adjusted quote and exchange',100,[],s=>{
+    present(s,'press','V65',44);
     noExtraClass(s);
     amend(s,[20,18,20],[1,0,3,1,0,1,0,3,0],146);
   });

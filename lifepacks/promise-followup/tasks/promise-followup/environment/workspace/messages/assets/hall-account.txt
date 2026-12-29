@@ -1,0 +1,7 @@
+School hall, Saturday 5 September. Final account for the spring fair, closed 21:00. All figures in dollars.
+
+The bank column is what reached us after the hall charges and customer refunds. The helper at the plant table looked after the apron cash box for lunch. Mara has the sales book with Saturday’s wardrobe returns. I’ve kept the loose copies together.
+
+Signed Emi, accounts
+
+[{"ticket":41,"issue":1,"cashier":"Jun","bank":18,"hall":2,"signed":["Emi","Jun"]},{"ticket":42,"issue":1,"cashier":"Pat","bank":11,"hall":1,"signed":["Emi","Pat"]},{"ticket":43,"issue":1,"cashier":"Jun","bank":14,"hall":2,"signed":["Emi","Jun"]},{"ticket":44,"issue":1,"cashier":"Pat","bank":9,"hall":1,"signed":["Emi","Pat"]},{"ticket":44,"issue":2,"cashier":"Jun","bank":7,"hall":1,"signed":["Emi","Jun"]}]

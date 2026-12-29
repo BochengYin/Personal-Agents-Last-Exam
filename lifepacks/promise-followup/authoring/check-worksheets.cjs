@@ -285,6 +285,10 @@ async function mcp() {
       [['J62',12,96,0],['M28',16,90,0],['K42',20,null,20]]);
     assert.deepEqual((await agent.call('wardrobe.fleet.get',{})).ledger.offsets,stock.offsets);
     assert.deepEqual((await agent.call('wardrobe.desk.receipt',{})).ledger.offsets,stock.offsets);
+    const handoff=(await agent.call('wardrobe.desk.release',{})).ledger.release.packing_record;
+    assert.equal(handoff.signed_by,'Mara Reed');
+    assert.equal(stock.audit.teaching_return.signed_by,'Nelly');
+    results.mcp.schoolService={handoff,teaching:stock.audit.teaching_return};
     results.mcp.settlements=stock.offsets;
     const current=(await state()).snapshot.data;
     const final={created_at:'2026-09-09T16:50:00+10:00',body:JSON.stringify({buyer:'Lark',collector:'Nia',

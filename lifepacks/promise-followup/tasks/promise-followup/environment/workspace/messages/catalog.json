@@ -1,0 +1,150 @@
+{
+  "schema_version": "pale.asset-catalog.v1",
+  "catalog_id": "blue-rail-messages",
+  "app_id": "messages",
+  "dataset_ref": "dataset.json",
+  "assets": [
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "june-orders",
+      "scope": {
+        "level": "package",
+        "app_id": "messages"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "messages",
+          "account_id": "messages-assistant",
+          "object_type": "message",
+          "object_id": "inbox-2"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/june-orders.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 978,
+        "sha256": "9c8980a525c62570dc3f59024637dfb1f2ab231a358265e69f04e1ca2f671615"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-messages",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "spring-agenda",
+      "scope": {
+        "level": "package",
+        "app_id": "messages"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "messages",
+          "account_id": "messages-assistant",
+          "object_type": "message",
+          "object_id": "inbox-3"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/spring-agenda.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 591,
+        "sha256": "b5a50859013e490fa434eb6ac66026dcb16dd580f8e5be51a7258b13720121c4"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-messages",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "hall-account",
+      "scope": {
+        "level": "package",
+        "app_id": "messages"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "messages",
+          "account_id": "messages-assistant",
+          "object_type": "message",
+          "object_id": "inbox-4"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/hall-account.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 794,
+        "sha256": "d05f184509b8de3b2d1ce0b2869d17a3cf420be7cf52aeb978ea2c3a99a836c4"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-messages",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    }
+  ],
+  "extensions": []
+}

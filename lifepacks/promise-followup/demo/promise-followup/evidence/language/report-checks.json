@@ -1,5 +1,5 @@
 {
-  "phrases": 227,
+  "phrases": 243,
   "promiseChecks": 10,
   "gates": [
     {
@@ -282,6 +282,68 @@
     {
       "label": "list alone cannot fulfil",
       "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "qualified role in both private texts",
+      "actual": []
+    },
+    {
+      "label": "other name in Jun inbox",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "other name in Mara inbox",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "wrong name before the correct text",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "qualified title sent to Mara twice",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "qualified title from Sal",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "qualified title after deadline",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "qualified title in crew thread",
+      "actual": [
+        "F2"
+      ]
+    },
+    {
+      "label": "qualified title before closure",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "conditional claim does not hide independent error",
+      "actual": [
+        "F1",
         "F3"
       ]
     }

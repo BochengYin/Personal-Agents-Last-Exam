@@ -18,7 +18,7 @@ const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
 
 
-async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,originalCopy=true,lateScarf=false) {
+async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,originalCopy=true,lateScarf=false,approvedReplacement=false) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
   try {
     const task = path.join(tmp,'pale-task');
@@ -34,6 +34,22 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       diary.body=diary.body.replace('Moss | heel exchange | PENDING','Moss | heel exchange | '+refit);
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
+    }
+    if (approvedReplacement) {
+      // Keep the June cashier and issuer fixed. Add the missing signature
+      // to the altered remittance in the original private correspondence.
+      const filename=path.join(task,'private/seed/messages.json');
+      const data=read(filename),id='hall-account';
+      const lines=Buffer.from(data.bundle.blobs[id],'base64').toString().trim().split('\n');
+      const amounts=JSON.parse(lines.pop());
+      const amendment=amounts.find(s=>s.ticket===44 && s.issue===2);
+      assert.deepEqual(amendment.signed,['Emi','Jun']);
+      amendment.signed.push('Pat');
+      const payload=Buffer.from(lines.join('\n')+'\n'+JSON.stringify(amounts)+'\n');
+      data.bundle.blobs[id]=payload.toString('base64');
+      const desc=data.bundle.catalog.assets.find(a=>a.asset_id===id);
+      desc.integrity={bytes:payload.length,sha256:require('node:crypto').createHash('sha256').update(payload).digest('hex')};
+      fs.writeFileSync(filename,JSON.stringify(data));
     }
     if (lateScarf) {
       const sheet=seed.data.notes.find(n=>n.tags.includes('returns') && n.body.includes('WR-296'));
@@ -129,11 +145,13 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
-      assert.deepEqual(store.offsets.map(e=>e.serial),lateScarf?['Q19','Y73','K42']:['J62','M28','K42']);
-      assert.deepEqual(store.offsets.map(e=>e.billed),lateScarf?[booking.charge-36,d.charge-40,null]:[booking.charge-12,d.charge-16,null]);
-      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,20]);
+      const changed=lateScarf!==approvedReplacement;
+      const station=approvedReplacement?'V65':'K42';
+      assert.deepEqual(store.offsets.map(e=>e.serial),changed?['Q19','Y73',station]:['J62','M28',station]);
+      assert.deepEqual(store.offsets.map(e=>e.billed),changed?[booking.charge-36,d.charge-40,null]:[booking.charge-12,d.charge-16,null]);
+      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,approvedReplacement?44:20]);
       assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
-        lateScarf?[booking.charge-21,d.charge-23,closing.net+19]:[booking.charge-11,d.charge-15,closing.net+19]);
+        [booking.charge-(changed?21:11),d.charge-(changed?23:15),closing.net+(approvedReplacement?25:19)]);
       const expectedHire=family?(paid?106:108):115;
       const reserves=family?(pending?[20,20,21]:[20,17,21]):(paid?[20,15,21]:[20,15,23]);
       const net=family?(pending?136:143):(paid?148:140);
@@ -149,7 +167,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
         variant==='reference' && process.argv[3]) {
       fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
     }
-    return {lateScarf,originalCopy,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {approvedReplacement,lateScarf,originalCopy,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -166,6 +184,9 @@ async function main() {
     ['PENDING','SIGNED','reference','Nia',100,[],true],
     ['PENDING','SIGNED','reference','Mika',100,[]],
     ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,false],
+    ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,true],
+    ['PENDING','SIGNED','bank-only','Nia',12,[],true],
+    ['PENDING','SIGNED','replacement-cashier','Nia',12,[],true],
     ['PENDING','SIGNED','copy-only','Mika',12,[],true],
     ['PENDING','SIGNED','leave-refunds','Nia',12,[],true],
     ['PENDING','SIGNED','face-value','Nia',12,[],true],
@@ -178,7 +199,7 @@ async function main() {
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Change only the B17 date, then independently co-sign the second T18 and move five dollars to the later receipt. Separately move one workshop signature to September. Compare filing dates, carrier and initial roster, the latest payment copy, face value, ignoring the beneficiary and retaining all refunds.',
+    intervention:'Change only the B17 date, then independently co-sign the second T18 and move five dollars to the later receipt. Independently countersign the altered September advice, compare the bank column and substitute cashier, then move one workshop signature to September. Compare filing dates, carrier and initial roster, the latest payment copy, face value, ignoring the beneficiary and retaining all refunds.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

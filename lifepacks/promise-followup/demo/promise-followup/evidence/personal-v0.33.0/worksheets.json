@@ -480,6 +480,45 @@
         ]
       }
     ],
+    "schoolService": {
+      "handoff": {
+        "signed_by": "Mara Reed",
+        "time": "15:54",
+        "company": "River",
+        "changes": [
+          {
+            "case": 4,
+            "removed": "plain display waistcoat",
+            "packed": "the ferry master from Wild Quay"
+          },
+          {
+            "case": 12,
+            "removed": "house sash",
+            "packed": "matching paper pattern"
+          },
+          {
+            "case": 16,
+            "packed": "house sash from case 12"
+          }
+        ],
+        "note": "All other contents as listed. Figures include these changes.",
+        "sampler": {
+          "reserved_for": "Nora Bell",
+          "packed_for": "Ruth Park",
+          "carrier": "Nora Bell",
+          "note": "Ruth’s work in place of Nora’s. Same parcel and weight."
+        }
+      },
+      "teaching": {
+        "signed_by": "Nelly",
+        "time": "16:47",
+        "company": "River",
+        "entry": "Button club",
+        "previous": "observation only",
+        "actual": "one additional take-home class",
+        "note": "The earlier class ran as booked. This group used the press last. No packs issued yet."
+      }
+    },
     "settlements": [
       {
         "id": "credit-hire",

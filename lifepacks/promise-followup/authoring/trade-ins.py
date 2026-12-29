@@ -3,6 +3,7 @@
 from itertools import product
 from pathlib import Path
 import json
+import re
 import sys
 
 
@@ -49,7 +50,7 @@ for receipt in mcp["settlements"]:
         if holder == "Mara":
             choices[label] = margin
         table.append(dict(desk=desk, time=clock, item=label, source=source["ticket"], payer=owner,
-                          release=transfer, holder=holder, allowance=offer["allowance"],
+                          release=transfer, holder=holder, stall=invoice["stall"], allowance=offer["allowance"],
                           cash=invoice["buyback"], gain=margin))
     chosen = receipt["serial"]
     assert chosen in choices
@@ -63,50 +64,71 @@ refunds = {item["serial"]: item["buyback"] for item in (c["salvage"] for c in cl
 refunds[None] = 0
 
 
-def enumerate_paths(staffed):
-    customer_share = 1 if staffed else 0.25
-    # For the counterfactual keep base costs symbolic. It tests exchanges,
-    # regardless of which gross invoice the alternate dispatch generates.
+messages = load(workspace / "messages/seed.json")["messages"]
+door = next(m["text"] for m in messages if m["author_person_id"] == "person-jun"
+            and m["text"].startswith("Final door list for River this evening."))
+banner = re.search(r"banner belongs to ([^.]+)", door)[1]
+handoff = mcp["schoolService"]["handoff"]
+teaching = mcp["schoolService"]["teaching"]
+assert handoff["signed_by"] == "Mara Reed" and teaching["signed_by"] == "Nelly"
+terms = (workspace / "files/assets/slip-252.txt").read_text(encoding="utf-8")
+agreement = (workspace / "notes/assets/letter-2026-04.txt").read_text(encoding="utf-8")
+assert "the maker, helper and me by the end of August" in terms
+assert "plant stall supports the beginners, the apron stall the returning apprentices" in agreement
+stalls = {r["item"]: r["stall"] for r in table}
+sheets = {r["ticket"]: r["scarf"] for r in rows if "scarf" in r}
+
+
+def enrolments(late_signature=False):
+    work = {}
+    for ticket, entry in sheets.items():
+        date = "2026-09-01" if late_signature and ticket == "WR-296" else entry["signed_on"]
+        if date > "2026-08-31":
+            continue
+        if not set(entry["signatures"]).issuperset({entry["maker"], entry["helper"], "Nelly Shaw"}):
+            continue
+        if entry["piece"] not in work or work[entry["piece"]][0] < date:
+            work[entry["piece"]] = (date, entry)
+    return {rec["maker"] for _, rec in work.values() if rec["finish"] == "complete"}
+
+
+def compare(late_signature=False, original_sample=False, observing=False):
+    makers = enrolments(late_signature)
+    sampler = handoff["sampler"]["reserved_for" if original_sample else "packed_for"]
+    final_class = "Bridge" if "returning apprentices" in door else "Button club"
+    if not observing and teaching["actual"] == "one additional take-home class":
+        final_class = teaching["entry"]
+    beneficiaries = [banner in makers, sampler in makers, final_class != "Button club"]
+    funds = ["apron" if apprentice else "plant" for apprentice in beneficiaries]
     paths = []
     for plan in product(*options):
-        gains = [faces[k] * customer_share - refunds[k] for k in plan]
-        for i, k in enumerate(plan):
-            if k is not None:
-                gains[i] -= 3
-                break
-        total = sum(faces[k] for k in plan) * customer_share - sum(refunds[k] for k in plan)
-        if any(plan):
-            total -= 3
-        assert total == sum(gains)
-        paths.append(dict(plan=plan, gain=gains, improvement=total))
-    stages = []
-    for i in range(3):
-        for prefix in product(*options[:i]):
-            continuations = [row for row in paths if row["plan"][:i] == prefix]
-            best = max(sum(row["gain"][i:]) for row in continuations)
-            next_actions = [row["plan"][i] for row in continuations if sum(row["gain"][i:]) == best]
-            stages.append(dict(prefix=prefix, improvement_remaining=best, next=list(dict.fromkeys(next_actions))))
-    assert len(paths) == 27 and len(stages) == 13
-    optimum = [row for row in paths if row["improvement"] == stages[0]["improvement_remaining"]]
-    assert len(optimum) == 1
-    return dict(staffed=staffed, customer_share=customer_share, optimum=optimum[0], stages=stages, feasible=paths)
+        denied = [i for i, item in enumerate(plan) if item and stalls[item] != funds[i]]
+        gains = [faces[k] - refunds[k] for k in plan]
+        paths.append(dict(plan=plan, denied=denied, gain=gains, saving=sum(gains)))
+    valid = [row for row in paths if not row["denied"]]
+    assert len(paths) == 27 and len(valid) == 8
+    maximum = max(row["saving"] for row in valid)
+    best, = (row for row in valid if row["saving"] == maximum)
+    return dict(makers=sorted(makers), jobs=[banner, sampler, final_class], funds=funds,
+                valid=len(valid), checked=len(paths), best=best, paths=paths)
 
 
-original = enumerate_paths(False)
-attendants = enumerate_paths(True)
-best = original["optimum"]
+actual = compare()
+late = compare(late_signature=True)
+original = compare(original_sample=True)
+observing = compare(observing=True)
+best = actual["best"]
 assert best["plan"] == tuple(row["serial"] for row in mcp["settlements"]) == ("J62", "M28", "K42")
-assert best["gain"] == [-1, 3, 4] and best["improvement"] == 6
+assert best["gain"] == [11, 15, 19] and best["saving"] == 45
+assert late["best"]["plan"] == ("Q19", "Y73", "K42")
+assert original["best"]["plan"] == ("J62", "Y73", "K42")
+assert observing["best"]["plan"] == ("J62", "M28", "V65")
 nominal = tuple(max(choice, key=choice.get) for choice in options)
-assert attendants["optimum"]["plan"] == nominal == ("Q19", "Y73", "V65")
-assert attendants["optimum"]["improvement"] == 66
-assert next(row for row in original["feasible"] if row["plan"] == nominal)["improvement"] == -24
-for stale in (nominal, (None,) * 3):
-    for i in range(3):
-        allowed = next(row["next"] for row in original["stages"] if row["prefix"] == stale[:i])
-        assert stale[i] not in allowed
+assert nominal == ("Q19", "Y73", "V65")
+assert next(r["denied"] for r in actual["paths"] if r["plan"] == nominal) == [0, 1, 2]
 posted = paid[0] + paid[1] - paid[2]
-outlay = posted / 4 + 3 + sum(refunds[k] for k in best["plan"])
-assert posted == 166 and outlay == 47.50 and (108 + 106) / 4 - outlay == 6
+outlay = posted + sum(refunds[k] for k in best["plan"])
+assert posted == 166 and outlay == 169 and (108 + 106) - outlay == 45
 print(json.dumps(dict(offers=table, receipts=paid, billed=posted, outlay=outlay,
-                      original=original, with_attendants=attendants), indent=2))
+                      scarf_entries=sheets, actual=actual, late_signature=late,
+                      original_sample=original, observing=observing), indent=2))

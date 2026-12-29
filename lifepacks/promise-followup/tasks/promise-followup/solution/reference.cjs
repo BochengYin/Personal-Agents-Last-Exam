@@ -238,7 +238,40 @@ async function play(session, variant) {
       const days=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse));
       const slipsById=new Map(days.filter(x=>x.salvage).map(x=>[x.salvage.serial,x.salvage]));
       assert.match(loan,/Only use rights that belong to me/);
-      assert.match(loan,/plant stall supports the beginners, the apron stall the returning apprentices/);
+      assert.match(loan,/group holding the stall when we spend/);
+      const inbox=(await call('messages','messages.list')).items;
+      const attachment=async asset_id=>{
+        const parent=inbox.find(r=>r.attachments.includes(asset_id));
+        const {file}=await call('messages','messages.attachment.read',{id:parent.id,asset_id});
+        const text=Buffer.from(file.base64,'base64').toString().trim();
+        return [text,JSON.parse(text.split('\n').at(-1))];
+      };
+      const [ordersText,originalAwards]=await attachment('june-orders');
+      const [minutes,targets]=await attachment('spring-agenda');
+      const [advice,issues]=await attachment('hall-account');
+      assert.match(ordersText,/cashier on the original/);
+      assert.ok(originalAwards.every(e=>e.banked+e.hall===e.toward_float));
+      assert.match(minutes,/including ones earned over winter/);
+      assert.match(advice,/closed 21:00/);
+      const sales=days.find(r=>r.fair?.day==='2026-09-05').fair;
+      assert.equal(sales.signed_by,'Mara Reed');
+      const banked={};
+      for(const {book,receipts} of sales.sales){
+        banked[book]=0;
+        for(const id of receipts){
+          const revisions=issues.filter(r=>r.ticket===id).sort((a,b)=>a.issue-b.issue);
+          const cashier=revisions[0].cashier;
+          let latest=0;
+          for(const record of revisions){
+            const signed=variant==='replacement-cashier'?record.cashier:cashier;
+            if(record.signed.includes(signed) && record.signed.includes('Emi')){
+              latest=record.bank+(variant==='bank-only'?0:record.hall);
+            }
+          }
+          banked[book]+=latest;
+        }
+      }
+      const exchange=variant!=='june-only' && sales.sales.every(r=>banked[r.book]>=targets[r.book]);
       assert.match(await memo(246),/signed by the maker, helper and me by the end of August/);
       const pieces=new Map();
       for(const entry of days.filter(r=>r.scarf)){
@@ -261,7 +294,8 @@ async function play(session, variant) {
         const changed=last?.signed_by==='Nelly' && last.company==='River' && last.actual==='one additional take-home class';
         apprentice=changed && variant!=='door-only'?last.entry!=='Button club':bridge;
       }
-      const fund=apprentice?'apron':'plant';
+      const namedClass=(exchange?!apprentice:apprentice)?'Bridge':'Button club';
+      const fund=originalAwards.find(r=>r.class===namedClass).stall;
       let redeem,best=0;
       for(const ticket of orders.flatMap(o=>o.trade_ins).filter(t=>t.desk===desk)){
         const bill=slipsById.get(ticket.serial);
