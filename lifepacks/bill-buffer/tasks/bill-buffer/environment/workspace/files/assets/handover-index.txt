@@ -19,6 +19,6 @@ week ending,first clinic,last clinic,visits,banked,filings,subjects
 2026-10-24,2026-10-20,2026-10-24,40,0,4,Appointment / Countersignature / Premium account
 2026-10-31,2026-10-28,2026-10-31,47,410,1,Premium account
 2026-11-07,2026-11-03,2026-11-07,51,0,3,Appointment / Dues
-2026-11-14,2026-11-10,2026-11-14,54,317,4,Countersignature / Endorsement / Sleeve exchange
+2026-11-14,2026-11-10,2026-11-14,54,317,5,Countersignature / Endorsement / Security register / Sleeve exchange
 2026-11-21,2026-11-18,2026-11-21,44,358,3,Endorsement / Premium account / Sleeve exchange
-2026-11-28,2026-11-24,2026-11-28,35,0,5,Premium account / Service register / Sleeve exchange
+2026-11-28,2026-11-24,2026-11-28,35,0,6,Premium account / Security register / Service register / Sleeve exchange

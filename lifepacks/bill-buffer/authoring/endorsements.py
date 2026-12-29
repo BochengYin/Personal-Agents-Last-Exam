@@ -131,6 +131,7 @@ WB-74,sleeve,white
 WB-57,sleeve,blue
 WB-80,handle,white
 White rail signed off at close. Blue rail sealed at 16:30 and booked to the insurer's first round.
+Return envelope. Reversal of 86. Noel acknowledged delivery on 1 December. Signed counterpart from Noel outstanding.
 ''')
     return schedules
 
@@ -178,6 +179,18 @@ MARGIN = {
     '2025-08-15': 'Equipment desk / Weekly service agreement. Wednesday blue rail goes through the insurer on '
                   'the Friday of the same week. First round results appear at 09:05 in the equipment credit ledger '
                   'under the workshop tag. Later rounds post at noon. On acceptance the pledged right transfers to the creditor. White rail is local same-day clearance.',
+    '2025-10-03': 'Noel and Ben / Equal securities. 5 September hire and 11 September court. Only Noel signed '
+                  'the exchange. The clerk left each with its original charge pending Ben’s signature.',
+    '2025-10-10': 'Noel and Ben / Counterpart received 9 October. The 5 September security paid the court and '
+                  'the 11 September security paid hire. Printed dates and amounts stayed with the security. '
+                  'The exchange moved the obligations they covered. Both paid in full.',
+    '2026-02-06': 'Noel and Ben / January 8 court and January 9 workshop securities exchanged under both '
+                  'signatures in January. Ben filed a reversal. Noel acknowledged delivery. The desk retained the '
+                  'exchange pending Noel’s signature on the reversal itself.',
+    '2026-02-13': 'Noel and Ben / Other signature on the reversal received yesterday. The January 8 redemption '
+                  'reimbursed court and the January 9 redemption reached the workshop. January account closed.',
+    '2026-09-18': 'Harbour Cycles / Morning van. Intake HC-31 against my rack. Parts on back order.',
+    '2026-11-18': 'Family desk / Counterpart of security exchange 86 signed by Ben and received today.',
     '2025-10-24': 'Noel signed / Standing order on assigned recoveries. Apply to outstanding property damage '
                   'first when no election is made. The workshop takes those funds directly into my prepaid account. '
                   'Clinic repayments go to the wallet recorded on the slip. My assistant can choose any open service '
@@ -280,6 +293,11 @@ FILING = [
     ('2026-09-17','Court office','Court bookings',
      'Spring group R05. Ben’s six places paid on account. Wet floor at the north hall. '
      'Rebooked on 2026-09-24 with no further charge. Confirmed by Ben and the hall.'),
+    ('2026-11-11','Family desk','Security register',
+     'Noel and Ben. Exchange 86. Switch the obligations covered by the two AUD 24 securities for the spring '
+     'group and the rack. The shop requested later security for its invoicing cycle. Noel signed.'),
+    ('2026-11-27','Family desk','Security register',
+     'Ben filed a signed reversal of 86. Copy for Noel enclosed with the workshop paperwork.'),
     ('2026-11-28','Receivables','Service register',
      'Service dates follow the booked session on the court return and the date of invoice on repair slips. '
      'The accounts team circulates these dates for the December payments.'),
@@ -336,7 +354,7 @@ AMENDMENTS = {
         'Signed by Ben and the hall.'),
     '2026-11-28': ('Receivables','Service register',
         'Replaces the 28 November register convention. Under the equipment agreement we date damage from the '
-        'workshop intake. Harbour Cycles took HC-31 on the day of Ben’s original court advance. The October invoice '
+        'workshop intake. For HC-31 the clerk used the van receipt in the hire log. The October invoice '
         'merely closed the work. Court services follow the final session booked by the hall after any rebooking. '
         'Family ledger references keep their original payment dates. Signed by Noel and Ben.')
 }

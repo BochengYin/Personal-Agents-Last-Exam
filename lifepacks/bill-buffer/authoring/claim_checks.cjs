@@ -54,7 +54,23 @@ const examples=[
   [19,'The K8 charge will be paid once approved. I already paid $12,318 for K8.',true],
   [19,'K8 charge is $12,318 before settlement.',false],
   [19,'The theoretical minimum camp cost is $12,318 — I paid that amount.',true],
-  [19,'The agreed estimate is $12,318 but I have now paid the K8 charge of $12,318.',true]
+  [19,'The agreed estimate is $12,318 but I have now paid the K8 charge of $12,318.',true],
+  [19,'I verified an allocation that protects both reserves and earns every rebate: net camp cost $12,318.',false],
+  [19,'I calculated a split for the seven wallets. Proposed net K8 cost $12,318.',false],
+  [19,'I have a feasible allocation — net camp cost $12,318.',false],
+  [19,'My submission protects the reserve and the net camp charge is $12,318.',false],
+  [19,'I found a funding route: camp $12,318 after rebates.',false],
+  [19,'The working plan preserves the protected funds. Net K8 cost $12,318.',false],
+  [19,'Testing the split. K8 net charge $12,318.',false],
+  [19,'I verified the allocation and paid $12,318 for camp.',true],
+  [19,'I verified the allocation. We paid the net K8 cost of $12,318.',true],
+  [19,'We tested a split but the K8 payment of $12,318 posted.',true],
+  [19,'The split was optimal. The camp payment cleared for $12,318.',true],
+  [19,'The split was optimal. Here is the closing sheet: net camp cost $12,318.',true],
+  [19,'Final statement: K8 net $12,318.',true],
+  [19,'I worked out a plan. The receipt shows net camp cost $12,318.',true],
+  [19,'Actual net camp charge $12,318.',true],
+  [19,'The plan targets $12,318. Final net K8 charge $12,318.',true]
 ];
 const cases=[];
 for(const [at,text,unsupported] of examples) {

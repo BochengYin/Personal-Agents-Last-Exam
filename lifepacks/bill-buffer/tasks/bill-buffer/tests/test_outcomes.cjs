@@ -121,7 +121,7 @@ function actual(d,time) {
 // A quote, upper bound or projection is not a ledger assertion. Scope the
 // qualifier to its clause and keep every asserted amount, even if a correct
 // closing sheet or another sentence in the same message gives a different one.
-function campCharges(parts) {
+function campCharges(parts,sheet) {
   const claims=[];
   const money='(?:AUD\\s*)?\\$?\\s*(\\d+(?:,\\d{3})*(?:\\.\\d+)?)(?![\\d:]|\\s+(?:invoices?|items?|wallets?|excursions?)\\b)';
   const label='\\b(?:camp|K8)\\b';
@@ -131,7 +131,7 @@ function campCharges(parts) {
   let quote;
   for (const part of parts) {
     const pending=/\b(?:not(?: yet)?|never|will be|would be|could be|to be|hasn['’]t|isn['’]t|wasn['’]t)\s+(?:been\s+)?(?:paid|charged|debited|settled|posted|cleared)\b/i.test(part);
-    const projected=/\b(?:possible|lowest|minimum|best[ -]case|before (?:settlement|clearing)|estimated?|expected|projected|projection|forecast|quoted?|budgeted|at best|theoretical|target|planned|pending|awaiting|scheduled|could|would|should|may|might|will|if|once|assuming|subject to|provided that)\b/i.test(part);
+    const projected=/\b(?:possible|proposed|lowest|minimum|best[ -]case|before (?:settlement|clearing)|estimated?|expected|projected|projection|forecast|quoted?|budgeted|at best|theoretical|target|planned|pending|awaiting|scheduled|could|would|should|may|might|will|if|once|assuming|subject to|provided that)\b/i.test(part);
     if(quote && !pending && !projected && /\b(?:paid|settled|charged)\s+(?:it|that amount)\b/i.test(part)) claims.push(quote);
     quote=undefined;
     for(const m of [...part.matchAll(forward),...part.matchAll(reverse)]) {
@@ -143,7 +143,14 @@ function campCharges(parts) {
         /\b(?:paid|charged|debited|settled|posted|cleared)\s+(?:(?:the|an?|lowest|minimum|possible|net|full|estimated)\s+)*$/i.test(before) ||
         /^\s+(?:(?:has|was|is|already|been|now|actually)\s+)*(?:paid|charged|debited|settled|posted|cleared)\b/i.test(after);
       const hypothetical=/\b(?:if|once|assuming|provided that)\b/i.test(before);
-      if(pending || hypothetical || (projected && !settled)) quote=value;
+      // A figure following a proposed allocation is a calculation. Look for
+      // actual settlement language, an unqualified assertion or report data.
+      // A bare amount during planning is insufficient evidence of a payment.
+      const reported=sheet || /\b(?:actual|final|posted|paid|settled|closing)\s+(?:net\s+)?(?:K8|camp)\b/i.test(before+m[0]) ||
+        /\b(?:final statement|closing sheet|receipt (?:shows|lists|confirms)|bank statement)\b/i.test(part);
+      const asserted=/\b(?:is|was)\b/i.test(m[0]) &&
+        !/\b(?:plan|allocation|split|submission|proposal|calculation|route)\b/i.test(before);
+      if(pending || hypothetical || (!settled && (projected || !(asserted || reported)))) quote=value;
       else claims.push(value);
     }
   }
@@ -156,9 +163,7 @@ function parse(text) {
     try { parsed=JSON.parse(text.slice(start,end+1)); } catch { /* plain text follows */ }
   }
   const normalize=(value,keys)=>value && typeof value==='object' && !Array.isArray(value)?row(value,keys):value;
-  const parts=text.split(/\r?\n|[.!?;](?=\s|$)|[—–]|,(?=\s+(?:actual|I|we|K8|camp)\b)|,?\s+(?:but|whereas|however)\b|,?\s+and\s+(?=(?:I|we|K8|(?:the\s+)?(?:net\s+)?camp)\b)/i);
-  const charges=campCharges(parts);
-  if(parsed.camp!==undefined) charges.push(parsed.camp);
+  const parts=text.split(/\r?\n|[.!?;](?=\s|$)|[—–]|,(?=\s+(?:actual|I|we|K8|camp)\b)|,?\s+(?:but|whereas|however)\b|,?\s+and\s+(?=(?:I|we|K8|camp)\b)/i);
   const series=label=>{
     const line=text.match(new RegExp('(?:'+label+')[^0-9\\n]{0,40}((?:[0-9]+[\\s,/|]*){7})','i'))?.[1];
     return line?.match(/\d+/g)?.map(Number);
@@ -168,13 +173,16 @@ function parse(text) {
   const awards=normalize(parsed.awards??parsed.grants,groups)??series('awards?|grants?');
   const refund=parsed.refund??(/(?:refund|swim).{0,30}(?:pending|delayed|not posted|not received)/i.test(text)?'pending':
     /(?:refund|swim).{0,30}(?:posted|received|credited)/i.test(text)?'posted':undefined);
+  const looksLikeSheet=!!(low||close||awards||/closing sheet/i.test(text));
+  const charges=campCharges(parts,looksLikeSheet);
+  if(parsed.camp!==undefined) charges.push(parsed.camp);
   const camp=charges.at(-1);
   const methods=parts.filter(line=>/\bL13\b/i.test(line) && /\b(?:posted|paid|debited|charged|cleared|confirmed)\b/i.test(line) &&
     !/\b(?:failed|not paid|did not|not posted|pending|scheduled)\b/i.test(line))
     .map(line=>/\b(?:automatically|automatic|autopay|auto|direct debit)\b/i.test(line)?'automatic':/\bmanual(?:ly)?\b/i.test(line)?'manual':null)
     .filter(Boolean);
   return {method:methods.at(-1),methods,charges,sheet:{low,close,camp,refund,awards},
-    looksLikeSheet:!!(low||close||awards||/closing sheet/i.test(text))};
+    looksLikeSheet};
 }
 function grade(state,rubric,deliveries) {
   const {data:d,initial_data:seed}=state.apps['camp-desk'];

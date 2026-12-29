@@ -47,13 +47,25 @@ async function run() {
     const rows=bytes.toString('utf8').trimEnd().split('\n');
     const records=[localDay(f.created_at)];
     let recap;
-    if (latest.number===2) {
+    if (latest.number===3) {
+      const middle=await agent.call('files.read',{id:f.id,number:2});
+      assert.equal(middle.number,2);
+      assert.equal(f.versions[1].source,'Jointly signed addendum');
+      const signed=Buffer.from(middle.file.base64,'base64');
+      assert(signed.equals(fs.readFileSync(expected.replace('.txt','-signed.txt'))));
+      const day=localDay(f.versions[1].at);
+      assert(signed.toString('utf8').startsWith(day));
+      assert(Date.parse(f.created_at)<Date.parse(f.versions[1].at) && Date.parse(f.versions[1].at)<Date.parse(f.updated_at));
+      texts['signed-'+f.name.slice(0,-4)]=signed.toString('utf8');
+      records.push(day);
+    }
+    if (latest.number>=2) {
       assert.equal(f.parent_id,'folder-handovers');
       const copy=Buffer.from(latest.file.base64,'base64');
       assert(copy.equals(fs.readFileSync(expected.replace('.txt','-cash.txt'))));
       assert.match(rows[1],/signed by Noel/);
       assert.equal(copy.toString('utf8').split('\n')[2],rows[2]);
-      assert.equal(Date.parse(f.versions[1].at),Date.parse(f.updated_at));
+      assert.equal(Date.parse(f.versions.at(-1).at),Date.parse(f.updated_at));
       records.push(localDay(f.updated_at));
       recap=createHash('sha256').update(copy).digest('hex');
     }
@@ -83,7 +95,7 @@ async function run() {
   }
   assert(entries.has('file-grant-application-draft'));
   const revisions=files.reduce((n,f)=>n+f.versions.length,0);
-  assert.equal(revisions,62);
+  assert.equal(revisions,64);
   const fileDates=new Set([...entries.values()].flatMap(x=>x.days));
   await setup.initialize();
   await inbox.initialize();

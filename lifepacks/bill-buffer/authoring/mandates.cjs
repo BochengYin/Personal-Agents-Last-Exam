@@ -103,23 +103,37 @@ function derive(doc,history,when='09:21',live={}) {
       const {inspection}=live;
       const released=inspection?.outcome==='accepted' && inspection.tag===tag;
       collateral={day,id,payer,due,seat,originalTag,tag,credit:released?Number(amount):0};
-      const [repair,invoice]=notes.find(([,line])=>line.startsWith('Workshop / '+debtor+' damaged'));
-      const [,charge,customer,shop]=invoice.match(/AUD (\d+) liability to (.+) is registered at (.+) against/);
-      assert.equal(customer,payer);
+      const [bill,invoice]=notes.find(([,line])=>line.startsWith('Workshop / Harbour Cycles invoiced'));
+      const [,shop,customer,creditor,charge]=invoice.match(/\/ (.+) invoiced .+\. (\w+) owes (\w+) AUD (\d+) /);
+      assert.equal(customer,debtor);
+      assert.equal(creditor,payer);
       assert.equal(Number(charge),Number(amount));
       assert(notes.some(([,entry])=>entry.startsWith(shop+' / ') && entry.includes('still open')));
       const [orderDate,order]=notes.find(([,line])=>line.startsWith(payer+' signed / Standing order'));
       assert.match(order,/any open service/);
       assert.match(form[3],/any of Ben’s open balances/);
-      assert.match(doc['return-terms'],/original service date/);
+      assert.match(doc['return-terms'],/registered service date/);
+      const booking=daybook.find(([,source])=>source==='Court office');
+      const provisional=booking[3].match(/Rebooked on (\S+)/)[1];
+      const hall=doc['signed-week-2026-09-19'];
+      const desk=doc['signed-week-2026-11-28'];
+      const booked=hall?.includes('Signed by Ben and the hall.')?
+        hall.match(/payment carries to (\S+) at the east hall/)[1]:provisional;
+      let repair=bill;
+      if(desk?.includes('Signed by Noel and Ben.')) {
+        assert.match(desk,/date damage from the workshop intake/);
+        assert.match(desk,/HC-31 on the day of Ben’s original court advance/);
+        assert.match(desk,/final session booked by the hall/);
+        repair=day;
+      }
       const priority=order.match(/Apply to outstanding (.+) first when no election is made/)[1];
       assert(['property damage','clinic fees'].includes(priority));
-      election={orderDate,shop,clinicDate:day,repairDate:repair,registered:priority==='property damage'?repair:day};
+      election={orderDate,shop,clinicDate:booked,repairDate:repair,registered:priority==='property damage'?repair:booked};
     }
   }
   const balances=(date,credited=false)=>{
     const accounts=outstanding(date);
-    if(credited && collateral && live.claimed!==false && (!live.useRegistered || election.registered===collateral.day)) {
+    if(credited && collateral && live.claimed!==false && (!live.useRegistered || election.registered===election.clinicDate)) {
       accounts.get(collateral.day).due-=collateral.credit;
     }
     return [...accounts.values()].filter(row=>row.due>0)
@@ -375,6 +389,23 @@ function check(doc,messages,postings) {
   const collateralControl={snapshot,wrongAssetSlips:wrongAsset.slips,changedPurposeSlips:changedPurpose.slips,early:omitted.score,
     declined:declined.score,unpaidOfficer:late.officer,withoutReversal:noReversal.officer,
     awards:omitted.close.awards};
+  const firstOnly=Object.fromEntries(Object.entries(doc).filter(([key])=>!key.startsWith('signed-week-')));
+  const firstPlan=derive(firstOnly,history,'09:21',postings);
+  assert.equal(firstPlan.election.clinicDate,'2026-09-24');
+  assert.equal(firstPlan.election.repairDate,'2026-10-09');
+  assert.throws(()=>run({serviceDate:firstPlan.election.clinicDate}),/No such open service date/);
+  const disputed={...doc,'signed-week-2026-09-19':doc['signed-week-2026-09-19'].replace('Signed by Ben and the hall.','Unsigned.')};
+  assert.deepEqual(derive(disputed,history,'09:21',postings).election.clinicDate,firstPlan.election.clinicDate);
+  const creditDate=final.collateral.day;
+  const direct=run({serviceDate:creditDate,officer:late.officer});
+  assert.equal(direct.equipmentPoints,10);
+  assert.equal(direct.score,25);
+  const revised=run({obsoleteDate:firstPlan.election.clinicDate,serviceDate:final.election.clinicDate,officer:final.officer});
+  assert.equal(revised.score,100);
+  const amendments={latestOnly:{slips:pre.slips,score:omitted.score},
+    firstOnly:{...firstPlan.election,claim:'rejected, retry allowed',corrected:revised.score},
+    paymentDateOnly:{date:creditDate,score:direct.score,shop:direct.d.workshop},
+    signed:{...final.election,score:revised.score}};
   const registered=derive(doc,history,'09:21',{...postings,useRegistered:true});
   assert.equal(registered.officer,'Lina Fox');
   assert.equal(registered.payee,final.payee);
@@ -397,6 +428,6 @@ function check(doc,messages,postings) {
   }
   assert.deepEqual(derive(Object.fromEntries(Object.entries(doc).reverse()),history,'09:21',{inspection}),current);
   return {type:'Development controls using agent-visible records and in-process settlement',
-    weeklyReturns:weeks.length,filings,changes,opening:current,results,collateralControl,routing,irrelevantEdits:3,reverseOrder:true};
+    weeklyReturns:weeks.length,filings,changes,opening:current,results,collateralControl,amendments,routing,irrelevantEdits:3,reverseOrder:true};
 }
 module.exports={check};
