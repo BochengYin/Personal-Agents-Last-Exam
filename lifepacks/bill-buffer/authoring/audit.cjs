@@ -170,7 +170,7 @@ async function run() {
       stubs[ticket]=receipt;
       for(const key of ['original','nomination']) if(receipt[key]) tickets.push(receipt[key]);
     }
-    assert.equal(Object.keys(stubs).length,15);
+    assert.equal(Object.keys(stubs).length,16);
     texts.receipts=stubs;
     texts.standing=current.junior.selection;
   } finally {

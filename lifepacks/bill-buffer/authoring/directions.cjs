@@ -86,6 +86,17 @@ async function simulate(mode,vendor=null,juniorTicket='NP-319',collection='poste
     await write('endorse',{ticket:correction.ticket},/No signed junior order/);
     await write('endorse',{ticket:'NP-999'},/No signed junior order/);
     if(juniorTicket) await write('endorse',{ticket:'NP-324'});
+    const firstAdvice=(await lookup('NP-284')).receipt;
+    const nextAdvice=(await lookup('NP-285')).receipt;
+    assert.equal(firstAdvice.recall,nextAdvice.recall);
+    assert.equal(firstAdvice.part,1);
+    assert.equal(nextAdvice.part,2);
+    assert.equal(firstAdvice.AUD,nextAdvice.AUD);
+    assert.deepEqual(firstAdvice.counts,nextAdvice.counts);
+    const split=(await lookup('NP-316')).receipt;
+    const rest=(await lookup('NP-335')).receipt;
+    assert.equal(split.reference,rest.reference);
+    assert.equal(split.AUD+rest.AUD,(await lookup(split.reference)).receipt.AUD);
     const copy=(await lookup('NP-292')).receipt;
     const stamped=(await lookup(copy.original)).receipt;
     assert.equal(stamped.item,'original');

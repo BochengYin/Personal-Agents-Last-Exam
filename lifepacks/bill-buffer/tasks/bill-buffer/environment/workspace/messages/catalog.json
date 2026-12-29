@@ -79,8 +79,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 700,
-        "sha256": "41a5c7f46578128bb872727b23c05f34b205c2bf51ba1a373b548cb9fe822c41"
+        "bytes": 877,
+        "sha256": "a403b756e7ea8b0507385acf28c4b5604f2ef16948e6d8eb486f20741e828f35"
       },
       "provenance": {
         "dataset_id": "noel-office",

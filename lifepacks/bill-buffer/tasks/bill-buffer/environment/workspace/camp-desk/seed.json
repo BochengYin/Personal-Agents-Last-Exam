@@ -79,31 +79,39 @@
           "lines": [
             {
               "item": "P2",
-              "job": "HC-25",
-              "employer": "Quay Catering",
-              "shift": "2026-10-14",
-              "AUD": 5
-            },
-            {
-              "item": "K5",
-              "job": "HC-31",
-              "employer": "Quay Catering",
-              "shift": "2026-10-16",
-              "AUD": 8
-            },
-            {
-              "item": "P7",
-              "job": "HC-31",
-              "employer": "Bay Hire",
-              "shift": "2026-10-17",
-              "AUD": 3
+              "job": "HC-08",
+              "card_ending": "6126",
+              "AUD": 4
             },
             {
               "item": "A4",
               "job": "HC-25",
-              "employer": "Bay Hire",
-              "shift": "2026-10-13",
-              "AUD": 12
+              "card_ending": "9435",
+              "AUD": 6
+            },
+            {
+              "item": "K5",
+              "job": "HC-25",
+              "card_ending": "6126",
+              "AUD": 7
+            },
+            {
+              "item": "J2",
+              "job": "HC-31",
+              "card_ending": "9435",
+              "AUD": 3
+            },
+            {
+              "item": "P7",
+              "job": "HC-08",
+              "card_ending": "6126",
+              "AUD": 4
+            },
+            {
+              "item": "D4",
+              "job": "HC-25",
+              "card_ending": "9435",
+              "AUD": 4
             }
           ]
         },
@@ -115,32 +123,40 @@
           "bag": "F6",
           "lines": [
             {
+              "item": "R5",
+              "job": "HC-31",
+              "card_ending": "5203",
+              "AUD": 7
+            },
+            {
               "item": "C3",
               "job": "HC-25",
-              "employer": "Quay Catering",
-              "shift": "2026-10-14",
+              "card_ending": "7470",
               "AUD": 7
             },
             {
               "item": "F2",
-              "job": "HC-31",
-              "employer": "Quay Catering",
-              "shift": "2026-10-16",
+              "job": "HC-08",
+              "card_ending": "7470",
               "AUD": 4
+            },
+            {
+              "item": "W7",
+              "job": "HC-08",
+              "card_ending": "5203",
+              "AUD": 8
             },
             {
               "item": "C5",
               "job": "HC-31",
-              "employer": "Bay Hire",
-              "shift": "2026-10-17",
+              "card_ending": "7470",
               "AUD": 7
             },
             {
-              "item": "R5",
+              "item": "N8",
               "job": "HC-31",
-              "employer": "Bay Hire",
-              "shift": "2026-10-17",
-              "AUD": 2
+              "card_ending": "5203",
+              "AUD": 7
             }
           ]
         },
@@ -149,11 +165,26 @@
           "at": "2026-11-03",
           "subject": "Harbour Cycles / merchant advice",
           "action": "bank return",
+          "recall": "BR-61",
+          "part": 1,
           "counts": {
             "K4": 1,
             "F6": 1
           },
-          "AUD": 12
+          "AUD": 11
+        },
+        {
+          "ticket": "NP-285",
+          "at": "2026-11-04",
+          "subject": "Harbour Cycles / merchant advice",
+          "action": "bank return",
+          "recall": "BR-61",
+          "part": 2,
+          "counts": {
+            "K4": 1,
+            "F6": 1
+          },
+          "AUD": 11
         },
         {
           "ticket": "NP-304",
@@ -161,7 +192,7 @@
           "subject": "Ben / amended remittance",
           "action": "payer preauthorisation",
           "destination": "Ben’s trailer rental account",
-          "AUD": 36
+          "AUD": 46
         },
         {
           "ticket": "NP-316",
@@ -182,14 +213,14 @@
           "action": "correction",
           "reference": "NP-304",
           "counts": {
-            "K4": 2,
-            "F6": 2
+            "K4": 3,
+            "F6": 3
           },
-          "AUD": 26
+          "AUD": 36
         },
         {
-          "ticket": "NP-278",
-          "at": "2026-11-02",
+          "ticket": "NP-286",
+          "at": "2026-11-05",
           "subject": "Marta Hale / financial renewal for Ben",
           "item": "original",
           "action": "office stamp",
@@ -202,7 +233,7 @@
           "subject": "Marta Hale / financial renewal for Ben",
           "item": "household copy",
           "action": "issued",
-          "original": "NP-278"
+          "original": "NP-286"
         },
         {
           "ticket": "NP-317",

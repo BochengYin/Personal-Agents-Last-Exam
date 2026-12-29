@@ -133,70 +133,49 @@ dump(W/'messages/seed.json',inbox)
 services={'P17':'2026-10-01','B31':'2026-09-18','H25':'2026-09-25','L08':'2026-10-06'}
 # Keep customer allocations separate from merchant notices. A household
 # may pledge a disputed account only where *some* debt is certain.
-# A counter copy identifies the roster. A signed payroll correction
-# changes the earner. A relative can hold a shift's credit temporarily.
+# The counter keeps a payment line per remittance. One bank recall
+# may span two cards on the same account. Customer corrections can
+# draw on the whole family balance, including other accounts.
 DEPOSITS_BY_BAG={
-    'K4': [('P2','Ferry lunch',5),('K5','School supper',8),('P7','Parade',3),('A4','Marina',12)],
-    'F6': [('C3','Ferry lunch',7),('F2','School supper',4),('C5','Parade',7),('R5','Parade',2)]
+    'K4': [('P2','L08',4,'6126'),('A4','H25',6,'9435'),('K5','H25',7,'6126'),
+           ('J2','B31',3,'9435'),('P7','L08',4,'6126'),('D4','H25',4,'9435')],
+    'F6': [('R5','B31',7,'5203'),('C3','H25',7,'7470'),('F2','L08',4,'7470'),
+           ('W7','L08',8,'5203'),('C5','B31',7,'7470'),('N8','B31',7,'5203')]
 }
 JOBS={'B31':'HC-31','H25':'HC-25','L08':'HC-08'}
-SHIFTS={'Marina':('Bay Hire','2026-10-13'),'Ferry lunch':('Quay Catering','2026-10-14'),
-        'School supper':('Quay Catering','2026-10-16'),'Parade':('Bay Hire','2026-10-17')}
-NOMINATED={'Ben West':'B31','Tom West':'H25','Tess West':'L08'}
-STAFF={'Bay Hire':{34:'Tom West',51:'Ben West',67:'Tess West'},
-       'Quay Catering':{51:'Tom West',34:'Ben West',42:'Tess West'}}
-# The two cash receipts are outside all seven club wallets.
-COVER={'Marina':('Tom West','Ben West','2026-11-18'),
-       'School supper':('Tess West','Tom West','2026-11-03')}
-
-
-def assignment(shift,cutoff=None):
-    employer,day=SHIFTS[shift]
-    sheet,=[line for date,office,kind,line in book.FILING if date==day and office==employer]
-    number=int(sheet.split('Roster ' if not cutoff else 'signed by supervisor for ')[1].split('.')[0])
-    if cutoff:
-        for date,office,kind,line in sorted(book.FILING):
-            if office==employer and line.startswith(shift+'. Time correction') and date<=cutoff:
-                if 'Signed by payroll.' in line:
-                    number=int(line.split('Time correction to ')[1].split('.')[0])
-    actor=STAFF[employer][number]
-    if cutoff and shift in COVER:
-        worker,lender,returned=COVER[shift]
-        if actor==worker and cutoff<returned:
-            actor=lender
-    return NOMINATED[actor]
+ACCOUNTS={'6126':'household','9435':'travel','7470':'household','5203':'travel'}
 
 
 def allocations(bag):
-    return [dict(item=item,job=JOBS[assignment(shift)],employer=SHIFTS[shift][0],
-                 shift=SHIFTS[shift][1],AUD=amount) for item,shift,amount in DEPOSITS_BY_BAG[bag]]
+    return [dict(item=item,job=JOBS[job],card_ending=card,AUD=amount)
+            for item,job,amount,card in DEPOSITS_BY_BAG[bag]]
 
 
 def workshop_due(day):
-    # All three cutoffs follow the two deposits. Only postings effective
-    # by the cutoff enter the pool of admissible readings at that date.
-    paid=[(item,assignment(shift,day),amount,bag) for bag,rows in DEPOSITS_BY_BAG.items() for item,shift,amount in rows]
-    possibilities=[paid]
-    for when,total,count in [('2026-11-04',12,1),('2026-11-19',10,1),('2026-11-28',26,2)]:
+    paid=[(item,job,amount,bag,ACCOUNTS[card]) for bag,rows in DEPOSITS_BY_BAG.items()
+          for item,job,amount,card in rows]
+    possibilities=[(paid,None)]
+    for when,total,count,recall in [('2026-11-04',11,1,True),('2026-11-05',11,1,True),
+                                    ('2026-11-19',10,1,False),('2026-11-28',36,3,False)]:
         if when>day:
             break
         next_sets=[]
-        for available in possibilities:
+        for available,source in possibilities:
             for take in combinations(available,2*count):
-                if sum(x[2] for x in take)==total and sum(x[3]=='K4' for x in take)==count:
-                    next_sets.append([x for x in available if x not in take])
+                if sum(x[2] for x in take)!=total or sum(x[3]=='K4' for x in take)!=count:
+                    continue
+                if recall and any(row[4]!=(source or take[0][4]) for row in take):
+                    continue
+                next_sets.append(([x for x in available if x not in take],take[0][4] if recall else source))
         assert next_sets
         possibilities=next_sets
     return [serial for serial in JOBS if all(sum(x[2] for x in remaining if x[1]==serial)<24
-                                          for remaining in possibilities)]
+                                          for remaining,_ in possibilities)]
 
 
-# Translate the dated family records into the two register snapshots.
-# Counter receipts print the badge issue name even on a relief shift.
-financial_stamp='2026-11-02'
+financial_stamp='2026-11-05'
 cancellation_signed='2026-11-03'
-carrier=book.holders(cancellation_signed)['751']
-withdrawn=carrier=='Marta Hale' and financial_stamp<=cancellation_signed
+withdrawn=financial_stamp<=cancellation_signed
 handover='2026-08-29'
 collector,=[tag for tag,name in book.holders(handover).items() if name=='Gia']
 
@@ -204,7 +183,7 @@ collector,=[tag for tag,name in book.holders(handover).items() if name=='Gia']
 def backing(collect):
     at_renewal=workshop_due('2026-11-06')
     at_sealing=workshop_due('2026-11-25')
-    assert at_renewal==['H25'] and at_sealing==['B31','H25','L08']
+    assert at_renewal==['H25','L08'] and at_sealing==['B31','H25','L08']
     swaps=[] if withdrawn else [('P17',at_renewal[0])]
     if collect:
         swaps.append(tuple(at_sealing[:2]))
@@ -231,17 +210,19 @@ receipts_at_counter=[
     dict(ticket='NP-255',at='2026-10-28',subject='Harbour Cycles / Noel and Ben',
          action='counter allocation',bag='F6',lines=allocations('F6')),
     dict(ticket='NP-284',at='2026-11-03',subject='Harbour Cycles / merchant advice',
-         action='bank return',counts=dict(K4=1,F6=1),AUD=12),
+         action='bank return',recall='BR-61',part=1,counts=dict(K4=1,F6=1),AUD=11),
+    dict(ticket='NP-285',at='2026-11-04',subject='Harbour Cycles / merchant advice',
+         action='bank return',recall='BR-61',part=2,counts=dict(K4=1,F6=1),AUD=11),
     dict(ticket='NP-304',at='2026-11-10',subject='Ben / amended remittance',
-         action='payer preauthorisation',destination='Ben’s trailer rental account',AUD=36),
+         action='payer preauthorisation',destination='Ben’s trailer rental account',AUD=46),
     dict(ticket='NP-316',at='2026-11-18',subject='Harbour Cycles / merchant advice',
          action='correction',reference='NP-304',counts=dict(K4=1,F6=1),AUD=10),
     dict(ticket='NP-335',at='2026-11-27',subject='Harbour Cycles / merchant advice',
-         action='correction',reference='NP-304',counts=dict(K4=2,F6=2),AUD=26),
-    dict(ticket='NP-278',at=financial_stamp,subject='Marta Hale / financial renewal for Ben',
+         action='correction',reference='NP-304',counts=dict(K4=3,F6=3),AUD=36),
+    dict(ticket='NP-286',at=financial_stamp,subject='Marta Hale / financial renewal for Ben',
          item='original',action='office stamp',start='2026-11-01',through='2026-12-23'),
     dict(ticket='NP-292',at='2026-11-06',subject='Marta Hale / financial renewal for Ben',
-         item='household copy',action='issued',original='NP-278'),
+         item='household copy',action='issued',original='NP-286'),
     dict(ticket='NP-317',at='2026-11-19',subject='Noel / North Pier runner card',
          action='nomination received',member=book.MEMBERS['Fran Ward'],service='sealed co-op originals',
          start='2026-12-01',through='2026-12-11'),
