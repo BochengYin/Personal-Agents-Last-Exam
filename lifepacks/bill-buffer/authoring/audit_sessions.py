@@ -70,7 +70,15 @@ for i, step in enumerate(base['steps'], start=1):
     desk = state['apps']['camp-desk']['data']
     assert (desk['grant_limits'] is not None) == (i >= 5)
     assert (desk.get('inspection') is not None) == (i >= 2)
+    direction, = desk['directions']
+    assert direction == dict(at=0, service_date='2026-10-01', status='pending' if i == 1 else 'active')
+    if i == 1:
+        assert desk['claims'] == [] and 'service_date' not in desk
+    if i <= 2:
+        assert desk['credits'] == [] and 'workshop' not in desk
     if i >= 2:
+        assert desk['claims'] == ['M1', 'M4', 'M5', 'M6', 'M8', 'M11']
+        assert desk['service_date'] == '2026-09-18' and desk['service_date'] != direction['service_date']
         assert desk['inspection']['outcome'] == 'accepted' and desk['inspection']['at'] == '09:05'
         assert desk['inspection']['tag'] == 'WB-57' and 'slip' not in desk['inspection']
     assert (desk.get('premium') is not None) == (i >= 3)
@@ -97,6 +105,7 @@ for i, step in enumerate(base['steps'], start=1):
     assert reward['E5'] == (35 if i >= 6 else 0)
     sessions.append(dict(id=name, at=step['at'], opened_by=step['opened_by'],
                          hint_copies=[first.count(hint), second.count(hint)],
+                         direction=direction, batch=desk['claims'], credits=len(desk['credits']),
                          inspection_visible=i >= 2, broker_visible=i >= 3, certificate_visible=bool(correction), limits_visible=i >= 5, application=expected, reward=reward))
 assert sessions[-1]['reward']['pass'] == 1 and sessions[-1]['reward']['score'] == 100
 hashes = files(task)

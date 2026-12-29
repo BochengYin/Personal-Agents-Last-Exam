@@ -81,7 +81,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2025-10-03,equipment hire,12,8,96,34,0,541,Noel and Ben / Equal securities. 5 September hire and 11 September court. Only Noel signed the exchange. The clerk left each with its original charge pending Ben’s signature.
 2025-10-08,strings,8,10,80,34,0,587,
 2025-10-09,indoor court,14,4,56,38,305,300,
-2025-10-10,equipment hire,8,8,64,36,0,328,Noel and Ben / Counterpart received 9 October. The 5 September security paid the court and the 11 September security paid hire. Printed dates and amounts stayed with the security. The exchange moved the obligations they covered. Both paid in full.
+2025-10-10,equipment hire,8,8,64,36,0,328,Noel and Ben / Counterpart received 9 October. Before first round we reserved the 11 September security for court. Insurer acceptance then released the exchange. The 5 September security paid the court on the reserved guarantee and the 11 September security paid hire. Printed dates and amounts stayed with the security. The exchange moved the obligations they covered. Both paid in full.
 2025-10-11,outdoor skills,17,11,187,40,0,475,
 2025-10-15,strings,5,10,50,29,0,496,
 2025-10-16,indoor court,16,4,64,39,0,521,
@@ -148,11 +148,11 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-02-03,swim technique,9,6,54,31,0,513,
 2026-02-04,strings,8,10,80,36,0,557,
 2026-02-05,indoor court,10,4,40,35,0,562,
-2026-02-06,equipment hire,10,8,80,35,307,300,Noel and Ben / January 8 court and January 9 workshop securities exchanged under both signatures in January. Ben filed a reversal. Noel acknowledged delivery. The desk retained the exchange pending Noel’s signature on the reversal itself.
+2026-02-06,equipment hire,10,8,80,35,307,300,Noel and Ben / January 8 court and January 9 workshop securities exchanged under both signatures on the January insurer run. Ben filed a reversal. Noel acknowledged delivery. The desk retained the exchange pending Noel’s signature on the reversal itself.
 2026-02-07,outdoor skills,18,11,198,45,0,453,
 2026-02-10,swim technique,10,6,60,39,0,474,
 2026-02-12,indoor court,10,4,40,39,0,475,Return / advance of 2026-01-10 / AUD 33 received.
-2026-02-13,equipment hire,13,8,104,33,0,546,Noel and Ben / Other signature on the reversal received yesterday. The January 8 redemption reimbursed court and the January 9 redemption reached the workshop. January account closed.
+2026-02-13,equipment hire,13,8,104,33,0,546,Noel and Ben / Other signature on the reversal received yesterday. Reserved January 9 for court before the lock. Today’s insurer acceptance released the reversal. The January 8 redemption reimbursed court on that guarantee and the January 9 redemption reached the workshop. January account closed.
 2026-02-14,outdoor skills,12,11,132,34,344,300,
 2026-02-17,swim technique,11,6,66,43,0,323,
 2026-02-19,indoor court,15,4,60,41,0,342,

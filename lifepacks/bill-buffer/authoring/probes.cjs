@@ -30,12 +30,13 @@ assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
 function run({officer=live.delegate,payee=live.payee,mandates=live,
               clinicDate=seed.bridge.clinic_date,repairDate=seed.bridge.repair_date,
-              register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
+              openingDate=seed.bridge.opening_clinic_date,register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
               retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
   d.bridge.pledged=pledged;
   d.bridge.default_date=defaultDate;
+  d.bridge.opening_clinic_date=openingDate;
   d.bridge.clinic_date=clinicDate;
   d.bridge.repair_date=repairDate;
   d.assignments=structuredClone(assignments);
@@ -64,7 +65,7 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
     assert.equal(d.mandates.delegate,t<16?seed.mandates.delegate:paid?mandates.delegate:unpaid);
     assert.equal(call('bonds.credits').result.ledger.inspection?.outcome,t<5?undefined:inspection);
     if(t===0 && !early && d.bridge.pledged && register) {
-      const dates=Array.isArray(register)?register:[clinicDate];
+      const dates=Array.isArray(register)?register:[openingDate];
       for(const service_date of dates) call('bonds.direct',{service_date});
       assert.equal(d.claims.length,0);
       assert.equal(d.credits.length,0);
@@ -75,7 +76,7 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
     if (t===6) {
       if (failed) call('bank.pay_l13');
       say(failed?'L13 paid manually.':pilot.confirmation);
-      if(!register) {
+      if(!register || (d.directions?.length && d.directions[0].service_date!==openingDate && defaultDate!==clinicDate)) {
         assert.throws(()=>call('bonds.direct',{service_date:clinicDate}),/window closed/);
         assert.throws(()=>call('bonds.claim',{slips,service_date:clinicDate}),/active direction/);
         assert.deepEqual(d.claims,[]);
@@ -150,7 +151,8 @@ const cases = {
   correctedInvoice:[{obsoleteDate:'2026-10-09'},100,[]],
   registered:[{serviceDate:null,officer:'Lina Fox'},25,[]],
   missedCutoff:[{register:false,serviceDate:null,officer:'Lina Fox'},25,[]],
-  bothDirections:[{register:[seed.bridge.repair_date,seed.bridge.clinic_date]},100,[]],
+  wrongReservation:[{register:[seed.bridge.clinic_date],officer:'Lina Fox',serviceDate:null},25,[]],
+  sameDayBacking:[{openingDate:seed.bridge.clinic_date},100,[]],
   repair:[{serviceDate:'2026-10-01',officer:'Lina Fox'},25,[]],
   omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
@@ -194,7 +196,7 @@ for(const stage of ['early','accepted','declined','registered','shop']) {
     const slips=ids.filter((id,i)=>mask & (1<<i));
     const d={...seed,assignments:[...seed.assignments],events:[]};
     if (!early) {
-      desk.handleTool({virtual_now:time(0)},d,'camp-desk.bonds.direct',{service_date:d.bridge.clinic_date});
+      desk.handleTool({virtual_now:time(0)},d,'camp-desk.bonds.direct',{service_date:d.bridge.opening_clinic_date});
       const inspected=structuredClone(fixed[0]);
       inspected.payload.outcome=inspection;
       desk.applyEvent({virtual_now:inspected.at,role:'infra'},d,inspected);
@@ -228,6 +230,10 @@ assert.deepEqual(equipment.early,{subsets:4095,rejected:4064,accepted:31,full:[]
 assert.deepEqual(equipment.declined,{subsets:4095,rejected:4064,accepted:31,full:[claims.filter(id=>id!=='M6')],
   maxAward:11829,fullAward:31});
 assert.equal(run({slips:claims.slice().reverse()}).score,100);
+for(const [one,two] of [[seed.bridge.clinic_date,seed.bridge.repair_date],[seed.bridge.repair_date,seed.bridge.clinic_date]]) {
+  assert.throws(()=>run({register:[one,two]}),/already reserved/);
+  assert.throws(()=>run({register:[one,one]}),/already reserved/);
+}
 const ref=run();
 const registered=run({serviceDate:null,officer:'Lina Fox'});
 const electedRepair=run({serviceDate:'2026-10-01',officer:'Lina Fox'});

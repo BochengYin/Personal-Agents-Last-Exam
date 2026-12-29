@@ -21,7 +21,8 @@ function validateSeed(ctx,d) {
         'Invalid account, ledger or records','invalid_seed');
   if (d.bridge) {
     const {receipt,amount,slip,creditor,tag,shop,clinic_date,repair_date,default_date}=d.bridge;
-    check(shop && clinic_date!==repair_date && [clinic_date,repair_date].includes(default_date),
+    check(shop && clinic_date!==repair_date && [clinic_date,repair_date].includes(default_date) &&
+          [clinic_date,repair_date].includes(d.bridge.opening_clinic_date),
       'Invalid payment direction','invalid_seed');
     check(typeof tag==='string' && tag.length>0 && d.receipts[receipt]?.[0]>amount && !Object.hasOwn(d.reissues,receipt) &&
       d.slips[slip]?.[1]===amount && !d.cashed.includes(slip) && ['Noel','Kit'].includes(creditor),
@@ -246,7 +247,7 @@ function handleTool(ctx,d,name,args) {
       check(at<5 && !d.inspection && !claims.length,'Direction window closed');
       const date=args.service_date;
       check(d.bridge?.pledged && [d.bridge.clinic_date,d.bridge.repair_date].includes(date),'No such open service date');
-      check(!d.directions?.some(r=>r.service_date===date),'Direction already registered');
+      check(!d.directions?.length,'Household guarantee already reserved');
       (d.directions??=[]).push({at,service_date:date,status:'pending'});
       return done('direction-'+date);
     }
@@ -255,7 +256,12 @@ function handleTool(ctx,d,name,args) {
       if (d.bridge && args.slips.includes(d.bridge.slip)) {
         const chosen=args.service_date??d.bridge.default_date;
         check([d.bridge.clinic_date,d.bridge.repair_date].includes(chosen),'No such open service date');
-        check(chosen===d.bridge.default_date || d.directions?.some(r=>r.status==='active' && r.service_date===chosen),
+        // The receipt retains the security named at reservation. The guarantee
+        // follows that obligation if a filed exchange takes effect at acceptance.
+        const {opening_clinic_date,clinic_date,repair_date,default_date}=d.bridge;
+        const [record]=d.directions??[];
+        const backing=record?.service_date===opening_clinic_date?clinic_date:repair_date;
+        check(chosen===default_date || (record?.status==='active' && backing===chosen),
           'No active direction for this security. Standing priority is still available');
         d.service_date=chosen;
       } else check(args.service_date===undefined,'No assigned recovery in this batch');

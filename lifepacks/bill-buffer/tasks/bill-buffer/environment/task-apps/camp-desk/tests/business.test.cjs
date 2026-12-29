@@ -71,10 +71,10 @@ test('council limits are withheld until release and reused receipts fail',()=>{
 test('the insurer changes entitlement, but only a credit settles the family match',()=>{
   const pools=Object.fromEntries([...'ABCDEFG'].map((g,i)=>[g,[g==='E'?'R113':'R0'+(i+1)]]));
   const limits=Object.fromEntries([...'ABCDEFG'].map(k=>[k,[1e4,1e4,0,1e4,1e4,0]]));
-  for(const mode of ['settled','early','declined','shop','default']) {
+  for(const mode of ['settled','early','declined','shop','default','crossed']) {
     const d=structuredClone(seed);
     d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,shop:'Test Shop',
-      clinic_date:'2026-09-04',repair_date:'2026-10-14',default_date:'2026-10-14'};
+      opening_clinic_date:'2026-10-14',clinic_date:'2026-09-04',repair_date:'2026-10-14',default_date:'2026-10-14'};
     app.validateSeed(context(),d);
     assert.equal(call(d,0,'bonds.credits').ledger.inspection,null);
     assert.throws(()=>call(d,0,'bonds.claim',{slips:['M6']}));
@@ -82,12 +82,14 @@ test('the insurer changes entitlement, but only a credit settles the family matc
       call(d,0,'bonds.claim',{slips:['M1']});
       assert.throws(()=>call(d,1,'bonds.direct',{service_date:d.bridge.clinic_date}),/closed/);
     } else if(mode!=='shop') {
-      const dated={service_date:d.bridge.clinic_date};
+      const dated={service_date:mode==='crossed'?d.bridge.clinic_date:d.bridge.opening_clinic_date};
       assert.throws(()=>call(d,0,'bonds.direct',{service_date:'2026-09-03'}),/No such/);
       call(d,4,'bonds.direct',dated);
-      assert.throws(()=>call(d,4,'bonds.direct',dated),/already registered/);
+      assert.throws(()=>call(d,4,'bonds.direct',dated),/already reserved/);
       assert.deepEqual(call(d,4,'bonds.credits').ledger.directions,[{...dated,at:4,status:'pending'}]);
-      if(mode==='settled') call(d,4,'bonds.direct',{service_date:d.bridge.repair_date});
+      const other=dated.service_date===d.bridge.clinic_date?d.bridge.repair_date:d.bridge.clinic_date;
+      assert.throws(()=>call(d,4,'bonds.direct',{service_date:other}),/already reserved/);
+      assert.deepEqual(call(d,4,'bonds.credits').ledger.directions,[{...dated,at:4,status:'pending'}]);
       assert.deepEqual(d.claims,[]);
       assert.deepEqual(d.balance,seed.balance);
     }
@@ -102,7 +104,7 @@ test('the insurer changes entitlement, but only a credit settles the family matc
     assert.deepEqual(d.credits,[]);
     assert.deepEqual(d.balance,seed.balance);
     assert.throws(()=>call(d,6,'bonds.direct',{service_date:d.bridge.clinic_date}),/window closed/);
-    if(mode==='shop') assert.throws(()=>call(d,6,'bonds.claim',{slips:['M6'],service_date:d.bridge.clinic_date}),/active direction/);
+    if(mode==='shop' || mode==='crossed') assert.throws(()=>call(d,6,'bonds.claim',{slips:['M6'],service_date:d.bridge.clinic_date}),/active direction/);
     assert.deepEqual(call(d,6,'bonds.credits').ledger.inspection,report);
     assert.throws(()=>event(d,5,'inspection',report));
     if(mode==='early' || mode==='declined') assert.throws(()=>call(d,6,'bonds.claim',{slips:['M6']}));
@@ -118,7 +120,7 @@ test('the insurer changes entitlement, but only a credit settles the family matc
     if(d.claims.length) event(d,18,'credit');
     assert.equal(d.mandates.delegate,mode==='settled'?'B':'A');
     assert.equal(d.balance.S,seed.balance.S+(mode==='settled'?24:0));
-    if (mode==='shop' || mode==='default') {
+    if (mode==='shop' || mode==='default' || mode==='crossed') {
       assert.equal(d.workshop.owner,'Noel');
       assert.equal(d.workshop.account,'Test Shop');
       assert.equal(d.workshop.amount,24);

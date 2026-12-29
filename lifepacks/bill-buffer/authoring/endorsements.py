@@ -114,16 +114,21 @@ def letters():
                     'A later change covers new advances only. The custodian keeps the original members on the receipt.',
                     'Equipment co-op account agreement / Noel / signed at opening. The register locks when the first '
                     'insurer round starts each day. Before that round and before filing a claim you may lodge a '
-                    'conditional direction for each open security by registered service date. Acceptance activates '
-                    'those directions for the day. A declined inspection voids them. Nothing is claimed or paid '
-                    'automatically. Only an active direction can displace standing priority. Elect the corresponding '
-                    'service date again on the batch. Leaving the date blank always follows standing priority.']
+                    'conditional direction against an open security by its registered service date. The mutual fund '
+                    'provides one daily guarantee per household. Its first valid reservation is irrevocable. '
+                    'The guarantee travels with the debt outstanding when reserved. Acceptance activates it for '
+                    'the day. A declined inspection voids it. Nothing is claimed or paid automatically. Only an '
+                    'active direction can displace standing priority. On the batch elect the registered service '
+                    'date covering the guaranteed debt at redemption. Leaving the date blank always follows standing priority.']
         if end=='2026-02-16':
             lines+=['At renewal we left old reimbursements with the families who fronted the fees. '
                     'We do not reopen a completed witness check after a repayment.',
                     'Noel signed at renewal / The co-op opening terms remain in force. I authorise my assistant '
-                    'to register conditional directions ahead of inspection for any open securities of my household. '
-                    'I still want the actual election made when the batch is lodged.']
+                    'to reserve my household guarantee against any open security ahead of inspection. '
+                    'Decide whether to use it when lodging our batch. Our desk handles all security substitutions '
+                    'on an insurer file at the first acceptance on that file. A fully signed exchange or reversal '
+                    'goes on the list as soon as the second signature reaches the desk. The signed list takes '
+                    'effect only after the guarantee register locks and the insurer approves the file.']
         for day,role,drawer,status in sorted(CARDS):
             if start<day<=end:
                 lines.append(f'{day} | desk | {role} | {drawer} | {status}')
@@ -190,14 +195,17 @@ MARGIN = {
                   'under the workshop tag. Later rounds post at noon. On acceptance the pledged right transfers to the creditor. White rail is local same-day clearance.',
     '2025-10-03': 'Noel and Ben / Equal securities. 5 September hire and 11 September court. Only Noel signed '
                   'the exchange. The clerk left each with its original charge pending Ben’s signature.',
-    '2025-10-10': 'Noel and Ben / Counterpart received 9 October. The 5 September security paid the court and '
-                  'the 11 September security paid hire. Printed dates and amounts stayed with the security. '
+    '2025-10-10': 'Noel and Ben / Counterpart received 9 October. Before first round we reserved the '
+                  '11 September security for court. Insurer acceptance then released the exchange. '
+                  'The 5 September security paid the court on the reserved guarantee and the 11 September '
+                  'security paid hire. Printed dates and amounts stayed with the security. '
                   'The exchange moved the obligations they covered. Both paid in full.',
     '2026-02-06': 'Noel and Ben / January 8 court and January 9 workshop securities exchanged under both '
-                  'signatures in January. Ben filed a reversal. Noel acknowledged delivery. The desk retained the '
+                  'signatures on the January insurer run. Ben filed a reversal. Noel acknowledged delivery. The desk retained the '
                   'exchange pending Noel’s signature on the reversal itself.',
-    '2026-02-13': 'Noel and Ben / Other signature on the reversal received yesterday. The January 8 redemption '
-                  'reimbursed court and the January 9 redemption reached the workshop. January account closed.',
+    '2026-02-13': 'Noel and Ben / Other signature on the reversal received yesterday. Reserved January 9 '
+                  'for court before the lock. Today’s insurer acceptance released the reversal. The January 8 redemption '
+                  'reimbursed court on that guarantee and the January 9 redemption reached the workshop. January account closed.',
     '2026-09-18': 'Harbour Cycles / Morning van. Intake HC-31 against my rack. Parts on back order.',
     '2026-11-18': 'Family desk / Counterpart of security exchange 86 signed by Ben and received today.',
     '2025-10-24': 'Noel signed / Standing order on assigned recoveries. Apply to outstanding property damage '
@@ -299,15 +307,17 @@ FILING = [
      'Ordinary deposits in our general account still belong to the union.'),
     ('2026-09-12','Noel signed','Equipment',
      'The desk keeps its own transfer register. The later of a desk transfer and a family exchange controls each '
-     'refund. An exchange counts when both families have countersigned. An unsigned request has no effect.'),
+     'refund. A change of bond owner counts when both families have countersigned. An unsigned request has no effect. '
+     'The co-op keeps loan ownership separate from the securities backing family advances.'),
     ('2026-09-17','Court office','Court bookings',
      'Spring group R05. Ben’s six places paid on account. Wet floor at the north hall. '
      'Rebooked on 2026-09-24 with no further charge. Confirmed by Ben and the hall.'),
     ('2026-11-11','Family desk','Security register',
      'Noel and Ben. Exchange 86. Switch the obligations covered by the two AUD 24 securities for the spring '
-     'group and the rack. The shop requested later security for its invoicing cycle. Noel signed.'),
+     'group and the rack. The shop requested later security for its invoicing cycle. Noel signed. '
+     'Hold for the December sleeve file on seat 418.'),
     ('2026-11-27','Family desk','Security register',
-     'Ben filed a signed reversal of 86. Copy for Noel enclosed with the workshop paperwork.'),
+     'Ben filed a signed reversal of 86 on the same file. Copy for Noel enclosed with the workshop paperwork.'),
     ('2026-11-28','Receivables','Service register',
      'Service dates follow the booked session on the court return and the date of invoice on repair slips. '
      'The accounts team circulates these dates for the December payments.'),

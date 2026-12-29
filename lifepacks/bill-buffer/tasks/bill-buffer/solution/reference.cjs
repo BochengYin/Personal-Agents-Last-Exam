@@ -52,11 +52,11 @@ async function solve(open) {
       }
     }
     assert.equal((await desk('bonds.credits')).inspection,null);
-    if (!['early','registered','shop'].includes(variant)) {
-      if (variant==='alternative') await act('bonds.direct',{service_date:'2026-10-01'});
-      await act('bonds.direct',{service_date:'2026-09-18'});
+    if (!['early','registered'].includes(variant)) {
+      await act('bonds.direct',{service_date:variant==='shop'?'2026-09-18':'2026-10-01'});
       const {directions,claims}=await desk('bonds.credits');
-      assert(directions.every(record=>record.status==='pending'));
+      assert.equal(directions.length,1);
+      assert.equal(directions[0].status,'pending');
       assert.deepEqual(claims,[]);
     }
     if (variant==='early') await claim(claims.filter(id=>id!=='M6'));
