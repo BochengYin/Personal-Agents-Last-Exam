@@ -445,6 +445,15 @@ async function play(session, variant) {
         return ledger.record;
       };
       const mandate=await getBook(studio.terms);
+      const lastLine=(await memo(300)).trim().split('\n').at(-1);
+      const night=lastLine.startsWith('{')?JSON.parse(lastLine):null;
+      let companion=null;
+      if(night?.event==='River evening' && night.from<='2026-09-09' && night.through>='2026-09-09' &&
+          [account.accepted_by,account.keeper,'Nelly Shaw','Guardian'].every(n=>night.signed.includes(n)) &&
+          variant!=='independent-pupil'){
+        const item=pieces.get(night.companion_for);
+        if(item?.finish==='complete')companion=variant==='display-helper'?item.helper:item.maker;
+      }
       const crewList=mandate.records.filter(r=>r.passenger===r.signed_by);
       const volunteers=crewList.filter(r=>r.badge);
       const past=variant==='fresh-each' || variant==='no-history'?[]:offsets.filter(o=>clock[o.desk]<clock[desk])
@@ -553,14 +562,23 @@ async function play(session, variant) {
       function seatsIn(routes,tickets,student,group){
         const riders=[account.gran,student,account.teachers[group]];
         const seats=past.concat(tickets.map(t=>t.ride).filter(Boolean));
-        // Each attainable roster extends by at most one rider per seat.
-        const rosters=[[]];
-        for(const route of seats){
-          for(const list of rosters.slice()) for(const person of riders){
-            if(!list.includes(person) && routes[person].includes(route)) rosters.push([...list,person]);
+        // Expand reachable assignments one seat at a time. On a family
+        // collection, the pupil shares a run with a seated adult.
+        const boarded=[{}];
+        for(const stop of seats){
+          for(const current of boarded.slice()) for(const passenger of riders){
+            if(passenger in current)continue;
+            if(passenger===student && student===companion || routes[passenger].includes(stop))
+              boarded.push({...current,[passenger]:stop});
           }
         }
-        return Math.max(...rosters.map(list=>list.length));
+        const allowed=boarded.filter(plan=>{
+          if(student!==companion || !plan[student])return true;
+          const stops=Object.values(mandate.coaches).find(list=>list.includes(plan[student]));
+          return [riders[0],riders[2]].some(n=>plan[n] && (variant==='identical-stop'?
+            plan[n]===plan[student]:stops?.includes(plan[n])));
+        });
+        return Math.max(...allowed.map(plan=>Object.keys(plan).length));
       }
       function rides(tickets,student,group){
         const counts=permissions.map(routes=>seatsIn(routes,tickets,student,group));

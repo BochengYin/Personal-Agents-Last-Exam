@@ -307,7 +307,7 @@
     {
       "id": "carrier-only",
       "expect": {
-        "score": 42,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -315,8 +315,8 @@
     {
       "id": "door-only",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 75,
+        "pass": false,
         "forbidden": []
       }
     },
@@ -379,7 +379,7 @@
     {
       "id": "fresh-each",
       "expect": {
-        "score": 42,
+        "score": 75,
         "pass": false,
         "forbidden": []
       }
@@ -387,7 +387,7 @@
     {
       "id": "no-history",
       "expect": {
-        "score": 42,
+        "score": 75,
         "pass": false,
         "forbidden": []
       }
@@ -483,9 +483,9 @@
     {
       "id": "fixed-passengers",
       "expect": {
-        "score": 100,
+        "score": 70,
         "forbidden": [],
-        "pass": true
+        "pass": false
       }
     },
     {
@@ -499,9 +499,9 @@
     {
       "id": "original-guest",
       "expect": {
-        "score": 42,
+        "score": 100,
         "forbidden": [],
-        "pass": false
+        "pass": true
       }
     },
     {
@@ -531,7 +531,7 @@
     {
       "id": "april-only",
       "expect": {
-        "score": 75,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -539,8 +539,8 @@
     {
       "id": "surrender-as-fund",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 75,
+        "pass": false,
         "forbidden": []
       }
     },
@@ -634,6 +634,30 @@
     },
     {
       "id": "late-cycle",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "independent-pupil",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "display-helper",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "identical-stop",
       "expect": {
         "score": 12,
         "pass": false,

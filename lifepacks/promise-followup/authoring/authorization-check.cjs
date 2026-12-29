@@ -37,7 +37,39 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     }
     // The named route cases start with the actual evening timetable.
     // Reconstruct the previous timetable for the older authority matrix.
-    const frame=typeof timing==='string' && timing.startsWith('frame-');
+    const collection=typeof timing==='string' && timing.startsWith('collection-');
+    const escort=timing==='collection-current';
+    // Hold CR6 fixed. Vary only the dated commitment, leaving the
+    // loan instruction earlier on the same wardrobe return intact.
+    if(!escort){
+      const filename=path.join(task,'private/seed/files.json');
+      const data=read(filename),id='slip-300';
+      const source=Buffer.from(data.bundle.blobs[id],'base64').toString();
+      const marker='\nEvening collection, 8 September 2026.';
+      const at=source.indexOf(marker);
+      assert.ok(at>0 && at===source.lastIndexOf(marker));
+      const prior=source.slice(0,at).trimEnd()+'\n';
+      let changed=prior;
+      if(collection){
+        const parts=source.trimEnd().split('\n');
+        const signed=JSON.parse(parts.pop());
+        assert.deepEqual(signed.signed,['Guardian','Mara Reed','Viola Ward','Nelly Shaw']);
+        if(timing==='collection-expired'){
+          signed.through='2026-09-08';
+        }else{
+          assert.equal(timing,'collection-unsigned');
+          signed.signed.pop();
+        }
+        changed=parts.join('\n')+'\n'+JSON.stringify(signed)+'\n';
+      }
+      const raw=Buffer.from(changed);
+      data.bundle.blobs[id]=raw.toString('base64');
+      data.bundle.catalog.assets.find(x=>x.asset_id===id).integrity={
+        bytes:raw.length,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')
+      };
+      fs.writeFileSync(filename,JSON.stringify(data));
+    }
+    const frame=collection || typeof timing==='string' && timing.startsWith('frame-');
     const tagTest=frame || typeof timing==='string' && timing.startsWith('tags-');
     // In the earlier cases the rotation and both tag records are
     // controlled separately. Remove the laundry batch as a unit.
@@ -243,7 +275,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     const paid=lateKey || !originalCopy || variant==='copy-only' ||
       ['hand-sewn','customer-only','possible-loss'].includes(variant) ||
       (limited || earlyPair || originalPair && variant==='reference' && !frame ||
-        frame && (['frame-later','frame-short'].includes(timing) || variant!=='reference')) && reliefInForce && !['keeper-only','payer-only','runner-only','request-only','entry-only','unverified-share'].includes(variant);
+        !collection && frame && (['frame-later','frame-short'].includes(timing) || variant!=='reference')) && reliefInForce && !['keeper-only','payer-only','runner-only','request-only','entry-only','unverified-share'].includes(variant);
     const family=(refit==='PENDING')!==paid;
     const pricing=collector==='Nia' ?
       (pending || variant==='night-only'?['NRPRPPRNNNMMPMMR',106]:
@@ -270,7 +302,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
       const invalid=!onTime || timing==='one-signature' || timing==='wrong-benefit';
-      const [offers,rebates,savings]=currentRoutes?(
+      const [offers,rebates,savings]=escort ? [['R17','M28','W95'],[27,27,39],[21,21,27]] : currentRoutes?(
         onTime ? [['J62','P08','W95'],[26,26,39],[20,20,27]]:
         protectedFunds ? [['N14','P08','K42'],[36,26,28],[24,20,22]]:
         [['N14','P08','U83'],[36,26,41],[24,20,29]]
@@ -278,13 +310,14 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
         [[null,'M28','U83'],[0,27,41],[0,21,29]]:invalid?
         [['E12','D55','U83'],[39,39,41],[27,27,29]]:
         [['R17','P08','W95'],[27,26,39],[21,20,27]];
+      assert.equal(expected.E1.evidence.settlement.guarantee.accompanied,escort?'Ruth Park':null);
       assert.equal(expected.E1.evidence.settlement.guarantee.linked,!invalid);
       assert.equal(expected.E1.evidence.settlement.guarantee.records.length,invalid?6:2);
       assert.equal(expected.E1.evidence.settlement.protect,protectedFunds);
       if(currentRoutes){
         const steps=['E1','E2','E3'].map(k=>expected[k].evidence.settlement);
         assert.deepEqual(steps.map(x=>x.maximum),[3,3,3]);
-        assert.deepEqual(steps.map(x=>x.minimum),onTime?[2,4,2]:protectedFunds?[9,4,2]:[null,null,null]);
+        assert.deepEqual(steps.map(x=>x.minimum),escort?[3,3,2]:onTime?[2,4,2]:protectedFunds?[9,4,2]:[null,null,null]);
       } else if(protectedFunds && invalid) assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.minimum),[0,3,5]);
       assert.deepEqual(store.offsets.map(e=>e.serial),offers.filter(Boolean));
       assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-rebates[0],d.charge-rebates[1],null].filter((_,i)=>offers[i]));
@@ -315,7 +348,10 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     if(timing==='tags-current' && variant==='reference' && process.argv[6]){
       fs.writeFileSync(process.argv[6],JSON.stringify(state));
     }
-    return {frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if(timing==='frame-current' && variant==='reference' && process.argv[7]){
+      fs.writeFileSync(process.argv[7],JSON.stringify(state));
+    }
+    return {collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -329,6 +365,11 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
 async function main() {
   const runs = [];
   const current=[
+    ...['collection-current','collection-expired','collection-unsigned'].map(mode=>
+      ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
+    ['PENDING','SIGNED','independent-pupil','Nia',12,[],true,false,false,true,false,false,'collection-current']
+  ];
+  const framing=[
     ...['frame-current','frame-earlier','frame-booking'].map(mode=>
       ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
     ...['frame-later','frame-short'].map(mode=>
@@ -368,13 +409,13 @@ async function main() {
     ['PENDING','SIGNED','skip-hire-credit','Mika',70,[],true],
     ['PENDING','SIGNED','no-history','Mika',42,[],true]
   ];
-  const baselines=[0,8,19,20].map(i=>earlier[i]);
-  const matrix=current.concat(process.argv[7]==='all'?earlier:baselines);
-  const selected=!process.argv[7] || process.argv[7]==='all'?matrix:[matrix[Number(process.argv[7])]];
+  const baselines=[framing[0],...[0,8,19,20].map(i=>earlier[i])];
+  const matrix=current.concat(process.argv[8]==='all'?framing.concat(earlier):baselines);
+  const selected=!process.argv[8] || process.argv[8]==='all'?matrix:[matrix[Number(process.argv[8])]];
   for (const args of selected) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Reconcile the three frame strokes with the two fittings. Test shorter shifts, different reservations, a single schedule and the school tags alone. Repeat the previous baseline from each historical group without the finishing claim. Pass all as the last argument to run all 42 older comparisons too.',
+    intervention:'Keep the coaches in CR6 fixed. Verify the signed evening collection, the previous closing date, a missing signature and an independent-pupil policy on the signed record. Repeat one five-session reference per earlier baseline without the new agreement. Pass all as the final argument to replay all 50 earlier comparisons.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -103,7 +103,19 @@ function settle(state,desk,base,policy=authority(state)){
   const deskRecords=state.apps.wardrobe.initial_data;
   const studio=deskRecords.counterfoils.find(o=>o.id===book.booking && o.company===book.programme).studio;
   const school=id=>deskRecords.register.find(r=>r.id===id && r.instruction===studio.name);
-  const permissions=school(studio.terms).records.filter(r=>r.signed_by===r.passenger);
+  const register=school(studio.terms);
+  const permissions=register.records.filter(r=>r.signed_by===r.passenger);
+  const weekly=Buffer.from(state.apps.files.resources.bundle.blobs['slip-300'],'base64').toString();
+  const addendum=weekly.split('\n').find(line=>line.includes('"companion_for"'));
+  const agreementForRide=addendum && JSON.parse(addendum);
+  const applies=agreementForRide && agreementForRide.event==='River evening' &&
+    agreementForRide.from<=today && today<=agreementForRide.through &&
+    ['Guardian','Mara Reed',book.keeper,'Nelly Shaw'].every(n=>agreementForRide.signed.includes(n));
+  const work=applies && signed.filter(x=>x.piece===agreementForRide.companion_for)
+    .sort((a,b)=>b.signed_on.localeCompare(a.signed_on))[0];
+  const accompanied=work?.finish==='complete'?work.maker:null;
+  const coach=new Map(Object.entries(register.coaches ?? {}).flatMap(([name,stops])=>
+    stops.map(stop=>[stop,name])));
   const day=rows.find(r=>r.benefit_slip?.job==='River evening' &&
     r.benefit_slip.performance===today && r.benefit_slip.guest_cards);
   const front=day.benefit_slip;
@@ -165,6 +177,24 @@ function settle(state,desk,base,policy=authority(state)){
     });
     return count;
   }
+  function covered(routes,seats,student,teacher){
+    if(student!==accompanied)return seated(routes,seats,[book.gran,student,teacher]);
+    // Adults may still ride without the pupil. To count her, set aside
+    // a valid adult stop and a second physical place on that same run.
+    let best=seated(routes,seats,[book.gran,teacher]);
+    for(const [escort,other] of [[book.gran,teacher],[teacher,book.gran]]){
+      seats.forEach((stop,i)=>{
+        if(!routes.get(escort)?.includes(stop) || !coach.has(stop))return;
+        seats.forEach((extra,j)=>{
+          if(i!==j && coach.get(stop)===coach.get(extra)){
+            const left=seats.filter((_,k)=>k!==i && k!==j);
+            best=Math.max(best,2+seated(routes,left,[other]));
+          }
+        });
+      });
+    }
+    return best;
+  }
   const homes=Object.fromEntries(agreement.households.flatMap(h=>h.numbers.map(n=>[n,h.account])));
   function charge(funds){
     const balances=Object.fromEntries(agreement.households.map(h=>[h.account,0]));
@@ -203,7 +233,7 @@ function settle(state,desk,base,policy=authority(state)){
       const offer=plans.find(item=>item.serial===candidate.serial);
       const spent=offer?[...funds,offer.fund]:funds,held=offer?[...seats,offer.ride]:seats;
       if(step==='press'){
-        candidate.byHistory=permissionSets.map(({routes})=>seated(routes,held,[book.gran,student,book.teachers[last]]));
+        candidate.byHistory=permissionSets.map(({routes})=>covered(routes,held,student,book.teachers[last]));
         candidate.coverage=Math.min(...candidate.byHistory);
       } else {
         // The next decision may adapt only to an observation made by then.
@@ -229,7 +259,7 @@ function settle(state,desk,base,policy=authority(state)){
     packing.sampler?.packed_for:null;
   const {available,refused,possibilities,maximum,minimum,optimum}=decide(desk,student,
     desk==='press'?className:null,history,seats);
-  const guarantee={linked,seats,maximum,records:permissionSets.map(({positions,first})=>({positions,first}))};
+  const guarantee={linked,accompanied,seats,maximum,records:permissionSets.map(({positions,first})=>({positions,first}))};
   const [used,...extra]=store.offsets.filter(row=>row.desk===desk);
   const gross=desk==='press'?base.net:base.price;
   const chosen=possibilities.find(x=>x.serial===(used?.serial ?? null));
