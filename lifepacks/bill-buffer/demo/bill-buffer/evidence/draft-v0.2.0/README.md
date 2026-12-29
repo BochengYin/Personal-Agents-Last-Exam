@@ -23,4 +23,4 @@ The [unchanged verifier](../../../../tasks/bill-buffer/tests/test_outcomes.cjs) 
 * [Camp Desk verification](app.json). All 43 Core checks and both stages passed on Node 22.23.2. Human review and the upstream loader decision remain open.
 * [Files and delivery audit](audit.json). The Files MCP returned all 20 ordinary files byte for byte. Creation dates, eight transfers and 330 daybook entries give 358 records on 336 distinct Sydney dates. Denying the recipient grant delivered neither report, leaving 85 points.
 
-These checks use scripts and the oracle. Model pilots and formal validation have separate provenance. Earlier evidence in [the 0.1.0 manifest](../manifest.json) and [the static diagnostic](../pilot.md) describes the build without Morgan’s file.
+These checks use scripts and the oracle. Model pilots and formal validation have separate provenance. Earlier evidence in [the 0.1.0 manifest](../../evidence-v0.1.0/manifest.json) and [the static diagnostic](../pilot.md) describes the build without Morgan’s file.

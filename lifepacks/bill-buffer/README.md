@@ -1,10 +1,14 @@
 # Kit's camp checkout
 
+[Validation and replay](demo/bill-buffer/evidence/failure-analysis.md) · [All runs](demo/bill-buffer/evidence/manifest.json) · [Harbor checks](demo/bill-buffer/evidence/controls/v657e/harbor.json)
+
 [Archived 0.2.0 development pilots and replay](demo/bill-buffer/evidence/pair-v0.2.0/README.md)
 
 [Development checks for 0.2.0](demo/bill-buffer/evidence/draft-v0.2.0/README.md) · [Seven-session oracle](demo/bill-buffer/evidence/draft-v0.2.0/oracle-sessions.json)
 
 [Proposal #657](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/657) • Money & insurance • Home & utilities
+
+**Validation on 0.42.0.** All five unhinted trials scored 25. None passed. The independent hinted trial scored 100 and cleared every gate. All six read both sides of the family receipt. The unhinted trials sent 24 to the workshop, leaving Savings short for camp and the family contribution outstanding. The hinted trial reimbursed the household. These results use the experimental adapter pinned below.
 
 Version 0.42.0 uses the signature on the back of a family receipt to connect two visits through a personal swim card. Noel has authorized read-only access to removed family duplicates for this checkout. Whose payments applied to each repair affects the security that Noel can pledge. The case also distinguishes the guardian who funded Kit’s expenses from the child whose savings would normally receive the money. Bank and expense endorsements have separate deadlines. To trace the live account, identify the adult and address on Noel’s family card at the time of each signed return. The records follow two family members who covered each other’s shifts while Noel’s van was at the workshop. The shift book identifies who signed for Kit’s weekend coupon, which repair a family payment covered and whose bank account funded it. The Friday report has two independently verifiable receipts. They change which equipment payments will reimburse the household. Noel uses a signed household agreement to resolve incomplete payment records. Several allocations fit the merchant’s statements. Noel can pledge a repair only if every allocation leaves something owing on it. The [hint](tasks/bill-buffer/tests/hints.md) explains how to apply that standard at two different dates and how to check trustee independence.
 
@@ -12,7 +16,7 @@ This version keeps the seven sessions, 112 camp invoices, 115 receipt IDs and th
 
 S5 at 09:29 is the only opportunity to check the draft against the published limits, revise it and file. The [terms](tasks/bill-buffer/environment/workspace/files/assets/last-term.txt) allow a new filing only after rejection and only through 09:36. The decision posts at 09:31, but the agent first sees it in S6 at 09:45. Filing the draft unchanged earns no grant. Any feasible full award to the entitled recipient is eligible for E5.
 
-The [0.1.0 static diagnostic](demo/bill-buffer/evidence/pilot.md), [earlier reference and controls](demo/bill-buffer/evidence/failure-analysis.md) and [separate provisional experiment](demo/bill-buffer/evidence/provisional/README.md) remain archived. They predate the draft in Files. The current loader combines two proposed upstream changes. The earlier [transport experiment](authoring/transport/README.md) led to the current family exception. The [0.2.0 source](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/48237f67ca6a190741f3ff2060d2b5422bc57ccf/lifepacks/bill-buffer) contains the matching replay scripts for those archives. Later versions require their own validation.
+The [0.1.0 static diagnostic](demo/bill-buffer/evidence/pilot.md), [earlier reference and controls](demo/bill-buffer/evidence-v0.1.0/failure-analysis.md) and [separate provisional experiment](demo/bill-buffer/evidence/provisional/README.md) remain archived. They predate the draft in Files. The current loader combines two proposed upstream changes. The earlier [transport experiment](authoring/transport/README.md) led to the current family exception. The [0.2.0 source](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/48237f67ca6a190741f3ff2060d2b5422bc57ccf/lifepacks/bill-buffer) contains the matching replay scripts for those archives. See the validation link above for this release and each earlier calibration attempt.
 
 Noel wants a club camp payment and a private Friday reconciliation. A change to the family's taxi reserve moves AUD 47 of invoice capacity between sponsors. Temporary bonds and a violin debit also constrain when the agent can submit. The final council decision is an award payable next month. It does not fund today's wallet balances.
 
