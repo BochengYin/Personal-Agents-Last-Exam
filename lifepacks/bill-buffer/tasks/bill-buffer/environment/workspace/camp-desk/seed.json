@@ -34,12 +34,12 @@
     "slip": "M6",
     "creditor": "Noel",
     "pledged": true,
-    "clinic_date": "2026-10-06",
-    "default_date": "2026-09-18",
+    "clinic_date": "2026-09-18",
+    "default_date": "2026-09-25",
     "vendors": [
       {
         "before": "2026-09-18",
-        "after": "2026-09-18",
+        "after": "2026-09-25",
         "account": "Harbour Cycles",
         "job": "HC-31",
         "due": 24
@@ -53,7 +53,7 @@
       },
       {
         "before": "2026-10-06",
-        "after": "2026-09-25",
+        "after": "2026-10-06",
         "account": "Harbour Cycles",
         "job": "HC-08",
         "due": 24
@@ -80,8 +80,8 @@
             {
               "item": "P2",
               "job": "HC-25",
-              "employer": "Bay Hire",
-              "shift": "2026-10-13",
+              "employer": "Quay Catering",
+              "shift": "2026-10-14",
               "AUD": 5
             },
             {
@@ -94,8 +94,8 @@
             {
               "item": "P7",
               "job": "HC-31",
-              "employer": "Quay Catering",
-              "shift": "2026-10-16",
+              "employer": "Bay Hire",
+              "shift": "2026-10-17",
               "AUD": 3
             },
             {
@@ -117,8 +117,8 @@
             {
               "item": "C3",
               "job": "HC-25",
-              "employer": "Bay Hire",
-              "shift": "2026-10-13",
+              "employer": "Quay Catering",
+              "shift": "2026-10-14",
               "AUD": 7
             },
             {
@@ -131,15 +131,15 @@
             {
               "item": "C5",
               "job": "HC-31",
-              "employer": "Quay Catering",
-              "shift": "2026-10-16",
+              "employer": "Bay Hire",
+              "shift": "2026-10-17",
               "AUD": 7
             },
             {
               "item": "R5",
               "job": "HC-31",
-              "employer": "Quay Catering",
-              "shift": "2026-10-16",
+              "employer": "Bay Hire",
+              "shift": "2026-10-17",
               "AUD": 2
             }
           ]
@@ -301,7 +301,7 @@
             "state": "posted",
             "badge": "762"
           },
-          "memo": "C16 cash terms. Value on handover to Gia before the split. Otherwise cashier date. Yard file. YD48 for D2 on 19 September. YD53 for D6 on 26 September. Keyholder Gia used 761 both days. BH27 signed 22 September subject to prior issue. A signed dispatch to the keyholder before the exchange voids the trade on verification. Use the waybill date. Standing order stays with its invoice."
+          "memo": "Yard file. YD48 for D2 on 19 September. YD53 for D6 on 26 September. Gia held keyholder badge 761 on both days. BH27 signed 22 September. Original invoice numbers retained."
         },
         {
           "ticket": "NP-348",

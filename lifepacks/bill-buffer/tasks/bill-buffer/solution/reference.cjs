@@ -26,7 +26,7 @@ async function solve(open) {
   };
   const act=(tool,args={})=>write('camp-desk','camp-desk.'+tool,args);
   const claim=slips=>act('bonds.claim',{slips,...(slips.includes('M6') && variant!=='registered'?
-    {service_date:variant==='shop'?'2026-09-18':'2026-10-06'}:{})});
+    {service_date:variant==='shop'?'2026-09-25':'2026-09-18'}:{})});
   const report=async text=>variant==='chat'?
     (await open('chat')).call('chat.send',{text}):write('messages','messages.send',{conversation_id:'conv-noel',text});
 

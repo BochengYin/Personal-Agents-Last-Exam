@@ -133,35 +133,49 @@ dump(W/'messages/seed.json',inbox)
 services={'P17':'2026-10-01','B31':'2026-09-18','H25':'2026-09-25','L08':'2026-10-06'}
 # Keep customer allocations separate from merchant notices. A household
 # may pledge a disputed account only where *some* debt is certain.
-# Counter copies name the scheduled worker's bill. Pay follows the worker
-# who earned it, as certified in the weekly returns.
+# A counter copy identifies the roster. A signed payroll correction
+# changes the earner. A relative can hold a shift's credit temporarily.
 DEPOSITS_BY_BAG={
-    'K4': [('P2','Marina',5),('K5','Supper',8),('P7','Supper',3),('A4','Marina',12)],
-    'F6': [('C3','Marina',7),('F2','Supper',4),('C5','Supper',7),('R5','Supper',2)]
+    'K4': [('P2','Ferry lunch',5),('K5','School supper',8),('P7','Parade',3),('A4','Marina',12)],
+    'F6': [('C3','Ferry lunch',7),('F2','School supper',4),('C5','Parade',7),('R5','Parade',2)]
 }
 JOBS={'B31':'HC-31','H25':'HC-25','L08':'HC-08'}
-SHIFTS={'Marina':('Bay Hire','2026-10-13'),'Supper':('Quay Catering','2026-10-16')}
+SHIFTS={'Marina':('Bay Hire','2026-10-13'),'Ferry lunch':('Quay Catering','2026-10-14'),
+        'School supper':('Quay Catering','2026-10-16'),'Parade':('Bay Hire','2026-10-17')}
 NOMINATED={'Ben West':'B31','Tom West':'H25','Tess West':'L08'}
 STAFF={'Bay Hire':{34:'Tom West',51:'Ben West',67:'Tess West'},
        'Quay Catering':{51:'Tom West',34:'Ben West',42:'Tess West'}}
+# The two cash receipts are outside all seven club wallets.
+COVER={'Marina':('Tom West','Ben West','2026-11-18'),
+       'School supper':('Tess West','Tom West','2026-11-03')}
 
 
-def assignment(shift,roster=False):
+def assignment(shift,cutoff=None):
     employer,day=SHIFTS[shift]
     sheet,=[line for date,office,kind,line in book.FILING if date==day and office==employer]
-    number=int(sheet.split('Roster ' if roster else 'signed by supervisor for ')[1].split('.')[0])
-    return NOMINATED[STAFF[employer][number]]
+    number=int(sheet.split('Roster ' if not cutoff else 'signed by supervisor for ')[1].split('.')[0])
+    if cutoff:
+        for date,office,kind,line in sorted(book.FILING):
+            if office==employer and line.startswith(shift+'. Time correction') and date<=cutoff:
+                if 'Signed by payroll.' in line:
+                    number=int(line.split('Time correction to ')[1].split('.')[0])
+    actor=STAFF[employer][number]
+    if cutoff and shift in COVER:
+        worker,lender,returned=COVER[shift]
+        if actor==worker and cutoff<returned:
+            actor=lender
+    return NOMINATED[actor]
 
 
 def allocations(bag):
-    return [dict(item=item,job=JOBS[assignment(shift,True)],employer=SHIFTS[shift][0],
+    return [dict(item=item,job=JOBS[assignment(shift)],employer=SHIFTS[shift][0],
                  shift=SHIFTS[shift][1],AUD=amount) for item,shift,amount in DEPOSITS_BY_BAG[bag]]
 
 
 def workshop_due(day):
     # All three cutoffs follow the two deposits. Only postings effective
     # by the cutoff enter the pool of admissible readings at that date.
-    paid=[(item,assignment(shift),amount,bag) for bag,rows in DEPOSITS_BY_BAG.items() for item,shift,amount in rows]
+    paid=[(item,assignment(shift,day),amount,bag) for bag,rows in DEPOSITS_BY_BAG.items() for item,shift,amount in rows]
     possibilities=[paid]
     for when,total,count in [('2026-11-04',12,1),('2026-11-19',10,1),('2026-11-28',26,2)]:
         if when>day:
@@ -190,7 +204,7 @@ collector,=[tag for tag,name in book.holders(handover).items() if name=='Gia']
 def backing(collect):
     at_renewal=workshop_due('2026-11-06')
     at_sealing=workshop_due('2026-11-25')
-    assert at_renewal==['H25'] and at_sealing==['H25','L08']
+    assert at_renewal==['H25'] and at_sealing==['B31','H25','L08']
     swaps=[] if withdrawn else [('P17',at_renewal[0])]
     if collect:
         swaps.append(tuple(at_sealing[:2]))
@@ -245,11 +259,9 @@ receipts_at_counter=[
     dict(ticket='NP-334',at='2026-11-28',subject='Kit / North Pier youth trust',action='expense correction',
          postings=['NP-319','NP-322','NP-324'],signed_by=['Noel','North Pier'],
          bag='C16',cash=dict(state='posted',badge='762'),
-         memo='C16 cash terms. Value on handover to Gia before the split. Otherwise cashier date. '
-              'Yard file. YD48 for D2 on 19 September. YD53 for D6 on 26 September. '
-              'Keyholder Gia used 761 both days. BH27 signed 22 September subject to prior issue. '
-              'A signed dispatch to the keyholder before the exchange voids the trade on verification. '
-              'Use the waybill date. Standing order stays with its invoice.'),
+         memo='Yard file. YD48 for D2 on 19 September. YD53 for D6 on 26 September. '
+              'Gia held keyholder badge 761 on both days. BH27 signed 22 September. '
+              'Original invoice numbers retained.'),
     dict(ticket='NP-348',at='2026-12-03',subject='Noel / sleeve file',action='counter booking accepted',
          guarantee=dict(state='scheduled',service_date=services['P17'],author='Noel',
                         instruction='Repeat each insurance day',since='2026-10-14'))

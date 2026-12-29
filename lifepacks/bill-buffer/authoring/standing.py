@@ -120,7 +120,7 @@ def messages():
         ('2026-10-05','The winter advance has cleared. I am checking off that quarter only.'),
         ('2026-10-27','The bike rack is back from Harbour Cycles. I put our guarantee on repeat this month. When you do my accounts, you can replace any scheduled direction and claim on my behalf. Always get our match money back first if you can.'),
         ('2026-11-04','Gia has the spare things. We will exchange the rights at Saturday practice as usual.'),
-        ('2026-11-18','The tender register is approved. The family declaration forms go with the August minutes.'),
+        ('2026-11-18','The tender register is approved. Ben stopped by for the spare pump today. I gave him the white envelope I’d signed for. He counted all twelve dollars and took them home.'),
         ('2026-11-28','Please leave the spring originals filed together with any December replacements.'),
         ('2026-11-30','The committee authorised the last spring instalment. The bank posts its own settlement record.'),
         ('2026-12-02','Here is the workshop copy from the boathouse. Both families signed last week. Please keep our receipt in this private thread.'),

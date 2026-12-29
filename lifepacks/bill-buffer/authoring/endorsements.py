@@ -52,6 +52,9 @@ SIGNERS = {
     '2026-09-23': ('strings lead','Lou’s guardian'),
     '2026-10-07': ('Fran Ward','Robin Vale'),
     '2026-10-17': ('Morgan Lee','Lina Fox'),
+    '2026-10-24': 'West family / October wage allotments of AUD 12 each on the four shifts. Cash cover '
+                  'at work. Marina fronted to Tom by Ben. School supper fronted to Tess by Tom. Receipts '
+                  'signed at the shifts. Both still open. Filing private returns with the weekly papers.',
     '2026-10-20': ('Inez Park','Jules Yu'),
     '2026-11-04': ('Morgan Lee','Dale Fox'),
     '2026-11-07': ('Alex Moss','Robin Vale'),
@@ -215,6 +218,14 @@ MARGIN = {
                   'the job printed on the counter ticket comes from the roster. Assign every part to the '
                   'actual earner’s nominated bill once the supervisor signs the time sheet. Staff numbers '
                   'are local to each employer. Changes to a shift need approval on that sheet. Standing terms.',
+    '2025-09-19': 'North Pier / Same pay agreement. We accept a later payroll correction to the worker '
+                  'when the employer signs it. A request or a reprint alone changes nothing.',
+    '2025-09-24': 'Wests / Standing cash cover signed with the shop. If a relative fronts the shift allotment '
+                  'to the earner then the lender’s repair gets those wages instead. The lender personally taking '
+                  'the full cash back returns any surviving payments to the earner’s bill that day. Same items '
+                  'and bags. A signature for carrying a packet is only custody. Our office copy may arrive later.',
+    '2026-03-18': 'Harbour Cycles / February pay packet finally collected by the uncle who put up the money. '
+                  'Restored the worker’s credit today. Left the earlier exchange intact.',
     '2025-09-18': 'Ben / Rain relief at the stall. My name stayed on the counter copy. Tom did the shift '
                   'and the foreman signed it. His gloves bill received both parts. Mine remained open.',
     '2025-09-05': 'North Pier / A booked pickup keeps a place in line. A runner signs for the copy. Only a '
@@ -268,6 +279,9 @@ MARGIN = {
                   'End of the correction. One customer approval and two settlement dates.',
     '2026-09-25': 'Harbour Cycles / Intake HC-25. Rear hub from the borrowed bike. Signed by Ben.',
     '2026-10-06': 'Harbour Cycles / Intake HC-08. Lamp unit damaged on return. Signed by Ben.',
+    '2026-10-24': 'West family / October wage allotments of AUD 12 each on the four shifts. Cash cover '
+                  'at work. Marina fronted to Tom by Ben. School supper fronted to Tess by Tom. Receipts '
+                  'signed at the shifts. Both still open. Filing private returns with the weekly papers.',
     '2026-10-20': 'Harbour Cycles / First family pay envelope with North Pier. Allocation NP-241.',
     '2026-10-22': 'Harbour Cycles / K4 received AUD 28. One consolidated deposit.',
     '2026-10-28': 'Harbour Cycles / Second family pay envelope. Allocation NP-255.',
@@ -436,9 +450,23 @@ FILING = [
      'Both firms accepted our standing pay agreement. All three authorised Ben to redirect their payments to '
      'trailer hire by joint instruction with Noel. Ben remains liable for all three shortfalls.'),
     ('2026-10-13','Bay Hire','Casual staff',
-     'Marina shift. Roster 34. Relief 51. Time sheet signed by supervisor for 51.'),
+     'Marina. Roster 34. Time sheet signed by supervisor for 34.'),
+    ('2026-10-14','Quay Catering','Casual staff',
+     'Ferry lunch. Roster 51. Relief 34. Time sheet signed by supervisor for 34.'),
     ('2026-10-16','Quay Catering','Casual staff',
-     'School supper. Roster 34. Relief 51 requested. Time sheet signed by supervisor for 42.'),
+     'School supper. Roster 34. Time sheet signed by supervisor for 51.'),
+    ('2026-10-17','Bay Hire','Casual staff',
+     'Parade. Roster 51. Time sheet signed by supervisor for 67.'),
+    ('2026-10-24','Quay Catering','Casual staff',
+     'School supper. Time correction to 42. Copied the wrong staff number. Signed by payroll.'),
+    ('2026-10-31','Bay Hire','Casual staff',
+     'Parade. Time correction to 34. Requested by the skipper. Awaiting payroll signature.'),
+    ('2026-11-03','Quay Catering','Collections',
+     'School supper. T. West 51 counted and took AUD 12 in cash from the relief worker. Signed in person.'),
+    ('2026-11-04','Bay Hire','Collections',
+     'Marina. White envelope from 34 for the Wests. AUD 12 sealed. Noel signed for carriage.'),
+    ('2026-11-27','Bay Hire','Collections',
+     'Marina. Repaid in full. Filed the office copy today.'),
     ('2026-10-09','Harbour Cycles','Family account',
      'Ben owes Noel three damage excesses of AUD 24 each. Rack HC-31 under B31, hub HC-25 under H25 '
      'and lamp HC-08 under L08. Trailer rentals use Ben’s separate account. Apply only received bags and '

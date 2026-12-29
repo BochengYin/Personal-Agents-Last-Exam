@@ -15,10 +15,10 @@ week ending,first clinic,last clinic,visits,banked,filings,subjects
 2026-09-26,2026-09-22,2026-09-26,63,302,3,Appointment / Dues / Storage returns
 2026-10-03,2026-09-30,2026-10-03,44,363,1,Countersignature
 2026-10-10,2026-10-06,2026-10-09,27,0,3,Appointment / Family account / Wage nominations
-2026-10-17,2026-10-13,2026-10-17,46,377,6,Appointment / Casual staff / Countersignature / Endorsement
-2026-10-24,2026-10-20,2026-10-24,40,0,6,Appointment / Collections / Countersignature / Premium account / Shift cover
-2026-10-31,2026-10-28,2026-10-31,47,410,6,Collections / Premium account / Security register / Shift cover
-2026-11-07,2026-11-03,2026-11-07,51,0,6,Appointment / Collections / Dues / Security register
+2026-10-17,2026-10-13,2026-10-17,46,377,8,Appointment / Casual staff / Countersignature / Endorsement
+2026-10-24,2026-10-20,2026-10-24,40,0,7,Appointment / Casual staff / Collections / Countersignature / Premium account / Shift cover
+2026-10-31,2026-10-28,2026-10-31,47,410,7,Casual staff / Collections / Premium account / Security register / Shift cover
+2026-11-07,2026-11-03,2026-11-07,51,0,8,Appointment / Collections / Dues / Security register
 2026-11-14,2026-11-10,2026-11-14,54,317,5,Countersignature / Endorsement / Junior account / Sleeve exchange
 2026-11-21,2026-11-18,2026-11-21,44,358,3,Endorsement / Premium account / Sleeve exchange
-2026-11-28,2026-11-24,2026-11-28,35,0,9,December sleeve file / Junior account / Premium account / Schedule of charges / Service register / Sleeve exchange
+2026-11-28,2026-11-24,2026-11-28,35,0,10,Collections / December sleeve file / Junior account / Premium account / Schedule of charges / Service register / Sleeve exchange
