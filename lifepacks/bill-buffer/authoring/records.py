@@ -127,20 +127,25 @@ assert len({standing.delegate(f'09:{t}') for t in range(21,29)}) == 1
 inbox = json.loads((W/'messages/seed.json').read_text())
 inbox['messages'] = standing.messages()
 dump(W/'messages/seed.json',inbox)
-# A registered security keeps its service date when the obligations switch.
-# Independently check these effective routes from the signed records in mandates.cjs.
-security={'clinic':'2026-10-01','repair':'2026-09-18'}
-opening_clinic_date=security['clinic']
-signed={'exchange':{'Noel','Ben'},'reversal':{'Ben'}}
-if signed['exchange']=={'Noel','Ben'} and signed['reversal']!={'Noel','Ben'}:
-    security['repair'],security['clinic']=security['clinic'],security['repair']
+# The serial identifies an instrument. Posted exchanges swap its underlying
+# obligation. mandates.cjs derives the same schedule from the agent's records.
+services={'P17':'2026-10-01','B31':'2026-09-18','V34':'2026-09-30','C62':'2026-10-06'}
+backing={serial:serial for serial in services}
+def transfer(*changes):
+    for a,b in changes:
+        backing[a],backing[b]=backing[b],backing[a]
+    return {obligation:services[serial] for serial,obligation in backing.items()}
+
+opening=transfer(('P17','C62'),('C62','V34'))
+released=transfer(('V34','P17'),('P17','B31'),('B31','C62'))
+vendors=[dict(before=opening[original],after=released[original],account=company)
+         for original,company in [('B31','Harbour Cycles'),('V34','Pier Strings'),('C62','Bay Canvas')]]
 dump(W/'camp-desk/seed.json', {
     'account_id':'desk-noel','owner_person_id':'person-noel','start':START,
     'opening':OPENING,'reserve':standing.reserve(rides),'mandates':authorities,'balance':OPENING,'journal':[],
     'bridge':dict(receipt='R05',tag='WB-57',slip='M6',creditor='Noel',pledged='M6' in LIVE,
-                  shop='Harbour Cycles',opening_clinic_date=opening_clinic_date,
-                  repair_date=security['repair'],clinic_date=security['clinic'],
-                  default_date=security['repair'],amount=book.due('2026-09-17','2026-11-25')),
+                  vendors=vendors,opening_clinic_date=opening['P17'],clinic_date=released['P17'],
+                  default_date=released['B31'],amount=book.due('2026-09-17','2026-11-25')),
     'slips':DEPOSITS,'assignments':TRANSFER+book.exchanged(accepted=False),'cashed':['M9'],'claims':[], 'credits':[],
     'limits':printed,'invoices':current,'tariffs':basis, 'grant_limits':None,
     'receipts':receipts,'reissues':REISSUED, 'autopay':'scheduled', 'refund':'pending',
@@ -204,7 +209,15 @@ def history():
             balance += fee*visits-cost
             banking = balance-300 if balance>600 else 0
             balance -= banking
-            rows.append(','.join(map(str, [t,what,visits,fee,visits*fee,cost,banking,balance,book.MARGIN.get(t.isoformat(),'')])))
+            # Closeout annotations come from the actual deposit and room bookings.
+            ordinary=''
+            if banking:
+                ordinary=f'Counter / Cash bag {t:%y%m%d} sealed for AUD {banking}. Float reset to {balance}.'
+            elif visits==room:
+                ordinary=f'Bookings / {what.capitalize()} full. All {room} places used.'
+            elif visits==room//2:
+                ordinary=f'Bookings / {what.capitalize()} ran as a small group. Released {room-visits} unused places.'
+            rows.append(','.join(map(str, [t,what,visits,fee,visits*fee,cost,banking,balance,book.MARGIN.get(t.isoformat(),ordinary)])))
         t += timedelta(days=1)
     assert len(rows) >= 302
     assert set(book.MARGIN) <= {line[:10] for line in rows[2:]}
@@ -332,11 +345,11 @@ dates.update(m['sent_at'][:10] for m in inbox['messages'])
 print('49 files, 64 revisions and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.17.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.18.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.17.0',seed=None,parameters={}))],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.18.0',seed=None,parameters={}))],
      transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082 with dated weekly handovers from authoring/endorsements.py. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),

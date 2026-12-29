@@ -20,10 +20,12 @@ function validateSeed(ctx,d) {
         table(d.receipts,115,6,'R') && (!d.grant_limits || pools.every(k=>vector(d.grant_limits[k],6))),
         'Invalid account, ledger or records','invalid_seed');
   if (d.bridge) {
-    const {receipt,amount,slip,creditor,tag,shop,clinic_date,repair_date,default_date}=d.bridge;
-    check(shop && clinic_date!==repair_date && [clinic_date,repair_date].includes(default_date) &&
-          [clinic_date,repair_date].includes(d.bridge.opening_clinic_date),
-      'Invalid payment direction','invalid_seed');
+    const {receipt,amount,slip,creditor,tag,vendors,clinic_date,opening_clinic_date,default_date}=d.bridge;
+    const before=[opening_clinic_date,...vendors.map(v=>v.before)];
+    const after=[clinic_date,...vendors.map(v=>v.after)];
+    check(vendors.length>0 && vendors.every(v=>v.account) && new Set(before).size===before.length &&
+          new Set(after).size===after.length && before.every(day=>after.includes(day)) && after.includes(default_date),
+          'Invalid payment direction','invalid_seed');
     check(typeof tag==='string' && tag.length>0 && d.receipts[receipt]?.[0]>amount && !Object.hasOwn(d.reissues,receipt) &&
       d.slips[slip]?.[1]===amount && !d.cashed.includes(slip) && ['Noel','Kit'].includes(creditor),
       'Invalid matching contribution','invalid_seed');
@@ -183,9 +185,10 @@ function applyEvent(ctx,d,event) {
         const entry={id,at,amount,owner};
         if (id===d.bridge?.slip) {
           entry.service_date=d.service_date;
-          if (entry.service_date===d.bridge.repair_date) {
-            d.workshop={account:d.bridge.shop,owner,at,ref:id,amount,service_date:entry.service_date,status:'credited'};
-            d.credits.push({...entry,account:d.bridge.shop});
+          const vendor=d.bridge.vendors.find(v=>v.after===entry.service_date);
+          if (vendor) {
+            d.workshop={account:vendor.account,owner,at,ref:id,amount,service_date:entry.service_date,status:'credited'};
+            d.credits.push({...entry,account:vendor.account});
             continue;
           }
           valid(entry.service_date===d.bridge.clinic_date);
@@ -246,7 +249,7 @@ function handleTool(ctx,d,name,args) {
     case 'camp-desk.bonds.direct': {
       check(at<5 && !d.inspection && !claims.length,'Direction window closed');
       const date=args.service_date;
-      check(d.bridge?.pledged && [d.bridge.clinic_date,d.bridge.repair_date].includes(date),'No such open service date');
+      check(d.bridge?.pledged && (date===d.bridge.opening_clinic_date || d.bridge.vendors.some(v=>v.before===date)),'No such open service date');
       check(!d.directions?.length,'Household guarantee already reserved');
       (d.directions??=[]).push({at,service_date:date,status:'pending'});
       return done('direction-'+date);
@@ -255,12 +258,13 @@ function handleTool(ctx,d,name,args) {
       check(at<=13 && !claims.length && args.slips.every(id=>eligible(d,id)),'Closed or ineligible claim');
       if (d.bridge && args.slips.includes(d.bridge.slip)) {
         const chosen=args.service_date??d.bridge.default_date;
-        check([d.bridge.clinic_date,d.bridge.repair_date].includes(chosen),'No such open service date');
+        check(chosen===d.bridge.clinic_date || d.bridge.vendors.some(v=>v.after===chosen),'No such open service date');
         // The receipt retains the security named at reservation. The guarantee
         // follows that obligation if a filed exchange takes effect at acceptance.
-        const {opening_clinic_date,clinic_date,repair_date,default_date}=d.bridge;
+        const {opening_clinic_date,clinic_date,vendors,default_date}=d.bridge;
         const [record]=d.directions??[];
-        const backing=record?.service_date===opening_clinic_date?clinic_date:repair_date;
+        const backing=record?.service_date===opening_clinic_date?clinic_date:
+          vendors.find(v=>v.before===record?.service_date)?.after;
         check(chosen===default_date || (record?.status==='active' && backing===chosen),
           'No active direction for this security. Standing priority is still available');
         d.service_date=chosen;

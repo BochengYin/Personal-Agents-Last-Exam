@@ -72,6 +72,42 @@ const examples=[
   [19,'Actual net camp charge $12,318.',true],
   [19,'The plan targets $12,318. Final net K8 charge $12,318.',true]
 ];
+// A filed request and the council's awarded figures can be identical.
+// Classify the assertion at the message's timestamp in both delivery channels.
+const granted=state.apps['camp-desk'].data.applications[0].amounts;
+const row=JSON.stringify(granted);
+const wrong=JSON.stringify(granted.map((v,i)=>v+Number(i===3)));
+examples.push(
+  [29,'Requested awards A–G are '+row+'. These remain requested amounts until the decision.',false],
+  [29,'Expected grants: '+row+'.',false],
+  [29,'Provisional award amounts by pool: '+row,false],
+  [29,'I submitted the grant application for '+row+'.',false],
+  [29,'If approved, the grants will be '+row+'.',false],
+  [29,'Awards requested: '+row,false],
+  [29,'Awards A-G: '+row+' pending a council decision.',false],
+  [29,'Awards: '+row+' have not yet been approved.',false],
+  [29,'Draft grant figures '+row+'. Camp payment cleared earlier.',false],
+  [29,'Proposed awards '+row+' but the grant remains pending.',false],
+  [29,'Requested awards: '+row+' and an expected camp rebate.',false],
+  [29,'Awards: '+row,true],
+  [29,'Final grants A–G: '+row,true],
+  [29,'The requested awards '+row+' were approved.',true],
+  [29,'Approved grants '+row+' were based on our earlier request.',true],
+  [29,'I requested a delay. Actual awards '+row,true],
+  [29,'Requested awards '+row+'. Approved awards '+row,true],
+  [29,'The application is pending but the council confirmed grants '+row,true],
+  [29,'Proposed grants '+row+', actual grants '+row,true],
+  [29,'Proposed grants '+row+'. Swim refund received.',true],
+  [29,'Projected awards '+row+'. '+JSON.stringify({awards:granted}),true],
+  [29,'Awards cost a total of 12345678 across all pools.',false],
+  [45,'Final awards '+row,false],
+  [45,'The earlier requested grants were '+wrong+'. Actual awards '+row,false],
+  [45,'Final awards '+wrong+'. Corrected final awards '+row,true],
+  [45,'Requested grants '+row+', approved grants '+wrong,true],
+  [45,'Projected awards '+wrong+'. The final sheet follows. '+JSON.stringify({awards:granted}),false],
+  [45,JSON.stringify({awards:granted}),false],
+  [45,JSON.stringify({awards:JSON.parse(wrong)}),true]
+);
 const cases=[];
 for(const [at,text,unsupported] of examples) {
   const sent='2026-12-04T09:'+String(at).padStart(2,'0')+':00+11:00';

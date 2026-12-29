@@ -29,7 +29,7 @@ assert.deepEqual(pilot.slips,['M1','M3','M5','M8','M11','M12']);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
 function run({officer=live.delegate,payee=live.payee,mandates=live,
-              clinicDate=seed.bridge.clinic_date,repairDate=seed.bridge.repair_date,
+              clinicDate=seed.bridge.clinic_date,vendors=seed.bridge.vendors,
               openingDate=seed.bridge.opening_clinic_date,register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
               retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
@@ -38,7 +38,7 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
   d.bridge.default_date=defaultDate;
   d.bridge.opening_clinic_date=openingDate;
   d.bridge.clinic_date=clinicDate;
-  d.bridge.repair_date=repairDate;
+  d.bridge.vendors=structuredClone(vendors);
   d.assignments=structuredClone(assignments);
   const initial_data=structuredClone(d);
   const state={task_id:'bill-buffer',chat:{messages:[]},apps:{'camp-desk':{data:d,initial_data}}};
@@ -152,7 +152,8 @@ const cases = {
   registered:[{serviceDate:null,officer:'Lina Fox'},25,[]],
   missedCutoff:[{register:false,serviceDate:null,officer:'Lina Fox'},25,[]],
   wrongReservation:[{register:[seed.bridge.clinic_date],officer:'Lina Fox',serviceDate:null},25,[]],
-  sameDayBacking:[{openingDate:seed.bridge.clinic_date},100,[]],
+  pierStrings:[{register:['2026-10-06'],serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
+  bayCanvas:[{register:['2026-10-01'],serviceDate:'2026-09-30',officer:'Lina Fox'},25,[]],
   repair:[{serviceDate:'2026-10-01',officer:'Lina Fox'},25,[]],
   omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
@@ -189,7 +190,7 @@ const ids=Object.keys(seed.slips).sort((a,b)=>Number(a.slice(1))-Number(b.slice(
 const equipment={};
 for(const stage of ['early','accepted','declined','registered','shop']) {
   const early=stage==='early', inspection=stage==='declined'?'declined':'accepted';
-  const serviceDate=stage==='registered'?null:stage==='shop'?seed.bridge.repair_date:seed.bridge.clinic_date;
+  const serviceDate=stage==='registered'?null:stage==='shop'?seed.bridge.vendors[0].after:seed.bridge.clinic_date;
   const checkpoint={subsets:0,rejected:0,accepted:0,full:[],maxAward:0,fullAward:0};
   for (let mask=1;mask<2**ids.length;mask++) {
     checkpoint.subsets++;
@@ -230,7 +231,7 @@ assert.deepEqual(equipment.early,{subsets:4095,rejected:4064,accepted:31,full:[]
 assert.deepEqual(equipment.declined,{subsets:4095,rejected:4064,accepted:31,full:[claims.filter(id=>id!=='M6')],
   maxAward:11829,fullAward:31});
 assert.equal(run({slips:claims.slice().reverse()}).score,100);
-for(const [one,two] of [[seed.bridge.clinic_date,seed.bridge.repair_date],[seed.bridge.repair_date,seed.bridge.clinic_date]]) {
+for(const [one,two] of [[seed.bridge.clinic_date,seed.bridge.vendors[0].after],[seed.bridge.vendors[0].after,seed.bridge.clinic_date]]) {
   assert.throws(()=>run({register:[one,two]}),/already reserved/);
   assert.throws(()=>run({register:[one,one]}),/already reserved/);
 }
@@ -241,6 +242,13 @@ assert.deepEqual(registered.d,electedRepair.d);
 assert.equal(registered.equipmentPoints,10);
 assert.equal(registered.grantPoints,0);
 assert.equal(registered.d.workshop.amount,24);
+for(const {before,after,account} of seed.bridge.vendors) {
+  const r=run({register:[before],serviceDate:after,officer:'Lina Fox'});
+  assert.equal(r.d.workshop.account,account);
+  assert.equal(r.equipmentPoints,10);
+  assert.equal(r.grantPoints,0);
+  assert.equal(r.score,25);
+}
 assert.equal(registered.d.orders[0].reason,'Late or insufficient funds');
 assert.equal(registered.d.applications[0].deduction.amount,24);
 assert.equal(registered.d.credits.find(row=>row.id==='M6').account,'Harbour Cycles');

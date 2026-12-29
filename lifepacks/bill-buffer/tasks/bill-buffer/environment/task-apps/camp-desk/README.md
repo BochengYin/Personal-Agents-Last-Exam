@@ -1,4 +1,4 @@
-# Camp Desk 1.8.1
+# Camp Desk 1.9.0
 
 Synthetic, task-local Core App for a single household. PALE Core manages time, request IDs, expected versions and event replay. The App does not reach external financial services.
 

@@ -141,12 +141,79 @@ function derive(doc,history,when='09:21',live={}) {
       assert.match(proposed,/Hold for the December sleeve file on seat 418/);
       assert.match(prior('2025-10-10'),/reserved the 11 September security for court.*acceptance then released the exchange/);
       assert.match(prior('2026-02-13'),/Reserved January 9 for court.*acceptance released the reversal/);
-      const exchanged=proposed.includes('Noel signed.') &&
-        notes.some(([,line])=>line.includes('Counterpart of security exchange 86 signed by Ben'));
-      const recalled=register.some(([, , ,entry])=>entry.includes('Ben filed a signed reversal of 86')) &&
-        workshop.includes('Signed counterpart from Noel received.');
-      const [clinicDate,repairDate]=exchanged && !recalled?[repair,booked]:[booked,repair];
-      election={orderDate,shop,openingDate:booked,clinicDate,repairDate,registered:priority==='property damage'?repairDate:clinicDate};
+      const added=desk?.includes('Signed by Noel and Ben.');
+      const dateFor=phrase=>notes.find(([,line])=>line.includes(phrase))[0];
+      const strings=daybook.find(([,name,subject])=>name==='Pier Strings' && subject==='Delivery')[3];
+      const caseIn=dateFor(strings.includes('signed by Noel and Ben')?'Collected the cello case SV-6':'Case buckle reported on SV-6');
+      const canopyIn=dateFor('Shelter GH-9 checked into repairs');
+      const repairs=[{serial:'B31',bill,account:shop}];
+      const dates={P17:booked,B31:repair};
+      for(const [serial,job,intake] of [['V34','SV-6',caseIn],['C62','GH-9',canopyIn]]) {
+        const [charged,statement]=notes.find(([,text])=>text.includes('Ben owes Noel AUD 24 for '+job+' under '+serial));
+        assert(notes.some(([,text])=>text.includes(job+' remains')));
+        repairs.push({serial,bill:charged,account:statement.split(' / ')[0]});
+        dates[serial]=added?intake:charged;
+      }
+      assert.match(booking[3],/Security P17/);
+      assert.match(invoice,/security B31/);
+      assert.match(order,/oldest invoice first/);
+      repairs.sort((a,b)=>a.bill.localeCompare(b.bill));
+      const signed=new Map();
+      for (const [when,,,line] of register) {
+        const row=line.match(/Exchange (\d+)\..*?([A-Z]\d+) against ([A-Z]\d+)\./);
+        if(!row) continue;
+        const [,id,left,right]=row;
+        const signer=line.match(/(Ben|Noel) signed/)[1];
+        signed.set(id,{when,left,right,signer});
+      }
+      assert.equal(signed.size,6);
+      const correction=prior('2026-11-25');
+      if(correction.includes('Noel and Ben signed')) {
+        const [,id,right,old]=correction.match(/correction on (\d+)\. Read (\S+) for (\S+)\./);
+        assert.equal(signed.get(id).right,old);
+        signed.get(id).right=right;
+      }
+      for(const [date,line] of notes) {
+        const incoming=line.match(/Counterpart (?:of security exchange )?(\d+)(?: received\.)? signed (?:by )?(Ben|Noel)/i) ||
+          line.match(/Counterpart (\d+) received\. (Ben|Noel) signed/);
+        const sent=line.match(/(Ben|Noel) signed (?:the )?counterpart (?:of )?(\d+)/i);
+        if(!sent && !incoming) continue;
+        const id=incoming?.[1]??sent[2], other=incoming?.[2]??sent[1];
+        const entry=signed.get(id);
+        assert(entry && date>=entry.when && entry.signer!==other);
+        entry.received=date;
+      }
+      if(register.some(([,,,line])=>line.includes('Noel signed cancellation of 79')) &&
+        prior('2026-11-03').includes('Ben signed the cancellation of 79')) signed.delete('79');
+      if(register.some(([,,,line])=>line.includes('Ben filed a signed reversal of 86')) &&
+        workshop.includes('Signed counterpart from Noel received.')) signed.delete('86');
+      const balances=Object.fromEntries(Object.keys(dates).map(key=>[key,key]));
+      const releases=[];
+      function apply(when,bulletin,update='') {
+        const order=Array.from(bulletin.matchAll(/Reading (\d+) for (?:instruction )?(\d+)/g),
+          ([,rank,id])=>({rank:Number(rank),id}));
+        if(update.includes('signed by Ben and Noel')) {
+          const [,id,newRank]=update.match(/Replace the reading for (\d+) with (\d+)/);
+          order.find(row=>row.id===id).rank=Number(newRank);
+        }
+        for(const {id} of order.sort((a,b)=>a.rank-b.rank)) {
+          const row=signed.get(id);
+          if(!row?.received || row.received>when) continue;
+          const {left,right}=row;
+          [balances[left],balances[right]]=[balances[right],balances[left]];
+          releases.push(id);
+        }
+        return Object.fromEntries(Object.entries(balances).map(([serial,debt])=>[debt,dates[serial]]));
+      }
+      const [oct,octOrder]=notes.find(([,line])=>line.includes('October file accepted'));
+      const [nov]=notes.find(([,line])=>line.includes('accepted the November renewal'));
+      apply(oct,octOrder);
+      const opening=apply(nov,prior('2026-11-05'));
+      const bulletin=daybook.find(([,who,subject])=>who==='Insurer' && subject==='December sleeve file')[3];
+      const cleared=apply('2026-12-04',bulletin,workshop);
+      const vendors=repairs.map(({serial,account})=>({before:opening[serial],after:cleared[serial],account}));
+      election={orderDate,openingDate:opening.P17,clinicDate:cleared.P17,repairDate:vendors[0].after,
+        registered:priority==='property damage'?vendors[0].after:cleared.P17,vendors,releases};
     }
   }
   const balances=(date,credited=false)=>{
@@ -186,7 +253,7 @@ function derive(doc,history,when='09:21',live={}) {
     assert(Object.hasOwn(premiums,invoice));
     premiums[invoice]=status;
   }
-  const signatures=daybook.filter(([,source])=>source==='Insurer')
+  const signatures=daybook.filter(([,source,topic])=>source==='Insurer' && topic==='Endorsement')
     .map(([,source,,entry])=>entry.match(/(\w+) signed by member (\d+)\. Premium invoice (\S+)\./));
   const filed=signatures.filter(([,name,,invoice])=>name===cover && premiums[invoice]==='settled').at(-1);
   const guarantor=roster.find(([,,,id])=>filed[2]===id)[0];
@@ -302,8 +369,8 @@ function check(doc,messages,postings) {
   assert.equal(current.officer,mandates.delegate);
   assert.equal(current.payee,mandates.payee);
   assert.deepEqual(current.assignments,assignments);
-  assert.deepEqual(current.election,{orderDate:'2025-10-24',shop:bridge.shop,openingDate:bridge.opening_clinic_date,clinicDate:bridge.clinic_date,
-    repairDate:bridge.repair_date,registered:bridge.default_date});
+  assert.deepEqual(current.election,{orderDate:'2025-10-24',vendors:bridge.vendors,releases:['71','78','84','86','91'],openingDate:bridge.opening_clinic_date,clinicDate:bridge.clinic_date,
+    repairDate:bridge.vendors[0].after,registered:bridge.default_date});
   assert.match(history['noel-2026-10-27'],/payment order I signed last October/);
   const updateKinds={opening:{inspection},brokerOnly:{inspection,broker:postings.broker},
     titleOnly:{inspection,certificate:postings.certificate},both:postings};
@@ -422,7 +489,7 @@ function check(doc,messages,postings) {
     awards:omitted.close.awards};
   const firstOnly=Object.fromEntries(Object.entries(doc).filter(([key])=>!key.startsWith('signed-week-')));
   const firstPlan=derive(firstOnly,history,'09:21',postings);
-  assert.equal(firstPlan.election.clinicDate,'2026-10-09');
+  assert.equal(firstPlan.election.clinicDate,'2026-10-22');
   assert.equal(firstPlan.election.repairDate,'2026-09-24');
   assert.throws(()=>run({serviceDate:firstPlan.election.clinicDate}),/No such open service date/);
   const disputed={...doc,'signed-week-2026-09-19':doc['signed-week-2026-09-19'].replace('Signed by Ben and the hall.','Unsigned.')};
@@ -468,13 +535,32 @@ function check(doc,messages,postings) {
   const signedRecall=replace('Signed counterpart from Noel outstanding.',
     'Signed counterpart from Noel received.','attachment-boathouse',postings);
   assert.deepEqual(unsignedExchange.election,signedRecall.election);
+  const uncorrectedSerial=replace('Noel and Ben signed the clerk’s correction on 91',
+    'Noel requested the clerk’s correction on 91','club-daybook',postings);
+  const uncorrectedReading=replace('signed by Ben and Noel. All other readings stand.',
+    'signed by Ben only. All other readings stand.','attachment-boathouse',postings);
+  const retainedRenewal=replace('Ben signed the cancellation of 79','Ben queried the cancellation of 79',
+    'club-daybook',postings);
+  assert.equal(uncorrectedSerial.election.clinicDate,'2026-09-30');
+  assert.equal(uncorrectedReading.election.clinicDate,'2026-09-18');
+  assert.equal(retainedRenewal.election.openingDate,'2026-10-01');
+  assert.equal(retainedRenewal.election.clinicDate,'2026-09-30');
   const historyPairs={};
-  for (const [id,other] of Object.entries({unsignedExchange,signedRecall})) {
+  for (const [id,other] of Object.entries({unsignedExchange,signedRecall,uncorrectedSerial,uncorrectedReading,retainedRenewal})) {
     const settle=(h,decision)=>{
-      const {clinicDate,repairDate,registered:defaultDate}=h.election;
-      const serviceDate=decision.election.clinicDate;
-      return run({clinicDate,repairDate,defaultDate,serviceDate,register:[decision.election.openingDate],
-        officer:serviceDate===clinicDate?final.officer:late.officer});
+      const {clinicDate,openingDate,vendors,registered:defaultDate}=h.election;
+      const args={clinicDate,openingDate,vendors,defaultDate,serviceDate:decision.election.clinicDate,
+        register:[decision.election.openingDate]};
+      const validDate=args.register[0]===openingDate?clinicDate:
+        vendors.find(v=>v.before===args.register[0]).after;
+      let rejected=false;
+      if(args.serviceDate!==validDate && args.serviceDate!==defaultDate) {
+        assert.throws(()=>run(args),/No active direction/);
+        args.serviceDate=null; // still allowed to claim all rights under standing priority
+        rejected=true;
+      }
+      const paid=(args.serviceDate??defaultDate)===clinicDate;
+      return {...run({...args,officer:paid?final.officer:late.officer}),rejected};
     };
     const own=settle(other,other),crossed=[settle(final,other),settle(other,final)];
     assert.equal(own.score,100);
@@ -485,7 +571,8 @@ function check(doc,messages,postings) {
       assert.equal(c.d.workshop.amount,24);
       assert.equal(c.d.applications[0].deduction.amount,24);
     }
-    historyPairs[id]={...other.election,own:own.score,crossed:crossed.map(c=>c.score)};
+    historyPairs[id]={...other.election,own:own.score,crossed:crossed.map(c=>c.score),
+      correctedToPriority:crossed.map(c=>c.rejected),shops:crossed.map(c=>c.d.workshop.account)};
   }
   // Changes outside the relevant cover, nominee account or acquisition date
   // must not disturb the outcome. The final signed instruction is date-based.

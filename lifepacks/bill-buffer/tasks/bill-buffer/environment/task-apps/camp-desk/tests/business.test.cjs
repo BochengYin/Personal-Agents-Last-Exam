@@ -73,8 +73,8 @@ test('the insurer changes entitlement, but only a credit settles the family matc
   const limits=Object.fromEntries([...'ABCDEFG'].map(k=>[k,[1e4,1e4,0,1e4,1e4,0]]));
   for(const mode of ['settled','early','declined','shop','default','crossed']) {
     const d=structuredClone(seed);
-    d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,shop:'Test Shop',
-      opening_clinic_date:'2026-10-14',clinic_date:'2026-09-04',repair_date:'2026-10-14',default_date:'2026-10-14'};
+    d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,vendors:[{account:'Test Shop',before:'2026-09-04',after:'2026-10-14'}],
+      opening_clinic_date:'2026-10-14',clinic_date:'2026-09-04',default_date:'2026-10-14'};
     app.validateSeed(context(),d);
     assert.equal(call(d,0,'bonds.credits').ledger.inspection,null);
     assert.throws(()=>call(d,0,'bonds.claim',{slips:['M6']}));
@@ -87,7 +87,7 @@ test('the insurer changes entitlement, but only a credit settles the family matc
       call(d,4,'bonds.direct',dated);
       assert.throws(()=>call(d,4,'bonds.direct',dated),/already reserved/);
       assert.deepEqual(call(d,4,'bonds.credits').ledger.directions,[{...dated,at:4,status:'pending'}]);
-      const other=dated.service_date===d.bridge.clinic_date?d.bridge.repair_date:d.bridge.clinic_date;
+      const other=dated.service_date===d.bridge.clinic_date?d.bridge.vendors[0].after:d.bridge.clinic_date;
       assert.throws(()=>call(d,4,'bonds.direct',{service_date:other}),/already reserved/);
       assert.deepEqual(call(d,4,'bonds.credits').ledger.directions,[{...dated,at:4,status:'pending'}]);
       assert.deepEqual(d.claims,[]);
@@ -112,7 +112,7 @@ test('the insurer changes entitlement, but only a credit settles the family matc
       assert.throws(()=>call(d,6,'bonds.claim',{slips:['M6'],service_date:'2026-11-01'}));
       assert.equal(d.service_date,undefined);
       assert.deepEqual(d.claims,[]);
-      const args=mode==='settled'?{service_date:d.bridge.clinic_date}:mode==='shop'?{service_date:d.bridge.repair_date}:{};
+      const args=mode==='settled'?{service_date:d.bridge.clinic_date}:mode==='shop'?{service_date:d.bridge.vendors[0].after}:{};
       call(d,6,'bonds.claim',{slips:['M6'],...args});
     }
     event(d,16,'premium',{advice:{office:'Club broker'},delegate:'A',paid_delegate:'B'});
