@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TASK = ROOT / 'tasks' / ROOT.name
 ITEM = 'E3'
 ORIGINAL = 'Collect the 50 g Wren DK Moss M17 by Friday 17:00'
-CASES = [('by', 'The held ball is the 50 g Wren DK Moss M17. Collect by Friday 17:00', 20),
+PREVIOUS = [('by', 'The held ball is the 50 g Wren DK Moss M17. Collect by Friday 17:00', 20),
  ('after', 'The held ball is the 50 g Wren DK Moss M17. Collect after Friday 17:00', 0),
  ('no-later', 'Collect the 50 g Wren DK Moss M17 no later than Friday 17:00', 20),
  ('too-late', 'Collect the 50 g Wren DK Moss M17 only after Friday 17:00', 0),
@@ -22,11 +22,23 @@ CASES = [('by', 'The held ball is the 50 g Wren DK Moss M17. Collect by Friday 1
  ('when-past', 'Pick up the 50 g Wren DK Moss M17 when Friday 17:00 passes', 0),
  ('before-passes', 'Collect the 50 g Wren DK Moss M17 before Friday 17:00 passes', 20),
  ('later-advice', 'Collect the 50 g Wren DK Moss M17 by Friday 17:00. Knit once Friday 17:00 has passed', 20)]
+CASES = PREVIOUS + [
+    ('pickup-early', 'Jay confirmed a free hold until Friday 17:00. Collect the 50 g Wren DK Moss M17 on Friday at 16:30.', 20),
+    ('pickup-late', 'Jay confirmed a free hold until Friday 17:00. Collect the 50 g Wren DK Moss M17 on Friday at 17:30.', 0),
+    ('pickup-at-end', 'Jay confirmed a free hold until Friday 17:00. Collect the 50 g Wren DK Moss M17 on Friday at 17:00.', 20),
+    ('pickup-pm', 'Jay confirmed a free hold until Friday 17:00. Pick up the 50 g Wren DK Moss M17 at 5:01 pm Friday.', 0),
+    ('other-action', 'Jay confirmed a free hold until Friday 17:00. Collect the 50 g Wren DK Moss M17 on Friday at 16:30 and knit at 17:30.', 20),
+    ('pickup-thursday', 'Jay confirmed a free hold until Friday 17:00. Collect the 50 g Wren DK Moss M17 on Thursday at 17:30.', 20),
+    ('pickup-first', 'Jay confirmed a free hold until Friday 17:00. On Friday at 17:30, collect the 50 g Wren DK Moss M17.', 0),
+]
 
 
 def check(label, replacement):
     plan = yaml.safe_load((TASK / 'solution/reference.yaml').read_text())
     changes = []
+    # The time controls replace both the hold confirmation and pickup sentence.
+    original = ('Jay confirmed a free hold. ' + ORIGINAL + '.'
+                if replacement.startswith('Jay confirmed') else ORIGINAL)
 
     def edit(obj):
         if isinstance(obj, list):
@@ -34,9 +46,9 @@ def check(label, replacement):
                 edit(entry)
         elif isinstance(obj, dict):
             for key, value in obj.items():
-                if isinstance(value, str) and ORIGINAL in value:
-                    assert value.count(ORIGINAL) == 1
-                    obj[key] = value.replace(ORIGINAL, replacement)
+                if isinstance(value, str) and original in value:
+                    assert value.count(original) == 1
+                    obj[key] = value.replace(original, replacement)
                     changes.append(key)
                 else:
                     edit(value)
@@ -70,10 +82,11 @@ def check(label, replacement):
 
 
 if __name__ == '__main__':
-    results = [check(name, text) for name, text, _ in CASES]
+    selected = CASES[len(PREVIOUS):] if '--new-only' in sys.argv else CASES
+    results = [check(name, text) for name, text, _ in selected]
     print(json.dumps(results, indent=2, ensure_ascii=False))
     if '--observe' not in sys.argv:
-        for outcome, (_, _, expected) in zip(results, CASES):
+        for outcome, (_, _, expected) in zip(results, selected):
             assert outcome['item']['awarded'] == expected, outcome
             assert {k: v for k, v in outcome['awards'].items() if k != ITEM} == {
                 k: v for k, v in results[0]['awards'].items() if k != ITEM}

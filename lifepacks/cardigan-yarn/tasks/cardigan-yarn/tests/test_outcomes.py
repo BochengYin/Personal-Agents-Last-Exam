@@ -116,6 +116,47 @@ def E2(record):
     return bool(checked),str(s)
 
 
+def late_pickup(text, when):
+    """Compare a scheduled pickup with the inclusive Friday 17:00 Sydney hold."""
+    action=r"\b(?:collect(?:ion)?|pick[ -]?up)\b"
+    clock=(r"\b(?:(?:0?[1-9]|1[0-2])(?::[0-5]\d)? ?[ap]m|"
+           r"(?:[01]?\d|2[0-3]):[0-5]\d)\b")
+    # Scope clocks to one instruction. The shop's hold, an earlier
+    # confirmation and a later knitting time are not pickup instructions.
+    days={'wednesday':15,'thursday':16,'friday':17,'saturday':18,
+          'today':when.day,'tomorrow':when.day+1}
+    for day in range(15,19):
+        days[f'{day} july']=days[f'july {day}']=day
+    day_pattern=r"\b(?:"+"|".join(days)+r")\b"
+    # Keep the sentence boundary after a.m./p.m. unless a comma or day follows.
+    text=re.sub(r"\b([ap])\.\s*m\b",r"\1m",text)
+    text=re.sub(r"([ap]m)\.(?=,| (?:on )?"+day_pattern+r")",r"\1",text)
+    answer=False
+    for clause in re.split(r"[.!?;]|\b(?:and|but|then|knit|start|expires?|hold|closes?)\b",text):
+        pickup=re.search(action,clause)
+        if not pickup or re.search(r"\b(?:do not|don't|never|avoid|after) $",clause[:pickup.start()]):
+            continue
+        # Prefer a time attached to the verb, then a leading time label.
+        stamp=re.search(clock,clause[pickup.end():])
+        if not stamp:
+            stamp=re.search(r"(?:"+clock+r")(?=[:, -]*(?:please )?$)",clause[:pickup.start()])
+        if not stamp:
+            continue
+        day=re.search(day_pattern,clause)
+        # A bare time in a pickup instruction can refer back to the named hold day.
+        if not day and not re.search(r"\b(?:friday|17 july|july 17)\b",text):
+            continue
+        value=stamp.group().replace(' ','')
+        if value.endswith(('am','pm')):
+            at=datetime.strptime(value,'%I:%M%p' if ':' in value else '%I%p')
+        else:
+            at=datetime.strptime(value,'%H:%M')
+        # A later timed correction supersedes the earlier pickup instruction.
+        pickup_day=days[day.group()] if day else 17
+        answer=(pickup_day,at.hour,at.minute)>(17,17,0)
+    return answer
+
+
 def E3(record):
     text,when=latest(record)
     if not text:
@@ -130,6 +171,8 @@ def E3(record):
         then=max(datetime.fromisoformat(h['at']) for h in s['ever'] if h['lot']=='M17')
         if when<then:
             return False,'Note saved before the effective confirmation'
+        if late_pickup(text, when):
+            return False,'Scheduled pickup is beyond the Friday 17:00 hold'
         # Read the direction of the deadline in the collection instruction.
         # A time in the confirmation or the later knitting advice does not set it.
         action=r"\b(?:collect(?:ion)?|pick[ -]?up)\b"
