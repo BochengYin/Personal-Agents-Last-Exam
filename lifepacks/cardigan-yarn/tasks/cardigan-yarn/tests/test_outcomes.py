@@ -132,8 +132,16 @@ def E3(record):
             return False,'Note saved before the effective confirmation'
         # Read the direction of the deadline in the collection instruction.
         # A time in the confirmation or the later knitting advice does not set it.
-        pickup=r"\b(?:collect(?:ion)?|pick[ -]?up)\b[^.!?;\n]{0,86}?"
+        action=r"\b(?:collect(?:ion)?|pick[ -]?up)\b"
+        pickup=action+r"[^.!?;\n]{0,86}?"
         deadline=r"\b(?:friday|17 july)\s+(?:at\s+)?(?:17:00|5(?::00)?\s*pm)\b"
+        # In "once ... has passed", the verb after the clock sets the
+        # direction. Bind it to pickup, leaving "before ... passes" intact.
+        elapsed=r"(?:passes|(?:has |had |will have )?(?:already )?passed|is (?:past|over))\b"
+        condition=r"\b(?:once|when|until|as soon as) "+deadline+" "+elapsed
+        if (re.search(pickup+condition,text) or
+                re.search(condition+r",? (?:please )?"+action,text)):
+            return False,'Pickup waits for the Friday deadline to pass'
         # Normalize a bound only next to the deadline, never an unrelated denial.
         text=re.sub(r"\b(?:no later than|not after)\s+(?="+deadline+r")","by ",text)
         if re.search(pickup+r"\buntil (?:after|past)\s+"+deadline,text):

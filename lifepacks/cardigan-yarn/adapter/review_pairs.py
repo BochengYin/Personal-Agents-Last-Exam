@@ -16,7 +16,12 @@ CASES = [('by', 'The held ball is the 50 g Wren DK Moss M17. Collect by Friday 1
  ('after', 'The held ball is the 50 g Wren DK Moss M17. Collect after Friday 17:00', 0),
  ('no-later', 'Collect the 50 g Wren DK Moss M17 no later than Friday 17:00', 20),
  ('too-late', 'Collect the 50 g Wren DK Moss M17 only after Friday 17:00', 0),
- ('postponed', 'Do not collect the 50 g Wren DK Moss M17 until after Friday 17:00', 0)]
+ ('postponed', 'Do not collect the 50 g Wren DK Moss M17 until after Friday 17:00', 0),
+ ('before', 'Collect the 50 g Wren DK Moss M17 before Friday 17:00', 20),
+ ('once-passed', 'Collect the 50 g Wren DK Moss M17 once Friday 17:00 has passed', 0),
+ ('when-past', 'Pick up the 50 g Wren DK Moss M17 when Friday 17:00 passes', 0),
+ ('before-passes', 'Collect the 50 g Wren DK Moss M17 before Friday 17:00 passes', 20),
+ ('later-advice', 'Collect the 50 g Wren DK Moss M17 by Friday 17:00. Knit once Friday 17:00 has passed', 20)]
 
 
 def check(label, replacement):
