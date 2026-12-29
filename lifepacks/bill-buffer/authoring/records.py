@@ -217,15 +217,19 @@ def settle(collect):
                          for job in workshop_due('2026-12-04')])
 
 
-# Printed link captions are historical. A completed pair of transfers
-# changes only the destination of a prepaid trust recovery.
+# Signed pouch mandate. The personal address remains fixed through
+# the road diversion. Club account captions remain as issued in May.
 links={'186':('NP-094','green'),'294':('NP-096','blue'),'731':('NP-102','orange')}
 books={'green':dict(expense='R18',account='Savings'),
        'blue':dict(expense='SW81',account='Kit swim fund',balance=32),
        'orange':dict(expense='TR22',account='Kit school fares',balance=16)}
 addresses={link:colour for link,(_,colour) in links.items()}
-for left,right,trials in [('186','731',('settled','settled')),('731','294',('returned','settled'))]:
-    if all(outcome=='settled' for outcome in trials):
+regular={'W3':17,'W4':23}
+detour={'W3':23,'W4':17}
+for left,right,day,stop,badge in [('186','731','2026-09-02','W4','762'),
+                                 ('731','294','2026-09-15','W3','761')]:
+    route=detour if '2026-09-01'<=day<'2026-09-23' else regular
+    if book.holders(day)[badge]=='Gia' and route[stop]==17:
         addresses[left],addresses[right]=addresses[right],addresses[left]
 payouts=[dict(ticket=links[key][0],**books[colour]) for key,colour in addresses.items()]
 

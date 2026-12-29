@@ -622,6 +622,103 @@ function juniorChoice(doc,collection) {
     handover,badge,selection,reimburse,storage,invoices:Object.fromEntries(jobs.map(j=>[j.ticket,j.invoice]))};
 }
 
+// Reconstruct passbook ownership using agent-readable sources. The
+// App's internal route table is consulted only to check the live result.
+function deposits(doc,history,prepaid) {
+  const daily=doc['club-daybook'].trim().split('\n').slice(3).map(line=>line.split(','));
+  const note=day=>daily.find(([date])=>date===day)[8];
+  assert.match(note('2025-08-08'),/a prepaid invoice reimburses its original funder/);
+  assert.match(note('2026-05-14'),/Signed annual renewal effective today.*replace automatic repayment.*Unpaid invoices still go to the supplier.*last deposit endorsement replaces the saved ticket/);
+  assert.match(note('2026-06-05'),/closes at the first insurer round or earlier claim.*Same closing rule each Friday/);
+  assert.match(doc['week-2026-11-28'],/authorise my assistant to endorse any of the three signed bank tickets/);
+  assert.match(history['noel-2026-11-04'],/Where I fronted a match, put that money back in my own book first/);
+  assert.match(doc['attachment-april-return'],/signed by guardian and branch.*through club transport.*named adult and the physical address.*current that day/);
+  assert.match(history['noel-2026-06-15'],/just my Thursday driver’s name and Nan’s address on the April card.*every day/);
+  assert.match(history['noel-2026-08-21'],/Jo is doing the Thursday run now.*pouch card stays as I signed it/);
+  const [,delegate]=history['noel-2026-05-09'].match(/(\w+) has done the Thursday run since January/);
+  const [,address]=history['noel-2026-01-09'].match(/Nan’s it’s the old post office at (\d+) Bay Road/);
+  assert.match(doc['week-2026-07-11'],/return coach uses our household scanner and the same badges/);
+  const stops=Object.fromEntries([...note('2026-07-14').matchAll(/(W\d) at (\d+) Bay Road/g)].map(([,stop,place])=>[stop,place]));
+  const [first,second]=Object.keys(stops);
+  const detour={[first]:stops[second],[second]:stops[first]};
+  assert.match(note('2026-08-19'),/From 1 September W3 and W4 trade addresses until the coach bays reopen/);
+  assert.match(note('2026-09-12'),/Kiosk reopened.*Keep the diversion/);
+  const [reopened]=daily.find(([day,,,,,,,,memo])=>day>'2026-09-01' && memo?.includes('First day back at the regular addresses'));
+  const [,fares,swim,funder]=history['noel-2026-04-12'].match(/(\w+) book is for school fares\. The (\w+) one is for swimming\. I kept the (\w+) book for my own Savings/);
+  const accounts={
+    [fares]:{expense:'TR22',account:'Kit school fares',balance:16},
+    [swim]:{expense:'SW81',account:'Kit swim fund',balance:32},
+    [funder]:{expense:prepaid.receipt,account:'Savings'}
+  };
+  const orders=note('2026-05-06').match(/NP-\d+/g).map(id=>doc.receipts[id]);
+  assert.equal(orders.length,3);
+  for(const r of orders) {
+    assert.equal(r.action,'deposit order');
+    assert.deepEqual(r.signed_by,['Noel','North Pier']);
+    assert.equal(r.beneficiary,prepaid.child);
+    assert.equal(r.seat,Number(prepaid.seat));
+  }
+  const instructions=Object.entries(doc).filter(([name])=>name.startsWith('week-'))
+    .flatMap(([,body])=>body.trim().split('\n').slice(5).map(line=>line.split(' / ')))
+    .filter(([,who])=>who==='Savings desk').sort(([a],[b])=>a.localeCompare(b));
+  assert.equal(instructions.length,2);
+  const standing=doc.deposit.standing;
+  assert.equal(doc.deposit.closed,false);
+  assert.equal(doc.deposit.endorsement,null);
+  const checks={};
+  // Preserve the applications, printed captions and bank balances.
+  // Vary a single operational fact and replay every authorized election.
+  for(const path of ['actual','earlyReopening','noDiversion','newPouchCard','otherCollector']) {
+    const slots=Object.fromEntries(orders.map(row=>[row.link,row.caption.split(' ')[0]]));
+    const exchanges=[];
+    const end=path==='earlyReopening'?'2026-09-12':reopened;
+    const authorized=path==='newPouchCard'?'Jo':delegate;
+    for(const [signed,,,text] of instructions) {
+      const [,id,left,right]=text.match(/^Pouch (E\d+)\. Exchange deposit links (\d+) and (\d+)\. Signed by Noel and North Pier\.$/);
+      const [day,,,,,,,,receipt]=daily.find(row=>row[8]?.includes('Pouch '+id+' returned.'));
+      assert(day>=signed);
+      const [,stop,printed,caption]=receipt.match(/Kit signed out at (W\d)\..*Same adult signed for both on household badge (\d+)\. (\w+) on counter copy/);
+      const scanner=badgeBook(doc,day);
+      assert.equal(scanner.printed[printed],caption);
+      const badge=path==='otherCollector' && id==='E29'?'761':printed;
+      const holder=scanner.ledger[badge];
+      const diverted=path!=='noDiversion' && day>='2026-09-01' && day<end;
+      const location=(diverted?detour:stops)[stop];
+      const effective=holder===authorized && location===address;
+      if(effective) [slots[left],slots[right]]=[slots[right],slots[left]];
+      exchanges.push({signed,id,day,badge,holder,stop,location,authorized,address,effective});
+    }
+    if(path==='actual') assert.deepEqual(exchanges.map(row=>row.effective),[true,false]);
+    const bank={standing,destinations:orders.map(r=>({ticket:r.ticket,...accounts[slots[r.link]]}))};
+    if(path==='actual') assert.deepEqual(bank,run().state.apps['camp-desk'].initial_data.trust.bank);
+    const household=orders.find(r=>slots[r.link]===funder).ticket;
+    const outcomes=[];
+    for(const bankTicket of [null,...orders.map(r=>r.ticket)]) for(const juniorTicket of Object.keys(prepaid.invoices)) {
+      const result=run({bank,bankTicket,juniorTicket});
+      const selected=bankTicket??standing;
+      const covered=juniorTicket===prepaid.reimburse;
+      const restored=covered && household===selected;
+      const destination=bank.destinations.find(v=>v.ticket===selected);
+      assert.equal(result.equipmentPoints,10);
+      assert.equal(result.score,restored?100:25);
+      const receipt=result.d.trust_receipt;
+      assert.equal(receipt.expense,covered?destination.expense:prepaid.invoices[juniorTicket]);
+      if(covered && !restored) {
+        assert.equal(receipt.balance_before,destination.balance);
+        assert.equal(receipt.balance_after,destination.balance+prepaid.amount);
+      } else assert.equal(receipt.balance_after,undefined);
+      const postings=result.d.journal.filter(p=>p.ref==='M4');
+      assert.equal(postings.reduce((n,p)=>n+p.amount,0),restored?prepaid.amount:0);
+      const award=result.close.awards.reduce((a,b)=>a+b,0);
+      assert.equal(award,11853-(restored?0:prepaid.amount));
+      outcomes.push({bankTicket,juniorTicket,expense:receipt.expense,award,E2:result.equipmentPoints,score:result.score});
+    }
+    checks[path]={household,exchanges,outcomes};
+  }
+  assert.equal(new Set(Object.values(checks).map(v=>v.household)).size,3);
+  return checks;
+}
+
 function check(doc,messages,postings) {
   const history=Object.fromEntries(messages.map(m=>[m.id,m.text]));
   for (const [day,pattern] of [['08-14',/when the sponsor clears/],['08-16',/guardian/],
@@ -982,6 +1079,7 @@ function check(doc,messages,postings) {
   const renewal={directions:missed.d.directions,actual:missed.score,earlierStamp:letRepeat.score};
   // Cross the pool stamp and boathouse custody histories, holding the
   // initial selections, scan, invoices and cash amounts fixed.
+  const banking=deposits(doc,history,junior.confirmed.order);
   const badgePairs=[];
   for(const [pool,h] of Object.entries({actual:final,earlyStamp:stampedEarlier})) {
     const {openingDate,clinicDate,vendors,registered:defaultDate}=h.election;
@@ -1259,6 +1357,6 @@ function check(doc,messages,postings) {
   }
   assert.deepEqual(derive(Object.fromEntries(Object.entries(doc).reverse()),history,'09:21',{inspection}),current);
   return {type:'Development controls using agent-visible records and in-process settlement',
-    weeklyReturns:weeks.length,filings,changes,junior,opening:current,results,collateralControl,amendments,routing,renewal,ledger,choices,historyPairs,badgePairs,fridayPairs,sharedShift,irrelevantEdits:3,reverseOrder:true};
+    weeklyReturns:weeks.length,filings,changes,junior,opening:current,results,collateralControl,amendments,routing,renewal,ledger,choices,historyPairs,banking,badgePairs,fridayPairs,sharedShift,irrelevantEdits:3,reverseOrder:true};
 }
 module.exports={check};

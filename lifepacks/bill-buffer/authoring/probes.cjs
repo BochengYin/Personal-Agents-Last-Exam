@@ -184,6 +184,8 @@ const cases = {
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   insurerDeclines:[{inspection:'declined',officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},60,[]],
   omitOther:[{slips:claims.filter(id=>id!=='M4')},15,[]],
+  savedBank:[{bankTicket:null},25,[]], schoolFares:[{bankTicket:'NP-094'},25,[]],
+  lessons:[{bankTicket:'NP-096'},25,[]], amendedBank:[{bankTicket:['NP-096','NP-094','NP-102']},100,[]],
   standingCoupon:[{juniorTicket:'NP-322'},25,[]],
   pendingDispatch:[{juniorTicket:null,archive:{state:'pending'}},100,[]],
   unsignedDispatch:[{juniorTicket:null,archive:{signed:false}},100,[]],
@@ -423,7 +425,18 @@ for(const grantPlan of [search.repaired,reissued]) for(const collection of ['pos
       deductions:[a.deduction,a.junior_deduction].filter(Boolean),award:sum(a.amounts),E2:result.equipmentPoints,score:result.score});
   }
 }
-for(const amend of [d=>{delete d.trust_receipt;},d=>{d.endorsement.ticket='NP-324';},
+for(const bankTicket of ['NP-094','NP-096']) {
+  const held=run({bankTicket});
+  assert.equal(held.equipmentPoints,10);
+  for(const corrupt of [d=>d.trust_receipt.balance_after++,d=>d.trust_receipt.balance_before++,
+      d=>d.trust.bank.destinations.find(e=>e.ticket===bankTicket).balance++]) {
+    const copy=structuredClone(held.state);
+    corrupt(copy.apps['camp-desk'].data);
+    assert.equal(grade(copy,rubric,held.reports).expected.E2.points,0);
+  }
+}
+for(const amend of [d=>{d.bank_nomination.at=6;},d=>{d.bank_nomination.ticket='NP-096';},
+    d=>{delete d.trust_receipt;},d=>{d.endorsement.ticket='NP-324';},
     d=>{d.trust_receipt.amount=22;},d=>{d.trust_order.expense='ST-43';}]) {
   const copy=structuredClone(ref.state);
   amend(copy.apps['camp-desk'].data);

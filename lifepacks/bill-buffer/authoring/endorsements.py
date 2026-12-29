@@ -137,9 +137,10 @@ def letters():
                     'Exchanges and withdrawals both require financial authority.']
         if end=='2026-04-12':
             lines+=['Bank book / Junior links. We keep the printed captions on our deposit tickets all year. '
-                    'To exchange two links the guardian and branch sign once. The exchange takes effect when '
-                    'both trial deposits settle. A return of either trial restores both prior destinations. '
-                    'Another attempt requires a new signed request. These are penny tests within the bank.']
+                    'An exchange signed by guardian and branch activates on return of the sealed counterfoil through club transport. '
+                    'At the child’s handover the adult must sign it personally at the address on the family pouch card. '
+                    'We check both the named adult and the physical address. Delivery elsewhere leaves the old links in place. '
+                    'Each accepted exchange swaps the destinations current that day. The route log records every delivery.']
             lines+=['North Pier counter / Noel signed. Through December I authorise the club secretary to collect '
                     'sealed originals for me. The fundraising lead can fetch kit and office copies only. '
                     'I file changes to these collection rights at the branch. A later signed card controls for the dates and service it names.']
@@ -253,12 +254,16 @@ MARGIN = {
     '2026-06-05': 'North Pier / Friday bank list closes at the first insurer round or earlier claim. '
                   'We left the saved link in place. A later expense change was accepted for the new invoice '
                   'but the bank would not change the destination. Same closing rule each Friday.',
-    '2026-07-14': 'Passbooks / E29 trial in the orange book settled.',
-    '2026-07-29': 'Passbooks / E29 trial in the green book settled.',
-    '2026-09-09': 'Passbooks / E46 trial in the blue book settled.',
-    '2026-09-15': 'Passbooks / E46 trial in the green book settled.',
-    '2026-09-23': 'Passbooks / Reconciliation. E46 trial in the blue book returned. New address proof requested.',
-    '2026-10-01': 'North Pier / Brought in the address proof. Receipt only. No new authority signed.',
+    '2026-07-14': 'Coach / Winter and spring return stops. W3 at 17 Bay Road. W4 at 23 Bay Road. Both serve the pool and strings groups.',
+    '2026-08-19': 'Works / From 1 September W3 and W4 trade addresses until the coach bays reopen. '
+                  'Keep using the printed stop numbers on the run sheets.',
+    '2026-09-02': 'Return coach / Strings home run. Kit signed out at W4. Pouch E29 returned. '
+                  'Same adult signed for both on household badge 762. Jo on counter copy.',
+    '2026-09-09': 'Works / Expect to open again on Saturday. Contractor coming to inspect.',
+    '2026-09-12': 'Works / Kiosk reopened. Bus barriers still up. Keep the diversion for all afternoon runs.',
+    '2026-09-15': 'Return coach / Pool home run. Kit signed out at W3. Pouch E46 returned. '
+                  'Same adult signed for both on household badge 761. Gia on counter copy.',
+    '2026-09-23': 'Coach / Barriers off. First day back at the regular addresses for both stops.',
     '2026-02-20': 'Harbour Boathouse / Closed last summer’s split. One remittance paid the old rental. '
                   'It reached our named household collector before separation. Stores banked it after. '
                   'For a runner without that appointment it would have counted only on the later cashier date.',
@@ -413,10 +418,10 @@ def holders(day):
 
 EXCHANGES = [('M3','Gia'),('M12','Ben'),('M4','Kit')]
 FILING = [
-    ('2026-07-09','Savings desk','Passbooks',
-     'E29. Exchange deposit links 186 and 731. Signed by Noel and North Pier.'),
+    ('2026-08-26','Savings desk','Passbooks',
+     'Pouch E29. Exchange deposit links 186 and 731. Signed by Noel and North Pier.'),
     ('2026-09-05','Savings desk','Passbooks',
-     'E46. Exchange deposit links 731 and 294. Signed by Noel and North Pier.'),
+     'Pouch E46. Exchange deposit links 731 and 294. Signed by Noel and North Pier.'),
     ('2026-07-09','Membership desk','Annual renewal',
      'Each member began July with a separate invoice for this year’s dues. An approved join or split starts on the first day '
      'of the following calendar month. Sharing an address or lift never changes billing.'),
@@ -449,6 +454,7 @@ FILING = [
      'Rebooked on 2026-09-24 with no further charge. Confirmed by Ben and the hall.'),
     ('2026-07-11','Pool desk','Collections',
      'Same pickup book as last spring. All original badges back with their owners at July opening. '
+     'The return coach uses our household scanner and the same badges. '
      'We retain the second signatures with the daily takings.'),
     ('2026-10-31','Pool desk','Collections',
      'Ben sent a photo of Marta’s financial renewal. Signed today for 1 November through 23 December. Original to follow.'),

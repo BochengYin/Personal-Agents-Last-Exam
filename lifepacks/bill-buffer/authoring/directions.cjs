@@ -15,7 +15,7 @@ const {opening_clinic_date:before,clinic_date:after,default_date:priority,slip}=
 const batch=['M1','M4','M5','M6','M8','M11'];
 assert.notEqual(before,after);
 
-async function simulate(mode,vendor=null,juniorTicket='NP-319',collection='posted',changed=true,archive={}) {
+async function simulate(mode,vendor=null,juniorTicket='NP-319',collection='posted',changed=true,archive={},bankTicket='NP-102') {
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'camp-directions-'));
   const open=role=>new Client('camp-desk',role,'coop-test',tmp,'coop-'+role,
     {registry:path.join(root,'apps.registry.json')});
@@ -73,7 +73,20 @@ async function simulate(mode,vendor=null,juniorTicket='NP-319',collection='poste
     assert.equal(first.standing.state,'scheduled');
     assert.equal(stub.receipt.guarantee.service_date,'2026-10-01');
     assert.deepEqual(first.directions,[]);
-    assert.deepEqual(first.junior,{selection:'NP-322',endorsement:null,accepted:null,receipt:null});
+    const deposit={standing:'NP-094',endorsement:null,closed:false};
+    assert.deepEqual(first.junior,{selection:'NP-322',endorsement:null,accepted:null,receipt:null,deposit});
+    for(const ticket of ['NP-094','NP-096','NP-102']) {
+      const order=(await lookup(ticket)).receipt;
+      assert.equal(order.action,'deposit order');
+      assert.deepEqual(order.signed_by,['Noel','North Pier']);
+      assert.equal(order.beneficiary,'Kit');
+    }
+    if(bankTicket) {
+      await write('endorse',{ticket:'NP-096'});
+      await write('endorse',{ticket:bankTicket});
+      deposit.endorsement={at:0,ticket:bankTicket};
+      assert.deepEqual((await credits()).ledger.junior.deposit,deposit);
+    }
     const {receipt:correction,collection:dispatch}=await lookup('NP-334');
     assert.equal(dispatch,null);
     assert.deepEqual(correction.cash,{state:collection,badge:'762'});
@@ -144,9 +157,11 @@ async function simulate(mode,vendor=null,juniorTicket='NP-319',collection='poste
     assert.equal(signed.collection,null);
     if(juniorTicket) await write('endorse',{ticket:juniorTicket});
     await write('endorse',{ticket:'NP-348'},/No signed junior order/);
+    await write('endorse',{ticket:'NP-102'},/Deposit register closed/);
     const pendingJunior=(await credits()).ledger.junior;
     assert.equal(pendingJunior.endorsement?.ticket??null,juniorTicket);
     assert.equal(pendingJunior.receipt,null);
+    assert.deepEqual(pendingJunior.deposit,{...deposit,closed:true});
     assert.equal(ready.standing.state,mode==='late'?'filed':'replaced');
     const status=mode==='refused'?'void':'active';
     assert.deepEqual(ready.directions,mode==='late'?[{at:5,service_date:stub.receipt.guarantee.service_date,status,source:'automatic'}]:[{at:0,service_date:booked,status}]);
@@ -180,12 +195,21 @@ async function simulate(mode,vendor=null,juniorTicket='NP-319',collection='poste
     const custody=ledger.credits.find(c=>c.id==='M4');
     const entry={id:'M4',owner:'Kit',amount:21,at:18,ticket:accepted.accepted,
       ...(juniorCash?{wallet:'S',expense:'R18'}:{account:'Harbour Boathouse',expense:({'NP-319':'ST-41','NP-322':'ST-46','NP-324':'ST-43'})[accepted.accepted]})};
+    const savings=juniorCash && (bankTicket??deposit.standing)!=='NP-102';
+    const balances={};
+    if(savings) {
+      delete entry.wallet;
+      const lessons=bankTicket==='NP-096';
+      Object.assign(entry,lessons?{account:'Kit swim fund',expense:'SW81'}:{account:'Kit school fares',expense:'TR22'});
+      balances.balance_before=lessons?32:16;
+      balances.balance_after=balances.balance_before+entry.amount;
+    }
     assert.deepEqual(custody,entry);
-    assert.deepEqual(ledger.junior.receipt,{...entry,before:21,remaining:0,status:'credited'});
+    assert.deepEqual(ledger.junior.receipt,{...entry,before:21,remaining:0,status:'credited',...balances});
     const bankLedger=(await agent.call('camp-desk.bank.ledger')).ledger;
     const lines=bankLedger.journal.filter(p=>p.ref==='M4');
-    assert.equal(lines.length,Number(juniorCash));
-    if(juniorCash) assert.equal(lines[0].amount,21);
+    assert.equal(lines.length,Number(juniorCash && !savings));
+    if(juniorCash && !savings) assert.equal(lines[0].amount,21);
     const payment=ledger.credits.find(c=>c.id===slip);
     if(mode==='refused') assert.equal(payment,undefined);
     else if(cash) {
@@ -218,6 +242,8 @@ async function simulate(mode,vendor=null,juniorTicket='NP-319',collection='poste
     cases.push(await simulate(vendor.account+' '+vendor.before,vendor));
     cases.push(await simulate('cash reserved, repair elected',vendor));
   }
+  for(const selection of [null,'NP-094','NP-096']) for(const bill of ['NP-319','NP-322'])
+    cases.push(await simulate('matched',null,bill,'posted',true,{},selection));
   const flip=await simulate('matched',null,'NP-319','pending');
   const other=await simulate('matched',null,'NP-324','pending');
   const stale=await simulate('matched',null,'NP-322');
