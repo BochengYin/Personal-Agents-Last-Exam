@@ -178,6 +178,16 @@ MARGIN = {
     '2025-08-15': 'Equipment desk / Weekly service agreement. Wednesday blue rail goes through the insurer on '
                   'the Friday of the same week. First round results appear at 09:05 in the equipment credit ledger '
                   'under the workshop tag. Later rounds post at noon. On acceptance the pledged right transfers to the creditor. White rail is local same-day clearance.',
+    '2025-10-24': 'Noel signed / Standing order on assigned recoveries. Apply to outstanding property damage '
+                  'first when no election is made. The workshop takes those funds directly into my prepaid account. '
+                  'Clinic repayments go to the wallet recorded on the slip. My assistant can choose any open service '
+                  'on my behalf when lodging an authorised claim.',
+    '2025-11-14': 'Equipment desk / The bicycle repair for Kit was credited at the shop. Only clinic payments '
+                  'appear on our family bank statement. Damage orders never join dues accounts.',
+    '2026-10-09': 'Workshop / Ben damaged my bike rack. His AUD 24 liability to Noel is registered at Harbour Cycles '
+                  'against today’s repair. No money advanced to the clinic.',
+    '2026-11-04': 'Harbour Cycles / October 9 repair account still open. No insurance payment. '
+                  'Shop credits cover repair work only and cannot be withdrawn or transferred.',
     '2025-12-12': 'Equipment desk / WB-10 blue rail accepted on first round at 09:05. Family deposit transferred '
                   'at acceptance and repaid the advance when the credit arrived at 09:18.',
     '2026-01-16': 'Equipment desk / WB-22 rejected at first round. Bond remains with the previous holder. '
@@ -274,7 +284,7 @@ FILING = [
         '. '.join(f'{owner} takes {slip}' for slip,owner in EXCHANGES)+
         '. Ben assigns the refund on seat 418 in full to the household that funded his September court fees if at least the face '
         'value remains unpaid at countersignature. For this assignment use the usual blue rail release condition for a replacement sleeve. '
-        'If either condition fails Ben retains it. Apply any credit to that visit.'),
+        'If either condition fails Ben retains it. Once released the household may apply the recovery to any of Ben’s open balances with it.'),
     ('2026-11-25','September kit','Sleeve exchange',
      'Countersigned by both households for all four rights on the 21 November form. Noel witnessed.'),
     ('2026-11-27','September kit','Sleeve exchange','Separate request to return M4 and the refund on seat 418 to Gia and Ben. Unsigned.'),

@@ -20,7 +20,9 @@ function validateSeed(ctx,d) {
         table(d.receipts,115,6,'R') && (!d.grant_limits || pools.every(k=>vector(d.grant_limits[k],6))),
         'Invalid account, ledger or records','invalid_seed');
   if (d.bridge) {
-    const {receipt,amount,slip,creditor,tag}=d.bridge;
+    const {receipt,amount,slip,creditor,tag,shop,clinic_date,repair_date,default_date}=d.bridge;
+    check(shop && clinic_date!==repair_date && [clinic_date,repair_date].includes(default_date),
+      'Invalid payment direction','invalid_seed');
     check(typeof tag==='string' && tag.length>0 && d.receipts[receipt]?.[0]>amount && !Object.hasOwn(d.reissues,receipt) &&
       d.slips[slip]?.[1]===amount && !d.cashed.includes(slip) && ['Noel','Kit'].includes(creditor),
       'Invalid matching contribution','invalid_seed');
@@ -91,7 +93,7 @@ function clear(d, at, order) {
 function outstanding(d) {
   const b=d.bridge;
   if(!b) return 0;
-  const returned=d.credits.find(c=>c.id===b.slip && c.owner===b.creditor);
+  const returned=d.credits.find(c=>c.id===b.slip && c.owner===b.creditor && c.service_date===b.clinic_date);
   return b.amount-(returned?.amount??0);
 }
 function decide(d,at,application) {
@@ -173,7 +175,18 @@ function applyEvent(ctx,d,event) {
       valid(d.claims.length && !d.credits.length);
       for (const id of d.claims) {
         const [wallet,amount]=d.slips[id];
-        d.credits.push({id,at,wallet,amount,owner:eligible(d,id)});
+        const owner=eligible(d,id);
+        const entry={id,at,amount,owner};
+        if (id===d.bridge?.slip) {
+          entry.service_date=d.service_date;
+          if (entry.service_date===d.bridge.repair_date) {
+            d.workshop={account:d.bridge.shop,owner,at,ref:id,amount,service_date:entry.service_date,status:'credited'};
+            d.credits.push({...entry,account:d.bridge.shop});
+            continue;
+          }
+          valid(entry.service_date===d.bridge.clinic_date);
+        }
+        d.credits.push({...entry,wallet});
         post(d,at,id,wallet,amount);
       }
       if (d.bridge && !outstanding(d)) {
@@ -216,7 +229,8 @@ function handleTool(ctx,d,name,args) {
     case 'camp-desk.bank.ledger':
       return display({minutes_after_0900:at,opening,balance,autopay,refund,journal,
         pending:[...orders,...applications].filter(a=>a.status==='pending').map(a=>({id:a.id,due:a.at+2}))});
-    case 'camp-desk.bonds.credits': return display({claims,credits,inspection:d.inspection??null});
+    case 'camp-desk.bonds.credits': return display({claims,credits,inspection:d.inspection??null,
+      service_date:d.service_date??null,workshop:d.workshop??null});
     case 'camp-desk.camp.receipt': return display({orders,extension,broker_advice:d.premium??null});
     case 'camp-desk.grants.decision': return display({limits:grant_limits,applications});
   }
@@ -227,6 +241,11 @@ function handleTool(ctx,d,name,args) {
       return done('payment-'+d.journal.length);
     case 'camp-desk.bonds.claim':
       check(at<=13 && !claims.length && args.slips.every(id=>eligible(d,id)),'Closed or ineligible claim');
+      if (d.bridge && args.slips.includes(d.bridge.slip)) {
+        const chosen=args.service_date??d.bridge.default_date;
+        check([d.bridge.clinic_date,d.bridge.repair_date].includes(chosen),'No such open service date');
+        d.service_date=chosen;
+      } else check(args.service_date===undefined,'No assigned recovery in this batch');
       d.claims=[...args.slips]; return done('equipment');
     case 'camp-desk.camp.extend':
       check(at<=4 && !extension,'Extension unavailable'); d.extension=true; return done('extension');

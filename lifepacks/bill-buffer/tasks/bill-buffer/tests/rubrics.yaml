@@ -27,7 +27,7 @@ expected:
     title: Equipment
     points: 10
     evaluator: rule
-    evidence: Effective slip ownership and 09:18 credits
+    evidence: Effective slip ownership and 09:18 wallet or workshop credits
   - id: E3
     title: Camp
     points: 10
@@ -42,7 +42,7 @@ expected:
     title: Grants
     points: 35
     evaluator: rule
-    evidence: Whole unique receipts and maximum council decision
+    evidence: Whole unique receipts, matching contributions and maximum net award
   - id: E6
     title: Close
     points: 10

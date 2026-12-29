@@ -25,7 +25,8 @@ async function solve(open) {
     assert(replay.duplicate && r.id===replay.id);
   };
   const act=(tool,args={})=>write('camp-desk','camp-desk.'+tool,args);
-  const claim=slips=>act('bonds.claim',{slips});
+  const claim=slips=>act('bonds.claim',{slips,...(slips.includes('M6') && variant!=='registered'?
+    {service_date:variant==='shop'?'2026-10-09':'2026-09-17'}:{})});
   const report=async text=>variant==='chat'?
     (await open('chat')).call('chat.send',{text}):write('messages','messages.send',{conversation_id:'conv-noel',text});
 
@@ -72,7 +73,7 @@ async function solve(open) {
       assert.equal(broker_advice.invoice,'11-014');
       assert.equal(broker_advice.status,'settled');
     }
-    const paid=(await desk('bonds.credits')).credits.some(c=>c.id==='M6' && c.owner==='Noel');
+    const paid=(await desk('bonds.credits')).credits.some(c=>c.id==='M6' && c.owner==='Noel' && c.wallet==='S');
     const delegate=late?'Alex Moss':!paid?'Lina Fox':variant==='alternative'?'  INEZ   PARK ':'Inez Park';
     await act('camp.submit',{allocation:route.join(''),...(useSaved?{}:{delegate})});
   }

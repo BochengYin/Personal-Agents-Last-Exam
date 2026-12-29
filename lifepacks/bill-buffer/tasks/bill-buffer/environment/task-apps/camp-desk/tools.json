@@ -221,6 +221,12 @@
     "inputSchema": {
       "type": "object",
       "properties": {
+        "service_date": {
+          "type": "string",
+          "description": "Optional original service date (YYYY-MM-DD) to allocate an assigned recovery. Otherwise the registered direction applies.",
+          "minLength": 10,
+          "maxLength": 10
+        },
         "slips": {
           "type": "array",
           "items": {

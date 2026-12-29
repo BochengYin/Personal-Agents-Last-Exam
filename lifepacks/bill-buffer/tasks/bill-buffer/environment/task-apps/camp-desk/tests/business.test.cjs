@@ -71,9 +71,10 @@ test('council limits are withheld until release and reused receipts fail',()=>{
 test('the insurer changes entitlement, but only a credit settles the family match',()=>{
   const pools=Object.fromEntries([...'ABCDEFG'].map((g,i)=>[g,[g==='E'?'R113':'R0'+(i+1)]]));
   const limits=Object.fromEntries([...'ABCDEFG'].map(k=>[k,[1e4,1e4,0,1e4,1e4,0]]));
-  for(const mode of ['settled','early','declined']) {
+  for(const mode of ['settled','early','declined','shop','default']) {
     const d=structuredClone(seed);
-    d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true};
+    d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,shop:'Test Shop',
+      clinic_date:'2026-09-04',repair_date:'2026-10-14',default_date:'2026-10-14'};
     app.validateSeed(context(),d);
     assert.equal(call(d,0,'bonds.credits').ledger.inspection,null);
     assert.throws(()=>call(d,0,'bonds.claim',{slips:['M6']}));
@@ -84,12 +85,26 @@ test('the insurer changes entitlement, but only a credit settles the family matc
     event(d,5,'inspection',report);
     assert.deepEqual(call(d,6,'bonds.credits').ledger.inspection,report);
     assert.throws(()=>event(d,5,'inspection',report));
-    if(mode==='settled') call(d,6,'bonds.claim',{slips:['M6']});
-    else assert.throws(()=>call(d,6,'bonds.claim',{slips:['M6']}));
+    if(mode==='early' || mode==='declined') assert.throws(()=>call(d,6,'bonds.claim',{slips:['M6']}));
+    else {
+      assert.throws(()=>call(d,6,'bonds.claim',{slips:['M6'],service_date:'2026-11-01'}));
+      assert.equal(d.service_date,undefined);
+      assert.deepEqual(d.claims,[]);
+      const args=mode==='settled'?{service_date:d.bridge.clinic_date}:mode==='shop'?{service_date:d.bridge.repair_date}:{};
+      call(d,6,'bonds.claim',{slips:['M6'],...args});
+    }
     event(d,16,'premium',{advice:{office:'Club broker'},delegate:'A',paid_delegate:'B'});
     assert.equal(d.mandates.delegate,'A');
     if(d.claims.length) event(d,18,'credit');
     assert.equal(d.mandates.delegate,mode==='settled'?'B':'A');
+    assert.equal(d.balance.S,seed.balance.S+(mode==='settled'?24:0));
+    if (mode==='shop' || mode==='default') {
+      assert.equal(d.workshop.owner,'Noel');
+      assert.equal(d.workshop.account,'Test Shop');
+      assert.equal(d.workshop.amount,24);
+      assert.equal(d.workshop.service_date,'2026-10-14');
+      assert.equal(d.journal.length,0);
+    } else assert.equal(d.workshop,undefined);
     event(d,29,'council',{limits});
     const {id}=call(d,29,'grants.file',{pools,payee:d.mandates.payee});
     event(d,31,'award',{id});

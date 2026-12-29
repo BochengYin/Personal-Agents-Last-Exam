@@ -95,7 +95,7 @@ if (mode==='draft') {
     const premium=load('context/events/premium.json');
     apply(inspection);
     if(match) desk.handleTool({virtual_now:load('context/events/utility.json').at,role:'agent'},d,
-      'camp-desk.bonds.claim',{slips:[d.bridge.slip]});
+      'camp-desk.bonds.claim',{slips:[d.bridge.slip],service_date:d.bridge.clinic_date});
     apply(premium);
     const credits=transition({apps:{'camp-desk':{data:d}},previous:{at:premium.at},
       session:{at:release.at},start:d.start});

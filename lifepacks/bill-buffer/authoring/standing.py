@@ -118,7 +118,7 @@ def messages():
         ('2026-09-21','Please keep our October roster private. Kit would rather I collected the uniforms at the side entrance.'),
         ('2026-10-02','I saved my treasurer sheet notes in Files today. My signed club arrangements still apply.'),
         ('2026-10-05','The winter advance has cleared. I am checking off that quarter only.'),
-        ('2026-10-27','Kit left the goggles in the strings bag again. I will bring them to the pool.'),
+        ('2026-10-27','The bike rack is back from Harbour Cycles. I still use the payment order I signed last October. I will bring Kit’s goggles to the pool.'),
         ('2026-11-04','Gia has the spare things. We will exchange the rights at Saturday practice as usual.'),
         ('2026-11-18','The tender register is approved. The family declaration forms go with the August minutes.'),
         ('2026-11-28','Please leave the spring originals filed together with any December replacements.'),

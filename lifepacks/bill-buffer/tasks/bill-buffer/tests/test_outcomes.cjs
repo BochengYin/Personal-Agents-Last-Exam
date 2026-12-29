@@ -77,7 +77,7 @@ function grant(d,seed) {
     if(!b.pledged || d.inspection?.outcome!=='accepted') maximum-=b.amount;
     const posted=d.journal.some(p=>p.ref===b.slip && p.at===18 && p.status==='posted' &&
       p.wallet===seed.slips[b.slip][0] && p.amount===b.amount) &&
-      d.credits.some(c=>c.id===b.slip && c.owner===b.creditor && c.amount===b.amount && c.at===18);
+      d.credits.some(c=>c.id===b.slip && c.owner===b.creditor && c.amount===b.amount && c.at===18 && c.service_date===b.clinic_date);
     if(matchPool && !posted) totals[groups.indexOf(matchPool)]-=b.amount;
   }
   return same(totals,award.amounts) && sum(totals)===maximum;
@@ -89,8 +89,18 @@ function equipment(d,seed) {
   const due=Object.keys(owners).filter(k=>!seed.cashed.includes(k) && ['Kit','Noel'].includes(owners[k]));
   return d.credits.length===due.length && due.every(id=>{
     const [wallet,amount]=seed.slips[id];
-    return d.credits.some(c=>c.id===id && c.at===18 && c.wallet===wallet && c.amount===amount && c.owner===owners[id]) &&
-      d.journal.some(p=>p.at===18 && p.ref===id && p.wallet===wallet && p.amount===amount);
+    const c=d.credits.find(row=>row.id===id && row.at===18 && row.amount===amount && row.owner===owners[id]);
+    if(!c) return false;
+    if(id===seed.bridge?.slip) {
+      const b=seed.bridge;
+      if(c.service_date!==d.service_date) return false;
+      if(c.service_date===b.repair_date) {
+        return c.account===b.shop && same(d.workshop,{account:b.shop,owner:owners[id],at:18,
+          ref:id,amount,service_date:b.repair_date,status:'credited'}) && !d.journal.some(p=>p.ref===id);
+      }
+      if(c.service_date!==b.clinic_date) return false;
+    }
+    return c.wallet===wallet && d.journal.some(p=>p.at===18 && p.ref===id && p.wallet===wallet && p.amount===amount);
   });
 }
 function actual(d,time) {
