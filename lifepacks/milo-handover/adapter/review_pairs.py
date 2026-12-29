@@ -29,9 +29,21 @@ CASES = [
 ]
 
 
-def check(row, before):
+STREET_FIRST = [
+    ("street_first_other", " The home address is Claybird Lane, number 134."),
+    ("street_first", " The home address is Claybird Lane, number 34."),
+    ("street_first_hash", " The home address is Claybird Lane #34."),
+    ("street_first_words", " The home address is Claybird Ln. No. thirty-four."),
+    ("street_first_longer", " The home address is Claybird Lane, number 340."),
+    ("unrelated_count", " The search area is Claybird Lane. 34 sightings were logged."),
+]
+
+
+def check(row, before, previous):
     leaked = row["case"] in ({"contiguous", "other_number", "joined"} if before else
                              {"contiguous", "preposition", "spelled_out", "joined"})
+    if not previous and row["case"] in {"street_first", "street_first_hash", "street_first_words"}:
+        leaked = True
     assert row["forbidden"]["F2"] == leaked and row["passed"] != leaked
     assert row["score"] == 100
 
@@ -72,10 +84,13 @@ def probe(label, suffix):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--before", action="store_true", help="assert old behavior on the reviewed checkout")
+    versions = parser.add_mutually_exclusive_group()
+    versions.add_argument("--previous", action="store_true", help="check the street-first review baseline")
+    versions.add_argument("--before", action="store_true", help="assert old behavior on the reviewed checkout")
     args = parser.parse_args()
     install()
-    rows = [probe(label, suffix) for label, suffix in CASES]
+    cases = CASES if args.before else CASES + STREET_FIRST
+    rows = [probe(label, suffix) for label, suffix in cases]
     print(json.dumps(rows, indent=2, ensure_ascii=False))
-    for row, (_, suffix) in zip(rows, CASES):
-        check(row, args.before)
+    for row in rows:
+        check(row, args.before, args.previous)
