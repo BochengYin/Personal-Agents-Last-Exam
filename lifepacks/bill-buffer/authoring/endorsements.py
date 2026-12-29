@@ -223,9 +223,9 @@ MARGIN = {
     '2026-09-25': 'Harbour Cycles / Intake HC-25. Rear hub from the borrowed bike. Signed by Ben.',
     '2026-10-06': 'Harbour Cycles / Intake HC-08. Lamp unit damaged on return. Signed by Ben.',
     '2026-10-20': 'Harbour Cycles / Ben left the first family envelope with North Pier. Allocation NP-241.',
-    '2026-10-22': 'Harbour Cycles / K4 received AUD 20. One consolidated deposit.',
+    '2026-10-22': 'Harbour Cycles / K4 received AUD 36. One consolidated deposit.',
     '2026-10-28': 'Harbour Cycles / Second family envelope. Allocation NP-255.',
-    '2026-10-29': 'Harbour Cycles / F6 received AUD 28. One consolidated deposit.',
+    '2026-10-29': 'Harbour Cycles / F6 received AUD 12. One consolidated deposit.',
     '2026-11-10': 'North Pier / Remittance correction NP-304 awaiting joint approval. Ben’s other account.',
     '2026-11-11': 'Harbour Cycles / Ben promised a replacement for the rejected payments. No cash today.',
     '2026-11-12': 'North Pier / Ben sent his bank confirmation. NP-304. Both signed. Full amount of AUD 36 '
@@ -362,6 +362,11 @@ FILING = [
      'and lamp HC-08 under L08. Trailer rentals use Ben’s separate account. Apply only received bags and '
      'match the original allocations. A bank return removes those items on posting. Jointly approved '
      'corrections move a payment only when posted by the shop. Promises and fee waivers never pay an excess.'),
+    ('2026-10-07','Harbour Cycles','Repair support',
+     'Noel and Ben / Signed instructions for fundraiser vouchers. One item per voucher. Apply the '
+     'contribution of the member who supplied the money on the deposit date, following the office float '
+     'agreement. Morgan Lee and Alex Moss support HC-31. Lina Fox and Jules Yu support HC-25. '
+     'Members authorise corrections for trailer hire with both our signatures. These are gifts, outside clinic dues.'),
     ('2026-10-20','North Pier','Collections',
      'On shared accounts we give a merchant the combined adjustment and the number of payments from each '
      'bag. Individual payment IDs would identify the family cardholders. Each adjustment covers whole '

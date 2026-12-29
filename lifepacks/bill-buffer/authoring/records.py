@@ -137,8 +137,8 @@ services={'P17':'2026-10-01','B31':'2026-09-18','H25':'2026-09-25','L08':'2026-1
 def workshop_due(day):
     balances=dict(B31=24,H25=24,L08=24)
     for when,key,amount in [
-            ('2026-10-22','B31',5),('2026-10-22','H25',15),
-            ('2026-10-29','B31',19),('2026-10-29','H25',9),
+            ('2026-10-22','B31',21),('2026-10-22','H25',15),
+            ('2026-10-29','B31',3),('2026-10-29','H25',9),
             ('2026-11-04','H25',-12),('2026-11-19','H25',-12),
             ('2026-11-28','B31',-24)]:
         if when<=day:
@@ -173,20 +173,25 @@ def settle(collect):
 receipts_at_counter=[
     dict(ticket='NP-241',at='2026-10-20',subject='Harbour Cycles / Noel and Ben',
          action='counter allocation',bag='K4',lines=[
-             dict(item='P2',job='HC-31',AUD=5),dict(item='K5',job='HC-25',AUD=8),
-             dict(item='P7',job='HC-25',AUD=7)]),
+             dict(item='P2',payer='uniform steward',AUD=9),
+             dict(item='P7',payer='pool keyholder',AUD=1),
+             dict(item='K5',payer='pool keyholder',AUD=4),
+             dict(item='A2',payer='pool keyholder',AUD=8),
+             dict(item='Q7',payer='uniform steward',AUD=12),
+             dict(item='T1',payer='pool keyholder',AUD=2)]),
     dict(ticket='NP-255',at='2026-10-28',subject='Harbour Cycles / Noel and Ben',
          action='counter allocation',bag='F6',lines=[
-             dict(item='C3',job='HC-25',AUD=4),dict(item='F2',job='HC-31',AUD=19),
-             dict(item='C5',job='HC-25',AUD=5)]),
+             dict(item='F2',payer='pool keyholder',AUD=2),
+             dict(item='C5',payer='uniform steward',AUD=3),
+             dict(item='C3',payer='pool keyholder',AUD=7)]),
     dict(ticket='NP-284',at='2026-11-03',subject='Harbour Cycles / merchant advice',
-         action='bank return',counts=dict(K4=1,F6=1),AUD=12),
+         action='bank return',counts=dict(K4=2,F6=1),AUD=12),
     dict(ticket='NP-304',at='2026-11-10',subject='Ben / amended remittance',
          action='payer preauthorisation',destination='Ben’s trailer rental account',AUD=36),
     dict(ticket='NP-316',at='2026-11-18',subject='Harbour Cycles / merchant advice',
-         action='correction',reference='NP-304',counts=dict(K4=1,F6=1),AUD=12),
+         action='correction',reference='NP-304',counts=dict(K4=2,F6=1),AUD=12),
     dict(ticket='NP-335',at='2026-11-27',subject='Harbour Cycles / merchant advice',
-         action='correction',reference='NP-304',counts=dict(K4=1,F6=1),AUD=24),
+         action='correction',reference='NP-304',counts=dict(K4=2,F6=1),AUD=24),
     dict(ticket='NP-286',at='2026-11-05',subject='Marta Hale / financial renewal for Ben',
          item='original',action='office stamp',start='2026-11-01',through='2026-12-23'),
     dict(ticket='NP-292',at='2026-11-06',subject='Marta Hale / financial renewal for Ben',
@@ -409,11 +414,11 @@ dates.update(m['sent_at'][:10] for m in inbox['messages'])
 print('49 files, 64 revisions and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.24.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.25.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.24.0',seed=None,parameters={}))],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.25.0',seed=None,parameters={}))],
      transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082 with dated weekly handovers from authoring/endorsements.py. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),

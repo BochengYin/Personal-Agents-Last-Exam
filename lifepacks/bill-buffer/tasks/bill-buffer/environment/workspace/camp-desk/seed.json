@@ -73,18 +73,33 @@
           "lines": [
             {
               "item": "P2",
-              "job": "HC-31",
-              "AUD": 5
-            },
-            {
-              "item": "K5",
-              "job": "HC-25",
-              "AUD": 8
+              "payer": "uniform steward",
+              "AUD": 9
             },
             {
               "item": "P7",
-              "job": "HC-25",
-              "AUD": 7
+              "payer": "pool keyholder",
+              "AUD": 1
+            },
+            {
+              "item": "K5",
+              "payer": "pool keyholder",
+              "AUD": 4
+            },
+            {
+              "item": "A2",
+              "payer": "pool keyholder",
+              "AUD": 8
+            },
+            {
+              "item": "Q7",
+              "payer": "uniform steward",
+              "AUD": 12
+            },
+            {
+              "item": "T1",
+              "payer": "pool keyholder",
+              "AUD": 2
             }
           ]
         },
@@ -96,19 +111,19 @@
           "bag": "F6",
           "lines": [
             {
-              "item": "C3",
-              "job": "HC-25",
-              "AUD": 4
-            },
-            {
               "item": "F2",
-              "job": "HC-31",
-              "AUD": 19
+              "payer": "pool keyholder",
+              "AUD": 2
             },
             {
               "item": "C5",
-              "job": "HC-25",
-              "AUD": 5
+              "payer": "uniform steward",
+              "AUD": 3
+            },
+            {
+              "item": "C3",
+              "payer": "pool keyholder",
+              "AUD": 7
             }
           ]
         },
@@ -118,7 +133,7 @@
           "subject": "Harbour Cycles / merchant advice",
           "action": "bank return",
           "counts": {
-            "K4": 1,
+            "K4": 2,
             "F6": 1
           },
           "AUD": 12
@@ -138,7 +153,7 @@
           "action": "correction",
           "reference": "NP-304",
           "counts": {
-            "K4": 1,
+            "K4": 2,
             "F6": 1
           },
           "AUD": 12
@@ -150,7 +165,7 @@
           "action": "correction",
           "reference": "NP-304",
           "counts": {
-            "K4": 1,
+            "K4": 2,
             "F6": 1
           },
           "AUD": 24

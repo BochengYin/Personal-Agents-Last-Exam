@@ -14,7 +14,25 @@ function rows(file,header) {
 // The counter holds household item allocations. The merchant sees only
 // amounts and counts by bag. Enumerate all disjoint reconstructions and
 // require agreement at each underwriting date.
-function workshopLedger(notes,daybook,receipts,shop) {
+function membersAt(doc,roster,resolve) {
+  const cardEntries=Object.entries(doc).filter(([key])=>key.startsWith('attachment-'))
+    .flatMap(([,text])=>text.trim().split('\n').filter(row=>row.includes(' | ')).map(row=>row.split(' | ')))
+    .sort(([a],[b])=>a.localeCompare(b));
+  function source(person,when) {
+    const instructions=cardEntries.filter(([day,kind,role,,status])=>
+      day<=when && kind==='desk' && role===person && status==='approved');
+    if(!instructions.length) {
+      assert(!cardEntries.some(([,kind,role])=>kind==='desk' && role===person));
+      return resolve(person);
+    }
+    const drawer=instructions.at(-1)[3];
+    const deposited=cardEntries.filter(([day,kind,key,,status])=>
+      day<=when && kind==='float' && key===drawer && status==='deposited').at(-1);
+    return roster.find(([,,,num])=>deposited[3]==='member '+num)[0];
+  }
+  return source;
+}
+function workshopLedger(notes,daybook,receipts,shop,source) {
   const [bill,,,terms]=daybook.find(([,name,type])=>name===shop && type==='Family account');
   assert.match(terms,/match the original allocations.*return removes those items on posting/);
   assert.match(terms,/corrections move a payment only when posted by the shop/);
@@ -29,6 +47,12 @@ function workshopLedger(notes,daybook,receipts,shop) {
     return {job,serial,intake,bill};
   }).sort((a,b)=>a.intake.localeCompare(b.intake));
   assert.equal(jobs.length,3);
+  const support=daybook.find(([,name,type])=>name===shop && type==='Repair support').slice(3).join(' / ');
+  assert.match(support,/member who supplied the money on the deposit date/);
+  const donations={};
+  for(const [,a,b,job] of support.matchAll(/(\w+ \w+) and (\w+ \w+) support (HC-\d+)/g)) {
+    donations[a]=donations[b]=job;
+  }
   const bags=new Map();
   for(const [,line] of notes) {
     const id=line.match(/Allocation (NP-\d+)/)?.[1];
@@ -48,8 +72,10 @@ function workshopLedger(notes,daybook,receipts,shop) {
       assert.equal(r.lines.reduce((a,b)=>a+b.AUD,0),Number(deposit[2]));
       for(const entry of r.lines) {
         assert(!items.has(entry.item));
-        assert(jobs.some(j=>j.job===entry.job));
-        items.set(entry.item,{...entry,bag:r.bag,date,source:r.ticket});
+        const member=source(entry.payer,date);
+        const job=donations[member];
+        assert(jobs.some(j=>j.job===job));
+        items.set(entry.item,{...entry,member,job,bag:r.bag,date,source:r.ticket});
       }
     }
     const adjust=line.match(/(NP-\d+) (returned in full|posted) today/);
@@ -109,7 +135,7 @@ function workshopLedger(notes,daybook,receipts,shop) {
     for(const h of cases) assert.deepEqual(h[key],cases[0][key],'Balances differ '+key);
   }
   const {atRenewal,atSealing,final}=cases[0];
-  return {jobs,deposits,adjustments,renewal,sealing,cases,atRenewal,atSealing,final};
+  return {jobs,deposits,adjustments,renewal,sealing,cases,localChoices:options.map(rows=>rows.length),atRenewal,atSealing,final};
 }
 function derive(doc,history,when='09:21',live={}) {
   const daybook=Object.entries(doc).filter(([name])=>name.startsWith('week-'))
@@ -133,21 +159,7 @@ function derive(doc,history,when='09:21',live={}) {
   const notes=doc['club-daybook'].trim().split('\n').slice(3).map(line=>line.split(','))
     .filter(row=>row[8]).map(row=>[row[0],row[8]]);
   assert(notes.some(([,note])=>note.includes('open clinic advance count as one dues account')));
-  const cardEntries=Object.entries(doc).filter(([key])=>key.startsWith('attachment-'))
-    .flatMap(([,text])=>text.trim().split('\n').filter(row=>row.includes(' | ')).map(row=>row.split(' | ')))
-    .sort(([a],[b])=>a.localeCompare(b));
-  function source(person,when) {
-    const instructions=cardEntries.filter(([day,kind,role,,status])=>
-      day<=when && kind==='desk' && role===person && status==='approved');
-    if(!instructions.length) {
-      assert(!cardEntries.some(([,kind,role])=>kind==='desk' && role===person));
-      return resolve(person);
-    }
-    const drawer=instructions.at(-1)[3];
-    const deposited=cardEntries.filter(([day,kind,key,,status])=>
-      day<=when && kind==='float' && key===drawer && status==='deposited').at(-1);
-    return roster.find(([,,,num])=>deposited[3]==='member '+num)[0];
-  }
+  const source=membersAt(doc,roster,resolve);
   const outstanding=date=>{
     const accounts=new Map();
     for (const [when,note] of notes) {
@@ -208,7 +220,7 @@ function derive(doc,history,when='09:21',live={}) {
       assert.equal(customer,debtor);
       assert.equal(creditor,payer);
       assert.equal(Number(charge),Number(amount));
-      const ledger=workshopLedger(notes,daybook,doc.receipts,shop);
+      const ledger=workshopLedger(notes,daybook,doc.receipts,shop,source);
       const repairs=ledger.jobs.filter(({serial})=>ledger.final[serial]>0);
       assert(repairs.every(({serial})=>ledger.final[serial]===Number(amount)));
       const [orderDate,order]=notes.find(([,line])=>line.startsWith(payer+' signed / Standing order'));
@@ -683,40 +695,61 @@ function check(doc,messages,postings) {
   assert.equal(letRepeat.score,100);
   const renewal={directions:missed.d.directions,actual:missed.score,earlierStamp:letRepeat.score};
   const original=doc.receipts;
-  // An identical total can reopen a different job. Keep both bags, all
-  // four amounts, the dates and the eventual balances unchanged.
+  // The same aggregate amounts can represent other family bills. Flip
+  // only the original job allocations, keeping the bank postings intact.
   const switched=structuredClone(original);
-  [switched['NP-284'].items,switched['NP-304'].items]=
-    [switched['NP-304'].items,switched['NP-284'].items];
+  for(const ticket of ['NP-241','NP-255']) {
+    for(const line of switched[ticket].lines) line.payer=line.payer==='pool keyholder'?'uniform steward':'pool keyholder';
+  }
   const differentItems=derive({...doc,receipts:switched},history,'09:21',postings);
   assert.equal(differentItems.election.openingDate,'2026-09-18');
-  assert.equal(differentItems.election.clinicDate,'2026-09-25');
-  const correction='Harbour Cycles / NP-304 jointly approved and posted today. Moved the original payments.';
-  const laterDaybook=doc['club-daybook']
-    .replace(correction,'Harbour Cycles / Remittance approval outstanding.')
-    .replace('Trailer hire paid.','Trailer hire pending.')
-    .replace(/(2026-11-28,[^\n]*,).+/,(_,row)=>row+correction);
-  const lateCorrection=derive({...doc,'club-daybook':laterDaybook},history,'09:21',postings);
-  assert.equal(lateCorrection.election.openingDate,final.election.openingDate);
-  assert.equal(lateCorrection.election.clinicDate,'2026-10-06');
+  assert.equal(differentItems.election.clinicDate,'2026-10-06');
+  const sooner=structuredClone(original);
+  sooner['NP-335'].at='2026-11-23';
+  const correction='Harbour Cycles / Merchant advice NP-335 posted today. Trailer hire settled.';
+  const earlierDaybook=doc['club-daybook']
+    .replace(correction,'Harbour Cycles / Trailer hire paid.')
+    .replace(/(2026-11-24,[^\n]*,)/,(_,row)=>row+correction+' ');
+  const earlyCorrection=derive({...doc,receipts:sooner,'club-daybook':earlierDaybook},history,'09:21',postings);
+  assert.equal(earlyCorrection.election.openingDate,final.election.openingDate);
+  assert.equal(earlyCorrection.election.clinicDate,'2026-09-18');
   const returnNotice='Harbour Cycles / NP-284 returned in full today.';
   const delayedDaybook=doc['club-daybook']
     .replace(returnNotice,'Harbour Cycles / NP-284 under review.')
     .replace(/(2026-11-10,[^\n]*,)/,(_,row)=>row+returnNotice+' ');
   const lateReturn=derive({...doc,'club-daybook':delayedDaybook},history,'09:21',postings);
   assert.equal(lateReturn.election.openingDate,'2026-10-06');
-  assert.equal(lateReturn.election.clinicDate,'2026-10-06');
+  assert.equal(lateReturn.election.clinicDate,'2026-09-25');
   const notes=daily.filter(row=>row[8]).map(row=>[row[0],row[8]]);
-  const account=doc['week-2026-10-10'].trim().split('\n').slice(5).map(row=>row.split(' / '));
-  const ledger=workshopLedger(notes,account,original,'Harbour Cycles');
-  assert.deepEqual(ledger.atRenewal,{B31:0,H25:24,L08:24});
-  assert.deepEqual(ledger.atSealing,{B31:24,H25:24,L08:24});
-  assert.deepEqual(ledger.final,ledger.atSealing);
+  const account=['week-2026-10-10','week-2026-10-24'].flatMap(key=>
+    doc[key].trim().split('\n').slice(5).map(row=>row.split(' / ')));
+  const roster=rows(doc['friday-roster'],'officer,start,finish,member');
+  const source=membersAt(doc,roster,v=>v);
+  const ledger=workshopLedger(notes,account,original,'Harbour Cycles',source);
+  assert.deepEqual(ledger.localChoices,[4,4,2]);
+  const roles={'pool keyholder':'Alex Moss','uniform steward':'Jules Yu'};
+  const byClerk=workshopLedger(notes,account,original,'Harbour Cycles',v=>roles[v]);
+  assert.deepEqual(byClerk.atRenewal,{B31:12,H25:0,L08:24});
+  assert.deepEqual(byClerk.atSealing,{B31:24,H25:0,L08:24});
+  assert.deepEqual(byClerk.final,ledger.final);
+  assert.equal(ledger.cases.length,2);
+  assert.deepEqual(ledger.atRenewal,{B31:0,H25:12,L08:24});
+  assert.deepEqual(ledger.atSealing,{B31:0,H25:24,L08:24});
+  assert.deepEqual(ledger.final,{B31:24,H25:24,L08:24});
+  const reordered=structuredClone(original);
+  for (const r of Object.values(reordered)) r.lines?.reverse();
+  assert.deepEqual(derive({...doc,receipts:reordered},history,'09:21',postings),final);
   const ambiguous=structuredClone(original);
-  ambiguous['NP-304'].items=['C3','K5'];
-  assert.throws(()=>workshopLedger(notes,account,ambiguous,'Harbour Cycles'),/already reversed/);
+  for(const key of ['NP-241','NP-255']) for(const entry of ambiguous[key].lines) {
+    if(entry.item==='Q7') entry.payer='pool keyholder';
+    if(['P7','K5','C3'].includes(entry.item)) entry.payer='uniform steward';
+  }
+  assert.throws(()=>workshopLedger(notes,account,ambiguous,'Harbour Cycles',source),/Balances differ atRenewal/);
+  const missing=structuredClone(original);
+  missing['NP-335'].counts.K4=3;
+  assert.throws(()=>workshopLedger(notes,account,missing,'Harbour Cycles',source),/No feasible/);
   const historyPairs={};
-  for (const [id,other] of Object.entries({unsignedExchange,held,stampedEarlier,expired,pending,differentItems,lateCorrection,lateReturn})) {
+  for (const [id,other] of Object.entries({unsignedExchange,held,stampedEarlier,expired,pending,differentItems,earlyCorrection,lateReturn})) {
     const settle=(h,decision)=>{
       const {clinicDate,openingDate,vendors,registered:defaultDate}=h.election;
       const args={...(h===held?{collector:'137'}:{clinicDate,openingDate,vendors,defaultDate}),

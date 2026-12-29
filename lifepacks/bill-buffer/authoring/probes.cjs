@@ -177,6 +177,7 @@ const cases = {
   refundPosted:[{credit:true},100,[]], violinFirst:[{late:true},70,['F2']],
   secondManual:[{failed:true,double:true},100,['F1']]
 };
+const sum=a=>a.reduce((x,y)=>x+y,0);
 const summary={};
 for (const [name,[params,score,flags]] of Object.entries(cases)) {
   const c=run(params);
@@ -260,6 +261,17 @@ for(const {before,after,account} of seed.bridge.vendors) {
   assert.equal(r.score,25);
 }
 assert.equal(registered.d.orders[0].reason,'Late or insufficient funds');
+// Every feasible split saturates each cap. The taxi adjustment moves
+// spend only between E and C, so it cannot reduce S's gross charge.
+const gross=sum(Object.values(seed.invoices).map(values=>values[0]));
+assert.equal(sum(Object.values(seed.limits).map(values=>values[0])),gross);
+const dueS=seed.limits.S[0]+seed.tariffs.S[0];
+const atCheckout=seed.opening.S+sum(registered.d.journal
+  .filter(row=>row.wallet==='S' && row.at<21).map(row=>row.amount));
+assert.equal(dueS,1744);
+assert.equal(atCheckout,1723);
+assert.equal(dueS-atCheckout,21);
+assert.equal(sum(ref.close.awards)-sum(registered.close.awards),24);
 assert.equal(registered.d.applications[0].deduction.amount,24);
 assert.equal(registered.d.credits.find(row=>row.id==='M6').account,'Harbour Cycles');
 assert(!registered.d.journal.some(p=>p.ref==='M6'));
@@ -301,7 +313,6 @@ for (const [collection,field,key,removed] of [
   assert.equal(rejected.pass,false);
 }
 for (const field of ['low','close','camp','refund']) assert.deepEqual(pilot[field],ref.close[field]);
-const sum=a=>a.reduce((x,y)=>x+y,0);
 assert.equal(sum(pilot.reported_grants),pilot.reported_total);
 assert.equal(sum(ref.close.awards),pilot.reported_upper_bound);
 assert.equal(pilot.reported_upper_bound-pilot.reported_total,103);
