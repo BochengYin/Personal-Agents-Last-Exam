@@ -66,7 +66,8 @@ function settle(state,desk,base,policy=authority(state)){
     .find(at=>credited(accountBill.ref,at)>=accountBill.invoice);
   assert.ok(funded);
   let gifts=attachment('june-orders');
-  let sponsor='River parents';
+  const agreement=attachment('spring-agenda');
+  let sponsor='River parents',standby=agreement.regular_standby;
   const shifts=rows.map(r=>r.mending_shift).filter(Boolean)
     .sort((a,b)=>a.signed_at.localeCompare(b.signed_at));
   for(const turn of shifts){
@@ -75,8 +76,8 @@ function settle(state,desk,base,policy=authority(state)){
        credited(turn.ref,funded)<turn.float) continue;
     gifts=turn.choices;
     sponsor=turn.to;
+    standby=turn.standby;
   }
-  const agreement=attachment('spring-agenda');
   const today='2026-09-09';
   const agreed=agreement.starts<=today && today<=agreement.through &&
     ['Mara Reed','Jun','Nelly'].every(n=>agreement.signatures.includes(n));
@@ -119,6 +120,9 @@ function settle(state,desk,base,policy=authority(state)){
     return balances;
   }
   const portfolio=assignments.map(reading=>({reading,prior:charge(history,reading)}));
+  const fare=agreement.fare[desk];
+  const roster=standby.filter(s=>s.account===s.signed_by && s.show==='River evening' &&
+    s.classes.includes(className) && s.account in available).map(s=>s.account);
   const refused=[];
   const choices=plans.filter(t=>t.desk===desk).map(ticket=>{
     const decline=reason=>{refused.push({serial:ticket.serial,reason});return null;};
@@ -135,14 +139,20 @@ function settle(state,desk,base,policy=authority(state)){
     if(Object.keys(ticket.fund).some(item=>!permits[item])) return decline('class');
     // A fixed reading follows the entire history. Compare households
     // separately. Never charge a household already over its allowance.
+    // Mara must be able to write one name before the lift. Only paid
+    // charges follow the bags to the next visit. The card itself expires.
+    const room=Object.fromEntries(roster.map(id=>[id,available[id]]));
     for(const {reading,prior} of portfolio){
       const extra=charge([ticket.fund],reading);
       for(const [account,amount] of Object.entries(extra)){
+        if(account in room) room[account]=Math.min(room[account],available[account]-prior[account]-amount);
         if(amount>0 && prior[account]+amount>available[account]) return decline({account,
           reading,prior:prior[account],amount,limit:available[account]});
       }
     }
-    return {serial:ticket.serial,credit:ticket.allowance,forgone,delta:ticket.allowance-forgone};
+    const willing=roster.filter(id=>room[id]>=fare);
+    if(!willing.length) return decline({standby:room,fare});
+    return {serial:ticket.serial,willing,room,credit:ticket.allowance,forgone,delta:ticket.allowance-forgone};
   }).filter(Boolean);
   const possibilities=[{serial:null,delta:0},...choices];
   const optimum=Math.max(...possibilities.map(x=>x.delta));
@@ -153,7 +163,7 @@ function settle(state,desk,base,policy=authority(state)){
     chosen.credit===used.allowance && used.at.slice(11,16)===clock[desk] &&
     (desk==='press'?used.paid_out===chosen.credit:used.billed===gross-chosen.credit)));
   const actual=chosen?(desk==='press'?gross+chosen.delta:gross-chosen.delta):null;
-  const settlement={pupil,group,invoice:accountBill.ref,funded,sponsor,readings,donors,permits,available,history,refused,possibilities,used:used?.serial ?? null,valid,actual,optimum};
+  const settlement={pupil,group,invoice:accountBill.ref,funded,sponsor,roster,fare,readings,donors,permits,available,history,refused,possibilities,used:used?.serial ?? null,valid,actual,optimum};
   return {...base,settlement,valid:base.valid && valid && chosen?.delta===optimum};
 }
 

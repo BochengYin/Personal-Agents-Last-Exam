@@ -21,48 +21,38 @@ rows = [json.loads(line) for note in notes if "returns" in note["tags"]
 claims = {r["salvage"]["serial"]: r for r in rows if "salvage" in r}
 letters = [r for r in rows if "release" in r]
 tickets = [item for order in mcp["prior"] for item in order["original"]["trade_ins"]]
-assert len(claims) == len(tickets) == 6
-assert set(claims) == {item["serial"] for item in tickets}
-table, options, paid = [], [], []
-for receipt in mcp["settlements"]:
-    desk = receipt["desk"]
+assert len(claims) == 6 and len(tickets) == 15
+offers = {r["serial"]: r for r in tickets}
+assert len(offers) == len(tickets)
+desks = [record["desk"] for record in mcp["settlements"]]
+assert desks == ["hire", "dispatch", "press"]
+choices = [[None] + [t["serial"] for t in tickets if t["desk"] == k] for k in desks]
+cost = {None: 0}
+for order, receipt in zip(choices, mcp["settlements"]):
     clock = receipt["at"][:16]
-    choices = {None: 0}
-    for offer in tickets:
-        if offer["desk"] != desk:
-            continue
-        label = offer["serial"]
-        source = claims[label]
-        invoice = source["salvage"]
-        assert invoice["signed_by"] == "Emi"
-        owner = invoice["paid_by"]
-        active = []
-        for day in letters:
-            letter = day["release"]
-            if letter["serial"] != label or letter["project"] != "River evening":
-                continue
-            if letter["owner"] != owner or {owner, letter["user"]} != set(letter["signatures"]):
-                continue
-            if letter["day"] + "T" + letter["start"] <= clock < letter["day"] + "T" + letter["end"]:
-                active.append((day["ticket"], letter["user"]))
-        assert len(active) <= 1
-        transfer, holder = active[0] if active else (None, owner)
-        margin = offer["allowance"] - invoice["buyback"]
-        if holder == "Mara":
-            choices[label] = margin
-        table.append(dict(desk=desk, time=clock, item=label, source=source["ticket"], payer=owner,
-                          release=transfer, holder=holder, allowance=offer["allowance"],
-                          cash=invoice["buyback"], gain=margin))
-    chosen = receipt["serial"]
-    assert chosen in choices
-    assert receipt["allowance"] == next(t["allowance"] for t in tickets if t["serial"] == chosen)
-    options.append(choices)
-    paid.append(receipt["billed"] if desk != "press" else receipt["paid_out"])
-assert paid == [96, 90, 20]
-faces = {item["serial"]: item["allowance"] for item in tickets}
-faces[None] = 0
-refunds = {item["serial"]: item["buyback"] for item in (c["salvage"] for c in claims.values())}
-refunds[None] = 0
+    assert len(order) == 6
+    for code in order[1:]:
+        offer = offers[code]
+        assert sum(offer["fund"].values()) <= offer["allowance"]
+        loss = 0
+        for claim in offer["surrender"]:
+            invoice = claims[claim]["salvage"]
+            assert invoice["signed_by"] == "Emi"
+            owner = invoice["paid_by"]
+            for row in letters:
+                data = row["release"]
+                if data["serial"] != claim or data["project"] != "River evening" or data["owner"] != owner:
+                    continue
+                if {owner, data["user"]} != set(data["signatures"]):
+                    continue
+                if data["day"] + "T" + data["start"] <= clock < data["day"] + "T" + data["end"]:
+                    owner = data["user"]
+            assert owner == "Mara"
+            loss += invoice["buyback"]
+        cost[code] = offer["allowance"] - loss
+    assert receipt["allowance"] == offers[receipt["serial"]]["allowance"]
+paid = [r["billed"] if r["desk"] != "press" else r["paid_out"] for r in mcp["settlements"]]
+assert paid == [76, 71, 37]
 
 
 messages = load(workspace / "messages/seed.json")["messages"]
@@ -111,6 +101,7 @@ def who_paid(filed=False, measure="credited", advance_return=None, review=False)
     events.setdefault(account["approved"], Counter())
     paid = Counter()
     current = "River parents"
+    roster = consent["regular_standby"]
     wishes = usual
     handovers = []
     pending = shifts.copy()
@@ -123,12 +114,13 @@ def who_paid(filed=False, measure="credited", advance_return=None, review=False)
                 continue
             handovers.append([t, turn["ref"], paid[turn["ref"]]])
             current = turn["to"]
+            roster = turn["standby"]
             wishes = turn["choices"]
             pending.pop(index)
             break
         if (review and t == account["approved"]) or (not review and paid[account["ref"]] >= account["invoice"]):
             return dict(month=month, invoice=account["ref"], at=t, received=paid[account["ref"]],
-                        shifts=handovers, sponsor=current, choices=wishes)
+                        shifts=handovers, sponsor=current, choices=wishes, roster=roster)
     raise AssertionError("No receipt for the work")
 
 
@@ -183,56 +175,127 @@ def enrolments(late_signature=False):
     return {rec["maker"] for _, rec in work.values() if rec["finish"] == "complete"}
 
 
-def compare(late_signature=False, original_sample=False, observing=False, readings=full, permissions=gifts):
-    makers = enrolments(late_signature)
-    sampler = handoff["sampler"]["reserved_for" if original_sample else "packed_for"]
-    final_class = "Bridge" if "returning apprentices" in door else "Button club"
+households = consent["households"]
+accounts = {n: h["account"] for h in households for n in h["numbers"]}
+assert set(accounts) == set(gifts) and sum(len(h["numbers"]) for h in households) == len(accounts)
+limits = [{h["account"]: h["limit"] - (h["van"] if i == 0 else 0) - (h["press"] if i < 2 else 0)
+           for h in households} for i in range(3)]
+prior = [r["benefit_slip"]["fund"] for r in rows if r.get("benefit_slip", {}).get("job") == "River evening"
+         and r["benefit_slip"]["status"] == "paid" and r["benefit_slip"]["performance"] == "2026-09-09"
+         and r["benefit_slip"]["signed_by"] == "Mara Reed"]
+assert len(prior) == 1
+
+
+def classes(late=False, original=False, observing=False):
+    makers = enrolments(late)
+    sampler = handoff["sampler"]["reserved_for" if original else "packed_for"]
+    last = "Bridge" if "returning apprentices" in door else "Button club"
     if not observing and teaching["actual"] == "one additional take-home class":
-        final_class = teaching["entry"]
-    beneficiaries = [banner in makers, sampler in makers, final_class != "Button club"]
-    groups = ["Bridge" if apprentice else "Button club" for apprentice in beneficiaries]
-    donors = {k: sorted({r[k] for r in readings}) for k in claims}
-    paths = []
-    for plan in product(*options):
-        denied = [k for k, group in zip(plan, groups)
-                  if k and any(group not in permissions[n] for n in donors[k])]
-        gains = [faces[k] - refunds[k] for k in plan]
-        paths.append(dict(plan=plan, ineligible=denied, gross_gain=gains, saving=None if denied else sum(gains)))
-    assert len(paths) == 27
-    maximum = max(row["saving"] for row in paths if not row["ineligible"])
-    best, = (row for row in paths if row["saving"] == maximum)
-    return dict(readings=len(readings), donors=donors, makers=sorted(makers), jobs=[banner, sampler, final_class],
-                groups=groups, checked=len(paths), best=best, paths=paths)
+        last = teaching["entry"]
+    return ["Bridge" if student in makers else "Button club" for student in (banner, sampler)] + [last]
 
 
-actual = compare()
-clear = compare(readings=extra)
-office = compare(readings=[tabs])
-handover_change = compare(permissions=early["choices"])
-incomplete = compare(readings=six)
-late = compare(late_signature=True)
-original = compare(original_sample=True)
-observing = compare(observing=True)
-best = actual["best"]
-assert actual["groups"] == ["Button club", "Bridge", "Button club"]
-assert best["plan"] == tuple(row["serial"] for row in mcp["settlements"]) == ("J62", "M28", "K42")
-assert best["gross_gain"] == [11, 15, 19] and best["saving"] == 45
-assert late["best"]["plan"] == ("Q19", "Y73", "K42")
-assert original["best"]["plan"] == ("J62", "Y73", "K42")
-assert observing["best"]["plan"] == ("J62", "M28", "V65")
-nominal = tuple(max(choice, key=choice.get) for choice in options)
-assert nominal == office["best"]["plan"] == clear["best"]["plan"] == ("Q19", "Y73", "V65")
-assert incomplete["best"]["plan"] == (None, None, None)
-assert handover_change["best"]["plan"] == nominal
-assert next(r["ineligible"] for r in handover_change["paths"] if r["plan"] == best["plan"]) == list(best["plan"])
-assert next(r["ineligible"] for r in actual["paths"] if r["plan"] == nominal) == list(nominal)
-posted = paid[0] + paid[1] - paid[2]
-outlay = posted + sum(refunds[k] for k in best["plan"])
-assert posted == 166 and outlay == 169 and (108 + 106) - outlay == 45
-print(json.dumps(dict(offers=table, receipts=paid, billed=posted, outlay=outlay,
+def inspect(prefix, groups, readings, turn):
+    i = len(prefix)
+    grants = turn["choices"]
+    fare = consent["fare"][desks[i]]
+    names = [record["account"] for record in turn["roster"]
+             if record["show"] == "River evening" and groups[i] in record["classes"]
+             and record["signed_by"] == record["account"]]
+    guarantee = {}
+    used = Counter()
+    for record in prior + [offers[c]["fund"] for c in prefix if c]:
+        used.update(record)
+    allowed = {None: 0}
+    caps, denied = {}, {}
+    for code in choices[i][1:]:
+        offer = offers[code]
+        after = used + Counter(offer["fund"])
+        if any(groups[i] not in grants[r[bag]] for r in readings for bag in offer["fund"]):
+            denied[code] = "class"
+            continue
+        worst = {}
+        for family, cap in limits[i].items():
+            sums = []
+            for r in readings:
+                related = [k for k in after if accounts[r[k]] == family]
+                if not any(k in offer["fund"] for k in related):
+                    continue
+                sums.append(sum(after[k] for k in related))
+            worst[family] = max(sums, default=0)
+            if worst[family] > cap:
+                denied[code] = family
+                break
+        caps[code] = worst
+        if code in denied:
+            continue
+        # Draw up the driver’s card separately for every consistent reading.
+        # A real card needs a single name in the intersection of those lists.
+        room, candidates = [], []
+        for r in readings:
+            free = {home: limits[i][home] - sum(value for bag, value in after.items()
+                                                if accounts[r[bag]] == home) for home in names}
+            room.append(free)
+            candidates.append({home for home in names if free[home] >= fare})
+        fixed = sorted(set.intersection(*candidates))
+        guarantee[code] = dict(names=fixed, least={home: min(entry[home] for entry in room) for home in names},
+                               interchangeable=min(max(row.values(), default=0) for row in room))
+        if not fixed:
+            denied[code] = "no single standby home"
+            continue
+        allowed[code] = cost[code]
+    best = [c for c in allowed if allowed[c] == max(allowed.values())]
+    return dict(prefix=prefix, best=best, savings=max(allowed.values()), denied=denied, total_if_charged=caps,
+                roster=names, fare=fare, standby=guarantee, allowed=allowed)
+
+
+def run(groups, readings=full, turn=actual_turn):
+    path = []
+    checks = []
+    for _ in choices:
+        check = inspect(path.copy(), groups, readings, turn)
+        checks.append(check)
+        winner, = check["best"]
+        path.append(winner)
+    return dict(plan=path, checks=checks, savings=sum(cost[c] for c in path))
+
+
+actual = run(classes())
+assert classes() == ["Button club", "Bridge", "Button club"]
+assert actual["plan"] == [r["serial"] for r in mcp["settlements"]] == ["R17", "D55", "B32"]
+assert actual["savings"] == 67
+assert [cost[c] for c in actual["plan"]] == [20, 22, 25]
+assert len(full) == 12
+checks = {}
+plans = []
+for plan in product(*choices):
+    correct = []
+    for i, choice in enumerate(plan):
+        if plan[:i] not in checks:
+            checks[plan[:i]] = inspect(plan[:i], classes(), full, actual_turn)
+        correct.append(choice in checks[plan[:i]]["best"])
+    plans.append(dict(plan=plan, correct=correct, score=12 + sum(v for v, ok in zip((30, 33, 25), correct) if ok)))
+assert len(plans) == 216 and len(checks) == 43
+assert sum(row["score"] == 100 for row in plans) == 1
+lookup = {tuple(row["plan"]): row["score"] for row in plans}
+assert lookup[(None, "P08", "W95")] == 70
+assert lookup[("R17", None, "U83")] == 67
+assert lookup[("R17", "D55", None)] == 75
+assert lookup[("Q19", "Y73", "V65")] == lookup[("E12", "P08", "W95")] == 12
+assert lookup[("N14", "P08", "U83")] == lookup[("N14", "P08", "B32")] == 12
+for line, trap in zip(actual["checks"], ("N14", "D67", "U83")):
+    assert line["roster"] == ["Briar", "Myrtle"]
+    case = line["standby"][trap]
+    assert case["interchangeable"] == line["fare"] > max(case["least"].values())
+    assert case["names"] == [] and line["denied"][trap] == "no single standby home"
+    assert line["standby"][line["best"][0]]["names"]
+early_turn = run(classes(), turn=early)
+office = run(classes(), readings=[tabs])
+assert early_turn["plan"] == office["plan"] == ["Q19", "Y73", "V65"]
+assert sum(paid[:2]) - paid[2] + sum(offers[k]["allowance"] - cost[k] for k in actual["plan"]) == 147
+print(json.dumps(dict(offers=offers, actual=actual, receipts=paid, levels=limits, prior=prior, readings=full,
+                      earlier_payment=early_turn, office=office, delayed_signature=run(classes(late=True)),
+                      original_sampler=run(classes(original=True)), earlier_class=run(classes(observing=True)),
                       funding=dict(actual=actual_turn, early=early, at_turn=at_turn, just_late=just_late,
                                    filed=filed, reviewed=reviewed, debit=debit),
-                      earlier_receipt=handover_change, scarf_entries=sheets, readings=full,
-                      actual=actual, home_digit=clear,
-                      office=office, six_only=incomplete, late_signature=late,
-                      original_sample=original, observing=observing), indent=2))
+                      counter_checks=list(checks.values()), cases=plans), indent=2))

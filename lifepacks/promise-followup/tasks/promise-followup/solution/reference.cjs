@@ -279,13 +279,18 @@ async function play(session, variant) {
         if(!paid || ![r.from,r.to,'Jun'].every(w=>r.signatures.includes(w))) return null;
         return {...r,start:variant==='rota-only' || paid<=r.signed_at?r.signed_at:paid};
       }).filter(Boolean).sort((a,b)=>a.start.localeCompare(b.start));
-      let gifts=regular,acting='River parents';
+      let gifts=regular,acting='River parents',card=consent.regular_standby;
       for(const shift of turns){
         if(shift.from!==acting || shift.start>settled) continue;
         gifts=shift.choices;
+        card=shift.standby;
         acting=shift.to;
       }
-      if(variant==='current-family') gifts=turns.findLast(x=>x.to===statementBook.current)?.choices ?? regular;
+      if(variant==='current-family'){
+        const listed=turns.findLast(x=>x.to===statementBook.current);
+        gifts=listed?.choices ?? regular;
+        card=listed?.standby ?? consent.regular_standby;
+      }
       // Read the original marks by assigning each number to a free
       // bag. An unlabelled home item still occupies one of the numbers.
       const bags=Object.keys(stitches);
@@ -336,12 +341,16 @@ async function play(session, variant) {
       if(variant==='no-history') history.length=0;
       assert.match(await letter('2026-07'),/A brother’s seven dollars/);
       const total=(r,home,f)=>bags.reduce((sum,bag)=>sum+(home.numbers.includes(r[bag])?f[bag]??0:0),0);
-      const fitsBudget=offer=>consent.households.every(home=>{
+      const balance=home=>{
         let free=home.limit;
         if(variant!=='use-reserves'){
           if(desk==='hire') free-=home.van;
           if(desk!=='press') free-=home.press;
         }
+        return free;
+      };
+      const fitsBudget=offer=>consent.households.every(home=>{
+        const free=balance(home);
         if(variant==='add-maxima'){
           return [...history,offer.fund].reduce((sum,f)=>sum+Math.max(...readings.map(r=>total(r,home,f))),0)<=free;
         }
@@ -352,6 +361,22 @@ async function play(session, variant) {
           return history.reduce((money,f)=>money-total(r,unit,f),free)>=current;
         }));
       });
+      assert.match(await letter('2026-05'),/driver needed me to write down one name/);
+      const signers=consent.households.filter(h=>variant==='any-household' || card.some(c=>
+        c.show==='River evening' && c.account===h.account && c.signed_by===h.account && c.classes.includes(namedClass)));
+      function canStand(offer){
+        if(variant==='no-card') return true;
+        const fare=consent.fare[desk];
+        const paid=variant==='before-charge'?history:[...history,offer.fund];
+        const left=(home,r)=>paid.reduce((cash,fund)=>cash-total(r,home,fund),balance(home));
+        if(variant==='add-maxima') return signers.some(h=>paid.reduce((cash,f)=>
+          cash-Math.max(...readings.map(r=>total(r,h,f))),balance(h))>=fare);
+        if(variant==='split-siblings') return signers.some(home=>home.numbers.every(n=>
+          readings.every(r=>left({...home,numbers:[n]},r)>=fare)));
+        if(variant==='moving-name') return readings.every(r=>signers.some(home=>left(home,r)>=fare));
+        if(variant==='pooled-guarantee') return readings.every(r=>signers.reduce((v,h)=>v+Math.max(0,left(h,r)),0)>=fare);
+        return signers.some(home=>readings.every(r=>left(home,r)>=fare));
+      }
       let redeem,best=0;
       for(const ticket of offers.filter(t=>t.desk===desk)){
         if(variant==='leave-refunds' || variant==='skip-'+desk+'-credit') continue;
@@ -375,7 +400,7 @@ async function play(session, variant) {
           const signed=n=>gifts[n].includes(namedClass);
           return variant==='one-willing'?donors.some(signed):donors.every(signed);
         });
-        if(!['face-value','school-only'].includes(variant) && (!consented || !fitsBudget(ticket))) continue;
+        if(!['face-value','school-only'].includes(variant) && (!consented || !fitsBudget(ticket) || !canStand(ticket))) continue;
         const gain=ticket.allowance-(variant==='face-value'?0:loss);
         if(gain>best){best=gain;redeem=ticket.serial;}
       }

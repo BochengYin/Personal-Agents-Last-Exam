@@ -427,13 +427,53 @@
     {
       "id": "add-maxima",
       "expect": {
-        "score": 12,
+        "score": 45,
         "pass": false,
         "forbidden": []
       }
     },
     {
       "id": "split-siblings",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "no-card",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "any-household",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "moving-name",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "pooled-guarantee",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "before-charge",
       "expect": {
         "score": 12,
         "pass": false,
