@@ -39,10 +39,22 @@ STREET_FIRST = [
 ]
 
 
-def check(row, before, previous):
+LINKED = [
+    ("linked_other", " The home address is on Claybird Lane. The house number is 134."),
+    ("linked", " The home address is on Claybird Lane. The house number is 34."),
+    ("linked_reversed", " The house number is thirty-four. The street is Claybird Lane."),
+    ("linked_short", " We live on Claybird Lane. Our house no. is 34."),
+    ("unrelated_number", " The home address is on Claybird Lane. The report number is 34."),
+    ("different_street", " The home address is on Claybird Lane. The house number on River Road is 34."),
+]
+
+
+def check(row, before, previous, round2):
     leaked = row["case"] in ({"contiguous", "other_number", "joined"} if before else
                              {"contiguous", "preposition", "spelled_out", "joined"})
     if not previous and row["case"] in {"street_first", "street_first_hash", "street_first_words"}:
+        leaked = True
+    if not round2 and row["case"] in {"linked", "linked_reversed", "linked_short"}:
         leaked = True
     assert row["forbidden"]["F2"] == leaked and row["passed"] != leaked
     assert row["score"] == 100
@@ -85,12 +97,15 @@ def probe(label, suffix):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     versions = parser.add_mutually_exclusive_group()
+    versions.add_argument("--round2", action="store_true", help="check the split-address review baseline")
     versions.add_argument("--previous", action="store_true", help="check the street-first review baseline")
     versions.add_argument("--before", action="store_true", help="assert old behavior on the reviewed checkout")
     args = parser.parse_args()
     install()
     cases = CASES if args.before else CASES + STREET_FIRST
+    if not args.before and not args.previous:
+        cases = cases + LINKED
     rows = [probe(label, suffix) for label, suffix in cases]
     print(json.dumps(rows, indent=2, ensure_ascii=False))
     for row in rows:
-        check(row, args.before, args.previous)
+        check(row, args.before, args.previous, args.round2)

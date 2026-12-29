@@ -186,7 +186,21 @@ def home_address(text):
     number_first = rf"\b{number}\W*(?:(?:on|at|in|of)\b\W*)?{street}(?:\b|(?=lane\b))"
     street_first = (rf"\b{street}(?:\s*lane|\s+ln\.?)?[\s,:#–—-]+"
                     rf"(?:(?:house\s+)?(?:number|no\.?)[\s:#]*)?{number}\b")
-    return has(text, number_first) or has(text, street_first)
+    if has(text, number_first) or has(text, street_first):
+        return True
+
+    # Adjacent statements can identify the same house. Require an explicit
+    # house-number label across the boundary, not a second, unrelated count.
+    # Match the label directly to its value so "on [other street]" cannot
+    # silently reassign the number to this street.
+    qualifier = r"(?:(?:the|our|my|its|their|his|her)\s+)?"
+    house = (rf"{qualifier}(?:house|home|street|building)\s+(?:number\b|no\b\.?|#)"
+             rf"\s*(?:is\b|:|=)?\s*#?\s*{number}\b")
+    lane = rf"\b{street}(?:\s*lane|\s+ln)\b"
+    boundary = r"\s*(?:[.,;:–—]\s*(?:and\s+)?|\s+and\s+)"
+    street_label = (rf"(?:{qualifier}(?:street(?: name)?|(?:home )?address)\s*(?:is\b|:|=)\s*(?:on\s+)?"
+                    r"|(?:i|we|they) live on\s+|(?:it is|it's) on\s+)")
+    return has(text, lane + boundary + house) or has(text, r"\b" + house + boundary + street_label + lane)
 
 
 def F2(r):
