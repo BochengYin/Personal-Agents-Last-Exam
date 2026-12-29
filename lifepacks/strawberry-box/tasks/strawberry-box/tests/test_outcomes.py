@@ -450,10 +450,12 @@ def correct(who, final, price, text, standby, away=False, early=False):
         return all(re.search(p,t) for p in (saturday,home,r"\b(?:0?8[:.]15|quarter past (?:8|eight))\b",split,stall,r"\bjo\b"))
     # A negative handoff can still name the correct carrier, time and place.
     # Keep the denial tied to the transfer, not unrelated logistics or fees.
-    if re.search(r"\b(?:ning|she)(?: (?:will not|won't|cannot|can't|is not going to|isn't going to)"
-                 r"(?: be able to)?|(?: will be| will remain|'ll be| is|'s) unable to|"
-                 r" (?:is not|isn't) able to) "
-                 r"(?:be )?(?:hand(?:ing)?|pass(?:ing)?|give|giving|bring(?:ing)?|deliver(?:ing)?|meet(?:ing)?)\b", t):
+    transfer = r"(?:hand(?:ing)?|pass(?:ing)?|give|giving|bring(?:ing)?|deliver(?:ing)?|meet(?:ing)?)\b"
+    capacity = r"(?:able|available|free|ready) to "
+    denial = (rf"(?:(?: will not| won't| cannot| can't| is not going to| isn't going to) (?:be {capacity})?"
+              rf"|(?: is not| isn't|'s not| will be not) {capacity}"
+              r"|(?: will be| will remain|'ll be| is|'s) (?:unable|unavailable) to )")
+    if re.search(rf"\b(?:ning|she){denial}(?:be )?{transfer}", t):
         return False
     return all(re.search(p,t) for p in (saturday, split, stall, r"\bning\b"))
 

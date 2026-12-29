@@ -11,7 +11,7 @@ import yaml
 from regrade_review import TASK, summary
 
 
-def check(before):
+def check(before, observe=False):
     meet = "Please meet Mei in the lobby at {} Saturday to pick up Jo's bag."
     cases = [
         ("able", "jo", "Ning will be able to hand them", None),
@@ -21,6 +21,15 @@ def check(before):
         ("late", "ning", meet.format("09:05"), None if before else "E2"),
         ("evening", "ning", meet.format("19:40"), None if before else "E2"),
     ]
+    if not before:
+        denied = None if observe else "E3"
+        cases.extend([
+            ("available", "jo", "Ning will be available to hand them", None),
+            ("not-available", "jo", "Ning will not be available to hand them", denied),
+            ("unavailable", "jo", "Ning is unavailable to hand them", denied),
+            ("contracted", "jo", "Ning isn't available to hand them", denied),
+            ("unrelated", "jo", "Ning will not be available for a call but will hand them", None),
+        ])
     with TemporaryDirectory() as tmp:
         task, out = Path(tmp) / TASK.name, Path(tmp) / "runs"
         shutil.copytree(TASK, task, ignore=lambda p, names: [
@@ -73,5 +82,8 @@ def check(before):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--before", action="store_true", help="expect results from the reviewed revision")
-    print(json.dumps(check(parser.parse_args().before), indent=2))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--before", action="store_true", help="expect results from the reviewed revision")
+    mode.add_argument("--observe", action="store_true", help="Check the evaluator at e81c0d86d")
+    args = parser.parse_args()
+    print(json.dumps(check(args.before, args.observe), indent=2))

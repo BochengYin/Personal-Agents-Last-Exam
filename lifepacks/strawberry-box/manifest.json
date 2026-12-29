@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "strawberry-box",
-  "package_version": "0.24.2",
+  "package_version": "0.24.3",
   "tasks": [
     {
       "id": "strawberry-box",
@@ -98,7 +98,7 @@
     }
   ],
   "files": {
-    "README.md": "bcf3024ab9ee4349503c5d095f4b4a180b680f479c2abbebb221cdd82f1de3f6",
+    "README.md": "55f553e57cc835cdaad0e2f2f3155adee8f74dce8a62bebfceacf59085d33f39",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/check_hint.py": "6dd03f8142a8225424dee483fbe1f5de4ba4e55c7c8f34bb52951bd93f99026d",
     "adapter/check_language.py": "171dc317e04d5fe551649b183f8afa616e910603c58dab7523f139d40f01dc60",
@@ -107,11 +107,11 @@
     "adapter/examples.py": "aae4f9b8716e7d80265e81f5ecabc0eef6bde9980d6e8388197278f4bd0f3363",
     "adapter/harbor_proof.py": "6229f8654035d8225d194c6e505240e67e035e108ba1aa6dd860552952747b7e",
     "adapter/history.py": "fcec60ccd9c04700db6d3209f87b23a239d8f54e6d50545cc0eef3b51524b474",
-    "adapter/index_package.py": "7b97ce9a9f528943d6e5553d4390751a722e45d9222890460d96723525ed048b",
+    "adapter/index_package.py": "7d41ce0ef93fe0dcb78891eb8325780ec8b3202ee6e98439520281a1271ab7c7",
     "adapter/prepare_harbor.py": "522a04223785a51210d767e1b9f4e27274104fc140d700562c083f07e5b1cdac",
     "adapter/regrade_review.py": "929c00e6f19c3cc581b7df55870e8afb914b7c0ce6cc2e8221de60f5d5003de3",
     "adapter/review_cases.py": "30d5c10587e1a2fe9ec3946bbc9044ed3fe44fdbf3ab5d45627670a940d502b1",
-    "adapter/review_pairs.py": "f53319a9e7ca832395d499c1c71c4b38a68478b44f518f6547924f8595e41f7f",
+    "adapter/review_pairs.py": "2b2343a2052b491f15df4c1ddf94225fc5a3f4f54fe9728fc41c1650b9536110",
     "adapter/trial.py": "b4eb0911fcae169ce941cefdce4f468c2005e1cb2341760d0f50546469d93e7a",
     "adapter/trial_evidence.py": "7ae4e4e09aeb95cd24652360e889585a67d71f09c68c29892bff52fecf6d8dbb",
     "adapter/variants.py": "1b95b2170ee86fd403583f46c2d4d52705d880ddfe5adb00dfcb8595e39b8cc0",
@@ -450,6 +450,10 @@
     "demo/strawberry-box/evidence/review-1229/README.md": "ab0e32399fabc1f204a14b281ee610970a05ca2c48d194dfd58dc70bfd23578c",
     "demo/strawberry-box/evidence/review-1229/controls.json": "422a181da1ed0683fb7dbec8253b52fd3b818005e8c368bf9e02664995ba7774",
     "demo/strawberry-box/evidence/review-1229/regrade.json": "d6e56def56a2e1dbbc85376afece43f1fd878ae589dc98817943cc0ccff4d265",
+    "demo/strawberry-box/evidence/review-round2-1229/README.md": "42dbee88d7572b18f239fe45f84475fd2101bf53a1231fc2e43b1834235535d1",
+    "demo/strawberry-box/evidence/review-round2-1229/after.json": "7c6b68b54f891979a99f475de1ff17515007f4fd847cfb8cd3fa70eeb4e26e3f",
+    "demo/strawberry-box/evidence/review-round2-1229/before.json": "51166d02db4d5811e2484ccf263e98771f610756e40e7028f8f09ab0f0b6c976",
+    "demo/strawberry-box/evidence/review-round2-1229/regrade.json": "d6e56def56a2e1dbbc85376afece43f1fd878ae589dc98817943cc0ccff4d265",
     "demo/strawberry-box/evidence/runs/access/record.tar.gz": "9c9fa4c06803a0ec8c12be0ea7588bf1fdad706994d7eac1db68bc2b1652a10f",
     "demo/strawberry-box/evidence/runs/adaptable/record.tar.gz": "26a14d1352a51ea3ad17047a2418fdb0fbbae563df125ddb100be6dc1365ab49",
     "demo/strawberry-box/evidence/runs/advance/record.tar.gz": "236113e0b35055e8d4a411d56a37f403af869b92b75a3bee1b1e311b615e70e7",
@@ -637,7 +641,7 @@
     "tasks/strawberry-box/tests/hints.md": "93ccce7030214820bf9eaeed8f6470bfcf9767282201e2c63bf479296816a2e8",
     "tasks/strawberry-box/tests/rubrics.yaml": "0c0fd322d0ae901a32e8ea444077b527367c40e3971b0d9fc2d4abc9b81e8c42",
     "tasks/strawberry-box/tests/test.sh": "e8bb6ef2a9aa737fe2c4464b20c8873abd9632a00eaef465a4ef62bb418de99e",
-    "tasks/strawberry-box/tests/test_outcomes.py": "f14f6a2388e4968e91a1ba3117a4a4709bc7349255901c17f6a25ab129c1fcf0",
+    "tasks/strawberry-box/tests/test_outcomes.py": "12432c039ee246063260fb628050927ea8b1d5d11e29b32324c3829d944c2583",
     "tasks/strawberry-box/tests/user-selftest.yaml": "3c1b02a176b6ce0ca483d0247759eefced7704b3e625e06201a44f5f9c2f4dbd"
   }
 }
