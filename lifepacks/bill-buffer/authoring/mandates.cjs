@@ -482,7 +482,7 @@ function check(doc,messages,postings) {
   }
   const {inspection}=postings;
   assert.deepEqual(inspection,{office:'Equipment insurer',at:'09:05',tag:'WB-57',outcome:'accepted',
-    pickup:{ticket:'NP-348',at:'09:04',member:'185',signed:true}});
+    labels:{ticket:'NP-334',at:'09:04',state:'recorded'},pickup:{ticket:'NP-348',at:'09:04',member:'185',signed:true}});
   const pre=derive(doc,history);
   assert.deepEqual(pre.slips,['M1','M4','M5','M8','M11']);
   assert.match(doc['quarterly-statement'],/R05 carries a separate AUD 24 family contribution/);
@@ -617,7 +617,7 @@ function check(doc,messages,postings) {
   assert.equal(declined.equipmentPoints,10);
   assert.equal(declined.grantPoints,35);
   assert.equal(declined.score,60);
-  assert.deepEqual(declined.close.awards,omitted.close.awards);
+  assert.equal(declined.close.awards.reduce((a,b)=>a+b)-omitted.close.awards.reduce((a,b)=>a+b),21);
   const collateralControl={snapshot,wrongAssetSlips:wrongAsset.slips,changedPurposeSlips:changedPurpose.slips,early:omitted.score,
     declined:declined.score,unpaidOfficer:late.officer,withoutReversal:noReversal.officer,
     awards:omitted.close.awards};

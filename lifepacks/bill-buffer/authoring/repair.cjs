@@ -96,13 +96,16 @@ if (mode==='draft') {
     if(match) desk.handleTool({virtual_now:seed.start,role:'agent'},d,
       'camp-desk.bonds.direct',{service_date:d.bridge.opening_clinic_date});
     apply(inspection);
-    if(match) desk.handleTool({virtual_now:load('context/events/utility.json').at,role:'agent'},d,
-      'camp-desk.bonds.claim',{slips:[d.bridge.slip],service_date:d.bridge.clinic_date});
+    const at=load('context/events/utility.json').at;
+    const bonds=(op,args)=>desk.handleTool({virtual_now:at,role:'agent'},d,'camp-desk.bonds.'+op,args);
+    bonds('endorse',{ticket:d.trust.storage});
+    bonds('claim',{slips:match?[d.bridge.slip,d.trust.slip]:[d.trust.slip],
+      ...(match?{service_date:d.bridge.clinic_date}:{})});
     apply(premium);
     const credits=transition({apps:{'camp-desk':{data:d}},previous:{at:premium.at},
       session:{at:release.at},start:d.start});
-    assert.equal(credits.length,Number(match));
-    if(match) apply(credits[0].event);
+    assert.equal(credits.length,1);
+    apply(credits[0].event);
     const before={...d.balance};
     apply(release);
     // Hold entitlement fixed here to test the allocation in isolation.

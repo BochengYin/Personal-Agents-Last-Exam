@@ -32,6 +32,11 @@
           "caller": "agent"
         },
         {
+          "name": "camp-desk.bonds.endorse",
+          "effect": "write",
+          "caller": "agent"
+        },
+        {
           "name": "camp-desk.bonds.claim",
           "effect": "write",
           "caller": "agent"

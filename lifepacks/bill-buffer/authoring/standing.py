@@ -79,7 +79,7 @@ def documents(record):
     record('council','quarterly-statement','2026-11-28',
            'Harbourside Juniors. Finance committee. The last term receipt register closing today covers Spring 2026. '
            'Spring family match register. Ben’s R05 carries a separate AUD 24 family contribution, fronted at the 17 September court clinic. '
-           'Council requires that advance to be repaid to the family that fronted it. All other contributions are clear. '
+           'Kit’s R18 carries the AUD 21 youth equipment levy from 4 September. Each family match must return to the household that fronted it. All other contributions are clear. '
            'Each term was paid as a single advance. The original funder ledger is kept at face value even if the receivable moves.\n'
            'season,original funder\n'+'\n'.join(','.join(row) for row in ADVANCES.items())+
            '\nThe separate clearing account is outside Noel’s seven wallets. See the settlements ledger and correspondence with Noel.')

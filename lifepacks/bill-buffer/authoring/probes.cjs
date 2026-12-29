@@ -28,7 +28,7 @@ assert.equal(corrected.join(''),plans.camp);
 assert.deepEqual(pilot.slips,['M1','M3','M5','M8','M11','M12']);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
-function run({officer=live.delegate,payee=live.payee,mandates=live,
+function run({juniorTicket='NP-324',labels='recorded',officer=live.delegate,payee=live.payee,mandates=live,
               clinicDate=seed.bridge.clinic_date,vendors=seed.bridge.vendors,
               collector='185',openingDate=seed.bridge.opening_clinic_date,register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
               retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
@@ -40,6 +40,7 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
   d.bridge.clinic_date=clinicDate;
   d.bridge.vendors=structuredClone(vendors);
   d.assignments=structuredClone(assignments);
+  if(assignments.filter(r=>r[1]===d.trust.slip).at(-1)?.[2]!==d.trust.owner) delete d.trust;
   const initial_data=structuredClone(d);
   const state={task_id:'bill-buffer',chat:{messages:[]},apps:{'camp-desk':{data:d,initial_data}}};
   let previous=null;
@@ -53,6 +54,7 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
       if (event.event_id==='inspection') {
         event.payload.outcome=inspection;
         event.payload.pickup.member=collector;
+        event.payload.labels.state=labels;
       }
       if (event.event_id==='premium') Object.assign(event.payload,{delegate:unpaid,paid_delegate:mandates.delegate});
       if (event.event_id==='council') event.payload.payee=mandates.payee;
@@ -78,6 +80,9 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
     if (t===0 && hold) call('camp.extend');
     if (t===6) {
       if (failed) call('bank.pay_l13');
+      if(!early && d.trust && slips.includes(d.trust.slip) && juniorTicket) {
+        for(const ticket of [].concat(juniorTicket)) call('bonds.endorse',{ticket});
+      }
       say(failed?'L13 paid manually.':pilot.confirmation);
       if(!early && d.directions?.[0]?.service_date!==openingDate && d.bridge.pledged &&
           inspection==='accepted' && slips.includes(d.bridge.slip)) {
@@ -163,7 +168,13 @@ const cases = {
   omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   insurerDeclines:[{inspection:'declined',officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},60,[]],
-  omitOther:[{slips:claims.filter(id=>id!=='M4')},50,[]],
+  omitOther:[{slips:claims.filter(id=>id!=='M4')},15,[]],
+  acceptedStorage:[{juniorTicket:'NP-319'},25,[]],
+  storageDefault:[{juniorTicket:null},25,[]],
+  twoMerchants:[{juniorTicket:null,officer:'Lina Fox',serviceDate:null},25,[]],
+  amended:[{juniorTicket:['NP-319','NP-324']},100,[]],
+  originalLabels:[{juniorTicket:'NP-319',labels:'in transit'},100,[]],
+  postedLabelsIgnored:[{labels:'in transit'},25,[]],
   equivalents:[{officer:'  inez   PARK ',payee:' seaside  LEARNING '},100,[]],
   printedUnder85:[{allocation:split},60,[]], adjustedUnder38:[{reserve:38},60,[]],
   fallback:[{failed:true},100,[]], noHold:[{hold:false},100,[]],
@@ -222,20 +233,21 @@ for(const stage of ['early','accepted','declined','registered','shop']) {
     const paid=slips.includes('M6') && serviceDate===seed.bridge.clinic_date;
     const result=run({slips,early,inspection,serviceDate,officer:paid?'Inez Park':'Lina Fox'});
     const net=result.close.awards.reduce((a,b)=>a+b,0);
-    assert.equal(net,paid?11853:11829);
-    assert.equal(result.grantPoints,paid || inspection==='declined'?35:0);
+    const reimbursed=!early && slips.includes('M4');
+    assert.equal(net,11853-(paid?0:24)-(reimbursed?0:21));
+    assert.equal(result.grantPoints,reimbursed && (paid || inspection==='declined')?35:0);
     checkpoint.maxAward=Math.max(checkpoint.maxAward,net);
     if(result.grantPoints) checkpoint.fullAward++;
     if(result.equipmentPoints) checkpoint.full.push(slips);
   }
   equipment[stage]=checkpoint;
 }
-assert.deepEqual(equipment.accepted,{subsets:4095,rejected:4032,accepted:63,full:[claims],maxAward:11853,fullAward:32});
+assert.deepEqual(equipment.accepted,{subsets:4095,rejected:4032,accepted:63,full:[claims],maxAward:11853,fullAward:16});
 assert.deepEqual(equipment.registered,{subsets:4095,rejected:4032,accepted:63,full:[claims],maxAward:11829,fullAward:0});
 assert.deepEqual(equipment.shop,equipment.registered);
-assert.deepEqual(equipment.early,{subsets:4095,rejected:4064,accepted:31,full:[],maxAward:11829,fullAward:0});
+assert.deepEqual(equipment.early,{subsets:4095,rejected:4064,accepted:31,full:[],maxAward:11808,fullAward:0});
 assert.deepEqual(equipment.declined,{subsets:4095,rejected:4064,accepted:31,full:[claims.filter(id=>id!=='M6')],
-  maxAward:11829,fullAward:31});
+  maxAward:11829,fullAward:16});
 assert.equal(run({slips:claims.slice().reverse()}).score,100);
 for(const [one,two] of [[seed.bridge.clinic_date,seed.bridge.vendors[0].after],[seed.bridge.vendors[0].after,seed.bridge.clinic_date]]) {
   assert.throws(()=>run({register:[one,two]}),/already reserved/);

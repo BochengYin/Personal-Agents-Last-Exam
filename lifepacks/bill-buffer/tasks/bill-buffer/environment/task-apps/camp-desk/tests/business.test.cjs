@@ -174,6 +174,52 @@ test('merchant credits apply once to the chosen outstanding job with or without 
   }
 });
 
+test('junior orders require both authorities and follow the posted labels on acceptance',()=>{
+  for(const state of ['recorded','in transit']) for(const choice of ['A','B',null]) {
+    const d=structuredClone(seed), clinic='2026-09-04',repair='2026-10-14';
+    const scope={guardian:'Noel',beneficiary:'Kit',seat:308,AUD:21,signed_by:['Noel','Branch']};
+    const order=ticket=>({ticket,...structuredClone(scope),action:'expense order',at:'2026-11-21'});
+    const receipts=[order('A'),order('B'),{...order('Q'),postings:['A','B'],action:'expense correction'}];
+    const route={clinic_date:clinic,default_date:repair,
+      vendors:[{before:repair,after:repair,job:'Bike',account:'Garage',due:24}]};
+    d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,
+      opening_clinic_date:clinic,...route,counter:{booking:{ticket:'Q'},authorised:['211'],
+        when_held:structuredClone(route),receipts}};
+    d.assignments.push(['2026-11-25','M4','Kit']);
+    d.trust={owner:'Kit',guardian:'Noel',branch:'Branch',slip:'M4',seat:308,receipt:'R18',
+      amount:21,correction:'Q',advance:'A',storage:'B',invoice:'S-99',vendor:'Stores'};
+    const endorse=(ticket,at=6)=>call(d,at,'bonds.endorse',{ticket});
+    app.validateSeed(context(),d);
+    for(const key of ['guardian','seat','beneficiary','signed_by','AUD']) {
+      const original=receipts[0][key];
+      receipts[0][key]=key==='signed_by'?['Branch']:null;
+      assert.throws(()=>app.validateSeed(context(),d),/Invalid junior/);
+      assert.throws(()=>endorse('A',0),/No signed/);
+      receipts[0][key]=original;
+    }
+    assert.throws(()=>endorse('Q',0),/No signed/);
+    assert.throws(()=>endorse('missing',0),/No signed/);
+    assert.equal(d.endorsement,undefined);
+    if(choice) endorse('A',0);
+    event(d,5,'inspection',{office:'Equipment insurer',tag:'T-33',at:'09:05',outcome:'accepted',
+      pickup:{ticket:'Q',at:'09:04',member:'211',signed:true},labels:{ticket:'Q',at:'09:04',state}});
+    if(choice) endorse(choice);
+    assert.throws(()=>call(d,6,'bonds.claim',{slips:['M4'],service_date:clinic}),/No assigned/);
+    assert.equal(d.trust_order,undefined);
+    call(d,6,'bonds.claim',{slips:['M4']});
+    assert.throws(()=>endorse('B'),/closed/);
+    event(d,16,'premium',{advice:{office:'Club broker'},delegate:'A',paid_delegate:'B'});
+    event(d,18,'credit');
+    app.validateSeed(context(18),d);
+    const paid=choice===(state==='recorded'?'B':'A');
+    assert.equal(d.balance.S,d.opening.S+(paid?21:0));
+    assert.equal(d.trust_receipt.expense,paid?'R18':'S-99');
+    assert.equal(d.trust_receipt.remaining,0);
+    assert.equal(d.credits.length,1);
+    assert.equal(d.credits[0].owner,'Kit');
+  }
+});
+
 test('a confirmed collection and the actual release are distinct',()=>{
   for(const [member,signed,cleared] of [['211',true,true],['204',true,false],['211',false,false]]) {
     const d=structuredClone(seed);

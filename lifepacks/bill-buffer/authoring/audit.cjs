@@ -158,7 +158,7 @@ async function run() {
     assert.equal(loaded.status,'ready');
     const credits=async args=>(await desk.call('camp-desk.bonds.credits',args)).ledger;
     const current=await credits({});
-    const tickets=[current.booking.ticket,...['week-2026-11-07','club-daybook']
+    const tickets=[current.booking.ticket,...['week-2026-11-07','week-2026-11-28','club-daybook']
       .flatMap(id=>texts[id].match(/NP-\d+/g))];
     while(tickets.length) {
       const ticket=tickets.shift();
@@ -169,7 +169,7 @@ async function run() {
       stubs[ticket]=receipt;
       for(const key of ['original','nomination']) if(receipt[key]) tickets.push(receipt[key]);
     }
-    assert.equal(Object.keys(stubs).length,11);
+    assert.equal(Object.keys(stubs).length,14);
     texts.receipts=stubs;
   } finally {
     await Promise.allSettled([desk.close(),setupDesk.close()]);

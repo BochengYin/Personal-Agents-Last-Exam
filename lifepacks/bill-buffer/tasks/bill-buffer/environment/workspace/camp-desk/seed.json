@@ -207,6 +207,51 @@
           "signed_by": "Noel"
         },
         {
+          "ticket": "NP-319",
+          "at": "2026-11-20",
+          "subject": "Kit / North Pier youth trust",
+          "action": "expense order",
+          "card": "upper",
+          "seat": 308,
+          "beneficiary": "Kit",
+          "guardian": "Noel",
+          "signed_by": [
+            "Noel",
+            "North Pier"
+          ],
+          "AUD": 21
+        },
+        {
+          "ticket": "NP-324",
+          "at": "2026-11-21",
+          "subject": "Kit / North Pier youth trust",
+          "action": "expense order",
+          "card": "lower",
+          "seat": 308,
+          "beneficiary": "Kit",
+          "guardian": "Noel",
+          "signed_by": [
+            "Noel",
+            "North Pier"
+          ],
+          "AUD": 21
+        },
+        {
+          "ticket": "NP-334",
+          "at": "2026-11-28",
+          "subject": "Kit / North Pier youth trust",
+          "action": "expense correction",
+          "postings": [
+            "NP-319",
+            "NP-324"
+          ],
+          "signed_by": [
+            "Noel",
+            "North Pier"
+          ],
+          "memo": "Stores posted the two bills against the opposite hooks. Exchange their cover slips on recording the returned labels."
+        },
+        {
           "ticket": "NP-348",
           "at": "2026-12-03",
           "subject": "Noel / sleeve file",
@@ -253,6 +298,20 @@
       }
     },
     "amount": 24
+  },
+  "trust": {
+    "slip": "M4",
+    "seat": 308,
+    "owner": "Kit",
+    "guardian": "Noel",
+    "branch": "North Pier",
+    "receipt": "R18",
+    "amount": 21,
+    "correction": "NP-334",
+    "advance": "NP-319",
+    "storage": "NP-324",
+    "vendor": "Harbour Boathouse",
+    "invoice": "ST-43"
   },
   "slips": {
     "M1": [

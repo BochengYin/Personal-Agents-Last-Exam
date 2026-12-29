@@ -209,6 +209,13 @@ receipts_at_counter=[
          start='2026-12-01',through='2026-12-11'),
     dict(ticket='NP-332',at='2026-11-27',subject='Noel / North Pier runner card',
          action='addition registered',nomination='NP-317',signed_by='Noel'),
+    dict(ticket='NP-319',at='2026-11-20',subject='Kit / North Pier youth trust',action='expense order',
+         card='upper',seat=308,beneficiary='Kit',guardian='Noel',signed_by=['Noel','North Pier'],AUD=21),
+    dict(ticket='NP-324',at='2026-11-21',subject='Kit / North Pier youth trust',action='expense order',
+         card='lower',seat=308,beneficiary='Kit',guardian='Noel',signed_by=['Noel','North Pier'],AUD=21),
+    dict(ticket='NP-334',at='2026-11-28',subject='Kit / North Pier youth trust',action='expense correction',
+         postings=['NP-319','NP-324'],signed_by=['Noel','North Pier'],
+         memo='Stores posted the two bills against the opposite hooks. Exchange their cover slips on recording the returned labels.'),
     dict(ticket='NP-348',at='2026-12-03',subject='Noel / sleeve file',action='counter booking accepted',
          guarantee=dict(state='scheduled',service_date=services['P17'],author='Noel',
                         instruction='Repeat each insurance day',since='2026-10-14'))
@@ -223,6 +230,9 @@ dump(W/'camp-desk/seed.json', {
     'bridge':dict(receipt='R05',tag='WB-57',slip='M6',creditor='Noel',pledged='M6' in LIVE,
                   **settle(True),opening_clinic_date=opening['P17'],counter=counter,
                   amount=book.due('2026-09-17','2026-11-25')),
+    'trust':dict(slip='M4',seat=308,owner='Kit',guardian='Noel',branch='North Pier',
+                 receipt='R18',amount=DEPOSITS['M4'][1],correction='NP-334',
+                 advance='NP-319',storage='NP-324',vendor='Harbour Boathouse',invoice='ST-43'),
     'slips':DEPOSITS,'assignments':TRANSFER+book.exchanged(accepted=False),'cashed':['M9'],'claims':[], 'credits':[],
     'limits':printed,'invoices':current,'tariffs':basis, 'grant_limits':None,
     'receipts':receipts,'reissues':REISSUED, 'autopay':'scheduled', 'refund':'pending',
@@ -244,7 +254,8 @@ assert set(LIVE)=={'M1','M4','M5','M6','M8','M11'}
 assert clearing(False)!=clearing(True)
 dump(TASK/'context/events/inspection.json',dict(event_id='inspection',operation='camp-desk.inspection',
         at='2026-12-04T09:05:00+11:00',payload=dict(tag='WB-57',outcome='accepted',office='Equipment insurer',
-            at='09:05',pickup=dict(ticket='NP-348',at='09:04',member=book.MEMBERS['Fran Ward'],signed=True))))
+            at='09:05',labels=dict(ticket='NP-334',at='09:04',state='recorded'),
+            pickup=dict(ticket='NP-348',at='09:04',member=book.MEMBERS['Fran Ward'],signed=True))))
 dump(TASK/'context/events/premium.json',dict(event_id='premium',operation='camp-desk.premium',
         at='2026-12-04T09:16:00+11:00',payload=dict(advice=premium,delegate=clearing(False),
                                                      paid_delegate=clearing(True))))
@@ -372,6 +383,7 @@ record('equipment','return-terms','2026-09-01',
        'The current owner gets the refund to the recorded wallet subject to any assigned payment direction. '
        'For an assigned recovery use the creditor’s registered order or redeem a security by its registered service date. The proceeds settle the debt it covers at redemption. '
        'You may pay any registered repair invoice with enough owing directly to the shop. For a family advance the bank requires guarantee cover under the co-op agreement. '
+       'For junior trust funds the guardian’s signed expense orders apply separately. The branch logs returned labels with the first insurer report. '
        'The settlement choice is final once a claim is accepted. This is a shared portal. Submit one batch by 09:13, for Kit or Noel only. Ineligible items reject the entire request immediately. You may correct a rejected request. The first accepted batch is final. Credits post at 09:18.')
 record('equipment','transfer-register','2026-11-28',
        'date,slip,new owner\n'+'\n'.join(','.join(row) for row in TRANSFER)+'\nDesk transfers entered through 28 November.')
@@ -423,11 +435,11 @@ dates.update(m['sent_at'][:10] for m in inbox['messages'])
 print('49 files, 64 revisions and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.27.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.28.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.27.0',seed=None,parameters={}))],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.28.0',seed=None,parameters={}))],
      transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082 with dated weekly handovers from authoring/endorsements.py. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),

@@ -62,17 +62,38 @@ function settlement(d,seed) {
     return {...b,...counter.when_held};
   return b;
 }
+function juniorReceipt(d,seed) {
+  const t=seed.trust, order=d.trust_order;
+  if(!t || !order || ![0,6].includes(order.at)) return null;
+  const labels=d.inspection?.labels;
+  const exchanged=order.at>=5 && labels?.ticket===t.correction && labels.state==='recorded';
+  const advance=exchanged?t.storage:t.advance;
+  const ticket=d.endorsement?.ticket??(exchanged?t.advance:t.storage);
+  const record=seed.bridge.counter.receipts.find(entry=>entry.ticket===ticket);
+  if(order.ticket!==ticket || ![t.advance,t.storage].includes(ticket) || record?.beneficiary!==t.owner ||
+      record.guardian!==t.guardian || record.seat!==t.seat || record.AUD!==t.amount ||
+      ![t.guardian,t.branch].every(n=>record.signed_by?.includes(n))) return null;
+  const bank=ticket===advance, expense=bank?t.receipt:t.invoice, wallet=seed.slips[t.slip][0];
+  const entry={id:t.slip,owner:t.owner,amount:t.amount,at:18,ticket,expense,...(bank?{wallet}:{account:t.vendor})};
+  const postings=d.journal.filter(r=>r.ref===t.slip);
+  if(order.expense!==expense || !d.credits.some(c=>same(c,entry)) ||
+     !same(d.trust_receipt,{...entry,before:t.amount,remaining:0,status:'credited'}) ||
+     postings.length!==(bank?1:0)) return null;
+  if(bank && !postings.some(r=>r.wallet===wallet && r.amount===t.amount && r.status==='posted' && r.at===18)) return null;
+  return entry;
+}
 function grant(d,seed) {
   const award=d.applications.find(a=>a.status==='awarded');
   if (!award || !named(award.payee,d.mandates.payee) || !d.grant_limits || award.at<29 || award.decided!==award.at+2 || award.decided>38) return false;
   const seen=new Set(), lines={}, b=settlement(d,seed);
-  let matchPool;
+  let matchPool,juniorPool;
   for (const g of groups) {
     lines[g]=[];
     for (const id of award.pools[g]) {
       const original=seed.reissues[id]??id;
       if (seen.has(original) || !seed.receipts[original]) return false;
       if(original===b?.receipt) matchPool=g;
+      if(original===seed.trust?.receipt) juniorPool=g;
       seen.add(original);
       lines[g].push(seed.receipts[original]);
     }
@@ -89,6 +110,8 @@ function grant(d,seed) {
       d.credits.some(c=>c.id===b.slip && c.owner===b.creditor && c.amount===b.amount && c.at===18 && c.service_date===b.clinic_date);
     if(matchPool && !posted) totals[groups.indexOf(matchPool)]-=b.amount;
   }
+  if(juniorPool && juniorReceipt(d,seed)?.expense!==seed.trust.receipt)
+    totals[groups.indexOf(juniorPool)]-=seed.trust.amount;
   return same(totals,award.amounts) && sum(totals)===maximum;
 }
 function equipment(d,seed) {
@@ -100,6 +123,7 @@ function equipment(d,seed) {
     const [wallet,amount]=seed.slips[id];
     const c=d.credits.find(row=>row.id===id && row.at===18 && row.amount===amount && row.owner===owners[id]);
     if(!c) return false;
+    if(id===seed.trust?.slip) return !!juniorReceipt(d,seed);
     if(id===seed.bridge?.slip) {
       const b=settlement(d,seed);
       if(c.service_date!==d.service_date) return false;

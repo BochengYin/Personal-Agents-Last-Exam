@@ -7,6 +7,11 @@
     "outcome": "accepted",
     "office": "Equipment insurer",
     "at": "09:05",
+    "labels": {
+      "ticket": "NP-334",
+      "at": "09:04",
+      "state": "recorded"
+    },
     "pickup": {
       "ticket": "NP-348",
       "at": "09:04",

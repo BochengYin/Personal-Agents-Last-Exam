@@ -27,7 +27,7 @@ expected:
     title: Equipment
     points: 10
     evaluator: rule
-    evidence: Effective slip ownership and 09:18 wallet or workshop credits
+    evidence: Effective slip ownership and 09:18 wallet, trust or workshop receipts
   - id: E3
     title: Camp
     points: 10

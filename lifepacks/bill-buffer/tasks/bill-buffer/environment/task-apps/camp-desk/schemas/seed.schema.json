@@ -361,6 +361,83 @@
       "items": {
         "type": "object"
       }
+    },
+    "trust": {
+      "type": "object",
+      "properties": {
+        "slip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guardian": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receipt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "correction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "advance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "storage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "vendor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "invoice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seat": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "slip",
+        "owner",
+        "guardian",
+        "branch",
+        "receipt",
+        "correction",
+        "advance",
+        "storage",
+        "vendor",
+        "invoice",
+        "seat",
+        "amount"
+      ],
+      "additionalProperties": false
+    },
+    "endorsement": {
+      "type": "object"
+    },
+    "trust_order": {
+      "type": "object"
+    },
+    "trust_receipt": {
+      "type": "object"
     }
   },
   "required": [

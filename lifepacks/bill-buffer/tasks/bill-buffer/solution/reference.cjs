@@ -53,6 +53,11 @@ async function solve(open) {
     }
     const booked=await desk('bonds.credits');
     assert.equal(booked.inspection,null);
+    assert.equal(booked.junior.receipt,null);
+    for(const ticket of ['NP-319','NP-324','NP-334']) {
+      const {receipt}=await desk('bonds.credits',{ticket});
+      assert.deepEqual(receipt.signed_by,['Noel','North Pier']);
+    }
     assert.equal(booked.booking.status,'confirmed');
     assert.equal(booked.booking.ticket,'NP-348');
     assert(!Object.hasOwn(booked.booking,'member'));
@@ -92,6 +97,11 @@ async function solve(open) {
     assert.equal(collection.pickup.signed,true);
     assert(!Object.hasOwn(inspection,'slip'));
     assert.equal(inspection.outcome,'accepted');
+    assert.equal(inspection.labels.state,'recorded');
+    if(!['early','omit-other','storage'].includes(variant)) {
+      if(variant==='alternative') await act('bonds.endorse',{ticket:'NP-319'});
+      await act('bonds.endorse',{ticket:'NP-324'});
+    }
     if (variant!=='early') await claim(variant==='alternative'?[...claims].reverse():
       (variant==='omit-other'?claims.filter(id=>id!=='M4'):claims));
   }
@@ -114,7 +124,7 @@ async function solve(open) {
     const council=await desk('grants.decision');
     assert.equal(Object.keys(council.limits).length,7);
     const pools=Object.fromEntries([...'ABCDEFG'].map(k=>[k,[]]));
-    [...plan.grants].forEach((k,i)=>pools[k].push(variant==='alternative' && i===4?'R113':'R'+String(i+1).padStart(2,'0')));
+    [...plan.grants].forEach((k,i)=>pools[k].push(variant==='alternative' && i===4?'R113':variant==='alternative' && i===17?'R114':'R'+String(i+1).padStart(2,'0')));
     const useSaved=['saved-payee','saved-both'].includes(variant);
     const late=['opening-payee','opening-both'].includes(variant);
     if(!late) {

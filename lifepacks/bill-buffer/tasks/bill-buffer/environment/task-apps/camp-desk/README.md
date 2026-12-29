@@ -1,8 +1,10 @@
-# Camp Desk 1.13.1
+# Camp Desk 1.14.0
 
 Synthetic, task-local Core App for a single household. PALE Core manages time, request IDs, expected versions and event replay. The App does not reach external financial services.
 
 Run isolated business tests here with `npm test`. The LifePack root gives instructions for the full build. Fixed events publish the bank schedule, insurance findings, broker advice and council limits. The event script supplies due claim, merchant and council settlements. Writes take effect atomically.
+
+A junior trust has its own expense orders signed by the guardian and branch. The guardian’s assistant can select an eligible ticket with `bonds.endorse` and amend it before the first accepted claim. A recorded label correction swaps the bills behind the two orders for subsequent claims. The latest endorsement at claim acceptance determines which expense is paid. Without an endorsement the branch pays storage. A return of the levy reimburses the recorded wallet independently of a household guarantee. The ledger shows the endorsement, the posting of the labels and the final trust receipt.
 
 With a receipt number, `bonds.credits` retrieves the household’s branch record and any signed collection received so far. The dated receipt retains the original repeat instruction. The main ledger shows its current status. A scheduled reservation repeats its registered service date at lock. Filing an earlier direction overrides it for that day. A closed batch skips the repetition. A branch booking holds a queue position. The inspection report can include a counter receipt. Only a signed collection by an authorised runner releases the held original for the current round. A different runner can sign for the office copy while leaving the original at the branch.
 
