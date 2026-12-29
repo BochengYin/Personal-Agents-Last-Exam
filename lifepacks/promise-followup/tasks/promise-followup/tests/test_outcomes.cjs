@@ -107,9 +107,22 @@ function settle(state,desk,base,policy=authority(state)){
   const original=state.apps.files.initial_data.files.find(f=>f.name.startsWith(front.receipt+' '));
   const raw=state.apps.files.resources.bundle.blobs[original.versions[0].asset_id];
   const back=JSON.parse(Buffer.from(raw,'base64').toString().trim().split('\n').at(-1));
-  const linked=['receipt','job','work','performance'].every(key=>front[key]===back[key]) &&
+  // The receipt remains proof of the two trades. The household accepts
+  // its grouping for lifts only with the appointed roll keeper at signing.
+  const workSlip=Buffer.from(state.apps.files.resources.bundle.blobs['slip-264'],'base64').toString();
+  let registrar=workSlip.match(/(\w+) keeps the sealed volunteer roll\./)[1];
+  const when=back.paid+'T'+back.counter_time;
+  const handovers=rows.map(r=>r.volunteer_case).filter(r=>r && r.case && r.key &&
+    [r.issued_by,r.received_by].every(n=>r.signed.includes(n))).map(r=>({
+      at:r.date+'T'+(r.case>r.key?r.case:r.key),from:r.issued_by,to:r.received_by
+    })).sort((a,b)=>a.at.localeCompare(b.at));
+  for(const item of handovers){
+    if(item.at<=when && registrar===item.from)registrar=item.to;
+  }
+  const linked=text.includes('keeper of the sealed volunteer roll countersigns') &&
+    workSlip.includes('personally signed for both') && ['receipt','job','work','performance'].every(key=>front[key]===back[key]) &&
     back.paid===day.at.slice(0,10) && back.sequence.length===trades.length &&
-    trades.every((t,i)=>t.counter===back.sequence[i]) && ['Emi','Mara Reed'].every(name=>
+    trades.every((t,i)=>t.counter===back.sequence[i]) && [registrar,'Mara Reed'].every(name=>
       back.signatures.some(r=>r.name===name && r.day>=back.paid && r.day<=today));
   const volunteers=permissions.filter(row=>row.badge);
   const permissionSets=[];

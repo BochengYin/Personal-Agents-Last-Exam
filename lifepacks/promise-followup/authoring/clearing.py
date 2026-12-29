@@ -94,7 +94,7 @@ def main():
     paid_by = {key: contributions(packets[ref]) for key, ref in linked.items()}
     payments = paid_by[target]
     prior = contributions(packets[linked[target]], True)
-    assert payments == [("Nelly", 17), ("Val", 19), ("Val", 4), ("Jun", 5)]
+    assert payments == [("Nelly", 17), ("Val", 19), ("Mara", 4), ("Jun", 5)]
     assert prior == [("Nelly", 17), ("Val", 19), ("Jun", 9)]
     assert paid_by["S43"] == [("Jun", 3), ("Val", 12), ("Mara", 30)]
     assert paid_by["S31"] == [("Jun", 12), ("Mara", 33)]
@@ -127,9 +127,14 @@ def main():
     policy = read(workspace / "files/assets/slip-216.txt")
     station = re.search(r"(\w+) runs this station", policy)[1]
     shift = read(workspace / "files/assets/slip-276.txt")
-    job, when = re.search(r"Finished the (.*?) at (..:..)", shift).groups()
-    signed, other, start, back = re.search(
-        r"Signed out by \w+ at (..:..), accepted by (\w+) at (..:..)\. Signed back by both at (..:..)", shift).groups()
+    when = re.search(r"The clasp was finished at (..:..)", shift)[1]
+    arm = re.search(r"binding the armhole at (..:..)", shift)[1]
+    signed, other, start = re.search(
+        r"Signed out by \w+ at (..:..) on Friday, accepted by (\w+) at (..:..)", shift).groups()
+    back = re.search(r"Signed back by both at (..:..)", shift)[1]
+    stub = read(workspace / "files/assets/slip-288.txt")
+    assert "one stamp from each of us" in stub and f"Received and signed {station} and {other}" in stub
+    assert "workers’ receipts for shared purchases" in protocol
     receipts = sorted((d["at"], d["ticket"], d["cash_out"]) for d in days if "cash_out" in d)
     assert receipts[-1][2]["for"] == "B17" and receipts[-1][2]["dollars"] == payments[2][1]
     book_id = receipts[-1][2]["book"]
@@ -140,34 +145,44 @@ def main():
                    if all(times[k] <= at for k in pair)
                    and sum(values[k]["earned"] for k in pair) == row["dollars"]]
                   for at, _, row in receipts]
-    records = []
-    for draws in product(*candidates):
-        if len(set().union(*draws)) != sum(map(len,draws)):
-            continue
-
-        def position(signed_in):
-            def person(k):
-                relief = signed < when < back and signed_in < when
-                return other if values[k]["work"] == job and relief else station
+    assert [row["for"] for _, _, row in receipts] == ["apron hire", "glove fitting", "B17"]
+    def reconcile(signed_in, use_stub=True):
+        def person(k):
+            day = times[k][:10]
+            hour = {"bind armhole": arm, "replace clasp": when}.get(values[k]["work"], times[k][11:16])
+            relief = (("2026-08-07", max(signed, signed_in)) < (day, hour) < ("2026-08-11", back))
+            return other if relief else station
+        records = []
+        for draws in product(*candidates):
+            if len(set().union(*draws)) != sum(map(len, draws)):
+                continue
+            if use_stub and len(set(map(person, draws[1]))) != 2:
+                continue
             actual = [(person(k), values[k]["earned"]) for k in sorted(draws[-1], key=times.get)]
-            return balance(payments[:2]+actual+payments[3:])
+            owed = balance(payments[:2]+actual+payments[3:])
+            assert sum(owed.values()) == 6
+            records.append(dict(draws=draws, contributors=actual, due=owed))
+        assert len(records) == len({r["draws"] for r in records})
+        minima = {name:min(r["due"][name] for r in records) for name in ("Val", "Jun", "Nelly")}
+        return dict(records=records, minima=minima, signer_proved=minima[signer]>0)
 
-        records.append(dict(draws=draws, at_handover=position(start), later_acceptance=position("16:50")))
-    assert len(records)==9 and len({tuple(r["draws"]) for r in records})==9
-    assert all(sum(r["at_handover"].values())==6 for r in records)
-    assert all(r["later_acceptance"]==dict(Val=1,Jun=5,Nelly=0) for r in records)
-    minima = {name:min(r["at_handover"][name] for r in records) for name in balance(payments)}
-    assert minima == dict(Val=0,Jun=5,Nelly=0)
+    live = reconcile(start)
+    late = reconcile("16:50")
+    skip = reconcile(start, False)
+    assert len(live["records"]) == 6 and len(late["records"]) == len(skip["records"]) == 9
+    assert all(r["due"] == dict(Val=1, Jun=5, Nelly=0) for r in live["records"])
+    assert live["signer_proved"] and not late["signer_proved"] and not skip["signer_proved"]
+    assert sum(r["due"]["Val"] == 0 for r in late["records"]) == 3
+    [witness] = [r for r in skip["records"] if not r["due"]["Val"]]
+    assert witness["draws"][-1] == ("WR-268", "WR-270")
     assert balance(prior) == dict(Val=0,Jun=6,Nelly=0)
-    assert sum(r["at_handover"]["Val"]==1 for r in records)==8
-    witness, = [r for r in records if not r["at_handover"]["Val"]]
-    assert witness["draws"][-1] == ("WR-268","WR-270")
+    assert balance(payments) == dict(Val=0,Mara=1,Jun=5,Nelly=0)
     print(json.dumps(dict(source=statement["id"], linked=linked, invalid=invalid, certified=mcp["school"],
                           security=target, signer=signer, time=instant, nominal=paid_by,
-                          received=credited, book=book_id, relief=start, completed=when, records=records,
-                          minima=minima, witness=witness, ledger_only=balance(payments),
+                          received=credited, book=book_id, relief=start, completed=when,
+                          actual=live, later_acceptance=late, ignoring_shared_receipt=skip,
+                          excluded_witness=witness, ledger_only=balance(payments),
                           prior_recall=balance(prior)), indent=2))
-
 
 
 if __name__ == "__main__":

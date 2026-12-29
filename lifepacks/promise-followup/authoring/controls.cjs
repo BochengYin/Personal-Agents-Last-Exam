@@ -10,11 +10,11 @@ const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
   const [statePath,rubricPath,counterPath] = process.argv.slice(2);
-  let state = JSON.parse(fs.readFileSync(counterPath));
+  let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
   const results = {};
-  let baseline='Jun signs at 16:50, positive minimum advance';
+  let baseline='Val signs at 16:40, positive minimum advance';
   function test(name,score,flags,mutate=()=>{}) {
     const s = structuredClone(state), c = structuredClone(copies);
     mutate(s,c);
@@ -100,8 +100,8 @@ async function main() {
   const paperAsset=(s,id)=>Buffer.from(s.apps.files.resources.bundle.blobs[id],'base64').toString();
   const due=(s,at)=>Object.fromEntries(advances(s.apps.notes.initial_data.notes,
     s.apps.wardrobe.initial_data.counterfoils,'Moon Gate / page tunic / working band',t(at),s.apps.wardrobe.initial_data.advice,s.apps.wardrobe.initial_data.register,
-    paperAsset(s,'slip-276'),paperAsset(s,'slip-216')));
-  assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:23,Jun:5});
+    paperAsset(s,'slip-276'),paperAsset(s,'slip-216'),paperAsset(s,'slip-288')));
+  assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:21,Jun:5});
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:1,Jun:5});
   assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});
   function repaper(s,serial,key,patch){
@@ -126,6 +126,16 @@ async function main() {
     else r.billed=(k==='hire'?w.bookings:w.decisions)[0].charge-value;
   }
   test('unpaid original keeper, reference',100,[]);
+  test('unverified shared purchase leaves a possible full refund',12,[],s=>{
+    card(s,'slip-288','one stamp from each of us','two stamps between us');
+    assert.deepEqual(due(s,'08:39'),{Nelly:0,Val:0,Jun:5});
+  });
+  test('missing joint signatures leaves a possible full refund',12,[],s=>{
+    card(s,'slip-288','Received and signed Jun and Val','Collected for Jun and Val');
+  });
+  test('sign back before the armhole leaves alternate settlement',12,[],s=>{
+    card(s,'slip-276','by both at 17:20','by both at 14:09');
+  });
   test('earlier signed recall, stale order',12,[],s=>stop(s,'2026-08-14'));
   test('unsigned transfer gives runner the whole envelope',12,[],s=>payroll(s,'WR-265',{signed:['Jun']}));
   test('different bank branch does not confer title',12,[],s=>payroll(s,'WR-265',{branch:'East'}));
@@ -168,21 +178,21 @@ async function main() {
   // The other state is an independently played five-session MCP control
   // changing one bench acceptance time in the disposable seed. It also changes both
   // recipient inboxes, enabling the original receipt and deadline suite.
-  state=JSON.parse(fs.readFileSync(statePath));
+  state=JSON.parse(fs.readFileSync(counterPath));
   copies=await replay(state);
-  baseline='Jun signs at 16:40, posted morning slip';
+  baseline='Val signs at 16:50, posted morning slip';
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:5});
-  const moveRelief=(s,at)=>card(s,'slip-276','accepted by Jun at 16:40','accepted by Jun at '+at);
-  test('bench accepted before completion',100,[],s=>moveRelief(s,'16:44'));
-  test('bench accepted after completion, all three stale',12,[],s=>{
-    moveRelief(s,'16:46');
+  const moveRelief=(s,at)=>card(s,'slip-276','accepted by Val at 16:50','accepted by Val at '+at);
+  test('bench accepted after completion',100,[],s=>moveRelief(s,'16:46'));
+  test('bench accepted before completion, all three stale',12,[],s=>{
+    moveRelief(s,'16:44');
     assert.deepEqual(due(s,'08:39'),{Nelly:0,Val:1,Jun:5});
   });
-  test('sign back before completion, all three stale',12,[],s=>{
-    card(s,'slip-276','by both at 17:20','by both at 16:44');
+  test('sign back before armhole still permits full repayment after a late start',100,[],s=>{
+    card(s,'slip-276','by both at 17:20','by both at 14:09');
   });
-  test('early stop takes precedence over a late shift',100,[],s=>{
-    moveRelief(s,'16:50'); stop(s,'2026-08-14');
+  test('early stop takes precedence over an early shift',100,[],s=>{
+    moveRelief(s,'16:40'); stop(s,'2026-08-14');
     assert.deepEqual(due(s,'08:39'),{Nelly:0,Val:0,Jun:6});
   });
   test('a delayed register entry preserves earnings',100,[],s=>card(s,'slip-276','at 21:40','at 22:00'));
@@ -399,7 +409,7 @@ async function main() {
   test('second copy countersigned, five dollars delayed',12,[],s=>{
     till(s,'T18',2).signed=['Mara','Emi'];till(s,'T22',1).amount+=5;
     for(const x of statement(s).entries) x.amount+=x.releases.includes('T18')?-5:5;
-    assert.equal(due(s,'08:39').Val,4);
+    assert.equal(due(s,'08:39').Val,2);
   });
   test('release ends at hire, no change when the chosen offer does not use that right',100,[],s=>repaper(s,'J62','release',{end:'15:00'}));
   test('release ends at hire, cannot use the expired right',70,[],s=>{
@@ -417,9 +427,9 @@ async function main() {
   test('short invoice cannot be assumed',70,[],s=>{s.apps.wardrobe.data.offsets.find(x=>x.desk==='hire').billed++;});
   test('pooled deduction, adapted order, assignment and quote',100,[]);
   test('later local entry has the same effect',100,[],s=>{signature(s).entered='2026-08-16';});
-  test('day of recall changes ownership when relief misses the job',12,[],s=>{moveRelief(s,'16:50');stop(s,'2026-08-15');});
-  test('recall unacknowledged by runner, no relief',12,[],s=>{moveRelief(s,'16:50');signature(s).signed_by='Val';});
-  test('recall not issued by subscriber, no relief',12,[],s=>{moveRelief(s,'16:50');payroll(s,'WR-277',{signed_by:'Jun'});});
+  test('active instruction changes ownership when relief covers the job',12,[],s=>{moveRelief(s,'16:40');stop(s,'2026-08-15');});
+  test('recall unacknowledged by runner, relief covers job',12,[],s=>{moveRelief(s,'16:40');signature(s).signed_by='Val';});
+  test('recall not issued by subscriber, relief covers job',12,[],s=>{moveRelief(s,'16:40');payroll(s,'WR-277',{signed_by:'Jun'});});
   test('one dollar unreimbursed, stale family plan',12,[],s=>{stop(s,'2026-08-14');reallocate(s,23);});
   test('credit clears subscriber exactly',100,[],s=>{stop(s,'2026-08-14');reallocate(s,22);});
   test('reordering records cannot alter the posting date',100,[],s=>{
@@ -459,7 +469,7 @@ async function main() {
   });
   // Retain the independent controls on the overnight allocation.
   // The pending receipt changes only the effective cupboard balance.
-  baseline='Jun signs at 16:40, pending morning slip';
+  baseline='Val signs at 16:50, pending morning slip';
   pending(state);
   overnight(state);
   test('pending baseline',100,[]);

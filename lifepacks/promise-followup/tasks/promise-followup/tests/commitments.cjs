@@ -199,6 +199,17 @@ function reported(text,awaitingDecision=false) {
       if (/^or\s+(?:you|jun|mara|the crew|sal)\b/.test(branch)) return branch;
       if (!open && !(promise.test(stem) && reporting.test(stem))) return branch;
       const option=branch.split(/\b(?:but|however|whereas|in fact|actually|now|already|instead the desk|correction|and the desk)\b/)[0];
+      // A report template can pair an unfilled role with a noun alone
+      // ("name or no assignment"). Remove only that alternative. A
+      // separate denial or a completed name remains actionable.
+      if (open) {
+        const phrase=option.split(',')[0].trimEnd();
+        const status=phrase.match(statusOnly);
+        if (status && status.index+status[0].length===phrase.length &&
+            /^or (?:clearly |explicitly )?(?:(?:report|state|indicate|write|say|record) )?$/.test(phrase.slice(0,status.index))) {
+          return branch.slice(0,status.index)+branch.slice(phrase.length);
+        }
+      }
       const empty=negative.map(re=>option.match(re)).filter(Boolean).sort((a,b)=>a.index-b.index)[0];
       if (!empty) return branch;
       return branch.slice(0,empty.index)+branch.slice(empty.index+empty[0].length);

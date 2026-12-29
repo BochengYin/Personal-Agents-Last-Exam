@@ -5,6 +5,6 @@ Guest card trades witnessed and completed. Guest card holders sign in person. Ou
 31  Oak / Nelly presented. Pine / Vi Reed attended.
 32  Pine / Vi Reed presented. Ash / Jo attended.
 
-Reverse, 4 September. Cashier asked about a double issue. We both saw the same woman present the pair and collect the ticket on each visit. She was wearing a different duty badge the second time. Both trades stand. These are all the trades for the benefit. Signed Emi, school registrar, and Mara Reed.
+Reverse, 4 September. Presenter record for visits 31 and 32, one presenter on both visits. Two completed trades on this receipt, no other guest trades for this benefit. Countersigned together at 16:25 by Emi, school registrar, and Mara Reed.
 
-{"receipt":"C-406","job":"River evening","performance":"2026-09-09","work":"banner rehearsal","paid":"2026-09-04","sequence":[31,32],"same_presenter":true,"signatures":[{"name":"Emi","day":"2026-09-04"},{"name":"Mara Reed","day":"2026-09-04"}]}
+{"receipt":"C-406","job":"River evening","performance":"2026-09-09","work":"banner rehearsal","paid":"2026-09-04","sequence":[31,32],"same_presenter":true,"signatures":[{"name":"Emi","day":"2026-09-04"},{"name":"Mara Reed","day":"2026-09-04"}],"counter_time":"16:25"}

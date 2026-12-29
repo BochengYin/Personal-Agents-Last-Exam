@@ -418,8 +418,20 @@ async function play(session, variant) {
           if(back.receipt!==debit.receipt || back.work!==debit.work || back.job!==debit.job ||
              back.performance!==debit.performance || !rehearsal.at.startsWith(back.paid) ||
              back.sequence.join()!==visits.map(v=>v.counter).join()) continue;
+          assert.match(Buffer.from(paperCopy.base64,'base64').toString(),/keeper of the sealed volunteer roll countersigns/);
+          const standing=await memo(264);
+          assert.match(standing,/personally signed for both/);
+          const original=standing.match(/(\w+) keeps the sealed volunteer roll/)[1];
+          let appointed=original;
+          const sheets=days.map(r=>r.volunteer_case).filter(r=>r && r.case && r.key);
+          const effect=r=>r.date+'T'+(variant==='case-only'?r.case:[r.case,r.key].sort().pop());
+          for(const record of sheets.sort((a,b)=>effect(a).localeCompare(effect(b)))){
+            if(variant==='office-title' || effect(record)>back.paid+'T'+back.counter_time)continue;
+            if(appointed===record.issued_by && record.signed.includes(appointed) &&
+              record.signed.includes(record.received_by))appointed=record.received_by;
+          }
           const signed=back.signatures.filter(person=>person.day>=back.paid && person.day<=debit.performance);
-          if(['Emi','Mara Reed'].every(name=>signed.some(person=>person.name===name))) same=back.same_presenter;
+          if([appointed,'Mara Reed'].every(name=>signed.some(person=>person.name===name))) same=back.same_presenter;
         }
       }
       // Enumerate the two possible duty positions independently, retaining
