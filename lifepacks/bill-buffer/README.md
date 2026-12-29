@@ -6,7 +6,7 @@
 
 [Proposal #657](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/657) • Money & insurance • Home & utilities
 
-Version 0.30.0 uses a signed household agreement to resolve incomplete payment records. Several allocations fit the merchant’s statements. Noel can pledge a repair only if every allocation leaves something owing on it. The [hint](tasks/bill-buffer/tests/hints.md) explains how to apply that standard at two different dates and how to check trustee independence.
+Version 0.30.1 uses a signed household agreement to resolve incomplete payment records. Several allocations fit the merchant’s statements. Noel can pledge a repair only if every allocation leaves something owing on it. The [hint](tasks/bill-buffer/tests/hints.md) explains how to apply that standard at two different dates and how to check trustee independence.
 
 This version keeps the seven sessions, 112 camp invoices, 115 receipt IDs and the same point weights. It includes a conditional settlement register, signed handovers, a clearing officer and a grant beneficiary to Noel’s earlier personal history. The [fixed hint](tasks/bill-buffer/tests/hints.md) locates relevant records and dates. On 3 December at 15:00 Sydney time, club secretary Morgan Lee saved [a provisional application](tasks/bill-buffer/environment/workspace/files/assets/grant-application-draft.txt) in Files under council. The secretary used the club register before Friday’s limits were available. Both builds include the draft.
 

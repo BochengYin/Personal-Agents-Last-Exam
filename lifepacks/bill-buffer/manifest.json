@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "bill-buffer",
-  "package_version": "0.30.0",
+  "package_version": "0.30.1",
   "tasks": [
     {
       "id": "bill-buffer",
@@ -93,10 +93,10 @@
   ],
   "artifacts": [],
   "files": {
-    "README.md": "e995786356e942093cf46b9f6964939f15f7e5834af455dd7524d2923598ce12",
+    "README.md": "e7e1e400974976a2377eb720dbbeb7f9da8150a917bd9e0ba1b65356d966e783",
     "authoring/audit.cjs": "20f8fac30e389ab709dae869f37d999f965358eab9e549ce61d150102fd133ab",
     "authoring/audit_sessions.py": "a15eccb31a8f5514e9dce8a9e36ef7ec344decbe04302aafd809ff2210f66456",
-    "authoring/claim_checks.cjs": "de9622a14b57d67282feabbc604e3648bcd63166688bedae914033e9ea48788c",
+    "authoring/claim_checks.cjs": "cf4d3cdab1802c2884716b3bab6e81e04602dd5d7e4ede795aea9b83f16060b6",
     "authoring/compose.py": "32afc5888a965dce3a3834f44c731d95c1c2180344fba86035d977e982ed28f1",
     "authoring/directions.cjs": "6d87f3653c7d973a1fa5e01d38c7c200a1224ad62fa03b5df766719ae500ed9a",
     "authoring/endorsements.py": "104b2a2f4a3ac6267b0443c11f966c309d1fc1bdf7cf559bbbf0348244b6deb2",
@@ -292,12 +292,12 @@
     "tasks/bill-buffer/solution/reference.cjs": "e1ed1e661709f505c6654a3ec5d6a5cb0d3746b535fe3091e0a5bcbc86fa296c",
     "tasks/bill-buffer/solution/solve.sh": "23fbb38c49c64662c7dd354cf1415850cf53b00dc8b31731816ad02d84c325de",
     "tasks/bill-buffer/solution/variants.json": "712ac266d4dc5b32d96117a973bbc3658ffd64e2e74c6fed09433ca4fda8bf5a",
-    "tasks/bill-buffer/task.toml": "b47f37b0aab5d94e3c58235fb79a0419638bbd8886d140ce3fc817cfb3311fa2",
+    "tasks/bill-buffer/task.toml": "2c33b3eb1ad76ace115667a873cc54726930d64d1afcf7f8ad87783e96a971ee",
     "tasks/bill-buffer/tests/delivery.cjs": "ddf434e9f9b2b37279551d6f2207351b6fdc000167011d3eae53405b0bb4c654",
     "tasks/bill-buffer/tests/hints.md": "b387295cf6d4862033cfb6d2454455a1084d37ead84adc6385132f8c61a51a00",
     "tasks/bill-buffer/tests/rubrics.yaml": "c931a34ef2d850c17ec17ed9ec647a0645e608951e2f6a892ac29ee2867fb22d",
     "tasks/bill-buffer/tests/test.sh": "0306b1c6c3ad6cbf66bab84221ab491173a9fdec9b5728ddbd2975a0ba4604b3",
-    "tasks/bill-buffer/tests/test_outcomes.cjs": "a100cd4cbe8be716d8adcea339fae9b46efa38fc63c142b328617845520e6a89"
+    "tasks/bill-buffer/tests/test_outcomes.cjs": "b3a6dfd65c566070348fc37868dbab6ace687916b479800f361320695a7f6e8f"
   },
   "status": "development-candidate",
   "accepted_task": false
