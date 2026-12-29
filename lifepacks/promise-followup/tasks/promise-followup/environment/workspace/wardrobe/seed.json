@@ -741,11 +741,75 @@
         "EB-814/1",
         "EB-814/2"
       ],
-      "school_van": "2026-09-09T11:35:00+10:00",
-      "deposit": {
-        "holder": "Mara",
-        "marks": 9
-      }
+      "security": [
+        {
+          "id": "S31",
+          "article": "Moon Gate / page tunic / practice band",
+          "holder": "Mara",
+          "banked": "2026-08-19",
+          "branch": "North",
+          "deposit": 45
+        },
+        {
+          "id": "S38",
+          "article": "Moon Gate / page tunic / working band",
+          "holder": "Mara",
+          "banked": "2026-08-14",
+          "branch": "North",
+          "deposit": 45
+        }
+      ],
+      "cashier_day": "2026-09-09",
+      "refunds": [
+        {
+          "number": "T18",
+          "copy": 1,
+          "deposit": "S38",
+          "amount": 34,
+          "paid": "08:18",
+          "entered": "08:41",
+          "signed": [
+            "Mara",
+            "Emi"
+          ]
+        },
+        {
+          "number": "T19",
+          "copy": 1,
+          "deposit": "S31",
+          "amount": 45,
+          "paid": "08:27",
+          "entered": "08:30",
+          "signed": [
+            "Mara",
+            "Emi"
+          ]
+        },
+        {
+          "number": "T18",
+          "copy": 2,
+          "deposit": "S38",
+          "amount": 36,
+          "paid": "08:36",
+          "entered": "08:38",
+          "signed": [
+            "Mara",
+            "Val"
+          ]
+        },
+        {
+          "number": "T22",
+          "copy": 1,
+          "deposit": "S38",
+          "amount": 9,
+          "paid": "08:42",
+          "entered": "08:45",
+          "signed": [
+            "Mara",
+            "Emi"
+          ]
+        }
+      ]
     },
     {
       "id": "EB-817",
@@ -771,11 +835,31 @@
       "counter_slips": [
         "EB-817/1"
       ],
-      "school_van": "2026-09-09T11:35:00+10:00",
-      "deposit": {
-        "holder": "Mara",
-        "marks": 4
-      }
+      "security": [
+        {
+          "id": "S43",
+          "article": "Moon Gate / trouser braid",
+          "holder": "Mara",
+          "banked": "2026-08-14",
+          "branch": "Harbour",
+          "deposit": 45
+        }
+      ],
+      "cashier_day": "2026-09-09",
+      "refunds": [
+        {
+          "number": "T20",
+          "copy": 1,
+          "deposit": "S43",
+          "amount": 15,
+          "paid": "08:30",
+          "entered": "08:34",
+          "signed": [
+            "Mara",
+            "Emi"
+          ]
+        }
+      ]
     },
     {
       "id": "EB-814/1",
@@ -788,28 +872,6 @@
       "bags": [
         "cloakroom",
         "repairs"
-      ],
-      "release": [
-        {
-          "chit": "C14",
-          "copy": 1,
-          "marks": 6,
-          "effective": "2026-09-09T15:43:00+10:00",
-          "signed": [
-            "Emi",
-            "Mara"
-          ]
-        },
-        {
-          "chit": "C14",
-          "copy": 2,
-          "marks": 9,
-          "effective": "2026-09-09T14:25:00+10:00",
-          "signed": [
-            "Emi",
-            "Vi"
-          ]
-        }
       ]
     },
     {
@@ -822,18 +884,6 @@
       "signed_by": "Nelly",
       "bags": [
         "stand"
-      ],
-      "release": [
-        {
-          "chit": "C15",
-          "copy": 1,
-          "marks": 3,
-          "effective": "2026-09-09T18:10:00+10:00",
-          "signed": [
-            "Emi",
-            "Mara"
-          ]
-        }
       ]
     },
     {
@@ -846,30 +896,7 @@
       "signed_by": "Nelly",
       "bags": [
         "repairs"
-      ],
-      "release": [
-        {
-          "chit": "C17",
-          "copy": 1,
-          "marks": 4,
-          "effective": "2026-09-09T14:55:00+10:00",
-          "signed": [
-            "Emi",
-            "Mara"
-          ]
-        },
-        {
-          "chit": "C17",
-          "copy": 2,
-          "marks": 4,
-          "effective": "2026-09-09T16:36:00+10:00",
-          "signed": [
-            "Emi",
-            "Mara"
-          ]
-        }
       ]
     }
-  ],
-  "collections": []
+  ]
 }

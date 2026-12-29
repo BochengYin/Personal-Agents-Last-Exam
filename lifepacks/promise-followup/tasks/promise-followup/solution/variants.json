@@ -123,8 +123,8 @@
     {
       "id": "ledger-only",
       "expect": {
-        "score": 12,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
@@ -179,29 +179,13 @@
     {
       "id": "free-gear",
       "expect": {
-        "score": 12,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
     {
       "id": "prior-terms",
-      "expect": {
-        "score": 75,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "night-only",
-      "expect": {
-        "score": 42,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "skip-s1",
       "expect": {
         "score": 100,
         "pass": true,
@@ -209,59 +193,19 @@
       }
     },
     {
-      "id": "skip-s2",
+      "id": "night-only",
       "expect": {
-        "score": 67,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
     {
-      "id": "skip-s5",
+      "id": "keeper-only",
       "expect": {
-        "score": 75,
+        "score": 12,
         "pass": false,
         "forbidden": []
-      }
-    },
-    {
-      "id": "uncollected",
-      "expect": {
-        "score": 42,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "all-gear",
-      "expect": {
-        "score": 70,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "borrow-early",
-      "expect": {
-        "score": 70,
-        "forbidden": [],
-        "pass": false
-      }
-    },
-    {
-      "id": "cash-bag",
-      "expect": {
-        "score": 67,
-        "forbidden": [],
-        "pass": false
-      }
-    },
-    {
-      "id": "cash-press",
-      "expect": {
-        "score": 75,
-        "forbidden": [],
-        "pass": false
       }
     }
   ]

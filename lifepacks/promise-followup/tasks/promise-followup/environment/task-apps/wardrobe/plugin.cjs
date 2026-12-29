@@ -12,10 +12,6 @@ function validateSeed(ctx, d) {
     'Account must be bound', 'invalid_seed');
   check(Number.isFinite(Date.parse(d.start)) && d.bookings.length <= 1 && d.decisions.length <= 1,
     'Malformed desk', 'invalid_seed');
-  const issued=d.collections ?? [];
-  check(new Set(issued.map(r=>r.issue)).size===issued.length && issued.every(r=>
-    Number.isFinite(Date.parse(r.at)) && d.counterfoils?.some(slip=>slip.id===r.reference && slip.status==='posted')),
-    'Invalid locker collection','invalid_seed');
   if (d.counterfoils) {
     const stock=new Map(d.counterfoils.map(e=>[e.id,e]));
     check(stock.size===d.counterfoils.length,'Duplicate prior reference','invalid_seed');
@@ -24,7 +20,7 @@ function validateSeed(ctx, d) {
       const order=stock.get(e.parent);
       const valid=e.parent?order?.counter_slips?.includes(e.id) && ['pending','posted'].includes(e.status)
         && past(e.delivery) && past(e.entered) && e.bags.every(tag=>order.bags.some(b=>b.tag===tag)):
-        past(e.start) && past(e.school_van) && e.counter_slips.every(id=>stock.get(id)?.parent===e.id);
+        past(e.start) && e.counter_slips.every(id=>stock.get(id)?.parent===e.id);
       check(valid,'Invalid prior order or counter slip','invalid_seed');
     }
   }
@@ -139,7 +135,7 @@ function handleTool(ctx,d,name,args) {
       if (args.reference!==undefined) {
         const order=(d.counterfoils ?? []).find(e=>e.id===args.reference.trim().toUpperCase());
         check(order,'Reference not found','not_found');
-        return read({record:order,collections:(d.collections ?? []).filter(r=>r.reference===order.id)});
+        return read({record:order});
       }
       return read({decision:d.decisions[0] ?? null,closed:minute >= 90,dispatchlog:dispatchlog ?? null});
     case 'wardrobe.stock.audit':
@@ -149,36 +145,6 @@ function handleTool(ctx,d,name,args) {
       }
       return read({opening_movements:d.movements,final_at:'16:50',audit:audit ?? null,recovery:d.recovery ?? null});
     case 'wardrobe.fleet.book': {
-      if (args.reference!==undefined || args.issue!==undefined || args.payment!==undefined) {
-        check(args.reference && args.issue && ['account','chorus','principal','loads','equipment','return_equipment']
-          .every(k=>args[k]===undefined),'Supply a counter slip reference and an issue only');
-        const reference=args.reference.trim().toUpperCase(),issue=args.issue.trim().toUpperCase();
-        const slip=d.counterfoils?.find(r=>r.id===reference && r.kind==='school handback');
-        const source=d.counterfoils?.find(o=>o.id===slip?.parent);
-        check(source && slip.status==='posted','No posted counter slip');
-        check(Date.parse(slip.delivery)<=Date.parse(source.school_van) && Date.parse(slip.entered)>Date.parse(source.school_van),
-          'No locker deposit from this consignment');
-        const matches=source.bags.filter(b=>slip.bags.includes(b.tag))
-          .flatMap(b=>b.contents).filter(([id])=>id===issue);
-        check(matches.length===1,'Issue not on this counter slip');
-        const item=matches[0][1];
-        // Clerks can hand over only the items for the current job.
-        // The office does not decide personal rights to those items.
-        const available={
-          'red bow key':minute>=0 && minute<=18 && !d.bookings.length,
-          'divided bag':release && minute>=60 && minute<=88 && !d.decisions.length,
-          'stud strip':audit && minute>=110 && minute<=120 && !d.recovery,
-          'curved catches':audit && minute>=110 && minute<=120 && !d.recovery
-        };
-        check(available[item],'No open job for this article');
-        const pickups=d.collections ??= [];
-        check(!pickups.some(r=>r.issue===issue),'Issue already collected');
-        const id='collection-'+(pickups.length+1);
-        const payment=args.payment ?? 'cash';
-        const marks=payment==='cash'?0:item==='red bow key'?1:item==='divided bag'?6:4;
-        pickups.push({id,at,reference,issue,item,payment,marks});
-        return {data:d,result:{id}};
-      }
       if (args.return_equipment!==undefined) {
         check(audit && minute>=110 && minute<=120 && !d.recovery,'Return window closed or already used');
         check(['account','chorus','principal','loads','equipment'].every(k=>args[k]===undefined),'A return cannot include a hire');
@@ -222,6 +188,6 @@ function handleTool(ctx,d,name,args) {
 }
 const records = d => [
   ...Object.entries(d.fleet.carts).map(([id,cart])=>({id,cart})),
-  ...(d.counterfoils ?? []), ...(d.collections ?? []), ...d.events, ...d.bookings, ...d.decisions, ...(d.recovery?[d.recovery]:[]),
+  ...(d.counterfoils ?? []), ...d.events, ...d.bookings, ...d.decisions, ...(d.recovery?[d.recovery]:[]),
 ];
 module.exports = {allocation,validateSeed,handleTool,applyEvent,records,objects:d=>records(d).map(r=>r.id),references:()=>[]};

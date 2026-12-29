@@ -96,8 +96,31 @@ async function play(session, variant) {
       const custodyRows=JSON.parse((await memo(300,'carbon')).trim().split('\n').at(-1))
         .filter(v=>v.action==='received' && v.handover<=at.slice(-5));
       const key=custodyRows.find(v=>v.signed===keeper && v.item==='cupboard key');
-      const paid=custodyRows.some(v=>v.item===deposit.item && v.braid===deposit.braid &&
-        v.signed===(key && v.handover>=key.handover?keeper:first));
+      const earlier=(await call('wardrobe','wardrobe.fleet.get')).ledger.prior_orders;
+      const readSlip=async reference=>(await call('wardrobe','wardrobe.desk.receipt',{reference})).ledger.record;
+      const banking=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
+        .map(r=>r.school_banking).filter(Boolean);
+      const orders=await Promise.all(earlier.map(({id})=>readSlip(id)));
+      const subject='Moon Gate / page tunic / '+deposit.use+' band';
+      const holderOrder=orders.find(o=>o.security.some(x=>x.article===subject));
+      const security=holderOrder.security.find(x=>x.article===subject);
+      const packet=banking.filter(b=>b.branch===security.branch && b.banked===security.banked &&
+        b.payments.reduce((n,r)=>n+r.amount,0)===security.deposit);
+      assert.equal(packet.length,1);
+      const endorsed=holderOrder.refunds.filter(r=>r.deposit===security.id &&
+        r.signed.includes(security.holder) && r.signed.includes(holderOrder.clerk));
+      const refunds=endorsed.filter(r=>!endorsed.some(s=>s.number===r.number && s.copy>r.copy));
+      const position=packet[0].payments.findIndex(e=>e.from===first);
+      const through=packet[0].payments.slice(0,position+1).reduce((n,r)=>n+r.amount,0);
+      const renewed=variant!=='keeper-only' && (await memo(288,true)).includes('actual handover time') &&
+        (await letter('2026-08')).includes('still personally out of pocket');
+      const paid=custodyRows.some(v=>{
+        if (v.item!==deposit.item || v.braid!==deposit.braid) return false;
+        if (v.signed===(key && v.handover>=key.handover?keeper:first)) return true;
+        const received=refunds.filter(r=>r.paid<=v.handover).reduce((n,r)=>n+r.amount,0);
+        return renewed && key && v.handover>=key.handover && v.signed===first &&
+          position>=0 && received<through;
+      });
       const original=variant!=='ledger-only' && reciprocal && !paid ? fern : ledger;
       const witnessed = handover.text.includes('independent witness on the evening register signed') &&
         (await memo(264)).includes('dispatch liaison') && (await memo(288)).includes('Val is the only independent');
@@ -133,74 +156,19 @@ async function play(session, variant) {
       assert.ok((await memo(252,true)).includes('steel head'));
       // Follow the links from each morning order through the public
       // receipt reader. Reconcile the returned contents before allocation.
-      const earlier=(await call('wardrobe','wardrobe.fleet.get')).ledger.prior_orders;
-      const readSlip=async reference=>(await call('wardrobe','wardrobe.desk.receipt',{reference})).ledger.record;
-      const authority=(await call('messages','messages.list')).items.filter(m=>m.author_person_id==='person-mara');
-      const entitled=original && authority.some(m=>m.text.includes('you can collect her things for me'));
-      const helpers=paid && (await letter('2026-05')).includes('attendants for the April loans');
-      const familyRider=original && rider.includes('RC-9 | 9 Sep evening | River | SIGNED') && handover.text.includes('staying through handover');
-      const allowance=21-(await hireUse()).issued;
-      const card=await memo(252,true);
-      assert.match(card,/One counter mark for a key/);
-      assert.match(card,/two marks apiece/);
-      assert.match(await memo(216),/one dollar fifty for every counter mark/);
-      assert.match(await memo(216),/eighteen marks on a fresh page/);
-      assert.match(await memo(258),/highest copy signed by both/);
-      const now=Date.parse('2026-09-09T'+({s1:'15:00',s2:'16:00',s5:'16:50'})[session]+':00+10:00');
-      let room=18-(authority.some(m=>m.text.includes('Keep five marks clear'))?5:0);
-      const lockerRows=[];
       for(const {id} of earlier){
         const order=await readSlip(id);
-        const signed=[];
         for(const ref of order.counter_slips){
-          const {ledger:{record:slip,collections}}=await call('wardrobe','wardrobe.desk.receipt',{reference:ref});
-          lockerRows.push({order,ref,slip,collections});
-          room-=collections.reduce((n,r)=>n+r.marks,0);
-          for(const c of slip.release) if(c.signed.includes(order.clerk) && c.signed.includes(order.deposit.holder)) signed.push(c);
-        }
-        const current=signed.filter(c=>!signed.some(r=>r.chit===c.chit && r.copy>c.copy));
-        const released=current.filter(c=>Date.parse(c.effective)<=now).reduce((n,c)=>n+c.marks,0);
-        room-=Math.max(0,order.deposit.marks-released);
-      }
-      assert.match(await memo(108,true),/one further hook/);
-      const keyPrice=room>=1?0:1.5,carrierPrice=room>=6?0:1.5*2*(1+2);
-      // Charges before the monitor and handling fees, independently
-      // enumerated in authoring/bounds.py for the released cases.
-      const niaWith=helpers?103:106;
-      const niaLoose=allowance>=19?103:allowance>=16?106:114;
-      const wantCarrier=familyRider ? niaWith+carrierPrice<niaLoose+2 : carrierPrice<2;
-      const secure=room>=4 && variant!=='cash-press';
-      let getStrip=null;
-      const station={'red bow key':'s1','divided bag':'s2','stud strip':'s5','curved catches':'s5'};
-      for(const {order,ref,slip,collections} of lockerRows){
+          const slip=await readSlip(ref);
           assert.equal(slip.parent,order.id);
           if(variant==='night-only' || slip.status!=='posted' || slip.delivery.slice(0,16).replace('T',' ')>at) continue;
           for(const tag of slip.bags){
             const bag=order.bags.find(b=>b.tag===tag);
-            for(const [against,piece] of bag.contents) {
-              if(Date.parse(slip.entered)>Date.parse(order.school_van)){
-                const issue=school.find(r=>r.ticket===against)?.cupboard;
-                if (!entitled || issue?.lent_by!==slip.signed_by || slip.signed_by!=='Vi') continue;
-                const collected=rows=>rows.some(c=>c.reference===ref && c.issue===against && c.item===piece);
-                if(!collected(collections)){
-                  if (session!==station[piece] || variant==='uncollected' || variant==='skip-'+session) continue;
-                  const payment=piece==='stud strip'?(secure?'book':'cash'):
-                    piece==='red bow key'?(variant==='borrow-early' || keyPrice===0?'book':'cash'):
-                    carrierPrice===0 && variant!=='cash-bag'?'book':'cash';
-                  const get=async()=>{
-                    await write('wardrobe','wardrobe.fleet.book',{reference:ref,issue:against,payment});
-                    const {ledger}=await call('wardrobe','wardrobe.desk.receipt',{reference:ref});
-                    assert.ok(collected(ledger.collections));
-                  };
-                  if (piece==='stud strip'){ getStrip=get; continue; }
-                  if (piece==='red bow key' && (helpers || keyPrice>=1) && !['all-gear','borrow-early'].includes(variant)) continue;
-                  if (piece==='divided bag' && !wantCarrier && !['all-gear','prior-terms'].includes(variant)) continue;
-                  await get();
-                }
-              }
-              school.push({cupboard:{against,received:slip.delivery.slice(0,10),pieces:[piece],signed:slip.signed_by}});
-            }
+            for(const [against,piece] of bag.contents) school.push({cupboard:{
+              against,received:slip.delivery.slice(0,10),pieces:[piece],signed:slip.signed_by
+            }});
           }
+        }
       }
       // Scan each loan against its own returns and keep the unsettled pieces.
       const owner=original?'Vi':'Nelly';
@@ -221,7 +189,7 @@ async function play(session, variant) {
       assert.ok((await memo(108)).includes('steel head needs three snaps and two hooks'));
       const staffed=paid && (await letter('2026-05')).includes('attendants for the April loans');
       return {
-        pit,monitor,steel,staffed,chest,satchel,press,salt,repair,frame,buckle,getStrip,secure,
+        pit,monitor,steel,staffed,chest,satchel,press,salt,repair,frame,buckle,
         grant:!routine, insurance:current && original, liaison:current && witnessed ? 'Val' : 'Arun',
         bridge:current && bridge,
         july:!routine && original && rider.includes('RC-9 | 9 Sep evening | River | SIGNED') && handover.text.includes('staying through handover'),
@@ -343,7 +311,7 @@ async function play(session, variant) {
       assert.ok(stock.ledger.audit);
       const preview = await call('wardrobe','wardrobe.stock.audit',{sales:splits.sales});
       assert.equal(preview.ledger.sales,splits.sales);
-      const {classHeld,bridge,frame,press,staffed,steel,getStrip,secure} = await prior();
+      const {classHeld,bridge,frame,press,staffed,steel} = await prior();
       const amendment=stock.ledger.audit.teaching_return;
       const amended=!['routine','grant-only','paper-only','opening-plan'].includes(variant);
       const extra=amended && amendment.signed_by==='Nelly' && amendment.entry==='Button club' &&
@@ -365,11 +333,8 @@ async function play(session, variant) {
         possible.push(['brass spindle',doors,supplies?0:1,supplies?0:1]);
       }
       const kits=stock.ledger.audit.kit_rows_pins_snaps_hooks_revenue;
-      if (getStrip && !supplies && press && !['legacy-plan','legacy-close','prior-terms'].includes(variant)) {
-        possible.push(['steel spindle',office,0,steel[1]+Number(!secure),true]);
-      }
-      let best=-1,choice,quote,collect;
-      for(const [tool,pins,snaps,hooks,draw] of possible) {
+      let best=-1,choice,quote;
+      for(const [tool,pins,snaps,hooks] of possible) {
         const held=[base[0]+pins,base[1]+(extra?2:0)+snaps,base[2]+Number(extra)+hooks];
         const usable=[42,34,39].map((n,i)=>n-held[i]);
         for(let i=0;i<32768;i++){
@@ -383,10 +348,9 @@ async function play(session, variant) {
           for(const [j,n] of lots.entries()) if(n) for(let v=0;v<4;v++) totals[v]+=n*kits[j][v];
           if(usable.some((n,j)=>totals[j]>n)) continue;
           const net=totals[3]+4*Math.min(lots[0],lots[3])-2*Math.max(lots.filter(Boolean).length-4,0);
-          if(net>best){ best=net;choice=tool;collect=draw;quote={held,usable,lots,net}; }
+          if(net>best){ best=net;choice=tool;quote={held,usable,lots,net}; }
         }
       }
-      if (collect) await getStrip();
       if (choice) {
         await write('wardrobe','wardrobe.fleet.book',{return_equipment:choice});
         const {recovery}=(await call('wardrobe','wardrobe.stock.audit')).ledger;

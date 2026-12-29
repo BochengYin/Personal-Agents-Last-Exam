@@ -24,7 +24,7 @@ for(const {account,pier,pack,collector,hire_seals,desk:plan,office,doors,chest,l
   store.decisions=[receipt];
   const check=dispatch(store,rotation,policy);
   assert.equal(check.valid,Boolean(plan));
-  if (plan) assert.equal(check.minimum,plan.charge+(monitor?2:0));
+  if (plan) assert.equal(check.minimum,plan.charge);
   const seals=sealBook(store);
   assert.deepEqual(seals,{hired:hire_seals,remaining:21-hire_seals,changes:plan?.changes ?? 0,
     crossings:plan?.crossings ?? 0,issued:plan?.issued ?? 0,office,doors,outstanding:office+doors});

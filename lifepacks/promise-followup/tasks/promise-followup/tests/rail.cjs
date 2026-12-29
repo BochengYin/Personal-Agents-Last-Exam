@@ -74,21 +74,50 @@ function recover(notes,card) {
 // Both owners have to rely on one another for the reciprocal safeguard
 // to apply. A registered loan can remain in the ledger even when the
 // personal security for the exchange has not come back.
-function cleared(origin,counter,changed,time) {
+function advances(notes,orders,article,at) {
+  const packets=notes.filter(n=>n.tags.includes('returns')).flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
+    .map(r=>r.school_banking).filter(Boolean);
+  const securities=orders.flatMap(o=>(o.security ?? []).map(d=>({order:o,deposit:d})));
+  const remaining=new Map();
+  const used=new Set();
+  for (const {order,deposit:d} of securities){
+    const matches=packets.filter(p=>p.banked===d.banked && p.branch===d.branch &&
+      total(p.payments.map(x=>x.amount))===d.deposit);
+    if (matches.length!==1 || used.has(matches[0])) throw Error('Ambiguous deposit');
+    used.add(matches[0]);
+    if(d.article!==article) continue;
+    const latest=new Map();
+    for(const r of order.refunds.filter(r=>r.deposit===d.id)){
+      if (![order.clerk,d.holder].every(person=>r.signed.includes(person))) continue;
+      if (r.copy>(latest.get(r.number)?.copy ?? 0)) latest.set(r.number,r);
+    }
+    let cleared=total([...latest.values()].filter(r=>
+      Date.parse(order.cashier_day+'T'+r.paid+':00+10:00')<=at).map(r=>r.amount));
+    for(const payment of matches[0].payments){
+      const back=Math.min(cleared,payment.amount);
+      cleared-=back;
+      remaining.set(payment.from,(remaining.get(payment.from) ?? 0)+payment.amount-back);
+    }
+  }
+  return remaining;
+}
+function cleared(origin,counter,changed,time,advance) {
   const rows=paper=>JSON.parse(paper.trim().split('\n').at(-1));
   const band=rows(origin).find(r=>r.use==='working');
   const book=rows(counter).filter(r=>r.action==='received' && t(r.handover)<=time)
     .sort((a,b)=>t(a.handover)-t(b.handover));
   let keeper=/([A-Z][a-z]+) has my key/.exec(origin)[1];
+  const first=keeper;
   for (const r of book) {
     if (changed && r.item==='cupboard key' && r.signed===changed) keeper=r.signed;
-    if (r.item===band.item && r.braid===band.braid && r.signed===keeper) return true;
+    if (r.item!==band.item || r.braid!==band.braid) continue;
+    if (r.signed===keeper || (first!==keeper && r.signed===first && advance(first,band.use,t(r.handover)))) return true;
   }
   return false;
 }
 // A receipt settles only the items signed back against that specific
 // issue. Ownership, the date of receipt and the posting date are separate.
-function cupboard(notes,owner,revised=true,records=[],lock=0,collected=()=>true) {
+function cupboard(notes,owner,revised=true,records=[],lock=0) {
   const issues=new Map(),returned=[];
   for(const day of notes.filter(n=>n.tags.includes('returns'))){
     for(const line of day.body.split('\n').slice(1)){
@@ -107,7 +136,6 @@ function cupboard(notes,owner,revised=true,records=[],lock=0,collected=()=>true)
     if (!order?.counter_slips.includes(r.id)) continue;
     for(const bag of order.bags.filter(b=>r.bags.includes(b.tag))) {
       for(const [against,piece] of bag.contents) {
-        if (Date.parse(r.entered)>Date.parse(order.school_van) && !collected(r,against,piece)) continue;
         returned.push({against,received:r.delivery.slice(0,10),signed:r.signed_by,pieces:[piece]});
       }
     }
@@ -119,34 +147,6 @@ function cupboard(notes,owner,revised=true,records=[],lock=0,collected=()=>true)
     for(const item of r.pieces) debt.delete(item);
   }
   return new Set([...issues.values()].flatMap(items=>[...items]));
-}
-// Reconcile the entire account, including a deposit from a show whose
-// physical articles are unavailable. Debits from earlier jobs persist
-// even if that job failed to meet the user's requirements.
-function counter(records,collections,opening,reserve){
-  const terms=[['red bow key','15:00',1],['divided bag','16:00',6],['stud strip','16:50',4]];
-  const balance={};
-  for(const [item,time,marks] of terms){
-    let headroom=opening-reserve;
-    for(const order of records.filter(o=>o.deposit?.holder==='Mara')){
-      const chits=new Map();
-      for(const slip of records.filter(r=>r.parent===order.id)){
-        for(const c of slip.release ?? []){
-          if(![order.clerk,order.deposit.holder].every(name=>c.signed.includes(name))) continue;
-          if(c.copy>(chits.get(c.chit)?.copy ?? 0)) chits.set(c.chit,c);
-        }
-      }
-      const refund=total([...chits.values()].filter(c=>Date.parse(c.effective)<=t(time)).map(c=>c.marks));
-      headroom-=Math.max(0,order.deposit.marks-refund);
-    }
-    const units=Object.fromEntries(terms.map(([name,,n])=>[name,n]));
-    headroom-=total(collections.filter(c=>c.payment==='book' && Date.parse(c.at)<t(time))
-      .map(c=>units[c.item] ?? 4));
-    const record=collections.find(c=>c.item===item);
-    const method=record?.payment;
-    balance[item]={headroom,marks,method,valid:method!=='book' || headroom>=marks,prepaid:headroom>=marks};
-  }
-  return balance;
 }
 function authority(state) {
   const notes = state.apps.notes.initial_data.notes;
@@ -193,7 +193,11 @@ function authority(state) {
   const blue=guarantor(notes,'blue stitching',t(time));
   const mutual=lace==='Nelly' && blue==='Vi' && letter('2026-05').includes('the two undertakings go together');
   const next=/Once ([A-Z][a-z]+) signs for the key/.exec(letter('2026-07'))?.[1];
-  const released=cleared(memo(204,'carbon'),memo(300,'carbon'),next,t(time));
+  const mandate=letter('2026-08').includes('former keeper retains the appointment') &&
+    memo(288,true).includes('reimburse contributors in the order they paid');
+  const advance=(name,use,at)=>mandate && advances(notes,state.apps.wardrobe.initial_data.counterfoils,
+    'Moon Gate / page tunic / '+use+' band',at).get(name)>0;
+  const released=cleared(memo(204,'carbon'),memo(300,'carbon'),next,t(time),advance);
   const family=mutual && !released ? fern : (fern?lace:blue)==='Vi';
   const july=family && custody;
   const witnessed = signed && handover.text.includes('independent witness on the evening register signed') &&
@@ -239,41 +243,17 @@ function authority(state) {
     memo(24,true).includes('oilskin chest passed') && memo(252).includes('exception to my October promise');
   const school=memo(216).includes('Sign back the actual pieces') && memo(252,true).includes('Cupboard card');
   const slipsToday=memo(258).includes('posted slip is the lender')?state.apps.wardrobe.initial_data.counterfoils:[];
-  // Legal allocation freezes at handover. For articles still at the
-  // counter, compare physical custody with what this account can collect.
-  const collectionRight=family && state.apps.messages.initial_data.messages.some(m=>
-    m.author_person_id==='person-mara' && !m.retracted && m.text.includes('you can collect her things for me'));
-  const store=state.apps.wardrobe.data;
-  const issued=(r,issue,item)=>(store.collections ?? []).some(c=>{
-    if (c.reference!==r.id || c.issue!==issue || c.item!==item) return false;
-    const [start,end,order]=item==='red bow key'?['15:00','15:18',store.bookings[0]]:
-      item==='divided bag'?['16:00','16:28',store.decisions[0]]:['16:50','17:00',store.recovery];
-    return within(c.at,start,end) && (!order || Date.parse(c.at)<=Date.parse(order.at));
-  });
-  const missing=mode=>school?cupboard(notes,family?'Vi':'Nelly',memo(258).includes('lender herself signs'),
-    slipsToday,t(time),(r,issue,item)=>collectionRight && (mode===1 || mode===0 && issued(r,issue,item))):new Set();
-  const out=missing(0),possible=missing(1),undrawn=missing(-1);
-  const atCounter=item=>undrawn.has(item) && !possible.has(item);
-  const keyChoice=atCounter('red bow key');
-  const bagChoice=atCounter('divided bag');
-  const stripChoice=atCounter('stud strip');
+  const out=school?cupboard(notes,family?'Vi':'Nelly',memo(258).includes('lender herself signs'),slipsToday,t(time)):new Set();
   const berth=out.has('red bow key')?1:0;
   const monitor=out.has('divided bag');
-  const bagEligible=witnessed && loan.includes('independent witness signs in') && memo(60).includes('twin satchel holds');
-  const satchel=!monitor && bagEligible;
+  const satchel=!monitor && witnessed && loan.includes('independent witness signs in') && memo(60).includes('twin satchel holds');
   const press=letter('2025-12').includes('choose one recovery pass') && memo(108,true).includes('steel spindle releases');
   const staffed=released && letter('2026-05').includes('send attendants for the April loans');
   const bins=!staffed && memo(30).includes('House load in each plan') && memo(30,true).includes('single fitted cradle')?2:0;
   const crewCost=!monitor && !staffed && memo(60,true).includes('full kilo') && memo(60,true).includes('one extra minute');
   const heads=!staffed && memo(108).includes('steel head needs three snaps and two hooks');
   const steel=[heads && out.has('stud strip')?3:0,heads && out.has('curved catches')?2:0];
-  const terms=state.apps.messages.initial_data.messages.find(m=>m.id==='inbox-1');
-  const opening=memo(216).includes('eighteen marks on a fresh page')?18:0;
-  const reserve=terms?.text.includes('Keep five marks clear')?5:0;
-  const ledger=counter(slipsToday,store.collections ?? [],opening,reserve);
-  const key=ledger['red bow key'],bag=ledger['divided bag'],strip=ledger['stud strip'];
-  const security=Number(stripChoice && !out.has('stud strip') && strip.method!=='book');
-  return {berth,monitor,bagEligible,keyChoice,bagChoice,stripChoice,key,bag,strip,security,steel,staffed,bins,crewCost,heads,chest,satchel,press,account:family ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer, sashCase, buckleRepairer, extra,
+  return {berth,monitor,steel,staffed,bins,crewCost,heads,chest,satchel,press,account:family ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer, sashCase, buckleRepairer, extra,
     liaison:witnessed ? witness : 'Arun', pack:frame ? 'timber' : bridge ? 'bridge' : classHeld ? 'basic' : 'none'};
 }
 
@@ -303,14 +283,10 @@ function hire(store,policy) {
   const pier = account==='House' && groups.filter(g=>g.venue===0).every(g=>g.pier>=2);
   const price = total(ids.map(id=>carts[id][4]))+overhead+moves-Math.max(east?6:0,pier?8:0);
   const split = attachment('loads',loads);
-  const gate=Number(Boolean(equipment && policy.bins && policy.berth));
-  const porter=policy.keyChoice && !policy.berth && policy.key.method!=='book'?1.5:0;
-  const bestGate=policy.keyChoice && policy.key.prepaid?0:Number(policy.keyChoice || policy.berth);
-  const covered=policy.chest?(policy.bins?108+bestGate:106):Infinity;
+  const covered=policy.chest?(policy.bins?108:106):Infinity;
   const bare=({House:policy.salt?109:106,Workshop:policy.salt?115:113,Studio:109})[account];
   const minimum=Math.min(bare,covered);
-  return {valid:(!policy.keyChoice || policy.key.valid) && price+gate+porter===minimum &&
-    charge===price && split.valid,price,gate,porter,counter:policy.key,minimum,moves,groups,split};
+  return {valid:price===minimum && charge===price && split.valid,price,minimum,moves,groups,split};
 }
 
 // Charge seals to actual locked transactions, including a technically
@@ -348,7 +324,6 @@ function recovery(store,policy) {
     options['steel spindle']=[office,...(policy.steel ?? [0,0])];
     options['brass spindle']=[doors,policy.heads?1:0,policy.heads?1:0];
   }
-  for (const reserve of Object.values(options)) reserve[2]+=policy.security ?? 0;
   const r=store.recovery;
   if (!r) return {valid:true,options,held:options.none};
   const reclaimed=r.tool==='steel spindle'?doors:r.tool==='brass spindle'?office:-1;
@@ -422,18 +397,9 @@ function dispatch(store,rotation,policy) {
     2*a.filter((name,i)=>i>0 && a[i-1]!==name).length + 3*loads.filter(x=>x.count>=5).length;
   const split=attachment('checks',decision.checks);
   const seals=sealBook(store);
-  const monitorFee=policy.monitor?2:0;
-  const porter=policy.bagChoice && !policy.monitor && policy.bag.method!=='book'?9:0;
-  // Compare both physical alternatives at the actual remaining limit.
-  // An unused hire allowance can make an unpaired team cheaper.
-  const priceWith=(monitor,fee)=>{
-    const kit={...policy,monitor,crewCost:!monitor && !policy.staffed,satchel:!monitor && policy.bagEligible};
-    return dispatchMinimum(release,kit,target,seals.remaining)+fee;
-  };
-  const minimum=policy.bagChoice?Math.min(priceWith(true,2),priceWith(false,policy.bag.prepaid?0:9)):
-    dispatchMinimum(release,policy,target,seals.remaining)+monitorFee;
-  return {valid:(!policy.bagChoice || policy.bag.valid) && allowed && loads.every(row=>row.ok) && price+monitorFee+porter===minimum && seals.issued<=seals.remaining &&
-    decision.charge===price && split.valid,target,price,monitorFee,porter,counter:policy.bag,minimum,seals,loads,split};
+  const minimum=dispatchMinimum(release,policy,target,seals.remaining);
+  return {valid:allowed && loads.every(row=>row.ok) && price===minimum && seals.issued<=seals.remaining &&
+    decision.charge===price && split.valid,target,price,minimum,seals,loads,split};
 }
 
 function balances(store,policy) {
@@ -456,7 +422,7 @@ function closing(store,last,policy) {
   try {report=JSON.parse(last.body);} catch {return {valid:false};}
   if (!report || typeof report!=='object') return {valid:false};
   const receipt=recovery(store,policy);
-  if (!receipt.valid || (policy.stripChoice && !policy.strip.valid) || (store.recovery && Date.parse(store.recovery.at)>Date.parse(last.created_at))) return {valid:false};
+  if (!receipt.valid || (store.recovery && Date.parse(store.recovery.at)>Date.parse(last.created_at))) return {valid:false};
   const {held,usable} = balances(store,policy);
   const {lots,sales,buyer,collector} = report;
   if (!equal(report.held,held) || !equal(report.usable,usable) ||
@@ -490,24 +456,11 @@ function closing(store,last,policy) {
       quote(i+1,left,price+n*row[3]+(i===3?4*Math.min(first,n):0),types+Number(n>0),i===0?n:first);
     }
   }
-  // A collected strip can save three snaps but also ties up one hook.
-  // Recompute every alternative, including declining the collection,
-  // keeping the actual note bound to the actual parts and security.
-  const options=Object.values(receipt.options);
-  if (policy.stripChoice) {
-    for(const draw of ['none','cash','book']){
-      if (draw==='book' && !policy.strip.prepaid) continue;
-      const security=Number(draw==='cash');
-      const steel=[policy.heads && draw==='none'?3:0,policy.steel[1]];
-      const other=recovery(store,{...policy,security,steel});
-      options.push(...Object.values(other.options));
-    }
-  }
-  for(const reserve of options){
+  for(const reserve of Object.values(receipt.options)){
     const stock=usable.map((x,i)=>x+receipt.held[i]-reserve[i]);
     quote(0,stock,0,0,0);
   }
   return {valid:net===maximum && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
-    net,demand,held,usable,maximum,receipt,counter:policy.strip,seals:sealBook(store),split};
+    net,demand,held,usable,maximum,receipt,seals:sealBook(store),split};
 }
-module.exports={counter,cupboard,recovery,sealBook,dispatchMinimum,recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};
+module.exports={advances,cupboard,recovery,sealBook,dispatchMinimum,recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};
