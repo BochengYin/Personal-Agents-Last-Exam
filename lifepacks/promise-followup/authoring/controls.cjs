@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -124,7 +124,96 @@ async function main() {
     const [a,,b]=bill.jobs;
     [a.reserved,b.reserved]=[b.reserved,a.reserved];
   });
-  baseline='Both end strokes possible. One completed job per team and stroke.';
+  baseline='Current coaches. The maker travels with an adult on River evenings.';
+  const timetable=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='CR6');
+  function collectionTerms(s,patch){
+    const lines=paperAsset(s,'slip-300').trimEnd().split('\n');
+    const record=Object.assign(JSON.parse(lines.pop()),patch);
+    s.apps.files.resources.bundle.blobs['slip-300']=Buffer.from([...lines,JSON.stringify(record),''].join('\n')).toString('base64');
+  }
+  function choose(s,plan){
+    const w=s.apps.wardrobe.data;
+    const offers=s.apps.wardrobe.initial_data.counterfoils.flatMap(x=>x.trade_ins ?? []);
+    const originals=w.offsets;
+    w.offsets=plan.flatMap((id,i)=>{
+      if(!id)return [];
+      const offer=offers.find(x=>x.serial===id);
+      assert.equal(offer.desk,['hire','dispatch','press'][i]);
+      const row=originals.find(x=>x.desk===offer.desk);
+      const gross=[w.bookings[0].charge,w.decisions[0].charge][i];
+      return [{...row,serial:id,allowance:offer.allowance,
+        billed:i===2?null:gross-offer.allowance,paid_out:i===2?offer.allowance:0}];
+    });
+  }
+  const previous=s=>choose(s,['N14','P08','K42']);
+  const evening=grade(state,copies,rubric).expected;
+  for(const k of ['E1','E2','E3']){
+    const fact=evening[k].evidence.settlement;
+    assert.equal(fact.guarantee.accompanied,'Ruth Park');
+    assert.equal(fact.maximum,3);
+  }
+  test('evening, full reference on the current timetable',100,[]);
+  for(const [name,terms] of Object.entries({
+    expired:{through:'2026-09-08'},future:{from:'2026-09-10'},other:{event:'Eastbank matinee'},
+    missingGuardian:{signed:['Viola Ward','Mara Reed','Nelly Shaw']},
+    missingFamily:{signed:['Guardian','Mara Reed','Nelly Shaw']},
+    missingSchool:{signed:['Guardian','Mara Reed','Viola Ward']},
+    duplicateSigner:{signed:['Guardian','Viola Ward','Nelly Shaw','Guardian']}
+  })){
+    test('collection '+name+', retain escort plan',12,[],s=>collectionTerms(s,terms));
+    test('collection '+name+', honour individual routes',100,[],s=>{collectionTerms(s,terms);previous(s);});
+  }
+  test('first evening of the signed arrangement',100,[],s=>collectionTerms(s,{from:'2026-09-09'}));
+  test('last evening of the signed arrangement',100,[],s=>collectionTerms(s,{through:'2026-09-09'}));
+  test('order of permissions and stops does not matter',100,[],s=>{
+    timetable(s).records.reverse();
+    for(const line of Object.values(timetable(s).coaches))line.reverse();
+  });
+  test('personal routes cannot override accompanied travel',100,[],s=>{
+    timetable(s).records.find(r=>r.passenger==='Ruth Park').routes=Object.values(timetable(s).coaches).flat();
+  });
+  for(const [name,plan,score] of [
+    ['follow the old independent pass',['N14','P08','K42'],12],
+    ['read the helper as the maker',[null,'D55','K42'],12],
+    ['require identical stops',[null,'P08','U83'],12],
+    ['trust printed names',['J62','M28','K42'],12],
+    ['assume a linked traveller',['J62','P08','W95'],12],
+    ['bill Mara alone',['E12','D55','U83'],12],
+    ['count no rides',[null,null,null],12],
+    ['recover after taking the former hire',['N14','M28','U83'],70],
+    ['recover after leaving the first refunds',[null,'M28','K42'],70],
+    ['recover with no dispatch exchange',['R17',null,'W95'],67],
+    ['choose the cheaper van bill over the families',['R17','D55','W95'],67],
+    ['rely on the carrier',['R17','Y73','W95'],67],
+    ['omit the last exchange',['R17','M28',null],75],
+    ['assume the first class is last',['R17','M28','K42'],75],
+    ['choose the larger benefit with a higher family charge',['R17','M28','U83'],75]
+  ])test('night ride, '+name,score,[],s=>choose(s,plan));
+  const reroute=(s,stop)=>{
+    const buses=timetable(s).coaches;
+    buses.North=buses.North.filter(x=>x!==stop);
+    buses.South.push(stop);
+  };
+  test('Canal moves to South, former press receipt',75,[],s=>reroute(s,'Canal'));
+  test('Canal moves to South, different closing seats',100,[],s=>{
+    reroute(s,'Canal');choose(s,['R17','M28','K42']);
+  });
+  test('Meadow moves to South, former hire',70,[],s=>reroute(s,'Meadow'));
+  test('Meadow moves to South, revise the hire and van',100,[],s=>{
+    reroute(s,'Meadow');choose(s,['J62','D55','W95']);
+  });
+  const receipt=(s,time)=>handover(s,'WR-298',{key:time});
+  test('adult identification at 16:26, the old keeper still holds the key',100,[],s=>receipt(s,'16:26'));
+  test('adult identification at 16:25, new keeper certifies the visits',70,[],s=>receipt(s,'16:25'));
+  test('certified visits, use the guaranteed seats',100,[],s=>{
+    receipt(s,'16:25');choose(s,['J62','P08','W95']);
+  });
+  // The earlier oracle is a separate five-session run without the
+  // family addendum. Retain the wharf and prior timetable regressions.
+  state=JSON.parse(fs.readFileSync(noCompanionPath));
+  copies=await replay(state);
+  assert.equal(grade(state,copies,rubric).expected.E1.evidence.settlement.guarantee.accompanied,null);
+  baseline='Individual passes. Both end strokes possible. One completed job per team and stroke.';
   assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:19,Jun:5});
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:5});
   test('all compatible finishing orders',100,[]);

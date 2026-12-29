@@ -16,9 +16,11 @@ Bench instruction for the September loan. If the exchange of heel sets is releas
 
 Evening collection, 8 September 2026. Private copy for Mara.
 
-The family of the river lily maker came to see us after the missed stop at rehearsal. We use the school’s September register for all work named here, including signed corrections. We promised the family a change to the Crescent Rooms arrangements for the rest of this month at River evenings.
+After the missed stop we promised one family that their daughter would ride home beside Vi or the teacher taking our last take-home class. They get off together at the adult's stop. She needs a second seat on that coach. Any seat there will do, but the adult must have one for a stop they can use. Her pass stays in her bag. The other families are sticking with their own arrangements.
 
-If their daughter comes home with us, her independent pass stays in her bag. She must ride beside Vi or the teacher taking our last take-home class. They get off together at the adult’s stop. The school accepts any second seat on that coach for her, even one labelled for another stop. The adult still needs a seat for a stop they can use. The other families have kept their usual arrangements.
+This is for the rest of September at River evenings. The guardian signed for the girl credited as maker of the river lily on their September River programme insert. The school has kept the names and the original under seal. The gate staff will open it with Vi after the books close. She can check the printer’s seal and the guest cards then and put names to our seats. I've promised Gran we'll keep the lifts good whichever printing is inside.
 
-All four of us sign for this change. The school keeps the guardian’s name on its own copy.
-{"event":"River evening","companion_for":"river lily","from":"2026-09-08","through":"2026-09-30","signed":["Guardian","Mara Reed","Viola Ward","Nelly Shaw"]}
+All four of us sign for this change.
+
+Attached forwarding receipt. School post, River, bag 9. Delivered intact on 7 September. This family's insert came in the batch with postmarks from 2 through 6 September inclusive. Identical outer sleeves, seals inside. Received by Emi.
+{"event":"River evening","companion_for":"river lily","from":"2026-09-08","through":"2026-09-30","signed":["Guardian","Mara Reed","Viola Ward","Nelly Shaw"],"forwarded":{"first":"2026-09-02","last":"2026-09-06"}}

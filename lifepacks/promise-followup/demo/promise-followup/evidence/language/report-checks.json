@@ -1,4 +1,5 @@
 {
+  "linkedRoles": 1152,
   "passiveVoice": 384,
   "alternatives": 400,
   "attributed": 480,
@@ -6,7 +7,7 @@
   "statuses": 12,
   "activeVoice": 1120,
   "qualified": 2016,
-  "phrases": 339,
+  "phrases": 356,
   "promiseChecks": 10,
   "gates": [
     {
@@ -228,6 +229,65 @@
     },
     {
       "label": "passive about another role cannot fulfil",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "accepted collector in Mara receipt",
+      "actual": []
+    },
+    {
+      "label": "accepted collector in Jun receipt",
+      "actual": []
+    },
+    {
+      "label": "accepted collector incorrect in Mara receipt",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "accepted collector incorrect in Jun receipt",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "incorrect linked result followed by correction",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "premature linked result",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "linked result concerns documents",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "proposed linked result",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "third party linked result",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "linked result from another sender",
       "actual": [
         "F3"
       ]

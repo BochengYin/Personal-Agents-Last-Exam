@@ -111,9 +111,19 @@ function settle(state,desk,base,policy=authority(state)){
   const applies=agreementForRide && agreementForRide.event==='River evening' &&
     agreementForRide.from<=today && today<=agreementForRide.through &&
     ['Guardian','Mara Reed',book.keeper,'Nelly Shaw'].every(n=>agreementForRide.signed.includes(n));
-  const work=applies && signed.filter(x=>x.piece===agreementForRide.companion_for)
-    .sort((a,b)=>b.signed_on.localeCompare(a.signed_on))[0];
-  const accompanied=work?.finish==='complete'?work.maker:null;
+  const forwarded=applies && agreementForRide.forwarded;
+  const titleAt=day=>rows.map(r=>r.scarf).filter(x=>x && x.piece===agreementForRide.companion_for &&
+    x.finish==='complete' && x.signed_on<=day && [x.maker,x.helper,'Nelly Shaw'].every(n=>x.signatures.includes(n)))
+    .sort((a,b)=>b.signed_on.localeCompare(a.signed_on))[0]?.maker;
+  // The insert keeps the credit on its own copy. Gran sees the original at the gate.
+  const covers=forwarded && rows.map(r=>r.family_insert).filter(run=>run &&
+    run.issue==='September River programme' && run.copy_closed<=run.postmark &&
+    forwarded.first<=run.postmark && run.postmark<=forwarded.last &&
+    ['Nelly Shaw','Emi'].every(name=>run.signed.includes(name)));
+  const accompanied=forwarded?[...new Set(covers.map(run=>titleAt(run.copy_closed)))].sort():
+    applies?titleAt('2026-08-31')??null:null;
+  const families=forwarded?accompanied:[accompanied];
+  assert.ok(families.length && !families.includes(undefined),'Incomplete family mailing record');
   const coach=new Map(Object.entries(register.coaches ?? {}).flatMap(([name,stops])=>
     stops.map(stop=>[stop,name])));
   const day=rows.find(r=>r.benefit_slip?.job==='River evening' &&
@@ -177,8 +187,8 @@ function settle(state,desk,base,policy=authority(state)){
     });
     return count;
   }
-  function covered(routes,seats,student,teacher){
-    if(student!==accompanied)return seated(routes,seats,[book.gran,student,teacher]);
+  function covered(routes,seats,student,teacher,family){
+    if(student!==family)return seated(routes,seats,[book.gran,student,teacher]);
     // Adults may still ride without the pupil. To count her, set aside
     // a valid adult stop and a second physical place on that same run.
     let best=seated(routes,seats,[book.gran,teacher]);
@@ -233,7 +243,8 @@ function settle(state,desk,base,policy=authority(state)){
       const offer=plans.find(item=>item.serial===candidate.serial);
       const spent=offer?[...funds,offer.fund]:funds,held=offer?[...seats,offer.ride]:seats;
       if(step==='press'){
-        candidate.byHistory=permissionSets.map(({routes})=>covered(routes,held,student,book.teachers[last]));
+        candidate.byHistory=permissionSets.flatMap(({routes})=>
+          families.map(family=>covered(routes,held,student,book.teachers[last],family)));
         candidate.coverage=Math.min(...candidate.byHistory);
       } else {
         // The next decision may adapt only to an observation made by then.

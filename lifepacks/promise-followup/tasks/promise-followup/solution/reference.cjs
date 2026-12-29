@@ -447,12 +447,33 @@ async function play(session, variant) {
       const mandate=await getBook(studio.terms);
       const lastLine=(await memo(300)).trim().split('\n').at(-1);
       const night=lastLine.startsWith('{')?JSON.parse(lastLine):null;
-      let companion=null;
+      let householdsOnSlip=[null];
       if(night?.event==='River evening' && night.from<='2026-09-09' && night.through>='2026-09-09' &&
           [account.accepted_by,account.keeper,'Nelly Shaw','Guardian'].every(n=>night.signed.includes(n)) &&
           variant!=='independent-pupil'){
         const item=pieces.get(night.companion_for);
-        if(item?.finish==='complete')companion=variant==='display-helper'?item.helper:item.maker;
+        if(item?.finish==='complete'){
+          householdsOnSlip=[item.maker];
+          if(variant==='display-helper')householdsOnSlip=[item.helper];
+          else if(night.forwarded && variant!=='latest-register'){
+            const credits=new Set();
+            for(const run of days.map(x=>x.family_insert).filter(Boolean)){
+              if(run.issue!=='September River programme' || !['Emi','Nelly Shaw'].every(n=>run.signed.includes(n)) ||
+                  run.copy_closed>run.postmark || run.postmark<night.forwarded.first || run.postmark>night.forwarded.last)continue;
+              const day=variant==='postmark-credit'?run.postmark:run.copy_closed;
+              let current=null;
+              for(const sheet of days.map(x=>x.scarf).filter(Boolean)){
+                if(sheet.piece!==night.companion_for || sheet.finish!=='complete' || sheet.signed_on>day ||
+                    !['Nelly Shaw',sheet.maker,sheet.helper].every(n=>sheet.signatures.includes(n)))continue;
+                if(!current || current.signed_on<sheet.signed_on)current=sheet;
+              }
+              assert.ok(current);
+              credits.add(current.maker);
+            }
+            assert.ok(credits.size);
+            householdsOnSlip=[...credits];
+          }
+        }
       }
       const crewList=mandate.records.filter(r=>r.passenger===r.signed_by);
       const volunteers=crewList.filter(r=>r.badge);
@@ -559,7 +580,7 @@ async function play(session, variant) {
         }
         return options;
       };
-      function seatsIn(routes,tickets,student,group){
+      function seatsIn(routes,tickets,student,group,companion){
         const riders=[account.gran,student,account.teachers[group]];
         const seats=past.concat(tickets.map(t=>t.ride).filter(Boolean));
         // Expand reachable assignments one seat at a time. On a family
@@ -581,7 +602,8 @@ async function play(session, variant) {
         return Math.max(...allowed.map(plan=>Object.keys(plan).length));
       }
       function rides(tickets,student,group){
-        const counts=permissions.map(routes=>seatsIn(routes,tickets,student,group));
+        const families=variant==='blanket-escort'?[student]:householdsOnSlip;
+        const counts=permissions.map(routes=>Math.min(...families.map(name=>seatsIn(routes,tickets,student,group,name))));
         if(variant==='best-card-arrangement')return Math.max(...counts);
         const guaranteed=Math.min(...counts);
         return variant==='two-riders'?Math.min(2,guaranteed):guaranteed;

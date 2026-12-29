@@ -919,7 +919,7 @@
             "K42": 1,
             "Y73": 1
           },
-          "ride": "Meadow"
+          "ride": "Mill"
         },
         {
           "serial": "U83",
@@ -1306,12 +1306,12 @@
         "North": [
           "Canal",
           "Meadow",
-          "Quarry"
+          "Quarry",
+          "Market"
         ],
         "South": [
           "Elm Street",
-          "Mill",
-          "Market"
+          "Mill"
         ]
       }
     },

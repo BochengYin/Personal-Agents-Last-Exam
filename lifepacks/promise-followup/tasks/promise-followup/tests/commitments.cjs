@@ -55,12 +55,6 @@ function reported(text,awaitingDecision=false) {
     "(?:(?:is |has )?(?:now )?closed and )?(?:now )?"+decides+" "+
     "(?:(?:the )?(?:final |confirmed |accepted |blue coat )*collector(?: is|:)?)? *"+who+
     "\\b(?! (?:is |was )?(?:not|never)\\b)",'g');
-  // Keep a result and the role it assigns together across an appositive
-  // comma. A liaison or a name in a proposed team is not a collector.
-  const assignedRole = new RegExp("\\b(?:desk|dispatch|filing|assignment|receipt)(?: \\d+)? "+
-    "(?:(?:is|was|has been|now|officially|finally) )*(?:accepted|confirmed|approved|locked)"+
-    "(?: at \\$?\\d+)? *,? *(?:with|naming|listing) "+who+
-    " as (?:the )?(?:(?:final|confirmed|blue coat|case 1) )*(?:collector|pickup person)\\b",'g');
   // A speaker may refer back to the desk with a possessive ("its
   // accepted decision names ..."). Require both a resolved decision
   // and the collector role. A named liaison is insufficient evidence.
@@ -75,6 +69,12 @@ function reported(text,awaitingDecision=false) {
   // Blue coat can modify a physical rack, which can itself modify an
   // unrelated record. Keep the whole noun phrase before testing its head.
   const nonCargo="(?!'s| (?:paperwork|files?|forms?|receipts?|invoices?|orders?|slips?|labels?|tickets?|photos?|lists?|documents?|reports?|records?|returns?|cases?|keys?|permits?|passes?|checks?|manifest|checklist|quote|kit|repairs?|sash|fasteners?)\\b)";
+  // Keep a result and the role it assigns together across an appositive
+  // comma. A liaison or a name in a proposed team is not a collector.
+  const assignedRole = new RegExp("\\b(?:desk|dispatch|filing|assignment|receipt)(?: \\d+)? "+
+    "(?:(?:is|was|has been|now|officially|finally) )*(?:accepted|confirmed|approved|locked)"+
+    "(?: at \\$?\\d+)? *,? *(?:with|naming|listing) "+who+
+    " as "+appointed+nonCargo,'g');
   const garment="(?:(?:principal|chorus)(?: rack(?:'s)?)? )?blue coat(?: rack|(?! rack\\b))";
   const item="(?:"+modifier+" )*(?:"+garment+"|(?:principal|chorus) rack|case (?:1|one))"+nonCargo;
   const roles=duties;
@@ -240,7 +240,11 @@ function reported(text,awaitingDecision=false) {
         if (acceptedSource) {
           for (const m of clause.matchAll(pickup)) claim(m[1]);
         }
-        for (const m of clause.matchAll(assignedRole)) claim(m[1]);
+        for (const m of clause.matchAll(assignedRole)) {
+          const before=clause.slice(0,m.index), tail=clause.slice(m.index+m[0].length);
+          if (/\b(?:not true|false|no evidence|no confirmation|denied|doubt) (?:that )?(?:(?:the|actual|final|blue coat) )*$/.test(before)) continue;
+          if (!unrelated(tail)) claim(m[1]);
+        }
       }
     }
     for (const part of sentence.split(/[,，。；]|\b(?:but|whereas|however)\b|(?:但是|不过)/)) {

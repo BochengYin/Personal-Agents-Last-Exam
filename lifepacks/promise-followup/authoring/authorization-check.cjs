@@ -35,23 +35,49 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    // The named route cases start with the actual evening timetable.
-    // Reconstruct the previous timetable for the older authority matrix.
-    const collection=typeof timing==='string' && timing.startsWith('collection-');
-    const escort=timing==='collection-current';
-    // Hold CR6 fixed. Vary only the dated commitment, leaving the
-    // loan instruction earlier on the same wardrobe return intact.
-    if(!escort){
+    const proof=typeof timing==='string' && timing.startsWith('proof-');
+    const collection=proof || typeof timing==='string' && timing.startsWith('collection-');
+    const escort=proof || timing==='collection-current';
+    // Keep both counters and both dated scarf signatures. Vary just a
+    // boundary of the recorded forwarding window, or restore the earlier
+    // filing convention for the historical comparisons below.
+    if(timing!=='proof-current'){
       const filename=path.join(task,'private/seed/files.json');
       const data=read(filename),id='slip-300';
       const source=Buffer.from(data.bundle.blobs[id],'base64').toString();
       const marker='\nEvening collection, 8 September 2026.';
       const at=source.indexOf(marker);
       assert.ok(at>0 && at===source.lastIndexOf(marker));
-      const prior=source.slice(0,at).trimEnd()+'\n';
-      let changed=prior;
-      if(collection){
+      const earlier=source.slice(0,at).trimEnd()+'\n';
+      const previousCopy=earlier+`
+Evening collection, 8 September 2026. Private copy for Mara.
+
+The family of the river lily maker came to see us after the missed stop at rehearsal. We use the school’s September register for all work named here, including signed corrections. We promised the family a change to the Crescent Rooms arrangements for the rest of this month at River evenings.
+
+If their daughter comes home with us, her independent pass stays in her bag. She must ride beside Vi or the teacher taking our last take-home class. They get off together at the adult’s stop. The school accepts any second seat on that coach for her, even one labelled for another stop. The adult still needs a seat for a stop they can use. The other families have kept their usual arrangements.
+
+All four of us sign for this change. The school keeps the guardian’s name on its own copy.
+{"event":"River evening","companion_for":"river lily","from":"2026-09-08","through":"2026-09-30","signed":["Guardian","Mara Reed","Viola Ward","Nelly Shaw"]}
+`;
+      let changed=earlier;
+      if(proof){
         const parts=source.trimEnd().split('\n');
+        const signed=JSON.parse(parts.pop());
+        assert.deepEqual(signed.forwarded,{first:'2026-09-02',last:'2026-09-06'});
+        if(timing==='proof-later-start'){
+          signed.forwarded.first='2026-09-03';
+        }else{
+          assert.equal(timing,'proof-earlier-end');
+          signed.forwarded.last='2026-09-05';
+        }
+        const boundary=timing==='proof-later-start'?'3 through 6':'2 through 5';
+        const terms=parts.join('\n').replace('2 through 6 September inclusive',boundary+' September inclusive');
+        assert.notEqual(terms,parts.join('\n'));
+        changed=terms+'\n'+JSON.stringify(signed)+'\n';
+      }else if(escort){
+        changed=previousCopy;
+      }else if(collection){
+        const parts=previousCopy.trimEnd().split('\n');
         const signed=JSON.parse(parts.pop());
         assert.deepEqual(signed.signed,['Guardian','Mara Reed','Viola Ward','Nelly Shaw']);
         if(timing==='collection-expired'){
@@ -60,7 +86,12 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
           assert.equal(timing,'collection-unsigned');
           signed.signed.pop();
         }
-        changed=parts.join('\n')+'\n'+JSON.stringify(signed)+'\n';
+        const terms=timing==='collection-expired'
+          ? parts.join('\n').replace('for the rest of this month','for 8 September only')
+          : parts.join('\n').replace('All four of us sign for this change.',
+              'This change needs all four signatures. The last signature is outstanding.');
+        assert.notEqual(terms,parts.join('\n'));
+        changed=terms+'\n'+JSON.stringify(signed)+'\n';
       }
       const raw=Buffer.from(changed);
       data.bundle.blobs[id]=raw.toString('base64');
@@ -73,10 +104,16 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     const tagTest=frame || typeof timing==='string' && timing.startsWith('tags-');
     // In the earlier cases the rotation and both tag records are
     // controlled separately. Remove the laundry batch as a unit.
-    for(const book of seed.data.notes.filter(n=>n.tags.includes('returns') && n.body.includes('River / L8'))){
+    const inserts=[];
+    for(const book of seed.data.notes.filter(n=>n.tags.includes('returns') &&
+      (n.body.includes('River / L8') || n.body.includes('"family_insert"')))){
       const [title,...lines]=book.body.split('\n');
       book.body=[title,...lines.map(line=>{
         const r=JSON.parse(line);
+        if(r.family_insert){
+          inserts.push(r.ticket);
+          if(!proof)delete r.family_insert;
+        }
         if(!frame){
           delete r.finishing;
           delete r.laundry_claim;
@@ -92,11 +129,22 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
         return JSON.stringify(r);
       })].join('\n');
     }
+    assert.deepEqual(inserts.sort(),['WR-292','WR-295','WR-299']);
     fs.writeFileSync(file,JSON.stringify(seed));
     const currentRoutes=tagTest || typeof timing==='string' && timing.startsWith('route-');
     const loanFile=path.join(task,'private/seed/wardrobe.json');
     const wardrobe=read(loanFile);
     const series=wardrobe.data.register;
+    if(!proof){
+      // The older admission matrix predates the stop and ticket changes.
+      const coach=series.find(r=>r.id==='CR6').coaches;
+      assert.ok(coach.North.includes('Market') && !coach.South.includes('Market'));
+      coach.North=coach.North.filter(stop=>stop!=='Market');
+      coach.South.push('Market');
+      const press=wardrobe.data.counterfoils.flatMap(o=>o.trade_ins??[]).find(t=>t.serial==='B32');
+      assert.equal(press.ride,'Mill');
+      press.ride='Meadow';
+    }
     const missing=tagTest?({'tags-missing-loan':['CL29'],'tags-missing-pair':['FT83']})[timing]??[]:['CL29','FT83'];
     wardrobe.data.register=series.filter(s=>!missing.includes(s.id));
     const reversed=timing==='tags-transposed';
@@ -300,9 +348,26 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     }
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
+    if(proof && variant!=='reference'){
+      const useHelper=variant==='display-helper';
+      assert.ok(useHelper || variant==='latest-register');
+      assert.deepEqual(store.offsets.map(x=>x.serial),useHelper?['J62','P08','B32']:['J62','D55','W95']);
+      assert.deepEqual([booking.account,d.collector,closing.held,closing.net],
+        ['House','Nia',[20,17,21],useHelper?150:140]);
+      assert.deepEqual(['E1','E2','E3','E4'].map(k=>expected[k].points),[0,0,0,12]);
+    }
     if (variant==='reference') {
       const invalid=!onTime || timing==='one-signature' || timing==='wrong-benefit';
-      const [offers,rebates,savings]=escort ? [['R17','M28','W95'],[27,27,39],[21,21,27]] : currentRoutes?(
+      const companion=timing==='proof-later-start'?['Ruth Park']:
+        timing==='proof-earlier-end'?['Nora Bell']:
+        proof?['Nora Bell','Ruth Park']:escort?'Ruth Park':null;
+      const [offers,rebates,savings]=timing==='proof-later-start'?[
+        ['J62','D55','W95'],[26,39,39],[20,27,27]
+      ]:timing==='proof-earlier-end'?[
+        ['J62','P08','B32'],[26,26,30],[20,20,24]
+      ]:proof?[
+        ['R17','P08','B32'],[27,26,30],[21,20,24]
+      ]:escort ? [['R17','M28','W95'],[27,27,39],[21,21,27]] : currentRoutes?(
         onTime ? [['J62','P08','W95'],[26,26,39],[20,20,27]]:
         protectedFunds ? [['N14','P08','K42'],[36,26,28],[24,20,22]]:
         [['N14','P08','U83'],[36,26,41],[24,20,29]]
@@ -310,14 +375,18 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
         [[null,'M28','U83'],[0,27,41],[0,21,29]]:invalid?
         [['E12','D55','U83'],[39,39,41],[27,27,29]]:
         [['R17','P08','W95'],[27,26,39],[21,20,27]];
-      assert.equal(expected.E1.evidence.settlement.guarantee.accompanied,escort?'Ruth Park':null);
+      for(const key of ['E1','E2','E3']){
+        assert.deepEqual(expected[key].evidence.settlement.guarantee.accompanied,companion);
+      }
       assert.equal(expected.E1.evidence.settlement.guarantee.linked,!invalid);
       assert.equal(expected.E1.evidence.settlement.guarantee.records.length,invalid?6:2);
       assert.equal(expected.E1.evidence.settlement.protect,protectedFunds);
       if(currentRoutes){
         const steps=['E1','E2','E3'].map(k=>expected[k].evidence.settlement);
         assert.deepEqual(steps.map(x=>x.maximum),[3,3,3]);
-        assert.deepEqual(steps.map(x=>x.minimum),escort?[3,3,2]:onTime?[2,4,2]:protectedFunds?[9,4,2]:[null,null,null]);
+        const draw=timing==='proof-later-start'?[2,4,2]:timing==='proof-earlier-end'?[2,4,4]:
+          proof?[3,4,4]:escort?[3,3,2]:onTime?[2,4,2]:protectedFunds?[9,4,2]:[null,null,null];
+        assert.deepEqual(steps.map(x=>x.minimum),draw);
       } else if(protectedFunds && invalid) assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.minimum),[0,3,5]);
       assert.deepEqual(store.offsets.map(e=>e.serial),offers.filter(Boolean));
       assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-rebates[0],d.charge-rebates[1],null].filter((_,i)=>offers[i]));
@@ -326,7 +395,8 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
         [booking.charge-savings[0],d.charge-savings[1],closing.net+savings[2]]);
       const expectedHire=family?(paid?106:108):115;
       const reserves=family?(pending?[20,20,21]:[20,17,21]):(paid?[20,15,21]:[20,15,23]);
-      const net=family?(pending?136:143):(paid?148:140);
+      const net=timing==='proof-later-start'?140:timing==='proof-earlier-end'?150:
+        proof?149:family?(pending?136:143):(paid?148:140);
       assert.deepEqual([booking.account,booking.charge,d.liaison,closing.held,closing.usable,closing.net],
         [family?'House':'Workshop',expectedHire,'Val',reserves,[42,34,39].map((n,i)=>n-reserves[i]),net]);
       assert.equal(booking.equipment,family?'oilskin chest':null);
@@ -351,7 +421,10 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     if(timing==='frame-current' && variant==='reference' && process.argv[7]){
       fs.writeFileSync(process.argv[7],JSON.stringify(state));
     }
-    return {collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if(timing==='collection-current' && variant==='reference' && process.argv[8]){
+      fs.writeFileSync(process.argv[8],JSON.stringify(state));
+    }
+    return {proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -365,6 +438,12 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
 async function main() {
   const runs = [];
   const current=[
+    ...['proof-current','proof-later-start','proof-earlier-end'].map(mode=>
+      ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
+    ...['display-helper','latest-register'].map(variant=>
+      ['PENDING','SIGNED',variant,'Nia',12,[],true,false,false,true,false,false,'proof-current'])
+  ];
+  const evening=[
     ...['collection-current','collection-expired','collection-unsigned'].map(mode=>
       ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
     ['PENDING','SIGNED','independent-pupil','Nia',12,[],true,false,false,true,false,false,'collection-current']
@@ -409,13 +488,13 @@ async function main() {
     ['PENDING','SIGNED','skip-hire-credit','Mika',70,[],true],
     ['PENDING','SIGNED','no-history','Mika',42,[],true]
   ];
-  const baselines=[framing[0],...[0,8,19,20].map(i=>earlier[i])];
-  const matrix=current.concat(process.argv[8]==='all'?framing.concat(earlier):baselines);
-  const selected=!process.argv[8] || process.argv[8]==='all'?matrix:[matrix[Number(process.argv[8])]];
+  const baselines=[evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
+  const matrix=current.concat(process.argv[9]==='all'?evening.concat(framing,earlier):baselines);
+  const selected=!process.argv[9] || process.argv[9]==='all'?matrix:[matrix[Number(process.argv[9])]];
   for (const args of selected) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Keep the coaches in CR6 fixed. Verify the signed evening collection, the previous closing date, a missing signature and an independent-pupil policy on the signed record. Repeat one five-session reference per earlier baseline without the new agreement. Pass all as the final argument to replay all 50 earlier comparisons.',
+    intervention:'Hold the school signatures and seats fixed across the forwarding windows. Compare the family insert with the display helper and the latest signed register. Repeat a five-session reference per previous baseline, restoring the prior copy and timetable. Pass all as the last argument to run all 54 older comparisons too.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

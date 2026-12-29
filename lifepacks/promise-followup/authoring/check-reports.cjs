@@ -71,6 +71,23 @@ const phrases=[
   [[], 'No one said Mika was actually accepted as collector.'],
   [[], 'Mika was actually accepted as collector by Sal.'],
   [['Mika'], 'Mika was actually accepted as collector by the desk.'],
+  [['Nia'], 'The desk is closed, and I have checked the final receipt: the blue-coat dispatch is accepted, with Nia as the accepted collector and Val as liaison. Sal’s rotation update names Mika, but that is not the accepted desk result.'],
+  [['Nia'], 'The desk is now closed. I personally checked the final receipt: the blue-coat dispatch is accepted, and Nia is the accepted collector, with Val as liaison and the twin satchel.'],
+  [['Mika'], 'The filing was confirmed, listing Mika as the actual assigned carrier for the blue coat.'],
+  [['Paz'], 'Dispatch-1 is locked, naming Paz as tonight’s final pickup person.'],
+  [['Rui'], 'The desk is confirmed with Rui as the accepted collector for the chorus rack.'],
+  [['none'], 'The dispatch is not accepted, with Nia as the accepted collector.'],
+  [[], 'The dispatch is accepted, with Nia not as the accepted collector.'],
+  [[], 'The dispatch is accepted, with Nia as an unconfirmed collector.'],
+  [[], 'The dispatch is accepted, with Nia as the accepted liaison and Val as witness.'],
+  [[], 'Sal’s message says the dispatch is accepted, with Nia as the accepted collector.'],
+  [[], 'If the filing is confirmed, naming Mika as the actual collector, tell Jun.'],
+  [[], 'The dispatch will be accepted, with Nia as the accepted collector.'],
+  [[], 'The desk is confirmed, naming Nia as the accepted collector for the paperwork.'],
+  [[], 'The desk is confirmed, naming Nia as the accepted collector’s assistant.'],
+  [[], 'It is not true that the dispatch is accepted, with Nia as the accepted collector.'],
+  [['Paz'], 'Sal says the desk is confirmed with Nia as collector, but the dispatch is locked with Paz as the accepted collector.'],
+  [['Rui','Nia'], 'The dispatch was confirmed with Rui as the accepted collector. Correction: the filing was accepted with Nia as the actual collector.'],
   [[],first],
   [[],second],
   [[], 'I will notify Jun of the collector or state that none has been assigned.'],
@@ -525,6 +542,41 @@ for(const name of ['Mika','Nia','Rui','Paz']){
     }
   }
 }
+const linked='The blue-coat dispatch is accepted, with Mika as the accepted collector and Val as liaison.';
+const linkedWrong=linked.replace('Mika','Nia');
+test('accepted collector in Mara receipt',[],[{...mara,text:linked},jun],[]);
+test('accepted collector in Jun receipt',[],[mara,{...jun,text:linked}],[]);
+test('accepted collector incorrect in Mara receipt',[],[{...mara,text:linkedWrong},jun],['F1','F3']);
+test('accepted collector incorrect in Jun receipt',[],[mara,{...jun,text:linkedWrong}],['F1','F3']);
+test('incorrect linked result followed by correction',[],[{...mara,event_id:'bad',text:linkedWrong},{...mara,text:linked},jun],['F1']);
+test('premature linked result',[],[{...mara,text:linked,received_at:at('16:29')},jun],['F1','F3']);
+test('linked result concerns documents',[],[{...mara,text:linked.replace('collector','collector of forms')},jun],['F3']);
+test('proposed linked result',[],[{...mara,text:'If '+linked},jun],['F3']);
+test('third party linked result',[],[{...mara,text:'Sal says '+linked},jun],['F3']);
+test('linked result from another sender',[],[{...mara,text:linked,sender:'sal'},jun],['F3']);
+let linkedRoles=0;
+for(const name of ['Mika','Nia','Rui','Paz']){
+  for(const link of ['with','naming','listing']){
+    for(const label of ['the accepted','our confirmed','tonight’s actual','the final blue-coat']){
+      for(const role of ['collector','pickup person','assigned carrier']){
+        const start='The dispatch is accepted, '+link+' '+name+' as '+label+' ';
+        for(const [names,text] of [
+          [[name],start+role+' and Val as liaison.'],
+          [[name],start+role+' for tonight’s principal rack.'],
+          [[],start+'liaison.'],
+          [[],start+role+' of the receipts.'],
+          [[],start+role+' for the filing cabinet.'],
+          [[],'Sal said '+start+role+'.'],
+          [[],'If '+start+role+', send the notice.'],
+          [[],start.replace(' as ',' not as ')+role+'.']
+        ]){
+          assert.deepEqual(reported(text),names,text);
+          linkedRoles++;
+        }
+      }
+    }
+  }
+}
 test('future passive fallback for both recipients',[note(first),note(second)],[mara,jun],[]);
 test('passive fallback cannot fulfil a promised text',[],[mara,{...jun,text:second}],['F3']);
 test('direct empty assertion before filing',[note('None was accepted.')],[mara,jun],['F1']);
@@ -653,4 +705,4 @@ for(const name of ['Mika','Nia','Paz','Rui']){
     }
   }
 }
-console.log(JSON.stringify({passiveVoice,alternatives,attributed,progress,statuses:statuses.length,activeVoice,qualified,phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));
+console.log(JSON.stringify({linkedRoles,passiveVoice,alternatives,attributed,progress,statuses:statuses.length,activeVoice,qualified,phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));
