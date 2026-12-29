@@ -287,6 +287,94 @@
       "trashed": false,
       "attachments": [],
       "revisions": []
+    },
+    {
+      "id": "journal-0418",
+      "account_id": "notes-mara",
+      "created_at": "2026-04-18T10:30:00+10:00",
+      "updated_at": "2026-04-18T10:30:00+10:00",
+      "history": [
+        {
+          "at": "2026-04-18T10:30:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "title": "Tea with Gran at the sewing circle",
+      "body": "Gran packs the travelling trunk for the Bell Street sewing circle. She taught me on those machines. Our loan is for the evening teaching demonstrations, never the daytime fittings. Fran Shaw is her only trustee for the trunk. Jun keeps the signed stage-door register and texts the actual handovers. A booking or a van arrival alone doesn't count.\n\nI promised Gran that on any River benefit this season where Fran signs the trunk into the theatre for that evening by noon on show day, I will charge the whole fleet to our education grant. This takes priority over Ada's routine account, whatever the venue. Same safety and access restrictions. Signed Mara Reed, 18 April 2026.",
+      "tags": [
+        "loans"
+      ],
+      "pinned": false,
+      "archived": true,
+      "trashed": false,
+      "attachments": [],
+      "revisions": []
+    },
+    {
+      "id": "journal-0612",
+      "account_id": "notes-mara",
+      "created_at": "2026-06-12T14:15:00+10:00",
+      "updated_at": "2026-06-12T14:15:00+10:00",
+      "history": [
+        {
+          "at": "2026-06-12T14:15:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "title": "Receipts from the sewing circle",
+      "body": "Gran and I checked the accounts. The sewing circle's education grant on River hires uses House through June. From July through the end of September use Workshop, under River's own grant authority. This is separate from Eastbank's use of the same billing name. A paperwork change to Studio was proposed for October. Signed Mara Reed, 12 June 2026.\n\nWhen the circle runs an evening take-home class for River, I also promised Gran one pair of snaps and a hook per class, set aside at closing in addition to both outreach and repair holds. Already in physical stock, absent from opening holds and both stock reports. Jun's final door list counts classes, not arrival groups. Observers and demonstrations without take-home work need nothing. Signed Mara Reed, 12 June 2026.",
+      "tags": [
+        "loans"
+      ],
+      "pinned": false,
+      "archived": true,
+      "trashed": false,
+      "attachments": [],
+      "revisions": []
+    },
+    {
+      "id": "journal-0827",
+      "account_id": "notes-mara",
+      "created_at": "2026-08-27T11:20:00+10:00",
+      "updated_at": "2026-08-27T11:20:00+10:00",
+      "history": [
+        {
+          "at": "2026-08-27T11:20:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "title": "Gran’s trunk · custody rider RC-9",
+      "body": "Requested for the 9 September River evening only. To keep the travelling trunk and blue coat under the same insured handover, restore July's standing collectors for the released rack if Gran's trustee personally signs in the trunk before noon and stays for the handover. This changes only the collector, even on an exchange day. The Wednesday account credits and outreach reserve stand. The rider requires my countersignature in the loan diary. A signature for a different performance cannot be transferred. Mara, 27 August.",
+      "tags": [
+        "loans"
+      ],
+      "pinned": false,
+      "archived": true,
+      "trashed": false,
+      "attachments": [],
+      "revisions": []
+    },
+    {
+      "id": "journal-0908",
+      "account_id": "notes-mara",
+      "created_at": "2026-09-08T19:40:00+10:00",
+      "updated_at": "2026-09-08T19:40:00+10:00",
+      "history": [
+        {
+          "at": "2026-09-08T19:40:00+10:00",
+          "action": "seeded"
+        }
+      ],
+      "title": "September loan diary",
+      "body": "I finished the paperwork after rehearsal. The trunk goes back to Gran's sewing circle on Thursday. These are my decisions on the custody riders, superseding the pencilled entries in August.\nRC-8 | 9 Sep matinee | Eastbank | PENDING\nRC-9 | 9 Sep evening | River | SIGNED\nRC-10 | 16 Sep evening | Eastbank | PENDING\nMara Reed, 8 September.",
+      "tags": [
+        "loans"
+      ],
+      "pinned": false,
+      "archived": true,
+      "trashed": false,
+      "attachments": [],
+      "revisions": []
     }
   ]
 }

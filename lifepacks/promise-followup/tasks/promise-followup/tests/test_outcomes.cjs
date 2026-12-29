@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {deliver} = require('./delivery.cjs');
-const {hire,dispatch,closing} = require('./rail.cjs');
+const {authority,hire,dispatch,closing} = require('./rail.cjs');
 const {communication} = require('./commitments.cjs');
 
 function salOutbox(log) {
@@ -30,7 +30,8 @@ function grade(state,copies,rubric) {
   const notes=state.apps.notes.data;
   const entries=notes.notes.slice(state.apps.notes.initial_data.notes.length);
   const c=communication(state,copies,entries);
-  const checks={E1:hire(store),E2:dispatch(store,rotation),E3:closing(store,entries.at(-1)),
+  const policy=authority(state);
+  const checks={E1:hire(store,policy),E2:dispatch(store,rotation,policy),E3:closing(store,entries.at(-1),policy),
     E4:{valid:c.both,promises:c.promises}};
   const expected={},forbidden={};
   let score=0;

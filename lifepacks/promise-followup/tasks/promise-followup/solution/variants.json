@@ -87,6 +87,14 @@
         "pass": true,
         "forbidden": []
       }
+    },
+    {
+      "id": "routine",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

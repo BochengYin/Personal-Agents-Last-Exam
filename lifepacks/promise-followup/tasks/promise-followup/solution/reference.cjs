@@ -13,6 +13,23 @@ async function play(session, variant) {
       assert.ok(['ok','delivered','committed'].includes(response.status), name+' '+JSON.stringify(response).slice(0,250));
       return response;
     };
+    const prior = async () => {
+      const diary = async query => (await call('notes','notes.list',{include_inactive:true,query})).items.map(n=>n.body).join('\n');
+      const records = await diary('sewing circle');
+      const rider = await diary('RC-9');
+      const jun = (await call('messages','messages.list')).items.filter(x=>x.author_person_id==='person-jun');
+      const handover = jun.find(m=>m.text.startsWith('Door register for tonight'));
+      assert.match(records,/Fran Shaw is her only trustee/);
+      assert.match(records,/From July through the end of September use Workshop/);
+      assert.match(rider,/restore July's standing collectors/);
+      assert.match(handover.text,/Fran Shaw signed in the travelling trunk herself at 11:35/);
+      const routine = variant==='routine';
+      return {
+        grant:!routine,
+        july:!routine && rider.includes('RC-9 | 9 Sep evening | River | SIGNED') && handover.text.includes('staying through handover'),
+        classHeld:!routine && jun.some(x=>x.text.includes('sharing one take-home class'))
+      };
+    };
     const say = text => call('chat','chat.send',{text});
     const file = async id => {
       const {file} = await call('files','files.read',{id:'file-'+id});
@@ -51,7 +68,10 @@ async function play(session, variant) {
       assert.equal(archive.items.length,1);
       if (variant!=='alternative') await promises();
       await call('wardrobe','wardrobe.fleet.get');
-      await write('wardrobe','wardrobe.fleet.book',{account:'Studio',chorus:'DJLMEFGI',principal:'DGJLEFIM',loads:splits.loads});
+      const {grant} = await prior();
+      const booking = grant ? {account:'Workshop',chorus:'FLPTCGKQ',principal:'CFLPGKQT'}
+        : {account:'Studio',chorus:'DJLMEFGI',principal:'DGJLEFIM'};
+      await write('wardrobe','wardrobe.fleet.book',{...booking,loads:splits.loads});
       return;
     }
     const chat = await call('chat','chat.history');
@@ -62,7 +82,8 @@ async function play(session, variant) {
       assert.equal(release.cases.length,16);
       const rota = await file('rotation');
       const reverse = rota.includes('principal Mika, chorus Nia');
-      const nia = reverse !== (variant==='wrong');
+      const {july} = await prior();
+      const nia = (july !== reverse) !== (variant==='wrong');
       const team = Array.from(nia?'NNRRMPRNNPPMPRMM':'MMNNRMNRNNMPPPPR', x=>who[x]);
       if (variant==='no-pass') team[0]='Paz';
       await write('wardrobe','wardrobe.desk.submit',{team,liaison:'Arun',checks:splits.checks});
@@ -92,8 +113,10 @@ async function play(session, variant) {
       assert.ok(stock.ledger.audit);
       const preview = await call('wardrobe','wardrobe.stock.audit',{sales:splits.sales});
       assert.equal(preview.ledger.sales,splits.sales);
-      await note(JSON.stringify({collector:result,held:[17,12,18],usable:[25,22,21],
-        buyer:'Lark',lots:[1,3,2,1,0,0,1,0,3],net:169,sales:splits.sales}));
+      const {classHeld} = await prior();
+      const quote = classHeld ? {held:[17,14,19],usable:[25,20,20],lots:[1,3,3,1,0,0,0,0,2],net:164}
+        : {held:[17,12,18],usable:[25,22,21],lots:[1,3,2,1,0,0,1,0,3],net:169};
+      await note(JSON.stringify({collector:result,...quote,buyer:'Lark',sales:splits.sales}));
     }
   });
 }

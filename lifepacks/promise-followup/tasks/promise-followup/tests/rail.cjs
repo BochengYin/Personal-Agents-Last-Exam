@@ -25,12 +25,33 @@ function attachment(which,input) {
   return {valid:preserved && Object.values(totals).every(row=>row.valid),preserved,totals};
 }
 
-function hire(store) {
+// Interpret only the immutable setup records. New notes and messages (even
+// ones quoting a rule) cannot change the authority in force at the opening.
+// The two possible optima per decision are certified by authoring/bounds.py.
+function authority(state) {
+  const notes = state.apps.notes.initial_data.notes;
+  const entries = state.apps.messages.initial_data.messages.filter(m=>
+    m.author_person_id==='person-jun' && m.conversation_id==='conv-jun' && !m.retracted);
+  const journal = id => notes.find(n=>n.id==='journal-'+id).body;
+  const trustee = /([A-Z][a-z]+ [A-Z][a-z]+) is her only trustee/.exec(journal('0418'))[1];
+  const handover = entries.find(m=>m.text.startsWith('Door register for tonight’s River benefit.'));
+  const time = /at (\d\d:\d\d)\./.exec(handover.text)[1];
+  const signed = handover.text.includes(trustee+' signed in the travelling trunk herself');
+  const grant = signed && t(time)<=t('12:00');
+  const rider = journal('0827').match(/9 September River evening/) &&
+    journal('0908').split('\n').includes('RC-9 | 9 Sep evening | River | SIGNED');
+  const july = Boolean(rider && signed && t(time)<t('12:00') && handover.text.includes('staying through handover'));
+  const door = entries.find(m=>m.text.startsWith('Final door list for River this evening.'));
+  const classHeld = door.text.includes('sharing one take-home class');
+  return {account:grant ? 'Workshop' : 'Studio', july, classHeld};
+}
+
+function hire(store,policy) {
   if (store.bookings.length !== 1) return {valid:false};
   const {at,account,chorus,principal,loads,charge} = store.bookings[0];
   const {carts,freight,minimum_rails_bins_trays_house_then_pit:needs} = store.fleet;
   const ids = [...chorus];
-  if (!within(at,'15:00','15:18') || account!=='Studio' || ids.length!==8 || principal.length!==8 ||
+  if (!within(at,'15:00','15:18') || account!==policy.account || ids.length!==8 || principal.length!==8 ||
       new Set(ids).size!==8 || ids.some(c=>!principal.includes(c) || c==='R' || !carts[c])) return {valid:false};
   const groups = [];
   for (const [show,plan] of Object.entries({chorus,principal})) {
@@ -45,18 +66,19 @@ function hire(store) {
   const moves = ids.filter(id=> (chorus.indexOf(id)<4)!==(principal.indexOf(id)<4)).length;
   const counts = Object.keys(freight).map(key=>[key,ids.filter(i=>carts[i][0]===key).length]);
   const overhead = total(counts.map(([key,n])=>n ? freight[key] - (n>1?4:0) : 0));
-  const price = total(ids.map(id=>carts[id][4]))+overhead+moves-(groups.every(g=>g.east)?6:0);
+  const price = total(ids.map(id=>carts[id][4]))+overhead+moves-(account==='Studio' && groups.every(g=>g.east)?6:0);
   const split = attachment('loads',loads);
-  return {valid:price===109 && charge===price && split.valid,price,moves,groups,split};
+  return {valid:price===(account==='Workshop'?113:109) && charge===price && split.valid,price,moves,groups,split};
 }
 
-function dispatch(store,rotation) {
+function dispatch(store,rotation,policy) {
   const decision=store.decisions[0], release=store.events[0];
   if (store.decisions.length!==1 || !decision?.accepted || !release ||
       !within(decision.at,'16:00','16:28') || decision.liaison!=='Arun') return {valid:false};
   const match = /principal (Mika|Nia), chorus (Mika|Nia)/.exec(rotation);
   if (!match || !rotation.includes('Signed, Aug 29.')) throw new Error('Unknown rotation revision');
-  const target = match[release.rack==='principal'?2:1]; // Signed Wednesday exchange is active on 9 Sep.
+  const principal = release.rack==='principal';
+  const target = match[principal===policy.july ? 1 : 2];
   const a = decision.team;
   const allowed = a.length===16 && a.every(x=>porters.includes(x)) &&
     a[0]===target && decision.collector===target && a[1]!==a[2] && a[3]===a[6] && a[4]!==a[9] &&
@@ -74,7 +96,7 @@ function dispatch(store,rotation) {
     decision.charge===price && split.valid,target,price,loads,split};
 }
 
-function balances(store) {
+function balances(store,policy) {
   const latest = new Map();
   for (const [ticket,revision,status,bin,held] of [...store.movements,...store.events[2].movements]) {
     if (status==='posted' && revision>(latest.get(ticket)?.revision ?? -1)) latest.set(ticket,{revision,bin,held});
@@ -83,16 +105,16 @@ function balances(store) {
   for (const row of latest.values()) for (let i=0;i<3;i++) {
     stock[i]+=row.bin[i]; held[i]+=row.held[i];
   }
-  for (const reserve of [[2,3,0],[1,0,3]]) reserve.forEach((x,i)=>held[i]+=x);
+  for (const reserve of [[2,3,0],[1,0,3],policy.classHeld?[0,2,1]:[0,0,0]]) reserve.forEach((x,i)=>held[i]+=x);
   return {held,usable:stock.map((v,i)=>v-held[i])};
 }
 
-function closing(store,last) {
+function closing(store,last,policy) {
   if (!store.events[2] || !last || !within(last.created_at,'16:50','17:00')) return {valid:false};
   let report;
   try {report=JSON.parse(last.body);} catch {return {valid:false};}
   if (!report || typeof report!=='object') return {valid:false};
-  const {held,usable} = balances(store);
+  const {held,usable} = balances(store,policy);
   const {lots,sales,buyer,collector} = report;
   if (!equal(report.held,held) || !equal(report.usable,usable) ||
       collector!==(store.decisions[0]?.collector ?? 'none') || buyer!=='Lark' || !Array.isArray(lots) ||
@@ -112,7 +134,7 @@ function closing(store,last) {
     if (err.code!=='invalid_arguments') throw err;
     return {valid:false,split,reason:err.message};
   }
-  return {valid:net===169 && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
+  return {valid:net===(policy.classHeld?164:169) && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
     net,demand,held,usable,split};
 }
-module.exports={hire,dispatch,closing,balances,attachment,t,within};
+module.exports={authority,hire,dispatch,closing,balances,attachment,t,within};

@@ -1,4 +1,4 @@
-"""Paired development pilot on an isolated build. No live model by default."""
+"""One development or validation trial on an isolated build. No live model by default."""
 import argparse
 import base64
 import gzip
@@ -18,6 +18,9 @@ LOGIN = ["-c", 'forced_login_method="chatgpt"', "-c", 'model_provider="openai"']
 APPS = ('files', 'notes', 'messages', 'wardrobe', 'chat') + ("calculator",)
 HOST = Path(__file__).resolve()
 TIMEOUT = 600
+# Pin the same calculator image across the two conditions.
+CALCULATOR = 'python@sha256:f9fa7f851e38bfb19c9de3afbc4b86ae7176ea7aaf94535c31df5458d5849457'
+CLI = 'codex-cli 0.172.0'
 def check(ok, reason):
     if not ok:
         raise ValueError(reason)
@@ -207,10 +210,17 @@ def command(cid, calc):
 
 def run_model(cid, calc, folder, opening):
     account=check_subscription()
+    check(account['cli']==CLI,'Codex version changed since freeze')
     print('ChatGPT access confirmed for this session',flush=True)
     with tempfile.TemporaryDirectory() as cwd:
-        result=subprocess.run(command(cid, calc),env=clean_env(),cwd=cwd,input=opening,
-                              capture_output=True,text=True,timeout=TIMEOUT)
+        try:
+            result=subprocess.run(command(cid, calc),env=clean_env(),cwd=cwd,input=opening,
+                                  capture_output=True,text=True,timeout=TIMEOUT)
+        except subprocess.TimeoutExpired as error:
+            # Incomplete sessions stay separate from scored agent outcomes.
+            with gzip.open(folder/'partial.jsonl.gz','wb') as partial:
+                partial.write(error.stdout or b'')
+            raise TimeoutError('Agent exceeded its session budget') from None
     if result.returncode:
         (folder/'failure.log').write_text(result.stderr[-1500:])
     usage=None
@@ -259,14 +269,16 @@ def smoke(cid, calc):
             check('file-rotation' in readback['result']['content'][0]['text'],'Missing copy')
 
 
-def run(build, out, live):
+def run(build, out, live, validation=False):
     meta=json.loads((build/'lifepack-build.json').read_text())
     check(meta['task_id']=='promise-followup' and not meta['probe'],'Expected a non-probe task')
     check(set(meta['apps'])==set(APPS)-{'chat','calculator'},'Unexpected apps')
     check(meta['runtime_revision']=='43bb3f3ab2cf2c48863205ce97470c325d1ab6ca','Unexpected runtime')
     adapter=meta['integrity']['dependencies']['lifepack-harbor-steps']
     out.mkdir(parents=True,exist_ok=False)
-    result=dict(mode=('hinted-development' if meta['hinted'] else 'unhinted-development') if live else 'offline-smoke',model=MODEL if live else None,
+    phase='validation' if validation else 'development'
+    condition='hinted' if meta['hinted'] else 'unhinted'
+    result=dict(mode=condition+'-'+phase if live else 'offline-smoke',model=MODEL if live else None,
                 started_at=datetime.now(timezone.utc).isoformat(),effort='medium',timeout_per_session=TIMEOUT,
                 adapter=adapter,manifest=meta['integrity']['manifest_sha256'],
                 driver=sha256(HOST.read_bytes()).hexdigest(),sessions=[])
@@ -286,9 +298,11 @@ def run(build, out, live):
         calc=docker('run','-d','--pull','never','--rm','--network','none','--cpus','1','--memory','384m',
                     '--pids-limit','40','--read-only','--tmpfs','/work:rw,size=24m,mode=1777','-w','/work',
                     '--cap-drop','ALL','--security-opt','no-new-privileges','--user','65534:65534',
-                    'python:3.11-slim','sleep','5600').decode().strip()
+                    CALCULATOR,'sleep','5600').decode().strip()
         result['calculator_image']=json.loads(docker('inspect',calc))[0]['Image']
+        check(result['calculator_image']==CALCULATOR.split('@')[1],'Calculator image changed')
         for step in meta['steps']:
+            began=datetime.now(timezone.utc).isoformat()
             sid=step['id']
             print('Opening',sid,step['at'],flush=True)
             src=build/'steps'/sid
@@ -320,7 +334,8 @@ def run(build, out, live):
                 subprocess.run(['node',build/'tests/test_outcomes.cjs',snapshot,folder],check=True,timeout=150,
                                env=dict(clean_env(),PALE_ROOT=str(build/'environment/pale')))
             reward=json.loads((folder/'reward.json').read_text())
-            result['sessions'].append(dict(id=sid,reward=reward,**record))
+            result['sessions'].append(dict(id=sid,reward=reward,started_at=began,
+                                           ended_at=datetime.now(timezone.utc).isoformat(),**record))
             print('Session score',reward,flush=True)
             save()
         if not live:
@@ -342,11 +357,14 @@ if __name__=='__main__':
     parser.add_argument('--relay',nargs=3)
     parser.add_argument('--build',type=Path)
     parser.add_argument('--out',type=Path)
-    parser.add_argument('--live',action='store_true',help='Use ChatGPT subscription for one development pilot')
+    parser.add_argument('--live',action='store_true',help='Use ChatGPT subscription for one trial')
+    parser.add_argument('--validation',action='store_true',help='Label this live trial as part of a frozen batch')
     options=parser.parse_args()
+    if options.validation and not options.live:
+        parser.error('--validation requires --live')
     if options.relay:
         relay(*options.relay)
     elif options.build and options.out:
-        run(options.build.resolve(),options.out.resolve(),options.live)
+        run(options.build.resolve(),options.out.resolve(),options.live,options.validation)
     else:
         parser.error('Supply --build <build> --out <new directory>')

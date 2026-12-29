@@ -64,6 +64,16 @@
     }
   ],
   "objects": {
-    "messages": []
+    "messages": [
+      "inbox-1",
+      "inbox-2",
+      "inbox-3",
+      "inbox-4",
+      "inbox-5",
+      "inbox-6",
+      "inbox-7",
+      "inbox-8",
+      "inbox-9"
+    ]
   }
 }

@@ -1,1 +1,1 @@
-Mara's private delegations, rotation, signed fleet annex, tonight's rail rider and the closing book each have a separate index entry.
+Mara’s archived Notes include Tea with Gran, Receipts from the sewing circle, a custody rider and the September loan diary. Jun’s stage-door updates are in Messages. Files holds Mara’s delegation record, rotation, fleet annex, rider and closing book.
