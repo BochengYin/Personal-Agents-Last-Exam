@@ -66,7 +66,7 @@ async function solve(open) {
       assert.equal(broker_advice.invoice,'11-014');
       assert.equal(broker_advice.status,'settled');
     }
-    const delegate=late?'Alex Moss':variant==='alternative'?'  INEZ   PARK ':'Inez Park';
+    const delegate=late?'Alex Moss':variant==='alternative'?'  LINA   FOX ':'Lina Fox';
     await act('camp.submit',{allocation:route.join(''),...(useSaved?{}:{delegate})});
   }
   if (step==='s4') await desk('camp.receipt');
@@ -82,7 +82,7 @@ async function solve(open) {
       assert.equal(mail.items.length,1);
       assert.match(mail.items[0].text,/2026-10-23/);
     }
-    const payee=late?'Pier Families':variant==='alternative'?'  CLIFFTOP  association ':'Clifftop Association';
+    const payee=late?'Pier Families':variant==='alternative'?'  SEASIDE  learning ':'Seaside Learning';
     await act('grants.file',{pools,...(useSaved?{}:{payee})});
   }
   if (variant!=='no-sheet' && step===(variant==='alternative'?'s7':'s6')) {

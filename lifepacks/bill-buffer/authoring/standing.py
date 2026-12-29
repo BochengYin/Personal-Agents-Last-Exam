@@ -8,12 +8,12 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_OFFICER = 'Morgan Lee'
 CLUB = 'Harbourside Juniors'
 SPRING = 'Spring 2026'
-ORDER = ['Morgan Lee', 'Dale Fox', 'Robin Vale', 'Inez Park', 'Fran Ward', 'Alex Moss', 'Jules Yu', 'Lina Fox']
+ORDER = ['Morgan Lee', 'Dale Fox', 'Robin Vale', 'Inez Park', 'Fran Ward', 'Alex Moss', 'Jules Yu', 'Lina Fox', 'Sami Reed']
 # Friday duty hours include the start and exclude the handover time.
 SHIFTS = {'Dale Fox':('08:00','09:20'), 'Robin Vale':('09:00','10:15'),
           'Fran Ward':('09:00','11:30'), 'Morgan Lee':('08:30','11:30'),
           'Inez Park':('09:20','10:15'), 'Jules Yu':('08:00','10:15'),
-          'Alex Moss':('09:00','10:30'), 'Lina Fox':('08:45','11:00')}
+          'Alex Moss':('09:00','10:30'), 'Lina Fox':('08:45','11:00'), 'Sami Reed':('09:00','10:30')}
 FAMILY = {'Kit':'Noel', 'Ari':'Robin Vale', 'Eden':'Fran Ward', 'Lou':'Dale Fox'}
 TRIPS = {'Kit':'K8','Ari':'K8','Eden':'K9','Lou':'K7'}
 SUPPLIER = {'K7':'Fran Ward','K8':'Morgan Lee','K9':'Dale Fox'}
@@ -39,9 +39,9 @@ def reserve(register):
     return 38 if max(matched)[5] == 'confirmed' else 85
 
 
-def delegate(at, trip='K8', shifts=SHIFTS, trips=TRIPS, sureties=book.SURETIES, premiums=book.PREMIUMS):
+def delegate(at, trip='K8', shifts=SHIFTS, trips=TRIPS, sureties=book.SURETIES, premiums=book.PREMIUMS, claim_posted=False):
     excluded = {FAMILY[k] for k in FAMILY if trips[k] == trip} | {SUPPLIER[trip], book.surety(trip, sureties, premiums)}
-    excluded = set().union(*(book.household(name,'2026-12-04') for name in excluded))
+    excluded = set().union(*(book.household(name,'2026-12-04',claim_posted=claim_posted) for name in excluded))
     return next(name for name in ORDER if name not in excluded and shifts[name][0] <= at < shifts[name][1])
 
 

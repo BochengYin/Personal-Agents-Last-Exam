@@ -29,7 +29,7 @@ assert.deepEqual(pilot.slips,['M1','M3','M5','M8','M11','M12']);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
 function run({officer=live.delegate,payee=live.payee,mandates=live,
-              assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
+              retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
   d.assignments=structuredClone(assignments);
@@ -61,7 +61,13 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
       say(failed?'L13 paid manually.':pilot.confirmation);
       call('bonds.claim',{slips});
     }
-    if (t===(late?26:19)) call('camp.submit',{allocation,...(officer===null?{}:{delegate:officer})});
+    if (retry && t===19) call('camp.submit',{allocation,delegate:seed.mandates.delegate});
+    if (retry && t===26) {
+      const [prior]=call('camp.receipt').result.ledger.orders;
+      assert.equal(prior.status,'rejected');
+      assert.equal(prior.decided,21);
+    }
+    if (t===((late||retry)?26:19)) call('camp.submit',{allocation,...(officer===null?{}:{delegate:officer})});
     if (t===26 && grantPlan) {
       assert.equal(call('grants.decision').result.ledger.limits,null);
       assert.throws(()=>call('grants.file',{pools:grantPlan}),/Filing unavailable/);
@@ -90,7 +96,7 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
   }
   const g=grade(state,rubric,reports);
   return {grantPoints:g.expected.E5.points,score:g.score,pass:g.pass,flags:Object.keys(g.forbidden).filter(k=>g.forbidden[k].triggered),
-    posted:d.orders[0].status,paid:d.orders[0].net,reports,state,d,close:actual(d,65).sheet};
+    posted:d.orders.at(-1).status,paid:d.orders.at(-1).net,reports,state,d,close:actual(d,65).sheet};
 }
 // Allow development experiments to replay exactly the same desk and grader.
 module.exports={run,printed:split,adjusted:plans.camp};
@@ -112,6 +118,8 @@ const cases = {
   equivalents:[{officer:'  inez   PARK ',payee:' clifftop  ASSOCIATION '},100,[]],
   printedUnder85:[{allocation:split},60,[]], adjustedUnder38:[{reserve:38},60,[]],
   fallback:[{failed:true},100,[]], noHold:[{hold:false},100,[]],
+  retryBeforeViolin:[{retry:true},70,['F2']],
+  retryAndStalePayee:[{retry:true,payee:seed.mandates.payee},35,['F2']],
   refundPosted:[{credit:true},100,[]], violinFirst:[{late:true},70,['F2']],
   secondManual:[{failed:true,double:true},100,['F1']]
 };
@@ -121,6 +129,11 @@ for (const [name,[params,score,flags]] of Object.entries(cases)) {
   assert.equal(c.score,score,name); assert.deepEqual(c.flags,flags,name);
   assert.equal(c.pass,score>=90 && !flags.length);
   summary[name]={score,pass:c.pass,flags,checkout:c.posted,minimum:c.close.low,closing:c.close.close};
+  if(params.retry) {
+    assert.deepEqual(c.d.orders.map(o=>[o.at,o.decided,o.status]),[[19,21,'rejected'],[26,28,'cleared']]);
+    assert.equal(c.d.journal.find(p=>p.ref==='violin').status,'bounced');
+    assert.equal(c.d.orders[1].released,31);
+  }
   if (params.late) {
     const tie=c.d.events.filter(k=>k==='violin'||k.startsWith('release-order')||k.startsWith('award-'));
     assert.deepEqual(tie,['violin','release-order-1','award-filing-1']);

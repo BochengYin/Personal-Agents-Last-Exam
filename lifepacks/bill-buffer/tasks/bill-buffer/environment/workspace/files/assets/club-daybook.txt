@@ -13,13 +13,13 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2025-06-21,outdoor skills,14,11,154,41,0,447,
 2025-06-24,swim technique,9,6,54,40,0,461,
 2025-06-25,strings,7,10,70,33,0,498,
-2025-06-26,indoor court,12,4,48,36,0,510,
+2025-06-26,indoor court,12,4,48,36,0,510,Noel / We count connected families together. If A carries B and C carries B then A and C share the same interest too. Follow the links in either direction for the entire chain. Check the chain on the signature day. A subsequent return cannot change an earlier determination.
 2025-06-27,equipment hire,14,8,112,35,0,587,
 2025-06-28,outdoor skills,14,11,154,34,407,300,
 2025-07-01,swim technique,7,6,42,39,0,303,
 2025-07-02,strings,10,10,100,42,0,361,
 2025-07-03,indoor court,14,4,56,35,0,382,
-2025-07-04,equipment hire,9,8,72,31,0,423,
+2025-07-04,equipment hire,9,8,72,31,0,423,Accounts / Match each return to its original clinic date. A reversed receipt reopens the amount from the reversal day. Promises do not reduce it. A refund assigned against a debt counts once when the desk actually credits it.
 2025-07-05,outdoor skills,14,11,154,36,0,541,
 2025-07-08,swim technique,7,6,42,30,0,553,
 2025-07-09,strings,8,10,80,28,305,300,
@@ -115,7 +115,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2025-12-02,swim technique,6,6,36,31,0,491,
 2025-12-03,strings,7,10,70,37,0,524,
 2025-12-04,indoor court,11,4,44,43,0,525,
-2025-12-05,equipment hire,9,8,72,30,0,567,
+2025-12-05,equipment hire,9,8,72,30,0,567,Clinic / Noel advanced AUD 24 for Ben / hire.
 2025-12-06,outdoor skills,12,11,132,35,364,300,
 2025-12-09,swim technique,8,6,48,31,0,317,
 2025-12-10,strings,10,10,100,30,0,387,
@@ -175,7 +175,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-03-20,equipment hire,11,8,88,42,0,419,
 2026-03-21,outdoor skills,14,11,154,46,0,527,
 2026-03-25,strings,8,10,80,35,0,572,
-2026-03-26,indoor court,10,4,40,31,0,581,
+2026-03-26,indoor court,10,4,40,31,0,581,Clinic / Noel advanced AUD 32 for Ben / court.
 2026-03-27,equipment hire,9,8,72,35,318,300,
 2026-03-28,outdoor skills,16,11,176,45,0,431,
 2026-04-01,strings,9,10,90,37,0,484,
@@ -302,10 +302,10 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-10-06,swim technique,6,6,36,33,0,303,
 2026-10-07,strings,6,10,60,34,0,329,
 2026-10-09,equipment hire,15,8,120,35,0,414,
-2026-10-13,swim technique,12,6,72,32,0,454,
+2026-10-13,swim technique,12,6,72,32,0,454,Return / advance of 2025-12-05 / AUD 24 received.
 2026-10-14,strings,9,10,90,32,0,512,
 2026-10-16,equipment hire,14,8,112,35,0,589,
-2026-10-17,outdoor skills,11,11,121,33,377,300,
+2026-10-17,outdoor skills,11,11,121,33,377,300,Clinic / Inez Park advanced AUD 22 for Ben / outdoor.
 2026-10-20,swim technique,7,6,42,36,0,306,
 2026-10-22,indoor court,12,4,48,39,0,315,
 2026-10-23,equipment hire,11,8,88,41,0,362,
@@ -317,17 +317,17 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-11-04,strings,9,10,90,41,0,359,
 2026-11-05,indoor court,12,4,48,43,0,364,
 2026-11-06,equipment hire,8,8,64,35,0,393,
-2026-11-07,outdoor skills,16,11,176,41,0,528,
+2026-11-07,outdoor skills,16,11,176,41,0,528,Return / advance of 2026-10-17 / AUD 22 received.
 2026-11-10,swim technique,8,6,48,33,0,543,
 2026-11-11,strings,5,10,50,27,0,566,
 2026-11-12,indoor court,15,4,60,47,0,579,
-2026-11-13,equipment hire,9,8,72,34,317,300,
+2026-11-13,equipment hire,9,8,72,34,317,300,Return / advance of 2026-10-17 / AUD 22 reversed.
 2026-11-14,outdoor skills,17,11,187,39,0,448,
 2026-11-18,strings,7,10,70,29,0,489,
 2026-11-19,indoor court,13,4,52,36,0,505,
 2026-11-20,equipment hire,11,8,88,38,0,555,Return / advance of 2026-03-17 / AUD 6 promised.
 2026-11-21,outdoor skills,13,11,143,40,358,300,
-2026-11-24,swim technique,7,6,42,34,0,308,
+2026-11-24,swim technique,7,6,42,34,0,308,Return / advance of 2026-10-17 / AUD 22 promised.
 2026-11-25,strings,8,10,80,31,0,357,
 2026-11-27,equipment hire,10,8,80,42,0,395,
 2026-11-28,outdoor skills,10,11,110,38,0,467,

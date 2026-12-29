@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from collections import defaultdict
 
 MEMBERS = {'Morgan Lee': '104', 'Dale Fox': '137', 'Robin Vale': '208',
-           'Inez Park': '156', 'Fran Ward': '185', 'Alex Moss': '239', 'Jules Yu': '202', 'Lina Fox': '147'}
+           'Inez Park': '156', 'Fran Ward': '185', 'Alex Moss': '239', 'Jules Yu': '202', 'Lina Fox': '147', 'Sami Reed': '242'}
 COVER = {'K7': 'Bay', 'K8': 'Reef', 'K9': 'Dune'}
 # The insurer records a signature first. The broker accounts for the premium
 # separately. Premiums are in the club's account, outside the seven wallets.
@@ -13,7 +13,7 @@ SURETIES = [
     ('2026-09-02', 'Dune', '208', '09-004'),
     ('2026-10-14', 'Reef', '156', '10-017'),
     ('2026-10-16', 'Bay', '104', '10-021'),
-    ('2026-11-13', 'Reef', '185', '11-014'),
+    ('2026-11-13', 'Reef', '239', '11-014'),
     ('2026-11-19', 'Dune', '156', '11-018'),
 ]
 PREMIUMS = [
@@ -33,7 +33,8 @@ NOMINEES = [
     ('2026-07-30', 'river', 'West Wharf College', '2026-08-04'),
     ('2026-09-23', 'wharf', 'Waterside Mutual', '2026-09-30'),
     ('2026-10-07', 'river', 'Pier Families', '2026-10-13'),
-    ('2026-10-20', 'wharf', 'Clifftop Association', '2026-10-22'),
+    ('2026-10-17', 'wharf', 'Seaside Learning', '2026-10-22'),
+    ('2026-10-20', 'wharf', 'Clifftop Association', '2026-10-23'),
     ('2026-11-04', 'wharf', 'Hillview Care', '2026-11-11'),
     ('2026-11-07', 'river', 'Bay Youth Arts', '2026-11-12'),
 ]
@@ -50,6 +51,7 @@ SIGNERS = {
     '2026-07-30': ('Inez Park','Alex Moss'),
     '2026-09-23': ('strings lead','Lou’s guardian'),
     '2026-10-07': ('Fran Ward','Robin Vale'),
+    '2026-10-17': ('Morgan Lee','Lina Fox'),
     '2026-10-20': ('Inez Park','Jules Yu'),
     '2026-11-04': ('Morgan Lee','Dale Fox'),
     '2026-11-07': ('Alex Moss','Robin Vale'),
@@ -130,8 +132,11 @@ def letters():
 FRONTED = [
     ('2025-08-29','uniform steward','club secretary','hire',48),
     ('2025-11-18','pool keyholder','Noel','swim',36),
+    ('2025-12-05','Noel','Ben','hire',24),
     ('2026-01-10','Jules Yu','Robin Vale','outdoor',33),
     ('2026-03-17','pool keyholder','Noel','swim',18),
+    ('2026-03-26','Noel','Ben','court',32),
+    ('2026-10-17','Inez Park','Ben','outdoor',22),
 ]
 RETURNS = [
     ('2025-10-17','2025-08-29',16,'received'),
@@ -142,13 +147,23 @@ RETURNS = [
     ('2026-07-17','2025-08-29',16,'promised'),
     ('2026-07-28','2025-08-29',16,'received'),
     ('2026-09-16','2026-03-17',12,'received'),
+    ('2026-10-13','2025-12-05',24,'received'),
+    ('2026-11-07','2026-10-17',22,'received'),
+    ('2026-11-13','2026-10-17',22,'reversed'),
     ('2026-11-20','2026-03-17',6,'promised'),
+    ('2026-11-24','2026-10-17',22,'promised'),
 ]
 STANDING = {'wharf':'Harbour Literacy Trust','river':'Shore Athletics'}
 MARGIN = {
     '2025-06-14': 'Noel / Club practice from this season onwards. For signatures the families on either side of an '
                   'open clinic advance count as one dues account. The link ends when the full return is received. '
                   'Rebilling and the annual renewal leave outstanding advances in place.',
+    '2025-06-26': 'Noel / We count connected families together. If A carries B and C carries B then A and C '
+                  'share the same interest too. Follow the links in either direction for the entire chain. '
+                  'Check the chain on the signature day. A subsequent return cannot change an earlier determination.',
+    '2025-07-04': 'Accounts / Match each return to its original clinic date. A reversed receipt reopens the amount '
+                  'from the reversal day. Promises do not reduce it. A refund assigned against a debt counts once '
+                  'when the desk actually credits it.',
     '2025-07-16': 'Council post / North Shore Union agency appointments effective today and continuing until validly replaced. '
                   f'Wharf account for {STANDING["wharf"]}. River account for {STANDING["river"]}. Both independently witnessed.',
     '2025-09-26': 'Secretary’s practice claim / stood aside on the hire return while the August fee was outstanding.',
@@ -161,25 +176,43 @@ for day,original,amount,status in RETURNS:
     MARGIN[day]=f'Return / advance of {original} / AUD {amount} {status}.'
 
 
-def family_links(day):
+def due(opened, day, returns=RETURNS):
+    amount=next(r[-1] for r in FRONTED if r[0]==opened)
+    for date,key,value,status in sorted(returns):
+        if key==opened and date<=day:
+            amount-=value*{'received':1,'promised':0,'reversed':-1}[status]
+            assert amount>=0
+    return amount
+
+
+def family_links(day, claim_posted=False):
     for opened,payer,recipient,purpose,amount in FRONTED:
-        paid=sum(value for date,key,value,status in RETURNS if key==opened and date<=day and status=='received')
-        if opened<=day and paid<amount:
+        if opened>day:
+            continue
+        debt=due(opened,day)
+        if opened=='2026-03-26' and day>='2026-12-04' and claim_posted:
+            debt-=24
+        if debt>0:
             yield {funding(payer,opened),ROLES.get(recipient,recipient)}
 
 
-def household(name, day, rows=BILLING):
-    result = {name}
-    for filed, who, other, change in sorted(rows):
-        if filed[:7] >= day[:7]:
-            continue
-        pair={ROLES.get(n,n) for n in (who, other)}
-        if name in pair:
-            result = pair if change=='join' else {name}
-    for pair in family_links(day):
-        if pair & result:
-            result.update(pair)
-    return result
+def household(name, day, rows=BILLING, claim_posted=False):
+    # An approved dues link and a live advance have equal effect. Walk
+    # connected households as they stood on the signature date.
+    billing={}
+    for filed,who,other,change in sorted(rows):
+        if filed[:7]<day[:7]:
+            billing[frozenset(ROLES.get(n,n) for n in (who,other))]=change
+    pairs=[set(pair) for pair,change in billing.items() if change=='join']
+    pairs.extend(family_links(day,claim_posted))
+    result={name}
+    while True:
+        before=len(result)
+        for pair in pairs:
+            if pair & result:
+                result.update(pair)
+        if len(result)==before:
+            return result
 
 
 def independent(day, appointment):
@@ -187,7 +220,7 @@ def independent(day, appointment):
     return trustee not in household(officer, day)
 
 
-EXCHANGES = [('M3','Gia'),('M12','Ben'),('M4','Kit'),('M6','Noel')]
+EXCHANGES = [('M3','Gia'),('M12','Ben'),('M4','Kit')]
 FILING = [
     ('2026-07-09','Membership desk','Annual renewal',
      'Each member began July with a separate invoice for this year’s dues. An approved join or split starts on the first day '
@@ -218,7 +251,9 @@ FILING = [
      'Kit and Gia collected September gear together. Families may exchange the bond rights separately from the gear.'),
     ('2026-11-11','September kit','Sleeve exchange','Requested by the two families after the sleeve repairs.'),
     ('2026-11-21','September kit','Sleeve exchange','Form returned. '+
-        '. '.join(f'{owner} takes {slip}' for slip,owner in EXCHANGES)+'.'),
+        '. '.join(f'{owner} takes {slip}' for slip,owner in EXCHANGES)+
+        '. Ben assigns M6 in full to the household that funded his March court fees if at least the face '
+        'value remains unpaid at countersignature. Otherwise he retains it. Apply any credit to that visit.'),
     ('2026-11-25','September kit','Sleeve exchange',
      'Countersigned by both households for all four rights on the 21 November form. Noel witnessed.'),
     ('2026-11-27','September kit','Sleeve exchange','Separate request to return M4 and M6 to Gia and Ben. Unsigned.'),
@@ -249,7 +284,11 @@ def principal(account, acquired, rows=NOMINEES):
 
 
 def exchanged():
-    return [['2026-11-25', slip, owner] for slip,owner in EXCHANGES]
+    entries=[['2026-11-25', slip, owner] for slip,owner in EXCHANGES]
+    if due('2026-03-26','2026-11-25')>=24:
+        payer=next(row[1] for row in FRONTED if row[0]=='2026-03-26')
+        entries.append(['2026-11-25','M6',payer])
+    return entries
 
 
 def handovers(record, journal, archive):
