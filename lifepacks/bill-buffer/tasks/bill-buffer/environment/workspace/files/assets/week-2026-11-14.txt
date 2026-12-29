@@ -4,6 +4,6 @@ Till AUD 528 opening + 417 receipts - 180 expenses - 317 banked = 448 close.
 Clinic sheets 2026-11-10 to 2026-11-14. 54 visits. Other accounts excluded from the till.
 filed / source / subject / entry
 2026-11-11 / September kit / Sleeve exchange / Requested by the two families after the sleeve repairs.
-2026-11-11 / Trustee / Countersignature / North Shore Union appointment of 2026-11-04.
-2026-11-12 / Trustee / Countersignature / North Shore Union appointment of 2026-11-07.
+2026-11-11 / Trustee / Countersignature / North Shore Union appointment of 2026-11-04. Signed by Dale Fox.
+2026-11-12 / Trustee / Countersignature / North Shore Union appointment of 2026-11-07. Signed by Robin Vale.
 2026-11-13 / Insurer / Endorsement / Reef signed by member 185. Premium invoice 11-014.

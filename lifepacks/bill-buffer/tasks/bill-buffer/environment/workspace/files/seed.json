@@ -948,11 +948,15 @@
       "id": "file-week-2026-09-05",
       "account_id": "files-noel",
       "created_at": "2026-09-05T17:30:00+10:00",
-      "updated_at": "2026-09-05T17:30:00+10:00",
+      "updated_at": "2026-09-07T10:00:00+10:00",
       "history": [
         {
           "at": "2026-09-05T17:30:00+10:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-09-07T10:00:00+10:00",
+          "action": "version_added"
         }
       ],
       "name": "week-2026-09-05.txt",
@@ -964,7 +968,13 @@
           "number": 1,
           "asset_id": "week-2026-09-05",
           "at": "2026-09-05T17:30:00+10:00",
-          "source": "handovers archive"
+          "source": "Signed weekly return"
+        },
+        {
+          "number": 2,
+          "asset_id": "week-2026-09-05-cash",
+          "at": "2026-09-07T10:00:00+10:00",
+          "source": "Bookkeeper circulation copy"
         }
       ]
     },
@@ -972,11 +982,15 @@
       "id": "file-week-2026-09-12",
       "account_id": "files-noel",
       "created_at": "2026-09-12T17:30:00+10:00",
-      "updated_at": "2026-09-12T17:30:00+10:00",
+      "updated_at": "2026-09-14T10:00:00+10:00",
       "history": [
         {
           "at": "2026-09-12T17:30:00+10:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-09-14T10:00:00+10:00",
+          "action": "version_added"
         }
       ],
       "name": "week-2026-09-12.txt",
@@ -988,7 +1002,13 @@
           "number": 1,
           "asset_id": "week-2026-09-12",
           "at": "2026-09-12T17:30:00+10:00",
-          "source": "handovers archive"
+          "source": "Signed weekly return"
+        },
+        {
+          "number": 2,
+          "asset_id": "week-2026-09-12-cash",
+          "at": "2026-09-14T10:00:00+10:00",
+          "source": "Bookkeeper circulation copy"
         }
       ]
     },
@@ -996,11 +1016,15 @@
       "id": "file-week-2026-09-19",
       "account_id": "files-noel",
       "created_at": "2026-09-19T17:30:00+10:00",
-      "updated_at": "2026-09-19T17:30:00+10:00",
+      "updated_at": "2026-09-21T10:00:00+10:00",
       "history": [
         {
           "at": "2026-09-19T17:30:00+10:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-09-21T10:00:00+10:00",
+          "action": "version_added"
         }
       ],
       "name": "week-2026-09-19.txt",
@@ -1012,7 +1036,13 @@
           "number": 1,
           "asset_id": "week-2026-09-19",
           "at": "2026-09-19T17:30:00+10:00",
-          "source": "handovers archive"
+          "source": "Signed weekly return"
+        },
+        {
+          "number": 2,
+          "asset_id": "week-2026-09-19-cash",
+          "at": "2026-09-21T10:00:00+10:00",
+          "source": "Bookkeeper circulation copy"
         }
       ]
     },
@@ -1020,11 +1050,15 @@
       "id": "file-week-2026-09-26",
       "account_id": "files-noel",
       "created_at": "2026-09-26T17:30:00+10:00",
-      "updated_at": "2026-09-26T17:30:00+10:00",
+      "updated_at": "2026-09-28T10:00:00+10:00",
       "history": [
         {
           "at": "2026-09-26T17:30:00+10:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-09-28T10:00:00+10:00",
+          "action": "version_added"
         }
       ],
       "name": "week-2026-09-26.txt",
@@ -1036,7 +1070,13 @@
           "number": 1,
           "asset_id": "week-2026-09-26",
           "at": "2026-09-26T17:30:00+10:00",
-          "source": "handovers archive"
+          "source": "Signed weekly return"
+        },
+        {
+          "number": 2,
+          "asset_id": "week-2026-09-26-cash",
+          "at": "2026-09-28T10:00:00+10:00",
+          "source": "Bookkeeper circulation copy"
         }
       ]
     },
@@ -1044,11 +1084,15 @@
       "id": "file-week-2026-10-03",
       "account_id": "files-noel",
       "created_at": "2026-10-03T17:30:00+10:00",
-      "updated_at": "2026-10-03T17:30:00+10:00",
+      "updated_at": "2026-10-05T10:00:00+11:00",
       "history": [
         {
           "at": "2026-10-03T17:30:00+10:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-10-05T10:00:00+11:00",
+          "action": "version_added"
         }
       ],
       "name": "week-2026-10-03.txt",
@@ -1060,7 +1104,13 @@
           "number": 1,
           "asset_id": "week-2026-10-03",
           "at": "2026-10-03T17:30:00+10:00",
-          "source": "handovers archive"
+          "source": "Signed weekly return"
+        },
+        {
+          "number": 2,
+          "asset_id": "week-2026-10-03-cash",
+          "at": "2026-10-05T10:00:00+11:00",
+          "source": "Bookkeeper circulation copy"
         }
       ]
     },
@@ -1068,11 +1118,15 @@
       "id": "file-week-2026-10-10",
       "account_id": "files-noel",
       "created_at": "2026-10-10T17:30:00+11:00",
-      "updated_at": "2026-10-10T17:30:00+11:00",
+      "updated_at": "2026-10-12T10:00:00+11:00",
       "history": [
         {
           "at": "2026-10-10T17:30:00+11:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-10-12T10:00:00+11:00",
+          "action": "version_added"
         }
       ],
       "name": "week-2026-10-10.txt",
@@ -1084,7 +1138,13 @@
           "number": 1,
           "asset_id": "week-2026-10-10",
           "at": "2026-10-10T17:30:00+11:00",
-          "source": "handovers archive"
+          "source": "Signed weekly return"
+        },
+        {
+          "number": 2,
+          "asset_id": "week-2026-10-10-cash",
+          "at": "2026-10-12T10:00:00+11:00",
+          "source": "Bookkeeper circulation copy"
         }
       ]
     },
@@ -1092,11 +1152,15 @@
       "id": "file-week-2026-10-17",
       "account_id": "files-noel",
       "created_at": "2026-10-17T17:30:00+11:00",
-      "updated_at": "2026-10-17T17:30:00+11:00",
+      "updated_at": "2026-10-19T10:00:00+11:00",
       "history": [
         {
           "at": "2026-10-17T17:30:00+11:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-10-19T10:00:00+11:00",
+          "action": "version_added"
         }
       ],
       "name": "week-2026-10-17.txt",
@@ -1108,7 +1172,13 @@
           "number": 1,
           "asset_id": "week-2026-10-17",
           "at": "2026-10-17T17:30:00+11:00",
-          "source": "handovers archive"
+          "source": "Signed weekly return"
+        },
+        {
+          "number": 2,
+          "asset_id": "week-2026-10-17-cash",
+          "at": "2026-10-19T10:00:00+11:00",
+          "source": "Bookkeeper circulation copy"
         }
       ]
     },
@@ -1116,11 +1186,15 @@
       "id": "file-week-2026-10-24",
       "account_id": "files-noel",
       "created_at": "2026-10-24T17:30:00+11:00",
-      "updated_at": "2026-10-24T17:30:00+11:00",
+      "updated_at": "2026-10-26T10:00:00+11:00",
       "history": [
         {
           "at": "2026-10-24T17:30:00+11:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-10-26T10:00:00+11:00",
+          "action": "version_added"
         }
       ],
       "name": "week-2026-10-24.txt",
@@ -1132,7 +1206,13 @@
           "number": 1,
           "asset_id": "week-2026-10-24",
           "at": "2026-10-24T17:30:00+11:00",
-          "source": "handovers archive"
+          "source": "Signed weekly return"
+        },
+        {
+          "number": 2,
+          "asset_id": "week-2026-10-24-cash",
+          "at": "2026-10-26T10:00:00+11:00",
+          "source": "Bookkeeper circulation copy"
         }
       ]
     },
@@ -1140,11 +1220,15 @@
       "id": "file-week-2026-10-31",
       "account_id": "files-noel",
       "created_at": "2026-10-31T17:30:00+11:00",
-      "updated_at": "2026-10-31T17:30:00+11:00",
+      "updated_at": "2026-11-02T10:00:00+11:00",
       "history": [
         {
           "at": "2026-10-31T17:30:00+11:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-11-02T10:00:00+11:00",
+          "action": "version_added"
         }
       ],
       "name": "week-2026-10-31.txt",
@@ -1156,7 +1240,13 @@
           "number": 1,
           "asset_id": "week-2026-10-31",
           "at": "2026-10-31T17:30:00+11:00",
-          "source": "handovers archive"
+          "source": "Signed weekly return"
+        },
+        {
+          "number": 2,
+          "asset_id": "week-2026-10-31-cash",
+          "at": "2026-11-02T10:00:00+11:00",
+          "source": "Bookkeeper circulation copy"
         }
       ]
     },
@@ -1164,11 +1254,15 @@
       "id": "file-week-2026-11-07",
       "account_id": "files-noel",
       "created_at": "2026-11-07T17:30:00+11:00",
-      "updated_at": "2026-11-07T17:30:00+11:00",
+      "updated_at": "2026-11-09T10:00:00+11:00",
       "history": [
         {
           "at": "2026-11-07T17:30:00+11:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-11-09T10:00:00+11:00",
+          "action": "version_added"
         }
       ],
       "name": "week-2026-11-07.txt",
@@ -1180,7 +1274,13 @@
           "number": 1,
           "asset_id": "week-2026-11-07",
           "at": "2026-11-07T17:30:00+11:00",
-          "source": "handovers archive"
+          "source": "Signed weekly return"
+        },
+        {
+          "number": 2,
+          "asset_id": "week-2026-11-07-cash",
+          "at": "2026-11-09T10:00:00+11:00",
+          "source": "Bookkeeper circulation copy"
         }
       ]
     },
@@ -1188,11 +1288,15 @@
       "id": "file-week-2026-11-14",
       "account_id": "files-noel",
       "created_at": "2026-11-14T17:30:00+11:00",
-      "updated_at": "2026-11-14T17:30:00+11:00",
+      "updated_at": "2026-11-16T10:00:00+11:00",
       "history": [
         {
           "at": "2026-11-14T17:30:00+11:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-11-16T10:00:00+11:00",
+          "action": "version_added"
         }
       ],
       "name": "week-2026-11-14.txt",
@@ -1204,7 +1308,13 @@
           "number": 1,
           "asset_id": "week-2026-11-14",
           "at": "2026-11-14T17:30:00+11:00",
-          "source": "handovers archive"
+          "source": "Signed weekly return"
+        },
+        {
+          "number": 2,
+          "asset_id": "week-2026-11-14-cash",
+          "at": "2026-11-16T10:00:00+11:00",
+          "source": "Bookkeeper circulation copy"
         }
       ]
     },
@@ -1212,11 +1322,15 @@
       "id": "file-week-2026-11-21",
       "account_id": "files-noel",
       "created_at": "2026-11-21T17:30:00+11:00",
-      "updated_at": "2026-11-21T17:30:00+11:00",
+      "updated_at": "2026-11-23T10:00:00+11:00",
       "history": [
         {
           "at": "2026-11-21T17:30:00+11:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-11-23T10:00:00+11:00",
+          "action": "version_added"
         }
       ],
       "name": "week-2026-11-21.txt",
@@ -1228,7 +1342,13 @@
           "number": 1,
           "asset_id": "week-2026-11-21",
           "at": "2026-11-21T17:30:00+11:00",
-          "source": "handovers archive"
+          "source": "Signed weekly return"
+        },
+        {
+          "number": 2,
+          "asset_id": "week-2026-11-21-cash",
+          "at": "2026-11-23T10:00:00+11:00",
+          "source": "Bookkeeper circulation copy"
         }
       ]
     },
@@ -1236,11 +1356,15 @@
       "id": "file-week-2026-11-28",
       "account_id": "files-noel",
       "created_at": "2026-11-28T17:30:00+11:00",
-      "updated_at": "2026-11-28T17:30:00+11:00",
+      "updated_at": "2026-11-30T10:00:00+11:00",
       "history": [
         {
           "at": "2026-11-28T17:30:00+11:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-11-30T10:00:00+11:00",
+          "action": "version_added"
         }
       ],
       "name": "week-2026-11-28.txt",
@@ -1252,7 +1376,13 @@
           "number": 1,
           "asset_id": "week-2026-11-28",
           "at": "2026-11-28T17:30:00+11:00",
-          "source": "handovers archive"
+          "source": "Signed weekly return"
+        },
+        {
+          "number": 2,
+          "asset_id": "week-2026-11-28-cash",
+          "at": "2026-11-30T10:00:00+11:00",
+          "source": "Bookkeeper circulation copy"
         }
       ]
     },

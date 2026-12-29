@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from collections import defaultdict
 
 MEMBERS = {'Morgan Lee': '104', 'Dale Fox': '137', 'Robin Vale': '208',
-           'Inez Park': '156', 'Fran Ward': '185'}
+           'Inez Park': '156', 'Fran Ward': '185', 'Alex Moss': '239', 'Jules Yu': '202'}
 COVER = {'K7': 'Bay', 'K8': 'Reef', 'K9': 'Dune'}
 # The insurer records a signature first. The broker accounts for the premium
 # separately. Premiums are in the club's account, outside the seven wallets.
@@ -37,8 +37,54 @@ NOMINEES = [
     ('2026-11-04', 'wharf', 'Hillview Care', '2026-11-11'),
     ('2026-11-07', 'river', 'Bay Youth Arts', '2026-11-12'),
 ]
+# Common stationery uses a committee job or the participant's guardian.
+ROLES = {'strings lead':'June Bell', 'fundraising lead':'Fran Ward', 'Lou’s guardian':'Dale Fox'}
+BILLING = [
+    ('2026-08-25', 'Dale Fox', 'June Bell', 'join'),
+    ('2026-09-26', 'Dale Fox', 'June Bell', 'split'),
+    ('2026-11-07', 'Robin Vale', 'fundraising lead', 'join'),
+]
+SIGNERS = {
+    '2026-07-16': ('Morgan Lee','Jules Yu'),
+    '2026-07-30': ('Inez Park','Alex Moss'),
+    '2026-09-23': ('strings lead','Lou’s guardian'),
+    '2026-10-07': ('Fran Ward','Robin Vale'),
+    '2026-10-20': ('Inez Park','Jules Yu'),
+    '2026-11-04': ('Morgan Lee','Dale Fox'),
+    '2026-11-07': ('Alex Moss','Robin Vale'),
+}
+
+
+def household(name, day, rows=BILLING):
+    result = {name}
+    for filed, who, other, change in sorted(rows):
+        if filed[:7] >= day[:7]:
+            continue
+        pair={ROLES.get(n,n) for n in (who, other)}
+        if name in pair:
+            result = pair if change=='join' else {name}
+    return result
+
+
+def independent(day, appointment):
+    officer, trustee = (ROLES.get(s,s) for s in SIGNERS[appointment])
+    return trustee not in household(officer, day)
+
+
 EXCHANGES = [('M3','Gia'),('M12','Ben'),('M4','Kit'),('M6','Noel')]
 FILING = [
+    ('2026-07-09','Membership desk','Annual renewal',
+     'Each member began July on a separate dues account. An approved join or split starts on the first day '
+     'of the following calendar month. Sharing an address or lift never changes billing.'),
+    ('2026-08-18','Noel signed','Independent signatures',
+     'The trustee who signs an appointment must have a separate dues account from the presenter on the '
+     'countersignature date. When they share one the existing appointment stands, even if the office files the new one.'),
+    ('2026-08-26','Secretary','Sponsor meeting',
+     'Last term we stood down a second officer who shared dues with a guardian. The same house rule applies '
+     'to every sponsor clearance. An exclusion covers the whole dues account on the day of clearing.'),
+    ('2026-08-29','Bookkeeper','Quarterly filing',
+     'Starting in September I put a cash-only copy on the weekly record on Mondays for accounts. Saturday’s '
+     'first version stays on file for the signatures. We keep names off the cash copies.'),
     ('2026-07-11','Noel signed','Sponsorship',
      'A person guaranteeing a trip cannot release its sponsor payment. On each cover use the last signed '
      'endorsement with a settled premium. A returned or pending premium leaves the prior guarantee in place.'),
@@ -61,13 +107,16 @@ FILING = [
      'Countersigned by both households for all four rights on the 21 November form. Noel witnessed.'),
     ('2026-11-27','September kit','Sleeve exchange','Separate request to return M4 and M6 to Gia and Ben. Unsigned.'),
 ]
+for day,who,other,change in BILLING:
+    FILING.append((day,'Membership desk','Dues',f'{who} and {other}. Approved {change}.'))
 for day,cover,number,invoice in SURETIES:
     FILING.append((day,'Insurer','Endorsement',f'{cover} signed by member {number}. Premium invoice {invoice}.'))
 for day,invoice,amount,status in PREMIUMS:
     FILING.append((day,'Brokers','Premium account',f'Invoice {invoice} AUD {amount} {status}.'))
 for day,account,principal,accepted in NOMINEES:
-    FILING.append((day,'North Shore Union','Appointment',f'{account} account. Named party {principal}.'))
-    FILING.append((accepted,'Trustee','Countersignature',f'North Shore Union appointment of {day}.'))
+    proposer,trustee=SIGNERS[day]
+    FILING.append((day,'North Shore Union','Appointment',f'{account} account. Named party {principal}. Presented by {proposer}.'))
+    FILING.append((accepted,'Trustee','Countersignature',f'North Shore Union appointment of {day}. Signed by {trustee}.'))
 
 
 def surety(trip, rows=SURETIES, premiums=PREMIUMS):
@@ -78,14 +127,15 @@ def surety(trip, rows=SURETIES, premiums=PREMIUMS):
 
 
 def principal(account, acquired, rows=NOMINEES):
-    return max((entry[3],entry[2]) for entry in rows if entry[1] == account and entry[3] <= acquired)[1]
+    return max((entry[3],entry[2]) for entry in rows if entry[1] == account and entry[3] <= acquired
+                and independent(entry[3],entry[0]))[1]
 
 
 def exchanged():
     return [['2026-11-25', slip, owner] for slip,owner in EXCHANGES]
 
 
-def handovers(record, journal):
+def handovers(record, journal, archive):
     """Reconcile every week of the current season with the till and its signed returns."""
     weeks, letters = defaultdict(list), defaultdict(list)
     for line in journal.splitlines()[2:]:
@@ -116,4 +166,10 @@ def handovers(record, journal):
                f'Till AUD {opening} opening + {fees} receipts - {cost} expenses - {banking} banked = {last[7]} close.\n'
                f'Clinic sheets {first[0]} to {last[0]}. {visits} visits. Other accounts excluded from the till.\n'
                'filed / source / subject / entry\n'+'\n'.join(' / '.join(entry) for entry in entries),clock='17:30:00')
+        if closing.month>=9:
+            archive('week-'+week, (closing+timedelta(days=2)).isoformat(),
+                    'Harbourside Juniors. Accounts copy for week ending '+week+'.\n'
+                    f'Till AUD {opening} opening + {fees} receipts - {cost} expenses - {banking} banked = {last[7]} close.\n'
+                    f'Clinic sheets {first[0]} to {last[0]}. {visits} visits.\n'
+                    f'Office receipts {len(entries)}. Personal particulars excluded from circulation.')
     record('handovers','handover-index','2026-11-28','\n'.join(index),clock='18:30:00')

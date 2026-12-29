@@ -194,6 +194,26 @@ def record(folder, name, day, content, clock="12:00:00"):
       'access':{'audience':['agent'],'rule':'parent_object'},'media':{},'extensions':[]})
 
 
+def archive(name, day, content):
+    """Append the next Monday's accounts copy to the same Files object."""
+    node=files[-1]
+    assert node['id']=='file-'+name and node['versions'][0]['asset_id']==name
+    node['versions'][0]['source']='Signed weekly return'
+    stamp=datetime.fromisoformat(day+'T10:00:00').replace(tzinfo=ZoneInfo('Australia/Sydney')).isoformat()
+    node['updated_at']=stamp
+    node['history'].append(dict(at=stamp,action='version_added'))
+    asset=deepcopy(assets[-1])
+    key=name+'-cash'
+    node['versions'].append(dict(number=2,asset_id=key,at=stamp,source='Bookkeeper circulation copy'))
+    body=(day+' • Accounts office\n'+content+'\n').encode()
+    asset['asset_id']=key
+    asset['storage']['path']='assets/'+key+'.txt'
+    asset['integrity']=dict(bytes=len(body),sha256=sha256(body).hexdigest())
+    (WS/asset['storage']['path']).write_bytes(body)
+    assets.append(asset)
+    dates.add(day)
+
+
 for folder in ['family','bank','equipment','camp','council','handovers']:
     record(None,folder,'2025-06-01',None)
 record('family','taxi-envelope','2026-04-12',
@@ -246,17 +266,17 @@ journal=history()
 dates.update(s[:10] for s in journal.splitlines()[2:])
 dates.update(d for d,_,_ in TRANSFER)
 record('bank','club-daybook','2026-11-28',journal,clock='17:00:00')
-book.handovers(record,journal)
-assert len(assets)==49
+book.handovers(record,journal,archive)
+assert len(files)==55 and len(assets)==62
 dates.update(m['sent_at'][:10] for m in inbox['messages'])
-print('49 files and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
+print('49 files, 62 revisions and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.4.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.5.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.4.0',seed=None,parameters={}))],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.5.0',seed=None,parameters={}))],
      transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082 with dated weekly handovers from authoring/endorsements.py. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),

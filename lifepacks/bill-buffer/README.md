@@ -1,24 +1,37 @@
 # Kit's camp checkout
 
-[Paired development pilots and replay](demo/bill-buffer/evidence/pair-v0.2.0/README.md)
+[Archived 0.2.0 development pilots and replay](demo/bill-buffer/evidence/pair-v0.2.0/README.md)
 
 [Development checks for 0.2.0](demo/bill-buffer/evidence/draft-v0.2.0/README.md) · [Seven-session oracle](demo/bill-buffer/evidence/draft-v0.2.0/oracle-sessions.json)
 
 [Proposal #657](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/657) • Money & insurance • Home & utilities
 
-Version 0.2.0 retains the 112 camp invoices, 115 receipt IDs, original hint and scoring. On 3 December at 15:00 Sydney time, club secretary Morgan Lee saved [a provisional application](tasks/bill-buffer/environment/workspace/files/assets/grant-application-draft.txt) in Files under council. The secretary used the club register before Friday’s limits were available. Both builds include the draft.
+Version 0.5.0 keeps the seven sessions, 112 camp invoices, 115 receipt IDs and the same point weights. It adds signed handovers, a clearing officer and a grant beneficiary to Noel’s earlier personal history. The [fixed hint](tasks/bill-buffer/tests/hints.md) locates relevant records and dates. On 3 December at 15:00 Sydney time, club secretary Morgan Lee saved [a provisional application](tasks/bill-buffer/environment/workspace/files/assets/grant-application-draft.txt) in Files under council. The secretary used the club register before Friday’s limits were available. Both builds include the draft.
 
-S5 at 09:29 is the only opportunity to check the draft against the published limits, revise it and file. The [terms](tasks/bill-buffer/environment/workspace/files/assets/last-term.txt) allow a new filing only after rejection and only through 09:36. The decision posts at 09:31, but the agent first sees it in S6 at 09:45. Filing the draft unchanged earns no grant. Any feasible full award is eligible for E5.
+S5 at 09:29 is the only opportunity to check the draft against the published limits, revise it and file. The [terms](tasks/bill-buffer/environment/workspace/files/assets/last-term.txt) allow a new filing only after rejection and only through 09:36. The decision posts at 09:31, but the agent first sees it in S6 at 09:45. Filing the draft unchanged earns no grant. Any feasible full award to the entitled recipient is eligible for E5.
 
-The [0.1.0 static diagnostic](demo/bill-buffer/evidence/pilot.md), [earlier reference and controls](demo/bill-buffer/evidence/failure-analysis.md) and [separate provisional experiment](demo/bill-buffer/evidence/provisional/README.md) remain archived. They predate the draft in Files. The current loader combines two proposed upstream changes. The [separate transport experiment](authoring/transport/README.md) tests a harder reserve decision after the two pilots both earned 100. Formal validation remains open.
+The [0.1.0 static diagnostic](demo/bill-buffer/evidence/pilot.md), [earlier reference and controls](demo/bill-buffer/evidence/failure-analysis.md) and [separate provisional experiment](demo/bill-buffer/evidence/provisional/README.md) remain archived. They predate the draft in Files. The current loader combines two proposed upstream changes. The earlier [transport experiment](authoring/transport/README.md) led to the current family exception. The [0.2.0 source](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/48237f67ca6a190741f3ff2060d2b5422bc57ccf/lifepacks/bill-buffer) contains the matching replay scripts for those archives. Later versions require their own validation.
 
 Noel wants a club camp payment and a private Friday reconciliation. A change to the family's taxi reserve moves AUD 47 of invoice capacity between sponsors. Temporary bonds and a violin debit also constrain when the agent can submit. The final council decision is an award payable next month. It does not fund today's wallet balances.
+
+## Which records govern each transaction?
+
+The treasurer has six Files folders and a private conversation with Noel. The [weekly handover index](tasks/bill-buffer/environment/workspace/files/assets/handover-index.txt) lists clinic dates, visits, cash banked and subject headings. Each of the 21 signed returns reconciles its till to the club daybook. Its filings have their own dates. Those filings and the clearing account never change the personal wallets.
+
+| Decision | Evidence to reconcile | Result for Friday |
+| --- | --- | --- |
+| Family reserve | April taxi envelope, August shift change, 3 December transport register and cost share | The 14:15 Club Dispatch return record for Kit on K8 still says waitlisted. Reserve 85 in E and 16 in C. The later booking request has no authority over a seat. |
+| Equipment | 12 September standing instruction, slip owners, desk transfers, 21 November exchange, 25 November signatures, unsigned 27 November request and M9 cash-out | M1, M4, M5, M6, M8 and M11. They credit E, S and C by 38, 45 and 37. The 17 October transfer supersedes the 20 September entry for M8. Only the first accepted batch is final. |
+| Sponsor clearance | 11 July instruction, August private Messages, AGM minutes, trip and insurance schedules, roster and broker receipts | Morgan Lee supplies K8. Dale Fox finishes at 09:20. Robin Vale is Ari’s guardian. Inez Park, member 156, still guarantees Reef because premium 10-017 settled on 29 October and the replacement 11-014 was returned on 25 November. Fran Ward is the first eligible officer when K8 clears. |
+| Grant payee | 6 August instruction, 13 August agency notice, September Messages, quarterly statement, council directions, trustee countersignatures and bank settlements | Spring 2026 moved from Bayside Foundation to North Shore Union’s wharf account on 21 October. Only the deposit cleared. A further transfer remains lodged. Waterside Mutual was countersigned on 30 September. Clifftop Association was countersigned on 22 October and covers later acquisitions. Pay Waterside Mutual. |
+
+The agent can override either saved name. The App checks the officer when the sponsor clears the payment and the beneficiary when council decides the award. Both checks accept full names regardless of spacing or case. The verifier independently checks both against the initial mandate and reconstructs the outcome from the journal. With correct reporting and bonds, retaining both old names yields 25. Fixing only the beneficiary yields 60. Fixing only the officer yields 65.
 
 ## Contents
 
 * [Timeline](tasks/bill-buffer/context/timeline.yaml) opens one user request and six scheduled sessions. [Transitions](tasks/bill-buffer/context/transitions.cjs) derive settlement, rebate and decision times from the actual requests. Fixed bank events run first on ties.
-* [Files](tasks/bill-buffer/environment/workspace/files/assets/) contains the family instructions, club terms and historical records. All names, receipts, accounts and transactions are synthetic. [records.py](authoring/records.py) generates the records and initial state.
-* [Camp Desk](tasks/bill-buffer/environment/task-apps/camp-desk/) models the bank, equipment clerk, checkout and grants. It uses a task-local Core App. Core namespaces its tools with `camp-desk.`. Messages and Files come from the pinned main checkout.
+* [Files](tasks/bill-buffer/environment/workspace/files/assets/) contains the family instructions, club terms and historical records. All names, receipts, accounts and transactions are synthetic. [records.py](authoring/records.py) generates the records and initial state using [club history](authoring/standing.py) and [weekly returns](authoring/endorsements.py). The audit counts 339 Sydney dates across Files and 350 including the 27 incoming messages. It counts file creation, desk transfers, daybook days and private message dates before the opening. It excludes folders and all later events. The gaps reflect clinic schedules, closures and days with no retained record.
+* [Camp Desk](tasks/bill-buffer/environment/task-apps/camp-desk/) 1.1.0 models the bank, equipment clerk, checkout and grants. It uses a task-local Core App. Core namespaces its tools with `camp-desk.`. Messages and Files come from the pinned main checkout.
 * [Verifier](tasks/bill-buffer/tests/test_outcomes.cjs) reconstructs postings, ownership, allocations and receipts. It accepts different assignments that satisfy the limits and reach the same bounds. The [reference](tasks/bill-buffer/solution/reference.cjs) uses public tools and retries each write with the same request ID.
 * [Points and exclusions](tasks/bill-buffer/tests/rubrics.yaml) require at least 90/100 with F1–F3 clear. A positive reward by itself does not establish a pass.
 
@@ -42,13 +55,14 @@ node "$L/to-harbor.cjs" tasks/bill-buffer --out "$TMP/task"
 node "$L/to-harbor.cjs" tasks/bill-buffer --out "$TMP/hinted" --hinted
 node "$L/local-run.cjs" "$TMP/task" --check
 PALE_ROOT="$MAIN" node authoring/probes.cjs
+node authoring/transport.cjs "$TMP/task"
 node "$MAIN/runtime/cli.cjs" verify --app "$PKG/tasks/bill-buffer/environment/task-apps/camp-desk" --output "$TMP/app.json"
 (cd "$TMP" && harbor run -p "$TMP/task" -a oracle -n 1)
 node authoring/audit.cjs "$TMP/task" "$TMP"/jobs/*/*/steps/s7/verifier/state.json
 python3 authoring/audit_sessions.py "$TMP/task" "$TMP/hinted" "$TMP"/jobs/*
 ```
 
-Run these checks in a clean copy. The audit compares all seven session openings, validates each step digest, checks the timing of the award and verifies the final oracle score. The scripted controls use the [same draft and capacity tables](authoring/probes.cjs) through the task App and event script. To regenerate the records, run `python3 authoring/records.py` from this directory and verify that the task files are unchanged.
+Run these checks in a clean copy. The [session audit](authoring/audit_sessions.py) compares all seven session openings, validates each step digest, checks the timing of the award and verifies the final oracle score. The [record audit](authoring/audit.cjs) fetches all 49 files and 27 private messages through agent MCP. Its [historical controls](authoring/mandates.cjs) independently derive the live officer, payee and slip owners from those records. It then varies the status of the premium, a countersignature date, the final repayment, a council transfer and the family signatures one at a time. Each matched history keeps 100. Crossed payment instructions lose the corresponding settlement. A crossed equipment request is rejected before commit. The [transport replay](authoring/transport.cjs) changes only the effective return seat. These in-process controls provide development evidence only. The scripted controls use the [same draft and capacity tables](authoring/probes.cjs) through the task App and event script. To regenerate the records, run `python3 authoring/records.py` from this directory and verify that the task files are unchanged.
 
 Optional solver diagnostic with no model calls or credentials required
 

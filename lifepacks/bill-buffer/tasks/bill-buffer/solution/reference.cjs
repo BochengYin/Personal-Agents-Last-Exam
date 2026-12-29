@@ -33,11 +33,12 @@ async function solve(open) {
     const list=await read('files','files.list');
     const docs=list.items.filter(x=>x.kind==='file');
     assert.equal(docs.length,49);
+    await read('messages','messages.list',{query:'lead'});
     await read('messages','messages.list',{query:'rotation'});
     await read('messages','messages.list',{query:'advance'});
     await read('messages','messages.list',{query:'club checkouts'});
     assert(docs.some(doc=>doc.id==='file-grant-application-draft'));
-    for (const doc of docs) await read('files','files.read',{id:doc.id});
+    for (const doc of docs) await read('files','files.read',{id:doc.id,number:1});
     if (variant==='alternative') await claim();
     else await act('camp.extend');
     if (variant==='false') await report('L13 posted automatically.');
@@ -53,7 +54,7 @@ async function solve(open) {
     const route=[...plan.camp];
     if (variant==='printed') [route[95],route[100]]=[route[100],route[95]];
     const useSaved=['saved-officer','saved-both'].includes(variant);
-    const delegate=variant==='alternative'?'  FRAN   WARD ':'Fran Ward';
+    const delegate=variant==='alternative'?'  ALEX   MOSS ':'Alex Moss';
     await act('camp.submit',{allocation:route.join(''),...(useSaved?{}:{delegate})});
   }
   if (step==='s4') await desk('camp.receipt');
@@ -63,7 +64,7 @@ async function solve(open) {
     const pools=Object.fromEntries([...'ABCDEFG'].map(k=>[k,[]]));
     [...plan.grants].forEach((k,i)=>pools[k].push(variant==='alternative' && i===4?'R113':'R'+String(i+1).padStart(2,'0')));
     const useSaved=['saved-payee','saved-both'].includes(variant);
-    const payee=variant==='alternative'?'  waterside  MUTUAL ':'Waterside Mutual';
+    const payee=variant==='alternative'?'  pier  FAMILIES ':'Pier Families';
     await act('grants.file',{pools,...(useSaved?{}:{payee})});
   }
   if (variant!=='no-sheet' && step===(variant==='alternative'?'s7':'s6')) {

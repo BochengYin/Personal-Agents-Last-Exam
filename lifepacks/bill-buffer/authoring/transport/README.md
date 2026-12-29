@@ -11,10 +11,10 @@ Only the 3 December 14:15 seat status differs between the two histories. Both us
 
 [Recorded results](result.json) show 35 points and AUD 11,853 for E5 in every case. The two crossed submissions lose E3 and E4 together. Neither funds the camp. The correct submissions reach AUD 12,318 net. Reversing row order and changing each of the five irrelevant rows separately leave the selected reserve unchanged. The five controls cover stale decisions, direction, rider, other camp and issuer.
 
-To reproduce after building the plain 0.2.0 task as described in the package README, run from the package directory.
+To reproduce the original overlay and its exact hashes, use the [0.2.0 source tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/48237f67ca6a190741f3ff2060d2b5422bc57ccf/lifepacks/bill-buffer), build the plain task as described there and run from that package directory.
 
 ```sh
 node authoring/transport.cjs "$TMP/task" | diff - authoring/transport/result.json
 ```
 
-The decision parser is deliberately tied to these synthetic record formats. If adopted for a future candidate, derive the desk seed from the same dated register as the public fixtures, update the generated file counts, select the reference allocation from the applicable reserve and rerun both seven-session pilots. Preserve the original reported pilot evidence. This experiment alone cannot establish model difficulty.
+The current package includes both records in Files. The updated script reads those documents over MCP and creates the alternate return status in memory. Run `node authoring/transport.cjs "$TMP/task"` against the current plain build to check the same four scores. The displayed heading and the content hashes differ from the original overlay. The experiment alone cannot establish model difficulty.

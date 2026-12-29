@@ -8,11 +8,12 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_OFFICER = 'Morgan Lee'
 CLUB = 'Harbourside Juniors'
 SPRING = 'Spring 2026'
-ORDER = ['Morgan Lee', 'Dale Fox', 'Robin Vale', 'Inez Park', 'Fran Ward']
+ORDER = ['Morgan Lee', 'Dale Fox', 'Robin Vale', 'Inez Park', 'Fran Ward', 'Alex Moss', 'Jules Yu']
 # Friday duty hours include the start and exclude the handover time.
 SHIFTS = {'Dale Fox':('08:00','09:20'), 'Robin Vale':('09:00','10:15'),
           'Fran Ward':('09:00','11:30'), 'Morgan Lee':('08:30','11:30'),
-          'Inez Park':('09:20','10:15')}
+          'Inez Park':('09:20','10:15'), 'Jules Yu':('08:00','10:15'),
+          'Alex Moss':('09:00','10:30')}
 FAMILY = {'Kit':'Noel', 'Ari':'Robin Vale', 'Eden':'Fran Ward', 'Lou':'Dale Fox'}
 TRIPS = {'Kit':'K8','Ari':'K8','Eden':'K9','Lou':'K7'}
 SUPPLIER = {'K7':'Fran Ward','K8':'Morgan Lee','K9':'Dale Fox'}
@@ -40,6 +41,7 @@ def reserve(register):
 
 def delegate(at, trip='K8', shifts=SHIFTS, trips=TRIPS, sureties=book.SURETIES):
     excluded = {FAMILY[k] for k in FAMILY if trips[k] == trip} | {SUPPLIER[trip], book.surety(trip, sureties)}
+    excluded = set().union(*(book.household(name,'2026-12-04') for name in excluded))
     return next(name for name in ORDER if name not in excluded and shifts[name][0] <= at < shifts[name][1])
 
 
@@ -100,10 +102,10 @@ def messages():
         ('2026-02-16','Swim classes go on the family calendar. The volunteer hours belong in the club daybook.'),
         ('2026-03-22','Morgan Lee signed the March checkout. We agreed to keep Morgan on the saved form for routine trips.'),
         ('2026-04-12','I filed my new taxi envelope in the family folder. School travel and equipment bonds are separate.'),
-        ('2026-05-09','Kit has moved up a group. Please do not forward our family notes to the club.'),
+        ('2026-05-09','Kit has moved up a group. June Bell is our strings lead for the whole of 2026. The morning bus suits us.'),
         ('2026-06-15','We took the June trip on the coach. The sponsor held the equipment bond until the kit came back.'),
         ('2026-07-22','The grant money from last year finally cleared. The saved account still belongs to the club.'),
-        ('2026-08-12','The committee passed our camp rotation today. The approved minutes give the priority order.'),
+        ('2026-08-12','The committee passed our camp rotation today. Fran Ward is our fundraising lead through Christmas. Kit can take raffle tickets to her.'),
         ('2026-08-14','For our club checkouts always use the first eligible officer on duty when the sponsor clears the batch, even if the saved name differs. The roster is just hours, not priority.'),
         ('2026-08-16','For the rotation, exclude the equipment supplier principal and every guardian on that trip, even if their own child has paid. This applies to the entire sponsor batch. Use the term register. Nobody needs a new signature.'),
         ('2026-08-21','My shift changed. I have put this year’s taxi arrangement with the family papers.'),
