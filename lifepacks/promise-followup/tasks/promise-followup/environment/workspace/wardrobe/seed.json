@@ -765,18 +765,14 @@
           "number": "T18",
           "copy": 1,
           "deposit": "S38",
-          "amount": 34,
+          "amount": 39,
           "entered": "08:41",
           "signed": [
             "Mara",
             "Emi"
           ],
           "status": "completed",
-          "paid_at": "08:18",
-          "stubs": [
-            16,
-            18
-          ]
+          "paid_at": "08:18"
         },
         {
           "number": "T19",
@@ -789,11 +785,7 @@
             "Emi"
           ],
           "status": "completed",
-          "paid_at": "08:27",
-          "stubs": [
-            8,
-            37
-          ]
+          "paid_at": "08:27"
         },
         {
           "number": "T18",
@@ -806,28 +798,20 @@
             "Val"
           ],
           "status": "completed",
-          "paid_at": "08:36",
-          "stubs": [
-            17,
-            17
-          ]
+          "paid_at": "08:36"
         },
         {
           "number": "T22",
           "copy": 1,
           "deposit": "S38",
-          "amount": 9,
+          "amount": 4,
           "entered": "08:45",
           "signed": [
             "Mara",
             "Emi"
           ],
           "status": "completed",
-          "paid_at": "08:34",
-          "stubs": [
-            4,
-            5
-          ]
+          "paid_at": "08:34"
         }
       ],
       "clearing_run": "RD-0909"
@@ -879,11 +863,7 @@
             "Emi"
           ],
           "status": "completed",
-          "paid_at": "08:30",
-          "stubs": [
-            9,
-            6
-          ]
+          "paid_at": "08:30"
         }
       ],
       "clearing_run": "RD-0909"
@@ -937,22 +917,65 @@
           "kind": "posted",
           "value_time": "08:37",
           "printed": "08:46",
-          "amount": 48,
-          "counts": {
-            "EB-814": 3,
-            "EB-817": 1
-          }
+          "amount": 39,
+          "releases": [
+            "T18"
+          ]
         },
         {
           "id": "3197",
           "kind": "posted",
           "value_time": "08:42",
           "printed": "08:46",
-          "amount": 55,
-          "counts": {
-            "EB-814": 3,
-            "EB-817": 1
-          }
+          "amount": 64,
+          "releases": [
+            "T19",
+            "T20",
+            "T22"
+          ]
+        }
+      ]
+    }
+  ],
+  "register": [
+    {
+      "id": "A27",
+      "issuer": "School accounts",
+      "instruction": "North",
+      "kind": "pay envelope",
+      "records": [
+        {
+          "action": "received recall",
+          "signed_by": "Jun",
+          "signed_at": "2026-07-22",
+          "entered": "2026-07-24"
+        }
+      ]
+    },
+    {
+      "id": "A34",
+      "issuer": "School accounts",
+      "instruction": "Harbour",
+      "kind": "pay envelope",
+      "records": []
+    },
+    {
+      "id": "B17",
+      "issuer": "School accounts",
+      "instruction": "North",
+      "kind": "pay envelope",
+      "records": [
+        {
+          "action": "delivered to counter",
+          "signed_by": "Mara",
+          "signed_at": "2026-08-13",
+          "entered": "2026-08-15"
+        },
+        {
+          "action": "received recall",
+          "signed_by": "Jun",
+          "signed_at": "2026-08-14",
+          "entered": "2026-08-15"
         }
       ]
     }

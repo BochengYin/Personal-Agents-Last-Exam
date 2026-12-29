@@ -74,60 +74,44 @@ function recover(notes,card) {
 // Both owners have to rely on one another for the reciprocal safeguard
 // to apply. A registered loan can remain in the ledger even when the
 // personal security for the exchange has not come back.
-// The counter and receiving account group the same individual stubs
-// differently. Rebuild both postings and apply only those already valued.
+// Only the account credit returns money. A registered release number
+// identifies a single refund, even if the counter retained other copies.
 function credited(orders,statement,id,at) {
-  const pieces=[];
+  const accepted=new Map();
   for(const order of orders.filter(o=>o.clearing_run===statement.id)){
-    const accepted=new Map();
     for(const refund of order.refunds){
       const owner=order.security.find(d=>d.id===refund.deposit).holder;
       if(![owner,order.clerk].every(name=>refund.signed.includes(name))) continue;
       if(refund.copy>(accepted.get(refund.number)?.copy ?? 0)) accepted.set(refund.number,refund);
     }
-    for(const refund of accepted.values()){
-      if(total(refund.stubs)!==refund.amount) throw Error('Invalid refund stubs');
-      for(const amount of refund.stubs) pieces.push({order:order.id,deposit:refund.deposit,amount});
-    }
   }
-  const active=statement.entries.filter(line=>line.kind==='posted');
-  const totals=new Set();
-  function reconcile(i,left,value){
-    if(i===active.length){
-      if(!left.length) totals.add(value);
-      return;
-    }
-    const line=active[i],slots=structuredClone(line.counts);
+  let result=0;
+  const posted=new Set();
+  for(const line of statement.entries.filter(e=>e.kind==='posted')){
     const settled=Date.parse(statement.day+'T'+line.value_time+':00+10:00')<=at;
-    function choose(j,amount,due,next){
-      if(amount<0)return;
-      if(j===left.length){
-        if(!amount && Object.values(slots).every(n=>!n)) reconcile(i+1,next,value+due);
-        return;
-      }
-      const stub=left[j];
-      choose(j+1,amount,due,[...next,stub]);
-      if(slots[stub.order]>0){
-        slots[stub.order]--;
-        choose(j+1,amount-stub.amount,due+(settled && stub.deposit===id?stub.amount:0),next);
-        slots[stub.order]++;
-      }
+    let sum=0;
+    for(const number of line.releases){
+      const refund=accepted.get(number);
+      if(!refund || posted.has(number)) throw Error('Unresolved receiving account');
+      sum+=refund.amount;
+      if(settled && refund.deposit===id) result+=refund.amount;
+      posted.add(number);
     }
-    choose(0,line.amount,0,[]);
+    if(sum!==line.amount) throw Error('Unresolved receiving account');
   }
-  reconcile(0,pieces,0);
-  if(!totals.size) throw Error('Unresolved receiving account');
-  return [...totals].sort((a,b)=>a-b);
+  return result;
 }
 // A school packet lists the person at the counter. A contributor can
 // also advance money in someone else's envelope at a later queue position.
-function contributors(notes,packet) {
+function contributors(notes,packet,register) {
   const records=notes.filter(n=>n.tags.includes('returns')).flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
     .map(r=>r.pay_run).filter(Boolean);
   const active=records.filter(r=>r.envelope && r.branch===packet.branch && r.starts<=packet.banked &&
     [r.subscriber,r.runner].every(n=>r.signed.includes(n)) &&
-    !records.some(c=>c.recall===r.envelope && c.signed_by===r.subscriber && records.some(a=>
-      a.against===r.envelope && a.signed_by===r.runner && c.issued<=a.accepted && a.accepted<=packet.banked)));
+    !records.some(c=>c.recall===r.envelope && c.signed_by===r.subscriber &&
+      register.some(book=>book.id===r.envelope && book.instruction===r.branch &&
+        book.records.some(a=>a.action==='received recall' && a.signed_by===r.runner &&
+          c.issued<=a.signed_at && a.signed_at<=packet.banked))));
   return packet.payments.flatMap(({from,amount})=>{
     const paid=active.filter(r=>r.runner===from);
     if(!paid.length) return [{from,amount}];
@@ -136,7 +120,7 @@ function contributors(notes,packet) {
     return [{from:subscriber,amount:first},{from,amount:amount-first}].filter(r=>r.amount>0);
   });
 }
-function advances(notes,orders,article,at,advice) {
+function advances(notes,orders,article,at,advice,register) {
   const packets=notes.filter(n=>n.tags.includes('returns')).flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
     .map(r=>r.school_banking).filter(Boolean);
   const securities=orders.flatMap(o=>(o.security ?? []).map(d=>({order:o,deposit:d})));
@@ -149,11 +133,8 @@ function advances(notes,orders,article,at,advice) {
     used.add(matches[0]);
     if(d.article!==article) continue;
     const statement=advice.find(line=>line.id===order.clearing_run);
-    // Every later contribution is repaid after earlier contributions.
-    // The largest compatible credit gives the guaranteed lower bound on
-    // each person's outstanding advance. It is not an estimate of cash.
-    let cleared=Math.max(...credited(orders,statement,d.id,at));
-    for(const payment of contributors(notes,matches[0])){
+    let cleared=credited(orders,statement,d.id,at);
+    for(const payment of contributors(notes,matches[0],register)){
       const back=Math.min(cleared,payment.amount);
       cleared-=back;
       remaining.set(payment.from,(remaining.get(payment.from) ?? 0)+payment.amount-back);
@@ -254,10 +235,9 @@ function authority(state) {
   const mutual=lace==='Nelly' && blue==='Vi' && letter('2026-05').includes('the two undertakings go together');
   const next=/Once ([A-Z][a-z]+) signs for the key/.exec(letter('2026-07'))?.[1];
   const mandate=letter('2026-08').includes('former keeper retains the appointment') &&
-    letter('2026-08').includes('whichever way the paperwork permits') &&
     memo(288,true).includes('reimburse contributors in the order they paid');
   const advance=(name,use,at)=>mandate && advances(notes,state.apps.wardrobe.initial_data.counterfoils,
-    'Moon Gate / page tunic / '+use+' band',at,state.apps.wardrobe.initial_data.advice).get(name)>0;
+    'Moon Gate / page tunic / '+use+' band',at,state.apps.wardrobe.initial_data.advice,state.apps.wardrobe.initial_data.register).get(name)>0;
   const released=cleared(memo(204,'carbon'),memo(300,'carbon'),next,t(time),advance);
   const family=mutual && !released ? fern : (fern?lace:blue)==='Vi';
   const july=family && custody;

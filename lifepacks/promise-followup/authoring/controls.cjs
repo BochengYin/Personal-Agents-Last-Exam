@@ -10,11 +10,11 @@ const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
   const [statePath,rubricPath,counterPath] = process.argv.slice(2);
-  let state = JSON.parse(fs.readFileSync(counterPath));
+  let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
   const results = {};
-  let baseline='unique split, positive minimum advance';
+  let baseline='standing deduction, positive minimum advance';
   function test(name,score,flags,mutate=()=>{}) {
     const s = structuredClone(state), c = structuredClone(copies);
     mutate(s,c);
@@ -73,17 +73,36 @@ async function main() {
       return JSON.stringify(day);
     })].join('\n');
   }
+  function payroll(s,ticket,patch){
+    const note=s.apps.notes.initial_data.notes.find(n=>n.tags.includes('returns') && n.body.includes(ticket));
+    const [heading,...days]=note.body.split('\n');
+    let changed=0;
+    note.body=[heading,...days.map(line=>{
+      const row=JSON.parse(line);
+      if(row.ticket!==ticket) return line;
+      Object.assign(row.pay_run,patch);
+      changed++;
+      return JSON.stringify(row);
+    })].join('\n');
+    assert.equal(changed,1);
+  }
+  const stop=(s,accepted)=>payroll(s,'WR-280',{accepted});
   const due=(s,at)=>Object.fromEntries(advances(s.apps.notes.initial_data.notes,
     s.apps.wardrobe.initial_data.counterfoils,'Moon Gate / page tunic / working band',t(at),s.apps.wardrobe.initial_data.advice));
-  assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:19,Jun:9});
-  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:2,Jun:9});
+  assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:23,Jun:5});
+  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:1,Jun:5});
   assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});
   test('unpaid original keeper, reference',100,[]);
-  test('same receipts now permit full reimbursement, stale order',12,[],s=>{till(s,'T22',1).stubs=[4,5];});
+  test('earlier signed recall, stale order',12,[],s=>stop(s,'2026-08-14'));
+  test('unsigned transfer gives runner the whole envelope',12,[],s=>payroll(s,'WR-265',{signed:['Jun']}));
+  test('different bank branch does not confer title',12,[],s=>payroll(s,'WR-265',{branch:'East'}));
+  test('authority starts on banking day',100,[],s=>payroll(s,'WR-265',{starts:'2026-08-14'}));
+  test('smaller deduction may be wholly reimbursed',12,[],s=>payroll(s,'WR-265',{first:3}));
+  test('recut ticket leaves proof intact',100,[],s=>{till(s,'T22',1).stubs=[2,7];});
   test('permuting the posted stubs preserves the conclusion',100,[],s=>{till(s,'T22',1).stubs.reverse();});
   test('08:38 credit, stale order, roster and balances',12,[],postedEarly);
-  test('all but one dollar of personal float reimbursed',100,[],s=>reallocate(s,18));
-  test('only Jun still owed',12,[],s=>reallocate(s,17));
+  test('two dollars of personal float still outstanding',100,[],s=>reallocate(s,20));
+  test('only Jun still owed',12,[],s=>reallocate(s,18));
   test('receipt callback on the other branch has no effect',100,[],s=>{
     till(s,'T19',1).paid_at='08:35';
   });
@@ -114,14 +133,17 @@ async function main() {
   });
   test('timber reserve instead of metal',75,[],s=>amend(s,[20,17,21],[1,0,3,0,0,1,1,3,0],143));
   // The other state is an independently played five-session MCP control
-  // changing one stub split in the disposable seed. It also changes both
+  // changing one signed acceptance date in the disposable seed. It also changes both
   // recipient inboxes, enabling the original receipt and deadline suite.
-  state=JSON.parse(fs.readFileSync(statePath));
+  state=JSON.parse(fs.readFileSync(counterPath));
   copies=await replay(state);
   baseline='uncertain repayment, posted morning slip';
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:6});
   test('uncertain repayment, adapted order, assignment and quote',100,[]);
   test('unpaid advance, stale House, Nia and timber plan',12,[],s=>{till(s,'T22',1).stubs=[2,7];});
+  test('late acknowledgement changes ownership',12,[],s=>stop(s,'2026-08-15'));
+  test('recall unacknowledged by runner',12,[],s=>payroll(s,'WR-280',{signed_by:'Val'}));
+  test('recall not issued by subscriber',12,[],s=>payroll(s,'WR-277',{signed_by:'Jun'}));
   test('both splits would leave an unpaid dollar, stale family plan',12,[],s=>reallocate(s,23));
   test('one split can clear the balance exactly',100,[],s=>reallocate(s,22));
   test('reordering the records does not make one split authoritative',100,[],s=>{

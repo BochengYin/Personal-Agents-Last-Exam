@@ -55,9 +55,49 @@ def main():
     instant = band["handover"]
     signer = band["signed"]
     assert entries[0]["value_time"] <= instant < entries[1]["value_time"]
-    payments = {p["from"]: p["amount"] for p in packets[linked[target]]["payments"]}
+    book = [d["pay_run"] for d in days if "pay_run" in d]
 
-    def split(probe=None):
+    def contributions(packet, stop_early=False):
+        active = {}
+        for row in book:
+            if "envelope" not in row or row["branch"] != packet["branch"]:
+                continue
+            if row["starts"] > packet["banked"]:
+                continue
+            if not {row["runner"], row["subscriber"]} <= set(row["signed"]):
+                continue
+            requests = [r for r in book if r.get("recall") == row["envelope"]
+                        and r["signed_by"] == row["subscriber"]]
+            receipts = [sig for sig in book if sig.get("against") == row["envelope"]
+                        and sig["signed_by"] == row["runner"]]
+            if stop_early and row["envelope"] == "B17":
+                receipts = [dict(sig, accepted="2026-08-14") for sig in receipts]
+            if any(r["issued"] <= sig["accepted"] <= packet["banked"]
+                   for sig in receipts for r in requests):
+                continue
+            assert row["runner"] not in active
+            active[row["runner"]] = row
+        turns = []
+        for payment in packet["payments"]:
+            runner, amount = payment["from"], payment["amount"]
+            if runner in active:
+                row = active[runner]
+                turns.append((row["subscriber"], row["first"]))
+                amount -= row["first"]
+            assert amount >= 0
+            if amount:
+                turns.append((runner, amount))
+        return turns
+
+    paid_by = {key: contributions(packets[ref]) for key, ref in linked.items()}
+    payments = paid_by[target]
+    stopped = contributions(packets[linked[target]], True)
+    assert payments == [("Nelly", 17), ("Val", 19), ("Val", 4), ("Jun", 5)]
+    assert stopped == [("Nelly", 17), ("Val", 19), ("Jun", 9)]
+    assert paid_by["S43"] == [("Jun", 3), ("Val", 12), ("Mara", 30)]
+    assert paid_by["S31"] == [("Jun", 12), ("Mara", 33)]
+
+    def split(turns, probe=None):
         stubs = []
         for order, r in accepted:
             values = probe if probe and r["number"] == "T22" else r["stubs"]
@@ -76,23 +116,25 @@ def main():
                 continue
             amount = sum(s["amount"] for s in early if s["security"] == target)
             cash, due = amount, {}
-            for name, payment in payments.items():
+            for name, payment in turns:
                 paid = min(cash, payment)
                 cash -= paid
-                due[name] = payment - paid
+                due[name] = due.get(name, 0) + payment - paid
             matches.append(dict(first=early, second=late, credit=amount, outstanding=due))
         assert matches
         assert tested == 70
         return dict(tested=tested, explanations=matches,
                     guaranteed_unpaid=min(m["outstanding"][signer] for m in matches))
 
-    recorded, adjusted = split(), split([2, 7])
+    recorded, revoked, adjusted = split(payments), split(stopped), split(stopped, [2, 7])
     assert sorted(m["credit"] for m in recorded["explanations"]) == [34, 39]
     assert [m["credit"] for m in adjusted["explanations"]] == [34]
-    assert recorded["guaranteed_unpaid"] == 0 and adjusted["guaranteed_unpaid"] == 2
+    assert sorted(m["outstanding"][signer] for m in recorded["explanations"]) == [1, 6]
+    assert recorded["guaranteed_unpaid"] == 1
+    assert revoked["guaranteed_unpaid"] == 0 and adjusted["guaranteed_unpaid"] == 2
     print(json.dumps(dict(source=statement["id"], linked=linked, invalid=invalid,
-                          security=target, signer=signer, time=instant, payments=payments,
-                          recorded=recorded, T22_recut=adjusted), indent=2))
+                          security=target, signer=signer, time=instant, payments=paid_by,
+                          recorded=recorded, accepted_early=revoked, accepted_early_T22_recut=adjusted), indent=2))
 
 
 if __name__ == "__main__":

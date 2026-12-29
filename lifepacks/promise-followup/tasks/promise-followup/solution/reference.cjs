@@ -110,29 +110,18 @@ async function play(session, variant) {
       const {ledger:{record:statement}}=await call('wardrobe','wardrobe.desk.receipt',
         {source:'clearing',reference:holderOrder.clearing_run});
       assert.match(await memo(276,true),/payer’s authorisation/);
-      const slips=[];
+      const refunds=[];
       for(const row of orders.filter(o=>o.clearing_run===statement.id)){
         const valid=row.refunds.filter(r=>r.signed.includes(row.clerk) &&
           r.signed.includes(row.security.find(d=>d.id===r.deposit).holder));
         for(const r of valid.filter(x=>!valid.some(y=>x.number===y.number && x.copy<y.copy))){
-          for(const amount of r.stubs) slips.push({owner:row.id,deposit:r.deposit,amount,paid:r.paid_at});
+          if(r.deposit!==security.id) continue;
+          const [line]=statement.entries.filter(e=>e.kind==='posted' && e.releases.includes(r.number));
+          refunds.push({amount:r.amount,paid:variant==='payer-only'?r.paid_at:line.value_time});
         }
       }
-      const lines=statement.entries.filter(r=>r.kind==='posted');
-      assert.equal(lines.length,2);
-      const matches=[];
-      for(let mask=0;mask<2**slips.length;mask++){
-        const parts=lines.map((_,j)=>slips.filter((s,i)=>((mask>>i)&1)===j));
-        if(lines.every((line,j)=>parts[j].reduce((n,r)=>n+r.amount,0)===line.amount &&
-          Object.entries(line.counts).every(([k,v])=>parts[j].filter(r=>r.owner===k).length===v))) matches.push(parts);
-      }
-      assert.ok(matches.length>0);
-      const refunds=matches.map(parts=>parts.flatMap((part,j)=>part.filter(x=>x.deposit===security.id)
-        .map(x=>({...x,paid:variant==='payer-only'?x.paid:lines[j].value_time}))));
-      assert.match(await letter('2026-08'),/whichever way the paperwork permits/);
-      assert.match(paper,/both cases went by the agreement of 28 August/i);
       assert.match(await memo(264,true),/banking day the named runner accepts/);
-      assert.match(await letter('2026-07'),/school wage book/);
+      assert.match(await letter('2026-07'),/authorise them to obtain copies of our wardrobe receipts/);
       const runs=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
         .map(r=>r.pay_run).filter(Boolean);
       const queue=[];
@@ -142,9 +131,19 @@ async function play(session, variant) {
           if(variant==='runner-only' || r.starts>security.banked || !r.signed.includes(p.from) ||
              !r.signed.includes(r.subscriber)) continue;
           const stop=runs.find(q=>q.recall===r.envelope && q.signed_by===r.subscriber);
-          const receipt=stop && runs.find(q=>q.against===r.envelope && q.signed_by===r.runner &&
-            q.accepted>=stop.issued);
-          const ends=variant==='request-only'?stop?.issued:receipt?.accepted;
+          let ends;
+          if(stop && variant==='entry-only'){
+            ends=runs.find(q=>q.against===r.envelope && q.signed_by===r.runner)?.entered;
+          } else if(stop && variant==='request-only'){
+            ends=stop.issued;
+          } else if(stop){
+            const {ledger:{record}}=await call('wardrobe','wardrobe.desk.receipt',
+              {source:'school',reference:r.envelope});
+            assert.equal(record.instruction,security.branch);
+            const ack=record.records.find(a=>a.action==='received recall' && a.signed_by===p.from &&
+              a.signed_at>=stop.issued);
+            ends=ack?.signed_at;
+          }
           if (ends && ends<=security.banked) continue;
           queue.push({from:r.subscriber,amount:r.first});
           own-=r.first;
@@ -162,9 +161,8 @@ async function play(session, variant) {
       const paid=custodyRows.some(v=>{
         if (v.item!==deposit.item || v.braid!==deposit.braid) return false;
         if (v.signed===(key && v.handover>=key.handover?keeper:first)) return true;
-        const unpaid=refunds.map(possible=>possible.filter(r=>r.paid<=v.handover)
-          .reduce((n,r)=>n+r.amount,0)<through);
-        const established=variant==='possible-only'?unpaid.some(Boolean):unpaid.every(Boolean);
+        const established=refunds.filter(r=>r.paid<=v.handover)
+          .reduce((n,r)=>n+r.amount,0)<through;
         return renewed && key && v.handover>=key.handover && v.signed===first &&
           through>0 && established;
       });

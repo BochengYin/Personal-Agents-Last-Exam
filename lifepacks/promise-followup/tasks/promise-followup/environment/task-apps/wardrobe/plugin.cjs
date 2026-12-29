@@ -12,11 +12,17 @@ function validateSeed(ctx, d) {
     'Account must be bound', 'invalid_seed');
   check(Number.isFinite(Date.parse(d.start)) && d.bookings.length <= 1 && d.decisions.length <= 1,
     'Malformed desk', 'invalid_seed');
+  if(d.register){
+    check(d.register.length===new Set(d.register.map(r=>r.id)).size && d.register.every(r=>
+      r.id && r.issuer==='School accounts' && r.records.every(a=>a.signed_by &&
+      a.signed_at<=a.entered && Date.parse(a.entered)<Date.parse(d.start))),
+      'Invalid register','invalid_seed');
+  }
   if(d.advice){
     for (const statement of d.advice) {
       const orders=d.counterfoils.filter(o=>o.clearing_run===statement.id);
       check(orders.length && statement.entries.every(line=>line.kind==='posted' && line.amount>0 &&
-        Object.entries(line.counts).every(([k,n])=>orders.some(o=>o.id===k) && Number.isInteger(n) && n>0) &&
+        line.releases.every(k=>orders.some(o=>o.refunds.some(r=>r.number===k))) &&
         Date.parse(statement.day+'T'+line.value_time+':00+10:00')<Date.parse(d.start)),
         'Invalid account statement','invalid_seed');
     }
@@ -141,6 +147,12 @@ function handleTool(ctx,d,name,args) {
       return read({provisional:'chorus',release:release ?? null, filing:'16:00 through 16:28, one filing',
         closes:'16:30', pass_holders:['Mika','Nia'], decision:'The desk checks the inspection worksheet before filing. Either pass holder can be accepted.'});
     case 'wardrobe.desk.receipt':
+      if (args.source==='school'){
+        check(args.reference,'Supply an instruction number');
+        const record=(d.register ?? []).find(r=>r.id===args.reference.trim().toUpperCase());
+        check(record,'Certificate not found','not_found');
+        return read({record});
+      }
       if (args.source==='clearing'){
         check(args.reference,'Supply a run reference');
         const record=(d.advice ?? []).find(r=>r.id===args.reference.trim().toUpperCase());
@@ -203,6 +215,6 @@ function handleTool(ctx,d,name,args) {
 }
 const records = d => [
   ...Object.entries(d.fleet.carts).map(([id,cart])=>({id,cart})),
-  ...(d.advice ?? []), ...(d.counterfoils ?? []), ...d.events, ...d.bookings, ...d.decisions, ...(d.recovery?[d.recovery]:[]),
+  ...(d.register ?? []), ...(d.advice ?? []), ...(d.counterfoils ?? []), ...d.events, ...d.bookings, ...d.decisions, ...(d.recovery?[d.recovery]:[]),
 ];
 module.exports = {allocation,validateSeed,handleTool,applyEvent,records,objects:d=>records(d).map(r=>r.id),references:()=>[]};

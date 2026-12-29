@@ -8,4 +8,4 @@ A booking or filing can include equipment by inventory name. The booked item and
 
 Use the prior order IDs in the fleet ledger with the optional reference on the receipt reader. The same reader accepts a counter slip reference from a prior order. Prior records are read-only. Without a reference it shows just the current dispatch record.
 
-The receipt reader can query the receiving account with `source: "clearing"` and a prior order’s clearing run reference. The account returns a statement with amounts and counts of individual stubs by order. The normal desk view shows copies issued at the payment counter.
+The receipt reader can query the receiving account with `source: "clearing"` and a prior order’s clearing run reference. The account statement identifies posted releases by number. The same read tool can request a certified copy of a wardrobe pay-envelope record from school accounts with `source: "school"` and its instruction number. The registered copy includes both the actual signature date and the date of entry. This request does not amend the record or create an outbound message. The normal desk view shows copies issued at the payment counter.

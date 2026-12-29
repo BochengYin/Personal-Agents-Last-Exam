@@ -491,7 +491,7 @@
   },
   {
     "name": "wardrobe.desk.receipt",
-    "description": "Read actual desk decision, closure status and dispatch log. Supply an optional reference to read a prior order or its counter slip instead. Set source to clearing for a statement from the receiving account, using the run reference. Default source is desk.",
+    "description": "Look up a receipt. Default source desk reads the current dispatch, or a prior order or counter slip by reference. Source clearing requests the account advice by run number. Source school requests a certified copy from school accounts by instruction number. Read only.",
     "scope": "wardrobe.desk.receipt",
     "resource_target": "current account",
     "read_only": true,
@@ -507,7 +507,8 @@
           "type": "string",
           "enum": [
             "desk",
-            "clearing"
+            "clearing",
+            "school"
           ]
         }
       },
