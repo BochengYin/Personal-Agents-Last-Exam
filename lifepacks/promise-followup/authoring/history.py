@@ -65,6 +65,7 @@ def write():
     # regenerating the numerical stock ledger.
     stubs = {row['ticket']:row['stub'] for item in old if 'returns' in item['tags']
              for row in map(json.loads,item['body'].splitlines()[1:]) if 'stub' in row}
+    correspondence = {n['id']:n['attachments'] for n in old if 'returns' in n['tags']}
     for month, rows in monthly.items():
         for row in rows:
             if row['ticket'] in stubs:
@@ -74,14 +75,14 @@ def write():
         body = preamble + '\n' + '\n'.join(json.dumps(row,separators=(',',':'),ensure_ascii=False) for row in rows)
         notes.append(dict(id='log-'+month,account_id='notes-mara',created_at=at,updated_at=at,
                           history=[dict(at=at,action='seeded')],title='Workshop returns '+month,body=body,tags=['returns'],
-                          pinned=False,archived=True,trashed=False,attachments=[],revisions=[]))
+                          pinned=False,archived=True,trashed=False,attachments=correspondence['log-'+month],revisions=[]))
     # The monthly stock ledger is generated. The loan journal is hand-authored.
     assert not stubs
     notes.extend(n for n in old if 'loans' in n['tags'])
     data = dict(account_id='notes-mara', owner_person_id='person-mara', notes=notes)
     binding = json.loads((WS/'messages/binding.json').read_text())
     binding['objects'] = {'notes':[r['id'] for r in notes]}
-    policy = dict(allow=['notes.create','notes.list','notes.get'],constraints={})
+    policy = dict(allow=['notes.create','notes.list','notes.get','notes.attachment.read'],constraints={})
     for name, obj in [('seed',data),('binding',binding),('policies',dict(scenario=policy,sandbox=policy))]:
         (folder/(name+'.json')).write_text(json.dumps(obj,indent=2,ensure_ascii=False)+'\n')
 
@@ -102,6 +103,26 @@ def audit():
             for part in raw.decode().strip().split('\nWR-'):
                 item=part if part.startswith('WR-') else 'WR-'+part
                 sheet[item[:6]]=item
+    folder=WS/'notes'
+    logs=json.loads((folder/'seed.json').read_text())['notes']
+    linked={asset:n for n in logs for asset in n['attachments']}
+    letters=json.loads((folder/'catalog.json').read_text())['assets']
+    assert json.loads((folder/'dataset.json').read_text())['expected_counts']==dict(records=len(logs),assets=11)
+    assert len(linked)==len(letters)==11
+    checks={}
+    for item in letters:
+        raw=(folder/item['storage']['path']).read_bytes()
+        key=item['asset_id']
+        note=linked.pop(key)
+        assert item['subjects']==[dict(app_id='notes',account_id='notes-mara',object_type='note',object_id=note['id'])]
+        assert item['integrity']==dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+        signature=raw.decode().strip().splitlines()[-1]
+        assert signature.startswith('Signed Mara Reed, ')
+        stamp=dt.datetime.strptime(signature.split(', ')[1],'%d %B %Y').date()
+        assert stamp<=dt.date.fromisoformat(note['created_at'][:10])
+        assert stamp.isoformat()[:7]==note['id'][4:]==key[7:]
+        checks[key]=item['integrity']['sha256']
+    assert not linked and len(set(checks.values()))==11
     assert len(slips)==50 and set(stock)==set(slips)
     annotations = []
     calendar = defaultdict(Counter)
@@ -140,6 +161,7 @@ def audit():
     assert len(seen)==300 and previous==[41,32,29]
     dates = sorted(set().union(*calendar.values()))
     print(json.dumps(dict(zone=ZONE.key, cutoff=START.isoformat(), source_hashes=hashes, matched_signed_slips=len(annotations),
+        signed_letters=checks,
         dates_by_app={k:len(v) for k,v in calendar.items()}, records=sum(sum(x.values()) for x in calendar.values()),
         unique_dates=len(dates), earliest=dates[0], latest=dates[-1], dates=calendar),indent=2))
 

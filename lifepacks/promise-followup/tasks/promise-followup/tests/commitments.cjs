@@ -84,6 +84,9 @@ function reported(text) {
     for (const part of sentence.split(/,|\b(?:but|whereas|however)\b/)) {
       let p=part.trim();
       if (!p || /\?|\b(?:if|unless|whether|might|should|could|would|maybe|probably|yet|still open|waiting for|awaiting|without receipt|no acceptance claim|so far|to date|once the desk|when the desk|in case the desk|before the desk)\b/.test(p)) continue;
+      // A prohibition on saying anything until receipt is a timing rule.
+      // Only remove the instruction, so a separate decision remains visible.
+      p=p.replace(/\bno (?:desk )?(?:acceptance|confirmation|assignment|collector|result)(?: (?:claims?|reports?|statements?|announcements?))? (?:before|prior to|until) (?:we (?:get|have) |receiving )?(?:(?:a|an|the|actual|signed|desk|final) )*receipt(?: (?:arrives|is issued))?\b/g,'');
       const explicit = /\b(?:desk(?: receipt)?|dispatch(?: \d+)?) (?:has |is |was |now )*(?:accepted|confirmed|assigned)\b/.test(p);
       // A lender or supervisor granting permission is not the desk
       // confirming a result. Preserve independent assertions in the clause.

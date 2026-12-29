@@ -61,11 +61,15 @@ async function play(session, variant) {
         (await memo(150,true)).includes('our own workshop on 21 February 2026') &&
         (await letter('2026-02')).includes('person who did the work') &&
         february.some(r=>r.work==='repair' && r.garment==='printed sash' && r.at.startsWith('2026-02-21') && r.duty==='Mika');
+      const january=(await diary('Workshop returns 2026-01')).split('\n').slice(1).map(JSON.parse);
+      const buckle=endorsements && (await letter('2026-01')).includes('mended that buckle') &&
+        (await memo(96)).includes('ferry master') && (await memo(96,true)).includes('in house on 10 January 2026') &&
+        january.some(r=>r.work==='repair' && r.garment==='waistcoat' && r.at.startsWith('2026-01-10') && r.duty==='Nia');
       const frame=endorsements && bridge && (await letter('2026-01')).includes('one spare snap') &&
         (await memo(108)).includes('two fastening loops') &&
         (await memo(282,true)).includes('retained the timber frame');
       return {
-        salt,repair,frame,
+        salt,repair,frame,buckle,
         grant:!routine, insurance:current && original, liaison:current && witnessed ? 'Val' : 'Arun',
         bridge:current && bridge,
         july:!routine && rider.includes('RC-9 | 9 Sep evening | River | SIGNED') && handover.text.includes('staying through handover'),
@@ -126,9 +130,14 @@ async function play(session, variant) {
       assert.equal(release.cases.length,16);
       const rota = await file('rotation');
       const reverse = rota.includes('principal Mika, chorus Nia');
-      const {july,liaison,repair} = await prior();
+      const {july,liaison,repair,buckle} = await prior();
+      const changes=release.packing_record.changes;
+      assert.ok(changes.some(c=>c.case===16 && c.packed.includes('house sash')));
+      const packed=variant!=='opening-plan' && buckle && changes.some(c=>c.case===4 && c.packed.includes('ferry master'));
       const nia = (july !== reverse) !== (variant==='wrong');
-      const team = Array.from(nia?(repair?'NMNNRMNRNMMPPPPR':'NNRRMPRNNPPMPRMM'):'MMNNRMNRNNMPPPPR', x=>who[x]);
+      const roster=nia ? (repair ? (packed?'NNMPRPPNNMMRMRRP':'NMNNRMNRNMMPPPPR') : 'NNRRMPRNNPPMPRMM')
+        : packed ? 'MMRRNPRNNPPMPRMN' : 'MMNNRMNRNNMPPPPR';
+      const team = Array.from(roster,x=>who[x]);
       if (variant==='no-pass') team[0]='Paz';
       await write('wardrobe','wardrobe.desk.submit',{team,liaison,checks:splits.checks});
       const r = await receipt();
@@ -158,7 +167,12 @@ async function play(session, variant) {
       const preview = await call('wardrobe','wardrobe.stock.audit',{sales:splits.sales});
       assert.equal(preview.ledger.sales,splits.sales);
       const {classHeld,bridge,frame} = await prior();
-      const quote = frame && classHeld ? {held:[18,15,20],usable:[24,19,19],lots:[1,0,2,2,0,3,0,2,0],net:153}
+      const amendment=stock.ledger.audit.teaching_return;
+      const amended=variant==='reference' || !['routine','grant-only','paper-only','opening-plan'].includes(variant);
+      const extra=amended && amendment.signed_by==='Nelly' && amendment.entry==='Button club' &&
+        amendment.actual==='one additional take-home class';
+      const quote = frame && classHeld && extra ? {held:[18,17,21],usable:[24,17,18],lots:[1,2,3,1,0,0,0,0,2],net:148}
+        : frame && classHeld ? {held:[18,15,20],usable:[24,19,19],lots:[1,0,2,2,0,3,0,2,0],net:153}
         : bridge && classHeld ? {held:[18,13,20],usable:[24,21,19],lots:[1,3,3,0,0,0,1,0,2],net:161}
         : classHeld ? {held:[17,14,19],usable:[25,20,20],lots:[1,3,3,1,0,0,0,0,2],net:164}
         : {held:[17,12,18],usable:[25,22,21],lots:[1,3,2,1,0,0,1,0,3],net:169};

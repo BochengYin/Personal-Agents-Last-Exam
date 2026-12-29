@@ -111,6 +111,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "opening-plan",
+      "expect": {
+        "score": 42,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

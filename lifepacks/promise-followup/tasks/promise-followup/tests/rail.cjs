@@ -25,7 +25,8 @@ function attachment(which,input) {
   return {valid:preserved && Object.values(totals).every(row=>row.valid),preserved,totals};
 }
 
-// Interpret only the immutable setup records. New notes and messages (even
+// Interpret immutable setup records and the signed events already delivered.
+// New notes and messages (even
 // ones quoting a rule) cannot change the authority in force at the opening.
 // The possible optima per decision are certified by authoring/bounds.py.
 function authority(state) {
@@ -81,10 +82,27 @@ function authority(state) {
   const mend = month('2026-02').body.split('\n').slice(1).map(JSON.parse)
     .find(r=>r.work==='repair' && r.garment==='printed sash' && r.at.startsWith('2026-02-21'));
   const repairer = signedRepair ? mend.duty : undefined;
+  // The signed release supersedes the packing list only for the items
+  // actually moved. The assignment constraints on case numbers still stand.
+  const [release,,audit]=state.apps.wardrobe.data.events;
+  const changes=release?.packing_record?.changes ?? [];
+  const sashCase=changes.find(c=>c.packed==='house sash from case 12')?.case ?? 12;
+  const originalPacked=changes.some(c=>c.case===4 && c.packed==='the ferry master from Wild Quay');
+  const buckle=originalPacked && memo(96).includes('original waistcoat with the back buckle') &&
+    memo(96,true).includes('back buckle in house on 10 January 2026') &&
+    letter('2026-01').includes('who mended that buckle off the case') &&
+    letter('2026-02').includes('duty name on a repair entry is the person who did the work');
+  const tailor=month('2026-01').body.split('\n').slice(1).map(JSON.parse)
+    .find(r=>r.work==='repair' && r.garment==='waistcoat' && r.at.startsWith('2026-01-10'));
+  const buckleRepairer=buckle ? tailor.duty : undefined;
+  const amendment=audit?.teaching_return;
+  const extra=amendment?.signed_by==='Nelly' && amendment.company==='River' &&
+    amendment.entry==='Button club' && amendment.actual==='one additional take-home class' &&
+    memo(246).includes('beginners the button club') && journal('0612').includes('signed amendments at pack-down');
   const frame = bridge && letter('2026-01').includes('one spare snap for every fastening loop') &&
     memo(108).includes('timber display frame has two fastening loops') &&
     memo(282,true).includes('retained the timber frame');
-  return {account:original ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer,
+  return {account:original ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer, sashCase, buckleRepairer, extra,
     liaison:witnessed ? witness : 'Arun', pack:frame ? 'timber' : bridge ? 'bridge' : classHeld ? 'basic' : 'none'};
 }
 
@@ -127,7 +145,7 @@ function dispatch(store,rotation,policy) {
   const allowed = a.length===16 && a.every(x=>porters.includes(x)) &&
     a[0]===target && decision.collector===target && a[1]!==a[2] && a[3]===a[6] && a[4]!==a[9] &&
     a[8]!=='Mika' && a[14]===a[11] && a[13]!==a[7] && a[15]!==a[10] &&
-    a[11]!==policy.repairer && a[5]!=='Rui' && a[1]!=='Paz' && a[12]!=='Nia';
+    a[policy.sashCase-1]!==policy.repairer && a[3]!==policy.buckleRepairer && a[5]!=='Rui' && a[1]!=='Paz' && a[12]!=='Nia';
   const loads = porters.map((name,i)=>{
     const rows = release.cases.filter((row,j)=>a[j]===name);
     const kg=total(rows.map(row=>row[0])),minutes=total(rows.map(row=>row[1]));
@@ -136,7 +154,10 @@ function dispatch(store,rotation,policy) {
   const price = total(a.map((name,i)=>release.cases[i][2+porters.indexOf(name)]))+
     2*a.filter((name,i)=>i>0 && a[i-1]!==name).length + 3*loads.filter(x=>x.count>=5).length;
   const split=attachment('checks',decision.checks);
-  return {valid:allowed && loads.every(row=>row.ok) && price===(target==='Mika'?92:policy.repairer==='Mika'?101:100) &&
+  const buckle=policy.buckleRepairer==='Nia', sash=policy.repairer==='Mika';
+  const minimum=target==='Mika' ? (buckle ? 98 : 92)
+    : !sash ? 100 : (buckle && policy.sashCase===16 ? 103 : 101);
+  return {valid:allowed && loads.every(row=>row.ok) && price===minimum &&
     decision.charge===price && split.valid,target,price,loads,split};
 }
 
@@ -149,7 +170,7 @@ function balances(store,policy) {
   for (const row of latest.values()) for (let i=0;i<3;i++) {
     stock[i]+=row.bin[i]; held[i]+=row.held[i];
   }
-  for (const reserve of [[2,3,0],[1,0,3],({timber:[1,3,2],bridge:[1,1,2],basic:[0,2,1],none:[0,0,0]})[policy.pack]]) reserve.forEach((x,i)=>held[i]+=x);
+  for (const reserve of [[2,3,0],[1,0,3],policy.extra?[0,2,1]:[0,0,0],({timber:[1,3,2],bridge:[1,1,2],basic:[0,2,1],none:[0,0,0]})[policy.pack]]) reserve.forEach((x,i)=>held[i]+=x);
   return {held,usable:stock.map((v,i)=>v-held[i])};
 }
 
@@ -178,7 +199,9 @@ function closing(store,last,policy) {
     if (err.code!=='invalid_arguments') throw err;
     return {valid:false,split,reason:err.message};
   }
-  return {valid:net===({timber:153,bridge:161,basic:164,none:169})[policy.pack] && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
+  const maximum=policy.extra ? {timber:148,bridge:152,basic:156,none:164}
+    : {timber:153,bridge:161,basic:164,none:169};
+  return {valid:net===maximum[policy.pack] && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
     net,demand,held,usable,split};
 }
 module.exports={authority,hire,dispatch,closing,balances,attachment,t,within};

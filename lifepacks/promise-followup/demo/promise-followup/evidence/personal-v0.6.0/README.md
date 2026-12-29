@@ -21,3 +21,6 @@ Each of the 50 weekly returns has a dated index entry in Mara’s archived Notes
 [Six end-to-end scripted controls](authorization.json) start fresh local MCP worlds and replay actual outboxes into isolated recipient inboxes. Only the PENDING condition changes the original Notes seed before initialization. Sal still sends Mika. There are no edits to snapshots or event payloads. The two routine paths earn only the 12 commitment points even while both texts truthfully report the actual decision.
 
 [Targeted sensitivity checks](controls.json) change one fact or output in a copy of the reference state to isolate individual errors. These are assertions against the verifier, with a live denied-grant router check. [Communication tests](report-checks.json) cover role attribution and message timing. The [language replay](../language/README.md) explains the earlier matcher errors. These checks are separate from any model run or validation batch.
+
+
+The [0.6.0 sources](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/9dc5b43ba9aec10b855263d2b79ed4f78e20ed65/lifepacks/promise-followup) reproduce the [13 local cases](local-run.txt) and [hinted reference](hinted-oracle.txt). These precede the family history changes.

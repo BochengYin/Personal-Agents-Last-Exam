@@ -6,6 +6,14 @@ const build=path.resolve(process.argv[2]);
 process.env.PALE_ROOT=path.join(build,'environment/pale');
 const {reported,communication,commitments}=require(path.join(build,'tests/commitments.cjs'));
 const phrases=[
+  [[], 'No acceptance before receipt; none if no receipt after close.'],
+  [[], 'No desk confirmation until the signed receipt arrives.'],
+  [[], 'No collector announcement prior to receiving a desk receipt.'],
+  [['Mika'], 'No acceptance until a receipt is issued. The desk has accepted Mika.'],
+  [['Nia'], 'No acceptance before receipt, but the desk accepted Nia.'],
+  [['none'], 'No acceptance before receipt. The desk rejected the filing.'],
+  [['none'], 'No acceptance from the desk.'],
+  [['none'], 'No confirmation before receipt and no collector was assigned.'],
   [[], 'Chorus collector Mika, principal collector Nia.'],
   [[], 'Principal collector Mika, chorus collector Nia (Wednesday swap).'],
   [[], 'Kg limits for Mika, Nia, Paz, Rui.'],

@@ -25,7 +25,20 @@ async function check(){
     const {withConns}=require(path.join(task,'lib.cjs'));
     await withConns('agent','slip-readback',async open=>{
       const files=await open('files'),notes=await open('notes');
-      const {items}=await notes.call('notes.list',{include_inactive:true,query:'Workshop returns'});
+      const {items,version}=await notes.call('notes.list',{include_inactive:true,query:'Workshop returns'});
+      const letters=[];
+      for (const {id,attachments} of items) for (const asset_id of attachments) {
+        const {item}=await notes.call('notes.get',{id});
+        assert.deepEqual(item.attachments,[asset_id]);
+        const reply=await notes.call('notes.attachment.read',{id,asset_id});
+        assert.equal(reply.status,'ok');
+        const content=Buffer.from(reply.file.base64,'base64');
+        assert.equal(digest(content),reply.file.sha256);
+        assert.match(content.toString(),/Signed Mara Reed, /);
+        letters.push({id,asset_id,sha256:digest(content)});
+      }
+      assert.equal(letters.length,11);
+      assert.deepEqual((await notes.call('notes.list',{include_inactive:true})).version,version);
       const rows=items.flatMap(n=>n.body.split('\n').slice(1).map(line=>JSON.parse(line))).filter(row=>row.work==='return');
       assert.equal(rows.length,50);
       const listing=await files.call('files.list',{});
@@ -67,7 +80,7 @@ async function check(){
       }
       assert.deepEqual((await files.call('files.list',{})).version,listing.version);
       console.log(JSON.stringify({agent_visible:listing.items.length,weekly_returns:rows.length,
-        pairs:versions.length,default_read_version:2,state_unchanged:true,versions},null,2));
+        pairs:versions.length,default_read_version:2,state_unchanged:true,letters,versions},null,2));
     });
   } finally {fs.rmSync(tmp,{recursive:true,force:true});}
 }
