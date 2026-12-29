@@ -31,7 +31,7 @@ def fleet():
         for (house,east1),(pit,east2) in product(candidates[show,0],candidates[show,1]):
             if not house & pit:
                 masks.setdefault(house|pit,{}).setdefault(show,[]).append((house,east1 and east2))
-    count, best = 0, float('inf')
+    count, best = 0, {'Workshop':float('inf'), 'Studio':float('inf')}
     for mask, choices in masks.items():
         if len(choices)!=2:
             continue
@@ -42,8 +42,10 @@ def fleet():
             price+=(fee if n else 0)-(4 if n>1 else 0)
         for (a,u),(b,v) in product(choices['chorus'],choices['principal']):
             count+=1
-            best=min(best, price+(a^b).bit_count()-(6 if u and v else 0))
-    assert best==109
+            gross=price+(a^b).bit_count()
+            best['Workshop']=min(best['Workshop'],gross)
+            best['Studio']=min(best['Studio'],gross-(6 if u and v else 0))
+    assert best=={'Workshop':113,'Studio':109}
     return dict(valid_paired_partitions=count, minimum=best)
 
 
@@ -88,13 +90,16 @@ def rail(lead):
     return dict(minimum=cheapest,witness=witness)
 
 
-def stock():
+def stock(take_home):
     tickets={}
     for ticket,version,kind,arrivals,reserves in SEED['movements']+event('audit')['movements']:
         if kind=='posted':
             tickets[ticket,version]=(arrivals,reserves)
     rows=[tickets[k,max(v for t,v in tickets if t==k)] for k in {k for k,v in tickets}]
-    held=[n+sum(row[1][i] for row in rows) for i,n in enumerate([8+2+1,6+3,5+3])]
+    reserves=[[8,6,5],[2,3,0],[1,0,3]]
+    if take_home:
+        reserves.append([0,2,1])
+    held=[sum(r[i] for r in reserves)+sum(row[1][i] for row in rows) for i in range(3)]
     available=[n+sum(row[0][i] for row in rows)-held[i] for i,n in enumerate([41,32,29])]
     kits=event('audit')['kit_rows_pins_snaps_hooks_revenue']
     best=-1
@@ -106,8 +111,11 @@ def stock():
         price=sum(n*r[3] for n,r in zip(lots,kits))+4*min(lots[0],lots[3])-2*max(0,5-lots.count(0))
         if price>best:
             best, mix=price,lots
-    assert best==169 and held==[17,12,18] and available==[25,22,21]
+    if take_home:
+        assert best==164 and held==[17,14,19] and available==[25,20,20]
+    else:
+        assert best==169 and held==[17,12,18] and available==[25,22,21]
     return dict(held=held, usable=available, feasible_quotes=count, maximum=best, lots=mix)
 
 
-print(json.dumps(dict(fleet=fleet(), Mika=rail(0), Nia=rail(1), closing=stock()),indent=2))
+print(json.dumps(dict(fleet=fleet(), Mika=rail(0), Nia=rail(1), closing=stock(True), without_class=stock(False)),indent=2))

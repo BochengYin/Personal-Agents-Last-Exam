@@ -95,6 +95,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "grant-only",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

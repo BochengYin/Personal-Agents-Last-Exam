@@ -136,9 +136,9 @@ async function mcp() {
     await infra.initialize();
     await load('start');
     await agent.initialize();
-    await exercise('loads','wardrobe.fleet.book',{account:'Studio',chorus:'DJLMEFGI',principal:'DGJLEFIM'});
+    await exercise('loads','wardrobe.fleet.book',{account:'Workshop',chorus:'FLPTCGKQ',principal:'CFLPGKQT'});
     await event('release');
-    const team=[...'MMNNRMNRNNMPPPPR'].map(x=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[x]);
+    const team=[...'NNRRMPRNNPPMPRMM'].map(x=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[x]);
     await exercise('checks','wardrobe.desk.submit',{liaison:'Arun',team});
     const early=await agent.call('wardrobe.stock.audit',{sales:examples.sales.other});
     assert.equal(early.status,'invalid_arguments');
@@ -147,12 +147,12 @@ async function mcp() {
     await exercise('sales','wardrobe.stock.audit',{});
     const store=(await state()).snapshot.data;
     const entry=sales=>({created_at:'2026-09-09T16:50:00+10:00',
-      body:JSON.stringify({buyer:'Lark',collector:'Mika',held:[17,12,18],usable:[25,22,21],
-        lots:[1,3,2,1,0,0,1,0,3],net:169,sales})});
+      body:JSON.stringify({buyer:'Lark',collector:'Nia',held:[17,14,19],usable:[25,20,20],
+        lots:[1,3,3,1,0,0,0,0,2],net:164,sales})});
     for (const [key,sales] of Object.entries(examples.sales)) {
-      assert.equal(rail.closing(store,entry(sales)).valid,key==='other');
+      assert.equal(rail.closing(store,entry(sales),{classHeld:true}).valid,key==='other');
     }
-    assert.ok(rail.closing(store,entry(allocations.sales)).valid);
+    assert.ok(rail.closing(store,entry(allocations.sales),{classHeld:true}).valid);
     results.mcp.privateNoteWithoutPreview='checked against desk and full rows';
     await load('again');
     assert.deepEqual((await state()).snapshot.data,payload.data);

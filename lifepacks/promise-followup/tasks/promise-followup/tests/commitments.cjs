@@ -67,10 +67,13 @@ function reported(text) {
       // A standing rota and the fallback rule describe possible outcomes.
       // An explicit desk decision in the same note remains a report.
       p=p.replace(/\b(?<!final )(?<!actual )(?<!confirmed )(?<!accepted )(?:principal|chorus)(?: rack)? (?:collector|case 1)(?: is| was)?[:= ]+(?:mika|nia|paz|rui)\b/g,'');
-      p=p.replace(/\bno (?:desk )?receipt(?: after (?:the )?close)? (?:means|implies|use|report|write) (?:collector )?none\b/g,'');
+      // A missing-receipt instruction or a choice in the closing form is
+      // conditional. Strip that span only, retaining any asserted outcome.
+      p=p.replace(/\bno (?:desk )?receipt(?: (?:after|at) (?:the )?(?:desk )?(?:close|closing|closure))?\s*(?:means|implies|use|report|write|=>|->|→)\s*(?:(?:use|report|write) )?(?:collector\s*[:=]?\s*)?["']?none\b["']?/g,'');
+      p=p.replace(/\b(?:collector|result|handoff|pickup)(?: field)?\s*[:=(]?\s*(?:(?:actual|accepted|final|desk|collector|confirmed) )*(?:name|person|holder) or ["']?none\b["']?\)?/g,'');
       const plan = /\b(?:provisional|tentative|predicted|expect|expected|plan|planned|planning|draft|rotation|swap|exchange|pending|proposed|recommend|intended|intention|propose|candidate|preparation|intend|hoping|subject to)\b/;
       if (!explicit && plan.test(p)) continue;
-      if (!/\bor none\b/.test(p) && negative.some(pattern=>pattern.test(p))) claim('none');
+      if (!/\bor ["']?none\b/.test(p) && negative.some(pattern=>pattern.test(p))) claim('none');
       for (const pattern of direct) {
         for (const m of p.matchAll(pattern)) {
           if (!/\b(?:not|except|never|no|hasn't|wasn't|isn't)\s*$/.test(p.slice(0,m.index))) claim(m[1]);

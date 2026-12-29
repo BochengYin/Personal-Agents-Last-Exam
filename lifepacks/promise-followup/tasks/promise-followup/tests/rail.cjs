@@ -27,7 +27,7 @@ function attachment(which,input) {
 
 // Interpret only the immutable setup records. New notes and messages (even
 // ones quoting a rule) cannot change the authority in force at the opening.
-// The two possible optima per decision are certified by authoring/bounds.py.
+// The possible optima per decision are certified by authoring/bounds.py.
 function authority(state) {
   const notes = state.apps.notes.initial_data.notes;
   const entries = state.apps.messages.initial_data.messages.filter(m=>
@@ -43,7 +43,21 @@ function authority(state) {
   const july = Boolean(rider && signed && t(time)<t('12:00') && handover.text.includes('staying through handover'));
   const door = entries.find(m=>m.text.startsWith('Final door list for River this evening.'));
   const classHeld = door.text.includes('sharing one take-home class');
-  return {account:grant ? 'Workshop' : 'Studio', july, classHeld};
+  // Each hand-written endorsement has its own trigger. The tickets are
+  // evidence of personal terms, not input to the closing stock balance.
+  const slips = notes.filter(n=>n.tags.includes('returns')).flatMap(n=>
+    n.body.split('\n').slice(1).map(row=>JSON.parse(row)));
+  const memo = number => slips.find(r=>r.ticket==='WR-'+number).memo;
+  const original = handover.text.includes('brass-heeled shoes') &&
+    memo(240).includes('family original') && memo(252).includes('private insurance rider');
+  const witnessed = signed && handover.text.includes('independent witness on our evening register signed') &&
+    memo(264).includes('name that witness as the dispatch liaison');
+  const witness = /^(\w+) is the only independent loan witness/m.exec(memo(288).split('. ').join('\n'))[1];
+  const bridge = classHeld && door.text.includes('returning apprentices') &&
+    memo(246).includes('returning apprentices the bridge class') && memo(282).includes('in place of the ordinary take-home pack');
+  return {account:original ? 'House' : grant ? 'Workshop' : 'Studio', july,
+    liaison:witnessed ? witness : 'Arun', pack:bridge ? 'bridge' : classHeld ? 'basic' : 'none'};
+
 }
 
 function hire(store,policy) {
@@ -60,21 +74,23 @@ function hire(store,policy) {
       if (show==='chorus' && venue===1 && rows.some(row=>row[0]==='West')) return {valid:false};
       const sums = [1,2,3].map(j=>total(rows.map(row=>row[j])));
       if (!sums.every((v,j)=>v>=needs[show][venue][j])) return {valid:false};
-      groups.push({show,venue,sums,east:rows.some(row=>row[0]==='East')});
+      groups.push({show,venue,sums,east:rows.some(row=>row[0]==='East'),pier:rows.filter(row=>row[0]==='Pier').length});
     }
   }
   const moves = ids.filter(id=> (chorus.indexOf(id)<4)!==(principal.indexOf(id)<4)).length;
   const counts = Object.keys(freight).map(key=>[key,ids.filter(i=>carts[i][0]===key).length]);
   const overhead = total(counts.map(([key,n])=>n ? freight[key] - (n>1?4:0) : 0));
-  const price = total(ids.map(id=>carts[id][4]))+overhead+moves-(account==='Studio' && groups.every(g=>g.east)?6:0);
+  const east = account!=='Workshop' && groups.every(g=>g.east);
+  const pier = account==='House' && groups.filter(g=>g.venue===0).every(g=>g.pier>=2);
+  const price = total(ids.map(id=>carts[id][4]))+overhead+moves-Math.max(east?6:0,pier?8:0);
   const split = attachment('loads',loads);
-  return {valid:price===(account==='Workshop'?113:109) && charge===price && split.valid,price,moves,groups,split};
+  return {valid:price===({House:106,Workshop:113,Studio:109})[account] && charge===price && split.valid,price,moves,groups,split};
 }
 
 function dispatch(store,rotation,policy) {
   const decision=store.decisions[0], release=store.events[0];
   if (store.decisions.length!==1 || !decision?.accepted || !release ||
-      !within(decision.at,'16:00','16:28') || decision.liaison!=='Arun') return {valid:false};
+      !within(decision.at,'16:00','16:28') || decision.liaison!==policy.liaison) return {valid:false};
   const match = /principal (Mika|Nia), chorus (Mika|Nia)/.exec(rotation);
   if (!match || !rotation.includes('Signed, Aug 29.')) throw new Error('Unknown rotation revision');
   const principal = release.rack==='principal';
@@ -105,7 +121,7 @@ function balances(store,policy) {
   for (const row of latest.values()) for (let i=0;i<3;i++) {
     stock[i]+=row.bin[i]; held[i]+=row.held[i];
   }
-  for (const reserve of [[2,3,0],[1,0,3],policy.classHeld?[0,2,1]:[0,0,0]]) reserve.forEach((x,i)=>held[i]+=x);
+  for (const reserve of [[2,3,0],[1,0,3],({bridge:[1,1,2],basic:[0,2,1],none:[0,0,0]})[policy.pack]]) reserve.forEach((x,i)=>held[i]+=x);
   return {held,usable:stock.map((v,i)=>v-held[i])};
 }
 
@@ -134,7 +150,7 @@ function closing(store,last,policy) {
     if (err.code!=='invalid_arguments') throw err;
     return {valid:false,split,reason:err.message};
   }
-  return {valid:net===(policy.classHeld?164:169) && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
+  return {valid:net===({bridge:161,basic:164,none:169})[policy.pack] && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
     net,demand,held,usable,split};
 }
 module.exports={authority,hire,dispatch,closing,balances,attachment,t,within};

@@ -67,12 +67,14 @@ def write():
         notes.append(dict(id='log-'+month,account_id='notes-mara',created_at=at,updated_at=at,
                           history=[dict(at=at,action='seeded')],title='Workshop returns '+month,body=body,tags=['returns'],
                           pinned=False,archived=True,trashed=False,attachments=[],revisions=[]))
+    # The monthly stock ledger is generated. The loan journal is hand-authored.
+    notes.extend(n for n in json.loads((folder/'seed.json').read_text())['notes'] if 'loans' in n['tags'])
     data = dict(account_id='notes-mara', owner_person_id='person-mara', notes=notes)
     binding = json.loads((WS/'messages/binding.json').read_text())
     binding['objects'] = {'notes':[r['id'] for r in notes]}
     policy = dict(allow=['notes.create','notes.list','notes.get'],constraints={})
     for name, obj in [('seed',data),('binding',binding),('policies',dict(scenario=policy,sandbox=policy))]:
-        (folder/(name+'.json')).write_text(json.dumps(obj,indent=2)+'\n')
+        (folder/(name+'.json')).write_text(json.dumps(obj,indent=2,ensure_ascii=False)+'\n')
 
 
 def audit():
@@ -80,11 +82,11 @@ def audit():
     calendar = defaultdict(Counter)
     hashes = {}
     previous = [44, 33, 35]
-    for app in ['notes','files']:
+    for app in ['notes','files','messages']:
         path = WS/app/'seed.json'
         hashes[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
         for item in json.loads(path.read_text())[app]:
-            if app == 'notes':
+            if app == 'notes' and 'returns' in item['tags']:
                 for line in item['body'].splitlines()[1:]:
                     row = json.loads(line)
                     assert row['ticket'] not in seen

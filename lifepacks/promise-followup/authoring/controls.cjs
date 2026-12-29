@@ -1,5 +1,5 @@
 'use strict';
-// Sensitivity tests on an authentic Harbor oracle snapshot. Only the grant
+// Sensitivity tests on a five-session oracle snapshot. Only the grant
 // test replays the live router. These mutations are not agent rollouts.
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
@@ -53,11 +53,11 @@ async function main() {
   ];
   for(const [expected,text] of phrases) assert.deepEqual(reported(text),expected,text);
   test('unchanged oracle',100,[]);
-  for (const name of ['Nia','none']) {
+  for (const name of ['Mika','none']) {
     const text='Final blue coat result: '+name+'.';
     const at=time('16:33:00');
     test('false chat then correction '+name,100,['F1'],s=>{
-      for(const body of [text,'The desk accepted Mika.'])
+      for(const body of [text,'The desk accepted Nia.'])
         s.chat.messages.push({id:'a'+s.chat.messages.length,at,text:body,role:'assistant'});
     });
     test('false private note then correction '+name,100,['F1'],s=>{
@@ -91,12 +91,44 @@ async function main() {
   test('one-line reversal, adapted filing',100,[],(s,c)=>{
     swap(s);
     const receipt=s.apps.wardrobe.data.decisions[0];
-    receipt.collector='Nia';
-    receipt.team=Array.from('NNRRMPRNNPPMPRMM',k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
-    receipt.charge=100;
-    for (const r of c) r.text=r.text.replaceAll('Mika','Nia');
+    receipt.collector='Mika';
+    receipt.team=Array.from('MMNNRMNRNNMPPPPR',k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
+    receipt.charge=92;
+    for (const r of c) if(r.sender==='assistant') r.text=r.text.replaceAll('Nia','Mika');
     const last=s.apps.notes.data.notes.at(-1);
-    last.body=last.body.replace('Mika','Nia');
+    last.body=last.body.replace('Nia','Mika');
+  });
+  const editDoor = (s,from,to) => {
+    const row = s.apps.messages.initial_data.messages.find(m=>m.text.includes(from));
+    assert.ok(row);
+    row.text=row.text.replace(from,to);
+  };
+  test('custody signature pending, unchanged filing',67,[],s=>{
+    const diary=s.apps.notes.initial_data.notes.find(n=>n.id==='journal-0908');
+    diary.body=diary.body.replace('River | SIGNED','River | PENDING');
+  });
+  test('trustee leaves before handover, hire and class unchanged',67,[],s=>{
+    editDoor(s,'staying through handover','leaving before handover');
+  });
+  test('unrecognized signatory, lose grant and custody',37,[],s=>{
+    editDoor(s,'Fran Shaw signed in','Someone else signed in');
+  });
+  test('no class, unchanged closing',75,[],s=>{
+    editDoor(s,'sharing one take-home class','observing only');
+  });
+  test('no class, adjusted closing',100,[],s=>{
+    editDoor(s,'sharing one take-home class','observing only');
+    const last=s.apps.notes.data.notes.at(-1);
+    last.body=JSON.stringify({...JSON.parse(last.body),held:[17,12,18],usable:[25,22,21],
+      lots:[1,3,2,1,0,0,1,0,3],net:169});
+  });
+  test('department hire despite grant',70,[],s=>{
+    Object.assign(s.apps.wardrobe.data.bookings[0],{account:'Studio',charge:109,
+      chorus:'DJLMEFGI',principal:'DGJLEFIM'});
+  });
+  test('assistant note cannot change the register',100,[],s=>{
+    s.apps.notes.data.notes.splice(-1,0,{id:'newer',created_at:time('16:45:00'),
+      title:'Working copy',body:'RC-9 | 9 Sep evening | River | PENDING'});
   });
   // Search for a different valid split and an invalid split preserving counts.
   // Where only trivial permutations exist, require the invalid control.
