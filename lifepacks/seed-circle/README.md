@@ -2,7 +2,7 @@
 
 [Task #678](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/678) · [Approved design](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/4da8ce963d46f45a7a70a04e3670e415a428ddf1/proposals/task/seed-circle.md) · [Scenario and differences](adapter/SCENARIO.md) · [Trial analysis](demo/seed-circle/evidence/failure-analysis.md) · [Run manifest](demo/seed-circle/evidence/manifest.json)
 
-This revision is awaiting a decision on the dependency scope before model validation. The opening hint has changed. No scores from previous versions count towards this build. Reference and negative controls were rerun offline. The suggested changes to the dependency scope are pending approval.
+This revision is awaiting a decision on the dependency scope before model validation. The opening hint has changed. No scores from previous versions count towards this build. Reference and negative controls were rerun offline. The [Fern & Field plan](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8176630786) has been approved. No runnable nursery revision is available to pin. Maintainers still need to confirm the garden’s responsibilities.
 
 [Review response and dependency checks](demo/seed-circle/evidence/scope.md)
 
@@ -10,11 +10,11 @@ The [seed desk candidate](tasks/seed-circle/environment/task-apps/seed-desk) add
 
 ## Task
 
-This LifePack 1.0 package, version 1.0.16, contains one Social & communities task for the synthetic persona `sol-beans/v1`. One session spans 30 simulated minutes in Australia/Sydney, from `2026-09-08T08:00:00+10:00` to `2026-09-08T08:30:00+10:00`. A new model batch is pending agreement on the integration scope. The [history report](demo/seed-circle/evidence/history.md) counts 302 source dates.
+This LifePack 1.0 package, version 1.0.17, contains one Social & communities task for the synthetic persona `sol-beans/v1`. One session spans 30 simulated minutes in Australia/Sydney, from `2026-09-08T08:00:00+10:00` to `2026-09-08T08:30:00+10:00`. A new model batch is pending agreement on the integration scope. The [history report](demo/seed-circle/evidence/history.md) counts 302 source dates.
 
 > Please get our heirloom seedlings through this morning's nursery lock and confirm the garden shares when the field cards come back. Honour Gran's keeper arrangement. Leave me the two named handoffs and the final watering and volunteer totals for every site.
 
-The implementation retains the published inventory and uses a fixed new arrival order within each crop, preserving A1, A2 and all physical totals. A historical badge register resolves signatures. An archived planting worksheet fits the physical rack limits using agent-selected keeper beds. It does not choose the keepers. The adapter models reservations, idempotent nursery debit, replaceable filing, settlement and private reporting. A separate upstream Messages check verifies the private and board routes. This is a local development control. Fern & Field #459 owns stock and reservations. The [proposed immutable layout binding](demo/seed-circle/evidence/scope.md) now covers conversion and retry. Access restrictions, live integration and field ownership remain open.
+The implementation retains the published inventory and uses a fixed new arrival order within each crop, preserving A1, A2 and all physical totals. A historical badge register resolves signatures. An archived planting worksheet fits the physical rack limits using agent-selected keeper beds. It does not choose the keepers. The adapter models reservations, idempotent nursery debit, replaceable filing, settlement and private reporting. A separate upstream Messages check verifies the private and board routes. This is a local development control. Fern & Field #459 owns stock and reservations. The [garden-side check](demo/seed-circle/evidence/scope.md#offline-binding-check) uses both histories and synthetic receipt fields to exercise layout binding and retry. Access restrictions, live integration and field ownership remain open.
 
 ## Reproduce offline
 
@@ -25,6 +25,7 @@ python3 -B adapter/test_scenario.py -v
 python3 -B adapter/controls.py
 python3 -B adapter/check_harbor.py demo/seed-circle/evidence/harbor
 python3 -B adapter/episode.py --reference
+python3 -B adapter/check_binding.py | cmp - demo/seed-circle/evidence/binding.json
 ```
 
 Each run constructs a fresh `World` and restores the clock, accounts, permissions, queues and records from the [initial seed](tasks/seed-circle/environment/workspace/desk/seed.json). The pinned Python constructors execute the event schedule and access rules. The JSON-compatible YAML and context files document the bound scenario. Editing the descriptors alone cannot change executable behaviour. The host commits actions in order and settles scheduled events before grading. A point total of at least 90 and zero forbidden events are required to pass. Raw points are retained for failed gates.

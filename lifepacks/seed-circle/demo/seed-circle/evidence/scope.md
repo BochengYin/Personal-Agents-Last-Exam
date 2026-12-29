@@ -6,9 +6,21 @@ The opening hint lists Sol’s notebook, the cover ledger, original slips and Hi
 
 ## What the services can prove
 
-[Fern & Field's proposed order contract](https://github.com/Jerry391/Personal-Agents-Last-Exam/blob/21c89faa4cf19d4366695ce984cdf11fe62ac7ee/proposals/environment/fernfield-plant-nursery.md#L24-L33) and [the author's confirmation](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8169227263) address the [binding question](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8164219152). Conversion persists an opaque `external_ref` in the same commit as the stock debit and the effective reservation revision. The value is immutable. The order receipt, an identical retry and `orders.get` must all return it verbatim. The proposal is under review and has no runnable version to pin.
+[Fern & Field's approved order contract](https://github.com/Jerry391/Personal-Agents-Last-Exam/blob/21c89faa4cf19d4366695ce984cdf11fe62ac7ee/proposals/environment/fernfield-plant-nursery.md#L24-L33) and [the author's confirmation](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8169227263) address the [binding question](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8164219152). The contract requires conversion to persist an opaque `external_ref` in the same commit as the stock debit and the effective reservation revision. The value is immutable. The order receipt, an identical retry and `orders.get` must all return it verbatim. [Approval was registered](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/459#issuecomment-8176630786) on 29 December 2026 for commit `21c89faa4cf19d4366695ce984cdf11fe62ac7ee`. The upstream App has no runnable version to pin. Its first delivery is due on 12 January 2027 at 06:22:19 UTC.
 
-### Proposed check for the 08:09 release
+### Offline binding check
+
+The [development replay](../../../adapter/check_binding.py) uses the two existing witness layouts and the local Python scenario. It does not call Fern & Field. From the package root, run
+
+```sh
+python3 -B adapter/check_binding.py | cmp - demo/seed-circle/evidence/binding.json
+```
+
+In [both histories](binding.json), the pair changes at 08:04. The check binds the submitted keeper order and 126 assignments to a reservation and its effective revision. Sealing alone leaves the local ledger empty. At 08:09 the local scenario loses the acknowledgement after committing. Reading the ledger, retrying the same request and reading again recover one identical debit. Each history also has 18 negative checks covering bad layouts, missing and stale IDs, conflicting retries, corrupted receipts and duplicate stock movement.
+
+The reservation ID, revision numbers and receipt fields are synthetic. The check projects the local debit into an order-shaped fixture with one line per lot. It verifies how the garden would detect inconsistent evidence. On a separate copy the local scenario accepts a second request key, and the checker rejects the resulting two-debit ledger. The shared contract instead requires refusing that request before a second debit. No real permission barrier, durable seal store, nursery transaction or model outcome has been verified here.
+
+### Shared checks for the 08:09 release
 
 The garden would validate and seal the exact 126-site layout against the current reservation and revision before conversion. The garden must be able to recover the immutable layout from its ID. Sealing alone creates no release. The order with that ID and the matching reservation, revision and lots is the release record. A lost reply leaves the outcome unknown until reconciliation.
 
@@ -45,6 +57,6 @@ The [task adapter](../../../adapter/SCENARIO.md) supplies these state transition
 
 ## Validation status
 
-The package uses the declared `session-desk/1` adapter. An additional compatibility check with [PALE-Infra fbc31b3](https://github.com/MatrAIx-ai/PALE-Infra/tree/fbc31b34920c97a030b5855010d3008a529804d0) (`python -m pale_runner lifepack check . --delivery`) reports the same 48 schema and environment issues and one Harbor metadata warning on both this documentation update and its parent. That loader expects native PALE timeline, simulated-user and container settings. Its check does not pass. Reproduce the adapter's own results using the [declared commands](../../../README.md#reproduce-offline).
+The package uses the declared `session-desk/1` adapter. An additional compatibility check with [PALE-Infra fbc31b3](https://github.com/MatrAIx-ai/PALE-Infra/tree/fbc31b34920c97a030b5855010d3008a529804d0) (`python -m pale_runner lifepack check . --delivery`) reports the same 48 schema and environment issues and one Harbor metadata warning on both this development update and its parent. That loader expects native PALE timeline, simulated-user and container settings. Its check does not pass. Reproduce the adapter's own results using the [declared commands](../../../README.md#reproduce-offline).
 
 The proposed boundary is pending maintainer agreement. The unchanged v14 Python scenario has [offline checks](failure-analysis.md), including its original oracle and no-op runs. It has no new model result. [Prior attempts](development/index.json) include the [previous submission](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/fd4de64c50e0b1aecef3bb32c7eec3ed2da099d8/lifepacks/seed-circle). After agreement or integration, freeze the resulting build and rerun all five unhinted trials and the fixed-hint trial before resubmission.
