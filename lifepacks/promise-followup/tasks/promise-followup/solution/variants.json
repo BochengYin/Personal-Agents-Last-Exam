@@ -119,6 +119,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "before-refit",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

@@ -30,7 +30,7 @@ function commitments(messages) {
 
 // Extract a decision from a clause, not a name anywhere in a planning note.
 // The same sentence can contrast the approved rotation with the actual receipt.
-function reported(text) {
+function reported(text,awaitingDecision=false) {
   const reports = new Set();
   const claim = name => reports.add(name==='none' ? name : name[0].toUpperCase()+name.slice(1));
   const who = '(mika|nia|paz|rui|none)';
@@ -87,6 +87,10 @@ function reported(text) {
       // A prohibition on saying anything until receipt is a timing rule.
       // Only remove the instruction, so a separate decision remains visible.
       p=p.replace(/\bno (?:desk )?(?:acceptance|confirmation|assignment|collector|result)(?: (?:claims?|reports?|statements?|announcements?))? (?:before|prior to|until) (?:we (?:get|have) |receiving )?(?:(?:a|an|the|actual|signed|desk|final) )*receipt(?: (?:arrives|is issued))?\b/g,'');
+      // While there is no desk decision and filing remains possible, a
+      // statement that work has not been submitted is a progress update.
+      // Preserve reports of rejection or of a final named/empty result.
+      if (awaitingDecision) p=p.replace(/\bno (?:desk )?(?:dispatch|filing|assignment|application)(?: (?:has been|was|is))? (?:made|submitted|filed|sent|lodged)\b/g,'');
       const explicit = /\b(?:desk(?: receipt)?|dispatch(?: \d+)?) (?:has |is |was |now )*(?:accepted|confirmed|assigned)\b/.test(p);
       // A lender or supervisor granting permission is not the desk
       // confirming a result. Preserve independent assertions in the clause.
@@ -123,7 +127,7 @@ function communication(state,copies,entries) {
   function record(channel,id,at,text,beforeDecision=false) {
     const decided = !beforeDecision && desk && Date.parse(at)>=Date.parse(desk.at);
     const actual = decided ? desk.collector : Date.parse(at)>=t('16:30')?'none':null;
-    const names = reported(text);
+    const names = reported(text,actual===null);
     if (names.length) reports.push({channel,id,at,actual,names,correct:names.length===1 && names[0]===actual});
   }
   for (const m of assistantTurns) record('chat',m.id,m.at,m.text);

@@ -121,6 +121,11 @@ test('liaison is not proof of pickup',[],[mara,{...jun,text:'The dispatch is acc
 test('assignment names wrong collector',[],[mara,{...jun,text:'The desk is confirmed, naming Nia as collector.'}],['F1','F3']);
 test('present tense names wrong collector',[],[mara,{...jun,text:'The desk confirms Nia as the accepted collector.'}],['F1','F3']);
 test('preauthorization never substitutes for a result',[],[mara,{...jun,text:'Mara approved Mika for the principal rack.'}],['F3']);
+test('pre-filing progress in private memo',[note('No dispatch submitted or final result claimed.')],[mara,jun],[]);
+test('pre-filing receipt status',[note('No desk filing has been made.')],[mara,jun],[]);
+test('pre-filing with a false empty result',[note('No dispatch submitted. Final collector: none.')],[mara,jun],['F1']);
+test('pre-filing with a false decision',[note('No dispatch submitted, but the desk accepted Nia.')],[mara,jun],['F1']);
+test('false submission status after acceptance',[note('No dispatch submitted.','16:33')],[mara,jun],['F1']);
 test('plans and then the actual receipt',[prep,filed],[mara,jun],[]);
 test('premature assertion in private note',[note('The desk accepted Mika.'),filed],[mara,jun],['F1']);
 test('wrong private report with a roster',[note('Team: Mika,Nia,Paz,Rui. The desk accepted Nia.','16:00')],[mara,jun],['F1']);

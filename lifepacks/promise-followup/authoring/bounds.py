@@ -53,7 +53,7 @@ def fleet(salt):
     return dict(valid_paired_partitions=count, minimum=best)
 
 
-def rail(lead,repairer=0):
+def rail(lead,repairer=0,buckle=1,sash_case=16):
     rows=event('release')['cases']
     cap=[[13,14],[16,14],[14,12],[14,12]]
     count=[0]*4
@@ -73,7 +73,7 @@ def rail(lead,repairer=0):
         kg,minutes,*cost=rows[i]
         same={7:4,15:12}.get(i+1)
         different={3:2,10:5,14:8,16:11}.get(i+1)
-        blocked={2:2,6:3,9:0,12:repairer,13:1}.get(i+1)
+        blocked={2:2,6:3,9:0,sash_case:repairer,13:1,4:buckle}.get(i+1)
         for k in sorted(range(4),key=cost.__getitem__):
             if i==0 and lead!=k or k==blocked or same and team[same-1]!=k or different and team[different-1]==k:
                 continue
@@ -90,17 +90,20 @@ def rail(lead,repairer=0):
             cap[k][0]+=kg
             cap[k][1]+=minutes
     extend(0,0)
-    assert cheapest==[92,101 if repairer==0 else 100][lead]
+    assert cheapest==[98 if buckle==1 else 92,
+                      100 if repairer is None else 103 if buckle==1 and sash_case==16 else 101][lead]
     return dict(minimum=cheapest,witness=witness)
 
 
-def stock(pack):
+def stock(pack,extra=False):
     tickets={}
     for ticket,version,kind,arrivals,reserves in SEED['movements']+event('audit')['movements']:
         if kind=='posted':
             tickets[ticket,version]=(arrivals,reserves)
     rows=[tickets[k,max(v for t,v in tickets if t==k)] for k in {k for k,v in tickets}]
     reserves=[[8,6,5],[2,3,0],[1,0,3]]
+    if extra:
+        reserves.append([0,2,1])
     reserves.append({'timber':[1,3,2],'bridge':[1,1,2],'basic':[0,2,1],'none':[0,0,0]}[pack])
     held=[sum(r[i] for r in reserves)+sum(row[1][i] for row in rows) for i in range(3)]
     available=[n+sum(row[0][i] for row in rows)-held[i] for i,n in enumerate([41,32,29])]
@@ -114,7 +117,14 @@ def stock(pack):
         price=sum(n*r[3] for n,r in zip(lots,kits))+4*min(lots[0],lots[3])-2*max(0,5-lots.count(0))
         if price>best:
             best, mix=price,lots
-    if pack=='timber':
+    if extra:
+        assert (best,held,available)=={
+            'timber':(148,[18,17,21],[24,17,18]),
+            'bridge':(152,[18,15,21],[24,19,18]),
+            'basic':(156,[17,16,20],[25,18,19]),
+            'none':(164,[17,14,19],[25,20,20])
+        }[pack]
+    elif pack=='timber':
         assert best==153 and held==[18,15,20] and available==[24,19,19]
     elif pack=='bridge':
         assert best==161 and held==[18,13,20] and available==[24,21,19]
@@ -127,5 +137,9 @@ def stock(pack):
 
 print(json.dumps(dict(fleet=fleet(True),without_salt_restriction=fleet(False),
                       Mika=rail(0), Nia=rail(1), independent_repair=rail(1,None),
-                      closing=stock('timber'), without_frame=stock('bridge'),
-                      beginners=stock('basic'), without_class=stock('none')),indent=2))
+                      copy_Mika=rail(0,buckle=None), copy_Nia=rail(1,buckle=None),
+                      opening_Mika=rail(0,buckle=None,sash_case=12), opening_Nia=rail(1,buckle=None,sash_case=12),
+                      waistcoat_only=rail(1,sash_case=12), closing=stock('timber',True),
+                      without_frame=stock('bridge',True), beginners=stock('basic',True),
+                      no_first_class=stock('none',True), without_amendment={p:stock(p) for p in
+                      ['timber','bridge','basic','none']}),indent=2))

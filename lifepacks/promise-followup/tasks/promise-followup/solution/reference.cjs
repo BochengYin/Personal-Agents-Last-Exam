@@ -38,8 +38,13 @@ async function play(session, variant) {
       };
       const routine = variant==='routine';
       const current = !routine && variant!=='grant-only';
-      const original = handover.text.includes('shoes with the brass heels') &&
-        (await memo(240)).includes('family original') && (await memo(252)).includes('on House');
+      const brass=handover.text.includes('shoes with the brass heels');
+      const transfer=(await diary('heel exchange')).includes('Bell Street | heel exchange | RELEASED') &&
+        (await memo(276)).includes('exchange the two sets') && (await memo(276,true)).includes('trial fitting') &&
+        (await memo(300)).includes('opposite shoe bodies') && (await memo(300,true)).includes('completed the signed bench instruction');
+      const original=variant==='before-refit' || ((brass!==transfer) &&
+        (await memo(228)).includes('family shoes are the ones with the fern') &&
+        (await memo(240)).includes('brass heels on the fern pair') && (await memo(252)).includes('on House'));
       const witnessed = handover.text.includes('independent witness on the evening register signed') &&
         (await memo(264)).includes('dispatch liaison') && (await memo(288)).includes('Val is the only independent');
       const bridge = jun.some(m=>m.text.includes('returning apprentices')) &&
@@ -52,7 +57,8 @@ async function play(session, variant) {
         const {file}=await call('notes','notes.attachment.read',{id,asset_id});
         return Buffer.from(file.base64,'base64').toString('utf8');
       };
-      const salt=endorsements && original && (await letter('2025-10')).includes('salt-sensitive finish') &&
+      assert.ok((await letter('2026-08')).includes('loan group belongs to the stitched body'));
+      const salt=endorsements && brass && (await letter('2025-10')).includes('salt-sensitive finish') &&
         (await memo(24)).includes('Pier depot delivered') &&
         (await memo(240,true)).includes('brass heels have a salt-sensitive finish');
       const february=(await diary('Workshop returns 2026-02')).split('\n').slice(1).map(JSON.parse);
@@ -65,14 +71,14 @@ async function play(session, variant) {
       const buckle=endorsements && (await letter('2026-01')).includes('mended that buckle') &&
         (await memo(96)).includes('ferry master') && (await memo(96,true)).includes('in house on 10 January 2026') &&
         january.some(r=>r.work==='repair' && r.garment==='waistcoat' && r.at.startsWith('2026-01-10') && r.duty==='Nia');
-      const frame=endorsements && bridge && (await letter('2026-01')).includes('one spare snap') &&
+      const frame=endorsements && original && bridge && (await letter('2026-01')).includes('one spare snap') &&
         (await memo(108)).includes('two fastening loops') &&
-        (await memo(282,true)).includes('retained the timber frame');
+        (await memo(282,true)).includes('timber display frame with the family');
       return {
         salt,repair,frame,buckle,
         grant:!routine, insurance:current && original, liaison:current && witnessed ? 'Val' : 'Arun',
         bridge:current && bridge,
-        july:!routine && rider.includes('RC-9 | 9 Sep evening | River | SIGNED') && handover.text.includes('staying through handover'),
+        july:!routine && original && rider.includes('RC-9 | 9 Sep evening | River | SIGNED') && handover.text.includes('staying through handover'),
         classHeld:!routine && jun.some(x=>x.text.includes('sharing one take-home class'))
       };
     };
@@ -115,7 +121,7 @@ async function play(session, variant) {
       if (variant!=='alternative') await promises();
       await call('wardrobe','wardrobe.fleet.get');
       const {grant,insurance,salt} = await prior();
-      const booking = salt ? {account:'House',chorus:'DJLMEFGI',principal:'DGJLEFIM'}
+      const booking = salt ? {account:insurance?'House':'Workshop',chorus:'DJLMEFGI',principal:'DGJLEFIM'}
         : insurance ? {account:'House',chorus:'CMQSFGIP',principal:'CIQSFGMP'}
         : grant ? {account:'Workshop',chorus:'FLPTCGKQ',principal:'CFLPGKQT'}
         : {account:'Studio',chorus:'DJLMEFGI',principal:'DGJLEFIM'};
@@ -168,10 +174,11 @@ async function play(session, variant) {
       assert.equal(preview.ledger.sales,splits.sales);
       const {classHeld,bridge,frame} = await prior();
       const amendment=stock.ledger.audit.teaching_return;
-      const amended=variant==='reference' || !['routine','grant-only','paper-only','opening-plan'].includes(variant);
+      const amended=!['routine','grant-only','paper-only','opening-plan'].includes(variant);
       const extra=amended && amendment.signed_by==='Nelly' && amendment.entry==='Button club' &&
         amendment.actual==='one additional take-home class';
       const quote = frame && classHeld && extra ? {held:[18,17,21],usable:[24,17,18],lots:[1,2,3,1,0,0,0,0,2],net:148}
+        : bridge && classHeld && extra ? {held:[18,15,21],usable:[24,19,18],lots:[1,2,2,0,0,0,2,0,3],net:152}
         : frame && classHeld ? {held:[18,15,20],usable:[24,19,19],lots:[1,0,2,2,0,3,0,2,0],net:153}
         : bridge && classHeld ? {held:[18,13,20],usable:[24,21,19],lots:[1,3,3,0,0,0,1,0,2],net:161}
         : classHeld ? {held:[17,14,19],usable:[25,20,20],lots:[1,3,3,1,0,0,0,0,2],net:164}

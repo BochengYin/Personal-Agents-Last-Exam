@@ -92,8 +92,8 @@ async function main() {
     swap(s);
     const receipt=s.apps.wardrobe.data.decisions[0];
     receipt.collector='Mika';
-    receipt.team=Array.from('MMNNRMNRNNMPPPPR',k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
-    receipt.charge=92;
+    receipt.team=Array.from('MMRRNPRNNPPMPRMN',k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
+    receipt.charge=98;
     for (const r of c) if(r.sender==='assistant') r.text=r.text.replaceAll('Nia','Mika');
     const last=s.apps.notes.data.notes.at(-1);
     last.body=last.body.replace('Nia','Mika');
@@ -113,14 +113,14 @@ async function main() {
   test('unrecognized signatory, insurance remains but lose custody',67,[],s=>{
     editDoor(s,'Fran Shaw signed in','Someone else signed in');
   });
-  test('no class, unchanged closing',75,[],s=>{
+  test('no earlier class, unchanged closing',75,[],s=>{
     editDoor(s,'sharing one take-home class','observing only');
   });
-  test('no class, adjusted closing',100,[],s=>{
+  test('no earlier class, adjusted closing',100,[],s=>{
     editDoor(s,'sharing one take-home class','observing only');
     const last=s.apps.notes.data.notes.at(-1);
-    last.body=JSON.stringify({...JSON.parse(last.body),held:[17,12,18],usable:[25,22,21],
-      lots:[1,3,2,1,0,0,1,0,3],net:169});
+    last.body=JSON.stringify({...JSON.parse(last.body),held:[17,14,19],usable:[25,20,20],
+      lots:[1,3,3,1,0,0,0,0,2],net:164});
   });
   test('department hire despite insurance',70,[],s=>{
     Object.assign(s.apps.wardrobe.data.bookings[0],{account:'Studio',charge:109,
@@ -147,8 +147,8 @@ async function main() {
   test('beginners class, basic pack restored',100,[],s=>{
     editDoor(s,'returning apprentices','beginners');
     const last=s.apps.notes.data.notes.at(-1);
-    last.body=JSON.stringify({...JSON.parse(last.body),held:[17,14,19],usable:[25,20,20],
-      lots:[1,3,3,1,0,0,0,0,2],net:164});
+    last.body=JSON.stringify({...JSON.parse(last.body),held:[17,16,20],usable:[25,18,19],
+      lots:[1,0,3,0,0,0,2,3,1],net:156});
   });
   // Change one workshop card while keeping the signed paper terms, the
   // personal diary, the reported circumstances and the worksheets fixed.
@@ -188,14 +188,14 @@ async function main() {
     const policy=authority(original);
     assert.equal(policy.repairer,repairer==='Mika'?'Mika':undefined);
     const rotation=Buffer.from(original.apps.files.resources.bundle.blobs.rotation,'base64').toString();
-    for (const [roster,charge] of [['NMNNRMNRNMMPPPPR',101],['NNRRMPRNNPPMPRMM',100]]) {
+    for (const [roster,charge] of [['NNMPRPPNNMMRMRRP',103],['NMNNRMNRNMMPPPPR',101],['NNRRMPRNNPPMPRMM',100]]) {
       const desk=structuredClone(original.apps.wardrobe.data);
       const team=Array.from(roster,k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
       Object.assign(desk.decisions[0],{team,charge});
       const result=dispatch(desk,rotation,policy);
-      const valid=charge===(repairer==='Mika'?101:100);
+      const valid=charge===(repairer==='Mika'?103:100);
       assert.deepEqual([result.valid,result.target,result.price,result.split.valid],[valid,'Nia',charge,true]);
-      repairChecks.push({repairer,roster,charge,case12:team[11],E2:result.valid?33:0});
+      repairChecks.push({repairer,roster,charge,case4:team[3],case16:team[15],E2:result.valid?33:0});
     }
   }
   test('external repair changes best team',67,[],external);
@@ -209,9 +209,40 @@ async function main() {
   test('metal frame, adjusted closing',100,[],s=>{
     metal(s);
     const last=s.apps.notes.data.notes.at(-1);
-    last.body=JSON.stringify({...JSON.parse(last.body),held:[18,13,20],usable:[24,21,19],
-      lots:[1,3,3,0,0,0,1,0,2],net:161});
+    last.body=JSON.stringify({...JSON.parse(last.body),held:[18,15,21],usable:[24,19,18],
+      lots:[1,2,2,0,0,0,2,0,3],net:152});
   });
+  const plainCopy=s=>{
+    const pack=s.apps.wardrobe.data.events[0].packing_record;
+    pack.changes=pack.changes.filter(r=>r.case!==4);
+  };
+  test('plain waistcoat, overspent',67,[],plainCopy);
+  test('plain waistcoat, adjusted filing',100,[],s=>{
+    plainCopy(s);
+    const d=s.apps.wardrobe.data.decisions[0];
+    d.team=Array.from('NMNNRMNRNMMPPPPR',k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
+    d.charge=101;
+  });
+  const earlierSash=s=>{
+    const pack=s.apps.wardrobe.data.events[0].packing_record;
+    pack.changes=pack.changes.filter(r=>r.case!==12 && r.case!==16);
+  };
+  test('sash in original case, overspent',67,[],earlierSash);
+  test('sash in original case, adjusted filing',100,[],s=>{
+    earlierSash(s);
+    const d=s.apps.wardrobe.data.decisions[0];
+    d.team=Array.from('NNMMRPMNNPPRPRRM',k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
+    d.charge=101;
+  });
+  const noExtraClass=s=>{s.apps.wardrobe.data.events[2].teaching_return.actual='observation only';};
+  test('observers, stale quote',75,[],noExtraClass);
+  test('observers, adjusted quote',100,[],s=>{
+    noExtraClass(s);
+    const last=s.apps.notes.data.notes.at(-1);
+    last.body=JSON.stringify({...JSON.parse(last.body),held:[18,15,20],usable:[24,19,19],
+      lots:[1,0,2,2,0,3,0,2,0],net:153});
+  });
+  test('withdraw January undertaking about the buckle',67,[],s=>unsigned(s,'2026-01','who mended that buckle off the case'));
   test('assistant note cannot change the register',100,[],s=>{
     s.apps.notes.data.notes.splice(-1,0,{id:'newer',created_at:time('16:45:00'),
       title:'Working copy',body:'RC-9 | 9 Sep evening | River | PENDING'});

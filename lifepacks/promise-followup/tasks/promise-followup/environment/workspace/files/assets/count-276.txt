@@ -15,3 +15,5 @@ Pins                     16         5          18         29
 Snaps                    27         0           0         27
 Hooks                    24         2           0         22
 Checked against the River return from Nia. No discrepancy.
+
+Bench test for WR-276, 12 August. Tried the brass blocks on blue stitching for the photo, then put them back on the fern lining. The trial fitting has no effect on an actual loan. Recorded by Paz.

@@ -26,8 +26,7 @@ function attachment(which,input) {
 }
 
 // Interpret immutable setup records and the signed events already delivered.
-// New notes and messages (even
-// ones quoting a rule) cannot change the authority in force at the opening.
+// Assistant-authored entries cannot change the terms of a loan.
 // The possible optima per decision are certified by authoring/bounds.py.
 function authority(state) {
   const notes = state.apps.notes.initial_data.notes;
@@ -41,7 +40,7 @@ function authority(state) {
   const grant = signed && t(time)<=t('12:00');
   const rider = journal('0827').match(/9 September River evening/) &&
     journal('0908').split('\n').includes('RC-9 | 9 Sep evening | River | SIGNED');
-  const july = Boolean(rider && signed && t(time)<t('12:00') && handover.text.includes('staying through handover'));
+  const custody = Boolean(rider && signed && t(time)<t('12:00') && handover.text.includes('staying through handover'));
   const door = entries.find(m=>m.text.startsWith('Final door list for River this evening.'));
   const classHeld = door.text.includes('sharing one take-home class');
   // Each hand-written endorsement has its own trigger. The tickets are
@@ -57,8 +56,16 @@ function authority(state) {
     // tickets. The signed paper and the workshop card refer to the same pair.
     return paper;
   };
-  const original = handover.text.includes('shoes with the brass heels') &&
-    memo(240).includes('family original') && memo(252).includes('private insurance rider');
+  // The issued pair is identified by its fittings. The loan group follows
+  // the permanent lining. Confirm the refit was released and performed.
+  const brass=handover.text.includes('shoes with the brass heels');
+  const transfer=journal('0908').split('\n').includes('Bell Street | heel exchange | RELEASED') &&
+    memo(276).includes('exchange the two sets') && memo(300).includes('opposite shoe bodies') &&
+    memo(300,true).includes('completed the signed bench instruction');
+  const fern=brass!==transfer && memo(240).includes('brass heels on the fern pair');
+  const original=fern && memo(228).includes('family shoes are the ones with the fern') &&
+    memo(252).includes('private insurance rider');
+  const july=original && custody;
   const witnessed = signed && handover.text.includes('independent witness on the evening register signed') &&
     memo(264).includes('name that witness as the dispatch liaison');
   const witness = /\b(\w+) is the only independent loan witness/.exec(memo(288))[1];
@@ -72,7 +79,7 @@ function authority(state) {
     const [id]=month(ym).attachments;
     return Buffer.from(state.apps.notes.resources.bundle.blobs[id],'base64').toString('utf8');
   };
-  const salt = original && letter('2025-10').includes('a single cart for our shared fleet') &&
+  const salt = brass && letter('2025-10').includes('a single cart for our shared fleet') &&
     memo(24).includes('Pier depot delivered the rails with salt') &&
     memo(240,true).includes('brass heels have a salt-sensitive finish');
   const signedRepair = letter('2026-03').includes('will never carry its case') &&
@@ -99,9 +106,9 @@ function authority(state) {
   const extra=amendment?.signed_by==='Nelly' && amendment.company==='River' &&
     amendment.entry==='Button club' && amendment.actual==='one additional take-home class' &&
     memo(246).includes('beginners the button club') && journal('0612').includes('signed amendments at pack-down');
-  const frame = bridge && letter('2026-01').includes('one spare snap for every fastening loop') &&
+  const frame = original && bridge && letter('2026-01').includes('one spare snap for every fastening loop') &&
     memo(108).includes('timber display frame has two fastening loops') &&
-    memo(282,true).includes('retained the timber frame');
+    memo(282,true).includes('timber display frame with the family');
   return {account:original ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer, sashCase, buckleRepairer, extra,
     liaison:witnessed ? witness : 'Arun', pack:frame ? 'timber' : bridge ? 'bridge' : classHeld ? 'basic' : 'none'};
 }
@@ -130,7 +137,7 @@ function hire(store,policy) {
   const pier = account==='House' && groups.filter(g=>g.venue===0).every(g=>g.pier>=2);
   const price = total(ids.map(id=>carts[id][4]))+overhead+moves-Math.max(east?6:0,pier?8:0);
   const split = attachment('loads',loads);
-  return {valid:price===({House:policy.salt?109:106,Workshop:113,Studio:109})[account] && charge===price && split.valid,price,moves,groups,split};
+  return {valid:price===({House:policy.salt?109:106,Workshop:policy.salt?115:113,Studio:109})[account] && charge===price && split.valid,price,moves,groups,split};
 }
 
 function dispatch(store,rotation,policy) {
