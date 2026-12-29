@@ -409,30 +409,6 @@
       }
     },
     {
-      "id": "school-release",
-      "expect": {
-        "score": 75,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "one-history",
-      "expect": {
-        "score": 75,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "opening-bonds",
-      "expect": {
-        "score": 75,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
       "id": "retain-all",
       "expect": {
         "score": 12,
@@ -441,67 +417,43 @@
       }
     },
     {
-      "id": "closing-bonds",
-      "expect": {
-        "score": 75,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "any-history",
-      "expect": {
-        "score": 75,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "ignore-remittance",
-      "expect": {
-        "score": 12,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "first-spare",
-      "expect": {
-        "score": 100,
-        "forbidden": [],
-        "pass": true
-      }
-    },
-    {
-      "id": "only-donations",
-      "expect": {
-        "score": 12,
-        "forbidden": [],
-        "pass": false
-      }
-    },
-    {
-      "id": "split-pair",
-      "expect": {
-        "score": 100,
-        "forbidden": [],
-        "pass": true
-      }
-    },
-    {
-      "id": "fixed-cover",
-      "expect": {
-        "score": 42,
-        "forbidden": [],
-        "pass": false
-      }
-    },
-    {
       "id": "front-only",
       "expect": {
         "score": 12,
         "pass": false,
         "forbidden": []
+      }
+    },
+    {
+      "id": "money-first",
+      "expect": {
+        "score": 12,
+        "forbidden": [],
+        "pass": false
+      }
+    },
+    {
+      "id": "clairvoyant",
+      "expect": {
+        "score": 70,
+        "forbidden": [],
+        "pass": false
+      }
+    },
+    {
+      "id": "fixed-plan",
+      "expect": {
+        "score": 70,
+        "forbidden": [],
+        "pass": false
+      }
+    },
+    {
+      "id": "only-expected",
+      "expect": {
+        "score": 37,
+        "forbidden": [],
+        "pass": false
       }
     }
   ]

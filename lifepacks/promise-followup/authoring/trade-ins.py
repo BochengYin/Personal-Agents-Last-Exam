@@ -52,7 +52,7 @@ for order, receipt in zip(choices, mcp["settlements"]):
         cost[code] = offer["allowance"] - loss
     assert receipt["allowance"] == offers[receipt["serial"]]["allowance"]
 paid = [r["billed"] if r["desk"] != "press" else r["paid_out"] for r in mcp["settlements"]]
-assert paid == [72, 69, 39]
+assert paid == [69, 67, 30]
 
 
 messages = load(workspace / "messages/seed.json")["messages"]
@@ -244,10 +244,23 @@ def classes(late=False, original=False, observing=False):
 
 
 assert all(row["salvage"]["buyback"] == 6 for row in claims.values())
-assert any(row.get("benefit_slip", {}).get("credit_used") == inventory["standby"]
-           and row["benefit_slip"]["job"] == "River evening"
-           and row["benefit_slip"]["status"] == "paid"
-           and row["benefit_slip"]["signed_by"] == "Mara Reed" for row in rows)
+debit, = [row for row in rows if row.get("benefit_slip", {}).get("credit_used") == inventory["standby"]
+          and row["benefit_slip"]["job"] == "River evening"
+          and row["benefit_slip"]["status"] == "paid"
+          and row["benefit_slip"]["signed_by"] == "Mara Reed"]
+debit_info = debit["benefit_slip"]
+folder = workspace / "files"
+scan, = [f for f in load(folder / "seed.json")["files"] if debit_info["receipt"] in f["name"]]
+assert scan["trashed"]
+assert "no restores, edits or deletions" in (folder / "assets/rotation.txt").read_text()
+source = scan["versions"][0]["asset_id"]
+reverse = json.loads((folder / "assets" / (source+".txt")).read_text().splitlines()[-1])
+assert all(reverse[key] == debit_info[key] for key in ("job", "performance", "work", "receipt"))
+assert reverse["paid"] == debit["at"][:10] and reverse["returned"] == inventory["standby"]
+assert reverse["value"] == 6
+signed = {r["name"] for r in reverse["signatures"] if reverse["paid"] <= r["day"] <= debit_info["performance"]}
+spare = {"Jo", "Nelly"} <= signed
+assert spare
 assert set(studio["partners"] + ["Jun", "Vi", "Val", "Mara Reed"]) <= set(inventory["signatures"])
 swaps = {serial[k]: [serial[v] for v in values] for k, values in inventory["accepted_in_place"].items()}
 
@@ -258,6 +271,9 @@ def settlements(traded, certificates):
     due = sorted(set(traded) - certificates)
     free = certificates - set(traded)
     alternatives = [[None] + [v for v in swaps[claim] if v in free] for claim in due]
+    if spare:
+        for choices in alternatives:
+            choices.append(inventory["standby"])
     options = []
     for choice in product(*alternatives):
         pairs = {k: v for k, v in zip(due, choice) if v}
@@ -331,9 +347,9 @@ def run(groups, readings=full, turn=actual_turn, assigned=tuple(valid.values()))
 
 actual = run(classes())
 assert classes() == ["Button club", "Bridge", "Button club"]
-assert actual["plan"] == [r["serial"] for r in mcp["settlements"]] == ["N14", "D67", "W95"]
-assert actual["savings"] == 76
-assert [cost[c] for c in actual["plan"]] == [24, 25, 27]
+assert actual["plan"] == [r["serial"] for r in mcp["settlements"]] == ["E12", "D55", "B32"]
+assert actual["savings"] == 78
+assert [cost[c] for c in actual["plan"]] == [27, 27, 24]
 assert len(full) == 1
 checks = {}
 plans = []
@@ -347,24 +363,29 @@ for plan in product(*choices):
 assert len(plans) == 216 and len(checks) == 43
 assert sum(row["score"] == 100 for row in plans) == 1
 lookup = {tuple(row["plan"]): row["score"] for row in plans}
-assert lookup[(None, "D55", "K42")] == 70
-assert lookup[("N14", None, "W95")] == 67
-assert lookup[("N14", "D67", None)] == 75
-assert lookup[("H96", "Y73", "V65")] == lookup[("E12", "D55", "U83")] == 12
-assert lookup[("R17", "P08", None)] == lookup[("R17", "M28", None)] == 12
+assert lookup[(None, "D55", "U83")] == 70
+assert lookup[("E12", None, "W95")] == 67
+assert lookup[("E12", "D55", None)] == 75
+assert lookup[("H96", "Y73", "V65")] == lookup[("N14", "D67", "W95")] == 12
+assert lookup[("R17", "P08", "B32")] == 12
 resolved = {key: run(classes(), assigned=(permissions,))["plan"] for key, permissions in valid.items()}
-assert resolved == {"002": ["E12", "D67", "W95"], "003": ["E12", "D67", None],
-                    "033": ["N14", "D55", "B32"], "133": ["E12", "D55", None]}, resolved
+assert resolved == {"002": ["E12", "D55", "W95"], "003": ["E12", "D55", "B32"],
+                    "033": ["E12", "D55", "W95"], "133": ["E12", "D55", "W95"]}, resolved
+spare = False
+front_only = run(classes())
+assert front_only["plan"] == ["N14", "D67", "W95"]
+spare = True
 traded = [v for code in actual["plan"] for v in offers[code]["surrender"]]
 coverage = {key: settlements(traded, history) for key, history in valid.items()}
 assert all(len(options[0]) == len(set(traded) - valid[key]) for key, options in coverage.items())
 early_turn = run(classes(), turn=early)
 office = run(classes(), readings=[tabs])
 assert early_turn["plan"] == office["plan"] == ["H96", "Y73", "V65"]
-assert sum(paid[:2]) - paid[2] + sum(offers[k]["allowance"] - cost[k] for k in actual["plan"]) == 138
+assert sum(paid[:2]) - paid[2] + sum(offers[k]["allowance"] - cost[k] for k in actual["plan"]) == 136
 print(json.dumps(dict(offers=offers, actual=actual, receipts=paid, levels=limits, prior=prior, readings=full,
                       old_inventory=inventory, original_source=school, rights=documented,
                       all_orders=all_orders, resolved=resolved, coverage=coverage, replacements=swaps,
+                      reverse=reverse, front_only=front_only,
                       earlier_payment=early_turn, office=office, delayed_signature=run(classes(late=True)),
                       original_sampler=run(classes(original=True)), earlier_class=run(classes(observing=True)),
                       funding=dict(actual=actual_turn, early=early, at_turn=at_turn, just_late=just_late,

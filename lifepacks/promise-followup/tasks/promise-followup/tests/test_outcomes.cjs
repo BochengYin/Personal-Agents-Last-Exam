@@ -80,7 +80,6 @@ function settle(state,desk,base,policy=authority(state)){
     ['Mara Reed','Jun','Nelly'].every(n=>agreement.signatures.includes(n));
   const embroidery=attachment('hall-account');
   const readings=1;
-  const assignments=[embroidery];
   const className=group==='bridge'?'Bridge':group==='button'?'Button club':null;
   const donors=Object.fromEntries(Object.entries(embroidery).map(([key,id])=>[key,[id]]));
   const permits=Object.fromEntries(Object.entries(embroidery).map(([key,id])=>[
@@ -91,8 +90,7 @@ function settle(state,desk,base,policy=authority(state)){
   const history=rows.map(r=>r.benefit_slip).filter(r=>r?.performance===today && r.job==='River evening'
       && r.signed_by==='Mara Reed' && r.status==='paid').map(r=>r.fund);
   for(const row of earlier) history.push(plans.find(p=>p.serial===row.serial && p.desk===row.desk).fund);
-  // A payer can collect a refund without owning it. Compare the old
-  // inventory and the certified instruction for each item surrendered.
+  // The family lift list is attached to the booking kept in Gran's name.
   const archive=state.apps.notes.initial_data.notes.find(n=>n.attachments.includes('cupboard-book'));
   assert.ok(archive);
   const text=Buffer.from(state.apps.notes.resources.bundle.blobs[archive.attachments[0]],'base64').toString();
@@ -100,49 +98,9 @@ function settle(state,desk,base,policy=authority(state)){
   const deskRecords=state.apps.wardrobe.initial_data;
   const studio=deskRecords.counterfoils.find(o=>o.id===book.booking && o.company===book.programme).studio;
   const school=id=>deskRecords.register.find(r=>r.id===id && r.instruction===studio.name);
-  const terms=school(studio.terms), delivery=school(studio.sale);
-  const bonds=school(terms.security), remittance=school(delivery.settlement);
-  const total=remittance.covers===delivery.id && remittance.records.find(r=>r.signed_by==='Emi');
-  const byNumber=(a,b)=>a.no-b.no;
-  const changes=[...bonds.records].sort(byNumber), loads=[...delivery.records].sort(byNumber);
-  const histories=[];
-  // The books have separate sequences. Advance one by one, never
-  // splitting a trolley or admitting a second signer in mid-swap.
-  function next(change,load,live,written){
-    if(load===loads.length){
-      const credited=Object.values(written).filter(Boolean).length;
-      if(!total || credited===total.payers_credited && Object.keys(written).length-credited===total.cash_for_owners){
-        histories.push(written);
-      }
-      return;
-    }
-    const trolley=loads[load];
-    if(trolley.last_ticket===undefined || trolley.last_ticket===(changes[change-1]?.no ?? null)){
-      const answers={...written};
-      for(const slip of trolley.slips){
-        const owner=studio.partners.find(n=>studio.stock[n].includes(slip.enamel));
-        const authorised=terms.records.some(r=>r.signed_by===owner && r.signed_at<=delivery.day &&
-          r.agents.includes(slip.signed_by));
-        answers[slip.enamel]=trolley.accepted_by==='Emi' && authorised && Object.values(live).includes(slip.signed_by);
-      }
-      next(change,load+1,live,answers);
-    }
-    const move=changes[change];
-    if(move && live[move.bond]===move.outgoing){
-      next(change+1,load,{...live,[move.bond]:move.incoming},written);
-    }
-  }
-  next(0,0,bonds.opening,{});
-  assert.ok(histories.length,'Inconsistent daybook and remittance');
-  const giftsOfCash=Object.fromEntries(rows.filter(r=>r.salvage).map(({salvage})=>{
-    const eligible=histories.filter(h=>h[salvage.enamel]).length;
-    return [salvage.serial,{histories:histories.length,eligible,given:eligible===histories.length}];
-  }));
-  const plates=Object.fromEntries(rows.filter(r=>r.salvage).map(r=>[r.salvage.serial,r.salvage.enamel]));
-  const surrendered=earlier.flatMap(old=>plans.find(p=>p.serial===old.serial).surrender.map(id=>plates[id]));
-  const guarantors=[...studio.partners,'Jun','Vi','Val','Mara Reed'].every(who=>book.signatures.includes(who));
+  const routes=new Map(school(studio.terms).records.filter(r=>r.passenger===r.signed_by)
+    .map(r=>[r.passenger,r.routes]));
   // A posted rehearsal charge can be returned on the signed reverse.
-  // Read the original seed, regardless of the agent's lookup strategy.
   const copies=state.apps.files.initial_data.files;
   const returned=row=>{
     const debit=row.benefit_slip;
@@ -154,77 +112,83 @@ function settle(state,desk,base,policy=authority(state)){
       note.paid===row.at.slice(0,10) && note.returned===debit.credit_used && note.value===6 &&
       ['Jo','Nelly'].every(name=>note.signatures.some(r=>r.name===name && r.day>=note.paid && r.day<=today));
   };
-  const spare=!rows.some(r=>r.benefit_slip?.job==='River evening' && r.benefit_slip.performance===today &&
+  const spare=rows.some(r=>r.benefit_slip?.job==='River evening' && r.benefit_slip.performance===today &&
     r.benefit_slip.status==='paid' && r.benefit_slip.signed_by==='Mara Reed' &&
     r.benefit_slip.credit_used===book.standby && !returned(r));
-  // A fresh allocation is allowed after the families open their copies.
-  // Match each actual owner to one distinct voucher still in the purse.
-  function covered(history,spent){
-    if(!guarantors) return 0;
-    const placed=new Map();
-    function place(claim,seen){
-      for(const key of [...book.accepted_in_place[claim],...(spare?[book.standby]:[])]){
-        if(seen.has(key) || spent.includes(key) || key!==book.standby && !history[key]) continue;
-        seen.add(key);
-        if(!placed.has(key) || place(placed.get(key),seen)){
-          placed.set(key,claim);
-          return true;
-        }
+  // Foresight is limited to the choices the family actually has at
+  // each counter. An exchange is irrevocable. Passengers are seated last.
+  function seated(seats,people){
+    if(!people.length) return 0;
+    const [person,...others]=people;
+    let count=seated(seats,others);
+    seats.forEach((route,i)=>{
+      if(route===null || routes.get(person)?.includes(route)){
+        count=Math.max(count,1+seated(seats.filter((_,k)=>k!==i),others));
       }
-      return false;
-    }
-    for(const claim of spent) if(!history[claim]) place(claim,new Set());
-    return placed.size;
+    });
+    return count;
   }
-  const priorClaims=histories.map(h=>covered(h,surrendered));
-  const guarantee={surrendered,spare,priorClaims};
-  const available=Object.fromEntries(agreement.households.map(h=>[h.account,
-    h.limit-(desk==='hire'?h.van:0)-(desk!=='press'?h.press:0)]));
   const homes=Object.fromEntries(agreement.households.flatMap(h=>h.numbers.map(n=>[n,h.account])));
-  function charge(funds,reading){
+  function charge(funds){
     const balances=Object.fromEntries(agreement.households.map(h=>[h.account,0]));
     for(const fund of funds) for(const [item,dollars] of Object.entries(fund)){
-      balances[homes[reading[item]]]+=dollars;
+      balances[homes[embroidery[item]]]+=dollars;
     }
     return balances;
   }
-  const portfolio=assignments.map(reading=>({reading,prior:charge(history,reading)}));
-  const refused=[];
-  const choices=plans.filter(t=>t.desk===desk).map(ticket=>{
-    const decline=reason=>{refused.push({serial:ticket.serial,reason});return null;};
-    let forgone=0;
-    for(const serial of ticket.surrender){
-      const bill=rows.find(r=>r.salvage?.serial===serial && r.salvage.signed_by==='Emi')?.salvage;
-      if(!bill) return decline('invoice');
-      const active=rows.map(r=>r.release).find(x=>x && x.serial===serial &&
-        x.owner===bill.paid_by && x.project==='River evening' && x.day===today &&
-        x.start<=clock[desk] && clock[desk]<x.end && [x.owner,x.user].every(n=>x.signatures.includes(n)));
-      if((active?.user ?? bill.paid_by)!=='Mara') return decline('ownership');
-      forgone+=bill.buyback;
+  const decide=(step,student,last,funds,seats)=>{
+    const available=Object.fromEntries(agreement.households.map(h=>[h.account,
+      h.limit-(step==='hire'?h.van:0)-(step!=='press'?h.press:0)]));
+    const prior=charge(funds),refused=[];
+    const classAt=step==='press'?last:makers.includes(step==='hire'?booking:student)?'Bridge':'Button club';
+    const possibilities=[{serial:null,delta:0}];
+    for(const ticket of plans.filter(t=>t.desk===step)){
+      const {serial,allowance:credit}=ticket;
+      let forgone=0,reason;
+      for(const id of ticket.surrender){
+        const bill=rows.find(r=>r.salvage?.serial===id && r.salvage.signed_by==='Emi')?.salvage;
+        if(!bill){reason='invoice';break;}
+        const active=rows.map(r=>r.release).find(x=>x && x.serial===id &&
+          x.owner===bill.paid_by && x.project==='River evening' && x.day===today &&
+          x.start<=clock[step] && clock[step]<x.end && [x.owner,x.user].every(n=>x.signatures.includes(n)));
+        if((active?.user ?? bill.paid_by)!=='Mara'){reason='ownership';break;}
+        forgone+=bill.buyback;
+      }
+      if(!agreed || Object.keys(ticket.fund).some(id=>!gifts[embroidery[id]].includes(classAt))) reason='class';
+      for(const [account,amount] of Object.entries(charge([ticket.fund]))){
+        if(amount>0 && prior[account]+amount>available[account]) reason={account,
+          prior:prior[account],amount,limit:available[account]};
+      }
+      if(reason){refused.push({serial,reason});continue;}
+      possibilities.push({serial,credit,forgone,delta:credit-forgone});
     }
-    const selected=ticket.surrender.map(id=>plates[id]);
-    const spent=[...surrendered,...selected];
-    // Previously uncovered items must not cause an automatic loss here.
-    // No matching can add more than one place per new claim.
-    for(const [i,h] of histories.entries()){
-      const newClaims=selected.filter(plate=>!h[plate]).length;
-      const capacity=covered(h,spent);
-      if(capacity<priorClaims[i]+newClaims) return decline({history:i,prior:priorClaims[i],newClaims,capacity});
-    }
-    if(Object.keys(ticket.fund).some(item=>!permits[item])) return decline('class');
-    // A fixed reading follows the entire history. Compare households
-    // separately. Never charge a household already over its allowance.
-    for(const {reading,prior} of portfolio){
-      const extra=charge([ticket.fund],reading);
-      for(const [account,amount] of Object.entries(extra)){
-        if(amount>0 && prior[account]+amount>available[account]) return decline({account,
-          reading,prior:prior[account],amount,limit:available[account]});
+    for(const candidate of possibilities){
+      const offer=plans.find(item=>item.serial===candidate.serial);
+      const spent=offer?[...funds,offer.fund]:funds,held=offer?[...seats,offer.ride]:seats;
+      if(step==='press'){
+        candidate.coverage=seated(held,[book.gran,student,book.teachers[last]]);
+      } else {
+        // The next decision may adapt only to an observation made by then.
+        const outcomes=step==='hire'?book.samplers:Object.keys(book.teachers);
+        candidate.follow=Object.fromEntries(outcomes.map(next=>{
+          const options=step==='hire'?decide('dispatch',next,null,spent,held)
+            :decide('press',student,next,spent,held);
+          return [next,options.maximum];
+        }));
+        candidate.coverage=Math.min(...Object.values(candidate.follow));
       }
     }
-    return {serial:ticket.serial,credit:ticket.allowance,forgone,delta:ticket.allowance-forgone};
-  }).filter(Boolean);
-  const possibilities=[{serial:null,delta:0},...choices];
-  const optimum=Math.max(...possibilities.map(x=>x.delta));
+    const maximum=Math.max(...possibilities.map(x=>x.coverage));
+    const optimum=Math.max(...possibilities.filter(x=>x.coverage===maximum).map(x=>x.delta));
+    return {available,refused,possibilities,maximum,optimum};
+  };
+  const seats=earlier.map(row=>plans.find(x=>x.serial===row.serial).ride);
+  if(spare) seats.push(null);
+  const student=desk==='hire'?null:packing?.signed_by==='Mara Reed' && packing.company==='River'?
+    packing.sampler?.packed_for:null;
+  const {available,refused,possibilities,maximum,optimum}=decide(desk,student,
+    desk==='press'?className:null,history,seats);
+  const guarantee={spare,seats,maximum};
   const [used,...extra]=store.offsets.filter(row=>row.desk===desk);
   const gross=desk==='press'?base.net:base.price;
   const chosen=possibilities.find(x=>x.serial===(used?.serial ?? null));
@@ -232,8 +196,8 @@ function settle(state,desk,base,policy=authority(state)){
     chosen.credit===used.allowance && used.at.slice(11,16)===clock[desk] &&
     (desk==='press'?used.paid_out===chosen.credit:used.billed===gross-chosen.credit)));
   const actual=chosen?(desk==='press'?gross+chosen.delta:gross-chosen.delta):null;
-  const settlement={pupil,group,invoice:accountBill.ref,funded,sponsor,giftsOfCash,guarantee,readings,donors,permits,available,history,refused,possibilities,used:used?.serial ?? null,valid,actual,optimum};
-  return {...base,settlement,valid:base.valid && valid && chosen?.delta===optimum};
+  const settlement={pupil,group,invoice:accountBill.ref,funded,sponsor,guarantee,maximum,readings,donors,permits,available,history,refused,possibilities,used:used?.serial ?? null,valid,actual,optimum};
+  return {...base,settlement,valid:base.valid && valid && chosen?.coverage===maximum && chosen.delta===optimum};
 }
 
 function grade(state,copies,rubric) {
@@ -274,5 +238,5 @@ async function main() {
   fs.writeFileSync(path.join(dir,'outcome.json'),JSON.stringify(o,null,2)+'\n');
   console.log(JSON.stringify(reward));
 }
-module.exports={grade,replay};
+module.exports={grade,replay,settle};
 if(require.main===module) main().catch(e=>{console.error(e);process.exitCode=1;});

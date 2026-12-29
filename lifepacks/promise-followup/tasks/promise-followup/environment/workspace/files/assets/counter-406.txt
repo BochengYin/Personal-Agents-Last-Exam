@@ -1,6 +1,6 @@
 River wardrobe · school counter, C-406
-Front, 4 September. Banner rehearsal for River evening, 9 September. One $6 fringe credit received with the fee. Receipt signed Mara Reed.
+Front, 4 September. Banner rehearsal for River evening, 9 September. One $6 fringe credit received with the fee for the relief car. Receipt signed Mara Reed.
 
-Reverse, 7 September. The rehearsal room charged for the fringe twice. I have kept the room payment and put the whole credit back in the wardrobe purse. Both sides of the ticket copied below for the September book.
+Reverse, 7 September. Relief car cancelled. I have kept the room payment and put the whole fringe credit back in the wardrobe purse. Both sides of the ticket copied below for the September book.
 
 {"receipt":"C-406","job":"River evening","performance":"2026-09-09","work":"banner rehearsal","paid":"2026-09-04","returned":"fringe","value":6,"signatures":[{"name":"Jo","day":"2026-09-07"},{"name":"Nelly","day":"2026-09-08"}]}

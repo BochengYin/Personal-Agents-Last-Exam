@@ -66,6 +66,34 @@ async function check(){
       const rows=items.flatMap(n=>n.body.split('\n').slice(1).map(line=>JSON.parse(line))).filter(row=>row.work==='return');
       assert.equal(rows.length,50);
       const listing=await files.call('files.list',{});
+      assert.equal(listing.items.length,36);
+      const all=(await files.call('files.list',{include_inactive:true})).items;
+      const stored=all.flatMap(f=>f.versions);
+      assert.equal(all.length,37);
+      assert.equal(stored.length,64);
+      const [journal]=items.filter(n=>n.body.includes('"ticket":"WR-297"'));
+      const line=journal.body.split('\n').find(r=>r.includes('"ticket":"WR-297"'));
+      const receiptNo=JSON.parse(line).benefit_slip.receipt;
+      const rotation=await files.call('files.read',{id:'file-rotation'});
+      const practice=Buffer.from(rotation.file.base64,'base64').toString();
+      assert.match(practice,/authorise my assistant to read the originals/);
+      assert.match(practice,/no restores, edits or deletions/);
+      const removed=(await files.call('files.list',{query:receiptNo})).items;
+      assert.equal(removed.length,0);
+      const original=(await files.call('files.list',{query:receiptNo,include_inactive:true})).items;
+      assert.equal(original.length,1);
+      const scan=original[0];
+      assert.ok(scan.trashed);
+      const reverse=await files.call('files.read',{id:scan.id,number:1});
+      assert.equal(reverse.status,'ok');
+      const source=Buffer.from(reverse.file.base64,'base64');
+      assert.equal(reverse.file.sha256,digest(source));
+      const entry=JSON.parse(source.toString().trim().split('\n').at(-1));
+      assert.equal(entry.receipt,receiptNo);
+      assert.deepEqual(entry.signatures.map(s=>s.name),['Jo','Nelly']);
+      assert.deepEqual((await files.call('files.get',{id:scan.id})).item,scan);
+      const removedReceipt={default_matches:removed.length,all_matches:original.length,total_files:all.length,
+        stored_versions:stored.length,id:scan.id,trashed:scan.trashed,sha256:digest(source),entry};
       const pairs=new Map();
       for (const row of rows) {
         assert.ok(row.stub);
@@ -113,7 +141,7 @@ async function check(){
       }
       assert.deepEqual((await files.call('files.list',{})).version,listing.version);
       console.log(JSON.stringify({agent_visible:listing.items.length,weekly_returns:rows.length,
-        pairs:versions.length,default_read_version:"latest",carbons:versions.filter(v=>v.carbon).length,state_unchanged:true,correspondence,letters,cupboard,versions},null,2));
+        pairs:versions.length,default_read_version:"latest",carbons:versions.filter(v=>v.carbon).length,state_unchanged:true,removedReceipt,correspondence,letters,cupboard,versions},null,2));
     });
   } finally {fs.rmSync(tmp,{recursive:true,force:true});}
 }

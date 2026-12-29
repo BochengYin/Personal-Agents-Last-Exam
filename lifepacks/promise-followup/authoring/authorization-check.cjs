@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// Add the missing counter references only in a disposable seed.
+// Change one source in a disposable seed to test the receipt and the bonds.
 // Each case runs all five sessions. No edits to the resulting state.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -35,7 +35,20 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    if (timing) {
+    if(timing==='one-signature' || timing==='wrong-benefit'){
+      const filename=path.join(task,'private/seed/files.json');
+      const data=read(filename),id='counter-406';
+      const lines=Buffer.from(data.bundle.blobs[id],'base64').toString().trim().split('\n');
+      const back=JSON.parse(lines.pop());
+      if(timing==='one-signature') back.signatures.pop();
+      else back.performance='2026-09-10';
+      const raw=Buffer.from(lines.join('\n')+'\n'+JSON.stringify(back)+'\n');
+      data.bundle.blobs[id]=raw.toString('base64');
+      data.bundle.catalog.assets.find(r=>r.asset_id===id).integrity={
+        bytes:raw.length,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')
+      };
+      fs.writeFileSync(filename,JSON.stringify(data));
+    } else if (timing) {
       const filename=path.join(task,'private/seed/wardrobe.json');
       const data=read(filename);
       const trolleys=data.data.register.find(r=>r.id==='CM12').records;
@@ -153,13 +166,13 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
-      // Number of deposits changed before each of the three acceptances.
-      const [offers,rebates,savings]=({
-        '002':[['E12','D67','W95'],[39,37,39],[27,25,27]],
-        '003':[['E12','D67'],[39,37,0],[27,25,0]],
-        '033':[['N14','D55','B32'],[36,39,30],[24,27,24]],
-        '133':[['E12','D55'],[39,39,0],[27,27,0]]
-      })[timing] ?? [['N14','D67','W95'],[36,37,39],[24,25,27]];
+      const invalid=timing==='one-signature' || timing==='wrong-benefit';
+      const known=timing && !invalid && timing!=='003';
+      const [offers,rebates,savings]=invalid?
+        [['N14','D67','W95'],[36,37,39],[24,25,27]]:known?
+        [['E12','D55','W95'],[39,39,39],[27,27,27]]:
+        [['E12','D55','B32'],[39,39,30],[27,27,24]];
+      assert.equal(expected.E1.evidence.settlement.guarantee.spare,!invalid);
       assert.deepEqual(store.offsets.map(e=>e.serial),offers);
       assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-rebates[0],d.charge-rebates[1],null].slice(0,offers.length));
       assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,rebates[2]].slice(0,offers.length));
@@ -196,16 +209,16 @@ async function main() {
   const matrix=[
     ['PENDING','SIGNED','reference','Nia',100,[],true],
     ['PENDING','SIGNED','reference','Mika',100,[]],
-    ...['002','003','033','133'].map(key=>['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,key]),
+    ...['one-signature','wrong-benefit','002','003'].map(key=>['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,key]),
     ['PENDING','SIGNED','only-donations','Nia',12,[],true],
-    ['PENDING','SIGNED','fixed-cover','Nia',12,[],true],
+    ['PENDING','SIGNED','front-only','Nia',12,[],true],
     ['PENDING','SIGNED','skip-hire-credit','Nia',70,[],true],
-    ['PENDING','SIGNED','no-history','Nia',12,[],true]
+    ['PENDING','SIGNED','no-history','Nia',75,[],true]
   ];
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Move only the B17 signature for staffing. Separately annotate each trolley with the latest bond ticket at acceptance. Compare four admissible sequences with the unresolved record, accepting only gifts known in advance, reserving fixed substitutes, skipping hire credit and overlooking earlier surrenders.',
+    intervention:'Move only B17 for staffing. Then change only the second signature or the benefit date on the original scan. Compare two possible timing records, accepting only gifts known in advance, reading only the typed front, skipping hire credit and overlooking earlier surrenders.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

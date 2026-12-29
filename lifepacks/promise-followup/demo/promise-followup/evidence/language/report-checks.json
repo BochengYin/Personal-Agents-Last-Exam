@@ -1,9 +1,109 @@
 {
+  "progress": 1440,
+  "statuses": 12,
   "activeVoice": 1120,
   "qualified": 2016,
-  "phrases": 265,
+  "phrases": 276,
   "promiseChecks": 10,
   "gates": [
+    {
+      "label": "working note before desk opens",
+      "actual": []
+    },
+    {
+      "label": "same note after accepted receipt",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "expired progress in final update",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "false status followed by correct text",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "time-limited clause does not hide a named decision",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "actual rejection remains a report",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "explicit empty field before status",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "status before a false named entry",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "unqualified negative remains an assertion",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "unrelated time modifier cannot erase rejection",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "explicitly final denial is not progress",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "status can coexist with a true later report",
+      "actual": []
+    },
+    {
+      "label": "future passive fallback for both recipients",
+      "actual": []
+    },
+    {
+      "label": "passive fallback cannot fulfil a promised text",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "direct empty assertion before filing",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "false passive after a real acceptance",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "independent false assertion after the alternative",
+      "actual": [
+        "F1"
+      ]
+    },
     {
       "label": "worksheet comparison keeps the name attached",
       "actual": []
