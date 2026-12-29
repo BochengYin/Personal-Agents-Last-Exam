@@ -175,15 +175,19 @@ test('merchant credits apply once to the chosen outstanding job with or without 
 });
 
 test('junior orders require both authorities and follow confirmed delivery across membership split',()=>{
-  for(const [state,badge,day,prepaid,first='2026-09-26'] of [
+  for(const [state,badge,day,prepaid,first='2026-09-26',signed=false,keeper='744',waybill='W1',archive='posted'] of [
     ['posted','712','2026-08-31','A'],['pending','712','2026-08-31','B'],
     ['posted','715','2026-08-31','B'],['posted','712','2026-09-01','B'],
-    ['posted','712','2026-09-02','B'],['posted','712','2026-08-31','C','2026-10-07']
+    ['posted','712','2026-09-02','B'],['posted','712','2026-08-31','C','2026-10-07'],
+    ['posted','712','2026-08-31','C',undefined,true],
+    ['posted','712','2026-08-31','A',undefined,true,'744','W1','pending'],
+    ['posted','712','2026-08-31','A',undefined,true,'712'],
+    ['posted','712','2026-08-31','A',undefined,true,'744','W2']
   ]) for(const choice of ['A','B','C',null]) {
     const d=structuredClone(seed), clinic='2026-09-04',repair='2026-10-14';
     const scope={guardian:'Noel',beneficiary:'Kit',seat:308,AUD:21,signed_by:['Noel','Branch']};
     const order=ticket=>({ticket,invoice:'S-'+ticket,...structuredClone(scope),action:'expense order',at:'2026-11-21'});
-    const receipts=[order('A'),order('B'),order('C'),{...order('Q'),postings:['A','B','C'],action:'expense correction'}];
+    const receipts=[order('A'),order('B'),order('C'),{...order('Q'),postings:['A','B','C'],cash:{state,badge},action:'expense correction'}];
     const route={clinic_date:clinic,default_date:repair,
       vendors:[{before:repair,after:repair,job:'Bike',account:'Garage',due:24}]};
     d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,
@@ -192,7 +196,9 @@ test('junior orders require both authorities and follow confirmed delivery acros
     d.assignments.push(['2026-11-25','M4','Kit']);
     d.trust={owner:'Kit',guardian:'Noel',branch:'Branch',slip:'M4',seat:308,receipt:'R18',
       amount:21,correction:'Q',joint:[{ticket:'A',closed:first},{ticket:'C',closed:'2026-10-03'}],separate:'B',selection:'B',vendor:'Stores',
-      split:'2026-09-01',handover:day,cashier:'2026-09-04',collector:'712'};
+      split:'2026-09-01',handover:day,cashier:'2026-09-04',collector:'712',
+      transfer:{effective:'2026-09-22',waybills:[{id:'W1',day:'2026-09-19',keeper:'744'},{id:'W2',day:'2026-09-23',keeper:'744'}],
+        original:[{ticket:'A',closed:'2026-10-03'},{ticket:'C',closed:'2026-09-26'}]}};
     const endorse=(ticket,at=6)=>call(d,at,'bonds.endorse',{ticket});
     app.validateSeed(context(),d);
     d.trust.joint[0].closed=d.trust.joint[1].closed;
@@ -211,7 +217,7 @@ test('junior orders require both authorities and follow confirmed delivery acros
     assert.equal(d.endorsement,undefined);
     if(choice) endorse('A',0);
     event(d,5,'inspection',{office:'Equipment insurer',tag:'T-33',at:'09:05',outcome:'accepted',
-      pickup:{ticket:'Q',at:'09:04',member:'211',signed:true},collection:{ticket:'Q',at:'09:04',state,badge}});
+      pickup:{ticket:'Q',at:'09:04',member:'211',signed:true},collection:{ticket:'Q',at:'09:04',state:archive,badge:keeper,waybill,signed,stamped:'2026-09-24'}});
     if(choice) endorse(choice);
     assert.throws(()=>call(d,6,'bonds.claim',{slips:['M4'],service_date:clinic}),/No assigned/);
     assert.equal(d.trust_order,undefined);

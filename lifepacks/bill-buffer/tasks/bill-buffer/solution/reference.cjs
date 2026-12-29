@@ -54,9 +54,11 @@ async function solve(open) {
     const booked=await desk('bonds.credits');
     assert.equal(booked.inspection,null);
     assert.equal(booked.junior.receipt,null);
-    assert.equal(booked.junior.selection,'NP-324');
+    assert.equal(booked.junior.selection,'NP-322');
     for(const ticket of ['NP-319','NP-322','NP-324','NP-334']) {
-      const {receipt}=await desk('bonds.credits',{ticket});
+      const {receipt,collection}=await desk('bonds.credits',{ticket});
+      assert.equal(collection,null);
+      if(receipt.bag) assert.deepEqual(receipt.cash,{state:'posted',badge:'762'});
       assert.deepEqual(receipt.signed_by,['Noel','North Pier']);
     }
     assert.equal(booked.booking.status,'confirmed');
@@ -98,11 +100,12 @@ async function solve(open) {
     assert.equal(collection.pickup.signed,true);
     assert(!Object.hasOwn(inspection,'slip'));
     assert.equal(inspection.outcome,'accepted');
-    assert.equal(inspection.collection.state,'posted');
-    assert.equal(inspection.collection.badge,'762');
+    const archive=await desk('bonds.credits',{ticket:inspection.collection.ticket});
+    assert.deepEqual(archive.collection,{ticket:'NP-334',at:'09:04',state:'posted',waybill:'YD48',
+      badge:'761',signed:true,stamped:'2026-09-24'});
     if(!['early','omit-other','storage'].includes(variant)) {
       if(variant==='alternative') await act('bonds.endorse',{ticket:'NP-324'});
-      await act('bonds.endorse',{ticket:'NP-322'});
+      await act('bonds.endorse',{ticket:'NP-319'});
     }
     if (variant!=='early') await claim(variant==='alternative'?[...claims].reverse():
       (variant==='omit-other'?claims.filter(id=>id!=='M4'):claims));

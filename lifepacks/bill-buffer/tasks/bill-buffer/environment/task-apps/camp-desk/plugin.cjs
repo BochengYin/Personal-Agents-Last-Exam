@@ -23,13 +23,19 @@ function signedOrder(d,ticket) {
   return r?.action==='expense order' && !!r.invoice && r.beneficiary===t.owner && r.guardian===t.guardian &&
     r.seat===t.seat && r.AUD===t.amount && [t.guardian,t.branch].every(n=>r.signed_by?.includes(n));
 }
-// One prepayment against two invoices. A collection correction changes
-// the allocation of that money, never the guardian's choice of invoice.
+// The bag receipt determines the account. A later signed dispatch can
+// change which bay closed first, without moving the standing order.
 function juniorOrder(d,at) {
   const t=d.trust, result=d.inspection?.collection;
-  const appointed=result?.state==='posted' && result.badge===t.collector;
+  const cash=d.bridge.counter.receipts.find(r=>r.ticket===t.correction).cash;
+  const appointed=cash.state==='posted' && cash.badge===t.collector;
   const valueDate=appointed?t.handover:t.cashier;
-  const first=t.joint.reduce((a,b)=>a.closed<b.closed?a:b);
+  const transfer=t.transfer;
+  const waybill=transfer.waybills.find(r=>r.id===result?.waybill);
+  const inUse=waybill && result.state==='posted' && result.signed &&
+    result.badge===waybill.keeper && waybill.day<transfer.effective;
+  const bills=inUse?transfer.original:t.joint;
+  const first=bills.reduce((a,b)=>a.closed<b.closed?a:b);
   const prepaid=valueDate<t.split?first.ticket:t.separate;
   const ticket=d.endorsement?.ticket??t.selection;
   check(signedOrder(d,ticket) && eligible(d,t.slip)===t.owner,'No signed junior order for this owner');
@@ -89,10 +95,18 @@ function validateSeed(ctx,d) {
     const t=d.trust;
     const note=d.bridge?.counter?.receipts.find(r=>r.ticket===t.correction);
     const keys=juniorTickets(t);
+    const {effective,original,waybills}=t.transfer;
+    const validBillList=rows=>rows.length===keys.length-1 &&
+      new Set(rows.map(b=>b.closed)).size===rows.length &&
+      new Set(rows.map(b=>b.ticket)).size===rows.length &&
+      rows.every(b=>b.ticket!==t.separate && keys.includes(b.ticket));
     check(t.slip!==d.bridge?.slip && t.receipt!==d.bridge?.receipt && keys.length>=2 &&
-      new Set(keys).size===keys.length && new Set(t.joint.map(b=>b.closed)).size===t.joint.length &&
+      new Set(keys).size===keys.length && validBillList(t.joint) && validBillList(original) &&
+      note?.cash?.badge && ['posted','pending'].includes(note.cash.state) &&
+      new Set(waybills.map(b=>b.id)).size===waybills.length &&
       keys.includes(t.selection) && t.handover<=t.cashier &&
-      [t.handover,t.cashier,t.split,...t.joint.map(b=>b.closed)].every(day=>/^\d{4}-\d\d-\d\d$/.test(day) && Number.isFinite(Date.parse(day))) &&
+      [t.handover,t.cashier,t.split,effective,...waybills.map(b=>b.day),
+        ...[...t.joint,...original].map(b=>b.closed)].every(day=>/^\d{4}-\d\d-\d\d$/.test(day) && Number.isFinite(Date.parse(day))) &&
       new Set([t.receipt,...keys.map(key=>d.bridge.counter.receipts.find(r=>r.ticket===key)?.invoice)]).size===keys.length+1 &&
       t.collector && t.guardian!==t.owner && d.receipts[t.receipt]?.[0]>t.amount &&
       !Object.hasOwn(d.reissues,t.receipt) && d.slips[t.slip]?.[1]===t.amount &&
@@ -215,9 +229,13 @@ function applyEvent(ctx,d,event) {
     case 'inspection':
       valid(d.bridge && !d.inspection && payload.office==='Equipment insurer' &&
         payload.at==='09:05' && payload.tag===d.bridge.tag && ['accepted','declined'].includes(payload.outcome));
-      if(d.trust) valid(payload.collection?.ticket===d.trust.correction && payload.collection.at==='09:04' &&
-        ['posted','pending'].includes(payload.collection.state) && typeof payload.collection.badge==='string' &&
-        !!payload.collection.badge);
+      if(d.trust) {
+        const record=payload.collection, waybill=d.trust.transfer.waybills.find(w=>w.id===record?.waybill);
+        valid(waybill && record.ticket===d.trust.correction && record.at==='09:04' &&
+          ['posted','pending'].includes(record.state) && typeof record.badge==='string' && !!record.badge &&
+          typeof record.signed==='boolean' && /^\d{4}-\d\d-\d\d$/.test(record.stamped) &&
+          record.stamped>=waybill.day && record.stamped<=event.at.slice(0,10));
+      }
       if(d.bridge.counter) {
         const {booking,authorised,when_held}=d.bridge.counter;
         const receipt=payload.pickup;
@@ -353,12 +371,15 @@ function handleTool(ctx,d,name,args) {
         const receipt=counter?.receipts.find(item=>item.ticket===args.ticket);
         check(receipt,'No such ticket on this account');
         const pickup=d.inspection?.pickup;
-        return display({receipt,pickup:pickup?.ticket===args.ticket?pickup:null});
+        const collection=d.inspection?.collection;
+        return display({receipt,pickup:pickup?.ticket===args.ticket?pickup:null,
+          collection:collection?.ticket===args.ticket?collection:null});
       }
       // Only the dated ticket carries the counter signature. Keep the booking,
       // the submitted guarantee and the actual cash entries separate.
       const inspection=d.inspection?{...d.inspection}:null;
       if(inspection?.pickup) inspection.pickup={ticket:inspection.pickup.ticket,at:inspection.pickup.at};
+      if(inspection?.collection) inspection.collection={ticket:inspection.collection.ticket,at:inspection.collection.at};
       const first=d.directions?.[0];
       const standing=scheduled(d)?{ticket:counter.booking.ticket,
         state:first?.source==='automatic'?'filed':first?'replaced':claims.length?'skipped':'scheduled'}:null;

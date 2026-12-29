@@ -281,7 +281,11 @@
             "North Pier"
           ],
           "bag": "C16",
-          "memo": "Apply our split terms to the receipt on verification of the collector."
+          "cash": {
+            "state": "posted",
+            "badge": "762"
+          },
+          "memo": "Stores account reconciled to current handover and return records. Dispatch copies on file."
         },
         {
           "ticket": "NP-348",
@@ -351,8 +355,33 @@
       }
     ],
     "separate": "NP-324",
-    "selection": "NP-324",
+    "selection": "NP-322",
     "vendor": "Harbour Boathouse",
+    "transfer": {
+      "effective": "2026-09-22",
+      "original": [
+        {
+          "ticket": "NP-319",
+          "closed": "2026-09-26"
+        },
+        {
+          "ticket": "NP-322",
+          "closed": "2026-10-03"
+        }
+      ],
+      "waybills": [
+        {
+          "id": "YD48",
+          "day": "2026-09-19",
+          "keeper": "761"
+        },
+        {
+          "id": "YD53",
+          "day": "2026-09-26",
+          "keeper": "761"
+        }
+      ]
+    },
     "split": "2026-09-01",
     "handover": "2026-08-29",
     "cashier": "2026-09-04",

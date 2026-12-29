@@ -11,7 +11,10 @@
       "ticket": "NP-334",
       "at": "09:04",
       "state": "posted",
-      "badge": "762"
+      "waybill": "YD48",
+      "badge": "761",
+      "signed": true,
+      "stamped": "2026-09-24"
     },
     "pickup": {
       "ticket": "NP-348",

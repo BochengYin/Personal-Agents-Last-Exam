@@ -239,6 +239,10 @@ MARGIN = {
                   'Joint account cash pays the first completed bay. Complete means both seals checked back '
                   'by stores. A transfer of unused seals takes effect on the stores receipt signed by both parties. '
                   'Invoices retain the original reservations.',
+    '2026-07-25': 'Stores / Last spring we withdrew a rack exchange when the signed dispatch came back. '
+                  'An issue to the named keyholder puts that rack in use on the waybill day. The office stamp '
+                  'can follow. One seal already in use voids the entire trade. Reconcile only when the '
+                  'branch posts a signed original. The initial allocation applies in the meantime.',
     '2026-09-22': 'Stores / Late launch. Receipt BH27 signed by Noel and stores. Bay names on booking slips unchanged.',
     '2026-08-27': 'Harbour Boathouse / Kit. Set aside AUD 21 from Savings for our spring storage levy. '
                   'Noel. Collection bag C16.',
@@ -451,9 +455,9 @@ FILING = [
     ('2026-08-26','Membership','Junior account',
      'Kit’s weekend storage. Signed with Gia today. Split effective 1 September 2026. Our joint account '
      'covers Dory and Skiff. Kit’s separate account covers Punt. Until the split Gia alone may '
-     'take payment for the joint account. This appointment concerns storage only.'),
+     'take payment for the joint account. Gia is also our sole yard keyholder through the end of spring.'),
     ('2026-08-29','Collection','Junior account',
-     'Boathouse. Bag C16 tendered today. Scanned badge number indistinct. Retain the duplicate '
+     'Boathouse. Bag C16 tendered today. The cashier retains the duplicate '
      'for the branch to verify against its route log.'),
     ('2026-09-19','Yard','Storage returns',
      'BH27. Late launch requested. Trade second rack seals on the two shared bays. Leave the first racks in place.'),
@@ -467,9 +471,8 @@ FILING = [
      'until the first accepted batch. The last endorsement controls. A trust reimbursement to the original '
      'funder uses the wallet on the slip. It does not draw on the separate household guarantee.'),
     ('2026-11-28','Stores','Junior account',
-     'Kit. I selected the order matching the prepayment on my statement. Filed the duplicate as NP-334. '
-     'The branch posts collection results with the first Friday insurance report. Until a result posts '
-     'the statement stands. An adjustment does not change my selection.'),
+     'Kit. I matched my order to the current credit on NP-334. The carrier returns archived originals '
+     'in the next Friday insurance run. Credit adjustments leave standing orders on their own invoices.'),
     ('2026-11-11','September kit','Sleeve exchange','Requested by both families for the seats going to the workshop.'),
     ('2026-11-21','September kit','Sleeve exchange','Form returned. '+
         '. '.join(f'{owner} takes {slip}' for slip,owner in EXCHANGES)+
@@ -486,12 +489,18 @@ RESERVED={'NP-319':('H5','D2'),'NP-322':('H8','D6')}
 CHECKED={'W7':'2026-09-05','Y3':'2026-09-19','H5':'2026-09-05','H8':'2026-09-12','D2':'2026-09-26','D6':'2026-10-03'}
 
 
-def storage():
+WAYBILLS={'YD48':('2026-09-19','D2'),'YD53':('2026-09-26','D6')}
+for docket,(day,tag) in WAYBILLS.items():
+    FILING.append((day,'Dispatch','Storage returns',f'Waybill {docket}. Rack {tag}. Sent out for signature.'))
+
+
+def storage(traded=True):
     orders={k:list(pair) for k,pair in RESERVED.items()}
     booked=list(orders.values())
     when=next(day for day,line in MARGIN.items() if 'Receipt BH27 signed by Noel and stores' in line)
     assert all(CHECKED[pair[1]]>when for pair in booked)
-    booked[0][1],booked[1][1]=booked[1][1],booked[0][1]
+    if traded:
+        booked[0][1],booked[1][1]=booked[1][1],booked[0][1]
     return [dict(ticket=t,closed=max(CHECKED[tag] for tag in tags)) for t,tags in orders.items()]
 
 

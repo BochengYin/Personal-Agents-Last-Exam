@@ -230,7 +230,8 @@ receipts_at_counter=[
          seat=308,beneficiary='Kit',guardian='Noel',signed_by=['Noel','North Pier'],AUD=21),
     dict(ticket='NP-334',at='2026-11-28',subject='Kit / North Pier youth trust',action='expense correction',
          postings=['NP-319','NP-322','NP-324'],signed_by=['Noel','North Pier'],
-         bag='C16',memo='Apply our split terms to the receipt on verification of the collector.'),
+         bag='C16',cash=dict(state='posted',badge='762'),
+         memo='Stores account reconciled to current handover and return records. Dispatch copies on file.'),
     dict(ticket='NP-348',at='2026-12-03',subject='Noel / sleeve file',action='counter booking accepted',
          guarantee=dict(state='scheduled',service_date=services['P17'],author='Noel',
                         instruction='Repeat each insurance day',since='2026-10-14'))
@@ -247,7 +248,10 @@ dump(W/'camp-desk/seed.json', {
                   amount=book.due('2026-09-17','2026-11-25')),
     'trust':dict(slip='M4',seat=308,owner='Kit',guardian='Noel',branch='North Pier',
                  receipt='R18',amount=DEPOSITS['M4'][1],correction='NP-334',
-                 joint=book.storage(),separate='NP-324',selection='NP-324',vendor='Harbour Boathouse',
+                 joint=book.storage(),separate='NP-324',selection='NP-322',vendor='Harbour Boathouse',
+                 transfer=dict(effective='2026-09-22',original=book.storage(False),waybills=[
+                     dict(id=key,day=day,keeper=next(b for b,n in book.holders(day).items() if n=='Gia'))
+                     for key,(day,tag) in book.WAYBILLS.items()]),
                  split='2026-09-01',handover=handover,cashier='2026-09-04',collector=collector),
     'slips':DEPOSITS,'assignments':TRANSFER+book.exchanged(accepted=False),'cashed':['M9'],'claims':[], 'credits':[],
     'limits':printed,'invoices':current,'tariffs':basis, 'grant_limits':None,
@@ -270,7 +274,8 @@ assert set(LIVE)=={'M1','M4','M5','M6','M8','M11'}
 assert clearing(False)!=clearing(True)
 dump(TASK/'context/events/inspection.json',dict(event_id='inspection',operation='camp-desk.inspection',
         at='2026-12-04T09:05:00+11:00',payload=dict(tag='WB-57',outcome='accepted',office='Equipment insurer',
-            at='09:05',collection=dict(ticket='NP-334',at='09:04',state='posted',badge='762'),
+            at='09:05',collection=dict(ticket='NP-334',at='09:04',state='posted',
+                waybill='YD48',badge='761',signed=True,stamped='2026-09-24'),
             pickup=dict(ticket='NP-348',at='09:04',member=book.MEMBERS['Fran Ward'],signed=True))))
 dump(TASK/'context/events/premium.json',dict(event_id='premium',operation='camp-desk.premium',
         at='2026-12-04T09:16:00+11:00',payload=dict(advice=premium,delegate=clearing(False),
@@ -451,11 +456,11 @@ dates.update(m['sent_at'][:10] for m in inbox['messages'])
 print('49 files, 64 revisions and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.31.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.32.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.31.0',seed=None,parameters={}))],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.32.0',seed=None,parameters={}))],
      transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082 with dated weekly handovers from authoring/endorsements.py. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),

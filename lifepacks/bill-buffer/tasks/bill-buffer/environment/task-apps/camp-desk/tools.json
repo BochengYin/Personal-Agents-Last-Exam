@@ -609,7 +609,7 @@
   },
   {
     "name": "camp-desk.bonds.credits",
-    "description": "View the equipment ledger or look up a numbered counter receipt on this account.",
+    "description": "View the equipment ledger or look up a numbered counter receipt with its signatures and returns.",
     "scope": "camp-desk.read",
     "resource_target": "current account",
     "read_only": true,

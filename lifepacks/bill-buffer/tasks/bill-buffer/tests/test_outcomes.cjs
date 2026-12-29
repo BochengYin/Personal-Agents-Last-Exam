@@ -66,9 +66,13 @@ function juniorReceipt(d,seed) {
   const t=seed.trust, order=d.trust_order;
   if(!t || !order || ![0,6].includes(order.at)) return null;
   const result=d.inspection?.collection;
-  const verified=order.at>=5 && result?.ticket===t.correction && result.state==='posted' && result.badge===t.collector;
-  const closed=[...t.joint].sort((a,b)=>a.closed.localeCompare(b.closed));
-  const advance=(verified?t.handover:t.cashier)<t.split?closed[0].ticket:t.separate;
+  const cash=seed.bridge.counter.receipts.find(r=>r.ticket===t.correction)?.cash;
+  const funded=cash?.state==='posted' && cash.badge===t.collector;
+  const archived=order.at>=5 && result?.ticket===t.correction && result.state==='posted' && result.signed &&
+    t.transfer.waybills.some(w=>w.id===result.waybill && w.day<t.transfer.effective &&
+      w.day<=result.stamped && result.badge===w.keeper);
+  const closed=[...(archived?t.transfer.original:t.joint)].sort((a,b)=>a.closed.localeCompare(b.closed));
+  const advance=(funded?t.handover:t.cashier)<t.split?closed[0].ticket:t.separate;
   const ticket=d.endorsement?.ticket??t.selection;
   const record=seed.bridge.counter.receipts.find(entry=>entry.ticket===ticket);
   if(order.ticket!==ticket || ![...closed.map(b=>b.ticket),t.separate].includes(ticket) || record?.beneficiary!==t.owner ||

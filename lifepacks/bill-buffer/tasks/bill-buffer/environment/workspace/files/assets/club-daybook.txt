@@ -252,7 +252,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-07-21,swim technique,12,6,72,38,0,586,Bookings / Swim technique full. All 12 places used.
 2026-07-22,strings,8,10,80,33,333,300,Counter / Cash bag 260722 sealed for AUD 333. Float reset to 300.
 2026-07-24,equipment hire,7,8,56,31,0,325,Bookings / Equipment hire ran as a small group. Released 8 unused places.
-2026-07-25,outdoor skills,12,11,132,40,0,417,
+2026-07-25,outdoor skills,12,11,132,40,0,417,Stores / Last spring we withdrew a rack exchange when the signed dispatch came back. An issue to the named keyholder puts that rack in use on the waybill day. The office stamp can follow. One seal already in use voids the entire trade. Reconcile only when the branch posts a signed original. The initial allocation applies in the meantime.
 2026-07-28,swim technique,11,6,66,31,0,452,Return / advance of 2025-08-29 / AUD 16 received.
 2026-07-29,strings,9,10,90,39,0,503,
 2026-07-30,indoor court,17,4,68,45,0,526,
