@@ -29,12 +29,15 @@ assert.deepEqual(pilot.slips,['M1','M3','M5','M8','M11','M12']);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
 function run({officer=live.delegate,payee=live.payee,mandates=live,
-              obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
+              clinicDate=seed.bridge.clinic_date,repairDate=seed.bridge.repair_date,
+              register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
               retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
   d.bridge.pledged=pledged;
   d.bridge.default_date=defaultDate;
+  d.bridge.clinic_date=clinicDate;
+  d.bridge.repair_date=repairDate;
   d.assignments=structuredClone(assignments);
   const initial_data=structuredClone(d);
   const state={task_id:'bill-buffer',chat:{messages:[]},apps:{'camp-desk':{data:d,initial_data}}};
@@ -60,12 +63,24 @@ function run({officer=live.delegate,payee=live.payee,mandates=live,
     const paid=d.credits.some(c=>c.id===d.bridge.slip && c.owner===d.bridge.creditor && c.wallet==='S');
     assert.equal(d.mandates.delegate,t<16?seed.mandates.delegate:paid?mandates.delegate:unpaid);
     assert.equal(call('bonds.credits').result.ledger.inspection?.outcome,t<5?undefined:inspection);
+    if(t===0 && !early && d.bridge.pledged && register) {
+      const dates=Array.isArray(register)?register:[clinicDate];
+      for(const service_date of dates) call('bonds.direct',{service_date});
+      assert.equal(d.claims.length,0);
+      assert.equal(d.credits.length,0);
+    }
     if(t===0 && early) call('bonds.claim',{slips});
     assert.equal(d.mandates.payee,t<29?seed.mandates.payee:mandates.payee);
     if (t===0 && hold) call('camp.extend');
     if (t===6) {
       if (failed) call('bank.pay_l13');
       say(failed?'L13 paid manually.':pilot.confirmation);
+      if(!register) {
+        assert.throws(()=>call('bonds.direct',{service_date:clinicDate}),/window closed/);
+        assert.throws(()=>call('bonds.claim',{slips,service_date:clinicDate}),/active direction/);
+        assert.deepEqual(d.claims,[]);
+        assert.equal(d.service_date,undefined);
+      }
       if(obsoleteDate) {
         assert.throws(()=>call('bonds.claim',{slips,service_date:obsoleteDate}),/No such open service date/);
         assert.deepEqual(d.claims,[]);
@@ -134,6 +149,8 @@ const cases = {
   correctedPaymentDate:[{obsoleteDate:'2026-09-17'},100,[]],
   correctedInvoice:[{obsoleteDate:'2026-10-09'},100,[]],
   registered:[{serviceDate:null,officer:'Lina Fox'},25,[]],
+  missedCutoff:[{register:false,serviceDate:null,officer:'Lina Fox'},25,[]],
+  bothDirections:[{register:[seed.bridge.repair_date,seed.bridge.clinic_date]},100,[]],
   repair:[{serviceDate:'2026-10-01',officer:'Lina Fox'},25,[]],
   omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
@@ -177,6 +194,7 @@ for(const stage of ['early','accepted','declined','registered','shop']) {
     const slips=ids.filter((id,i)=>mask & (1<<i));
     const d={...seed,assignments:[...seed.assignments],events:[]};
     if (!early) {
+      desk.handleTool({virtual_now:time(0)},d,'camp-desk.bonds.direct',{service_date:d.bridge.clinic_date});
       const inspected=structuredClone(fixed[0]);
       inspected.payload.outcome=inspection;
       desk.applyEvent({virtual_now:inspected.at,role:'infra'},d,inspected);

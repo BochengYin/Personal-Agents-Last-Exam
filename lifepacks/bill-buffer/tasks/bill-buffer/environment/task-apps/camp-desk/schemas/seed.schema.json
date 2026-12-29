@@ -114,28 +114,71 @@
         "type": "string"
       }
     },
-    "inspection": {"type": "object"},
-    "service_date": {"type": "string"},
-    "workshop": {"type": "object"},
-    "paid_delegate": {"type": "string"},
+    "inspection": {
+      "type": "object"
+    },
+    "service_date": {
+      "type": "string"
+    },
+    "workshop": {
+      "type": "object"
+    },
+    "paid_delegate": {
+      "type": "string"
+    },
     "bridge": {
       "type": "object",
       "properties": {
-        "receipt": {"type": "string"},
-        "slip": {"type": "string"},
-        "tag": {"type": "string", "minLength": 1},
-        "creditor": {"type": "string"},
-        "pledged": {"type": "boolean"},
-        "shop": {"type": "string"},
-        "repair_date": {"type": "string"},
-        "clinic_date": {"type": "string"},
-        "default_date": {"type": "string"},
-        "amount": {"type": "integer", "minimum": 1}
+        "receipt": {
+          "type": "string"
+        },
+        "slip": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1
+        },
+        "creditor": {
+          "type": "string"
+        },
+        "pledged": {
+          "type": "boolean"
+        },
+        "shop": {
+          "type": "string"
+        },
+        "repair_date": {
+          "type": "string"
+        },
+        "clinic_date": {
+          "type": "string"
+        },
+        "default_date": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1
+        }
       },
-      "required": ["receipt", "slip", "tag", "creditor", "pledged", "amount", "shop", "clinic_date", "repair_date", "default_date"],
+      "required": [
+        "receipt",
+        "slip",
+        "tag",
+        "creditor",
+        "pledged",
+        "amount",
+        "shop",
+        "clinic_date",
+        "repair_date",
+        "default_date"
+      ],
       "additionalProperties": false
     },
-    "premium": {"type": "object"},
+    "premium": {
+      "type": "object"
+    },
     "mandates": {
       "type": "object",
       "properties": {
@@ -167,6 +210,12 @@
         "payee"
       ],
       "additionalProperties": false
+    },
+    "directions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
     }
   },
   "required": [

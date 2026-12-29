@@ -93,6 +93,8 @@ if (mode==='draft') {
     assert.throws(()=>call(seed.start,'file',{pools:input}),/unavailable/);
     const inspection=load('context/events/inspection.json');
     const premium=load('context/events/premium.json');
+    if(match) desk.handleTool({virtual_now:seed.start,role:'agent'},d,
+      'camp-desk.bonds.direct',{service_date:d.bridge.clinic_date});
     apply(inspection);
     if(match) desk.handleTool({virtual_now:load('context/events/utility.json').at,role:'agent'},d,
       'camp-desk.bonds.claim',{slips:[d.bridge.slip],service_date:d.bridge.clinic_date});

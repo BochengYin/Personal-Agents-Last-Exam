@@ -120,7 +120,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2025-12-09,swim technique,8,6,48,31,0,317,
 2025-12-10,strings,10,10,100,30,0,387,
 2025-12-11,indoor court,11,4,44,37,0,394,
-2025-12-12,equipment hire,11,8,88,32,0,450,Equipment desk / WB-10 blue rail accepted on first round at 09:05. Family deposit transferred at acceptance and repaid the advance when the credit arrived at 09:18.
+2025-12-12,equipment hire,11,8,88,32,0,450,Equipment desk / WB-10 blue rail. Conditional direction lodged at 09:02. Register locked at 09:05 as first round opened. Acceptance activated the direction and transferred the deposit. Election on batch at 09:09. Advance repaid at 09:18.
 2025-12-13,outdoor skills,13,11,143,39,0,554,
 2025-12-17,strings,5,10,50,34,0,570,
 2025-12-23,swim technique,12,6,72,41,301,300,
@@ -135,7 +135,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-01-09,equipment hire,15,8,120,35,0,449,
 2026-01-10,outdoor skills,17,11,187,48,0,588,Clinic / Jules Yu advanced AUD 33 for Robin Vale / outdoor.
 2026-01-13,swim technique,8,6,48,28,308,300,
-2026-01-16,equipment hire,8,8,64,38,0,326,Equipment desk / WB-22 rejected at first round. Bond remains with the previous holder. Repairs to the hinge booked for next week.
+2026-01-16,equipment hire,8,8,64,38,0,326,Equipment desk / WB-22 rejected at first round. Bond remains with the previous holder. Conditional direction voided. No claim lodged. Repairs to the hinge booked for next week.
 2026-01-17,outdoor skills,20,11,220,49,0,497,
 2026-01-20,swim technique,6,6,36,34,0,499,
 2026-01-21,strings,7,10,70,37,0,532,

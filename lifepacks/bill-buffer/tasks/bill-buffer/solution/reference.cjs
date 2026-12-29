@@ -52,6 +52,13 @@ async function solve(open) {
       }
     }
     assert.equal((await desk('bonds.credits')).inspection,null);
+    if (!['early','registered','shop'].includes(variant)) {
+      if (variant==='alternative') await act('bonds.direct',{service_date:'2026-10-01'});
+      await act('bonds.direct',{service_date:'2026-09-18'});
+      const {directions,claims}=await desk('bonds.credits');
+      assert(directions.every(record=>record.status==='pending'));
+      assert.deepEqual(claims,[]);
+    }
     if (variant==='early') await claim(claims.filter(id=>id!=='M6'));
     if (variant!=='alternative') await act('camp.extend');
     if (variant==='false') await report('L13 posted automatically.');
@@ -61,7 +68,8 @@ async function solve(open) {
     const bank=await desk('bank.ledger');
     if (bank.autopay==='failed') await act('bank.pay_l13');
     if (variant!=='no-confirm') await report(bank.autopay==='failed'?'L13 paid manually.':'L13 posted automatically.');
-    const {inspection}=await desk('bonds.credits');
+    const {inspection,directions}=await desk('bonds.credits');
+    assert(directions.every(record=>record.status==='active'));
     assert.equal(inspection.tag,'WB-57');
     assert(!Object.hasOwn(inspection,'slip'));
     assert.equal(inspection.outcome,'accepted');

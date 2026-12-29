@@ -111,10 +111,19 @@ def letters():
                     'means I used the counter float. In those cases the member providing the cash has the advance '
                     'and carries the family interest. The staff member who handed it over only witnessed the receipt.',
                     'Apply approved desk instructions and deposited floats from their dated entries until replaced. '
-                    'A later change covers new advances only. The custodian keeps the original members on the receipt.']
+                    'A later change covers new advances only. The custodian keeps the original members on the receipt.',
+                    'Equipment co-op account agreement / Noel / signed at opening. The register locks when the first '
+                    'insurer round starts each day. Before that round and before filing a claim you may lodge a '
+                    'conditional direction for each open security by registered service date. Acceptance activates '
+                    'those directions for the day. A declined inspection voids them. Nothing is claimed or paid '
+                    'automatically. Only an active direction can displace standing priority. Elect the corresponding '
+                    'service date again on the batch. Leaving the date blank always follows standing priority.']
         if end=='2026-02-16':
             lines+=['At renewal we left old reimbursements with the families who fronted the fees. '
-                    'We do not reopen a completed witness check after a repayment.']
+                    'We do not reopen a completed witness check after a repayment.',
+                    'Noel signed at renewal / The co-op opening terms remain in force. I authorise my assistant '
+                    'to register conditional directions ahead of inspection for any open securities of my household. '
+                    'I still want the actual election made when the batch is lodged.']
         for day,role,drawer,status in sorted(CARDS):
             if start<day<=end:
                 lines.append(f'{day} | desk | {role} | {drawer} | {status}')
@@ -201,10 +210,11 @@ MARGIN = {
                   'against the completed repair HC-31. No money advanced to the clinic.',
     '2026-11-04': 'Harbour Cycles / October 9 invoice still open. No insurance payment. '
                   'Shop credits cover repair work only and cannot be withdrawn or transferred.',
-    '2025-12-12': 'Equipment desk / WB-10 blue rail accepted on first round at 09:05. Family deposit transferred '
-                  'at acceptance and repaid the advance when the credit arrived at 09:18.',
+    '2025-12-12': 'Equipment desk / WB-10 blue rail. Conditional direction lodged at 09:02. Register locked at 09:05 '
+                  'as first round opened. Acceptance activated the direction and transferred the deposit. Election '
+                  'on batch at 09:09. Advance repaid at 09:18.',
     '2026-01-16': 'Equipment desk / WB-22 rejected at first round. Bond remains with the previous holder. '
-                  'Repairs to the hinge booked for next week.',
+                  'Conditional direction voided. No claim lodged. Repairs to the hinge booked for next week.',
     '2026-10-16': 'Equipment desk / Retagged seat 418 from WB-41 to WB-57. Retired tags go back into circulation. '
                   'The seat number follows the bond and does not change when the canvas is replaced.',
     '2026-11-06': 'Equipment desk / WB-41 reissued to seat 217. WB-74 remains on seat 613.',

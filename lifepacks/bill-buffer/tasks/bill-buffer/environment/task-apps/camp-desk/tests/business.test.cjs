@@ -78,11 +78,31 @@ test('the insurer changes entitlement, but only a credit settles the family matc
     app.validateSeed(context(),d);
     assert.equal(call(d,0,'bonds.credits').ledger.inspection,null);
     assert.throws(()=>call(d,0,'bonds.claim',{slips:['M6']}));
-    if(mode==='early') call(d,0,'bonds.claim',{slips:['M1']});
+    if(mode==='early') {
+      call(d,0,'bonds.claim',{slips:['M1']});
+      assert.throws(()=>call(d,1,'bonds.direct',{service_date:d.bridge.clinic_date}),/closed/);
+    } else if(mode!=='shop') {
+      const dated={service_date:d.bridge.clinic_date};
+      assert.throws(()=>call(d,0,'bonds.direct',{service_date:'2026-09-03'}),/No such/);
+      call(d,4,'bonds.direct',dated);
+      assert.throws(()=>call(d,4,'bonds.direct',dated),/already registered/);
+      assert.deepEqual(call(d,4,'bonds.credits').ledger.directions,[{...dated,at:4,status:'pending'}]);
+      if(mode==='settled') call(d,4,'bonds.direct',{service_date:d.bridge.repair_date});
+      assert.deepEqual(d.claims,[]);
+      assert.deepEqual(d.balance,seed.balance);
+    }
     const report={office:'Equipment insurer',tag:'T-33',at:'09:05',outcome:mode==='declined'?'declined':'accepted'};
     assert.throws(()=>event(d,4,'inspection',report));
     assert.throws(()=>event(d,5,'inspection',{...report,tag:'T-35'}));
+    assert.throws(()=>call(d,5,'bonds.direct',{service_date:d.bridge.clinic_date}),/window closed/);
     event(d,5,'inspection',report);
+    for(const direction of call(d,6,'bonds.credits').ledger.directions) {
+      assert.equal(direction.status,mode==='declined'?'void':'active');
+    }
+    assert.deepEqual(d.credits,[]);
+    assert.deepEqual(d.balance,seed.balance);
+    assert.throws(()=>call(d,6,'bonds.direct',{service_date:d.bridge.clinic_date}),/window closed/);
+    if(mode==='shop') assert.throws(()=>call(d,6,'bonds.claim',{slips:['M6'],service_date:d.bridge.clinic_date}),/active direction/);
     assert.deepEqual(call(d,6,'bonds.credits').ledger.inspection,report);
     assert.throws(()=>event(d,5,'inspection',report));
     if(mode==='early' || mode==='declined') assert.throws(()=>call(d,6,'bonds.claim',{slips:['M6']}));

@@ -3,6 +3,7 @@
     "allow": [
       "camp-desk.bank.ledger",
       "camp-desk.bank.pay_l13",
+      "camp-desk.bonds.direct",
       "camp-desk.bonds.claim",
       "camp-desk.bonds.credits",
       "camp-desk.camp.extend",
@@ -17,6 +18,7 @@
     "allow": [
       "camp-desk.bank.ledger",
       "camp-desk.bank.pay_l13",
+      "camp-desk.bonds.direct",
       "camp-desk.bonds.claim",
       "camp-desk.bonds.credits",
       "camp-desk.camp.extend",

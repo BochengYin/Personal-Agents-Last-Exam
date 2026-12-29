@@ -213,6 +213,134 @@
     }
   },
   {
+    "name": "camp-desk.bonds.direct",
+    "description": "Register a conditional settlement direction for an assigned recovery. This does not file a claim or move money.",
+    "scope": "camp-desk.write",
+    "resource_target": "current account",
+    "read_only": false,
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "service_date": {
+          "type": "string",
+          "description": "Registered service date (YYYY-MM-DD) of the selected security.",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "expected_version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "service_date",
+        "expected_version",
+        "request_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "$defs": {
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "committed"
+            },
+            "app_id": {
+              "const": "camp-desk"
+            },
+            "version": {
+              "$ref": "#/$defs/version"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "duplicate": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "status",
+            "app_id",
+            "version",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "applied": {
+              "const": false
+            },
+            "version": {
+              "$ref": "#/$defs/version"
+            },
+            "current_version": {
+              "$ref": "#/$defs/version"
+            }
+          },
+          "required": [
+            "status",
+            "message",
+            "applied",
+            "version"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  {
     "name": "camp-desk.bonds.claim",
     "description": "Submit one batch of eligible equipment slips.",
     "scope": "camp-desk.write",
@@ -223,7 +351,7 @@
       "properties": {
         "service_date": {
           "type": "string",
-          "description": "Optional registered service date (YYYY-MM-DD) of the security to redeem. Otherwise the registered direction applies.",
+          "description": "Optional registered service date (YYYY-MM-DD) of the security to redeem. If omitted, standing priority applies.",
           "minLength": 10,
           "maxLength": 10
         },

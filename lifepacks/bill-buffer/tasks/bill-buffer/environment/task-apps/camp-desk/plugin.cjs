@@ -136,6 +136,9 @@ function applyEvent(ctx,d,event) {
       valid(d.bridge && !d.inspection && payload.office==='Equipment insurer' &&
         payload.at==='09:05' && payload.tag===d.bridge.tag && ['accepted','declined'].includes(payload.outcome));
       d.inspection=structuredClone(payload);
+      for (const record of d.directions??[]) {
+        if(record.status==='pending') record.status=payload.outcome==='accepted'?'active':'void';
+      }
       if(d.bridge.pledged && payload.outcome==='accepted') d.assignments.push([event.at.slice(0,10),d.bridge.slip,d.bridge.creditor]);
       break;
     case 'utility':
@@ -229,7 +232,7 @@ function handleTool(ctx,d,name,args) {
     case 'camp-desk.bank.ledger':
       return display({minutes_after_0900:at,opening,balance,autopay,refund,journal,
         pending:[...orders,...applications].filter(a=>a.status==='pending').map(a=>({id:a.id,due:a.at+2}))});
-    case 'camp-desk.bonds.credits': return display({claims,credits,inspection:d.inspection??null,
+    case 'camp-desk.bonds.credits': return display({claims,credits,directions:d.directions??[],inspection:d.inspection??null,
       service_date:d.service_date??null,workshop:d.workshop??null});
     case 'camp-desk.camp.receipt': return display({orders,extension,broker_advice:d.premium??null});
     case 'camp-desk.grants.decision': return display({limits:grant_limits,applications});
@@ -239,11 +242,21 @@ function handleTool(ctx,d,name,args) {
     case 'camp-desk.bank.pay_l13':
       post(d,at,'L13 manual','E',-106);
       return done('payment-'+d.journal.length);
+    case 'camp-desk.bonds.direct': {
+      check(at<5 && !d.inspection && !claims.length,'Direction window closed');
+      const date=args.service_date;
+      check(d.bridge?.pledged && [d.bridge.clinic_date,d.bridge.repair_date].includes(date),'No such open service date');
+      check(!d.directions?.some(r=>r.service_date===date),'Direction already registered');
+      (d.directions??=[]).push({at,service_date:date,status:'pending'});
+      return done('direction-'+date);
+    }
     case 'camp-desk.bonds.claim':
       check(at<=13 && !claims.length && args.slips.every(id=>eligible(d,id)),'Closed or ineligible claim');
       if (d.bridge && args.slips.includes(d.bridge.slip)) {
         const chosen=args.service_date??d.bridge.default_date;
         check([d.bridge.clinic_date,d.bridge.repair_date].includes(chosen),'No such open service date');
+        check(chosen===d.bridge.default_date || d.directions?.some(r=>r.status==='active' && r.service_date===chosen),
+          'No active direction for this security. Standing priority is still available');
         d.service_date=chosen;
       } else check(args.service_date===undefined,'No assigned recovery in this batch');
       d.claims=[...args.slips]; return done('equipment');

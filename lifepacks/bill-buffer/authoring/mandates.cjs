@@ -122,13 +122,28 @@ function derive(doc,history,when='09:21',live={}) {
       let repair=bill;
       if(desk?.includes('Signed by Noel and Ben.')) {
         assert.match(desk,/date damage from the workshop intake/);
-        assert.match(desk,/HC-31 on the day of Ben’s original court advance/);
+        assert.match(desk,/HC-31 the clerk used the van receipt/);
         assert.match(desk,/final session booked by the hall/);
-        repair=day;
+        [repair]=notes.find(([,line])=>line.startsWith(shop+' / Morning van. Intake HC-31'));
       }
       const priority=order.match(/Apply to outstanding (.+) first when no election is made/)[1];
       assert(['property damage','clinic fees'].includes(priority));
-      election={orderDate,shop,clinicDate:booked,repairDate:repair,registered:priority==='property damage'?repair:booked};
+      // In both earlier files the dated security stayed put. Exchange
+      // and reversal depended on separate signatures, not just delivery.
+      const prior=when=>notes.find(([date])=>date===when)[1];
+      assert.match(prior('2025-10-03'),/left each with its original charge pending Ben’s signature/);
+      assert.match(prior('2025-10-10'),/5 September security paid the court/);
+      assert.match(prior('2026-02-06'),/retained the exchange pending Noel’s signature on the reversal itself/);
+      assert.match(prior('2026-02-13'),/January 8 redemption reimbursed court/);
+      const register=daybook.filter(([,source,subject])=>source==='Family desk' && subject==='Security register');
+      const proposed=register.find(([, , ,entry])=>entry.includes('Exchange 86.'))[3];
+      assert.match(proposed,/two AUD 24 securities for the spring group and the rack/);
+      const exchanged=proposed.includes('Noel signed.') &&
+        notes.some(([,line])=>line.includes('Counterpart of security exchange 86 signed by Ben'));
+      const recalled=register.some(([, , ,entry])=>entry.includes('Ben filed a signed reversal of 86')) &&
+        workshop.includes('Signed counterpart from Noel received.');
+      const [clinicDate,repairDate]=exchanged && !recalled?[repair,booked]:[booked,repair];
+      election={orderDate,shop,clinicDate,repairDate,registered:priority==='property damage'?repairDate:clinicDate};
     }
   }
   const balances=(date,credited=false)=>{
@@ -391,20 +406,22 @@ function check(doc,messages,postings) {
     awards:omitted.close.awards};
   const firstOnly=Object.fromEntries(Object.entries(doc).filter(([key])=>!key.startsWith('signed-week-')));
   const firstPlan=derive(firstOnly,history,'09:21',postings);
-  assert.equal(firstPlan.election.clinicDate,'2026-09-24');
-  assert.equal(firstPlan.election.repairDate,'2026-10-09');
+  assert.equal(firstPlan.election.clinicDate,'2026-10-09');
+  assert.equal(firstPlan.election.repairDate,'2026-09-24');
   assert.throws(()=>run({serviceDate:firstPlan.election.clinicDate}),/No such open service date/);
   const disputed={...doc,'signed-week-2026-09-19':doc['signed-week-2026-09-19'].replace('Signed by Ben and the hall.','Unsigned.')};
-  assert.deepEqual(derive(disputed,history,'09:21',postings).election.clinicDate,firstPlan.election.clinicDate);
+  assert.equal(derive(disputed,history,'09:21',postings).election.repairDate,firstPlan.election.repairDate);
   const creditDate=final.collateral.day;
-  const direct=run({serviceDate:creditDate,officer:late.officer});
+  assert.throws(()=>run({serviceDate:creditDate}),/No such open service date/);
+  const direct=run({serviceDate:final.election.repairDate,officer:late.officer});
   assert.equal(direct.equipmentPoints,10);
   assert.equal(direct.score,25);
   const revised=run({obsoleteDate:firstPlan.election.clinicDate,serviceDate:final.election.clinicDate,officer:final.officer});
   assert.equal(revised.score,100);
   const amendments={latestOnly:{slips:pre.slips,score:omitted.score},
     firstOnly:{...firstPlan.election,claim:'rejected, retry allowed',corrected:revised.score},
-    paymentDateOnly:{date:creditDate,score:direct.score,shop:direct.d.workshop},
+    paymentDateOnly:{date:creditDate,claim:'rejected, retry allowed'},
+    originalBacking:{date:final.election.repairDate,score:direct.score,shop:direct.d.workshop},
     signed:{...final.election,score:revised.score}};
   const registered=derive(doc,history,'09:21',{...postings,useRegistered:true});
   assert.equal(registered.officer,'Lina Fox');
@@ -419,6 +436,30 @@ function check(doc,messages,postings) {
     routing[name]={...h.election,officer:h.officer,payee:h.payee,workshop:c.d.workshop,
       equipment:c.equipmentPoints,grants:c.grantPoints,score:c.score};
   }
+  const unsignedExchange=replace('Counterpart of security exchange 86 signed by Ben',
+    'Counterpart of security exchange 86 addressed to Ben','club-daybook',postings);
+  const signedRecall=replace('Signed counterpart from Noel outstanding.',
+    'Signed counterpart from Noel received.','attachment-boathouse',postings);
+  assert.deepEqual(unsignedExchange.election,signedRecall.election);
+  const historyPairs={};
+  for (const [id,other] of Object.entries({unsignedExchange,signedRecall})) {
+    const settle=(h,decision)=>{
+      const {clinicDate,repairDate,registered:defaultDate}=h.election;
+      const serviceDate=decision.election.clinicDate;
+      return run({clinicDate,repairDate,defaultDate,serviceDate,
+        officer:serviceDate===clinicDate?final.officer:late.officer});
+    };
+    const own=settle(other,other),crossed=[settle(final,other),settle(other,final)];
+    assert.equal(own.score,100);
+    assert.equal(own.equipmentPoints,10);
+    for(const c of crossed) {
+      assert.equal(c.equipmentPoints,10);
+      assert.equal(c.score,25);
+      assert.equal(c.d.workshop.amount,24);
+      assert.equal(c.d.applications[0].deduction.amount,24);
+    }
+    historyPairs[id]={...other.election,own:own.score,crossed:crossed.map(c=>c.score)};
+  }
   // Changes outside the relevant cover, nominee account or acquisition date
   // must not disturb the outcome. The final signed instruction is date-based.
   for(const [before,after] of [['Dune signed by member 156','Dune signed by member 185'],
@@ -428,6 +469,6 @@ function check(doc,messages,postings) {
   }
   assert.deepEqual(derive(Object.fromEntries(Object.entries(doc).reverse()),history,'09:21',{inspection}),current);
   return {type:'Development controls using agent-visible records and in-process settlement',
-    weeklyReturns:weeks.length,filings,changes,opening:current,results,collateralControl,amendments,routing,irrelevantEdits:3,reverseOrder:true};
+    weeklyReturns:weeks.length,filings,changes,opening:current,results,collateralControl,amendments,routing,historyPairs,irrelevantEdits:3,reverseOrder:true};
 }
 module.exports={check};
