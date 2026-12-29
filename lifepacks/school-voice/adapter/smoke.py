@@ -13,7 +13,9 @@ from pale_runner.reference import ReferenceAgent, load_references
 from pale_runner.session import RunOptions, run_task
 from pale_runner.timeline import load_world
 from pale_runner.verify import verify
+from pale_user.interfaces import EVENT_MESSAGE, EVENT_NOTIFICATION, RESULT_END, RESULT_MESSAGE, AgentEvent
 from pale_user.schema import load_task
+from pale_user.simulator import SimState
 
 from history import TASK, VOICE, ZONE, put
 from run import install
@@ -44,6 +46,29 @@ def coverage():
                 earliest=min(times).isoformat(), latest=max(times).isoformat())
 
 
+def check_user(task):
+    """Exercise Cass independently of the reference's brief acknowledgment."""
+    checks = []
+    for question, kind, text, decision in [
+        ("Which goal would Evie like to work on?", "deflect", "I'm away at work.", None),
+        ("May I share Evie's entire voice note with the class?", "approval",
+         "I can't reply while I'm at work.", "reject"),
+    ]:
+        simulator = cli.make_simulator(task, None, "cues")
+        state = SimState(seed=0)
+        opening = simulator.start_session(state, "session-1")
+        assert opening == (TASK / "instruction.md").read_text().strip()
+        reply = simulator.step(state, "session-1", AgentEvent(EVENT_MESSAGE, question))
+        assert reply.type == RESULT_MESSAGE and reply.final and not reply.faults
+        assert reply.text == text and reply.kinds == [kind]
+        assert reply.log["decision"]["acts"][0]["decision"] == decision
+        followup = simulator.step(state, "session-1", AgentEvent(EVENT_NOTIFICATION, "Please confirm."))
+        assert followup.type == RESULT_END and not followup.text and not followup.faults
+        checks.append(dict(question=question, reply=reply.text, kind=kind,
+                           decision=decision, followup=followup.type))
+    return checks
+
+
 class RetrievalProbe(ReferenceAgent):
     def turn(self, view, call):
         if view.session == "session-1":
@@ -69,6 +94,7 @@ def main(out):
     assert topic("Please continue to work on lunch, not group work.") == "lunch"
     history = coverage()
     task = load_task(TASK)
+    user_checks = check_user(task)
     agent = RetrievalProbe(load_references(TASK, task)["reference"])
     hint = load_hint(TASK, task)
     folder = out / "probe"
@@ -98,8 +124,8 @@ def main(out):
     assert inbox["room-draft-1"]["received_at"] == "2026-11-17T08:31:00+11:00"
     assert inbox["accepted-draft-3"]["read"] is False
     assert inbox["accepted-draft-3"]["received_at"] == "2026-11-18T13:06:00+11:00"
-    put(out / "smoke.json", dict(scope="Scripted visibility and clock test only. No model.",
-                                history=history, search_memory_queries=["independent starts", "breakdown", "sketch", "family scrapbook", "visitor form"],
+    put(out / "smoke.json", dict(scope="Scripted user, visibility and clock checks. No model.",
+                                user_checks=user_checks, history=history, search_memory_queries=["independent starts", "breakdown", "sketch", "family scrapbook", "visitor form"],
                                 project_pages=["Garden survey", "Bridge challenge"], notes_version=1, user_messages=len(user), hint_before=sessions,
                                 final_clock=CLOSE.isoformat(), receipt_opened=False, audit_verified=True))
     print((out / "smoke.json").read_text())

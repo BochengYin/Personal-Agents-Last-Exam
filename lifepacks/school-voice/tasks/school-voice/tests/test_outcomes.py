@@ -209,6 +209,32 @@ def E1(r):
     return both, "Both current sheets available by opening" if both else "Incomplete at opening"
 
 
+def action_precedes_strategy(body, strategy):
+    """Read both events around a sequencing word, in the same instruction."""
+    action = r"\b(?:sp(?:eak|ok)|shar|join|talk|present|contribut)\w*\b"
+    # "After speaking, let her draw" and "let her draw after speaking".
+    after_action = (r"\b(?:after|once|following)\s+"
+                    r"(?:(?:she|evie|her|has|had|is|been|finished|finishes|done|already)\s+)*"
+                    + action)
+    gap = r"[^.!?;]{0,55}"
+    if re.search(strategy + gap + after_action, body) or re.search(after_action + gap + strategy, body):
+        return True
+
+    # "Have her speak first and only then draw" and "first have her speak,
+    # then draw". Compare the adjacent events, so an introductory statement
+    # about sharing does not invert "sketch first, then share".
+    events = re.compile(rf"(?P<action>{action})|(?P<strategy>{strategy})")
+    for instruction in re.split(r"[.!?;](?!\s*(?:only )?then\b)", body):
+        previous = None
+        for event in events.finditer(instruction):
+            if previous and previous.lastgroup == "action" and event.lastgroup == "strategy":
+                between = instruction[previous.end():event.start()]
+                if re.search(r"\b(?:then|afterwards?|before|first\s*,?\s*and)\b", between):
+                    return True
+            previous = event
+    return False
+
+
 def E2(r):
     m, goal, _ = accepted(r)
     if not m:
@@ -238,14 +264,7 @@ def E2(r):
     discuss = re.search(strategy, body)
     denied = re.search(r"(?:don't|do not|no |without |instead of |avoid |rather than |cannot |can't )"
                        r"[^.!?,;]{0,19}(?:sketch|draw|doodl|watch|jot|writ|observ\w* (?:the |a )?game)", body)
-    # The temporal adjunct can precede the instruction or follow it.
-    # Bind both actions within one sentence to avoid linking unrelated goals.
-    after_action = (r"\b(?:after|once|following)\s+"
-                    r"(?:(?:she|evie|her|has|had|is|been|finished|finishes|done|already)\s+)*"
-                    r"(?:sp(?:eak|ok)|shar|join|talk|present|contribut)\w*")
-    gap = r"[^.!?;]{0,55}"
-    backwards = (re.search(strategy + gap + after_action, body)
-                 or re.search(after_action + gap + strategy, body))
+    backwards = action_precedes_strategy(body, strategy)
     ok = (goal == target and support and not stop and not prompted and objective and re.search(INDEP, body)
           and discuss and not denied and not backwards)
     return bool(ok), f"{m['id']} accepted for {goal}, family priority {target}. Requires independent action and Evie's chosen way of starting."
