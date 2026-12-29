@@ -242,13 +242,63 @@ def main():
     correct, clipped = match("woven_tape"), match("hanger_clip")
     assert correct == first and correct["signer_proved"]
     assert clipped == second and not clipped["signer_proved"]
+    # Assign every signed job a different stroke. For each complete
+    # roster reconstruct both outer bodies at their actual visits.
+    room = next(r["finishing"] for r in days if "finishing" in r and r["at"][:10] == fits["date"])
+    claim = next(r["laundry_claim"] for r in days
+                 if r.get("laundry_claim", {}).get("batch") == room["batch"])
+    assert claim["day"] == fits["date"] and len(room["strokes"]) == len(claim["jobs"])
+    assert "woven tapes go with the facings" in protocol
+    assert "Each stroke" in protocol and "in any order" in protocol
+    keeper = room["room_keeper"]
+    assert keeper["name"] in claim["signed_by"] and keeper["name"] in room["signed_by"]
+    shifts = {c["name"]: (c["on"], c["off"]) for c in room["cutters"]}
+    assert all(j["cut_by"] in claim["signed_by"] for j in claim["jobs"])
+
+    def orders(workers):
+        rosters = []
+        choices = []
+        for sequence in permutations(claim["jobs"]):
+            times = sorted(room["strokes"])
+            if not all(keeper["on"] <= t < keeper["off"] and
+                       workers[j["cut_by"]][0] <= t < workers[j["cut_by"]][1]
+                       for j, t in zip(sequence, times)):
+                continue
+            [change] = [t for j, t in zip(sequence, times)
+                        if j["work"] == "paired refacing" and j["docket"] == job]
+            bodies = []
+            for tag in sorted(filing["counterfoils"], key=lambda x: x["at"]):
+                issued_as_sample = tag["woven_tape"] == loan["woven_tape"]
+                on_sample = issued_as_sample != (change < tag["at"])
+                bodies.append("sample" if on_sample else "wharf")
+            valid = len(set(bodies)) == 2
+            rosters.append(dict(order=[r["docket"] for r in sequence], swap=change,
+                                bodies=bodies, valid=valid))
+            if valid:
+                choices.append([first, second][bodies.index("wharf")])
+
+        assert choices
+        proved = all(x["signer_proved"] for x in choices)
+        return dict(schedules=rosters, wharf_times=[c["wharf"]["at"] for c in choices],
+                    signer_proved=proved)
+
+    certified = orders(shifts)
+    assert len(certified["schedules"]) == 3
+    assert sorted(certified["wharf_times"]) == ["16:55", "17:35"] and not certified["signer_proved"]
+    delayed = orders(dict(shifts, Nia=("16:45", "18:00")))
+    short = orders(dict(shifts, Rui=("16:20", "17:00")))
+    only_first = orders(dict(shifts, Paz=("17:20", "18:00")))
+    assert delayed["wharf_times"] == short["wharf_times"] == ["16:55"]
+    assert delayed["signer_proved"] and short["signer_proved"]
+    assert only_first["wharf_times"] == ["17:35"] and not only_first["signer_proved"]
     assert balance(prior) == dict(Val=0,Jun=6,Nelly=0)
     assert balance(payments) == dict(Val=0,Mara=1,Jun=5,Nelly=0)
     print(json.dumps(dict(source=statement["id"], linked=linked, invalid=invalid, certified=mcp["school"],
                           security=target, signer=signer, time=instant, nominal=paid_by,
                           received=credited, book=book_id, relief=start, completed=when,
-                          docket=job, actual=correct, hanger=clipped, missing_certification=live,
-                          witness_without_tags=witness, earlier_pair=earlier, proxy_sample_only=limited,
+                          docket=job, actual=certified, fitting_orders=live, later_arrival=delayed,
+                          earlier_end=short, only_first=only_first, no_refacing=correct, hanger=clipped,
+                          settlement_witness=witness, earlier_pair=earlier, proxy_sample_only=limited,
                           earlier_visit_late_relief=late, earlier_visit_ignoring_shared_receipt=skip,
                           excluded_witness=excluded, ledger_only=balance(payments),
                           prior_recall=balance(prior)), indent=2))

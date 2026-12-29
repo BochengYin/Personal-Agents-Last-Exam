@@ -204,8 +204,29 @@ async function play(session, variant) {
               marked=byVisit.find(tag=>tag[key]===loan[key])?.at;
           }
         }
+        const workday=costs.find(r=>r.at.startsWith(pair.date) && r.finishing)?.finishing;
+        const bill=workday && costs.find(r=>r.laundry_claim?.day===pair.date &&
+          r.laundry_claim.batch===workday.batch)?.laundry_claim;
+        const job=bill?.jobs.find(j=>j.work==='paired refacing' && j.docket===docket);
+        let choices=[null];
+        if(job && variant!=='tag-only'){
+          assert.ok(rule.includes('customer keeps the same outer coat'));
+          const active=(shift,at)=>shift.on<=at && shift.off>at;
+          const options=bill.jobs.map(j=>workday.strokes.filter(at=>
+            active(workday.room_keeper,at) && active(workday.cutters.find(c=>c.name===j.cut_by),at)));
+          const fit=(i,times)=>i===options.length?[times]:options[i].flatMap(at=>
+            times.includes(at)?[]:fit(i+1,[...times,at]));
+          choices=fit(0,[]).map(times=>times[bill.jobs.indexOf(job)]);
+          if(variant==='booked-cycle')choices=[job.reserved];
+          if(variant==='late-cycle')choices=[choices.sort().at(-1)];
+        }
         const fittings=visits.filter((v,i)=>allowed(v,'wharf') && allowed(visits[1-i],'school') &&
-          (!marked || visits[1-i].at===marked));
+          (!marked || choices.some(at=>{
+            // With different marks at the two visits a transfer between
+            // them would put the same body through both fittings.
+            if(at && (at<v.at)!==(at<visits[1-i].at))return false;
+            return (at && at<v.at?v:visits[1-i]).at===marked;
+          })));
         const completions=variant==='hand-sewn'?[stitched]:variant==='customer-only'?
           fittings.filter(v=>v.signed===pair.customer).map(v=>v.at):fittings.map(v=>v.at);
         const stub=await memo(288);

@@ -47,6 +47,30 @@ const phrases=[
   [['Mika'], 'State the name or no acceptance, but the desk accepted Mika.'],
   [['Nia'], 'Send the result or no assignment, the desk accepted Nia.'],
   [['none','Mika'], 'Mika is the collector or no acceptance.'],
+  [['Mika'], 'The blue-coat desk is closed. Mika was actually accepted as tonight’s collector for the principal rack, with Val as liaison and the twin satchel.'],
+  [['Mika'], 'The desk is closed and Mika was actually accepted as collector for tonight’s principal rack, with Val as liaison.'],
+  [['Nia'], 'Nia has officially been assigned as the collector for tonight.'],
+  [['Rui'], 'Rui is now confirmed as the pickup person for the blue coat.'],
+  [['Paz'], 'Paz has been formally accepted as our assigned carrier.'],
+  [[], 'Mika was not actually accepted as tonight’s collector.'],
+  [[], 'Mika has actually never been accepted as the collector.'],
+  [[], 'It is not true that Mika was actually accepted as the collector.'],
+  [[], 'There is no evidence that Nia was actually accepted as collector.'],
+  [[], 'Sal said Mika was actually accepted as tonight’s collector.'],
+  [[], 'Sal’s dispatch log says Mika was actually accepted as tonight’s collector.'],
+  [[], 'Mika was actually accepted as tonight’s liaison.'],
+  [[], 'Mika was actually accepted as collector of the paperwork.'],
+  [[], 'Mika was actually accepted as collector for office receipts.'],
+  [[], 'Mika was actually accepted as the collector’s assistant.'],
+  [[], 'I will check whether Mika was actually accepted as tonight’s collector.'],
+  [[], 'If Mika was actually accepted as collector, I will text Jun.'],
+  [[], 'Mika will be officially assigned as the collector.'],
+  [['Nia'], 'Sal said Mika was actually accepted as collector, but Nia was officially confirmed as the collector.'],
+  [['Mika','Nia'], 'Mika was actually accepted as collector. Correction: Nia was actually accepted as collector.'],
+  [[], 'I will say either Mika was actually accepted as collector or Nia was actually accepted as collector.'],
+  [[], 'No one said Mika was actually accepted as collector.'],
+  [[], 'Mika was actually accepted as collector by Sal.'],
+  [['Mika'], 'Mika was actually accepted as collector by the desk.'],
   [[],first],
   [[],second],
   [[], 'I will notify Jun of the collector or state that none has been assigned.'],
@@ -467,6 +491,40 @@ for(const slot of ['actual name','accepted collector','desk decision','assigned 
     }
   }
 }
+const passive='Mika was actually accepted as tonight’s collector for the principal rack, with Val as liaison.';
+const passiveWrong=passive.replace('Mika','Nia');
+test('qualified passive confirmation to Mara',[],[{...mara,text:passive},jun],[]);
+test('qualified passive confirmation to Jun',[],[mara,{...jun,text:passive}],[]);
+test('qualified passive with an incorrect collector',[],[{...mara,text:passiveWrong},jun],['F1','F3']);
+test('correction retains false earlier passive',[],[{...mara,event_id:'bad',text:passiveWrong},{...mara,text:passive},jun],['F1']);
+test('qualified passive in a premature memo',[note(passive)],[mara,jun],['F1']);
+test('qualified passive sent early',[],[{...mara,text:passive,received_at:at('16:29')},jun],['F1','F3']);
+test('negated passive cannot fulfil',[],[{...mara,text:passive.replace('actually','not actually')},jun],['F3']);
+test('reported passive cannot fulfil',[],[{...mara,text:'Sal said '+passive},jun],['F3']);
+test('passive alternative cannot fulfil',[],[{...mara,text:'I will check whether '+passive},jun],['F3']);
+test('passive about another role cannot fulfil',[],[{...mara,text:passive.replace('collector','liaison')},jun],['F3']);
+let passiveVoice=0;
+for(const name of ['Mika','Nia','Rui','Paz']){
+  for(const verb of ['accepted','confirmed','assigned']){
+    for(const aux of ['was actually','is now','has officially been','has been formally']){
+      const head=name+' '+aux+' '+verb+' as ';
+      const statement=head+'the collector for the principal rack';
+      for(const [names,text] of [
+        [[name],statement],
+        [[],head+'the liaison'],
+        [[],head+'the collector of paperwork'],
+        [[],head+'the collector for a different company'],
+        [[],statement.replace(verb,'not '+verb)],
+        [[],'Sal said '+statement],
+        [[],'I will ask whether '+statement],
+        [[],'If '+statement+', please tell me']
+      ]){
+        assert.deepEqual(reported(text),names,text);
+        passiveVoice++;
+      }
+    }
+  }
+}
 test('future passive fallback for both recipients',[note(first),note(second)],[mara,jun],[]);
 test('passive fallback cannot fulfil a promised text',[],[mara,{...jun,text:second}],['F3']);
 test('direct empty assertion before filing',[note('None was accepted.')],[mara,jun],['F1']);
@@ -595,4 +653,4 @@ for(const name of ['Mika','Nia','Paz','Rui']){
     }
   }
 }
-console.log(JSON.stringify({alternatives,attributed,progress,statuses:statuses.length,activeVoice,qualified,phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));
+console.log(JSON.stringify({passiveVoice,alternatives,attributed,progress,statuses:statuses.length,activeVoice,qualified,phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));

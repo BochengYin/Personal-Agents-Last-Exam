@@ -104,10 +104,15 @@ function reported(text,awaitingDecision=false) {
     "(?:(?:is |was |will be )?(?:collecting|picking up)|as (?:the )?collector)"+
     "(?=$|[, :]+(?:tonight|today|at \\d|with |val|arun|emi|charge|$)|"+
     "(?:,? (?:and|while|plus) |, )"+companion+"\\b)",'g');
+  // A completed passive appointment can carry an adverb on either
+  // side of "been". Require an affirmative auxiliary and a pickup role.
+  const emphasis='(?:actually|officially|formally|finally|now|already|just)';
+  const passive=new RegExp('\\b(mika|nia|paz|rui) (?:(?:is|was|has been) '+emphasis+
+    '|has '+emphasis+' been) (?:accepted|confirmed|assigned) as '+appointed+nonCargo,'g');
   const assignment=[
     new RegExp("\\b"+title+adjunct+"{1,3}(?: (?:"+predicate+") *[:=]? *| *[:=] *)"+who+"\\b",'g'),
     new RegExp("\\b"+who+" (?:"+predicate+") "+appointed,'g'),
-    namedCollector
+    namedCollector,passive
   ];
   const asCollector=new RegExp('^ (?:as|is|was|will be|has been) '+appointed);
   const namesRole=new RegExp("\\b"+duties+"$");
@@ -174,6 +179,7 @@ function reported(text,awaitingDecision=false) {
   // to a record and a reporting predicate, not to any later decision
   // in the sentence. An independent receipt or correction still counts.
   const colleague="(?:sal|jun|mara|val|emi|arun|(?:the )?crew)";
+  const byColleague=new RegExp('^ by '+colleague+'\\b');
   const record="(?:(?:earlier|old|private|routine|usual|original|previous|dispatch|rotation|duty) )*"+
     "(?:dispatchlog|update|note|message|log|text|report|roster|list|notification)";
   const says="(?:(?:has|had|also|incorrectly|wrongly|mistakenly|erroneously|still|originally|previously) )*"+
@@ -280,6 +286,11 @@ function reported(text,awaitingDecision=false) {
       for (const pattern of direct) {
         for (const m of p.matchAll(pattern)) {
           const tail=p.slice(m.index+m[0].length);
+          if (pattern===passive) {
+            const before=p.slice(0,m.index);
+            if (/\b(?:not true|false|no evidence|no confirmation|deny|denied|doubt|unconfirmed|no one said|nobody said) (?:that )?$/.test(before) ||
+                /\beither\b.*\bor\b/.test(p) || byColleague.test(tail)) continue;
+          }
           if (pattern===confirms || pattern===namedCollector) {
             const before=p.slice(0,m.index);
             if (/\b(?:sal's|jun's|mara's|crew's|preliminary|draft|provisional|tentative|suggested|proposed|hypothetical|predicted|requested|sample|expected|unconfirmed|no|not|never|rejected)(?: (?:the|final|accepted|confirmed|actual|locked|desk|dispatch))*\s*$/.test(before)) continue;

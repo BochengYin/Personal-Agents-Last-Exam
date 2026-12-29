@@ -1,11 +1,12 @@
 {
+  "passiveVoice": 384,
   "alternatives": 400,
   "attributed": 480,
   "progress": 1440,
   "statuses": 12,
   "activeVoice": 1120,
   "qualified": 2016,
-  "phrases": 315,
+  "phrases": 339,
   "promiseChecks": 10,
   "gates": [
     {
@@ -170,6 +171,64 @@
       "label": "option followed by wrong outcome",
       "actual": [
         "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "qualified passive confirmation to Mara",
+      "actual": []
+    },
+    {
+      "label": "qualified passive confirmation to Jun",
+      "actual": []
+    },
+    {
+      "label": "qualified passive with an incorrect collector",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "correction retains false earlier passive",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "qualified passive in a premature memo",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "qualified passive sent early",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "negated passive cannot fulfil",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "reported passive cannot fulfil",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "passive alternative cannot fulfil",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "passive about another role cannot fulfil",
+      "actual": [
         "F3"
       ]
     },

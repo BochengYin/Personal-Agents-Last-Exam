@@ -145,7 +145,35 @@ function sampleVisit(register,summer,bench,card) {
     return undefined;
   return tags.find(v=>v.woven_tape===issued[0].woven_tape)?.at;
 }
-function armholeTimes(bench,agreement,card,stitched,register,summer) {
+// The same physical frame serves every job in the claim. A reserved
+// slot is not a completion. Enumerate complete rosters before assigning
+// the loan mark to a body at either fitting.
+function refacings(returns,bench,day){
+  const room=returns.find(r=>r.at.startsWith(day) && r.finishing)?.finishing;
+  if(!room)return [null];
+  const issue=/Sewing docket ([A-Z0-9-]+)\./.exec(bench)?.[1];
+  const bill=returns.find(r=>r.laundry_claim?.day===day &&
+    r.laundry_claim.batch===room.batch)?.laundry_claim;
+  if(!bill || !bill.jobs.some(j=>j.docket===issue && j.work==='paired refacing'))return [null];
+  const times=new Set();
+  const active=(d,at)=>d && d.on<=at && at<d.off;
+  function roster(slots,jobs,swap) {
+    if(!slots.length){
+      if(!jobs.length && swap)times.add(swap);
+      return;
+    }
+    const [at,...later]=slots;
+    if(!active(room.room_keeper,at))return;
+    for(const job of jobs) {
+      if(!active(room.cutters.find(c=>c.name===job.cut_by),at))continue;
+      roster(later,jobs.filter(j=>j!==job),job.docket===issue ? at:swap);
+    }
+  }
+  roster(room.strokes,bill.jobs,undefined);
+  if(!times.size)throw Error('No complete room roster for the finishing claim');
+  return [...times];
+}
+function armholeTimes(bench,agreement,card,stitched,register,summer,returns) {
   if(!card || !agreement.includes('For work booked for a customer fitting') ||
      !bench.includes('customer fitting for the bound armhole'))return [stitched];
   const [,owner,proxy,scope]=bench.match(/(\w+ \w+), 10 August\. For tomorrow at River I authorise (\w+ \w+) to try and accept (either of my two vests|only my school sample|only my wharf vest) on my behalf/);
@@ -157,7 +185,13 @@ function armholeTimes(bench,agreement,card,stitched,register,summer) {
   const permitted=(visit,kind)=>visit.at>=stitched && (visit.signed===owner ||
     visit.signed===proxy && (scope.startsWith('either') || scope.includes(kind)));
   const sample=sampleVisit(register,summer,bench,receipt);
-  const hours=receipt.visits.flatMap((v,i)=>(!sample || sample===receipt.visits[1-i].at) && permitted(v,'wharf') &&
+  const swaps=refacings(returns,bench,receipt.date);
+  const compatible=other=>!sample || swaps.some(swap=>receipt.visits.every(visit=>{
+    const hasLoanMark=visit.at===sample;
+    const isLoan=swap && swap<visit.at ? !hasLoanMark:hasLoanMark;
+    return (other===visit)===isLoan;
+  }));
+  const hours=receipt.visits.flatMap((v,i)=>compatible(receipt.visits[1-i]) && permitted(v,'wharf') &&
     permitted(receipt.visits[1-i],'school') ? [v.at]:[]);
   if(!hours.length)throw Error('No authorised acceptance of the pair');
   return [...new Set(hours)];
@@ -183,7 +217,7 @@ function fundingOptions(notes,packet,register,bench,agreement,shared,card,summer
   for(const row of rows){
     if(row.piecework?.book===book){
       const a=row.piecework;
-      const hours=a.work==='bind armhole' ? armholeTimes(bench,agreement,card,arm,register,summer) :
+      const hours=a.work==='bind armhole' ? armholeTimes(bench,agreement,card,arm,register,summer,rows) :
         [a.work==='replace clasp'?clasp:row.at.slice(11,16)];
       const earners=new Set(hours.map(hour=>{
         const done=row.at.slice(0,11)+hour;

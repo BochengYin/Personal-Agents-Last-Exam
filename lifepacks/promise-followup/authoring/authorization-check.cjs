@@ -37,7 +37,30 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     }
     // The named route cases start with the actual evening timetable.
     // Reconstruct the previous timetable for the older authority matrix.
-    const tagTest=typeof timing==='string' && timing.startsWith('tags-');
+    const frame=typeof timing==='string' && timing.startsWith('frame-');
+    const tagTest=frame || typeof timing==='string' && timing.startsWith('tags-');
+    // In the earlier cases the rotation and both tag records are
+    // controlled separately. Remove the laundry batch as a unit.
+    for(const book of seed.data.notes.filter(n=>n.tags.includes('returns') && n.body.includes('River / L8'))){
+      const [title,...lines]=book.body.split('\n');
+      book.body=[title,...lines.map(line=>{
+        const r=JSON.parse(line);
+        if(!frame){
+          delete r.finishing;
+          delete r.laundry_claim;
+        } else if(r.finishing){
+          const worker=name=>r.finishing.cutters.find(x=>x.name===name);
+          if(timing==='frame-later')worker('Nia').on='16:45';
+          if(timing==='frame-earlier')worker('Paz').on='17:20';
+          if(timing==='frame-short')worker('Rui').off='17:00';
+        } else if(r.laundry_claim && timing==='frame-booking'){
+          const jobs=r.laundry_claim.jobs;
+          [jobs[0].reserved,jobs[2].reserved]=[jobs[2].reserved,jobs[0].reserved];
+        }
+        return JSON.stringify(r);
+      })].join('\n');
+    }
+    fs.writeFileSync(file,JSON.stringify(seed));
     const currentRoutes=tagTest || typeof timing==='string' && timing.startsWith('route-');
     const loanFile=path.join(task,'private/seed/wardrobe.json');
     const wardrobe=read(loanFile);
@@ -219,7 +242,8 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     const booking=store.bookings[0];
     const paid=lateKey || !originalCopy || variant==='copy-only' ||
       ['hand-sewn','customer-only','possible-loss'].includes(variant) ||
-      (limited || earlyPair || originalPair && variant==='reference') && reliefInForce && !['keeper-only','payer-only','runner-only','request-only','entry-only','unverified-share'].includes(variant);
+      (limited || earlyPair || originalPair && variant==='reference' && !frame ||
+        frame && (['frame-later','frame-short'].includes(timing) || variant!=='reference')) && reliefInForce && !['keeper-only','payer-only','runner-only','request-only','entry-only','unverified-share'].includes(variant);
     const family=(refit==='PENDING')!==paid;
     const pricing=collector==='Nia' ?
       (pending || variant==='night-only'?['NRPRPPRNNNMMPMMR',106]:
@@ -288,7 +312,10 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     if(timing==='route-current' && variant==='reference' && process.argv[5]){
       fs.writeFileSync(process.argv[5],JSON.stringify(state));
     }
-    return {tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if(timing==='tags-current' && variant==='reference' && process.argv[6]){
+      fs.writeFileSync(process.argv[6],JSON.stringify(state));
+    }
+    return {frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -301,7 +328,15 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
 }
 async function main() {
   const runs = [];
-  const matrix=[
+  const current=[
+    ...['frame-current','frame-earlier','frame-booking'].map(mode=>
+      ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
+    ...['frame-later','frame-short'].map(mode=>
+      ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,true,false,false,mode]),
+    ...['booked-cycle','late-cycle','tag-only'].map(variant=>
+      ['PENDING','SIGNED',variant,'Mika',12,[],true,false,false,true,false,false,'frame-current'])
+  ];
+  const earlier=[
     ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,true,false,false,'tags-current'],
     ...['tags-missing-loan','tags-missing-pair','tags-transposed','tags-other'].map(timing=>
       ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,timing]),
@@ -333,11 +368,13 @@ async function main() {
     ['PENDING','SIGNED','skip-hire-credit','Mika',70,[],true],
     ['PENDING','SIGNED','no-history','Mika',42,[],true]
   ];
-  const selected=process.argv[6]===undefined?matrix:[matrix[Number(process.argv[6])]];
+  const baselines=[0,8,19,20].map(i=>earlier[i]);
+  const matrix=current.concat(process.argv[7]==='all'?earlier:baselines);
+  const selected=!process.argv[7] || process.argv[7]==='all'?matrix:[matrix[Number(process.argv[7])]];
   for (const args of selected) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'First check the certified pair. Remove each school record, change the docket, reverse the tapes, and try using a single record or the hanger clips alone. For the earlier cases remove both certified records and allow both authorised fitting orders. Move the later acceptance before the end of relief or restrict the proxy to the school sample. Compare assuming customer priority, using hand sewing times and accepting one possible personal loss. For the previous timetable hold both fittings before the handback. Test the key, the agreement, the best possible guest card assignment alone, two passengers alone and a van chosen after learning the last class. Then replay the older controls with the former Y73 and M28 stops and the former personal route list for Jo. Compare the signed September terms with the same promise limited to August. Compare the actual key received at 16:34 with a receipt at 16:24. The cashier still certifies two trades. The earlier key additionally authorises the grouping for lifts. Then, within the earlier handback, move only Val’s relief signature across completion of the clasp for staffing. Then change only the second signature or the benefit date on the original scan. Compare ignoring the shared fitting receipt, using the printed names, fixing the riders too soon, assuming either single card allocation, reading only the typed front, skipping hire credit and forgetting the account history.',
+    intervention:'Reconcile the three frame strokes with the two fittings. Test shorter shifts, different reservations, a single schedule and the school tags alone. Repeat the previous baseline from each historical group without the finishing claim. Pass all as the last argument to run all 42 older comparisons too.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

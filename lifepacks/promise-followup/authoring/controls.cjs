@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -106,7 +106,48 @@ async function main() {
   const sample=s=>book(s,'CL29');
   const missing=(s,id)=>{s.apps.wardrobe.initial_data.register=
     s.apps.wardrobe.initial_data.register.filter(r=>r.id!==id);};
-  baseline='Current routes. The original sewn tape identifies the sample on the second visit.';
+  function finish(s,kind,change){
+    const note=s.apps.notes.initial_data.notes.find(n=>n.tags.includes('returns') && n.body.includes('"'+kind+'":'));
+    assert.ok(note,kind);
+    const [title,...rows]=note.body.split('\n');
+    let hits=0;
+    note.body=[title,...rows.map(line=>{
+      const record=JSON.parse(line);
+      if(!record[kind])return line;
+      change(record[kind]);hits++;
+      return JSON.stringify(record);
+    })].join('\n');
+    assert.equal(hits,1);
+  }
+  const duty=(name,change)=>s=>finish(s,'finishing',room=>Object.assign(room.cutters.find(c=>c.name===name),change));
+  const reserve=s=>finish(s,'laundry_claim',bill=>{
+    const [a,,b]=bill.jobs;
+    [a.reserved,b.reserved]=[b.reserved,a.reserved];
+  });
+  baseline='Both end strokes possible. One completed job per team and stroke.';
+  assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:19,Jun:5});
+  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:5});
+  test('all compatible finishing orders',100,[]);
+  test('reservation moved to first stroke',100,[],reserve);
+  test('frame job listed first on the claim',100,[],s=>finish(s,'laundry_claim',b=>b.jobs.reverse()));
+  test('frame log reversed',100,[],s=>finish(s,'finishing',r=>r.strokes.reverse()));
+  test('one minute after first stroke removes early transfer',12,[],duty('Nia',{on:'16:36'}));
+  test('already in the room at first stroke',100,[],duty('Nia',{on:'16:34'}));
+  test('untouched booking, shortened cuff shift',12,[],duty('Rui',{off:'17:00'}));
+  test('late waistband duty blocks final transfer',100,[],duty('Paz',{on:'17:20'}));
+  test('second appointment moved before handback',12,[],s=>{
+    card(s,'count-276','"17:35"','"17:15"');
+    tags(s).find(t=>t.at==='17:35').at='17:15';
+  });
+  test('only customer may sign for wharf vest',12,[],s=>card(s,'slip-276','either of my two vests','only my school sample'));
+  test('only fitter may sign for wharf vest',100,[],s=>card(s,'slip-276','either of my two vests','only my wharf vest'));
+  test('matched pair absent from signed claim',12,[],s=>finish(s,'laundry_claim',b=>{b.jobs[2].docket='RV-63';}));
+  test('cuff shift only first stroke, missing certified tags',100,[],s=>{
+    duty('Rui',{off:'17:00'})(s);missing(s,'FT83');
+  });
+  state=JSON.parse(fs.readFileSync(noWashPath));
+  copies=await replay(state);
+  baseline='No refacing. The original sewn tape identifies the sample on the second visit.';
   assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:21,Jun:5});
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:1,Jun:5});
   assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});
