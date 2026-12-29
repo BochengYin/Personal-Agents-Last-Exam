@@ -243,20 +243,18 @@ MARGIN = {
     '2026-02-20': 'Harbour Boathouse / Closed last summer’s split. One remittance paid the old rental. '
                   'It reached our named household collector before separation. Stores banked it after. '
                   'For a runner without that appointment it would have counted only on the later cashier date.',
-    '2026-07-16': 'Harbour Boathouse / Storage renewal. One levy covers both sealed racks on a bay order. '
-                  'Joint account cash pays the first completed bay. Complete means both seals checked back '
-                  'by stores. A transfer of unused seals takes effect on the stores receipt signed by both parties. '
-                  'Invoices retain the original reservations.',
-    '2026-07-25': 'Stores / Last spring we withdrew a rack exchange when the signed dispatch came back. '
-                  'An issue to the named keyholder puts that rack in use on the waybill day. The office stamp '
-                  'can follow. One seal already in use voids the entire trade. Reconcile only when the '
-                  'branch posts a signed original. The initial allocation applies in the meantime.',
-    '2026-09-22': 'Stores / Late launch. Receipt BH27 signed by Noel and stores. Bay names on booking slips unchanged.',
+    '2026-07-16': 'Harbour Boathouse / Weekend storage. One coupon for each bay. Joint money covers the first '
+                  'completed weekend on that account. The coupon sets the service date. Two unused coupons may '
+                  'trade places on the stores receipt signed by both parties. Invoice numbers remain with the bay.',
+    '2026-07-25': 'Stores / Withdrew a swap after a courier return. A family coupon is committed on the waybill '
+                  'day if the person then entitled signs for it. An office stamp can follow. Delivery to a runner '
+                  'alone does not count. One committed coupon voids the trade. Reconcile when the branch posts '
+                  'a signed original. Keep the existing allocation until then.',
     '2026-08-27': 'Harbour Boathouse / Kit. Set aside AUD 21 from Savings for our spring storage levy. '
                   'Noel. Collection bag C16.',
     '2026-09-04': 'Harbour Boathouse / R18. Stores received my AUD 21 for Kit in bag C16 today. '
                   'Credited the separate account on the cashier date. No second payment. Noel.',
-    '2026-10-23': 'Harbour Boathouse / Kit. All weekend storage used. ST-41 and ST-46 and ST-43 each AUD 21. '
+    '2026-11-14': 'Harbour Boathouse / Kit. All weekend storage used. ST-41 and ST-46 and ST-43 each AUD 21. '
                   'One prepaid by me. Two still due to stores.',
     '2026-11-18': 'North Pier / Kit. Storage orders available. NP-319 and NP-322 and NP-324.',
     '2026-06-26': 'Pool desk / Two pickups on 675. Sal signed for both. Niles’s name still printed even '
@@ -277,7 +275,8 @@ MARGIN = {
     '2026-09-25': 'Harbour Cycles / Intake HC-25. Rear hub from the borrowed bike. Signed by Ben.',
     '2026-10-06': 'Harbour Cycles / Intake HC-08. Lamp unit damaged on return. Signed by Ben.',
     '2026-10-20': 'Harbour Cycles / Ben left the first pool coupon envelope with North Pier. Allocation NP-241.',
-    '2026-10-22': 'Harbour Cycles / K4 received AUD 28. One consolidated deposit.',
+    '2026-10-22': 'Harbour Cycles / K4 received AUD 28. One consolidated deposit. '
+                  'Stores / Late launch. Receipt BH27 signed by Noel and stores. Bay names on booking slips unchanged.',
     '2026-10-28': 'Harbour Cycles / Second pool coupon envelope. Allocation NP-255.',
     '2026-10-29': 'Harbour Cycles / F6 received AUD 40. One consolidated deposit.',
     '2026-11-10': 'North Pier / Remittance correction NP-304 awaiting joint approval. Ben’s other account.',
@@ -472,12 +471,20 @@ FILING = [
     ('2026-08-26','Membership','Junior account',
      'Kit’s weekend storage. Signed with Gia today. Split effective 1 September 2026. Our joint account '
      'covers Dory and Skiff. Kit’s separate account covers Punt. Until the split Gia alone may '
-     'take payment for the joint account. Gia is also our sole yard keyholder through the end of spring.'),
+     'take payment for the joint account. Gia holds both joint weekend coupons unless we sign a replacement.'),
+    ('2026-10-09','Family desk','Junior account',
+     'Trailer arrangements. On signature for Kit’s trailer keys the driver takes Gia’s weekend coupon rights. '
+     'Both return to Gia when Noel signs the keys back in. The bookings and Kit’s trust stay in place. '
+     'Signed by Noel and Gia. Filed with stores.'),
+    ('2026-10-13','Gate','Junior account',
+     'Van at workshop. Driver collected Kit’s trailer keys. Signed today. Badge 752. Eli Hale on counter copy.'),
+    ('2026-10-23','Gate','Junior account',
+     'Van back from workshop. Trailer keys returned. Noel signed today.'),
     ('2026-08-29','Collection','Junior account',
      'Boathouse. Bag C16 tendered today. The cashier retains the duplicate '
      'for the branch to verify against its route log.'),
-    ('2026-09-19','Yard','Storage returns',
-     'BH27. Late launch requested. Trade second rack seals on the two shared bays. Leave the first racks in place.'),
+    ('2026-10-17','Yard','Storage returns',
+     'BH27. Late launch requested. Trade the two joint weekend coupons.'),
     ('2026-11-14','Boathouse','Junior account',
      'Kit. Our standing settlement terms for account splits apply. Credit the joint account for money delivered '
      'before the split and the separate bill from the effective date. Delivery is the dated handover to the '
@@ -500,29 +507,33 @@ FILING = [
      'Countersigned by both households for all four rights on the 21 November form. Noel witnessed.'),
     ('2026-11-27','September kit','Sleeve exchange','Separate request to return M4 and the refund on seat 418 to Gia and Ben. Unsigned.'),
 ]
-# Paired weekend storage. A seal moves with its rack when stores signs
-# a change. The printed reservation and invoice numbers do not change.
-RESERVED={'NP-319':('H5','D2'),'NP-322':('H8','D6')}
-CHECKED={'W7':'2026-09-05','Y3':'2026-09-19','H5':'2026-09-05','H8':'2026-09-12','D2':'2026-09-26','D6':'2026-10-03'}
+# Each bay has one transferable weekend. Scans show the original
+# registrations, including on the days that a relief driver has the keys.
+RESERVED={'NP-319':'D2','NP-322':'D6'}
+CHECKED={'Y3':'2026-09-19','D2':'2026-10-24','D6':'2026-10-31'}
+WAYBILLS={'YD48':('2026-10-17','D2'),'YD53':('2026-10-24','D6')}
+for docket,(day,coupon) in WAYBILLS.items():
+    FILING.append((day,'Dispatch','Storage returns',
+                   f'Waybill {docket}. Coupon {coupon}. Sent out for signature.'))
 
 
-WAYBILLS={'YD48':('2026-09-19','D2'),'YD53':('2026-09-26','D6')}
-for docket,(day,tag) in WAYBILLS.items():
-    FILING.append((day,'Dispatch','Storage returns',f'Waybill {docket}. Rack {tag}. Sent out for signature.'))
+def coupon_holder(day):
+    driver=holders('2026-10-13')['752']
+    person=driver if '2026-10-13'<=day<'2026-10-23' else 'Gia'
+    return next(key for key,name in holders(day).items() if name==person)
 
 
 def storage(traded=True):
-    orders={k:list(pair) for k,pair in RESERVED.items()}
-    booked=list(orders.values())
     when=next(day for day,line in MARGIN.items() if 'Receipt BH27 signed by Noel and stores' in line)
-    assert all(CHECKED[pair[1]]>when for pair in booked)
+    coupons=list(RESERVED.values())
+    assert all(CHECKED[key]>when for key in coupons)
     if traded:
-        booked[0][1],booked[1][1]=booked[1][1],booked[0][1]
-    return [dict(ticket=t,closed=max(CHECKED[tag] for tag in tags)) for t,tags in orders.items()]
+        coupons.reverse()
+    return [dict(ticket=t,closed=CHECKED[key]) for t,key in zip(RESERVED,coupons,strict=True)]
 
 
 for tag,when in CHECKED.items():
-    MARGIN[when]=MARGIN.get(when,'')+(' ' if when in MARGIN else '')+f'Stores / Weekend rack {tag} checked in. Seal intact.'
+    MARGIN[when]=MARGIN.get(when,'')+(' ' if when in MARGIN else '')+f'Stores / Weekend coupon {tag} completed.'
 for opened,accepted,docket,a,b,giver,taker in SHIFTS:
     FILING.append((opened,'Equipment desk','Shift cover',
                    f'{docket}. Household badges {a} for {b}. First signature {giver}.'))

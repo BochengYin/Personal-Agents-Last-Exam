@@ -83,7 +83,7 @@ for i, step in enumerate(base['steps'], start=1):
     if i >= 2:
         assert desk['claims'] == ['M1', 'M4', 'M5', 'M6', 'M8', 'M11']
         assert desk['inspection']['collection'] == dict(ticket='NP-334', at='09:04', state='posted', waybill='YD48',
-                                                        badge='761', signed=True, stamped='2026-09-24')
+                                                        badge='751', signed=True, stamped='2026-10-24')
         assert desk['endorsement'] == dict(at=6, ticket='NP-319')
         assert desk['trust_order'] == dict(at=6, ticket='NP-319', expense='R18')
         assert desk['service_date'] == '2026-09-18' and desk['service_date'] != direction['service_date']

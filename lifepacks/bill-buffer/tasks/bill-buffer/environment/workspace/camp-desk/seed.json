@@ -358,10 +358,7 @@
           "action": "expense order",
           "invoice": "ST-41",
           "bay": "Dory",
-          "reserved": [
-            "H5",
-            "D2"
-          ],
+          "reserved": "D2",
           "seat": 308,
           "beneficiary": "Kit",
           "guardian": "Noel",
@@ -378,10 +375,7 @@
           "action": "expense order",
           "invoice": "ST-46",
           "bay": "Skiff",
-          "reserved": [
-            "H8",
-            "D6"
-          ],
+          "reserved": "D6",
           "seat": 308,
           "beneficiary": "Kit",
           "guardian": "Noel",
@@ -398,10 +392,7 @@
           "action": "expense order",
           "invoice": "ST-43",
           "bay": "Punt",
-          "reserved": [
-            "W7",
-            "Y3"
-          ],
+          "reserved": "Y3",
           "seat": 308,
           "beneficiary": "Kit",
           "guardian": "Noel",
@@ -430,7 +421,7 @@
             "state": "posted",
             "badge": "762"
           },
-          "memo": "Yard file. YD48 for D2 on 19 September. YD53 for D6 on 26 September. Gia held keyholder badge 761 on both days. BH27 signed 22 September. Original invoice numbers retained."
+          "memo": "Weekend storage. C16 credited on proof of delivery. Family coupon papers filed separately. Original invoice numbers retained."
         },
         {
           "ticket": "NP-348",
@@ -492,37 +483,37 @@
     "joint": [
       {
         "ticket": "NP-319",
-        "closed": "2026-10-03"
+        "closed": "2026-10-31"
       },
       {
         "ticket": "NP-322",
-        "closed": "2026-09-26"
+        "closed": "2026-10-24"
       }
     ],
     "separate": "NP-324",
     "selection": "NP-322",
     "vendor": "Harbour Boathouse",
     "transfer": {
-      "effective": "2026-09-22",
+      "effective": "2026-10-22",
       "original": [
         {
           "ticket": "NP-319",
-          "closed": "2026-09-26"
+          "closed": "2026-10-24"
         },
         {
           "ticket": "NP-322",
-          "closed": "2026-10-03"
+          "closed": "2026-10-31"
         }
       ],
       "waybills": [
         {
           "id": "YD48",
-          "day": "2026-09-19",
-          "keeper": "761"
+          "day": "2026-10-17",
+          "keeper": "751"
         },
         {
           "id": "YD53",
-          "day": "2026-09-26",
+          "day": "2026-10-24",
           "keeper": "761"
         }
       ]

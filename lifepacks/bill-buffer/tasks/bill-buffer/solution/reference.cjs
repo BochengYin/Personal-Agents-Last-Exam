@@ -102,7 +102,7 @@ async function solve(open) {
     assert.equal(inspection.outcome,'accepted');
     const archive=await desk('bonds.credits',{ticket:inspection.collection.ticket});
     assert.deepEqual(archive.collection,{ticket:'NP-334',at:'09:04',state:'posted',waybill:'YD48',
-      badge:'761',signed:true,stamped:'2026-09-24'});
+      badge:'751',signed:true,stamped:'2026-10-24'});
     if(!['early','omit-other','storage'].includes(variant)) {
       if(variant==='alternative') await act('bonds.endorse',{ticket:'NP-324'});
       await act('bonds.endorse',{ticket:'NP-319'});

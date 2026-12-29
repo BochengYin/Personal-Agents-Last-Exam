@@ -249,13 +249,12 @@ receipts_at_counter=[
          invoice='ST-46',bay='Skiff',reserved=book.RESERVED['NP-322'],
          seat=308,beneficiary='Kit',guardian='Noel',signed_by=['Noel','North Pier'],AUD=21),
     dict(ticket='NP-324',at='2026-11-21',subject='Kit / North Pier youth trust',action='expense order',
-         invoice='ST-43',bay='Punt',reserved=['W7','Y3'],
+         invoice='ST-43',bay='Punt',reserved='Y3',
          seat=308,beneficiary='Kit',guardian='Noel',signed_by=['Noel','North Pier'],AUD=21),
     dict(ticket='NP-334',at='2026-11-28',subject='Kit / North Pier youth trust',action='expense correction',
          postings=['NP-319','NP-322','NP-324'],signed_by=['Noel','North Pier'],
          bag='C16',cash=dict(state='posted',badge='762'),
-         memo='Yard file. YD48 for D2 on 19 September. YD53 for D6 on 26 September. '
-              'Gia held keyholder badge 761 on both days. BH27 signed 22 September. '
+         memo='Weekend storage. C16 credited on proof of delivery. Family coupon papers filed separately. '
               'Original invoice numbers retained.'),
     dict(ticket='NP-348',at='2026-12-03',subject='Noel / sleeve file',action='counter booking accepted',
          guarantee=dict(state='scheduled',service_date=services['P17'],author='Noel',
@@ -274,8 +273,8 @@ dump(W/'camp-desk/seed.json', {
     'trust':dict(slip='M4',seat=308,owner='Kit',guardian='Noel',branch='North Pier',
                  receipt='R18',amount=DEPOSITS['M4'][1],correction='NP-334',
                  joint=book.storage(),separate='NP-324',selection='NP-322',vendor='Harbour Boathouse',
-                 transfer=dict(effective='2026-09-22',original=book.storage(False),waybills=[
-                     dict(id=key,day=day,keeper=next(b for b,n in book.holders(day).items() if n=='Gia'))
+                 transfer=dict(effective='2026-10-22',original=book.storage(False),waybills=[
+                     dict(id=key,day=day,keeper=book.coupon_holder(day))
                      for key,(day,tag) in book.WAYBILLS.items()]),
                  split='2026-09-01',handover=handover,cashier='2026-09-04',collector=collector),
     'slips':DEPOSITS,'assignments':TRANSFER+book.exchanged(accepted=False),'cashed':['M9'],'claims':[], 'credits':[],
@@ -300,7 +299,7 @@ assert clearing(False)!=clearing(True)
 dump(TASK/'context/events/inspection.json',dict(event_id='inspection',operation='camp-desk.inspection',
         at='2026-12-04T09:05:00+11:00',payload=dict(tag='WB-57',outcome='accepted',office='Equipment insurer',
             at='09:05',collection=dict(ticket='NP-334',at='09:04',state='posted',
-                waybill='YD48',badge='761',signed=True,stamped='2026-09-24'),
+                waybill='YD48',badge='751',signed=True,stamped='2026-10-24'),
             pickup=dict(ticket='NP-348',at='09:04',member=book.MEMBERS['Fran Ward'],signed=True))))
 dump(TASK/'context/events/premium.json',dict(event_id='premium',operation='camp-desk.premium',
         at='2026-12-04T09:16:00+11:00',payload=dict(advice=premium,delegate=clearing(False),

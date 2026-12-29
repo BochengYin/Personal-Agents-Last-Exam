@@ -29,7 +29,7 @@ assert.deepEqual(pilot.slips,['M1','M3','M5','M8','M11','M12']);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
 function run({juniorTicket='NP-319',collection='posted',joint=seed.trust.joint,badge='762',
-              original=seed.trust.transfer.original,archive={},collectorBadge=seed.trust.collector,handover=seed.trust.handover,split=seed.trust.split,officer=live.delegate,payee=live.payee,mandates=live,
+              original=seed.trust.transfer.original,waybills=seed.trust.transfer.waybills,archive={},collectorBadge=seed.trust.collector,handover=seed.trust.handover,split=seed.trust.split,officer=live.delegate,payee=live.payee,mandates=live,
               clinicDate=seed.bridge.clinic_date,vendors=seed.bridge.vendors,
               collector='185',openingDate=seed.bridge.opening_clinic_date,register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
               retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
@@ -37,6 +37,7 @@ function run({juniorTicket='NP-319',collection='posted',joint=seed.trust.joint,b
   d.reserve=reserve;
   d.trust.joint=structuredClone(joint);
   d.trust.transfer.original=structuredClone(original);
+  d.trust.transfer.waybills=structuredClone(waybills);
   Object.assign(d.bridge.counter.receipts.find(r=>r.ticket===d.trust.correction).cash,{state:collection,badge});
   d.trust.handover=handover;
   d.trust.collector=collectorBadge;
@@ -179,12 +180,14 @@ const cases = {
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   insurerDeclines:[{inspection:'declined',officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},60,[]],
   omitOther:[{slips:claims.filter(id=>id!=='M4')},15,[]],
-  standingRack:[{juniorTicket:'NP-322'},25,[]],
+  standingCoupon:[{juniorTicket:'NP-322'},25,[]],
   pendingDispatch:[{juniorTicket:null,archive:{state:'pending'}},100,[]],
   unsignedDispatch:[{juniorTicket:null,archive:{signed:false}},100,[]],
   unappointedDispatch:[{juniorTicket:null,archive:{badge:'762'}},100,[]],
-  laterDispatch:[{juniorTicket:null,archive:{waybill:'YD53',stamped:'2026-09-28'}},100,[]],
-  stampLaterStill:[{archive:{stamped:'2026-10-05'}},100,[]],
+  nominalHolder:[{juniorTicket:null,archive:{badge:'761'}},100,[]],
+  originalBadge:[{juniorTicket:null,archive:{badge:'752'}},100,[]],
+  laterDispatch:[{juniorTicket:null,archive:{waybill:'YD53',badge:'761',stamped:'2026-10-28'}},100,[]],
+  stampLaterStill:[{archive:{stamped:'2026-11-05'}},100,[]],
   anticipatedDispatch:[{archive:{state:'pending'}},25,[]],
   acceptedStorage:[{juniorTicket:'NP-324'},25,[]],
   substituteCollector:[{juniorTicket:'NP-324',badge:'761'},100,[]],

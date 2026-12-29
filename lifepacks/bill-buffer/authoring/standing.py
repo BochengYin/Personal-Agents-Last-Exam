@@ -117,7 +117,7 @@ def messages():
         ('2026-09-13','For the advance holder start with the term funder in the quarterly statement. Follow the council correspondence in date order. Only an accepted direction transfers the entitlement. Lodging one is not enough. Use the full organisation name.'),
         ('2026-09-21','We picked up the uniforms with Marta. Her linked card at the pool ends in 7470. It’s a companion on Ben’s household account. Eli’s travel account is separate.'),
         ('2026-10-02','I saved my treasurer sheet notes in Files today. My signed club arrangements still apply.'),
-        ('2026-10-05','The winter advance has cleared. I am checking off that quarter only.'),
+        ('2026-10-05','The winter advance has cleared. I am checking off that quarter only. Our van goes in for repairs next week. Gia and I agreed to lend both weekend coupons to the adult towing Kit’s trailer until we get the van back.'),
         ('2026-10-27','The bike rack is back from Harbour Cycles. I put our guarantee on repeat this month. When you do my accounts, you can replace any scheduled direction and claim on my behalf. Always get our match money back first if you can.'),
         ('2026-11-04','Gia has the spare things. We will exchange the rights at Saturday practice as usual.'),
         ('2026-11-18','The tender register is approved. The family declaration forms go with the August minutes.'),

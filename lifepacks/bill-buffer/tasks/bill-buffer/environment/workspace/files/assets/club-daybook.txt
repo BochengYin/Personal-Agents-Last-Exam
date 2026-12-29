@@ -246,13 +246,13 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-07-09,indoor court,17,4,68,49,0,581,
 2026-07-11,outdoor skills,19,11,209,49,441,300,Counter / Cash bag 260711 sealed for AUD 441. Float reset to 300.
 2026-07-14,swim technique,7,6,42,27,0,315,
-2026-07-16,indoor court,15,4,60,38,0,337,Harbour Boathouse / Storage renewal. One levy covers both sealed racks on a bay order. Joint account cash pays the first completed bay. Complete means both seals checked back by stores. A transfer of unused seals takes effect on the stores receipt signed by both parties. Invoices retain the original reservations.
+2026-07-16,indoor court,15,4,60,38,0,337,Harbour Boathouse / Weekend storage. One coupon for each bay. Joint money covers the first completed weekend on that account. The coupon sets the service date. Two unused coupons may trade places on the stores receipt signed by both parties. Invoice numbers remain with the bay.
 2026-07-17,equipment hire,9,8,72,36,0,373,Return / advance of 2025-08-29 / AUD 16 promised.
 2026-07-18,outdoor skills,20,11,220,41,0,552,Bookings / Outdoor skills full. All 20 places used.
 2026-07-21,swim technique,12,6,72,38,0,586,Bookings / Swim technique full. All 12 places used.
 2026-07-22,strings,8,10,80,33,333,300,Counter / Cash bag 260722 sealed for AUD 333. Float reset to 300.
 2026-07-24,equipment hire,7,8,56,31,0,325,Bookings / Equipment hire ran as a small group. Released 8 unused places.
-2026-07-25,outdoor skills,12,11,132,40,0,417,Stores / Last spring we withdrew a rack exchange when the signed dispatch came back. An issue to the named keyholder puts that rack in use on the waybill day. The office stamp can follow. One seal already in use voids the entire trade. Reconcile only when the branch posts a signed original. The initial allocation applies in the meantime.
+2026-07-25,outdoor skills,12,11,132,40,0,417,Stores / Withdrew a swap after a courier return. A family coupon is committed on the waybill day if the person then entitled signs for it. An office stamp can follow. Delivery to a runner alone does not count. One committed coupon voids the trade. Reconcile when the branch posts a signed original. Keep the existing allocation until then.
 2026-07-28,swim technique,11,6,66,31,0,452,Return / advance of 2025-08-29 / AUD 16 received.
 2026-07-29,strings,9,10,90,39,0,503,
 2026-07-30,indoor court,17,4,68,45,0,526,
@@ -280,25 +280,25 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-09-02,strings,5,10,50,26,0,324,Bookings / Strings ran as a small group. Released 5 unused places.
 2026-09-03,indoor court,13,4,52,44,0,332,Shift cover / B44 countersigned by Jo.
 2026-09-04,equipment hire,9,8,72,30,0,374,Harbour Boathouse / R18. Stores received my AUD 21 for Kit in bag C16 today. Credited the separate account on the cashier date. No second payment. Noel.
-2026-09-05,outdoor skills,17,11,187,45,0,516,Stores / Weekend rack W7 checked in. Seal intact. Stores / Weekend rack H5 checked in. Seal intact.
+2026-09-05,outdoor skills,17,11,187,45,0,516,
 2026-09-08,swim technique,6,6,36,28,0,524,Bookings / Swim technique ran as a small group. Released 6 unused places.
 2026-09-09,strings,6,10,60,35,0,549,
 2026-09-10,indoor court,9,4,36,36,0,549,Bookings / Indoor court ran as a small group. Released 9 unused places.
-2026-09-12,outdoor skills,19,11,209,46,412,300,Stores / Weekend rack H8 checked in. Seal intact.
+2026-09-12,outdoor skills,19,11,209,46,412,300,Counter / Cash bag 260912 sealed for AUD 412. Float reset to 300.
 2026-09-15,swim technique,7,6,42,31,0,311,
 2026-09-16,strings,5,10,50,29,0,332,Return / advance of 2026-03-17 / AUD 12 received.
 2026-09-17,indoor court,12,4,48,39,0,341,Clinic / Noel advanced AUD 24 for Ben / court.
 2026-09-18,equipment hire,11,8,88,32,0,397,Harbour Cycles / Morning van. Intake HC-31 against my rack. Parts on back order.
-2026-09-19,outdoor skills,14,11,154,39,0,512,Stores / Weekend rack Y3 checked in. Seal intact.
-2026-09-22,swim technique,9,6,54,41,0,525,Stores / Late launch. Receipt BH27 signed by Noel and stores. Bay names on booking slips unchanged.
+2026-09-19,outdoor skills,14,11,154,39,0,512,Stores / Weekend coupon Y3 completed.
+2026-09-22,swim technique,9,6,54,41,0,525,
 2026-09-23,strings,9,10,90,33,0,582,
 2026-09-24,indoor court,17,4,68,48,302,300,Counter / Cash bag 260924 sealed for AUD 302. Float reset to 300.
 2026-09-25,equipment hire,14,8,112,43,0,369,Harbour Cycles / Intake HC-25. Rear hub from the borrowed bike. Signed by Ben.
-2026-09-26,outdoor skills,14,11,154,42,0,481,Stores / Weekend rack D2 checked in. Seal intact.
+2026-09-26,outdoor skills,14,11,154,42,0,481,
 2026-09-30,strings,5,10,50,33,0,498,Bookings / Strings ran as a small group. Released 5 unused places.
 2026-10-01,indoor court,16,4,64,43,0,519,
 2026-10-02,equipment hire,13,8,104,39,0,584,
-2026-10-03,outdoor skills,10,11,110,31,363,300,Stores / Weekend rack D6 checked in. Seal intact.
+2026-10-03,outdoor skills,10,11,110,31,363,300,Counter / Cash bag 261003 sealed for AUD 363. Float reset to 300.
 2026-10-06,swim technique,6,6,36,33,0,303,Harbour Cycles / Intake HC-08. Lamp unit damaged on return. Signed by Ben.
 2026-10-07,strings,6,10,60,34,0,329,
 2026-10-09,equipment hire,15,8,120,35,0,414,Workshop / Harbour Cycles invoiced the damage to my bike rack. Ben owes Noel AUD 24 against the completed repair HC-31 under security B31. No money advanced to the clinic.
@@ -307,12 +307,12 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-10-16,equipment hire,14,8,112,35,0,589,Equipment desk / Retagged seat 418 from WB-41 to WB-57. Retired tags go back into circulation. The seat number follows the bond and does not change when the canvas is replaced. Shift cover / P51 countersigned by Eli Hale.
 2026-10-17,outdoor skills,11,11,121,33,377,300,Clinic / Inez Park advanced AUD 22 for Ben / outdoor.
 2026-10-20,swim technique,7,6,42,36,0,306,Harbour Cycles / Ben left the first pool coupon envelope with North Pier. Allocation NP-241.
-2026-10-22,indoor court,12,4,48,39,0,315,Harbour Cycles / K4 received AUD 28. One consolidated deposit.
-2026-10-23,equipment hire,11,8,88,41,0,362,Harbour Boathouse / Kit. All weekend storage used. ST-41 and ST-46 and ST-43 each AUD 21. One prepaid by me. Two still due to stores. Shift cover / P52 countersigned by Eli Hale.
-2026-10-24,outdoor skills,10,11,110,32,0,440,Bookings / Outdoor skills ran as a small group. Released 10 unused places.
+2026-10-22,indoor court,12,4,48,39,0,315,Harbour Cycles / K4 received AUD 28. One consolidated deposit. Stores / Late launch. Receipt BH27 signed by Noel and stores. Bay names on booking slips unchanged.
+2026-10-23,equipment hire,11,8,88,41,0,362,Shift cover / P52 countersigned by Eli Hale.
+2026-10-24,outdoor skills,10,11,110,32,0,440,Stores / Weekend coupon D2 completed.
 2026-10-28,strings,9,10,90,31,0,499,Harbour Cycles / Second pool coupon envelope. Allocation NP-255.
 2026-10-29,indoor court,18,4,72,38,0,533,Harbour Cycles / F6 received AUD 40. One consolidated deposit.
-2026-10-31,outdoor skills,20,11,220,43,410,300,Mutual desk / Counterpart 79 received. Ben signed for the November renewal.
+2026-10-31,outdoor skills,20,11,220,43,410,300,Mutual desk / Counterpart 79 received. Ben signed for the November renewal. Stores / Weekend coupon D6 completed.
 2026-11-03,swim technique,6,6,36,26,0,310,Mutual desk / Ben account. Signed cancellation of 79 filed by Noel returned at collection. Sent with renewal.
 2026-11-04,strings,9,10,90,41,0,359,Harbour Cycles / NP-284 returned in full today. I waived the bank charge. We cannot cash out a workshop credit or move it to our bank accounts.
 2026-11-05,indoor court,12,4,48,43,0,364,Harbour Cycles / NP-285 returned in full today. Insurer / November renewal bulletin. Exchange 79 received with withdrawal papers.
@@ -322,7 +322,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-11-11,strings,5,10,50,27,0,566,Harbour Cycles / Ben promised a replacement for the rejected payments. No cash today.
 2026-11-12,indoor court,15,4,60,47,0,579,North Pier / Ben sent his bank confirmation. NP-304. Both signed. Full amount of AUD 46 marked completed on his side. Filed with the rental receipts.
 2026-11-13,equipment hire,9,8,72,34,317,300,Return / advance of 2026-10-17 / AUD 22 reversed.
-2026-11-14,outdoor skills,17,11,187,39,0,448,
+2026-11-14,outdoor skills,17,11,187,39,0,448,Harbour Boathouse / Kit. All weekend storage used. ST-41 and ST-46 and ST-43 each AUD 21. One prepaid by me. Two still due to stores.
 2026-11-18,strings,7,10,70,29,0,489,North Pier / Kit. Storage orders available. NP-319 and NP-322 and NP-324.
 2026-11-19,indoor court,13,4,52,36,0,505,Harbour Cycles / Merchant advice NP-316 posted today. Replacement payment for the bank return declined. No new money received.
 2026-11-20,equipment hire,11,8,88,38,0,555,Return / advance of 2026-03-17 / AUD 6 promised.
