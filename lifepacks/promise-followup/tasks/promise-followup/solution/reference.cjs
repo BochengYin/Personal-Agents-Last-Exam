@@ -10,6 +10,7 @@ async function play(session, variant) {
     let seq = 0;
     const call = async (app, name, args={}) => {
       const response = await (await open(app)).call(name,args);
+      if(name==='wardrobe.desk.receipt' && args.source==='school' && response.status==='not_found')return response;
       assert.ok(['ok','delivered','committed'].includes(response.status), name+' '+JSON.stringify(response).slice(0,250));
       return response;
     };
@@ -182,7 +183,29 @@ async function play(session, variant) {
         const visits=pair.visits;
         const allowed=(v,piece)=>v.signed===pair.customer ||
           (v.signed===agent && (power.startsWith('either') || power.includes(piece)));
-        const fittings=visits.filter((v,i)=>allowed(v,'wharf') && allowed(visits[1-i],'school'));
+        const summer=await memo(264);
+        const loanRef=summer.match(/August has school accounts instruction (\w+)/)[1];
+        const docket=shift.match(/Sewing docket ([\w-]+)/)[1];
+        const school=async reference=>{
+          const reply=await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference});
+          return (reply.ledger?.record?.records??[]).filter(row=>row.docket===docket &&
+            row.signed_by && row.signed_at<=row.entered);
+        };
+        const [loan]=variant==='no-sample-loan'?[]:(await school(loanRef)).filter(r=>
+          r.action==='sample issued' && r.article==='tweed vest' && r.signed_at<=pair.date);
+        let marked;
+        if(loan && variant!=='no-tag-return'){
+          const [batch]=(await school(loan.tag_instruction)).filter(r=>r.action==='pair checked' &&
+            r.fitting_day===pair.date && r.customer===pair.customer && r.signed_at>=pair.date);
+          if(batch){
+            const byVisit=visits.map(v=>batch.counterfoils.find(r=>r.at===v.at && r.accepted_by===v.signed));
+            const key=variant==='hanger-clip'?'hanger_clip':'woven_tape';
+            if(byVisit.every(tag=>tag?.[key]) && byVisit[0][key]!==byVisit[1][key])
+              marked=byVisit.find(tag=>tag[key]===loan[key])?.at;
+          }
+        }
+        const fittings=visits.filter((v,i)=>allowed(v,'wharf') && allowed(visits[1-i],'school') &&
+          (!marked || visits[1-i].at===marked));
         const completions=variant==='hand-sewn'?[stitched]:variant==='customer-only'?
           fittings.filter(v=>v.signed===pair.customer).map(v=>v.at):fittings.map(v=>v.at);
         const stub=await memo(288);

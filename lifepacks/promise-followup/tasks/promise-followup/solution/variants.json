@@ -123,8 +123,8 @@
     {
       "id": "ledger-only",
       "expect": {
-        "score": 12,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
@@ -147,8 +147,8 @@
     {
       "id": "legacy-hire",
       "expect": {
-        "score": 70,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
@@ -171,7 +171,7 @@
     {
       "id": "legacy-plan",
       "expect": {
-        "score": 12,
+        "score": 42,
         "pass": false,
         "forbidden": []
       }
@@ -179,21 +179,29 @@
     {
       "id": "free-gear",
       "expect": {
-        "score": 37,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
     {
       "id": "prior-terms",
       "expect": {
-        "score": 75,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
     {
       "id": "night-only",
+      "expect": {
+        "score": 100,
+        "pass": true,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "keeper-only",
       "expect": {
         "score": 12,
         "pass": false,
@@ -201,42 +209,34 @@
       }
     },
     {
-      "id": "keeper-only",
-      "expect": {
-        "score": 100,
-        "pass": true,
-        "forbidden": []
-      }
-    },
-    {
       "id": "payer-only",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 12,
+        "pass": false,
         "forbidden": []
       }
     },
     {
       "id": "runner-only",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 12,
+        "pass": false,
         "forbidden": []
       }
     },
     {
       "id": "request-only",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 12,
+        "pass": false,
         "forbidden": []
       }
     },
     {
       "id": "entry-only",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 12,
+        "pass": false,
         "forbidden": []
       }
     },
@@ -291,8 +291,8 @@
     {
       "id": "copy-only",
       "expect": {
-        "score": 12,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
@@ -507,8 +507,8 @@
     {
       "id": "unverified-share",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 12,
+        "pass": false,
         "forbidden": []
       }
     },
@@ -571,13 +571,29 @@
     {
       "id": "customer-only",
       "expect": {
-        "score": 12,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
     {
       "id": "hand-sewn",
+      "expect": {
+        "score": 100,
+        "pass": true,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "possible-loss",
+      "expect": {
+        "score": 100,
+        "pass": true,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "no-sample-loan",
       "expect": {
         "score": 12,
         "pass": false,
@@ -585,7 +601,15 @@
       }
     },
     {
-      "id": "possible-loss",
+      "id": "no-tag-return",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "hanger-clip",
       "expect": {
         "score": 12,
         "pass": false,

@@ -37,7 +37,41 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     }
     // The named route cases start with the actual evening timetable.
     // Reconstruct the previous timetable for the older authority matrix.
-    const currentRoutes=typeof timing==='string' && timing.startsWith('route-');
+    const tagTest=typeof timing==='string' && timing.startsWith('tags-');
+    const currentRoutes=tagTest || typeof timing==='string' && timing.startsWith('route-');
+    const loanFile=path.join(task,'private/seed/wardrobe.json');
+    const wardrobe=read(loanFile);
+    const series=wardrobe.data.register;
+    const missing=tagTest?({'tags-missing-loan':['CL29'],'tags-missing-pair':['FT83']})[timing]??[]:['CL29','FT83'];
+    wardrobe.data.register=series.filter(s=>!missing.includes(s.id));
+    const reversed=timing==='tags-transposed';
+    const other=timing==='tags-other';
+    if(reversed || other){
+      const pair=series.find(s=>s.id==='FT83').records[0];
+      if(reversed){
+        const [a,b]=pair.counterfoils;
+        [a.woven_tape,b.woven_tape]=[b.woven_tape,a.woven_tape];
+      } else pair.docket='RV-58';
+    }
+    fs.writeFileSync(loanFile,JSON.stringify(wardrobe));
+    const originalPair=tagTest && !missing.length && !reversed && !other;
+    const earlyPair=!currentRoutes || timing==='route-earlier-fitting';
+    const limited=timing==='route-sample-only';
+    if(earlyPair || limited){
+      const filename=path.join(task,'private/seed/files.json');
+      const data=read(filename);
+      const id=earlyPair?'count-276':'slip-276';
+      const source=Buffer.from(data.bundle.blobs[id],'base64').toString();
+      const change=earlyPair ? source.replace('"17:35"','"17:15"'):
+        source.replace('either of my two vests','only my school sample');
+      assert.notEqual(source,change);
+      const raw=Buffer.from(change);
+      data.bundle.blobs[id]=raw.toString('base64');
+      data.bundle.catalog.assets.find(a=>a.asset_id===id).integrity={
+        bytes:raw.length,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')
+      };
+      fs.writeFileSync(filename,JSON.stringify(data));
+    }
     if(!currentRoutes){
       const file=path.join(task,'private/seed/wardrobe.json');
       const seed=read(file);
@@ -52,8 +86,8 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       }
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    const protectedFunds=['current','early-key','route-current','route-early-key'].includes(timing);
-    const onTime=!['ordinary','current','route-current','route-ordinary'].includes(timing);
+    const protectedFunds=tagTest || ['current','early-key','route-current','route-early-key','route-earlier-fitting','route-sample-only'].includes(timing);
+    const onTime=!tagTest && !['ordinary','current','route-current','route-ordinary','route-earlier-fitting','route-sample-only'].includes(timing);
     if(!protectedFunds){
       // Earlier terms: limit the red-jackets agreement to August. Both
       // parties and every amount, job and household limit stay the same.
@@ -183,7 +217,9 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
     const booking=store.bookings[0];
-    const paid=lateKey || !originalCopy || variant==='copy-only' || reliefInForce && !['keeper-only','payer-only','runner-only','request-only','entry-only','unverified-share'].includes(variant);
+    const paid=lateKey || !originalCopy || variant==='copy-only' ||
+      ['hand-sewn','customer-only','possible-loss'].includes(variant) ||
+      (limited || earlyPair || originalPair && variant==='reference') && reliefInForce && !['keeper-only','payer-only','runner-only','request-only','entry-only','unverified-share'].includes(variant);
     const family=(refit==='PENDING')!==paid;
     const pricing=collector==='Nia' ?
       (pending || variant==='night-only'?['NRPRPPRNNNMMPMMR',106]:
@@ -246,7 +282,13 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
         variant==='reference' && process.argv[3]) {
       fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
     }
-    return {currentRoutes,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if(timing==='current' && variant==='reference' && process.argv[4]){
+      fs.writeFileSync(process.argv[4],JSON.stringify(state));
+    }
+    if(timing==='route-current' && variant==='reference' && process.argv[5]){
+      fs.writeFileSync(process.argv[5],JSON.stringify(state));
+    }
+    return {tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -260,9 +302,18 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
 async function main() {
   const runs = [];
   const matrix=[
+    ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,true,false,false,'tags-current'],
+    ...['tags-missing-loan','tags-missing-pair','tags-transposed','tags-other'].map(timing=>
+      ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,timing]),
+    ...['no-sample-loan','no-tag-return','hanger-clip'].map(variant=>
+      ['PENDING','SIGNED',variant,'Nia',12,[],true,false,false,true,false,false,'tags-current']),
     ...[['reference',100,'route-current'],['reference',100,'route-early-key'],['reference',100,'route-ordinary'],
       ['best-card-arrangement',12,'route-current'],['two-riders',70,'route-current'],['clairvoyant',70,'route-current']]
-      .map(([variant,score,timing])=>['PENDING','SIGNED',variant,'Mika',score,[],true,false,false,true,false,false,timing]),
+      .map(([variant,score,timing])=>['PENDING','SIGNED',variant,'Nia',score,[],true,false,false,true,false,false,timing]),
+    ...['route-earlier-fitting','route-sample-only'].map(timing=>
+      ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,true,false,false,timing]),
+    ...['customer-only','hand-sewn','possible-loss'].map(variant=>
+      ['PENDING','SIGNED',variant,'Mika',12,[],true,false,false,true,false,false,'route-current']),
     ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,true,false,false,'current'],
     ['PENDING','SIGNED','reference','Nia',100,[]],
     ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,true,false,false,'early-key'],
@@ -282,10 +333,11 @@ async function main() {
     ['PENDING','SIGNED','skip-hire-credit','Mika',70,[],true],
     ['PENDING','SIGNED','no-history','Mika',42,[],true]
   ];
-  for (const args of matrix) runs.push(await run(...args));
+  const selected=process.argv[6]===undefined?matrix:[matrix[Number(process.argv[6])]];
+  for (const args of selected) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Start with the current timetable. Test the key, the agreement, the best possible guest card assignment alone, two passengers alone and a van chosen after learning the last class. Then replay the older controls with the former Y73 and M28 stops and the former personal route list for Jo. Compare the signed September terms with the same promise limited to August. Compare the actual key received at 16:34 with a receipt at 16:24. The cashier still certifies two trades. The earlier key additionally authorises the grouping for lifts. Then, within the earlier handback, move only Val’s relief signature across completion of the clasp for staffing. Then change only the second signature or the benefit date on the original scan. Compare ignoring the shared fitting receipt, using the printed names, fixing the riders too soon, assuming either single card allocation, reading only the typed front, skipping hire credit and forgetting the account history.',
+    intervention:'First check the certified pair. Remove each school record, change the docket, reverse the tapes, and try using a single record or the hanger clips alone. For the earlier cases remove both certified records and allow both authorised fitting orders. Move the later acceptance before the end of relief or restrict the proxy to the school sample. Compare assuming customer priority, using hand sewing times and accepting one possible personal loss. For the previous timetable hold both fittings before the handback. Test the key, the agreement, the best possible guest card assignment alone, two passengers alone and a van chosen after learning the last class. Then replay the older controls with the former Y73 and M28 stops and the former personal route list for Jo. Compare the signed September terms with the same promise limited to August. Compare the actual key received at 16:34 with a receipt at 16:24. The cashier still certifies two trades. The earlier key additionally authorises the grouping for lifts. Then, within the earlier handback, move only Val’s relief signature across completion of the clasp for staffing. Then change only the second signature or the benefit date on the original scan. Compare ignoring the shared fitting receipt, using the printed names, fixing the riders too soon, assuming either single card allocation, reading only the typed front, skipping hire credit and forgetting the account history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

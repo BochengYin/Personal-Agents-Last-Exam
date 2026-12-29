@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reconcile account credits independently from the worksheet MCP export."""
 from pathlib import Path
-from itertools import combinations, product
+from itertools import combinations, product, permutations
 import re
 import json
 import sys
@@ -146,10 +146,24 @@ def main():
                    and sum(values[k]["earned"] for k in pair) == row["dollars"]]
                   for at, _, row in receipts]
     assert [row["for"] for _, _, row in receipts] == ["apron hire", "glove fitting", "B17"]
-    def reconcile(signed_in, use_stub=True):
+    # Use the two attendance signatures once each, in both possible
+    # roles. A visit for the class sample contributes no wages.
+    assert "Credit the worker on duty at that signature" in policy
+    assert "fitter to try it and sign" in protocol
+    assert "The sample came from the class and earns no stamp" in shift
+    customer, proxy = re.search(
+        r"(\w+ \w+), 10 August\. For tomorrow at River I authorise (\w+ \w+) to try", shift).groups()
+    assert f"Signed {customer} and {proxy}" in shift
+    assert "accept either of my two vests" in shift
+    fits = json.loads(read(workspace / "files/assets/count-276.txt").strip().splitlines()[-1])
+    assert fits["customer"] == customer and fits["date"] == "2026-08-11"
+    assert fits["booking"] == "River / matching vests"
+    assert sorted(r["signed"] for r in fits["visits"]) == sorted([customer, proxy])
+
+    def reconcile(signed_in, effective, use_stub=True):
         def person(k):
             day = times[k][:10]
-            hour = {"bind armhole": arm, "replace clasp": when}.get(values[k]["work"], times[k][11:16])
+            hour = {"bind armhole": effective, "replace clasp": when}.get(values[k]["work"], times[k][11:16])
             relief = (("2026-08-07", max(signed, signed_in)) < (day, hour) < ("2026-08-11", back))
             return other if relief else station
         records = []
@@ -166,24 +180,77 @@ def main():
         minima = {name:min(r["due"][name] for r in records) for name in ("Val", "Jun", "Nelly")}
         return dict(records=records, minima=minima, signer_proved=minima[signer]>0)
 
-    live = reconcile(start)
-    late = reconcile("16:50")
-    skip = reconcile(start, False)
-    assert len(live["records"]) == 6 and len(late["records"]) == len(skip["records"]) == 9
-    assert all(r["due"] == dict(Val=1, Jun=5, Nelly=0) for r in live["records"])
-    assert sum(r["contributors"] == [("Jun", 2), ("Val", 2)] for r in live["records"]) == 4
-    assert sum(r["contributors"] == [("Val", 2), ("Val", 2)] for r in live["records"]) == 2
-    assert live["signer_proved"] and not late["signer_proved"] and not skip["signer_proved"]
+    def possibilities(visits, sample_only=False):
+        results = []
+        for paid, school in permutations(visits):
+            assert min(paid["at"], school["at"]) > arm
+            if sample_only and school["signed"] != proxy:
+                continue
+            row = reconcile(start, paid["at"])
+            results.append(dict(wharf=paid, school=school, **row))
+        minima = {name: min(r["minima"][name] for r in results) for name in ("Val", "Jun", "Nelly")}
+        return dict(assignments=results, minima=minima, signer_proved=minima[signer]>0)
+
+    live = possibilities(fits["visits"])
+    assert not live["signer_proved"]
+    first, second = sorted(live["assignments"], key=lambda v: v["wharf"]["at"])
+    assert first["wharf"]["at"] < back < second["wharf"]["at"]
+    assert len(first["records"]) == len(second["records"]) == 6
+    assert all(r["due"] == dict(Val=1, Jun=5, Nelly=0) for r in first["records"])
+    assert sum(r["contributors"] == [("Jun", 2), ("Val", 2)] for r in first["records"]) == 4
+    assert sum(r["contributors"] == [("Val", 2), ("Val", 2)] for r in first["records"]) == 2
+    settled = [r for r in second["records"] if not r["due"]["Val"]]
+    assert len(settled) == 4
+    assert {tuple(r["contributors"]) for r in settled} == {
+        (("Jun", 2), ("Jun", 2)), (("Val", 2), ("Jun", 2))}
+    witness = next(r for r in settled if r["draws"][1] == ("WR-268", "WR-274")
+                   and r["contributors"] == [("Val", 2), ("Jun", 2)])
+    assert witness["draws"][-1] == ("WR-273", "WR-276")
+    earlier = possibilities([dict(v, at="17:15") if v["signed"] == proxy else v for v in fits["visits"]])
+    limited = possibilities(fits["visits"], sample_only=True)
+    assert earlier["signer_proved"] and limited["signer_proved"]
+    assert len(earlier["assignments"]) == 2 and len(limited["assignments"]) == 1
+    # Recheck the preceding six-history case and its two negative controls.
+    late = reconcile("16:50", first["wharf"]["at"])
+    skip = reconcile(start, first["wharf"]["at"], False)
+    assert len(late["records"]) == len(skip["records"]) == 9
+    assert not late["signer_proved"] and not skip["signer_proved"]
     assert sum(r["due"]["Val"] == 0 for r in late["records"]) == 3
-    [witness] = [r for r in skip["records"] if not r["due"]["Val"]]
-    assert witness["draws"][-1] == ("WR-268", "WR-270")
+    [excluded] = [r for r in skip["records"] if not r["due"]["Val"]]
+    assert excluded["draws"][-1] == ("WR-268", "WR-270")
+    # Independent join from the original private paper to the two
+    # public MCP copies. Without both copies keep all permitted visits.
+    summer = read(workspace / "files/assets/slip-264.txt")
+    assert "woven tape sewn into the left seam" in summer
+    index = re.search(r"school accounts instruction ([A-Z0-9]+)", summer)[1]
+    job = re.search(r"Sewing docket ([A-Z0-9-]+)", shift)[1]
+    register = {r["id"]: r for r in mcp["school"]}
+    [loan] = [r for r in register[index]["records"] if r["docket"] == job]
+    [filing] = [r for r in register[loan["tag_instruction"]]["records"] if r["docket"] == job]
+    assert all(r["signed_by"] and r["signed_at"] <= r["entered"] for r in [loan, filing])
+    assert loan["signed_at"] <= fits["date"] <= filing["signed_at"]
+    assert (filing["customer"], filing["fitting_day"]) == (customer, fits["date"])
+    def match(field):
+        [sample] = [t for t in filing["counterfoils"] if t[field] == loan[field]]
+        allowed = [a for a in live["assignments"]
+                   if (a["school"]["signed"], a["school"]["at"]) == (sample["accepted_by"], sample["at"])]
+        assert len(allowed) == 1
+        return allowed[0]
+
+    assert {(t["accepted_by"], t["at"]) for t in filing["counterfoils"]} == {
+        (v["signed"], v["at"]) for v in fits["visits"]}
+    correct, clipped = match("woven_tape"), match("hanger_clip")
+    assert correct == first and correct["signer_proved"]
+    assert clipped == second and not clipped["signer_proved"]
     assert balance(prior) == dict(Val=0,Jun=6,Nelly=0)
     assert balance(payments) == dict(Val=0,Mara=1,Jun=5,Nelly=0)
     print(json.dumps(dict(source=statement["id"], linked=linked, invalid=invalid, certified=mcp["school"],
                           security=target, signer=signer, time=instant, nominal=paid_by,
                           received=credited, book=book_id, relief=start, completed=when,
-                          actual=live, later_acceptance=late, ignoring_shared_receipt=skip,
-                          excluded_witness=witness, ledger_only=balance(payments),
+                          docket=job, actual=correct, hanger=clipped, missing_certification=live,
+                          witness_without_tags=witness, earlier_pair=earlier, proxy_sample_only=limited,
+                          earlier_visit_late_relief=late, earlier_visit_ignoring_shared_receipt=skip,
+                          excluded_witness=excluded, ledger_only=balance(payments),
                           prior_recall=balance(prior)), indent=2))
 
 

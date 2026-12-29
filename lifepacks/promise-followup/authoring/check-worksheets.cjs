@@ -243,7 +243,8 @@ async function mcp() {
     assert.equal((await school('EB-814')).status,'not_found');
     assert.equal((await agent.call('wardrobe.desk.receipt',{reference:'B17'})).status,'not_found');
     const certificates=[];
-    for (const name of ['A27','B17','CR6']){
+    for (const name of ['A27','B17','CR6','CL29','FT83']){
+      assert.equal((await agent.call('wardrobe.desk.receipt',{reference:name})).status,'not_found');
       const copy=await school(name);
       assert.equal(copy.status,'ok');
       assert.equal(copy.ledger.record.id,name);
@@ -256,6 +257,11 @@ async function mcp() {
     assert.deepEqual([signature.signed_at,signature.entered],['2026-08-15','2026-08-15']);
     assert.deepEqual((await state()).version,clean.version);
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
+    const [loan]=certificates[3].records, [pair]=certificates[4].records;
+    assert.equal(loan.tag_instruction,certificates[4].id);
+    assert.equal(loan.docket,pair.docket);
+    assert.deepEqual(pair.counterfoils.map(v=>[v.woven_tape===loan.woven_tape,v.hanger_clip===loan.hanger_clip]),
+      [[false,true],[true,false]]);
     results.mcp.school=certificates;
     const booking={account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ',loads:allocations.loads,equipment:'oilskin chest'};
     await deny('wrong-counter',book,{...booking,redeem:'M28'});

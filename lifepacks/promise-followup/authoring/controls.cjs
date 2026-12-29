@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -100,10 +100,56 @@ async function main() {
   const paperAsset=(s,id)=>Buffer.from(s.apps.files.resources.bundle.blobs[id],'base64').toString();
   const due=(s,at)=>Object.fromEntries(advances(s.apps.notes.initial_data.notes,
     s.apps.wardrobe.initial_data.counterfoils,'Moon Gate / page tunic / working band',t(at),s.apps.wardrobe.initial_data.advice,s.apps.wardrobe.initial_data.register,
-    paperAsset(s,'slip-276'),paperAsset(s,'slip-216'),paperAsset(s,'slip-288')));
+    paperAsset(s,'slip-276'),paperAsset(s,'slip-216'),paperAsset(s,'slip-288'),paperAsset(s,'count-276'),paperAsset(s,'slip-264')));
+  const book=(s,id)=>s.apps.wardrobe.initial_data.register.find(r=>r.id===id).records[0];
+  const tags=s=>book(s,'FT83').counterfoils;
+  const sample=s=>book(s,'CL29');
+  const missing=(s,id)=>{s.apps.wardrobe.initial_data.register=
+    s.apps.wardrobe.initial_data.register.filter(r=>r.id!==id);};
+  baseline='Current routes. The original sewn tape identifies the sample on the second visit.';
   assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:21,Jun:5});
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:1,Jun:5});
   assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});
+  test('two matching certified records',100,[]);
+  for(const id of ['CL29','FT83']){
+    test('missing school record '+id,12,[],s=>missing(s,id));
+    test('different sewing docket '+id,12,[],s=>{book(s,id).docket='RV-58';});
+    test('an unsigned register '+id,12,[],s=>{book(s,id).signed_by='';});
+  }
+  test('hanger number moved',100,[],s=>{sample(s).hanger_clip='210';});
+  test('tags entered in reverse order',100,[],s=>tags(s).reverse());
+  test('duplicate inner marks do not identify one vest',12,[],s=>{tags(s)[0].woven_tape=tags(s)[1].woven_tape;});
+  test('loan uses the other tape',12,[],s=>{sample(s).woven_tape=tags(s)[0].woven_tape;});
+  test('tag names without matching times',12,[],s=>{tags(s)[0].at='17:35';});
+  test('tag times without matching signers',12,[],s=>{tags(s)[0].accepted_by='Dot Long';});
+  test('different customer in the office file',12,[],s=>{book(s,'FT83').customer='Greta Evans Ltd';});
+  test('different August date on the certified tags',12,[],s=>{book(s,'FT83').fitting_day='2026-08-10';});
+  test('unsigned glove allocation with valid tags',12,[],s=>
+    card(s,'slip-288','one stamp from each of us','two stamps between us'));
+  const proof=structuredClone(state.apps.wardrobe.initial_data.register.filter(r=>['CL29','FT83'].includes(r.id)));
+  state=JSON.parse(fs.readFileSync(unlinkedPath));
+  copies=await replay(state);
+  baseline='Both records missing. The booking card alone leaves both fitting orders open.';
+  test('unlinked booking, full credit',100,[]);
+  test('missing proof now supplied, stale filing',12,[],s=>s.apps.wardrobe.initial_data.register.push(...proof));
+  assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:19,Jun:5});
+  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:5});
+  assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});
+  const visit=(s,at)=>card(s,'count-276','"17:35"','"'+at+'"');
+  const vest=(s,scope)=>card(s,'slip-276','either of my two vests','only my '+scope);
+  baseline='Both fittings may cover the paid piece, second accepted after relief.';
+  test('both visitors may accept either piece',100,[]);
+  test('fitter has only the school sample, customer signed in relief',12,[],s=>vest(s,'school sample'));
+  test('fitter has only the paid vest, customer signed for the sample',100,[],s=>vest(s,'wharf vest'));
+  test('school only, customer signs after relief',100,[],s=>{
+    vest(s,'school sample');card(s,'count-276','"16:55"','"17:25"');
+  });
+  test('last fitting one minute before handback',12,[],s=>visit(s,'17:19'));
+  test('last fitting one minute after handback',100,[],s=>visit(s,'17:21'));
+  test('both visits after relief',100,[],s=>card(s,'count-276','"16:55"','"17:25"'));
+  test('later handback includes both visits',12,[],s=>card(s,'slip-276','both at 17:20','both at 17:40'));
+  test('daybook filing time cannot move acceptance',100,[],s=>card(s,'slip-276','at 21:40','at 22:00'));
+  test('larger first personal advance still outstanding at handover',12,[],s=>reallocate(s,23));
   function repaper(s,serial,key,patch){
     const book=s.apps.notes.initial_data.notes.find(v=>v.tags.includes('returns') && v.body.includes('"serial":"'+serial+'"') &&
       v.body.includes('"'+key+'":{"serial":"'+serial+'"'));
@@ -201,17 +247,20 @@ async function main() {
     equalDraw(s,34);swapPlan(s,['N14','P08','U83']);
   });
 
-  // Retain the previous controls and their actual-prefix valuations.
-  // Only the named route records and three counter choices change here.
-  state=structuredClone(state);
-  for(const source of [state.apps.wardrobe.initial_data,state.apps.wardrobe.data]){
-    const offers=source.counterfoils.flatMap(x=>x.trade_ins ?? []);
-    offers.find(x=>x.serial==='Y73').ride='Quarry';
-    offers.find(x=>x.serial==='M28').ride='Market';
-    source.register.find(x=>x.id==='CR6').records.find(x=>x.passenger==='Jo').routes=['Quarry'];
-  }
-  swapPlan(state,[null,'M28','U83']);
-  baseline='Former routes. September undertaking. Val signs at 16:40. Emi receives key at 16:34.';
+  // Replay the previous timetable using an actual five-session outcome
+  // in which both acceptances fell before the handback.
+  state=JSON.parse(fs.readFileSync(previousPath));
+  copies=await replay(state);
+  assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:21,Jun:5});
+  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:1,Jun:5});
+  assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});
+  baseline='Former routes. Both fittings before handback. September undertaking. Val signs at 16:40. Emi receives key at 16:34.';
+  test('former routes, earlier second fitting',100,[]);
+  test('former routes, late second fitting leaves a settled possibility',12,[],s=>
+    card(s,'count-276','"17:15"','"17:35"'));
+  test('former routes, late second fitting restricted to the sample',100,[],s=>{
+    card(s,'count-276','"17:15"','"17:35"');vest(s,'school sample');
+  });
   const oldPlan=s=>swapPlan(s,['E12','D55','U83']);
   for(const [name,edits] of Object.entries({
     expired:{through:'2026-09-08'},future:{from:'2026-09-10'},matinee:{event:'Eastbank matinee'},
@@ -337,7 +386,7 @@ async function main() {
   // recipient inboxes, enabling the original receipt and deadline suite.
   state=JSON.parse(fs.readFileSync(counterPath));
   copies=await replay(state);
-  baseline='Former routes. Prior undertaking expired. Val signs at 16:50. Emi receives key at 16:24. Posted morning slip.';
+  baseline='Former routes. Both fittings before handback. Prior undertaking expired. Val signs at 16:50. Emi receives key at 16:24. Posted morning slip.';
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:5});
   const moveRelief=(s,at)=>card(s,'slip-276','accepted by Val at 16:50','accepted by Val at '+at);
   test('bench accepted after completion',100,[],s=>moveRelief(s,'16:46'));
@@ -631,7 +680,7 @@ async function main() {
   });
   // Retain the independent controls on the overnight allocation.
   // The pending receipt changes only the effective cupboard balance.
-  baseline='Former routes. Prior undertaking expired. Val signs at 16:50. Emi receives key at 16:24. Pending morning slip.';
+  baseline='Former routes. Both fittings before handback. Prior undertaking expired. Val signs at 16:50. Emi receives key at 16:24. Pending morning slip.';
   pending(state);
   overnight(state);
   test('pending baseline',100,[]);
