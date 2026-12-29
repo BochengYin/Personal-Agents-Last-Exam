@@ -90,7 +90,7 @@ async function check(){
       assert.equal(reverse.file.sha256,digest(source));
       const entry=JSON.parse(source.toString().trim().split('\n').at(-1));
       assert.equal(entry.receipt,receiptNo);
-      assert.deepEqual(entry.signatures.map(s=>s.name),['Jo','Nelly']);
+      assert.deepEqual(entry.signatures.map(s=>s.name),['Emi','Mara Reed']);
       assert.deepEqual((await files.call('files.get',{id:scan.id})).item,scan);
       const removedReceipt={default_matches:removed.length,all_matches:original.length,total_files:all.length,
         stored_versions:stored.length,id:scan.id,trashed:scan.trashed,sha256:digest(source),entry};

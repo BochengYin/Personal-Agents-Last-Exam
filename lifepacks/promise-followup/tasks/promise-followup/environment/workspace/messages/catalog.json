@@ -79,8 +79,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 1913,
-        "sha256": "5b5a39653ee2be48faf9364ad6f5246ef4314955875706e19de9f6265daf7df5"
+        "bytes": 2802,
+        "sha256": "9dab96b7d2aab464948a5ff9459bcf8491e83fd76897f401b2c773dbcfbef6da"
       },
       "provenance": {
         "dataset_id": "blue-rail-messages",

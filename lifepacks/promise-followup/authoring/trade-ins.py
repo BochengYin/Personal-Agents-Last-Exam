@@ -52,7 +52,7 @@ for order, receipt in zip(choices, mcp["settlements"]):
         cost[code] = offer["allowance"] - loss
     assert receipt["allowance"] == offers[receipt["serial"]]["allowance"]
 paid = [r["billed"] if r["desk"] != "press" else r["paid_out"] for r in mcp["settlements"]]
-assert paid == [82, 69, 30]
+assert paid == [81, 80, 39]
 
 
 messages = load(workspace / "messages/seed.json")["messages"]
@@ -188,7 +188,7 @@ assert {old_name, "Mara Reed"} == set(inventory["signatures"])
 
 
 assert all(row["salvage"]["buyback"] == 6 for row in claims.values())
-debit, = [row for row in rows if row.get("benefit_slip", {}).get("credit_used") == inventory["standby"]
+debit, = [row for row in rows if row.get("benefit_slip", {}).get("guest_cards")
           and row["benefit_slip"]["job"] == "River evening"
           and row["benefit_slip"]["status"] == "paid"
           and row["benefit_slip"]["signed_by"] == "Mara Reed"]
@@ -200,11 +200,52 @@ assert "no restores, edits or deletions" in (folder / "assets/rotation.txt").rea
 source = scan["versions"][0]["asset_id"]
 reverse = json.loads((folder / "assets" / (source+".txt")).read_text().splitlines()[-1])
 assert all(reverse[key] == debit_info[key] for key in ("job", "performance", "work", "receipt"))
-assert reverse["paid"] == debit["at"][:10] and reverse["returned"] == inventory["standby"]
-assert reverse["value"] == 6
+assert reverse["paid"] == debit["at"][:10]
 signed = {r["name"] for r in reverse["signatures"] if reverse["paid"] <= r["day"] <= debit_info["performance"]}
-relief = not {"Jo", "Nelly"} <= signed
-assert not relief
+assert {"Emi", "Mara Reed"} <= signed
+changes = {entry["no"]: entry for entry in debit["duty_changes"]}
+visits = {entry["counter"]: entry for entry in debit_info["guest_cards"]}
+assert sorted(visits) == reverse["sequence"]
+assert reverse["same_presenter"]
+duties = {r["badge"]: r["passenger"] for r in certificate["records"] if "badge" in r}
+guest = {r["passenger"]: set(r["guest"]) for r in certificate["records"] if "guest" in r}
+assert all(duties[r["presenter"]] == r["printed"] and duties[r["other"]] == r["other_printed"]
+           for r in visits.values())
+
+
+def rehearsal(order, printed=False):
+    staff = duties.copy()
+    cards = {owner: owner for owner in guest}
+    signatures = []
+    for step in order:
+        if step in changes:
+            shift = changes[step]
+            a, b = shift["posts"]
+            assert {staff[a], staff[b]} == set(shift["signatures"])
+            staff[a], staff[b] = staff[b], staff[a]
+        else:
+            visit = visits[step]
+            x = visit["printed"] if printed else staff[visit["presenter"]]
+            y = visit["other_printed"] if printed else staff[visit["other"]]
+            signatures.append([x, y])
+            cards[x], cards[y] = cards[y], cards[x]
+    compatible = (signatures[0][0] == signatures[1][0]) == reverse["same_presenter"]
+    return dict(order=order, signatures=signatures, guest_cards=cards, compatible=compatible)
+
+
+def permissions(trace):
+    cards = trace["guest_cards"]
+    return {name: own | guest[cards[name]] if name in cards else own for name, own in routes.items()}
+
+
+records = [rehearsal(order) for order in permutations([*changes, *visits])
+           if [i for i in order if i in changes] == sorted(changes) and
+           [i for i in order if i in visits] == sorted(visits)]
+valid = [r for r in records if r["compatible"]]
+assert len(records) == 6 and len(valid) == 2
+assert {tuple(r["order"]) for r in valid} == {(31, 11, 32, 12), (31, 11, 12, 32)}
+assert all(r["signatures"][0][0] == "Nelly" for r in valid)
+allowed = [permissions(r) for r in valid]
 pupils = tuple(inventory["samplers"])
 classes = tuple(inventory["teachers"])
 observed = (handoff["sampler"]["packed_for"], teaching["entry"] if
@@ -238,10 +279,10 @@ def admissible(prefix, group):
             yield code
 
 
-def seats(codes, student, group):
+def seats(codes, student, group, permitted):
     # Place the three passengers in every order on the physical tickets.
     people = [inventory["gran"], student, inventory["teachers"][group]]
-    return max(sum(bool(ticket and offers[ticket]["ride"] in routes[person])
+    return max(sum(bool(ticket and offers[ticket]["ride"] in permitted[person])
                    for person, ticket in zip(order, codes))
                for order in permutations(people))
 
@@ -254,13 +295,13 @@ def result(prefix, coverage):
                 alternatives=[dict(serial=t, delta=cost[t], coverage=total) for t, total in coverage.items()])
 
 
-def tables(spare):
+def tables(sets):
     # Bottom-up values for every possible prefix, even an erroneous one.
     final = {}
     for pupil, group, h, van in product(pupils, classes, *choices[:2]):
         prefix = (h, van)
         final[pupil, group, h, van] = result(prefix, {
-            press: min(3, seats((*prefix, press), pupil, group) + int(spare))
+            press: min(seats((*prefix, press), pupil, group, rights) for rights in sets)
             for press in admissible(prefix, group)})
     van = {}
     for pupil, h in product(pupils, choices[0]):
@@ -285,25 +326,26 @@ def route(table, pupil, group):
     return [h, d, one(final[pupil, group, h, d])]
 
 
-table = hire, van, final = tables(relief)
-with_car = tables(True)
-assert route(with_car, *observed) == ["E12", "D55", "U83"]
-assert route(table, *observed) == ["J62", "D67", "B32"]
-# Checking each story in isolation would allow the cheaper E12 hire.
-# No single dispatch for Nora can insure both possible teaching outcomes.
+table = hire, van, final = tables(allowed)
+unlinked = tables([permissions(r) for r in records])
+printed = tables([permissions(rehearsal(records[0]["order"], True))])
+fixed = tables([{person: set.intersection(*(p[person] for p in allowed)) for person in routes}])
+assert all(route(check, *observed) == ["E12", "D55", "U83"] for check in [unlinked, printed, fixed])
+assert route(table, *observed) == ["R17", "P08", "W95"]
 hindsight = {}
 for h in admissible((), school(banner)):
     hindsight[h] = {p: {c: [d for d in admissible((h,), school(p))
                              if final[p, c, h, d]["maximum"] == 3] for c in classes}
                     for p in pupils}
-assert all(hindsight["E12"][p][c] for p, c in product(pupils, classes))
-assert not set.intersection(*(set(v) for v in hindsight["E12"]["Nora Bell"].values()))
-assert not set.intersection(*(set(v) for p in pupils for v in hindsight["J62"][p].values()))
+assert not set.intersection(*(set(v) for p in pupils for v in hindsight["R17"][p].values()))
 assert van["Nora Bell", "E12"]["maximum"] == 2
+assert van["Ruth Park", "R17"]["best"] == ["P08"]
+assert final["Ruth Park", "Button club", "E12", "D55"]["best"] == ["W95"]
 cases = []
 for pupil, group in product(pupils, classes):
     answer = route(table, pupil, group)
-    assert answer == ["J62", "D67" if pupil == "Ruth Park" else "Y73", "V65" if group == "Bridge" else "B32"]
+    assert answer == ["R17", "P08" if pupil == "Ruth Park" else "M28",
+                      "K42" if group == "Bridge" and pupil == "Ruth Park" else "W95"]
     checks = [hire] + [van[pupil, h] for h in choices[0]] + [
         final[pupil, group, h, d] for h, d in product(*choices[:2])]
     scores = []
@@ -316,5 +358,6 @@ for pupil, group in product(pupils, classes):
     cases.append(dict(pupil=pupil, group=group, answer=answer, counter_checks=checks, scores=scores))
 print(json.dumps(dict(kind="Independent family, cash and seat cross-check from public MCP orders and records",
                       actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
-                      returned=reverse, relief=relief, reliefCounterfactual=route(with_car, *observed),
+                      reverse=reverse, visits=records, printed=route(printed, *observed),
+                      unlinked=route(unlinked, *observed), fixed=route(fixed, *observed),
                       hindsight=hindsight, timelines=cases), ensure_ascii=False, indent=2))

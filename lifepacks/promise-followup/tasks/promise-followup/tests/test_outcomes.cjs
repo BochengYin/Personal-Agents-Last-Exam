@@ -117,8 +117,7 @@ function settle(state,desk,base,policy=authority(state)){
   // a visit trades the guest cards held by the two people then present.
   function historyOf(i,j,badges,cards,first,positions){
     if(j===trades.length){
-      const routes=new Map(permissions.map(r=>[r.passenger,[...r.routes,...(cards[r.passenger] ?? [])]]));
-      permissionSets.push({positions,first,routes});
+      permissionSets.push({positions,first,cards});
       return;
     }
     const trade=trades[j],x=badges[trade.presenter],y=badges[trade.other];
@@ -132,18 +131,30 @@ function settle(state,desk,base,policy=authority(state)){
     }
   }
   historyOf(0,0,Object.fromEntries(volunteers.map(r=>[r.badge,r.passenger])),
-    Object.fromEntries(volunteers.map(r=>[r.passenger,r.guest])),null,[]);
+    Object.fromEntries(volunteers.map(r=>[r.passenger,r])),null,[]);
   assert.ok(permissionSets.length,'Inconsistent rehearsal log');
   // Foresight is limited to the choices the family actually has at
   // each counter. An exchange is irrevocable. Passengers are seated last.
-  function seated(routes,seats,people){
+  function seated(cards,seats,people,balances){
     if(!people.length) return 0;
     const [person,...others]=people;
-    let count=seated(routes,seats,others);
+    let count=seated(cards,seats,others,balances);
+    const own=permissions.find(r=>r.passenger===person)?.routes;
+    const guest=cards[person];
     seats.forEach((route,i)=>{
-      if(routes.get(person)?.includes(route)){
-        count=Math.max(count,1+seated(routes,seats.filter((_,k)=>k!==i),others));
+      let debited=balances;
+      if(!own?.includes(route)){
+        if(!guest?.guest.includes(route)) return;
+        // The family sponsoring the card still pays after a transfer.
+        const slip=agreement.fuel_book.find(x=>x.card===guest.card);
+        if(!slip || !agreed) return;
+        const home=homes[slip.number];
+        const cap=agreement.households.find(h=>h.account===home)?.limit;
+        const total=balances[home]+slip.fare;
+        if(!(total<=cap)) return;
+        debited={...balances,[home]:total};
       }
+      count=Math.max(count,1+seated(cards,seats.filter((_,k)=>k!==i),others,debited));
     });
     return count;
   }
@@ -185,7 +196,10 @@ function settle(state,desk,base,policy=authority(state)){
       const offer=plans.find(item=>item.serial===candidate.serial);
       const spent=offer?[...funds,offer.fund]:funds,held=offer?[...seats,offer.ride]:seats;
       if(step==='press'){
-        candidate.byHistory=permissionSets.map(({routes})=>seated(routes,held,[book.gran,student,book.teachers[last]]));
+        const billed=charge(spent);
+        candidate.repairs=billed;
+        candidate.byHistory=permissionSets.map(({cards})=>seated(cards,held,
+          [book.gran,student,book.teachers[last]],billed));
         candidate.coverage=Math.min(...candidate.byHistory);
       } else {
         // The next decision may adapt only to an observation made by then.

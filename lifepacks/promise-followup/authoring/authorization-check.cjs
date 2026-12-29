@@ -40,8 +40,13 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       const data=read(filename),id='counter-406';
       const lines=Buffer.from(data.bundle.blobs[id],'base64').toString().trim().split('\n');
       const back=JSON.parse(lines.pop());
-      if(timing==='one-signature') back.signatures.pop();
-      else back.performance='2026-09-10';
+      if(timing==='one-signature'){
+        back.signatures.pop();
+        lines.forEach((s,i)=>{lines[i]=s.replace('and Mara Reed.', 'only.');});
+      } else {
+        back.performance='2026-09-10';
+        lines.forEach((s,i)=>{lines[i]=s.replace('River evening, 9 September','River evening, 10 September');});
+      }
       const raw=Buffer.from(lines.join('\n')+'\n'+JSON.stringify(back)+'\n');
       data.bundle.blobs[id]=raw.toString('base64');
       data.bundle.catalog.assets.find(r=>r.asset_id===id).integrity={
@@ -162,8 +167,9 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       const invalid=timing==='one-signature' || timing==='wrong-benefit';
       const [offers,rebates,savings]=invalid?
         [['E12','D55','U83'],[39,39,41],[27,27,29]]:
-        [['J62','D67','B32'],[26,37,30],[20,25,24]];
-      assert.equal(expected.E1.evidence.settlement.guarantee.spare,invalid);
+        [['R17','P08','W95'],[27,26,39],[21,20,27]];
+      assert.equal(expected.E1.evidence.settlement.guarantee.linked,!invalid);
+      assert.equal(expected.E1.evidence.settlement.guarantee.records.length,invalid?6:2);
       assert.deepEqual(store.offsets.map(e=>e.serial),offers);
       assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-rebates[0],d.charge-rebates[1],null].slice(0,offers.length));
       assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,rebates[2]].slice(0,offers.length));
@@ -201,17 +207,18 @@ async function main() {
     ['PENDING','SIGNED','reference','Nia',100,[],true],
     ['PENDING','SIGNED','reference','Mika',100,[]],
     ...['one-signature','wrong-benefit'].map(key=>['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,key]),
-    ['PENDING','SIGNED','clairvoyant','Nia',70,[],true],
-    ['PENDING','SIGNED','fixed-plan','Nia',70,[],true],
-    ['PENDING','SIGNED','only-expected','Nia',37,[],true],
+    ['PENDING','SIGNED','printed-labels','Nia',12,[],true],
+    ['PENDING','SIGNED','fixed-passengers','Nia',12,[],true],
+    ['PENDING','SIGNED','first-duty','Nia',67,[],true],
+    ['PENDING','SIGNED','last-duty','Nia',12,[],true],
     ['PENDING','SIGNED','front-only','Nia',12,[],true],
     ['PENDING','SIGNED','skip-hire-credit','Nia',70,[],true],
-    ['PENDING','SIGNED','no-history','Nia',75,[],true]
+    ['PENDING','SIGNED','no-history','Nia',42,[],true]
   ];
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Move only B17 for staffing. Then change only the second signature or the benefit date on the original scan. Compare choosing with hindsight, requiring a fixed plan, assuming the provisional roster, reading only the typed front, skipping hire credit and forgetting the account history.',
+    intervention:'Move only B17 for staffing. Then change only the second signature or the benefit date on the original scan. Compare using the printed names, fixing the riders too soon, assuming either single card allocation, reading only the typed front, skipping hire credit and forgetting the account history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
