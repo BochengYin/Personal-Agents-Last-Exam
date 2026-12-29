@@ -34,26 +34,16 @@
     "slip": "M6",
     "creditor": "Noel",
     "pledged": true,
+    "clinic_date": "2026-10-01",
+    "default_date": "2026-09-18",
     "vendors": [
       {
         "before": "2026-10-01",
-        "after": "2026-09-30",
-        "account": "Bay Canvas"
-      },
-      {
-        "before": "2026-09-18",
-        "after": "2026-10-01",
-        "account": "Harbour Cycles"
-      },
-      {
-        "before": "2026-10-06",
         "after": "2026-09-18",
-        "account": "Pier Strings"
+        "account": "Harbour Cycles"
       }
     ],
-    "clinic_date": "2026-10-06",
-    "default_date": "2026-09-30",
-    "opening_clinic_date": "2026-09-30",
+    "opening_clinic_date": "2026-09-18",
     "counter": {
       "booking": {
         "branch": "North Pier",
@@ -66,7 +56,7 @@
       "receipts": [
         {
           "ticket": "NP-286",
-          "at": "2026-11-02",
+          "at": "2026-11-05",
           "subject": "Marta Hale / financial renewal for Ben",
           "item": "original",
           "action": "office stamp",
@@ -75,7 +65,7 @@
         },
         {
           "ticket": "NP-292",
-          "at": "2026-11-05",
+          "at": "2026-11-06",
           "subject": "Marta Hale / financial renewal for Ben",
           "item": "household copy",
           "action": "issued",
@@ -105,10 +95,11 @@
           "subject": "Noel / sleeve file",
           "action": "counter booking accepted",
           "guarantee": {
-            "state": "draft",
+            "state": "scheduled",
             "service_date": "2026-10-01",
             "author": "Noel",
-            "submitted": false
+            "instruction": "Repeat each insurance day",
+            "since": "2026-10-14"
           }
         }
       ],
@@ -117,25 +108,15 @@
         "185"
       ],
       "when_held": {
+        "clinic_date": "2026-09-18",
+        "default_date": "2026-10-01",
         "vendors": [
           {
             "before": "2026-10-01",
-            "after": "2026-10-06",
-            "account": "Bay Canvas"
-          },
-          {
-            "before": "2026-09-18",
             "after": "2026-10-01",
             "account": "Harbour Cycles"
-          },
-          {
-            "before": "2026-10-06",
-            "after": "2026-09-18",
-            "account": "Pier Strings"
           }
-        ],
-        "clinic_date": "2026-09-30",
-        "default_date": "2026-10-06"
+        ]
       }
     },
     "amount": 24

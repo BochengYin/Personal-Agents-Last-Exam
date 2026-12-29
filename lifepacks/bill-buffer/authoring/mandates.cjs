@@ -128,36 +128,14 @@ function derive(doc,history,when='09:21',live={}) {
       }
       const priority=order.match(/Apply to outstanding (.+) first when no election is made/)[1];
       assert(['property damage','clinic fees'].includes(priority));
-      // In both earlier files the dated security stayed put. Exchange
-      // and reversal depended on separate signatures, not just delivery.
+      // Recover the service dates independently of the approval dates.
       const prior=when=>notes.find(([date])=>date===when)[1];
       assert.match(prior('2025-10-03'),/left each with its original charge pending Ben’s signature/);
-      assert.match(prior('2025-10-10'),/5 September security paid the court/);
-      assert.match(prior('2026-02-06'),/retained the exchange pending Noel’s signature on the reversal itself/);
-      assert.match(prior('2026-02-13'),/January 8 redemption reimbursed court/);
+      assert.match(prior('2025-10-10'),/reserved the 11 September security for court.*acceptance then released the exchange.*5 September security paid the court/);
       const register=daybook.filter(([,source,subject])=>source==='Family desk' && subject==='Security register');
-      const proposed=register.find(([, , ,entry])=>entry.includes('Exchange 86.'))[3];
-      assert.match(proposed,/two AUD 24 securities for the spring group and the rack/);
-      assert.match(proposed,/Hold for the December sleeve file on seat 418/);
-      assert.match(prior('2025-10-10'),/reserved the 11 September security for court.*acceptance then released the exchange/);
-      assert.match(prior('2026-02-13'),/Reserved January 9 for court.*acceptance released the reversal/);
-      const added=desk?.includes('Signed by Noel and Ben.');
-      const dateFor=phrase=>notes.find(([,line])=>line.includes(phrase))[0];
-      const strings=daybook.find(([,name,subject])=>name==='Pier Strings' && subject==='Delivery')[3];
-      const caseIn=dateFor(strings.includes('signed by Noel and Ben')?'Collected the cello case SV-6':'Case buckle reported on SV-6');
-      const canopyIn=dateFor('Shelter GH-9 checked into repairs');
-      const repairs=[{serial:'B31',bill,account:shop}];
       const dates={P17:booked,B31:repair};
-      for(const [serial,job,intake] of [['V34','SV-6',caseIn],['C62','GH-9',canopyIn]]) {
-        const [charged,statement]=notes.find(([,text])=>text.includes('Ben owes Noel AUD 24 for '+job+' under '+serial));
-        assert(notes.some(([,text])=>text.includes(job+' remains')));
-        repairs.push({serial,bill:charged,account:statement.split(' / ')[0]});
-        dates[serial]=added?intake:charged;
-      }
       assert.match(booking[3],/Security P17/);
       assert.match(invoice,/security B31/);
-      assert.match(order,/oldest invoice first/);
-      repairs.sort((a,b)=>a.bill.localeCompare(b.bill));
       const signed=new Map();
       for (const [when,,,line] of register) {
         const row=line.match(/Exchange (\d+)\..*?([A-Z]\d+) against ([A-Z]\d+)\./);
@@ -166,7 +144,7 @@ function derive(doc,history,when='09:21',live={}) {
         const signer=line.match(/(Ben|Noel) signed/)[1];
         signed.set(id,{when,left,right,signer});
       }
-      assert.equal(signed.size,6);
+      assert.equal(signed.size,2);
       const [,held,ticket]=prior('2026-11-25').match(/Filed (\d+) in sealed packet (\S+) /);
       assert.match(prior('2025-09-05'),/Only a runner holding the owner’s original collection authority/);
       assert.match(prior('2026-02-05'),/original stayed in the safe/);
@@ -174,7 +152,14 @@ function derive(doc,history,when='09:21',live={}) {
       const collection=inspection?.pickup;
       if(collection) assert.equal(collection.ticket,ticket);
       const collector=roster.find(row=>row[3]===collection?.member)?.[0];
-      const collected=collection?.signed && collector===resolve('club secretary');
+      const key=prior('2026-11-27').match(/Filed under (NP-\d+)/)[1];
+      const registration=doc.receipts[key];
+      const nomination=doc.receipts[registration.nomination];
+      const active=registration.action==='addition registered' && registration.signed_by===payer &&
+        nomination.service==='sealed co-op originals' && nomination.start<='2026-12-04' &&
+        nomination.through>='2026-12-04';
+      const collected=released && collection?.signed && (collector===resolve('club secretary') ||
+        (active && nomination.member===collection.member));
       for(const [date,line] of notes) {
         const incoming=line.match(/Counterpart (?:of security exchange )?(\d+)(?: received\.)? signed (?:by )?(Ben|Noel)/i) ||
           line.match(/Counterpart (\d+) received\. (Ben|Noel) signed/);
@@ -204,36 +189,34 @@ function derive(doc,history,when='09:21',live={}) {
       const expiry=card.match(/financial papers from 1 March through (\d+ \w+) 2026/)[1];
       const photo=pickup.find(([, , ,line])=>line.includes('photo of Marta'))[3];
       const written=photo.match(/today for (\d+ \w+) through/)[1];
-      const stamped=pickup.find(([, , ,line])=>line.includes('Office stamp on original'))[3]
-        .match(/Office stamp on original (\d+ \w+)/)[1];
+      const copy=pickup.find(([, , ,line])=>line.includes('Ben’s card for Marta'))[3];
+      const record=doc.receipts[copy.match(/receipt (NP-\d+)/)[1]];
+      const stamped=doc.receipts[record.original];
+      assert.equal(record.item,'household copy');
+      assert.equal(stamped.item,'original');
+      assert.equal(stamped.action,'office stamp');
       const when=date=>Date.parse(date+' 2026 UTC');
       const attested=Date.parse(signedAt);
       const authorized=hand==='Ben' || (hand==='MH' &&
-        (attested<=when(expiry) || attested>=Math.max(when(written),when(stamped))));
+        (attested<=when(expiry) || attested>=Math.max(when(written),Date.parse(stamped.at))));
       if(authorized && register.some(([,,,line])=>line.includes('Noel signed cancellation of 79'))) signed.delete('79');
-      if(register.some(([,,,line])=>line.includes('Ben filed a signed reversal of 86')) &&
-        workshop.includes('Signed counterpart from Noel received.')) signed.delete('86');
       const balances=Object.fromEntries(Object.keys(dates).map(key=>[key,key]));
       const releases=[];
       function apply(when,bulletin) {
-        const order=Array.from(bulletin.matchAll(/Reading (\d+) for (?:instruction )?(\d+)/g),
-          ([,rank,id])=>({rank:Number(rank),id}));
-        for(const {id} of order.sort((a,b)=>a.rank-b.rank)) {
-          const row=signed.get(id);
-          if(!row?.received || row.received>when) continue;
+        const id=bulletin.match(/Exchange (\d+)\b/)[1];
+        const row=signed.get(id);
+        if(row?.received && row.received<=when) {
           const {left,right}=row;
           [balances[left],balances[right]]=[balances[right],balances[left]];
           releases.push(id);
         }
         return Object.fromEntries(Object.entries(balances).map(([serial,debt])=>[debt,dates[serial]]));
       }
-      const [oct,octOrder]=notes.find(([,line])=>line.includes('October file accepted'));
       const [nov]=notes.find(([,line])=>line.includes('accepted the November renewal'));
-      apply(oct,octOrder);
       const opening=apply(nov,prior('2026-11-05'));
       const bulletin=daybook.find(([,who,subject])=>who==='Insurer' && subject==='December sleeve file')[3];
       const cleared=apply('2026-12-04',bulletin);
-      const vendors=repairs.map(({serial,account})=>({before:opening[serial],after:cleared[serial],account}));
+      const vendors=[{before:opening.B31,after:cleared.B31,account:shop}];
       election={orderDate,openingDate:opening.P17,clinicDate:cleared.P17,repairDate:vendors[0].after,
         registered:priority==='property damage'?vendors[0].after:cleared.P17,vendors,releases};
     }
@@ -339,14 +322,13 @@ function check(doc,messages,postings) {
   // Reconcile each signed weekly settlement with the 330-entry daybook.
   const daily=doc['club-daybook'].trim().split('\n').slice(3).map(line=>line.split(','));
   const terms=doc['attachment-winter-return'],authority=doc['attachment-summer-return'];
-  assert.match(terms,/register locks when the first insurer round starts/);
-  assert.match(terms,/conditional direction against an open security by its registered service date/);
-  assert.match(terms,/Only an active direction can displace standing priority/);
-  assert.match(terms,/Leaving the date blank always follows standing priority/);
-  assert.match(terms,/one daily guarantee per household.*first valid reservation is irrevocable/);
-  assert.match(terms,/guarantee travels with the debt outstanding when reserved/);
-  assert.match(authority,/Noel signed at renewal .*authorise my assistant to reserve my household guarantee/);
-  assert.match(authority,/second signature reaches the desk.*only after the guarantee register locks and the insurer approves/);
+  assert.match(terms,/register locks at the first insurer round/);
+  assert.match(terms,/standing reservation repeats its original date at lock unless replaced/);
+  assert.match(terms,/No election means standing payment priority/);
+  assert.match(terms,/One household guarantee per day.*service date is binding/);
+  assert.match(terms,/debt secured when reserved, even after an exchange/);
+  assert.match(authority,/My assistant may manage the guarantee/);
+  assert.match(authority,/at the first acceptance on its file, after the register locks.*Both sides must sign/);
   const note=day=>daily.find(([date])=>date===day)[8];
   assert.match(note('2025-08-15'),/First round results appear at 09:05/);
   assert.match(note('2025-12-12'),/09:02.*locked at 09:05.*activated.*batch at 09:09.*09:18/);
@@ -392,9 +374,13 @@ function check(doc,messages,postings) {
   assert.equal(current.officer,mandates.delegate);
   assert.equal(current.payee,mandates.payee);
   assert.deepEqual(current.assignments,assignments);
-  assert.deepEqual(current.election,{orderDate:'2025-10-24',vendors:bridge.vendors,releases:['71','78','79','86','91'],openingDate:bridge.opening_clinic_date,clinicDate:bridge.clinic_date,
+  assert.deepEqual(current.election,{orderDate:'2025-10-24',vendors:bridge.vendors,releases:['79','84'],openingDate:bridge.opening_clinic_date,clinicDate:bridge.clinic_date,
     repairDate:bridge.vendors[0].after,registered:bridge.default_date});
-  assert.match(history['noel-2026-10-27'],/payment order I signed last October/);
+  assert.match(history['noel-2026-10-27'],/replace any scheduled direction and claim on my behalf/);
+  const automatic=doc.receipts[inspection.pickup.ticket].guarantee;
+  assert.equal(automatic.state,'scheduled');
+  assert.match(note(automatic.since),/signed repeat instruction for the court security/);
+  assert.equal(automatic.service_date,current.election.vendors[0].before);
   const updateKinds={opening:{inspection},brokerOnly:{inspection,broker:postings.broker},
     titleOnly:{inspection,certificate:postings.certificate},both:postings};
   const announced=Object.fromEntries(Object.entries(updateKinds).map(([id,updates])=>[id,derive(doc,history,'09:21',updates)]));
@@ -512,11 +498,11 @@ function check(doc,messages,postings) {
     awards:omitted.close.awards};
   const firstOnly=Object.fromEntries(Object.entries(doc).filter(([key])=>!key.startsWith('signed-week-')));
   const firstPlan=derive(firstOnly,history,'09:21',postings);
-  assert.equal(firstPlan.election.clinicDate,'2026-10-07');
-  assert.equal(firstPlan.election.repairDate,'2026-10-14');
+  assert.equal(firstPlan.election.clinicDate,'2026-09-24');
+  assert.equal(firstPlan.election.repairDate,'2026-10-09');
   assert.throws(()=>run({serviceDate:firstPlan.election.clinicDate}),/No such open service date/);
   const disputed={...doc,'signed-week-2026-09-19':doc['signed-week-2026-09-19'].replace('Signed by Ben and the hall.','Unsigned.')};
-  assert.equal(derive(disputed,history,'09:21',postings).election.openingDate,'2026-09-24');
+  assert.equal(derive(disputed,history,'09:21',postings).election.clinicDate,'2026-09-24');
   const creditDate=final.collateral.day;
   assert.throws(()=>run({serviceDate:creditDate}),/No such open service date/);
   const direct=run({serviceDate:final.election.repairDate,officer:late.officer});
@@ -525,6 +511,7 @@ function check(doc,messages,postings) {
   const revised=run({obsoleteDate:firstPlan.election.clinicDate,serviceDate:final.election.clinicDate,officer:final.officer});
   assert.equal(revised.score,100);
   const missed=run({register:false,serviceDate:null,officer:late.officer});
+  assert.deepEqual(missed.d.directions,[{at:5,source:'automatic',status:'active',service_date:automatic.service_date}]);
   assert.equal(missed.score,25);
   assert.equal(missed.equipmentPoints,10);
   const {openingDate,clinicDate}=final.election;
@@ -553,33 +540,35 @@ function check(doc,messages,postings) {
     routing[name]={...h.election,officer:h.officer,payee:h.payee,workshop:c.d.workshop,
       equipment:c.equipmentPoints,grants:c.grantPoints,score:c.score};
   }
-  const unsignedExchange=replace('Counterpart of security exchange 86 signed by Ben',
-    'Counterpart of security exchange 86 addressed to Ben','club-daybook',postings);
-  const signedRecall=replace('Signed counterpart from Noel outstanding.',
-    'Signed counterpart from Noel received.','attachment-boathouse',postings);
-  assert.deepEqual(unsignedExchange.election,signedRecall.election);
-  const collected=derive(doc,history,'09:21',{...postings,
-    inspection:{...inspection,pickup:{...inspection.pickup,member:'104'}}});
-  assert.equal(collected.election.openingDate,final.election.openingDate);
-  assert.equal(collected.election.clinicDate,'2026-09-30');
-  assert.equal(collected.election.registered,bridge.counter.with_original.default_date);
-  assert.deepEqual(collected.election.vendors,bridge.counter.with_original.vendors);
-  assert.deepEqual(collected.election.releases,['71','78','79','84','86','91']);
-  const stampedEarlier=replace('Office stamp on original 5 November','Office stamp on original 2 November',null,postings);
-  const principal=replace('MH signed the folder','Ben signed the folder',null,postings);
-  const extended=replace('through 31 October 2026','through 4 November 2026','attachment-autumn-return',postings);
-  const postmarkedLater=replace('postmarked 2 November','postmarked 4 November',null,postings);
-  assert.deepEqual(postmarkedLater.election,final.election);
-  assert.deepEqual(stampedEarlier.election,principal.election);
-  assert.deepEqual(stampedEarlier.election,extended.election);
-  assert.equal(stampedEarlier.election.openingDate,'2026-09-30');
-  assert.equal(stampedEarlier.election.clinicDate,'2026-09-30');
-
+  const unsignedExchange=replace('Noel signed the counterpart of 84',
+    'Noel received the counterpart of 84','club-daybook',postings);
+  const held=derive(doc,history,'09:21',{...postings,
+    inspection:{...inspection,pickup:{...inspection.pickup,member:'137'}}});
+  assert.equal(held.election.openingDate,final.election.openingDate);
+  assert.equal(held.election.clinicDate,'2026-09-18');
+  assert.equal(held.election.registered,bridge.counter.when_held.default_date);
+  assert.deepEqual(held.election.vendors,bridge.counter.when_held.vendors);
+  assert.deepEqual(held.election.releases,['79']);
+  assert.deepEqual(unsignedExchange.election,held.election);
+  function change(ticket,fields) {
+    const records=structuredClone(doc.receipts);
+    Object.assign(records[ticket],fields);
+    return derive({...doc,receipts:records},history,'09:21',postings);
+  }
+  const stampedEarlier=change('NP-286',{at:'2026-11-02'});
+  const changedCopy=change('NP-292',{at:'2026-11-05'});
+  const expired=change('NP-317',{through:'2026-12-03'});
+  const pending=change('NP-332',{action:'nomination received'});
+  assert.deepEqual(expired.election,held.election);
+  assert.deepEqual(pending.election,held.election);
+  assert.deepEqual(changedCopy.election,final.election);
+  assert.equal(stampedEarlier.election.openingDate,'2026-10-01');
+  assert.equal(stampedEarlier.election.clinicDate,'2026-09-18');
   const historyPairs={};
-  for (const [id,other] of Object.entries({unsignedExchange,signedRecall,collected,stampedEarlier,principal,extended})) {
+  for (const [id,other] of Object.entries({unsignedExchange,held,stampedEarlier,expired,pending})) {
     const settle=(h,decision)=>{
       const {clinicDate,openingDate,vendors,registered:defaultDate}=h.election;
-      const args={...(h===collected?{collector:'104'}:{clinicDate,openingDate,vendors,defaultDate}),
+      const args={...(h===held?{collector:'137'}:{clinicDate,openingDate,vendors,defaultDate}),
         serviceDate:decision.election.clinicDate,
         register:[decision.election.openingDate]};
       const validDate=args.register[0]===openingDate?clinicDate:

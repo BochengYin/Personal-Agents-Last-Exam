@@ -155,12 +155,10 @@ const cases = {
   registered:[{serviceDate:null,officer:'Lina Fox'},25,[]],
   missedCutoff:[{register:false,serviceDate:null,officer:'Lina Fox'},25,[]],
   wrongReservation:[{register:[seed.bridge.clinic_date],officer:'Lina Fox',serviceDate:null},25,[]],
-  pierStrings:[{register:['2026-10-06'],serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
-  bayCanvas:[{register:['2026-10-01'],serviceDate:'2026-09-30',officer:'Lina Fox'},25,[]],
-  originalHeld:[{collector:'137',serviceDate:'2026-09-30'},100,[]],
-  appointmentAlone:[{serviceDate:'2026-09-30',officer:'Lina Fox'},25,[]],
-  ignoredCollection:[{collector:'137',serviceDate:'2026-10-06',officer:'Lina Fox'},25,[]],
-  repair:[{register:['2026-09-18'],serviceDate:'2026-10-01',officer:'Lina Fox'},25,[]],
+  originalHeld:[{collector:'137',serviceDate:'2026-09-18'},100,[]],
+  appointmentAlone:[{serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
+  ignoredCollection:[{collector:'137',serviceDate:'2026-10-01',officer:'Lina Fox'},25,[]],
+  repair:[{register:['2026-10-01'],serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
   omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   insurerDeclines:[{inspection:'declined',officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},60,[]],
@@ -243,7 +241,7 @@ for(const [one,two] of [[seed.bridge.clinic_date,seed.bridge.vendors[0].after],[
 }
 const ref=run();
 const registered=run({serviceDate:null,officer:'Lina Fox'});
-const electedRepair=run({serviceDate:'2026-09-30',officer:'Lina Fox'});
+const electedRepair=run({serviceDate:'2026-09-18',officer:'Lina Fox'});
 assert.deepEqual(registered.d,electedRepair.d);
 assert.equal(registered.equipmentPoints,10);
 assert.equal(registered.grantPoints,0);
@@ -257,7 +255,7 @@ for(const {before,after,account} of seed.bridge.vendors) {
 }
 assert.equal(registered.d.orders[0].reason,'Late or insufficient funds');
 assert.equal(registered.d.applications[0].deduction.amount,24);
-assert.equal(registered.d.credits.find(row=>row.id==='M6').account,'Bay Canvas');
+assert.equal(registered.d.credits.find(row=>row.id==='M6').account,'Harbour Cycles');
 assert(!registered.d.journal.some(p=>p.ref==='M6'));
 assert.equal(ref.d.workshop,undefined);
 assert.equal(ref.d.orders[0].delegate,'Inez Park');

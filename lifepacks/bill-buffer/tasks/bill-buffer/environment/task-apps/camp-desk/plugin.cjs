@@ -8,6 +8,11 @@ const total = values => values.reduce((s, x) => s + x, 0);
 function check(ok, message, code='invalid_arguments') {
   if (!ok) throw Object.assign(new Error(message), {code});
 }
+function scheduled(d) {
+  const c=d.bridge?.counter;
+  const record=c?.receipts.find(r=>r.ticket===c.booking.ticket)?.guarantee;
+  return record?.state==='scheduled'?record:null;
+}
 function validateSeed(ctx,d) {
   const owner = ctx.binding.accounts.some(a => a.app_id === 'camp-desk' &&
       a.account_id === d.account_id && a.owner_person_id === d.owner_person_id);
@@ -32,6 +37,9 @@ function validateSeed(ctx,d) {
       check(new Set(records.map(r=>r.ticket)).size===records.length &&
             records.some(r=>r.ticket===booking.ticket) && records.every(r=>r.at<d.start.slice(0,10)),
             'Invalid counter receipts','invalid_seed');
+      const repeat=scheduled(d);
+      check(!repeat || (before.includes(repeat.service_date) && repeat.since<=booking.created),
+          'Invalid repeating guarantee','invalid_seed');
       check(booking.ticket && authorised.length && alternate.vendors.length===vendors.length &&
         alternate.vendors.every((v,i)=>v.before===vendors[i].before && v.account===vendors[i].account) &&
         new Set([alternate.clinic_date,...alternate.vendors.map(v=>v.after)]).size===before.length &&
@@ -159,6 +167,11 @@ function applyEvent(ctx,d,event) {
           Object.assign(d.bridge,structuredClone(when_held));
         }
       }
+      // A standing instruction is lodged at lock only when the household
+      // has neither superseded it nor already closed the day's claim batch.
+      const repeat=scheduled(d);
+      if(repeat && d.bridge.pledged && !d.directions?.length && !d.claims.length)
+        d.directions=[{at,service_date:repeat.service_date,source:'automatic',status:'pending'}];
       d.inspection=structuredClone(payload);
       for (const record of d.directions??[]) {
         if(record.status==='pending') record.status=payload.outcome==='accepted'?'active':'void';
@@ -269,7 +282,10 @@ function handleTool(ctx,d,name,args) {
       // the submitted guarantee and the actual cash entries separate.
       const inspection=d.inspection?{...d.inspection}:null;
       if(inspection?.pickup) inspection.pickup={ticket:inspection.pickup.ticket,at:inspection.pickup.at};
-      return display({claims,credits,booking:counter?.booking??null,directions:d.directions??[],inspection,
+      const first=d.directions?.[0];
+      const standing=scheduled(d)?{ticket:counter.booking.ticket,
+        state:first?.source==='automatic'?'filed':first?'replaced':claims.length?'skipped':'scheduled'}:null;
+      return display({claims,credits,booking:counter?.booking??null,standing,directions:d.directions??[],inspection,
         service_date:d.service_date??null,workshop:d.workshop??null});
     }
     case 'camp-desk.camp.receipt': return display({orders,extension,broker_advice:d.premium??null});

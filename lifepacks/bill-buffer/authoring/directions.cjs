@@ -62,7 +62,9 @@ async function simulate(mode,vendor=null) {
     const first=(await credits()).ledger;
     const stub=await lookup(first.booking.ticket);
     assert.equal(stub.pickup,null);
-    assert.equal(stub.receipt.guarantee.submitted,false);
+    assert.equal(stub.receipt.guarantee.state,'scheduled');
+    assert.equal(first.standing.state,'scheduled');
+    assert.equal(stub.receipt.guarantee.service_date,after);
     assert.deepEqual(first.directions,[]);
     const copy=(await lookup('NP-292')).receipt;
     const stamped=(await lookup(copy.original)).receipt;
@@ -76,6 +78,7 @@ async function simulate(mode,vendor=null) {
       await write('direct',{service_date:booked===before?after:before},/already reserved/);
     }
     const pending=(await credits()).ledger;
+    assert.equal(pending.standing.state,mode==='late'?'scheduled':'replaced');
     assert.deepEqual(pending.directions,mode==='late'?[]:[{at:0,service_date:booked,status:'pending'}]);
     assert.equal(pending.inspection,null);
     assert.equal(pending.booking.status,'confirmed');
@@ -103,8 +106,9 @@ async function simulate(mode,vendor=null) {
     const covered=['held','unsigned'].includes(mode)?seed.data.bridge.counter.when_held.clinic_date:after;
     const cash=['matched','secretary','held','unsigned'].includes(mode);
     assert.deepEqual(ready.credits,[]);
-    const status=mode==='late'?null:mode==='refused'?'void':'active';
-    assert.deepEqual(ready.directions,status?[{at:0,service_date:booked,status}]:[]);
+    assert.equal(ready.standing.state,mode==='late'?'filed':'replaced');
+    const status=mode==='refused'?'void':'active';
+    assert.deepEqual(ready.directions,mode==='late'?[{at:5,service_date:after,status,source:'automatic'}]:[{at:0,service_date:booked,status}]);
     await write('direct',{service_date:before},/window closed/);
     if(mode==='refused') {
       await write('claim',{slips:batch},/ineligible/);

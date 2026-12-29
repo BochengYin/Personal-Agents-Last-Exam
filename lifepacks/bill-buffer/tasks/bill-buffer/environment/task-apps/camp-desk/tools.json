@@ -214,7 +214,7 @@
   },
   {
     "name": "camp-desk.bonds.direct",
-    "description": "Register a conditional settlement direction for an assigned recovery. This does not file a claim or move money.",
+    "description": "File a conditional direction for an assigned recovery. Replaces any scheduled reservation for this round. Does not claim or move money.",
     "scope": "camp-desk.write",
     "resource_target": "current account",
     "read_only": false,

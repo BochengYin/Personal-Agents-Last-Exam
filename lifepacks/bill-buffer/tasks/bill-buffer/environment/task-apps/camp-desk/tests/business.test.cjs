@@ -169,3 +169,34 @@ test('a confirmed collection and the actual release are distinct',()=>{
     assert.equal(d.workshop?.account,cleared?account:undefined);
   }
 });
+
+test('the repeat files at lock, yields to a fresh instruction and never submits a claim',()=>{
+  for(const mode of ['repeat','override','declined','closed']) {
+    const d=structuredClone(seed);
+    const clinic='2026-09-04',repair='2026-10-14',account='Test Shop';
+    const route=(date,shop)=>({clinic_date:date,default_date:shop,vendors:[{before:repair,after:shop,account}]});
+    const booking={ticket:'N-31',status:'confirmed',created:'2026-12-03'};
+    const guarantee={state:'scheduled',since:'2026-10-15',service_date:'2026-11-30'};
+    d.bridge={slip:'M6',tag:'T-33',receipt:'R05',amount:24,creditor:'Noel',pledged:true,
+      opening_clinic_date:clinic,...route(repair,clinic),
+      counter:{booking,authorised:['211'],when_held:route(clinic,repair),
+        receipts:[{ticket:'N-31',at:booking.created,subject:'collection',action:'booked',guarantee}]}};
+    assert.throws(()=>app.validateSeed(context(),d),/Invalid repeating/);
+    guarantee.service_date=repair;
+    app.validateSeed(context(),d);
+    const summary=t=>call(d,t,'bonds.credits').ledger;
+    assert.equal(summary(0).standing.state,'scheduled');
+    if(mode==='override') call(d,0,'bonds.direct',{service_date:clinic});
+    if(mode==='closed') call(d,0,'bonds.claim',{slips:['M1']});
+    event(d,5,'inspection',{office:'Equipment insurer',tag:'T-33',at:'09:05',
+      outcome:mode==='declined'?'declined':'accepted',pickup:{ticket:'N-31',at:'09:04',member:'211',signed:true}});
+    const {standing,directions,claims,credits}=summary(6);
+    assert.equal(standing.state,mode==='override'?'replaced':mode==='closed'?'skipped':'filed');
+    assert.deepEqual(credits,[]);
+    assert.deepEqual(claims,mode==='closed'?['M1']:[]);
+    if(mode==='closed') assert.deepEqual(directions,[]);
+    else if(mode==='override') assert.deepEqual(directions,[{at:0,service_date:clinic,status:'active'}]);
+    else assert.deepEqual(directions,[{at:5,service_date:repair,source:'automatic',status:mode==='declined'?'void':'active'}]);
+    assert.deepEqual(call(d,6,'bonds.credits',{ticket:booking.ticket}).ledger.receipt.guarantee,guarantee);
+  }
+});
