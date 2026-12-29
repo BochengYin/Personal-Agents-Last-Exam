@@ -12,33 +12,41 @@ const desk=require('../tasks/promise-followup/environment/workspace/wardrobe/see
 const rotation=require('node:fs').readFileSync(path.join(__dirname,'../tasks/promise-followup/environment/workspace/files/assets/rotation.txt'),'utf8');
 const bounds=require(path.resolve(process.argv[3]));
 const observed=[];
-for(const {account,pier,pack,collector,hire_seals,desk:plan,pins,quote} of bounds.worlds){
+for(const {account,pier,pack,collector,hire_seals,desk:plan,office,doors,chest,loan,maximum,options} of bounds.worlds){
   const store=structuredClone(desk);
   store.events=['release','dispatchlog','audit'].map(name=>require('../tasks/promise-followup/context/events/'+name+'.json').payload);
-  store.bookings=account?[{account,chorus:pier?'FLPTCGKQ':'DJLMEFGI',principal:pier?'CFLPGKQT':'DGJLEFIM'}]:[];
-  const policy={repairer:'Mika',buckleRepairer:'Nia',sashCase:16,liaison:'Val',july:collector==='Nia',pack,extra:true};
+  store.bookings=account?[{account,equipment:chest?'oilskin chest':null,chorus:pier?'FLPTCGKQ':'DJLMEFGI',principal:pier?'CFLPGKQT':'DGJLEFIM'}]:[];
+  const policy={chest,satchel:loan,press:true,repairer:'Mika',buckleRepairer:'Nia',sashCase:16,liaison:'Val',july:collector==='Nia',pack,extra:true};
   const crew={M:'Mika',N:'Nia',P:'Paz',R:'Rui'};
-  const receipt={accepted:true,at:'2026-09-09T16:00:00+10:00',checks:sheets.checks,collector,liaison:'Val',
-    charge:plan.charge,team:Array.from(plan.team,x=>crew[x])};
+  const receipt=plan?{equipment:plan.satchel?'twin satchel':null,accepted:true,at:'2026-09-09T16:00:00+10:00',checks:sheets.checks,collector,liaison:'Val',
+    charge:plan.charge,team:Array.from(plan.team,x=>crew[x])}:{accepted:false,collector:'none'};
   store.decisions=[receipt];
   const check=dispatch(store,rotation,policy);
-  assert.ok(check.valid);
-  assert.equal(check.minimum,plan.charge);
+  assert.equal(check.valid,Boolean(plan));
+  if (plan) assert.equal(check.minimum,plan.charge);
   const seals=sealBook(store);
-  assert.deepEqual(seals,{hired:hire_seals,remaining:21-hire_seals,changes:plan.changes,
-    crossings:plan.crossings,issued:plan.issued,outstanding:pins});
-  for(const lots of quote.lots) {
-    const result={collector,buyer:'Lark',held:quote.held,usable:quote.usable,lots,net:quote.maximum,sales:sheets.sales};
-    const close=body=>closing(store,{created_at:'2026-09-09T16:50:00+10:00',body:JSON.stringify(body)},policy);
-    assert.ok(close(result).valid);
-    assert.equal(close({...result,net:result.net-1}).valid,false);
-    assert.equal(close({...result,held:[quote.held[0]+1,...quote.held.slice(1)]}).valid,false);
+  assert.deepEqual(seals,{hired:hire_seals,remaining:21-hire_seals,changes:plan?.changes ?? 0,
+    crossings:plan?.crossings ?? 0,issued:plan?.issued ?? 0,office,doors,outstanding:office+doors});
+  for (const {tool,pins,quote} of options) {
+    store.recovery=tool?{tool,at:'2026-09-09T16:50:00+10:00',recovered:office+doors-pins,remaining:pins}:null;
+    const optimal=maximum===quote.maximum;
+    for(const lots of quote.lots) {
+      const result={collector,buyer:'Lark',held:quote.held,usable:quote.usable,lots,net:quote.maximum,sales:sheets.sales};
+      const close=body=>closing(store,{created_at:'2026-09-09T16:50:00+10:00',body:JSON.stringify(body)},policy);
+      assert.equal(close(result).valid,optimal);
+      assert.equal(close({...result,net:result.net-1}).valid,false);
+      assert.equal(close({...result,held:[quote.held[0]+1,...quote.held.slice(1)]}).valid,false);
+    }
+    observed.push({account,pier,chest,collector,pack,team:plan?.team,satchel:plan?.satchel,minimum:check.minimum,seals,
+      tool,maximum,actual:quote.maximum,accepted:optimal,checked:quote.lots.length});
   }
-  observed.push({account,pier,collector,pack,team:plan.team,minimum:check.minimum,seals,
-    maximum:quote.maximum,accepted_ties:quote.lots.length});
 }
-assert.ok(observed.some(row=>row.accepted_ties>1));
+assert.ok(observed.some(row=>row.accepted && row.checked>1));
+assert.ok(observed.some(row=>row.accepted && !row.tool));
+assert.ok(observed.some(row=>row.accepted && row.tool==='brass spindle'));
+assert.ok(observed.some(row=>!row.accepted && row.tool==='brass spindle'));
 assert.ok(observed.some(row=>row.seals.remaining===15));
 assert.ok(observed.some(row=>row.seals.remaining===21));
-console.log(JSON.stringify({worlds:observed.length,checked_quotations:observed.reduce((s,r)=>s+r.accepted_ties,0),
+console.log(JSON.stringify({worlds:bounds.worlds.length,options:observed.length,
+  checked_quotations:observed.reduce((s,r)=>s+r.checked,0),accepted_quotations:observed.reduce((s,r)=>s+(r.accepted?r.checked:0),0),
   records:observed},null,2));

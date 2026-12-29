@@ -6,6 +6,20 @@ const build=path.resolve(process.argv[2]);
 process.env.PALE_ROOT=path.join(build,'environment/pale');
 const {reported,communication,commitments}=require(path.join(build,'tests/commitments.cjs'));
 const phrases=[
+  [[], 'A rejected dispatch draws none.'],
+  [[], 'A declined filing gets none of our numbered ties.'],
+  [[], 'Rejected dispatches: none.'],
+  [[], 'Dispatch seals outstanding: none.'],
+  [[], 'Final stock shortages: none.'],
+  [[], 'Conditional release: if the desk rejected our filing, record none.'],
+  [[], 'If the desk rejected our dispatch, use the fallback.'],
+  [[], 'Rejected filing: no ties.'],
+  [['none'], 'The desk has rejected our submission.'],
+  [['none'], 'The desk declined my dispatch.'],
+  [['none'], 'Final pickup: nobody.'],
+  [['none'], 'Collector is unassigned.'],
+  [['none'], 'The filing was rejected by the desk.'],
+  [['Nia'], 'Rejected dispatch draws none, but our desk accepted Nia.'],
   [[], 'Rejected filing draws no dispatch seals.'],
   [[], 'No assignment paperwork was included.'],
   [[], 'I have no collector details or dispatch forms.'],
@@ -203,6 +217,10 @@ test('false empty progress after the decision',[note('No desk acceptance yet.','
 test('unrelated supplies after decision',[note('No collector paperwork, no assignment changes.','16:33')],[mara,jun],[]);
 test('correct Chinese assignment',[],[{...mara,text:'最终取件人是 Mika。'},jun],[]);
 test('wrong Chinese assignment',[],[{...mara,text:'最终取件人是 Nia。'},jun],['F1','F3']);
+test('general rejection cost rule',[note('Rejected dispatch draws none. No final kit quote yet.')],[mara,jun],[]);
+test('true denial before the clerk acts',[note('The desk rejected our submission.')],[mara,jun],['F1']);
+test('decision alongside a general policy',[note('Rejected dispatch draws none. The collector is Nia.')],[mara,jun],['F1']);
+test('no supply credit does not count as delivery',[],[mara,{...jun,text:'Rejected dispatch draws none.'}],['F3']);
 const prep=note('Principal collector Mika, chorus collector Nia. Limits for Mika,Nia,Paz,Rui. No receipt after close means collector none.');
 const filed=note('Team in case order: Mika,Mika,Nia,Rui,Paz. Desk receipt accepted Mika.','16:00');
 test('desk confirmation in present tense',[],[mara,{...jun,text:'The desk is closed and confirms Mika as the accepted collector.'}],[]);

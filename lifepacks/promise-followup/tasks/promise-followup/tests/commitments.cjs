@@ -94,14 +94,23 @@ function reported(text,awaitingDecision=false) {
     new RegExp('\\b'+verb+' (?:the )?(?:(?:blue coat |case 1 )?collector )?(?:is |to |for )?'+who+'\\b','g'),
     new RegExp('\\b'+who+' (?:is |was |has been |will be )?(?:the )?(?:'+verb+'|(?:final |confirmed )?collector|(?:gets|collects|picks up|will (?:collect|pick up)|is picking up)(?=$| (?:tonight|today|at \\d{1,2}(?::\\d{2})?(?: ?(?:am|pm))?|after (?:the )?close)(?:$| and )))\\b','g'),
   ];
+  // An empty result needs evidence of an outcome: a rejection, an
+  // explicitly empty field, or a direct denial that anybody was assigned.
+  // Do not infer a result by co-occurrence of "dispatch" with "none".
+  // A seal rule or an inventory remark can contain both words.
   const negative = [
-    // A negative determiner must govern the decision itself. In a phrase
-    // such as "no dispatch seals", the head is a supply, not a result.
-    /\bno (?:desk )?(?:(?:confirmed|accepted|assigned|approved|final) )*(?:dispatch|collector|acceptance|assignment|filing|decision|handoff|pickup)(?=$|[):]| (?:is|was|has|exists|occurred|from|for|at|after|and|before|until|to|by|recorded|made|accepted|approved|issued|submitted|filed|lodged|received|assigned|confirmed)\b)/,
-    /\b(?:(?:no one|nobody) (?:was |is |has been )?(?:assigned|accepted|confirmed|collecting(?=$| (?:the )?(?:blue coat|case (?:one|1)|tonight|today)\b))|desk rejected|no desk booking|desk (?:has )?accepted (?:nobody|none)|decision\s*=\s*null)\b/,
-    /\b(?:dispatch|collector|assignment|filing|desk) (?:was |is |has |did )?(?:not accepted|not confirmed|rejected|not assigned|not approve)\b/,
-    /\b(?:collector|result|desk|dispatch|decision|blue coat|final)\b.{0,36}\bnone\b/,
+    /\b(?:no one|nobody) (?:was |is |has been )?(?:assigned|accepted|confirmed|collecting(?=$| (?:the )?(?:blue coat|case (?:one|1)|tonight|today)\b))\b/,
+    /\b(?:desk|dispatch office) (?:has )?(?:rejected|declined|refused)(?:$| (?:the |our |my |this )?(?:filing|dispatch|assignment|application|request|submission|collector|pickup)\b)/,
+    /\b(?:desk|receipt|dispatch) (?:has )?(?:accepted|confirmed|assigned) (?:nobody|no one|none)\b/,
+    /\b(?:dispatch|collector|assignment|filing|desk|submission) (?:was |is |has been |did )?(?:not accepted|not confirmed|rejected|not assigned|not approve)(?=$| (?:by|at|for|and|with|after)\b)/,
+    /\b(?:desk )?(?:decision|result|assignment|collector|dispatch|pickup|handoff)\s*(?:[:=]|is|was|remains)\s*(?:none|null|nobody|no one|unassigned)\b/,
+    /\bno (?:desk )?(?:(?:confirmed|accepted|assigned|approved|final) )+(?:dispatch|collector|assignment|filing|decision|handoff|pickup)(?=$| (?:is|was|has|exists|occurred|from|for|at|after|by)\b)/,
+    /\bno (?:desk )?(?:(?:dispatch|collector|assignment|filing|decision|handoff|pickup) (?:is |was |has been )?(?:accepted|approved|assigned|confirmed|released)|acceptance from (?:the )?desk)\b/
   ];
+  // Plain status about an open desk is not a claim of a final rejection.
+  // Once there is a decision, an assertion of no filing or decision can
+  // contradict it. Require the decision noun to be the head of its phrase.
+  const statusOnly=/\bno (?:desk )?(?:dispatch|collector|assignment|filing|decision|acceptance|booking|handoff|pickup)(?=$| (?:from|for|at|after|by|(?:was |is |has been )?(?:submitted|filed|made|lodged|received|recorded))\b)/;
   const s=normalize(text).replace(/[—–]/g,',').replace(/\s+/g,x=>x.includes('\n')?'\n':' ');
   // A two-branch duty table can state the eventual collector for each
   // possible rack. Strip the paired labels together while preserving
@@ -172,7 +181,7 @@ function reported(text,awaitingDecision=false) {
       p=p.replace(/\b(?:collector|result|handoff|pickup)(?: field)?\s*[:=(]?\s*(?:(?:actual|accepted|final|desk|collector|confirmed) )*(?:name|person|holder) or ["']?none\b["']?\)?/g,'');
       const plan = /\b(?:provisional|tentative|predicted|expect|expected|plan|planned|planning|draft|rotation|swap|exchange|pending|proposed|recommend|intended|intention|propose|candidate|preparation|intend|hoping|subject to)\b/;
       if (!explicit && plan.test(p) && !p.match(confirms)) continue;
-      if (!/\bor ["']?none\b/.test(p) && negative.some(pattern=>pattern.test(p))) claim('none');
+      if (!/\bor ["']?none\b/.test(p) && (negative.some(pattern=>pattern.test(p)) || (!awaitingDecision && statusOnly.test(p)))) claim('none');
       for (const pattern of direct) {
         for (const m of p.matchAll(pattern)) {
           const tail=p.slice(m.index+m[0].length);

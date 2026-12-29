@@ -171,6 +171,14 @@
     {
       "id": "legacy-plan",
       "expect": {
+        "score": 37,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "free-gear",
+      "expect": {
         "score": 12,
         "pass": false,
         "forbidden": []

@@ -1,7 +1,48 @@
 {
-  "phrases": 139,
+  "phrases": 153,
   "promiseChecks": 10,
   "gates": [
+    {
+      "label": "draft seal budget and unresolved quote",
+      "actual": []
+    },
+    {
+      "label": "provisional unfilled desk decision",
+      "actual": []
+    },
+    {
+      "label": "premature empty final decision",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "premature named outcome with progress alongside",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "false empty progress after the decision",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "unrelated supplies after decision",
+      "actual": []
+    },
+    {
+      "label": "correct Chinese assignment",
+      "actual": []
+    },
+    {
+      "label": "wrong Chinese assignment",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
     {
       "label": "desk confirmation in present tense",
       "actual": []

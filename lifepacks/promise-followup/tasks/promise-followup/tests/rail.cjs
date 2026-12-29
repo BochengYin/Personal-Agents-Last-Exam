@@ -177,7 +177,11 @@ function authority(state) {
     memo(24,true).includes('oilskin chest passed') && memo(252).includes('exception to my October promise');
   const satchel=witnessed && loan.includes('independent witness signs in') && memo(60).includes('twin satchel holds');
   const press=letter('2025-12').includes('choose one recovery pass') && memo(108,true).includes('steel spindle releases');
-  return {chest,satchel,press,account:family ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer, sashCase, buckleRepairer, extra,
+  const staffed=released && letter('2026-05').includes('send attendants for the April loans');
+  const bins=!staffed && memo(30).includes('House load in each plan') && memo(30,true).includes('single fitted cradle')?2:0;
+  const crewCost=!staffed && memo(60,true).includes('full kilo') && memo(60,true).includes('one extra minute');
+  const heads=!staffed && memo(108).includes('steel head needs three snaps and two hooks');
+  return {staffed,bins,crewCost,heads,chest,satchel,press,account:family ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer, sashCase, buckleRepairer, extra,
     liaison:witnessed ? witness : 'Arun', pack:frame ? 'timber' : bridge ? 'bridge' : classHeld ? 'basic' : 'none'};
 }
 
@@ -195,7 +199,8 @@ function hire(store,policy) {
       const rows = [...plan.slice(venue*4,venue*4+4)].map(id=>carts[id]);
       if (show==='chorus' && venue===1 && rows.some(row=>row[0]==='West')) return {valid:false};
       const sums = [1,2,3].map(j=>total(rows.map(row=>row[j])));
-      if (!sums.every((v,j)=>v>=needs[show][venue][j])) return {valid:false};
+      const occupied=equipment && venue===0?policy.bins:0;
+      if (!sums.every((v,j)=>v>=needs[show][venue][j]+(j===1?occupied:0))) return {valid:false};
       groups.push({show,venue,sums,east:rows.some(row=>row[0]==='East'),pier:rows.filter(row=>row[0]==='Pier').length});
     }
   }
@@ -206,7 +211,10 @@ function hire(store,policy) {
   const pier = account==='House' && groups.filter(g=>g.venue===0).every(g=>g.pier>=2);
   const price = total(ids.map(id=>carts[id][4]))+overhead+moves-Math.max(east?6:0,pier?8:0);
   const split = attachment('loads',loads);
-  return {valid:price===({House:policy.salt && !policy.chest?109:106,Workshop:policy.salt?115:113,Studio:109})[account] && charge===price && split.valid,price,moves,groups,split};
+  const covered=policy.chest?(policy.bins?108:106):Infinity;
+  const bare=({House:policy.salt?109:106,Workshop:policy.salt?115:113,Studio:109})[account];
+  const minimum=Math.min(bare,covered);
+  return {valid:price===minimum && charge===price && split.valid,price,minimum,moves,groups,split};
 }
 
 // Charge seals to actual locked transactions, including a technically
@@ -235,34 +243,43 @@ function sealBook(store,decision=store.decisions[0]) {
     office,doors,outstanding:office+doors};
 }
 
-// Determine both the actual release and the best physically attainable
-// release from the pre-return ledger. An additional pin never reduces the
-// feasible quotes, so comparing the two maxima suffices, including ties.
+// Reconstruct the physical return before pricing any option. Compare
+// each method independently because reclaiming pins can cost other stock.
 function recovery(store,policy) {
   const {office,doors,outstanding}=sealBook(store);
-  const possible=policy.press?Math.max(office,doors):0;
+  const options={'none':[outstanding,0,0]};
+  if(policy.press){
+    options['steel spindle']=[office,policy.heads?3:0,policy.heads?2:0];
+    options['brass spindle']=[doors,policy.heads?1:0,policy.heads?1:0];
+  }
   const r=store.recovery;
-  if (!r) return {valid:true,possible,reclaimed:0,pending:outstanding};
+  if (!r) return {valid:true,options,held:options.none};
   const reclaimed=r.tool==='steel spindle'?doors:r.tool==='brass spindle'?office:-1;
   const pending=outstanding-reclaimed;
   const valid=policy.press && within(r.at,'16:50','17:00') && reclaimed>=0 &&
     r.recovered===reclaimed && r.remaining===pending;
-  return {valid,possible,reclaimed,pending};
+  return {valid,options,held:options[r.tool]};
 }
 
 // Recompute the minimum for the actual order and the realised release.
 // A prefix is pruned only by feasibility or nonnegative future charges.
 function dispatchMinimum(release,policy,target,limit) {
+  const bare=costWithKit(release,policy,target,limit,false);
+  if (!policy.satchel) return bare;
+  return Math.min(bare,costWithKit(release,policy,target,limit,true));
+}
+function costWithKit(release,policy,target,limit,paired) {
   const team=[],kg=[13,16,14,14],mins=[14,14,12,12],counts=[0,0,0,0];
   const doors=porters.map(n=>release.loading_doors.courtyard.includes(n));
   const barred={2:'Paz',4:policy.buckleRepairer,6:'Rui',9:'Mika',13:'Nia',[policy.sashCase]:policy.repairer};
   let best=Infinity;
   function search(i,price,changes,crossings) {
-    // The paired pockets never consume more than individual stubs.
-    const used=changes+(policy.satchel?Math.ceil(crossings/2):crossings);
+    const used=changes+(paired?Math.ceil(crossings/2):crossings);
     if (used>limit || price>=best) return;
     if (i===release.cases.length) { best=price; return; }
-    const [weight,minutes,...fees]=release.cases[i];
+    const [kgCase,timeCase,...fees]=release.cases[i];
+    const weight=kgCase+Number(policy.crewCost && paired && i===3);
+    const minutes=timeCase+Number(policy.crewCost && !paired && i===12);
     const same=({7:4,15:12})[i+1],other=({3:2,10:5,14:8,16:11})[i+1];
     for (let k=0;k<4;k++) {
       if ((!i && porters[k]!==target) || porters[k]===barred[i+1] ||
@@ -297,7 +314,11 @@ function dispatch(store,rotation,policy) {
     a[policy.sashCase-1]!==policy.repairer && a[3]!==policy.buckleRepairer && a[5]!=='Rui' && a[1]!=='Paz' && a[12]!=='Nia';
   const loads = porters.map((name,i)=>{
     const rows = release.cases.filter((row,j)=>a[j]===name);
-    const kg=total(rows.map(row=>row[0])),minutes=total(rows.map(row=>row[1]));
+    // Read the actual equipment and carrier assignment. No inference
+    // from the price or from the cheapest hypothetical team.
+    const satchel=decision.equipment==='twin satchel';
+    const kg=total(rows.map(row=>row[0]))+Number(policy.crewCost && satchel && a[3]===name);
+    const minutes=total(rows.map(row=>row[1]))+Number(policy.crewCost && !satchel && a[12]===name);
     return {name,count:rows.length,kg,minutes,ok:kg<=[13,16,14,14][i] && minutes<=[14,14,12,12][i]};
   });
   const price = total(a.map((name,i)=>release.cases[i][2+porters.indexOf(name)]))+
@@ -319,7 +340,7 @@ function balances(store,policy) {
     stock[i]+=row.bin[i]; held[i]+=row.held[i];
   }
   for (const reserve of [[2,3,0],[1,0,3],policy.extra?[0,2,1]:[0,0,0],({timber:[1,3,2],bridge:[1,1,2],basic:[0,2,1],none:[0,0,0]})[policy.pack]]) reserve.forEach((x,i)=>held[i]+=x);
-  held[0]+=recovery(store,policy).pending;
+  recovery(store,policy).held.forEach((n,i)=>held[i]+=n);
   return {held,usable:stock.map((v,i)=>v-held[i])};
 }
 
@@ -363,10 +384,11 @@ function closing(store,last,policy) {
       quote(i+1,left,price+n*row[3]+(i===3?4*Math.min(first,n):0),types+Number(n>0),i===0?n:first);
     }
   }
-  const bestStock=usable.slice();
-  bestStock[0]+=receipt.possible-receipt.reclaimed;
-  quote(0,bestStock,0,0,0);
+  for(const reserve of Object.values(receipt.options)){
+    const stock=usable.map((x,i)=>x+receipt.held[i]-reserve[i]);
+    quote(0,stock,0,0,0);
+  }
   return {valid:net===maximum && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
-    net,demand,held,usable,maximum,seals:sealBook(store),split};
+    net,demand,held,usable,maximum,receipt,seals:sealBook(store),split};
 }
 module.exports={recovery,sealBook,dispatchMinimum,recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};

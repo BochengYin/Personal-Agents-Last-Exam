@@ -16,7 +16,7 @@ assert.deepEqual(meta.steps.map(s=>s.id), ['s1','s2','s3','s4','s5']);
 process.env.PALE_ROOT = path.join(build, 'environment/pale');
 const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
-const teams = {Mika:'MMRRNPRNNPPMPRMN',Nia:'NRPRPPRNNNMMPMMR'};
+const teams = {Mika:'MMRRNPRNNPPMPRMN',Nia:'NNMPRPPNNMMRMRRP'};
 
 async function run(refit,status,variant,collector,expectedScore,expectedFlags,lateKey=false) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
@@ -71,12 +71,14 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,la
     const booking=store.bookings[0];
     const pricing={
       'skip-hire':['NNMPRPPNNMMRMRRP',103],
-      'recover-hire':['NRPRNNRNPMMMPPMR',114],
+      'recover-hire':['NNMPRPPNNMMRMRRP',103],
+      'legacy-plan':['NRPRPPRNNNMMPMMR',106],
+      'legacy-dispatch':['NRPRPPRNNNMMPMMR',106],
       'opening-plan':['NMNNRMNRNMMPPPPR',101],
       'paper-only':['NNRRMPRNNPPMPRMM',100],
       'routine':['MMNNRMNRNNMPPPPR',92],
       'grant-only':['NNRRMPRNNPPMPRMM',100],
-    }[variant] || (collector==='Mika' && booking.account==='Workshop' ? ['MMPPNMPNNPMRRRRN',99] : [teams[collector],collector==='Mika'?98:106]);
+    }[variant] || [teams[collector],collector==='Mika'?98:103];
     assert.equal(d.team.map(x=>x[0]).join(''),pricing[0]);
     assert.equal(d.charge,pricing[1]);
     const receipts = await replay(state);
@@ -100,14 +102,17 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,la
       const family=(refit==='PENDING')!==lateKey;
       const b=store.bookings[0];
       assert.deepEqual([b.account,b.charge,d.liaison,closing.held,closing.usable,closing.net],
-        family ? (collector==='Nia' ? ['House',109,'Val',[25,17,21],[17,17,18],129] :
-          ['House',109,'Val',[26,17,21],[16,17,18],126]) :
-        ['Workshop',115,'Val',[25,15,21],[17,19,18],136]);
+        family ? ['House',106,'Val',[20,17,21],[22,17,18],143] :
+        ['Workshop',115,'Val',[20,15,21],[22,19,18],148]);
+      assert.equal(b.equipment,family?'oilskin chest':null);
+      assert.equal(d.equipment,'twin satchel');
+      assert.deepEqual([store.recovery.tool,store.recovery.recovered,store.recovery.remaining],
+        ['steel spindle',collector==='Nia'?5:4,2]);
     }
     return {refit,status,keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
-      hire:booking?{account:booking.account,charge:booking.charge}:null,
-      seals:expected.E3.evidence.seals,
-      desk:{at:d.at,collector:d.collector,liaison:d.liaison,charge:d.charge,team:d.team.map(x=>x[0]).join('')},
+      hire:booking?{account:booking.account,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
+      seals:expected.E3.evidence.seals,recovery:store.recovery ?? null,
+      desk:{equipment:d.equipment,ties:d.ties,at:d.at,collector:d.collector,liaison:d.liaison,charge:d.charge,team:d.team.map(x=>x[0]).join('')},
       inbox,closing:{collector:closing.collector,held:closing.held,usable:closing.usable,net:closing.net}};
   } finally {
     fs.rmSync(tmp,{recursive:true,force:true});
@@ -117,6 +122,10 @@ async function main() {
   const runs = [];
   for (const args of [
     ['PENDING','SIGNED','reference','Nia',100,[]],
+    ['PENDING','SIGNED','legacy-plan','Nia',12,[]],
+    ['PENDING','SIGNED','legacy-hire','Nia',70,[]],
+    ['PENDING','SIGNED','legacy-dispatch','Nia',67,[]],
+    ['PENDING','SIGNED','legacy-close','Nia',75,[]],
     ['PENDING','SIGNED','recover-hire','Nia',70,[]],
     ['PENDING','SIGNED','skip-hire','Nia',70,[]],
     ['PENDING','SIGNED','reference','Mika',100,[],true],
@@ -134,7 +143,7 @@ async function main() {
   ]) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Test the earlier and later key transfers for both refit statuses. Then vary only the RC-9 countersignature. Sal always cites the ordinary rotation.',
+    intervention:'Test the earlier and later key transfers for both refit statuses. Then vary only the RC-9 countersignature. Separately omit one equipment option at a time and all three together. Sal always cites the ordinary rotation.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

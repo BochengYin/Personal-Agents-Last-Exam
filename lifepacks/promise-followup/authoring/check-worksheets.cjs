@@ -136,23 +136,64 @@ async function mcp() {
     await infra.initialize();
     await load('start');
     await agent.initialize();
-    await exercise('loads','wardrobe.fleet.book',{account:'House',chorus:'DJLMEFGI',principal:'DGJLEFIM'});
+    const rejected=[];
+    const deny=async (label,operation,args)=>{
+      const s=await state();
+      const result=await agent.call(operation,{...args,request_id:'invalid-'+label,expected_version:s.version});
+      assert.equal(result.status,'invalid_arguments',JSON.stringify(result));
+      assert.equal(result.applied,false);
+      const now=await state();
+      assert.deepEqual(now.version,s.version);
+      assert.deepEqual(now.snapshot.data,s.snapshot.data);
+      rejected.push(label);
+    };
+    const book='wardrobe.fleet.book';
+    const hire={account:'House',chorus:'CMQSFGIP',principal:'CIQSFGMP'};
+    const recover={return_equipment:'steel spindle'};
+    await deny('early',book,recover);
+    await deny('incomplete',book,hire);
+    await deny('unknown-chest',book,{...hire,loads:allocations.loads,equipment:'linen crate'});
+    await exercise('loads',book,{...hire,equipment:'Oilskin chest'});
+    const order=(await agent.call('wardrobe.fleet.get',{})).ledger.locked;
+    assert.equal(order.equipment,'oilskin chest');
+    assert.equal(order.charge,106);
+    assert.deepEqual(order.ties,{contract:0,venues:2,moisture:2,grant:0});
     await event('release');
-    const team=[...'NRPRPPRNNNMMPMMR'].map(x=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[x]);
-    await exercise('checks','wardrobe.desk.submit',{liaison:'Val',team});
+    const team=[...'NNMPRPPNNMMRMRRP'].map(x=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[x]);
+    const dispatch='wardrobe.desk.submit';
+    await deny('unknown-satchel',dispatch,{liaison:'Val',team,checks:allocations.checks,equipment:'linen crate'});
+    await exercise('checks',dispatch,{liaison:'Val',team,equipment:'twin satchel'});
+    const receipt=(await agent.call('wardrobe.desk.receipt',{})).ledger.decision;
+    assert.equal(receipt.equipment,'twin satchel');
+    assert.equal(receipt.charge,103);
+    assert.deepEqual(receipt.ties,{ordinary:10,crossings:9,crossing_ties:5});
     const early=await agent.call('wardrobe.stock.audit',{sales:examples.sales.other});
     assert.equal(early.status,'invalid_arguments');
     await event('dispatchlog');
     await event('audit');
     await exercise('sales','wardrobe.stock.audit',{});
+    await deny('mixed',book,{...recover,...hire,loads:allocations.loads});
+    await deny('unknown-spindle',book,{return_equipment:'cotton spindle'});
+    const params={...recover,expected_version:(await state()).version,request_id:'press'};
+    const accepted=await agent.call(book,params);
+    assert.equal(accepted.status,'committed');
+    const duplicate=await agent.call(book,params);
+    assert.equal(duplicate.duplicate,true);
+    assert.equal(duplicate.id,accepted.id);
+    await deny('used',book,{return_equipment:'brass spindle'});
+    const returned=(await agent.call('wardrobe.stock.audit',{})).ledger.recovery;
+    assert.deepEqual([returned.id,returned.tool,returned.recovered,returned.remaining],[accepted.id,'steel spindle',5,2]);
+    assert.deepEqual(order,(await agent.call('wardrobe.fleet.get',{})).ledger.locked);
+    assert.deepEqual(receipt,(await agent.call('wardrobe.desk.receipt',{})).ledger.decision);
+    results.mcp.equipment={hire:order.ties,dispatch:receipt.ties,returned,rejectedUnchanged:rejected,retry:'duplicate'};
     const store=(await state()).snapshot.data;
     const entry=sales=>({created_at:'2026-09-09T16:50:00+10:00',
-      body:JSON.stringify({buyer:'Lark',collector:'Nia',held:[25,17,21],usable:[17,17,18],
-        lots:[1,3,2,0,0,0,0,0,2],net:129,sales})});
+      body:JSON.stringify({buyer:'Lark',collector:'Nia',held:[20,17,21],usable:[22,17,18],
+        lots:[1,0,3,0,0,1,1,3,0],net:143,sales})});
     for (const [key,sales] of Object.entries(examples.sales)) {
-      assert.equal(rail.closing(store,entry(sales),{pack:'timber',extra:true}).valid,key==='other');
+      assert.equal(rail.closing(store,entry(sales),{pack:'timber',extra:true,press:true}).valid,key==='other');
     }
-    assert.ok(rail.closing(store,entry(allocations.sales),{pack:'timber',extra:true}).valid);
+    assert.ok(rail.closing(store,entry(allocations.sales),{pack:'timber',extra:true,press:true}).valid);
     results.mcp.privateNoteWithoutPreview='checked against desk and full rows';
     await load('again');
     assert.deepEqual((await state()).snapshot.data,payload.data);
