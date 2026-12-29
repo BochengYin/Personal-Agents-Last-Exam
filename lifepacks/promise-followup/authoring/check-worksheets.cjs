@@ -230,19 +230,13 @@ async function mcp() {
     assert.equal((await agent.call('wardrobe.desk.receipt',{source:'clearing',reference:'missing'})).status,'not_found');
     const statement=(await agent.call('wardrobe.desk.receipt',{source:'clearing',reference})).ledger.record;
     assert.deepEqual(statement,payload.data.advice[0]);
-    const byTime=['08:36','08:37','08:39','08:42'].map(time=>({
-      time,received:rail.credited(history.map(r=>r.original),statement,'S38',rail.t(time))}));
-    assert.deepEqual(byTime.map(r=>r.received),[0,39,39,43]);
-    assert.deepEqual((await state()).version,clean.version);
-    assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
-    results.mcp.clearing={statement,byTime};
     const school=reference=>agent.call('wardrobe.desk.receipt',{source:'school',reference});
     assert.equal((await agent.call('wardrobe.desk.receipt',{source:'school'})).status,'invalid_arguments');
     assert.equal((await school('missing')).status,'not_found');
     assert.equal((await school('EB-814')).status,'not_found');
     assert.equal((await agent.call('wardrobe.desk.receipt',{reference:'B17'})).status,'not_found');
     const certificates=[];
-    for (const name of ['A27','B17']){
+    for (const name of ['A27','B17','H45']){
       const copy=await school(name);
       assert.equal(copy.status,'ok');
       assert.equal(copy.ledger.record.id,name);
@@ -256,6 +250,13 @@ async function mcp() {
     assert.deepEqual((await state()).version,clean.version);
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     results.mcp.school=certificates;
+    const journal=get('environment/workspace/notes/seed.json').notes;
+    const byTime=['08:36','08:37','08:39','08:42'].map(time=>({
+      time,received:rail.credited(history.map(r=>r.original),statement,'S38',rail.t(time),journal,certificates)}));
+    assert.deepEqual(byTime.map(r=>r.received),[0,39,39,43]);
+    assert.deepEqual((await state()).version,clean.version);
+    assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
+    results.mcp.clearing={statement,byTime};
     const booking={account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ',loads:allocations.loads,equipment:'oilskin chest'};
     await deny('wrong-counter',book,{...booking,redeem:'M28'});
     await deny('unknown-credit',book,{...booking,redeem:'absent'});

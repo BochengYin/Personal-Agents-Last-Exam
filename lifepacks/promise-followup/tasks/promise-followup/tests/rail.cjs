@@ -76,12 +76,28 @@ function recover(notes,card) {
 // personal security for the exchange has not come back.
 // Only the account credit returns money. A registered release number
 // identifies a single refund, even if the counter retained other copies.
-function credited(orders,statement,id,at) {
+function credited(orders,statement,id,at,notes,register) {
+  const duties=notes.filter(n=>n.tags.includes('returns')).flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
+    .map(row=>row.cash_duty).filter(Boolean);
+  function responsible(order,refund,holder){
+    const rota=duties.find(v=>v.till===order.till && v.day===statement.day && v.opens===order.clerk &&
+      [v.opens,v.relief].every(n=>v.signed.includes(n)));
+    if(!rota) return order.clerk;
+    const voucher=register.find(r=>r.id===rota.voucher && r.instruction===rota.till);
+    const times=[['released',rota.opens],['received',rota.relief]].map(([action,n])=>
+      voucher?.records.find(x=>x.action===action && x.signed_by===n &&
+        x.signed_at.startsWith(rota.day+'T'))?.signed_at.slice(11,16));
+    const handover=times.every(Boolean)?times.sort().at(-1):rota.due;
+    const change=handover<rota.due?handover:rota.due;
+    const signatures=refund.signed.map(n=>refund.signed_at?.[n]);
+    if(!signatures.every(Boolean) || !refund.signed.includes(holder)) return null;
+    return signatures.sort().at(-1)<change?rota.opens:rota.relief;
+  }
   const accepted=new Map();
   for(const order of orders.filter(o=>o.clearing_run===statement.id)){
     for(const refund of order.refunds){
       const owner=order.security.find(d=>d.id===refund.deposit).holder;
-      if(![owner,order.clerk].every(name=>refund.signed.includes(name))) continue;
+      if(![owner,responsible(order,refund,owner)].every(name=>refund.signed.includes(name))) continue;
       if(refund.copy>(accepted.get(refund.number)?.copy ?? 0)) accepted.set(refund.number,refund);
     }
   }
@@ -133,7 +149,7 @@ function advances(notes,orders,article,at,advice,register) {
     used.add(matches[0]);
     if(d.article!==article) continue;
     const statement=advice.find(line=>line.id===order.clearing_run);
-    let cleared=credited(orders,statement,d.id,at);
+    let cleared=credited(orders,statement,d.id,at,notes,register);
     for(const payment of contributors(notes,matches[0],register)){
       const back=Math.min(cleared,payment.amount);
       cleared-=back;

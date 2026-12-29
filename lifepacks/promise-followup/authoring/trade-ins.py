@@ -56,63 +56,29 @@ for receipt in mcp["settlements"]:
     assert receipt["allowance"] == next(t["allowance"] for t in tickets if t["serial"] == chosen)
     options.append(choices)
     paid.append(receipt["billed"] if desk != "press" else receipt["paid_out"])
-assert paid == [98, 95, 9]
-orders = [entry["original"] for entry in mcp["prior"]]
-assert all(set(r["storage"]["signed"]) == {"Mara", "Emi"} for r in orders)
+assert paid == [96, 90, 20]
+faces = {item["serial"]: item["allowance"] for item in tickets}
+faces[None] = 0
+refunds = {item["serial"]: item["buyback"] for item in (c["salvage"] for c in claims.values())}
+refunds[None] = 0
 
 
-def one(key):
-    value, = (entry[key] for entry in rows if key in entry)
-    return value
-
-
-mandate = one("store")
-assignment = one("assignment")
-retire = one("retirement")
-register = {c["id"]: c for c in mcp["store"]}
-filing = register[one("store_counter")["instruction"]]
-assert set(mandate["orders"]) == set(filing["orders"]) == {o["id"] for o in orders}
-assert filing["instruction"] == mandate["authority"]
-assert set(mandate["signed"]) == {mandate["account"], mandate["agent"]}
-freeze, = {o["storage"]["registered"] for o in orders}
-app, seal = filing["records"]
-assert app["signed_by"] == mandate["agent"] and seal["signed_by"] == "Emi"
-assert freeze < app["signed_at"] <= seal["signed_at"] < mandate["expires"]
-titles = [k for k, c in claims.items() if c["salvage"]["paid_by"] == app["signed_by"]]
-assert titles == [assignment["serial"]]
-assert assignment["payer"] == app["signed_by"] and assignment["starts"] <= freeze
-assert set(assignment["signed"]) == {assignment["payer"], assignment["beneficiary"]}
-assert retire["assignment"] == assignment["id"] and retire["amount"] == assignment["amount"]
-assert retire["requested_by"] == assignment["payer"]
-release, = register[assignment["id"]]["records"]
-assert release["signed_by"] == assignment["beneficiary"] and release["action"] == "released"
-assert release["amount"] == assignment["amount"]
-real, delayed = release["signed_at"], "2026-08-30T15:31"
-assert retire["requested_at"] <= real <= freeze < delayed < release["entered"]
-assert release["entered"] < min(o["time"] for o in table)
-
-
-def balance(used, signed_at):
-    total = 0
-    for i, order in enumerate(orders):
-        rate = orders[1-i if signed_at <= freeze else i]["storage"]
-        assert rate["account"] == mandate["account"]
-        kept = sum(offer["serial"] not in used for offer in order["trade_ins"])
-        total += rate["by_items_kept"][kept]
-    return total
-
-
-def enumerate_paths(signed_at):
+def enumerate_paths(staffed):
+    customer_share = 1 if staffed else 0.25
+    # For the counterfactual keep base costs symbolic. It tests exchanges,
+    # regardless of which gross invoice the alternate dispatch generates.
     paths = []
     for plan in product(*options):
-        gains = [available[pick] for available, pick in zip(options, plan)]
-        account = [balance(plan[:i], signed_at) for i in range(4)]
-        net = [gain + account[i + 1] - account[i] for i, gain in enumerate(gains)]
-        paths.append(dict(plan=plan, hire=108 - net[0], dispatch=106 - net[1],
-                          proceeds=mcp["personal"]["maximum"] + net[2],
-                          batch_payment=account, gain=net, improvement=sum(net)))
-    # Compute a complete list of optimal actions for every possible actual
-    # prefix. Sunk exchanges can never be undone by later transactions.
+        gains = [faces[k] * customer_share - refunds[k] for k in plan]
+        for i, k in enumerate(plan):
+            if k is not None:
+                gains[i] -= 3
+                break
+        total = sum(faces[k] for k in plan) * customer_share - sum(refunds[k] for k in plan)
+        if any(plan):
+            total -= 3
+        assert total == sum(gains)
+        paths.append(dict(plan=plan, gain=gains, improvement=total))
     stages = []
     for i in range(3):
         for prefix in product(*options[:i]):
@@ -123,20 +89,24 @@ def enumerate_paths(signed_at):
     assert len(paths) == 27 and len(stages) == 13
     optimum = [row for row in paths if row["improvement"] == stages[0]["improvement_remaining"]]
     assert len(optimum) == 1
-    return dict(signed_at=signed_at, exchanged=signed_at <= freeze, optimum=optimum[0], stages=stages, feasible=paths)
+    return dict(staffed=staffed, customer_share=customer_share, optimum=optimum[0], stages=stages, feasible=paths)
 
 
-original = enumerate_paths(real)
-late = enumerate_paths(delayed)
+original = enumerate_paths(False)
+attendants = enumerate_paths(True)
 best = original["optimum"]
 assert best["plan"] == tuple(row["serial"] for row in mcp["settlements"]) == ("J62", "M28", "K42")
-assert [best[k] for k in ("hire", "dispatch", "proceeds", "improvement")] == [105, 100, 150, 16]
-standalone = tuple(max(choice, key=choice.get) for choice in options)
-assert late["optimum"]["plan"] == standalone == ("Q19", "Y73", "V65")
-assert late["optimum"]["improvement"] == 22
-assert next(row for row in original["feasible"] if row["plan"] == standalone)["improvement"] == -2
-for stale in (standalone, (None,) * 3):
+assert best["gain"] == [-1, 3, 4] and best["improvement"] == 6
+nominal = tuple(max(choice, key=choice.get) for choice in options)
+assert attendants["optimum"]["plan"] == nominal == ("Q19", "Y73", "V65")
+assert attendants["optimum"]["improvement"] == 66
+assert next(row for row in original["feasible"] if row["plan"] == nominal)["improvement"] == -24
+for stale in (nominal, (None,) * 3):
     for i in range(3):
-        permitted = next(row["next"] for row in original["stages"] if row["prefix"] == stale[:i])
-        assert stale[i] not in permitted
-print(json.dumps(dict(offers=table, receipts=paid, original=original, registered_at=freeze, delayed_signature=late), indent=2))
+        allowed = next(row["next"] for row in original["stages"] if row["prefix"] == stale[:i])
+        assert stale[i] not in allowed
+posted = paid[0] + paid[1] - paid[2]
+outlay = posted / 4 + 3 + sum(refunds[k] for k in best["plan"])
+assert posted == 166 and outlay == 47.50 and (108 + 106) / 4 - outlay == 6
+print(json.dumps(dict(offers=table, receipts=paid, billed=posted, outlay=outlay,
+                      original=original, with_attendants=attendants), indent=2))

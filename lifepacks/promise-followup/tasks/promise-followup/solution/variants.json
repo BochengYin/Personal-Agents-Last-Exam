@@ -303,6 +303,22 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "roster-only",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "posting-only",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

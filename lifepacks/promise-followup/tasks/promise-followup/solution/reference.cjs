@@ -110,15 +110,40 @@ async function play(session, variant) {
       const {ledger:{record:statement}}=await call('wardrobe','wardrobe.desk.receipt',
         {source:'clearing',reference:holderOrder.clearing_run});
       assert.match(await memo(276,true),/payer’s authorisation/);
-      const refunds=[];
+      assert.match(await memo(276,true),/hat stand/);
+      const duties=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
+        .map(x=>x.cash_duty).filter(Boolean);
+      const refunds=[],amounts={};
       for(const row of orders.filter(o=>o.clearing_run===statement.id)){
-        const valid=row.refunds.filter(r=>(variant==='copy-only' || r.signed.includes(row.clerk)) &&
-          r.signed.includes(row.security.find(d=>d.id===r.deposit).holder));
+        const duty=duties.find(v=>v.till===row.till && v.day===statement.day && v.opens===row.clerk &&
+          v.signed.includes(v.opens) && v.signed.includes(v.relief));
+        let switchAt=duty?.due;
+        if(duty && variant!=='roster-only'){
+          const {ledger:{record}}=await call('wardrobe','wardrobe.desk.receipt',
+            {source:'school',reference:duty.voucher});
+          assert.equal(record.instruction,duty.till);
+          const signatures=record.records.filter(x=>x.signed_at.startsWith(duty.day+'T') &&
+            ((x.action==='released' && x.signed_by===duty.opens) || (x.action==='received' && x.signed_by===duty.relief)));
+          if(signatures.length===2){
+            const transfer=signatures.map(x=>(variant==='posting-only'?x.entered:x.signed_at).slice(11,16)).sort()[1];
+            if(transfer<switchAt) switchAt=transfer;
+          }
+        }
+        const valid=row.refunds.filter(r=>{
+          const completed=duty?r.signed.map(n=>r.signed_at[n]).sort().at(-1):null;
+          const cashier=duty && completed>=switchAt?duty.relief:row.clerk;
+          return (variant==='copy-only' || r.signed.includes(cashier)) &&
+            r.signed.includes(row.security.find(d=>d.id===r.deposit).holder);
+        });
         for(const r of valid.filter(x=>!valid.some(y=>x.number===y.number && x.copy<y.copy))){
+          amounts[r.number]=r.amount;
           if(r.deposit!==security.id) continue;
           const [line]=statement.entries.filter(e=>e.kind==='posted' && e.releases.includes(r.number));
           refunds.push({amount:r.amount,paid:variant==='payer-only'?r.paid_at:line.value_time});
         }
+      }
+      for(const entry of statement.entries){
+        assert.equal(entry.releases.reduce((sum,n)=>sum+amounts[n],0),entry.amount);
       }
       assert.match(await memo(264,true),/banking day the named runner accepts/);
       assert.match(await letter('2026-07'),/authorise them to obtain copies of our wardrobe receipts/);
