@@ -1,5 +1,5 @@
 'use strict';
-// Development only. Overlay two ordinary documents in fresh Files instances.
+// Development only. Change a single seat status in a fresh Files instance.
 // No changes to the checked-in task, release schedule, verifier or grade weights.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'), path=require('node:path'), os=require('node:os');
@@ -14,8 +14,10 @@ const seed=JSON.parse(read(path.join(built,'environment/pale-task/private/seed/f
 const opening='2026-12-04T09:00:00+11:00';
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const fixture=name=>read(path.join(__dirname,'transport',name+'.txt'));
-const family=Buffer.from(seed.bundle.blobs['shift-change'],'base64').toString('utf8')+fixture('exception');
-const main=fixture('transport-register');
+const family=Buffer.from(seed.bundle.blobs['shift-change'],'base64').toString('utf8');
+assert(family.includes(fixture('exception').trim()));
+const main=Buffer.from(seed.bundle.blobs['transport-register'],'base64').toString('utf8');
+assert.equal(main.split('\n').slice(1).join('\n'),fixture('transport-register').split('\n').slice(1).join('\n'));
 const mirror=main.replace('2026-12-03 14:15,Club Dispatch,K8,Kit,return,waitlisted',
                           '2026-12-03 14:15,Club Dispatch,K8,Kit,return,confirmed');
 assert.notEqual(mirror,main);
@@ -23,17 +25,7 @@ const key='transport-register';
 
 function overlay(register) {
   const s=structuredClone(seed), {catalog,blobs,dataset}=s.bundle;
-  const when='2026-12-03T17:00:00+11:00';
-  const file=structuredClone(s.data.files.find(f=>f.id==='file-base-allocation'));
-  Object.assign(file,{id:'file-'+key,name:key+'.txt',created_at:when,updated_at:when,
-    history:[{at:when,action:'seeded'}],versions:[{number:1,asset_id:key,at:when,source:'Club portal export'}]});
-  s.data.files.push(file);
-  s.binding.objects.files.push(file.id);
-  const asset=structuredClone(catalog.assets.find(a=>a.asset_id==='base-allocation'));
-  asset.asset_id=key;
-  asset.subjects[0].object_id=file.id;
-  asset.storage.path='assets/'+file.name;
-  catalog.assets.push(asset);
+  assert(s.data.files.some(f=>f.id==='file-'+key));
   for (const [id,body] of [['shift-change',family],[key,register]]) {
     const bytes=Buffer.from(body);
     catalog.assets.find(a=>a.asset_id===id).integrity={bytes:bytes.length,sha256:digest(bytes)};

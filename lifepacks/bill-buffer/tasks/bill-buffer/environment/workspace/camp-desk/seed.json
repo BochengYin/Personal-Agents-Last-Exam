@@ -15,8 +15,8 @@
   "mandates": {
     "saved_delegate": "Morgan Lee",
     "saved_payee": "Harbourside Juniors",
-    "delegate": "Inez Park",
-    "payee": "North Shore Union"
+    "delegate": "Fran Ward",
+    "payee": "Waterside Mutual"
   },
   "balance": {
     "E": 2000,
@@ -130,6 +130,26 @@
       "2026-11-08",
       "M6",
       "Ben"
+    ],
+    [
+      "2026-11-25",
+      "M3",
+      "Gia"
+    ],
+    [
+      "2026-11-25",
+      "M12",
+      "Ben"
+    ],
+    [
+      "2026-11-25",
+      "M4",
+      "Kit"
+    ],
+    [
+      "2026-11-25",
+      "M6",
+      "Noel"
     ]
   ],
   "cashed": [

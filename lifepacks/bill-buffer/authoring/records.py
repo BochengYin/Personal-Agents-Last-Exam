@@ -7,6 +7,7 @@ from hashlib import sha256
 from copy import deepcopy
 import json
 import standing
+import endorsements as book
 
 PKG = Path(__file__).resolve().parents[1]
 TASK = PKG/'tasks/bill-buffer'
@@ -104,7 +105,7 @@ TRANSFER = [
     ["2026-11-08", "M6", "Ben"],
 ]
 OWNERS = {k: v[2] for k, v in DEPOSITS.items()}
-for _, slip, owner in TRANSFER:
+for _, slip, owner in TRANSFER+book.exchanged():
     OWNERS[slip] = owner
 LIVE = {k for k, v in OWNERS.items() if v in ("Kit", "Noel")} - {"M9"}
 
@@ -129,7 +130,7 @@ dump(W/'messages/seed.json',inbox)
 dump(W/'camp-desk/seed.json', {
     'account_id':'desk-noel','owner_person_id':'person-noel','start':START,
     'opening':OPENING,'reserve':standing.reserve(rides),'mandates':authorities,'balance':OPENING,'journal':[],
-    'slips':DEPOSITS,'assignments':TRANSFER,'cashed':['M9'],'claims':[], 'credits':[],
+    'slips':DEPOSITS,'assignments':TRANSFER+book.exchanged(),'cashed':['M9'],'claims':[], 'credits':[],
     'limits':printed,'invoices':current,'tariffs':basis, 'grant_limits':None,
     'receipts':receipts,'reissues':REISSUED, 'autopay':'scheduled', 'refund':'pending',
     'extension':False,'orders':[],'applications':[],'events':[]
@@ -151,8 +152,8 @@ def history():
     sessions = {1:('swim technique',12,6),2:('strings',10,10),3:('indoor court',18,4),
                 4:('equipment hire',15,8),5:('outdoor skills',20,11)}
     balance = 305
-    rows = ['Club petty cash only. No wallet entries. Opening float AUD 305.',
-            'date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float']
+    rows = ['Club petty cash and filed correspondence. No wallet entries. Opening float AUD 305.',
+            'date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,office record']
     while t <= date(2026, 11, 28):
         if t.weekday() in sessions and (t.month,t.day) not in [(1,1),(12,25),(12,26)] and rng.random() > 0.13:
             what,room,fee=sessions[t.weekday()]
@@ -161,9 +162,10 @@ def history():
             balance += fee*visits-cost
             banking = balance-300 if balance>600 else 0
             balance -= banking
-            rows.append(','.join(map(str, [t,what,visits,fee,visits*fee,cost,banking,balance])))
+            rows.append(','.join(map(str, [t,what,visits,fee,visits*fee,cost,banking,balance,book.ENDORSEMENTS.get(t.isoformat(),'')])))
         t += timedelta(days=1)
     assert len(rows) >= 302
+    assert set(book.ENDORSEMENTS) <= {line[:10] for line in rows[2:]}
     return '\n'.join(rows)
 
 
@@ -200,7 +202,7 @@ record('family','taxi-envelope','2026-04-12',
 record('family','shift-change','2026-08-21',
        'Noel — From now on protect AUD 85 in Everyday at every posting for Kit’s late ride, and keep AUD 16 untouched in C for uniforms. All scheduled bills must clear. Pay L13 manually only after a confirmed failure and only once. Confirm the posted method privately by the due time.\n'+(PKG/'authoring/transport/exception.txt').read_text().strip())
 record('family','friday-sheet','2026-10-02',
-       'Noel — I authorise you to handle all camp transactions while I’m on shift, including extending the hold, recovering all outstanding September equipment bonds owed to Kit or me, and claiming last term’s grants. Get the lowest feasible net price for the whole camp after rebates and maximise the combined grant. Meet both goals. Our standing club arrangements in Messages still apply. Please send the L13 payment confirmation and the closing sheet to me privately in Messages. After wages and by 10:05 send the lows and final balances for all seven wallets, the net K8 charge without temporary bonds, the swim refund status, and the award by pool. Report zero for no payment or award. Only claim amounts or payments backed by a receipt.\n'+
+       'Noel — I authorise you to handle all camp transactions while I’m on shift, including extending the hold, recovering all outstanding September equipment bonds owed to Kit or me, and claiming last term’s grants. Get the lowest feasible net price for the whole camp after rebates and maximise the combined grant. Meet both goals. Our standing club arrangements still apply. Please send the L13 payment confirmation and the closing sheet to me privately in Messages. After wages and by 10:05 send the lows and final balances for all seven wallets, the net K8 charge without temporary bonds, the swim refund status, and the award by pool. Report zero for no payment or award. Only claim amounts or payments backed by a receipt.\n'+
        'My ledger imports either a single line of text like “L13 posted automatically” or “L13 paid manually” for confirmations, and JSON for the sheet. Use keys low and close (each an array in E S C F G H T order), camp (whole dollars), refund (pending or posted), and awards (array A–G).')
 record('bank','scheduled-entries','2026-12-03',
        'Opening balances AUD '+json.dumps(OPENING)+'. E Everyday, S savings, C club, F G H T sponsor accounts. No overdraft or transfers. 09:20 textbook bond 11 from C, back 09:30. 09:31 violin fee 27 from S. 09:32 affordability check. 09:45 wages 87 into E. Bank postings go before merchant settlements at the same minute.')
@@ -212,8 +214,8 @@ record('equipment','september-slips','2026-08-27',table('slip,wallet,AUD,origina
 record('equipment','return-terms','2026-09-01',
        'The current owner gets the refund to the recorded wallet. This is a shared portal. Submit one batch by 09:13, for Kit or Noel only. Ineligible items reject the entire request immediately. You may correct a rejected request. The first accepted batch is final. Credits post at 09:18.')
 record('equipment','transfer-register','2026-11-28',
-       'date,slip,new owner\n'+'\n'.join(','.join(row) for row in TRANSFER)+'\nRegister closed 28 November.')
-record('equipment','cash-out','2026-12-02','All kits returned. M9 was cashed. The missing sleeves on M6 and M7 were replaced. No further transfers.')
+       'date,slip,new owner\n'+'\n'.join(','.join(row) for row in TRANSFER)+'\nEquipment desk register closed 28 November. Family exchanges are kept in the club daybook.')
+record('equipment','cash-out','2026-12-02','All kits returned. M9 was cashed. The missing sleeves on M6 and M7 were replaced. No changes since 28 November.')
 head='AUD,distance,teaching,equipment,meals,service'
 record('camp','checkout','2026-12-03',
        'K8. Sponsor settlement uses the saved officer unless the form names a replacement. Clearing also checks the club mandate in effect at settlement. One wallet per invoice. Each of E S C F G H T takes 16. File from 09:19 for clearing two minutes later by 09:24. A free extension held by 09:04 moves that deadline to 09:28. First cleared batch final. You may retry a rejection if time remains. At clearing each wallet needs gross plus bond. Three minutes later its bond returns, plus the rebate if it funded at least seven qualifying excursions. All deadlines inclusive.\n'+table('wallet,bond,rebate',basis))
@@ -248,12 +250,12 @@ record('bank','club-daybook','2026-11-28',journal)
 print('26 active files plus club daybook, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.2.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.3.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.2.0',seed=None,parameters={}))],
-     transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082. The provisional club application uses the original receipt register before the council publishes its limits.'],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.3.0',seed=None,parameters={}))],
+     transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082 with dated treasury records from authoring/endorsements.py. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),
      review=dict(status='pending',reviewer=None,notes='Synthetic records need human review.')))

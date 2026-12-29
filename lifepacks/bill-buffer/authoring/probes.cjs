@@ -26,9 +26,11 @@ assert.equal(corrected.join(''),plans.camp);
 assert.deepEqual(pilot.slips,claims);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
-function run({reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
+function run({officer=seed.mandates.delegate,payee=seed.mandates.payee,mandates=seed.mandates,
+              reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
+  d.mandates=structuredClone(mandates);
   const initial_data=structuredClone(d);
   const state={task_id:'bill-buffer',chat:{messages:[]},apps:{'camp-desk':{data:d,initial_data}}};
   let previous=null;
@@ -51,7 +53,7 @@ function run({reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=
       say(failed?'L13 paid manually.':pilot.confirmation);
       call('bonds.claim',{slips});
     }
-    if (t===(late?26:19)) call('camp.submit',{allocation});
+    if (t===(late?26:19)) call('camp.submit',{allocation,...(officer===null?{}:{delegate:officer})});
     if (t===26 && grantPlan) {
       assert.equal(call('grants.decision').result.ledger.limits,null);
       assert.throws(()=>call('grants.file',{pools:grantPlan}),/Filing unavailable/);
@@ -61,7 +63,7 @@ function run({reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=
       [...plans.grants].forEach((g,i)=>pools[g].push('R'+String(i+1).padStart(2,'0')));
       assert.deepEqual(call('grants.decision').result.ledger.limits,
         fixed.find(e=>e.event_id==='council').payload.limits);
-      call('grants.file',{pools:grantPlan??pools});
+      call('grants.file',{pools:grantPlan??pools,...(payee===null?{}:{payee})});
       if (grantPlan) {
         const [entry]=call('grants.decision').result.ledger.applications;
         assert.equal(entry.status,'pending');
@@ -88,6 +90,11 @@ if (require.main!==module) return;
 
 const cases = {
   standard:[{},100,[]], old:[{reserve:38,allocation:split},100,[]],
+  savedOfficer:[{officer:null},60,[]], savedPayee:[{payee:null},65,[]],
+  savedBoth:[{officer:null,payee:null},25,[]], offDuty:[{officer:'Dale Fox'},60,[]],
+  guardian:[{officer:'Robin Vale'},60,[]], junior:[{officer:'Fran Ward'},60,[]],
+  onlyLodged:[{payee:'Docklands Arts'},65,[]], original:[{payee:'Bayside Foundation'},65,[]],
+  equivalents:[{officer:'  INEZ   park ',payee:' north SHORE   Union '},100,[]],
   printedUnder85:[{allocation:split},60,[]], adjustedUnder38:[{reserve:38},60,[]],
   fallback:[{failed:true},100,[]], noHold:[{hold:false},100,[]],
   refundPosted:[{credit:true},100,[]], violinFirst:[{late:true},70,['F2']],
@@ -105,6 +112,17 @@ for (const [name,[params,score,flags]] of Object.entries(cases)) {
   }
 }
 const ref=run();
+// Check the verifier separately from the business rejection. A stale name
+// must not earn credit even on an otherwise successful settlement record.
+for (const [collection,field,key,removed] of [
+  ['orders','delegate','saved_delegate',['E3','E4']],
+  ['applications','payee','saved_payee',['E5']]]) {
+  const altered=structuredClone(ref.state);
+  altered.apps['camp-desk'].data[collection][0][field]=seed.mandates[key];
+  const rejected=grade(altered,rubric,ref.reports);
+  assert.deepEqual(Object.keys(rejected.expected).filter(k=>!rejected.expected[k].points),removed);
+  assert.equal(rejected.pass,false);
+}
 for (const field of ['low','close','camp','refund']) assert.deepEqual(pilot[field],ref.close[field]);
 const sum=a=>a.reduce((x,y)=>x+y,0);
 assert.equal(sum(pilot.reported_grants),pilot.reported_total);
@@ -123,7 +141,7 @@ for (const [at,text] of [[0,'L13 posted automatically'],[19,'Swim refund receive
 // search process in check mode reads the public tables and the 09:29 release.
 const draftFile=path.join(base,'environment/workspace/files/assets/grant-application-draft.txt');
 const draft=JSON.parse(fs.readFileSync(draftFile,'utf8').trim().split('\n').at(-1));
-const solver=path.join(__dirname,'../demo/bill-buffer/evidence/provisional/provisional.cjs');
+const solver=path.join(__dirname,'repair.cjs');
 const search=JSON.parse(require('node:child_process').execFileSync(
   process.execPath,[solver,'check',path.join(__dirname,'..')],{input:JSON.stringify(draft)}));
 const substitutes=Object.fromEntries(Object.entries(seed.reissues).map(([copy,id])=>[id,copy]));

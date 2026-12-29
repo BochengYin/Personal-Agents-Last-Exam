@@ -4,3 +4,4 @@ date,season,from,to,council status
 2026-08-25,Winter 2026,Quay Neighbours,Docklands Arts,accepted
 2026-10-21,Spring 2026,Bayside Foundation,North Shore Union,accepted
 2026-11-28,Spring 2026,North Shore Union,Docklands Arts,lodged
+North Shore Union acts as a nominee. The Spring 2026 transfer uses its wharf account. Appointment letters are lodged with the treasurer in the club daybook.

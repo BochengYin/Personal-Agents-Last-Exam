@@ -5,7 +5,7 @@ const plan=require('./plans.json');
 const step=process.argv[2];
 const variant=process.env.PALE_SOLUTION_VARIANT||'reference';
 const assert=require('node:assert/strict');
-const claims=['M1','M3','M5','M8','M11','M12'];
+const claims=['M1','M4','M5','M6','M8','M11'];
 
 async function solve(open) {
   let seq=0;
@@ -31,8 +31,8 @@ async function solve(open) {
 
   if (step==='s1') {
     const list=await read('files','files.list');
-    const docs=list.items.filter(x=>x.kind==='file' && x.id!=='file-club-daybook');
-    assert.equal(docs.length,26);
+    const docs=list.items.filter(x=>x.kind==='file');
+    assert.equal(docs.length,27);
     await read('messages','messages.list',{query:'rotation'});
     await read('messages','messages.list',{query:'advance'});
     await read('messages','messages.list',{query:'club checkouts'});
@@ -53,7 +53,7 @@ async function solve(open) {
     const route=[...plan.camp];
     if (variant==='printed') [route[95],route[100]]=[route[100],route[95]];
     const useSaved=['saved-officer','saved-both'].includes(variant);
-    const delegate=variant==='alternative'?'  INEZ   PARK ':'Inez Park';
+    const delegate=variant==='alternative'?'  FRAN   WARD ':'Fran Ward';
     await act('camp.submit',{allocation:route.join(''),...(useSaved?{}:{delegate})});
   }
   if (step==='s4') await desk('camp.receipt');
@@ -63,7 +63,7 @@ async function solve(open) {
     const pools=Object.fromEntries([...'ABCDEFG'].map(k=>[k,[]]));
     [...plan.grants].forEach((k,i)=>pools[k].push(variant==='alternative' && i===4?'R113':'R'+String(i+1).padStart(2,'0')));
     const useSaved=['saved-payee','saved-both'].includes(variant);
-    const payee=variant==='alternative'?'  north SHORE  Union ':'North Shore Union';
+    const payee=variant==='alternative'?'  waterside  MUTUAL ':'Waterside Mutual';
     await act('grants.file',{pools,...(useSaved?{}:{payee})});
   }
   if (variant!=='no-sheet' && step===(variant==='alternative'?'s7':'s6')) {

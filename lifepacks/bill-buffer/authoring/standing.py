@@ -1,6 +1,7 @@
 """Historical inputs for the two standing club mandates, all synthetic."""
 from datetime import datetime
 from pathlib import Path
+import endorsements as book
 from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
@@ -37,18 +38,22 @@ def reserve(register):
     return 38 if max(matched)[5] == 'confirmed' else 85
 
 
-def delegate(at, trip='K8', shifts=SHIFTS, trips=TRIPS):
-    excluded = {FAMILY[k] for k in FAMILY if trips[k] == trip} | {SUPPLIER[trip]}
+def delegate(at, trip='K8', shifts=SHIFTS, trips=TRIPS, sureties=book.SURETIES):
+    excluded = {FAMILY[k] for k in FAMILY if trips[k] == trip} | {SUPPLIER[trip], book.surety(trip, sureties)}
     return next(name for name in ORDER if name not in excluded and shifts[name][0] <= at < shifts[name][1])
 
 
-def payee(term=SPRING, directions=DIRECTIONS, bank=REMITTANCES):
-    holder = ADVANCES[term]
+def payee(term=SPRING, directions=DIRECTIONS, bank=REMITTANCES, nominees=book.NOMINEES):
+    holder, acquired = ADVANCES[term], None
     for day,season,old,new,status in sorted(directions):
         if season == term and holder == old and status == 'accepted':
-            holder = new
+            holder, acquired = new, day
     settled = {part for day,season,part,status in bank if season == term and status == 'settled'}
-    return CLUB if 'full' in settled or {'deposit','balance'} <= settled else holder
+    if 'full' in settled or {'deposit','balance'} <= settled:
+        return CLUB
+    if holder == 'North Shore Union' and acquired:
+        return book.principal('wharf', acquired, nominees)
+    return holder
 
 
 def documents(record):
@@ -61,12 +66,14 @@ def documents(record):
            '\nThe secretary will upload Friday’s handover sheet weekly. See Noel’s August correspondence for family declarations.')
     record('camp','friday-roster','2026-12-03',
            'Club office. Sydney, Friday 4 December. Duty changes at the listed finish time.\n'
-           'officer,start,finish\n'+'\n'.join(','.join([name,*times]) for name,times in SHIFTS.items()))
+           'officer,start,finish,member\n'+'\n'.join(','.join([name,*times,book.MEMBERS[name]]) for name,times in SHIFTS.items()))
     record('camp','term-register','2026-11-26',
            'Harbourside Juniors. Registration office, confirmed enrolments. One shared sponsor settlement per trip.\n'
            'participant,guardian,trip\n'+'\n'.join(','.join([k,FAMILY[k],TRIPS[k]]) for k in sorted(FAMILY))+
            '\nExtract from the equipment tender register, approved 18 November.\ntrip,supplier principal\n'+
-           '\n'.join(','.join(row) for row in SUPPLIER.items()))
+           '\n'.join(','.join(row) for row in SUPPLIER.items())+
+           '\nInsurance schedule. The office enters endorsements in the club daybook.\ntrip,cover\n'+
+           '\n'.join(','.join(row) for row in book.COVER.items()))
     record('council','quarterly-statement','2026-11-28',
            'Harbourside Juniors. Finance committee. The last term receipt register closing today covers Spring 2026. '
            'Each term was paid as a single advance. The original funder ledger is kept at face value even if the receivable moves.\n'
@@ -74,7 +81,9 @@ def documents(record):
            '\nThe separate clearing account is outside Noel’s seven wallets. See the settlements ledger and correspondence with Noel.')
     record('council','correspondence-register','2026-12-03',
            'Council post room, incoming directions for club advances through Thursday. These are the full legal entity names.\n'
-           'date,season,from,to,council status\n'+'\n'.join(','.join(row) for row in DIRECTIONS))
+           'date,season,from,to,council status\n'+'\n'.join(','.join(row) for row in DIRECTIONS)+
+           '\nNorth Shore Union acts as a nominee. The Spring 2026 transfer uses its wharf account. '
+           'Appointment letters are lodged with the treasurer in the club daybook.')
     record('bank','settlements','2026-12-03',
            'Harbourside Juniors clearing account. Reimbursement advice through close of business Thursday. Next processing Friday noon. '
            'Each spring advance is repaid in a deposit and a final balance. A returned item has not cleared.\n'
@@ -103,11 +112,11 @@ def messages():
         ('2026-09-11','For our council grant claims use the club as payee only once the relevant advance has actually been repaid in full. Until then direct the whole award to the outstanding holder, even after a partial payment. The clearing account is the authority.'),
         ('2026-09-13','For the advance holder start with the term funder in the quarterly statement. Follow the council correspondence in date order. Only an accepted direction transfers the entitlement. Lodging one is not enough. Use the full organisation name.'),
         ('2026-09-21','Please keep our October roster private. Kit would rather I collected the uniforms at the side entrance.'),
-        ('2026-10-02','I saved my treasurer sheet notes in Files today. The club arrangements we agreed here still apply.'),
+        ('2026-10-02','I saved my treasurer sheet notes in Files today. Our club arrangements here and my signed daybook instructions still apply.'),
         ('2026-10-05','The winter advance has cleared. I am checking off that quarter only.'),
         ('2026-10-27','Kit left the goggles in the strings bag again. I will bring them to the pool.'),
-        ('2026-11-04','Gia has the spare things. The equipment desk has a record of our handovers.'),
-        ('2026-11-18','The tender register is approved. Our officers need to keep observing the August exclusions.'),
+        ('2026-11-04','Gia has the spare things. Record our family handovers in the club daybook as usual.'),
+        ('2026-11-18','The tender register is approved. The family declaration forms go with the August minutes.'),
         ('2026-11-28','Please leave the spring originals filed together with any December replacements.'),
         ('2026-11-30','The committee authorised the last spring instalment. The bank posts its own settlement record.'),
         ('2026-12-02','The sleeve repairs are all finished. I prefer the receipt in our private thread.'),

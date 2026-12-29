@@ -10,3 +10,8 @@ trip,supplier principal
 K7,Fran Ward
 K8,Morgan Lee
 K9,Dale Fox
+Insurance schedule. The office enters endorsements in the club daybook.
+trip,cover
+K7,Bay
+K8,Reef
+K9,Dune
