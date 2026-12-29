@@ -1,0 +1,5 @@
+School statement, 9 September. Since Saturday only one further lodgment has been made. Reconciled both sides of the transfer at lunch. No split instruction. All times Sydney.
+
+Signed Emi for school accounts and Vi Reed, 12:15
+
+{"ticket":45,"depositor":"Vi","amount":20,"bank_instruction":"11:20","debit_completed":"11:32","school_credit":"11:37","receipt_signed":"12:15"}

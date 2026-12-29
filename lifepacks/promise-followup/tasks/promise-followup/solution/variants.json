@@ -321,7 +321,7 @@
       }
     },
     {
-      "id": "replacement-cashier",
+      "id": "counter-only",
       "expect": {
         "score": 12,
         "pass": false,
@@ -337,7 +337,15 @@
       }
     },
     {
-      "id": "bank-only",
+      "id": "debit-only",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "skip-arrears",
       "expect": {
         "score": 12,
         "pass": false,

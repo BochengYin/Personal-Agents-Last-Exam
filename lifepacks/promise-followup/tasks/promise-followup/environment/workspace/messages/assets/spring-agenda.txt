@@ -1,8 +1,7 @@
-Spring fair minutes, 27 August 2026
+Spring fair, bridge finance for teaching supplies. Signed 27 August 2026 by Nelly Shaw (Button club), Vi Reed (Bridge), Mara Reed and Emi for school accounts.
 
-The two classes want to trade stalls for the new season. Keep all unused allowances with their stall, including ones earned over winter. Each table must cover its own float at our September fair. Use the June book. No carrying a surplus across. If both make the target at the fair close, swap the groups at the next opening, 06:00 on the following morning. Otherwise keep the old arrangements for the rest of term.
+Each treasurer has borrowed $40 from the school. The clubs stood guarantee for one another. On exchange of the two stall booklets, the holder of five shares in each stall gives four of those shares to the other club as cover. These are actual rights to the allowance while the school has our money out.
 
-Signed for the school by Nelly Shaw, for the accounts by Emi and for the stallholders by Mara Reed.
+Return a pair of shares to the original owners for every full $10 that BOTH treasurers have paid back on these advances. One share in each book moves together. Never pool balances. We follow the June terms. Give effect to each payment when the receiving account is credited, even if we sign the receipt that evening. Keep prior hall hire separate on the accounts.
 
-Float docket
-{"plant":30,"apron":28}
+{"advance":40,"pledged":4,"release_step":10,"treasurers":["Vi","Nelly"]}

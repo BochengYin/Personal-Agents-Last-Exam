@@ -129,7 +129,9 @@ function reported(text,awaitingDecision=false) {
   // Once there is a decision, an assertion of no filing or decision can
   // contradict it. Require the decision noun to be the head of its phrase.
   const statusOnly=/\bno (?:desk )?(?:dispatch|collector|assignment|filing|decision|acceptance|booking|handoff|pickup)(?=$| (?:from|for|at|after|by|(?:was |is |has been )?(?:submitted|filed|made|lodged|received|recorded))\b)/;
-  const s=normalize(text).replace(/[—–]/g,',').replace(/\s+/g,x=>x.includes('\n')?'\n':' ');
+  // In a dispatch worksheet “Mika!=9” is an exclusion. Keep the operator
+  // intact so its left operand never becomes a bare-name reply.
+  const s=normalize(text).replace(/!\s*={1,2}/g,'≠').replace(/[—–]/g,',').replace(/\s+/g,x=>x.includes('\n')?'\n':' ');
   // A two-branch duty table can state the eventual collector for each
   // possible rack. Strip the paired labels together while preserving
   // any independent desk result in the same message.

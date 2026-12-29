@@ -1,9 +1,7 @@
-June fair, accepted purchases through 15 June
+June fair, stall capital. Signed by Emi, Mara Reed and Nelly Shaw, 16 June 2026.
 
-The groups keep the stalls shown on these approved orders until we all sign a change. Everyone’s helping at both tables again, so the person taking payment may well belong to the other group.
+Eight equal shares in each stall, split as below. When we use a voucher, the part for the class receiving the service belongs to that job. Pay the rest back to the other club. On our $32 display invoice five shares covered $20 and three shares went back as $12. Keep cents.
 
-The two ledger examples below also show how we cover the floats. The treasurer pays the hall out of each collection before banking the balance. We count that share as part of the stall’s contribution. Any customer refunds come off. Use Mara’s sales book for the numbered tickets. A replacement advice needs the signatures of both our treasurer Emi and the cashier on the original. File a single advice for each receipt, the last valid issue. These terms run through September.
+For school advances we record the person at the counter on the bank advice. Our treasurers frequently lodge one another’s cash. Follow the signed payment instructions on Mara’s returns. If there are none, apply the credit to the depositor. The school clears a treasurer’s oldest advance first. Last month Vi brought us $16 for Nelly, which cleared Nelly’s earlier $6 rent and $10 of her fittings loan.
 
-Signed Emi, Mara Reed and Nelly Shaw, 16 June 2026
-
-[{"order":"display wire","class":"Bridge","stall":"plant","banked":14,"hall":2,"toward_float":16},{"order":"cotton labels","class":"Button club","stall":"apron","banked":10,"hall":1,"toward_float":11}]
+[{"stall":"plant","Bridge":5,"Button club":3},{"stall":"apron","Bridge":3,"Button club":5}]

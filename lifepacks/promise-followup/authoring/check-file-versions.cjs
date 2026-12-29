@@ -39,7 +39,7 @@ async function check(){
         JSON.parse(content.toString().trim().split('\n').at(-1));
         correspondence.push({id:item.id,asset_id,sha256:digest(content)});
       }
-      assert.equal(correspondence.length,3);
+      assert.equal(correspondence.length,4);
       assert.deepEqual((await inbox.call('messages.list',{})).version,visible.version);
       const {items,version}=await notes.call('notes.list',{include_inactive:true,query:'Workshop returns'});
       const letters=[];

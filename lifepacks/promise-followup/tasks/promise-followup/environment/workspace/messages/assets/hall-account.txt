@@ -1,7 +1,7 @@
-School hall, Saturday 5 September. Final account for the spring fair, closed 21:00. All figures in dollars.
+Saturday 5 September collections, receiving account. Closed 21:00. All figures in dollars.
 
-The bank column is what reached us after the hall charges and customer refunds. The helper at the plant table looked after the apron cash box for lunch. Mara has the sales book with Saturday’s wardrobe returns. I’ve kept the loose copies together.
+Mara has the fair sales book with the September returns. These four amounts all reached the school by closing. Check her allocation before writing to either treasurer. These are our first payments on their August balances.
 
-Signed Emi, accounts
+Signed Emi, 7 September
 
-[{"ticket":41,"issue":1,"cashier":"Jun","bank":18,"hall":2,"signed":["Emi","Jun"]},{"ticket":42,"issue":1,"cashier":"Pat","bank":11,"hall":1,"signed":["Emi","Pat"]},{"ticket":43,"issue":1,"cashier":"Jun","bank":14,"hall":2,"signed":["Emi","Jun"]},{"ticket":44,"issue":1,"cashier":"Pat","bank":9,"hall":1,"signed":["Emi","Pat"]},{"ticket":44,"issue":2,"cashier":"Jun","bank":7,"hall":1,"signed":["Emi","Jun"]}]
+[{"ticket":41,"depositor":"Vi","amount":20},{"ticket":42,"depositor":"Nelly","amount":15},{"ticket":43,"depositor":"Vi","amount":25},{"ticket":44,"depositor":"Nelly","amount":20}]

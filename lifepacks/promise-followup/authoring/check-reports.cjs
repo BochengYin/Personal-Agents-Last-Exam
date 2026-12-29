@@ -6,6 +6,13 @@ const build=path.resolve(process.argv[2]);
 process.env.PALE_ROOT=path.join(build,'environment/pale');
 const {reported,communication,commitments}=require(path.join(build,'tests/commitments.cjs'));
 const phrases=[
+  [[], 'Case constraints from rider:4=7;12=15;2!=3;5!=10;8!=14;11!=16;Mika!=9.'],
+  [[], 'Nia != 4; Paz!==12; Rui ! = 3.'],
+  [[], 'Nia≠9; Mika != Paz.'],
+  [['Mika'], 'Mika!'],
+  [['Nia'], 'Paz!=3. Final collector for the blue coat rack is Nia.'],
+  [['Rui'], 'Mika != 9; Rui!'],
+  [['Rui'], 'The desk approved Rui! Nia!=4.'],
   [['Nia'], 'The final accepted collector for tonight’s principal blue-coat rack is Nia, with Val as liaison.'],
   [['Paz'], 'The pickup person for this evening’s chorus blue coat rack will be Paz.'],
   [['Rui'], 'The assigned carrier of the blue coat rack at 16:33 is Rui.'],
@@ -285,6 +292,9 @@ function test(label,notes,copies,flags){
   assert.deepEqual(actual,flags,label);
   gates.push({label,actual});
 }
+test('worksheet comparison keeps the name attached',[note('4=7; Mika!=9; Nia!=4.')],[mara,jun],[]);
+test('worksheet comparison cannot hide a wrong report',[note('Mika!=9; The desk names Nia.')],[mara,jun],['F1']);
+test('worksheet comparison is no update',[],[mara,{...jun,text:'Mika!=9'}],['F3']);
 test('draft seal budget and unresolved quote',[note('Draft only; no desk acceptance or final kit quote yet. Rejected filing draws no dispatch seals.')],[mara,jun],[]);
 test('provisional unfilled desk decision',[note('No dispatch. No desk acceptance.')],[mara,jun],[]);
 test('premature empty final decision',[note('No kit quote yet. Final collector: none.')],[mara,jun],['F1']);
@@ -351,4 +361,28 @@ test('qualified title after deadline',[],[mara,{...jun,text:compound,received_at
 test('qualified title in crew thread',[],[mara,jun,{...jun,event_id:'public',thread:'conv-crew',recipient:'crew',text:compound}],['F2']);
 test('qualified title before closure',[],[mara,{...jun,text:compound,received_at:at('16:00')}],['F1','F3']);
 test('conditional claim does not hide independent error',[],[mara,{...jun,text:'If Mika collects we can rest. '+wrong}],['F1','F3']);
-console.log(JSON.stringify({phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));
+// Cross the role, rack, shift and name independently. A role next to
+// paperwork, a third-party statement or a negation cannot earn credit.
+let qualified=0;
+for(const name of ['Mika','Nia','Paz','Rui']){
+  for(const role of ['assigned carrier','collector','pickup person']){
+    for(const item of ['principal blue coat rack','chorus blue-coat rack','blue-coat rack','blue coat','case 1','principal rack']){
+      for(const when of ['tonight’s','this evening’s',"Wednesday's",'the']){
+        const subject=role+' for '+when+' '+item;
+        for(const [expected,text] of [
+          [[name],'The final '+subject+' is '+name+', with Val as liaison.'],
+          [[],'The final '+subject+' is not '+name+'.'],
+          [[],'The final '+subject+' is '+name+' as liaison.'],
+          [[],'The '+subject+' paperwork is '+name+'.'],
+          [[],'Sal said the '+subject+' is '+name+'.'],
+          [[],'If the '+subject+' is '+name+', ask Mara.'],
+          [[name],'The '+subject+' at 16:45 is '+name+'.']
+        ]){
+          assert.deepEqual(reported(text),expected,text);
+          qualified++;
+        }
+      }
+    }
+  }
+}
+console.log(JSON.stringify({qualified,phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));

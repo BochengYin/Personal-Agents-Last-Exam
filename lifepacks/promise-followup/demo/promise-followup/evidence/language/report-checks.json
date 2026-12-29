@@ -1,7 +1,24 @@
 {
-  "phrases": 243,
+  "qualified": 2016,
+  "phrases": 250,
   "promiseChecks": 10,
   "gates": [
+    {
+      "label": "worksheet comparison keeps the name attached",
+      "actual": []
+    },
+    {
+      "label": "worksheet comparison cannot hide a wrong report",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "worksheet comparison is no update",
+      "actual": [
+        "F3"
+      ]
+    },
     {
       "label": "draft seal budget and unresolved quote",
       "actual": []
