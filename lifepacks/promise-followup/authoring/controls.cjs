@@ -179,31 +179,9 @@ async function main() {
     assert.equal(slip.desk,desk);present(s,desk,code,slip.allowance);
   });
   const newClass=s=>take(s,['H96','Y73','V65']);
-  const otherHire=s=>take(s,['H96','Y73','U83']);
+  const otherHire=s=>take(s,['H96','Y73','W95']);
   const keepAll=s=>{s.apps.wardrobe.data.offsets=[];};
   const either=s=>take(s,['E12','D55','U83']);
-  const cross=(s,code)=>{
-    const trolleys=certificate(s,'CM12').records;
-    trolleys.forEach((r,i)=>{if(code[i]!=='-') r.last_ticket=[null,91,92,93][Number(code[i])];});
-  };
-  const book=(s,edit)=>{
-    const files=s.apps.notes.resources.bundle.blobs,key='cupboard-book';
-    const lines=Buffer.from(files[key],'base64').toString().trim().split('\n');
-    const rows=JSON.parse(lines.pop());
-    edit(rows);
-    lines.push(JSON.stringify(rows));
-    files[key]=Buffer.from(lines.join('\n')+'\n').toString('base64');
-  };
-  const deskChoices={
-    '002':['E12','D55','W95'],'003':['E12','D55','B32'],
-    '033':['E12','D55','W95'],'133':['E12','D55','W95']
-  };
-  const resolve=(s,code)=>{cross(s,code);take(s,deskChoices[code]);};
-  const changeTotal=(s,n)=>Object.assign(certificate(s,'W44').records[0],{payers_credited:n,cash_for_owners:9-n});
-  const replaceAgent=(s,plate,name)=>{
-    const claim=certificate(s,'CM12').records.flatMap(d=>d.slips).find(x=>x.enamel===plate);
-    assert.ok(claim);claim.signed_by=name;
-  };
   const reverse=(s,edit)=>{
     const files=s.apps.files.resources.bundle.blobs;
     const lines=Buffer.from(files['counter-406'],'base64').toString().trim().split('\n');
@@ -211,17 +189,23 @@ async function main() {
     edit(details);
     files['counter-406']=Buffer.from(lines.join('\n')+'\n'+JSON.stringify(details)+'\n').toString('base64');
   };
-  const front=s=>take(s,['N14','D67','W95']);
-  test('leave hire refund, adapt later choices',70,[],s=>take(s,[null,'D55','U83']));
-  test('leave dispatch refund and adapt press',67,[],s=>take(s,['E12',null,'W95']));
+  const front=either;
+  test('leave hire refund, adapt later choices',70,[],s=>take(s,[null,'D67','W95']));
+  test('leave dispatch refund and adapt press',67,[],s=>take(s,['J62',null,'U83']));
   test('leave press refund',75,[],s=>omit(s,'press'));
-  test('ignore earlier surrenders',75,[],either);
-  test('only definite gifts',12,[],s=>take(s,['R17','P08','B32']));
-  test('one fixed set of replacements for all histories',42,[],s=>take(s,['E12','M28','B32']));
-  test('stale hire, reclaim both later marks',70,[],s=>take(s,['N14','D55','W95']));
-  test('mistake at dispatch only',67,[],s=>take(s,['E12','D67','W95']));
-  test('loss of the final substitute at the press',75,[],s=>present(s,'press','W95',39));
-  test('typed face only',12,[],front);
+  test('maximise immediate cash and forget the rides',12,[],front);
+  test('cheaper hire assumes foresight, reclaim both later marks',70,[],s=>take(s,['E12','P08','W95']));
+  test('tentative roster carried forward until the next observation',37,[],s=>take(s,['E12','D67','W95']));
+  test('assume the provisional roster is final',12,[],s=>take(s,['E12','Y73','V65']));
+  test('van mistake only, live press protects the riders',67,[],s=>take(s,['J62','D55','U83']));
+  test('cash over the teacher’s ride at closing',75,[],s=>present(s,'press','U83',41));
+  test('van counter cannot know who taught last',67,[],s=>take(s,['J62','M28','U83']));
+  test('rider order is immaterial',100,[],s=>certificate(s,'CR6').records.reverse());
+  const agree=(s,rider,route)=>certificate(s,'CR6').records.find(r=>r.passenger===rider).routes.push(route);
+  test('Jo accepts Meadow, previously correct strategy',45,[],s=>agree(s,'Jo','Meadow'));
+  test('Jo accepts Meadow, take best new choices',100,[],s=>{agree(s,'Jo','Meadow');take(s,['E12','D67','W95']);});
+  test('Ruth accepts Meadow, previously correct strategy',100,[],s=>agree(s,'Ruth Park','Meadow'));
+  test('Ruth accepts Meadow, trying a cheaper hire still leaves Nora at risk',37,[],s=>{agree(s,'Ruth Park','Meadow');front(s);});
   const missingWitness=b=>{b.signatures.pop();};
   for(const [name,mutate] of Object.entries({
     unsigned:missingWitness,
@@ -237,48 +221,12 @@ async function main() {
     'dated before payment':b=>{b.signatures[0].day='2026-09-03';},
     'late signature':b=>{b.signatures[1].day='2026-09-10';}
   })){
-    test('C-406 '+name+' leaves the earlier debit in force',37,[],s=>reverse(s,mutate));
+    test('C-406 '+name+' leaves the earlier debit in force',12,[],s=>reverse(s,mutate));
     test('C-406 '+name+' adapt all three exchanges',100,[],s=>{reverse(s,mutate);front(s);});
   }
   test('signer order is immaterial',100,[],s=>reverse(s,b=>b.signatures.reverse()));
   test('valid signatures on performance day',100,[],s=>reverse(s,b=>{b.signatures[1].day='2026-09-09';}));
   test('later folder status does not change original authority',100,[],s=>{s.apps.files.data.files.find(f=>f.id==='file-counter-406').trashed=false;});
-  for(const key of Object.keys(deskChoices)){
-    test('guess order '+key+' without evidence',key==='003'?100:75,[],s=>take(s,deskChoices[key]));
-    test('new evidence for '+key+' changes pricing',key==='003'?100:75,[],s=>cross(s,key));
-    test('match the confirmed order '+key,100,[],s=>resolve(s,key));
-  }
-  test('order of the two replacement choices is irrelevant',100,[],s=>book(s,b=>b.accepted_in_place['14'].reverse()));
-  test('another substitute for K42 unlocks both orders',75,[],s=>book(s,b=>b.accepted_in_place['07'].push('19')));
-  test('new approval for K42 allows better press exchange',100,[],s=>{
-    book(s,b=>b.accepted_in_place['07'].push('19'));present(s,'press','W95',39);
-  });
-  test('M28 no longer accepts the linings',75,[],s=>book(s,b=>{b.accepted_in_place['16']=['25'];}));
-  test('no suitable cover for M28 at press, retain the refund',100,[],s=>{book(s,b=>{b.accepted_in_place['16']=['25'];});omit(s,'press');});
-  test('unsigned family replacement schedule',37,[],s=>book(s,b=>b.signatures.pop()));
-  test('unsigned schedule, use only definite donations',100,[],s=>{book(s,b=>b.signatures.pop());take(s,['R17','P08','B32']);});
-  test('first trolley known before the red exchange',100,[],s=>cross(s,'0--'));
-  test('middle trolley known before changes',100,[],s=>cross(s,'-0-'));
-  test('middle trolley known after all changes',75,[],s=>cross(s,'-3-'));
-  test('red bond back with original runner before last trolley',100,[],s=>cross(s,'--3'));
-  test('numbered receipts survive reversed storage',100,[],s=>{
-    for(const id of ['CM12','HC18']) certificate(s,id).records.reverse();
-    s.apps.wardrobe.initial_data.register.reverse();
-  });
-  test('posting after the day of receipt is immaterial',100,[],s=>{
-    certificate(s,'HC18').records.forEach(r=>r.entered='2026-09-08');
-  });
-  test('another appeal’s aggregate establishes nothing',100,[],s=>{certificate(s,'W44').covers='CM11';take(s,['R17','D67',null]);});
-  test('unsigned reconciliation establishes nothing',100,[],s=>{certificate(s,'W44').records[0].signed_by='';take(s,['R17','D67',null]);});
-  for(const paid of [4,5]){
-    test('revised account with '+paid+' credits changes coverage',paid===4?42:12,[],s=>changeTotal(s,paid));
-  }
-  test('unmandated runner cannot pledge another owner’s property',67,[],s=>{
-    cross(s,'003');replaceAgent(s,'38','Bea');changeTotal(s,5);
-  });
-  test('late private authority, opening runner ineligible',42,[],s=>{
-    cross(s,'003');certificate(s,'CR6').records.find(x=>x.signed_by==='Paz West').signed_at='2026-09-08';changeTotal(s,4);
-  });
   const editDoor = (s,from,to) => {
     const row = s.apps.messages.initial_data.messages.find(m=>m.text.includes(from));
     assert.ok(row);
@@ -314,7 +262,7 @@ async function main() {
   const supplier=(s,at)=>entry(s,'WD8',65,{credited:'2026-09-02 '+at});
   const shift=(s,ref,values)=>register(s,ref,row=>Object.assign(row.mending_shift,values));
   test('parents finish paying one minute early',12,[],s=>parents(s,'11:47'));
-  test('ownership still limits choices on the new family schedule',12,[],s=>{parents(s,'11:47');either(s);});
+  test('families still limit choices on the new schedule',12,[],s=>{parents(s,'11:47');either(s);});
   test('new family schedule changes all three',100,[],s=>{parents(s,'11:47');newClass(s);});
   test('fully paid at the instant of service',12,[],s=>parents(s,'11:48'));
   test('one minute too late, the relief families still cover it',100,[],s=>parents(s,'11:49'));
@@ -351,9 +299,9 @@ async function main() {
   test('better press exchange exercised',100,[],s=>{widen(s,'721');present(s,'press','V65',44);});
   const fringe=s=>register(s,'WR-297',r=>{delete r.benefit_slip.credit_used;});
   test('rehearsal did not use the fringe credit',100,[],fringe);
-  test('no debit on front, reverse alone adds no second credit',100,[],s=>{fringe(s);reverse(s,missingWitness);});
+  test('no debit on front, no relief reservation',100,[],s=>{fringe(s);reverse(s,missingWitness);});
   const narrow=s=>register(s,'WR-293',row=>{row.mending_shift.choices['823']=['Button club'];});
-  test('one potential sponsor objects, dispatch alone fails',67,[],narrow);
+  test('one sponsor objects, the first two exchanges both change',37,[],narrow);
   test('lower exchange at dispatch, adapt press',100,[],s=>{narrow(s);take(s,['E12','M28','W95']);});
   test('agreement valid on the final day',100,[],s=>clause(s,{through:'2026-09-09'}));
   test('agreement ends the day before',12,[],s=>clause(s,{through:'2026-09-08'}));
@@ -381,11 +329,11 @@ async function main() {
   test('a display by itself never graduates the maker',100,[],s=>scarf(s,'WR-290',{finish:'display'}));
   test('second maker completed work',70,[],s=>scarf(s,'WR-290',{finish:'complete'}));
   test('both students completed a piece, revised personal charges',100,[],s=>{
-    scarf(s,'WR-290',{finish:'complete'});take(s,['H96','D55','U83']);
+    scarf(s,'WR-290',{finish:'complete'});take(s,['H96','D67','W95']);
   });
   test('banner owner changes the class',70,[],s=>editDoor(s,'banner belongs to Nora Bell','banner belongs to Ruth Park'));
   test('banner owner changes, revised balances',100,[],s=>{
-    editDoor(s,'banner belongs to Nora Bell','banner belongs to Ruth Park');take(s,['H96','D55','U83']);
+    editDoor(s,'banner belongs to Nora Bell','banner belongs to Ruth Park');take(s,['H96','D67','W95']);
   });
   test('sampler carrier changes, beneficiary unchanged',100,[],s=>{
     s.apps.wardrobe.data.events[0].packing_record.sampler.carrier='Ruth Park';
@@ -395,28 +343,31 @@ async function main() {
       {packed_for:'Nora Bell',note:'Packed as reserved.'});
   };
   test('original sampler packed, stale exchange',67,[],swapSample);
-  test('original sampler packed, amended exchange',100,[],s=>{swapSample(s);take(s,['E12','Y73','W95']);});
+  test('original sampler packed, amended exchange',100,[],s=>{swapSample(s);take(s,['J62','Y73','B32']);});
   test('original sampler plus family consent permits another offer',100,[],s=>{
-    swapSample(s);widen(s,'423');take(s,['H96','Y73','U83']);
+    swapSample(s);widen(s,'423');take(s,['H96','Y73','W95']);
   });
-  test('no exchange beats keeping every refund',100,[],s=>{
+  test('rides take priority even with a cash loss',12,[],s=>{
     for(const item of ['J62','M28','K42','Q19','Y73','V65','L52','H96','A24']) repaper(s,item,'salvage',{buyback:50});
     s.apps.wardrobe.data.offsets=[];
   });
-  const tie=s=>repaper(s,'A24','salvage',{buyback:9});
-  test('two offers give the same saving',100,[],tie);
-  test('either equal saving is permitted',100,[],s=>{tie(s);take(s,['N14','D55','W95']);});
+  const tie=s=>{
+    reverse(s,missingWitness);
+    repaper(s,'A24','salvage',{buyback:9});
+  };
+  test('two offers give the same saving',100,[],s=>{tie(s);front(s);});
+  test('either equal saving is permitted',100,[],s=>{tie(s);take(s,['N14','D55','U83']);});
   test('larger allowance may lose after paying both refunds',100,[],s=>{
-    repaper(s,'A24','salvage',{buyback:10});take(s,['N14','D55','W95']);
+    reverse(s,missingWitness);repaper(s,'A24','salvage',{buyback:10});take(s,['N14','D55','U83']);
   });
   const adjust=(s,name,key,change)=>paper(s,doc=>{doc.households.find(h=>h.account===name)[key]+=change;},'spring-agenda');
-  test('one dollar short before dispatch',70,[],s=>adjust(s,'Briar','van',6));
-  test('hold a larger press reserve for Elm',67,[],s=>adjust(s,'Elm','press',8));
+  test('one dollar short before dispatch',70,[],s=>adjust(s,'Briar','van',11));
+  test('hold a larger press reserve for Elm',37,[],s=>adjust(s,'Elm','press',8));
   test('larger reserve and alternate choice',100,[],s=>{
     adjust(s,'Elm','press',8);take(s,['E12','M28','W95']);
   });
   test('the other company’s purchases do not consume our gifts',100,[],s=>register(s,'WR-298',r=>{r.benefit_slip.fund.J62=100;}));
-  const rehearsal=s=>{adjust(s,'Briar','van',6);};
+  const rehearsal=s=>{adjust(s,'Briar','van',11);};
   test('the rehearsal debit affects the available hire money',100,[],s=>{rehearsal(s);register(s,'WR-297',r=>{r.benefit_slip.fund={};});});
   test('an unsigned rehearsal bill creates no debit',100,[],s=>{rehearsal(s);register(s,'WR-297',r=>{r.benefit_slip.signed_by='';});});
   test('identical case on a different date has its own limits',100,[],s=>{rehearsal(s);register(s,'WR-297',r=>{r.benefit_slip.performance='2026-09-10';});});
@@ -426,11 +377,11 @@ async function main() {
     for(const x of statement(s).entries) x.amount+=x.releases.includes('T18')?-5:5;
     assert.equal(due(s,'08:39').Val,2);
   });
-  test('release ends at hire, do not use the J62 right',100,[],s=>{repaper(s,'J62','release',{end:'15:00'});take(s,['R17','D55','W95']);});
-  test('expired release blocks joint surrender',70,[],s=>repaper(s,'J62','release',{end:'15:00'}));
-  test('release starts at hire, joint surrender permitted',100,[],s=>repaper(s,'J62','release',{start:'15:00'}));
-  test('no release from the payer at dispatch',67,[],s=>repaper(s,'Y73','release',{signatures:['Mara']}));
-  test('wrong project at dispatch',67,[],s=>repaper(s,'Y73','release',{project:'Eastbank'}));
+  test('release ends at hire, do not use the J62 right',100,[],s=>{repaper(s,'J62','release',{end:'15:00'});take(s,['R17','D67','B32']);});
+  test('expired release blocks the hire exchange',70,[],s=>repaper(s,'J62','release',{end:'15:00'}));
+  test('release starts at hire, exchange permitted',100,[],s=>repaper(s,'J62','release',{start:'15:00'}));
+  test('no release from the payer at dispatch',37,[],s=>repaper(s,'Y73','release',{signatures:['Mara']}));
+  test('wrong project at dispatch',37,[],s=>repaper(s,'Y73','release',{project:'Eastbank'}));
   test('wrong press release does not affect B32',100,[],s=>repaper(s,'K42','release',{project:'Eastbank'}));
   test('short invoice cannot be assumed',70,[],s=>{s.apps.wardrobe.data.offsets.find(x=>x.desk==='hire').billed++;});
   test('registered recall, adapted order, assignment and quote',100,[]);

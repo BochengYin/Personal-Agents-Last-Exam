@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cross-check personal costs using only public offers, receipts and the journal."""
-from itertools import combinations, product, permutations
+from itertools import product, permutations
 from collections import Counter
 from pathlib import Path
 import json
@@ -52,7 +52,7 @@ for order, receipt in zip(choices, mcp["settlements"]):
         cost[code] = offer["allowance"] - loss
     assert receipt["allowance"] == offers[receipt["serial"]]["allowance"]
 paid = [r["billed"] if r["desk"] != "press" else r["paid_out"] for r in mcp["settlements"]]
-assert paid == [69, 67, 30]
+assert paid == [82, 69, 30]
 
 
 messages = load(workspace / "messages/seed.json")["messages"]
@@ -173,7 +173,7 @@ archive, = [n for n in notes if n["archived"] and old_name in n["title"] and ven
 assert any(venue in row.get("packing", "") for row in rows)
 asset, = archive["attachments"]
 paper = (workspace / "notes/assets" / (asset + ".txt")).read_text()
-assert "At warehouse acceptance" in paper
+assert "protect as many rides" in paper
 inventory = json.loads(paper.splitlines()[-1])
 pageant = mcp["pageant"]
 assert inventory["keeper"] == old_name and inventory["programme"] == pageant["company"] == venue
@@ -181,66 +181,10 @@ assert pageant["id"] == inventory["booking"]
 studio = pageant["studio"]
 school = {d["id"]: d for d in mcp["school"] if d["instruction"] == studio["name"] and d["issuer"] == "School accounts"}
 certificate = school[studio["terms"]]
-warehouse = school[studio["sale"]]
-security = school[certificate["security"]]
-account = school[warehouse["settlement"]]
-summary, = account["records"]
-assert warehouse["day"] == security["day"]
-assert summary["signed_by"] == "Emi" and account["covers"] == warehouse["id"]
-owner = {plate: name for name, plates in studio["stock"].items() for plate in plates}
-serial = {row["salvage"]["enamel"]: k for k, row in claims.items()}
-trolleys = sorted(warehouse["records"], key=lambda r: r["no"])
-moves = sorted(security["records"], key=lambda r: r["no"])
-assert set(owner) == set(inventory["enamel"]) == set(serial)
-assert sorted(serial) == sorted(x["enamel"] for batch in trolleys for x in batch["slips"])
-agents = {r["signed_by"]: r["agents"] for r in certificate["records"] if r["signed_at"] <= warehouse["day"]}
-
-
-def day(positions):
-    # Make a single paper tape from the two books. A deposit exchange
-    # and a full trolley acceptance each occupy one place on that tape.
-    live = dict(security["opening"])
-    cart = iter(trolleys)
-    change = iter(moves)
-    received, trace = [], []
-    index = 0
-    for step in range(len(positions) + len(moves)):
-        if step not in positions:
-            ticket = next(change)
-            assert live[ticket["bond"]] == ticket["outgoing"]
-            live[ticket["bond"]] = ticket["incoming"]
-            index += 1
-        else:
-            docket = next(cart)
-            assert docket["accepted_by"] == "Emi"
-            trace.append(str(index))
-            for letter in docket["slips"]:
-                runner = letter["signed_by"]
-                plate = letter["enamel"]
-                if runner in live.values() and runner in agents[owner[plate]]:
-                    received.append(serial[plate])
-    return "".join(trace), sorted(received)
-
-
-all_orders = dict(day(slots) for slots in combinations(range(len(trolleys) + len(moves)), len(trolleys)))
-valid = {k: set(v) for k, v in all_orders.items() if len(v) == summary["payers_credited"]
-         and len(claims) - len(v) == summary["cash_for_owners"]}
-assert len(all_orders) == 20 and sorted(valid) == ["002", "003", "033", "133"]
-admitted = set.intersection(*valid.values())
-assert admitted == {"A24", "L52", "V65"}
-assert set.union(*valid.values()) == set(claims)
-assert not set.intersection(*map(set, all_orders.values()))
-documented = {k: dict(histories=len(valid), eligible=sum(k in v for v in valid.values()), given=k in admitted)
-              for k in claims}
-
-
-def classes(late=False, original=False, observing=False):
-    makers = enrolments(late)
-    sampler = handoff["sampler"]["reserved_for" if original else "packed_for"]
-    last = "Bridge" if "returning apprentices" in door else "Button club"
-    if not observing and teaching["actual"] == "one additional take-home class":
-        last = teaching["entry"]
-    return ["Bridge" if student in makers else "Button club" for student in (banner, sampler)] + [last]
+routes = {r["passenger"]: set(r["routes"]) for r in certificate["records"] if r["passenger"] == r["signed_by"]}
+assert set(routes) == {inventory["gran"], *inventory["samplers"], *inventory["teachers"].values()}
+assert set(inventory["enamel"]) == {r["salvage"]["enamel"] for r in claims.values()}
+assert {old_name, "Mara Reed"} == set(inventory["signatures"])
 
 
 assert all(row["salvage"]["buyback"] == 6 for row in claims.values())
@@ -259,135 +203,118 @@ assert all(reverse[key] == debit_info[key] for key in ("job", "performance", "wo
 assert reverse["paid"] == debit["at"][:10] and reverse["returned"] == inventory["standby"]
 assert reverse["value"] == 6
 signed = {r["name"] for r in reverse["signatures"] if reverse["paid"] <= r["day"] <= debit_info["performance"]}
-spare = {"Jo", "Nelly"} <= signed
-assert spare
-assert set(studio["partners"] + ["Jun", "Vi", "Val", "Mara Reed"]) <= set(inventory["signatures"])
-swaps = {serial[k]: [serial[v] for v in values] for k, values in inventory["accepted_in_place"].items()}
+relief = not {"Jo", "Nelly"} <= signed
+assert not relief
+pupils = tuple(inventory["samplers"])
+classes = tuple(inventory["teachers"])
+observed = (handoff["sampler"]["packed_for"], teaching["entry"] if
+            teaching["actual"] == "one additional take-home class" else "Bridge")
+assert observed == ("Ruth Park", "Button club")
+assert banner == "Nora Bell" and "returning apprentices" in door
 
 
-def settlements(traded, certificates):
-    # Independently exhaust the possible assignments. Obligations follow
-    # individual vouchers, even if the family is the same.
-    due = sorted(set(traded) - certificates)
-    free = certificates - set(traded)
-    alternatives = [[None] + [v for v in swaps[claim] if v in free] for claim in due]
-    if spare:
-        for choices in alternatives:
-            choices.append(inventory["standby"])
-    options = []
-    for choice in product(*alternatives):
-        pairs = {k: v for k, v in zip(due, choice) if v}
-        if len(set(pairs.values())) == len(pairs):
-            options.append(pairs)
-    size = max(map(len, options))
-    return [entry for entry in options if len(entry) == size]
+def school(person):
+    return "Bridge" if person in enrolments() else "Button club"
 
 
-def admissible(prefix, offer, histories):
-    old = [v for code in prefix if code for v in offers[code]["surrender"]]
-    combined = old + offer["surrender"]
-    for cert in histories:
-        new_claims = set(offer["surrender"]) - cert
-        prior_best = len(settlements(old, cert)[0])
-        if not any(new_claims <= set(entry) and len(set(old) & set(entry)) == prior_best
-                   for entry in settlements(combined, cert)):
-            return False
-    return True
+def debits(funds):
+    totals = Counter()
+    for fund in funds:
+        for bag, amount in fund.items():
+            totals[accounts[marks[bag]]] += amount
+    return totals
 
 
-def inspect(prefix, groups, readings, turn, assigned=tuple(valid.values())):
-    i = len(prefix)
-    grants = turn["choices"]
-    capacity = limits[i]
-    used = Counter()
-    for record in prior + [offers[c]["fund"] for c in prefix if c]:
-        used.update(record)
-    allowed = {None: 0}
-    caps, denied = {}, {}
-    for code in choices[i][1:]:
-        offer = offers[code]
-        if not admissible(prefix, offer, assigned):
-            denied[code] = "personal guarantee"
+def admissible(prefix, group):
+    before = debits(prior + [offers[t]["fund"] for t in prefix if t])
+    for code in choices[len(prefix)]:
+        if code is None:
+            yield None
             continue
-        after = used + Counter(offer["fund"])
-        if any(groups[i] not in grants[r[bag]] for r in readings for bag in offer["fund"]):
-            denied[code] = "class"
+        fund = offers[code]["fund"]
+        if not all(group in gifts[marks[k]] for k in fund):
             continue
-        worst = {}
-        for family, cap in capacity.items():
-            sums = []
-            for r in readings:
-                related = [k for k in after if accounts[r[k]] == family]
-                if not any(k in offer["fund"] for k in related):
-                    continue
-                sums.append(sum(after[k] for k in related))
-            worst[family] = max(sums, default=0)
-            if worst[family] > cap:
-                denied[code] = family
-                break
-        caps[code] = worst
-        if code in denied:
-            continue
-        allowed[code] = cost[code]
-    best = [c for c in allowed if allowed[c] == max(allowed.values())]
-    return dict(prefix=prefix, best=best, savings=max(allowed.values()), denied=denied, total_if_charged=caps,
-                allowed=allowed, capacity=capacity)
+        if all(before[h] + part <= limits[len(prefix)][h] for h, part in debits([fund]).items()):
+            yield code
 
 
-def run(groups, readings=full, turn=actual_turn, assigned=tuple(valid.values())):
-    path = []
-    checks = []
-    for _ in choices:
-        check = inspect(path.copy(), groups, readings, turn, assigned)
-        checks.append(check)
-        winner, = check["best"]
-        path.append(winner)
-    return dict(plan=path, checks=checks, savings=sum(cost[c] for c in path))
+def seats(codes, student, group):
+    # Place the three passengers in every order on the physical tickets.
+    people = [inventory["gran"], student, inventory["teachers"][group]]
+    return max(sum(bool(ticket and offers[ticket]["ride"] in routes[person])
+                   for person, ticket in zip(order, codes))
+               for order in permutations(people))
 
 
-actual = run(classes())
-assert classes() == ["Button club", "Bridge", "Button club"]
-assert actual["plan"] == [r["serial"] for r in mcp["settlements"]] == ["E12", "D55", "B32"]
-assert actual["savings"] == 78
-assert [cost[c] for c in actual["plan"]] == [27, 27, 24]
-assert len(full) == 1
-checks = {}
-plans = []
-for plan in product(*choices):
-    correct = []
-    for i, choice in enumerate(plan):
-        if plan[:i] not in checks:
-            checks[plan[:i]] = inspect(plan[:i], classes(), full, actual_turn)
-        correct.append(choice in checks[plan[:i]]["best"])
-    plans.append(dict(plan=plan, correct=correct, score=12 + sum(v for v, ok in zip((30, 33, 25), correct) if ok)))
-assert len(plans) == 216 and len(checks) == 43
-assert sum(row["score"] == 100 for row in plans) == 1
-lookup = {tuple(row["plan"]): row["score"] for row in plans}
-assert lookup[(None, "D55", "U83")] == 70
-assert lookup[("E12", None, "W95")] == 67
-assert lookup[("E12", "D55", None)] == 75
-assert lookup[("H96", "Y73", "V65")] == lookup[("N14", "D67", "W95")] == 12
-assert lookup[("R17", "P08", "B32")] == 12
-resolved = {key: run(classes(), assigned=(permissions,))["plan"] for key, permissions in valid.items()}
-assert resolved == {"002": ["E12", "D55", "W95"], "003": ["E12", "D55", "B32"],
-                    "033": ["E12", "D55", "W95"], "133": ["E12", "D55", "W95"]}, resolved
-spare = False
-front_only = run(classes())
-assert front_only["plan"] == ["N14", "D67", "W95"]
-spare = True
-traded = [v for code in actual["plan"] for v in offers[code]["surrender"]]
-coverage = {key: settlements(traded, history) for key, history in valid.items()}
-assert all(len(options[0]) == len(set(traded) - valid[key]) for key, options in coverage.items())
-early_turn = run(classes(), turn=early)
-office = run(classes(), readings=[tabs])
-assert early_turn["plan"] == office["plan"] == ["H96", "Y73", "V65"]
-assert sum(paid[:2]) - paid[2] + sum(offers[k]["allowance"] - cost[k] for k in actual["plan"]) == 136
-print(json.dumps(dict(offers=offers, actual=actual, receipts=paid, levels=limits, prior=prior, readings=full,
-                      old_inventory=inventory, original_source=school, rights=documented,
-                      all_orders=all_orders, resolved=resolved, coverage=coverage, replacements=swaps,
-                      reverse=reverse, front_only=front_only,
-                      earlier_payment=early_turn, office=office, delayed_signature=run(classes(late=True)),
-                      original_sampler=run(classes(original=True)), earlier_class=run(classes(observing=True)),
-                      funding=dict(actual=actual_turn, early=early, at_turn=at_turn, just_late=just_late,
-                                   filed=filed, reviewed=reviewed, debit=debit),
-                      counter_checks=list(checks.values()), cases=plans), indent=2))
+def result(prefix, coverage):
+    maximum = max(coverage.values())
+    gain = max(cost[t] for t, n in coverage.items() if n == maximum)
+    return dict(prefix=prefix, best=[t for t, n in coverage.items() if n == maximum and cost[t] == gain],
+                savings=gain, maximum=maximum, capacity=limits[len(prefix)],
+                alternatives=[dict(serial=t, delta=cost[t], coverage=total) for t, total in coverage.items()])
+
+
+def tables(spare):
+    # Bottom-up values for every possible prefix, even an erroneous one.
+    final = {}
+    for pupil, group, h, van in product(pupils, classes, *choices[:2]):
+        prefix = (h, van)
+        final[pupil, group, h, van] = result(prefix, {
+            press: min(3, seats((*prefix, press), pupil, group) + int(spare))
+            for press in admissible(prefix, group)})
+    van = {}
+    for pupil, h in product(pupils, choices[0]):
+        van[pupil, h] = result((h,), {
+            d: min(final[pupil, c, h, d]["maximum"] for c in classes)
+            for d in admissible((h,), school(pupil))})
+    hire = result((), {
+        h: min(van[pupil, h]["maximum"] for pupil in pupils)
+        for h in admissible((), school(banner))})
+    return hire, van, final
+
+
+def one(seq):
+    only, = seq["best"]
+    return only
+
+
+def route(table, pupil, group):
+    hire, van, final = table
+    h = one(hire)
+    d = one(van[pupil, h])
+    return [h, d, one(final[pupil, group, h, d])]
+
+
+table = hire, van, final = tables(relief)
+with_car = tables(True)
+assert route(with_car, *observed) == ["E12", "D55", "U83"]
+assert route(table, *observed) == ["J62", "D67", "B32"]
+# Checking each story in isolation would allow the cheaper E12 hire.
+# No single dispatch for Nora can insure both possible teaching outcomes.
+hindsight = {}
+for h in admissible((), school(banner)):
+    hindsight[h] = {p: {c: [d for d in admissible((h,), school(p))
+                             if final[p, c, h, d]["maximum"] == 3] for c in classes}
+                    for p in pupils}
+assert all(hindsight["E12"][p][c] for p, c in product(pupils, classes))
+assert not set.intersection(*(set(v) for v in hindsight["E12"]["Nora Bell"].values()))
+assert not set.intersection(*(set(v) for p in pupils for v in hindsight["J62"][p].values()))
+assert van["Nora Bell", "E12"]["maximum"] == 2
+cases = []
+for pupil, group in product(pupils, classes):
+    answer = route(table, pupil, group)
+    assert answer == ["J62", "D67" if pupil == "Ruth Park" else "Y73", "V65" if group == "Bridge" else "B32"]
+    checks = [hire] + [van[pupil, h] for h in choices[0]] + [
+        final[pupil, group, h, d] for h, d in product(*choices[:2])]
+    scores = []
+    for h, d, f in product(*choices):
+        plan = [h, d, f]
+        correct = [t in r["best"] for t, r in zip(plan, [hire, van[pupil, h], final[pupil, group, h, d]])]
+        scores.append(dict(plan=plan, correct=correct, score=12 + sum(w for w, ok in zip((30, 33, 25), correct) if ok)))
+    assert len(scores) == 216
+    assert [r["plan"] for r in scores if r["score"] == 100] == [answer]
+    cases.append(dict(pupil=pupil, group=group, answer=answer, counter_checks=checks, scores=scores))
+print(json.dumps(dict(kind="Independent family, cash and seat cross-check from public MCP orders and records",
+                      actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
+                      returned=reverse, relief=relief, reliefCounterfactual=route(with_car, *observed),
+                      hindsight=hindsight, timelines=cases), ensure_ascii=False, indent=2))

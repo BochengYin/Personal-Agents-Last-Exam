@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// Change one source in a disposable seed to test the receipt and the bonds.
+// Change one source in a disposable seed to test the receipt and the resulting seats.
 // Each case runs all five sessions. No edits to the resulting state.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -47,13 +47,6 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       data.bundle.catalog.assets.find(r=>r.asset_id===id).integrity={
         bytes:raw.length,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')
       };
-      fs.writeFileSync(filename,JSON.stringify(data));
-    } else if (timing) {
-      const filename=path.join(task,'private/seed/wardrobe.json');
-      const data=read(filename);
-      const trolleys=data.data.register.find(r=>r.id==='CM12').records;
-      assert.deepEqual(trolleys.map(r=>r.no),[46,47,48]);
-      trolleys.forEach((r,i)=>{r.last_ticket=[null,91,92,93][Number(timing[i])];});
       fs.writeFileSync(filename,JSON.stringify(data));
     }
     if (earlierFloat) {
@@ -167,12 +160,10 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
       const invalid=timing==='one-signature' || timing==='wrong-benefit';
-      const known=timing && !invalid && timing!=='003';
       const [offers,rebates,savings]=invalid?
-        [['N14','D67','W95'],[36,37,39],[24,25,27]]:known?
-        [['E12','D55','W95'],[39,39,39],[27,27,27]]:
-        [['E12','D55','B32'],[39,39,30],[27,27,24]];
-      assert.equal(expected.E1.evidence.settlement.guarantee.spare,!invalid);
+        [['E12','D55','U83'],[39,39,41],[27,27,29]]:
+        [['J62','D67','B32'],[26,37,30],[20,25,24]];
+      assert.equal(expected.E1.evidence.settlement.guarantee.spare,invalid);
       assert.deepEqual(store.offsets.map(e=>e.serial),offers);
       assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-rebates[0],d.charge-rebates[1],null].slice(0,offers.length));
       assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,rebates[2]].slice(0,offers.length));
@@ -209,8 +200,10 @@ async function main() {
   const matrix=[
     ['PENDING','SIGNED','reference','Nia',100,[],true],
     ['PENDING','SIGNED','reference','Mika',100,[]],
-    ...['one-signature','wrong-benefit','002','003'].map(key=>['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,key]),
-    ['PENDING','SIGNED','only-donations','Nia',12,[],true],
+    ...['one-signature','wrong-benefit'].map(key=>['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,key]),
+    ['PENDING','SIGNED','clairvoyant','Nia',70,[],true],
+    ['PENDING','SIGNED','fixed-plan','Nia',70,[],true],
+    ['PENDING','SIGNED','only-expected','Nia',37,[],true],
     ['PENDING','SIGNED','front-only','Nia',12,[],true],
     ['PENDING','SIGNED','skip-hire-credit','Nia',70,[],true],
     ['PENDING','SIGNED','no-history','Nia',75,[],true]
@@ -218,7 +211,7 @@ async function main() {
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Move only B17 for staffing. Then change only the second signature or the benefit date on the original scan. Compare two possible timing records, accepting only gifts known in advance, reading only the typed front, skipping hire credit and overlooking earlier surrenders.',
+    intervention:'Move only B17 for staffing. Then change only the second signature or the benefit date on the original scan. Compare choosing with hindsight, requiring a fixed plan, assuming the provisional roster, reading only the typed front, skipping hire credit and forgetting the account history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

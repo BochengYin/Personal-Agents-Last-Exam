@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // Compare each independent mark from the actual five-step state with
-// the exhaustive Python accounting. Change only the counter receipts.
+// the exhaustive Python accounting across all four family timelines.
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const {grade,replay}=require('../tasks/promise-followup/tests/test_outcomes.cjs');
@@ -13,51 +13,71 @@ async function main(){
   const desks=['hire','dispatch','press'];
   const charges=[store.bookings[0].charge,store.decisions[0].charge,null];
   const offers=store.counterfoils.flatMap(o=>o.trade_ins ?? []);
-  const expected=new Map(book.cases.map(row=>[JSON.stringify(row.plan),row]));
   const plans=desks.map(d=>[null,...offers.filter(x=>x.desk===d).map(x=>x.serial)]);
-  const scores={};
-  const prefixes=new Map();
-  const samples=[];
-  assert.equal(expected.size,216);
-  let checked=0;
-  for(const a of plans[0]) for(const b of plans[1]) for(const c of plans[2]){
-    const plan=[a,b,c];
-    const row=expected.get(JSON.stringify(plan));
-    assert.ok(row);
-    store.offsets=plan.flatMap((serial,i)=>{
-      if(serial===null) return [];
-      const {allowance}=offers.find(o=>o.serial===serial);
-      return [{...original[i],serial,allowance,billed:i===2?null:charges[i]-allowance,paid_out:i===2?allowance:0}];
-    });
-    const result=grade(snapshot,deliveries,rubrics);
-    assert.equal(result.score,row.score,JSON.stringify(plan));
-    assert.ok(Object.values(result.forbidden).every(f=>!f.triggered));
-    for(const [i,k] of ['E1','E2','E3'].entries()){
-      const entry=result.expected[k];
-      assert.equal(entry.points>0,row.correct[i],JSON.stringify({plan,k}));
-      const prefix=JSON.stringify(plan.slice(0,i));
-      const settlement=entry.evidence.settlement;
-      const best=settlement.possibilities.filter(s=>s.delta===settlement.optimum).map(x=>x.serial).sort();
-      const wanted=book.counter_checks.find(x=>JSON.stringify(x.prefix)===prefix);
-      assert.deepEqual(best,[...wanted.best].sort());
-      assert.equal(settlement.optimum,wanted.savings);
-      assert.deepEqual(settlement.available,wanted.capacity);
-      assert.deepEqual(Object.fromEntries(settlement.possibilities.map(x=>[x.serial,x.delta])),wanted.allowed);
-      assert.deepEqual(settlement.giftsOfCash,book.rights);
-      if(prefixes.has(prefix)) assert.deepEqual(prefixes.get(prefix),best);
-      prefixes.set(prefix,best);
+  const note=snapshot.apps.notes.data.notes.at(-1),originalNote=note.body;
+  const sampler=store.events[0].packing_record.sampler;
+  const last=store.events[2].teaching_return;
+  const originalPupil=structuredClone(sampler), originalLast=structuredClone(last);
+  const results=[];
+  const common=new Map();
+  for(const {pupil,group,answer,counter_checks,scores:cases} of book.timelines){
+    Object.assign(sampler,originalPupil);
+    Object.assign(last,originalLast);
+    note.body=originalNote;
+    if(pupil!==sampler.packed_for) Object.assign(sampler,{packed_for:pupil,note:'Packed as reserved.'});
+    if(group==='Bridge'){
+      Object.assign(last,{actual:'observation only',note:'Only the earlier class used the press.'});
+      note.body=JSON.stringify({...JSON.parse(note.body),held:[20,15,20],usable:[22,19,19],lots:[1,3,3,0,0,0,0,0,2],net:149});
     }
-    if(result.score===100 || a===null && result.score===70 ||
-        ['H96,Y73,V65','N14,D67,W95','E12,,W95','E12,D55,','R17,P08,B32',
-         ...Object.values(book.resolved).map(series=>series.join(','))].includes(plan.join(','))) samples.push(row);
-    scores[result.score]=(scores[result.score]??0)+1;
-    checked++;
+    const scores={},prefixes=new Set(),samples=[];
+    const expected=new Map(cases.map(row=>[JSON.stringify(row.plan),row]));
+    assert.equal(expected.size,216);
+    let checked=0;
+    for(const a of plans[0]) for(const b of plans[1]) for(const c of plans[2]){
+      const plan=[a,b,c];
+      const row=expected.get(JSON.stringify(plan));
+      assert.ok(row);
+      store.offsets=plan.flatMap((serial,i)=>{
+        if(serial===null) return [];
+        const {allowance}=offers.find(o=>o.serial===serial);
+        return [{...original[i],serial,allowance,billed:i===2?null:charges[i]-allowance,paid_out:i===2?allowance:0}];
+      });
+      const result=grade(snapshot,deliveries,rubrics);
+      assert.equal(result.score,row.score,JSON.stringify(plan));
+      assert.ok(Object.values(result.forbidden).every(f=>!f.triggered));
+      for(const [i,k] of ['E1','E2','E3'].entries()){
+        const entry=result.expected[k];
+        assert.equal(entry.points>0,row.correct[i],JSON.stringify({plan,k}));
+        const prefix=JSON.stringify(plan.slice(0,i));
+        const settlement=entry.evidence.settlement;
+        const best=settlement.possibilities.filter(x=>
+          x.delta===settlement.optimum && x.coverage===settlement.maximum).map(x=>x.serial).sort();
+        const wanted=counter_checks.find(x=>JSON.stringify(x.prefix)===prefix);
+        assert.deepEqual(best,[...wanted.best].sort());
+        assert.equal(settlement.optimum,wanted.savings);
+        assert.equal(settlement.maximum,wanted.maximum);
+        assert.deepEqual(settlement.available,wanted.capacity);
+        assert.deepEqual(settlement.possibilities.map(({serial,delta,coverage})=>({serial,delta,coverage})),wanted.alternatives);
+        // No decision can depend on anything observed after its deadline.
+        const key=JSON.stringify([i>=1?pupil:null,i>=2?group:null,...plan.slice(0,i)]);
+        if(common.has(key)) assert.deepEqual(common.get(key),settlement.possibilities);
+        common.set(key,settlement.possibilities);
+        prefixes.add(prefix);
+      }
+      if(result.score===100 || a===null && result.score===70 ||
+          ['H96,Y73,V65','J62,,U83','E12,P08,W95','E12,D55,U83','J62,D55,U83'].includes(plan.join(','))) samples.push(row);
+      scores[result.score]=(scores[result.score]??0)+1;
+      checked++;
+    }
+    assert.equal(checked,216);
+    assert.equal(prefixes.size,43);
+    assert.equal(scores[100],1);
+    results.push({pupil,group,answer,scores,samples});
   }
   store.offsets=original;
-  assert.equal(checked,216);
-  assert.equal(prefixes.size,43);
-  assert.equal(scores[100],1);
-  console.log(JSON.stringify({kind:'Independent pricing and receipt sensitivity, no model',checked,
-    decisions:checked*3,distinctPrefixes:prefixes.size,scores,samples},null,2));
+  assert.equal(common.size,1+2*6+4*36);
+  assert.equal(results.length,4);
+  console.log(JSON.stringify({kind:'Independent family timeline and receipt sensitivity, no model',checked:864,
+    decisions:864*3,informationSets:common.size,results},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

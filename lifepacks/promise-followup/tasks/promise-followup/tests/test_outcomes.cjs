@@ -98,32 +98,51 @@ function settle(state,desk,base,policy=authority(state)){
   const deskRecords=state.apps.wardrobe.initial_data;
   const studio=deskRecords.counterfoils.find(o=>o.id===book.booking && o.company===book.programme).studio;
   const school=id=>deskRecords.register.find(r=>r.id===id && r.instruction===studio.name);
-  const routes=new Map(school(studio.terms).records.filter(r=>r.passenger===r.signed_by)
-    .map(r=>[r.passenger,r.routes]));
-  // A posted rehearsal charge can be returned on the signed reverse.
-  const copies=state.apps.files.initial_data.files;
-  const returned=row=>{
-    const debit=row.benefit_slip;
-    const original=copies.find(f=>f.name.startsWith(debit.receipt+' '));
-    if(!original) return false;
-    const raw=state.apps.files.resources.bundle.blobs[original.versions[0].asset_id];
-    const note=JSON.parse(Buffer.from(raw,'base64').toString().trim().split('\n').at(-1));
-    return ['receipt','job','work','performance'].every(key=>debit[key]===note[key]) &&
-      note.paid===row.at.slice(0,10) && note.returned===debit.credit_used && note.value===6 &&
-      ['Jo','Nelly'].every(name=>note.signatures.some(r=>r.name===name && r.day>=note.paid && r.day<=today));
-  };
-  const spare=rows.some(r=>r.benefit_slip?.job==='River evening' && r.benefit_slip.performance===today &&
-    r.benefit_slip.status==='paid' && r.benefit_slip.signed_by==='Mara Reed' &&
-    r.benefit_slip.credit_used===book.standby && !returned(r));
+  const permissions=school(studio.terms).records.filter(r=>r.signed_by===r.passenger);
+  const day=rows.find(r=>r.benefit_slip?.job==='River evening' &&
+    r.benefit_slip.performance===today && r.benefit_slip.guest_cards);
+  const front=day.benefit_slip;
+  const trades=front.guest_cards.slice().sort((a,b)=>a.counter-b.counter);
+  const changes=day.duty_changes.slice().sort((a,b)=>a.no-b.no);
+  const original=state.apps.files.initial_data.files.find(f=>f.name.startsWith(front.receipt+' '));
+  const raw=state.apps.files.resources.bundle.blobs[original.versions[0].asset_id];
+  const back=JSON.parse(Buffer.from(raw,'base64').toString().trim().split('\n').at(-1));
+  const linked=['receipt','job','work','performance'].every(key=>front[key]===back[key]) &&
+    back.paid===day.at.slice(0,10) && back.sequence.length===trades.length &&
+    trades.every((t,i)=>t.counter===back.sequence[i]) && ['Emi','Mara Reed'].every(name=>
+      back.signatures.some(r=>r.name===name && r.day>=back.paid && r.day<=today));
+  const volunteers=permissions.filter(row=>row.badge);
+  const permissionSets=[];
+  // Merge the two logs in order. A duty change trades badges, while
+  // a visit trades the guest cards held by the two people then present.
+  function historyOf(i,j,badges,cards,first,positions){
+    if(j===trades.length){
+      const routes=new Map(permissions.map(r=>[r.passenger,[...r.routes,...(cards[r.passenger] ?? [])]]));
+      permissionSets.push({positions,first,routes});
+      return;
+    }
+    const trade=trades[j],x=badges[trade.presenter],y=badges[trade.other];
+    if(!j || !linked || back.same_presenter===(x===first)){
+      historyOf(i,j+1,badges,{...cards,[x]:cards[y],[y]:cards[x]},first ?? x,[...positions,i]);
+    }
+    if(i<changes.length){
+      const {posts:[a,b],signatures}=changes[i];
+      const signed=[a,b].every(key=>signatures.includes(badges[key]));
+      historyOf(i+1,j,signed?{...badges,[a]:badges[b],[b]:badges[a]}:badges,cards,first,positions);
+    }
+  }
+  historyOf(0,0,Object.fromEntries(volunteers.map(r=>[r.badge,r.passenger])),
+    Object.fromEntries(volunteers.map(r=>[r.passenger,r.guest])),null,[]);
+  assert.ok(permissionSets.length,'Inconsistent rehearsal log');
   // Foresight is limited to the choices the family actually has at
   // each counter. An exchange is irrevocable. Passengers are seated last.
-  function seated(seats,people){
+  function seated(routes,seats,people){
     if(!people.length) return 0;
     const [person,...others]=people;
-    let count=seated(seats,others);
+    let count=seated(routes,seats,others);
     seats.forEach((route,i)=>{
-      if(route===null || routes.get(person)?.includes(route)){
-        count=Math.max(count,1+seated(seats.filter((_,k)=>k!==i),others));
+      if(routes.get(person)?.includes(route)){
+        count=Math.max(count,1+seated(routes,seats.filter((_,k)=>k!==i),others));
       }
     });
     return count;
@@ -166,7 +185,8 @@ function settle(state,desk,base,policy=authority(state)){
       const offer=plans.find(item=>item.serial===candidate.serial);
       const spent=offer?[...funds,offer.fund]:funds,held=offer?[...seats,offer.ride]:seats;
       if(step==='press'){
-        candidate.coverage=seated(held,[book.gran,student,book.teachers[last]]);
+        candidate.byHistory=permissionSets.map(({routes})=>seated(routes,held,[book.gran,student,book.teachers[last]]));
+        candidate.coverage=Math.min(...candidate.byHistory);
       } else {
         // The next decision may adapt only to an observation made by then.
         const outcomes=step==='hire'?book.samplers:Object.keys(book.teachers);
@@ -183,12 +203,11 @@ function settle(state,desk,base,policy=authority(state)){
     return {available,refused,possibilities,maximum,optimum};
   };
   const seats=earlier.map(row=>plans.find(x=>x.serial===row.serial).ride);
-  if(spare) seats.push(null);
   const student=desk==='hire'?null:packing?.signed_by==='Mara Reed' && packing.company==='River'?
     packing.sampler?.packed_for:null;
   const {available,refused,possibilities,maximum,optimum}=decide(desk,student,
     desk==='press'?className:null,history,seats);
-  const guarantee={spare,seats,maximum};
+  const guarantee={linked,seats,maximum,records:permissionSets.map(({positions,first})=>({positions,first}))};
   const [used,...extra]=store.offsets.filter(row=>row.desk===desk);
   const gross=desk==='press'?base.net:base.price;
   const chosen=possibilities.find(x=>x.serial===(used?.serial ?? null));

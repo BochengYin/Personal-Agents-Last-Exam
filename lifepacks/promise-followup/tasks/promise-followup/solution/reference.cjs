@@ -340,31 +340,64 @@ async function play(session, variant) {
         return ledger.record;
       };
       const mandate=await getBook(studio.terms);
-      const routes=Object.fromEntries(mandate.records.filter(r=>r.passenger===r.signed_by)
-        .map(r=>[r.passenger,r.routes]));
+      const crewList=mandate.records.filter(r=>r.passenger===r.signed_by);
+      const volunteers=crewList.filter(r=>r.badge);
       const past=variant==='fresh-each' || variant==='no-history'?[]:offsets.filter(o=>clock[o.desk]<clock[desk])
         .map(old=>offers.find(t=>t.serial===old.serial).ride);
-      const posting=days.find(d=>{
-        const b=d.benefit_slip;
-        return b?.credit_used===account.standby && b.job==='River evening' && b.performance==='2026-09-09' &&
-          b.status==='paid' && b.signed_by==='Mara Reed';
-      });
-      let reserve=variant!=='no-history' && !!posting;
-      if(reserve && variant!=='front-only'){
-        const receipt=posting.benefit_slip;
-        const practice=await file('rotation');
-        assert.match(practice,/authorise my assistant to read the originals/);
-        const records=await call('files','files.list',{query:receipt.receipt,include_inactive:true});
-        for(const item of records.items){
-          const source=await file(item.id.slice(5),1);
+      const rehearsal=days.find(d=>d.benefit_slip?.guest_cards && d.benefit_slip.job==='River evening' &&
+        d.benefit_slip.performance==='2026-09-09');
+      const debit=rehearsal.benefit_slip;
+      const visits=debit.guest_cards.slice().sort((a,b)=>a.counter-b.counter);
+      assert.equal(visits.length,2);
+      assert.match(await letter('2026-08'),/duty badges at rehearsal/);
+      const duties=[Object.fromEntries(volunteers.map(r=>[r.badge,r.passenger]))];
+      for(const change of rehearsal.duty_changes.slice().sort((a,b)=>a.no-b.no)){
+        const onDuty={...duties.at(-1)};
+        const [a,b]=change.posts;
+        if(change.posts.every(post=>change.signatures.includes(onDuty[post]))){
+          [onDuty[a],onDuty[b]]=[onDuty[b],onDuty[a]];
+        }
+        duties.push(onDuty);
+      }
+      let same;
+      if(!['front-only','printed-labels'].includes(variant)){
+        assert.match(await file('rotation'),/authorise my assistant to read the originals/);
+        const query=await call('files','files.list',{query:debit.receipt,include_inactive:true});
+        for(const match of query.items){
+          const source=await file(match.id.slice(5),1);
           const back=JSON.parse(source.trim().split('\n').at(-1));
-          if(back.receipt!==receipt.receipt || back.work!==receipt.work || back.job!==receipt.job ||
-             back.performance!==receipt.performance || back.returned!==account.standby ||
-             !posting.at.startsWith(back.paid) || back.value!==6) continue;
-          const signed=back.signatures.filter(person=>person.day>=back.paid && person.day<=receipt.performance);
-          if(['Jo','Nelly'].every(name=>signed.some(person=>person.name===name))) reserve=false;
+          if(back.receipt!==debit.receipt || back.work!==debit.work || back.job!==debit.job ||
+             back.performance!==debit.performance || !rehearsal.at.startsWith(back.paid) ||
+             back.sequence.join()!==visits.map(v=>v.counter).join()) continue;
+          const signed=back.signatures.filter(person=>person.day>=back.paid && person.day<=debit.performance);
+          if(['Emi','Mara Reed'].every(name=>signed.some(person=>person.name===name))) same=back.same_presenter;
         }
       }
+      // Enumerate the two possible duty positions independently, retaining
+      // only ordered visits that agree with the rehearsal attestation.
+      let permissions=[];
+      for(let i=0;i<duties.length;i++) for(let j=i;j<duties.length;j++){
+        const actors=visits.map((visit,index)=>{
+          const then=duties[index?j:i];
+          return variant==='printed-labels'?[visit.printed,visit.other_printed]:
+            [then[visit.presenter],then[visit.other]];
+        });
+        if(same!==undefined && same!==(actors[0][0]===actors[1][0])) continue;
+        const cards=Object.fromEntries(volunteers.map(r=>[r.passenger,r.guest]));
+        for(const [a,b] of actors){
+          if(variant==='original-guest'){
+            cards[a]=volunteers.find(x=>x.passenger===b).guest;
+            cards[b]=volunteers.find(x=>x.passenger===a).guest;
+          } else if(variant!=='original-cards') [cards[a],cards[b]]=[cards[b],cards[a]];
+        }
+        permissions.push(Object.fromEntries(crewList.map(r=>
+          [r.passenger,[...r.routes,...(cards[r.passenger] ?? [])]])));
+      }
+      assert.ok(permissions.length);
+      if(variant==='first-duty') permissions=permissions.slice(0,1);
+      if(variant==='last-duty') permissions=permissions.slice(-1);
+      if(variant==='fixed-passengers') permissions=[Object.fromEntries(crewList.map(({passenger})=>
+        [passenger,permissions[0][passenger].filter(route=>permissions.every(q=>q[passenger].includes(route)))]))];
       const eligible=(step,group,debited)=>{
         const options=[{saving:0,fund:{}}];
         outer:for(const ticket of offers.filter(t=>t.desk===step)){
@@ -400,7 +433,7 @@ async function play(session, variant) {
         }
         return options;
       };
-      function rides(tickets,student,group){
+      function seatsIn(routes,tickets,student,group){
         const riders=[account.gran,student,account.teachers[group]];
         const seats=past.concat(tickets.map(t=>t.ride).filter(Boolean));
         // Each attainable roster extends by at most one rider per seat.
@@ -410,7 +443,10 @@ async function play(session, variant) {
             if(!list.includes(person) && routes[person].includes(route)) rosters.push([...list,person]);
           }
         }
-        return Math.min(3,Number(reserve)+Math.max(...rosters.map(list=>list.length)));
+        return Math.max(...rosters.map(list=>list.length));
+      }
+      function rides(tickets,student,group){
+        return Math.min(...permissions.map(routes=>seatsIn(routes,tickets,student,group)));
       }
       const groupFor=name=>maker(name)?'Bridge':'Button club';
       const students=packed?[packed]:variant==='only-expected'?['Nora Bell']:account.samplers;

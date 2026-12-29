@@ -1,6 +1,10 @@
 River wardrobe · school counter, C-406
-Front, 4 September. Banner rehearsal for River evening, 9 September. One $6 fringe credit received with the fee for the relief car. Receipt signed Mara Reed.
+Front, 4 September. Banner rehearsal for River evening, 9 September. Paid in full. Mara Reed.
 
-Reverse, 7 September. Relief car cancelled. I have kept the room payment and put the whole fringe credit back in the wardrobe purse. Both sides of the ticket copied below for the September book.
+Guest card trades witnessed and completed. Guest card holders sign in person. Our office copies show the permanent post labels. All collectors took their copies with them.
+31  Oak / Nelly presented. Pine / Vi Reed attended.
+32  Pine / Vi Reed presented. Ash / Jo attended.
 
-{"receipt":"C-406","job":"River evening","performance":"2026-09-09","work":"banner rehearsal","paid":"2026-09-04","returned":"fringe","value":6,"signatures":[{"name":"Jo","day":"2026-09-07"},{"name":"Nelly","day":"2026-09-08"}]}
+Reverse, 4 September. Cashier asked about a double issue. We both saw the same woman present the pair and collect the ticket on each visit. She was wearing a different duty badge the second time. Both trades stand. These are all the trades for the benefit. Signed Emi, school registrar, and Mara Reed.
+
+{"receipt":"C-406","job":"River evening","performance":"2026-09-09","work":"banner rehearsal","paid":"2026-09-04","sequence":[31,32],"same_presenter":true,"signatures":[{"name":"Emi","day":"2026-09-04"},{"name":"Mara Reed","day":"2026-09-04"}]}
