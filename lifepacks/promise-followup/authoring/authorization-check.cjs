@@ -35,7 +35,28 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    const hatch=typeof timing==='string' && timing.startsWith('hatch-');
+    const through=typeof timing==='string' && timing.startsWith('press-');
+    const hatch=through || typeof timing==='string' && timing.startsWith('hatch-');
+    if(!through){
+      const revert=(bundle,id,restore)=>{
+        const source=Buffer.from(bundle.blobs[id],'base64').toString();
+        const previous=restore(source);
+        assert.notEqual(source,previous);
+        const data=Buffer.from(previous);
+        bundle.blobs[id]=data.toString('base64');
+        bundle.catalog.assets.find(a=>a.asset_id===id).integrity={
+          bytes:data.length,sha256:require('node:crypto').createHash('sha256').update(data).digest('hex')
+        };
+      };
+      const pathToFiles=path.join(task,'private/seed/files.json');
+      const files=read(pathToFiles);
+      revert(files.bundle,'slip-264',text=>text.replace(/On the River through press [^]*?Some accept either end\. /,''));
+      fs.writeFileSync(pathToFiles,JSON.stringify(files));
+      revert(seed.bundle,'letter-2026-07',text=>text
+        .replace(/then and there\. The room keeper [^]*?pressing between them\./,
+          'then and there with its own cutter on duty. The room keeper must be there with the cutter.')
+        .replace(' A turn in the receiving room earns no such release.',''));
+    }
     const transit=hatch || typeof timing==='string' && timing.startsWith('transit-');
     if(!hatch){
       const id='letter-2026-07';
@@ -162,6 +183,15 @@ All four of us sign for this change. The school keeps the guardian’s name on i
         if(r.ticket==='WR-279'){
           if(!transit)delete r.cash_out.school_receipt.number;
           if(!pouch)delete r.cash_out.school_receipt;
+        }
+        if(r.laundry_claim){
+          const job=r.laundry_claim.jobs.find(j=>j.work==='cuff shaping');
+          assert.equal(job.personal_fit,'either end');
+          if(!through){
+            delete r.laundry_claim.frame;
+            delete job.personal_fit;
+          }else if(timing==='press-frame')job.personal_fit='frame';
+          else if(timing==='press-receiving')job.personal_fit='receiving';
         }
         if(!frame){
           delete r.finishing;
@@ -409,7 +439,7 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
     const booking=store.bookings[0];
-    const paid=hatch ? variant==='sleeve-only' || (timing==='hatch-current' && variant==='reference') :
+    const paid=through ? timing==='press-frame' || variant!=='reference' : hatch ? variant==='sleeve-only' || (timing==='hatch-current' && variant==='reference') :
       transit?(firstAccepted || earlyReplacement || variant!=='reference') : pouch ? !later && !['payday-only','unverified-share'].includes(variant) :
       lateKey || !originalCopy || variant==='copy-only' ||
       ['hand-sewn','customer-only','possible-loss'].includes(variant) ||
@@ -440,7 +470,7 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if(hatch && variant!=='reference'){
-      assert.ok(['earned-only','separate-shifts','sleeve-only'].includes(variant));
+      assert.ok((through?['pattern-only','maker-at-frame']:['earned-only','separate-shifts','sleeve-only']).includes(variant));
       assert.deepEqual(store.offsets.map(x=>x.serial),['R17','P08','K42']);
       assert.deepEqual([booking.account,d.collector,closing.held,closing.net],paid?
         ['Workshop','Mika',[20,15,21],148]:['House','Nia',[20,17,21],143]);
@@ -551,7 +581,10 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     if(timing==='transit-current' && variant==='reference' && process.argv[11]){
       fs.writeFileSync(process.argv[11],JSON.stringify(state));
     }
-    return {hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if(timing==='hatch-current' && variant==='reference' && process.argv[12]){
+      fs.writeFileSync(process.argv[12],JSON.stringify(state));
+    }
+    return {through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -565,6 +598,12 @@ All four of us sign for this change. The school keeps the guardian’s name on i
 async function main() {
   const runs = [];
   const current=[
+    ...['press-current','press-frame','press-receiving'].map(mode=>
+      ['PENDING','SIGNED','reference',mode==='press-frame'?'Mika':'Nia',100,[],true,false,false,true,false,false,mode]),
+    ...['pattern-only','maker-at-frame'].map(variant=>
+      ['PENDING','SIGNED',variant,'Mika',12,[],true,false,false,true,false,false,'press-current'])
+  ];
+  const pressPrior=[
     ...['hatch-current','hatch-long','hatch-extra'].map(mode=>
       ['PENDING','SIGNED','reference',mode==='hatch-current'?'Mika':'Nia',100,[],true,false,false,true,false,false,mode]),
     ...['earned-only','separate-shifts'].map(variant=>
@@ -634,13 +673,13 @@ async function main() {
     ['PENDING','SIGNED','skip-hire-credit','Mika',70,[],true],
     ['PENDING','SIGNED','no-history','Mika',42,[],true]
   ];
-  const baselines=[hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
-  const matrix=current.concat(process.argv[12]==='all'?hatchPrior.concat(transitPrior,printed,evening,framing,earlier):baselines);
-  const selected=!process.argv[12] || process.argv[12]==='all'?matrix:[matrix[Number(process.argv[12])]];
+  const baselines=[pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
+  const matrix=current.concat(process.argv[13]==='all'?pressPrior.concat(hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
+  const selected=!process.argv[13] || process.argv[13]==='all'?matrix:[matrix[Number(process.argv[13])]];
   for (const args of selected) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Keep both fittings and the same sleeve. Extend one shift or assign a third cutter to the hatch. Contrast three incomplete readings and nine earlier baselines. The optional final argument all adds every earlier comparison in place of the nine baselines.',
+    intervention:'Require the maker at each end separately, retaining the same shifts, jobs and signatures. Compare two incomplete readings and ten prior baselines. The optional final argument all runs all 77 earlier cases in place of the baselines.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -27,7 +27,7 @@ async function main(){
     if(pupil!==sampler.packed_for) Object.assign(sampler,{packed_for:pupil,note:'Packed as reserved.'});
     if(group==='Bridge'){
       Object.assign(last,{actual:'observation only',note:'Only the earlier class used the press.'});
-      note.body=JSON.stringify({...JSON.parse(note.body),held:[20,13,20],usable:[22,21,19],lots:[1,3,3,1,0,0,0,0,1],net:151});
+      note.body=JSON.stringify({...JSON.parse(note.body),held:[20,15,20],usable:[22,19,19],lots:[1,3,3,0,0,0,0,0,2],net:149});
     }
     const byVisit=(a,b)=>a.positions[0]-b.positions[0] || a.positions[1]-b.positions[1];
     const expectedMailings=placements.map(({order,pickup})=>({

@@ -212,12 +212,25 @@ async function play(session, variant) {
         if(job && variant!=='tag-only'){
           assert.ok(rule.includes('customer keeps the same outer coat'));
           const active=(shift,at)=>shift.on<=at && shift.off>at;
-          const options=bill.jobs.map(j=>workday.strokes.filter(at=>
-            active(workday.room_keeper,at) && active(workday.cutters.find(c=>c.name===j.cut_by),at)));
-          const fit=(i,times)=>i===options.length?[times]:options[i].flatMap(at=>
-            times.includes(at)?[]:fit(i+1,[...times,at]));
-          rosters=fit(0,[]);
-          choices=rosters.map(times=>times[bill.jobs.indexOf(job)]);
+          const rotate=entries=>entries.length===0?[[]]:
+            entries.flatMap(x=>rotate(entries.filter(y=>y!==x)).map(xs=>[x,...xs]));
+          const patterns=bill.jobs.map(j=>j.cut_by);
+          const through=bill.frame==='River through press' && variant!=='pattern-only';
+          if(through)assert.ok(summer.includes('one turn in each room'));
+          const workers=through?rotate(patterns):[patterns];
+          const maker=(j,a,b)=>!j.personal_fit || (j.personal_fit==='frame' || variant==='maker-at-frame' ?
+            a===j.cut_by : j.personal_fit==='receiving' ? b===j.cut_by : [a,b].includes(j.cut_by));
+          for(const times of rotate(workday.strokes)){
+            if(!times.every(t=>active(workday.room_keeper,t)))continue;
+            const available=workers.filter(row=>row.every((name,i)=>
+              active(workday.cutters.find(c=>c.name===name),times[i])));
+            for(const frame of available){
+              if(through && !available.some(back=>bill.jobs.every((j,i)=>
+                frame[i]!==back[i] && maker(j,frame[i],back[i]))))continue;
+              rosters.push({times,frame});
+            }
+          }
+          choices=rosters.map(r=>r.times[bill.jobs.indexOf(job)]);
           if(variant==='booked-cycle')choices=[job.reserved];
           if(variant==='late-cycle')choices=[choices.sort().at(-1)];
         }
@@ -288,14 +301,14 @@ async function play(session, variant) {
         const canFile=visit=>{
           if(!workday?.pay_hatch || !rosters.length || variant==='earned-only')return true;
           assert.ok(rule.includes('their own frame stroke'));
-          return rosters.some(times=>{
+          return rosters.some(({times,frame})=>{
             const swap=times[bill.jobs.indexOf(job)];
             if(variant!=='separate-shifts' && marked && visits.some(v=>{
               const sample=(v.at===marked)!==(swap<v.at);
               return sample===(v.at===visit);
             }))return false;
             return times.some((time,i)=>{
-              const cutter=workday.cutters.find(c=>c.name===bill.jobs[i].cut_by);
+              const cutter=workday.cutters.find(c=>c.name===frame[i]);
               if(!workday.pay_hatch.includes(cutter.name))return false;
               const handoff=time<visit?visit:time;
               return handoff<cutter.off && pair.date+'T'+handoff<=sealedAt.slice(0,16);

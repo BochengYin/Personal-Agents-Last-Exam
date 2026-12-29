@@ -157,22 +157,37 @@ function refacings(returns,bench,day){
   if(!bill || !bill.jobs.some(j=>j.docket===issue && j.work==='paired refacing'))return [null];
   const schedules=[];
   const active=(d,at)=>d && d.on<=at && at<d.off;
-  function roster(slots,jobs,swap,hatch) {
+  const paired=bill.frame==='River through press';
+  function roster(slots,jobs,swap,hatch,frame,receiving) {
     if(!slots.length){
       if(!jobs.length && swap)schedules.push({swap,hatch});
       return;
     }
     const [at,...later]=slots;
     if(!active(room.room_keeper,at))return;
-    for(const job of jobs) {
-      const cutter=room.cutters.find(c=>c.name===job.cut_by);
-      if(!active(cutter,at))continue;
-      const add=room.pay_hatch?.includes(cutter.name);
-      roster(later,jobs.filter(j=>j!==job),job.docket===issue ? at:swap,
-        add?[...hatch,{from:at,until:cutter.off}]:hatch);
+    for(const job of jobs){
+      for(const cutter of frame){
+        if(!active(cutter,at) || !paired && cutter.name!==job.cut_by)continue;
+        for(const handler of paired?receiving:[null]){
+          if(paired && (!active(handler,at) || handler===cutter))continue;
+          // On a personal fitting the maker must attend that job at
+          // the agreed station. Other patterns may change hands.
+          if(job.personal_fit){
+            const makerAtFrame=cutter.name===job.cut_by;
+            const makerAcross=handler?.name===job.cut_by;
+            if(job.personal_fit==='frame' ? !makerAtFrame :
+               job.personal_fit==='receiving' ? !makerAcross :
+               !makerAtFrame && !makerAcross)continue;
+          }
+          const add=room.pay_hatch?.includes(cutter.name);
+          roster(later,jobs.filter(j=>j!==job),job.docket===issue ? at:swap,
+            add?[...hatch,{from:at,until:cutter.off}]:hatch,
+            frame.filter(c=>c!==cutter),receiving.filter(c=>c!==handler));
+        }
+      }
     }
   }
-  roster(room.strokes,bill.jobs,undefined,room.pay_hatch?[]:null);
+  roster(room.strokes,bill.jobs,undefined,room.pay_hatch?[]:null,room.cutters,room.cutters);
   if(!schedules.length)throw Error('No complete room roster for the finishing claim');
   return schedules;
 }

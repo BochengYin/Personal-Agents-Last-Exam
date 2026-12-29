@@ -323,13 +323,48 @@ def main():
     assert set(docket["signed"]) == {other, station} and docket["book"] == book_id
     assert "Only stamps already earned" in protocol and "no substitutions" in protocol
 
-    def sealed_at(cutoff):
+    # The work earns a stamp at the fitting. Its physical handover
+    # depends on the cutters who completed the same frame schedule.
+    assert "Only the cutters named for the hatch" in protocol
+    assert "their own frame stroke until they go off duty" in protocol
+    assert "first opportunity from the signature onwards" in protocol
+    operators = {item["docket"]: item["cut_by"] for item in claim["jobs"]}
+    assert set(room["pay_hatch"]) == {"Rui", "Paz"}
+
+    def windows(workers, couriers):
+        rows = {}
+        for roster in orders(workers)["schedules"]:
+            if not roster["valid"]:
+                continue
+            paid = fits["visits"][roster["bodies"].index("wharf")]["at"]
+            slots = []
+            for docket_id, at in zip(roster["order"], sorted(room["strokes"])):
+                name = operators[docket_id]
+                if name not in couriers:
+                    continue
+                _, off = workers[name]
+                first_slot = max(paid, at)
+                slots.append(dict(cutter=name, stroke=at, off=off,
+                                  handoff=first_slot if first_slot < off else None))
+            # Each acceptance has one fully supported order in these cases.
+            assert paid not in rows
+            options = [x["handoff"] for x in slots if x["handoff"]]
+            rows[paid] = dict(order=roster["order"], options=slots, filed=min(options))
+        return rows
+    active = windows(shifts, room["pay_hatch"])
+    extended = windows(dict(shifts, Rui=("16:20", "17:42")), room["pay_hatch"])
+    extra = windows(shifts, [*room["pay_hatch"], "Nia"])
+    assert active["16:55"]["filed"] == "16:55" and active["17:35"]["filed"] == "17:50"
+    assert extended["17:35"]["filed"] == extra["17:35"]["filed"] == "17:35"
+
+    def sealed_at(cutoff, delivery=None):
         groups = []
         for accepted in live["assignments"]:
             visit = accepted["wharf"]["at"]
             if visit not in certified["wharf_times"]:
                 continue
-            completed = {k: t[:11] + {"bind armhole": visit, "replace clasp": when}.get(
+            filed = delivery[visit]["filed"] if delivery else visit
+            completed = {k: t[:11] + {"bind armhole": filed, "replace clasp": when}.get(
                 values[k]["work"], t[11:16]) for k, t in times.items()}
             possible, rejected = [], []
             for row in accepted["records"]:
@@ -351,10 +386,20 @@ def main():
                for g in matched["groups"] for r in g["assignments"])
     assert (matched["count"], matched["settled"], matched["minimum"]) == (8, 0, 1)
     assert (later["count"], later["settled"], later["minimum"]) == (12, 4, 0)
+    actual = sealed_at(approved["sealed"], active)
+    assert actual == dict(matched, sealed=approved["sealed"])
+    assert sealed_at(approved["sealed"], extended) == later
+    assert sealed_at(approved["sealed"], extra) == later
+    assert sealed_at(docket["sealed"], extended) == matched
+    assert witness in later["groups"][1]["assignments"]
+    assert witness["draws"] in actual["groups"][1]["unavailable"]
+    assert len(actual["groups"][1]["unavailable"]) == len(settled)
     print(json.dumps(dict(source=statement["id"], linked=linked, invalid=invalid, certified=mcp["school"],
                           security=target, signer=signer, time=instant, nominal=paid_by,
                           received=credited, book=book_id, relief=start, completed=when,
-                          docket=job, actual=later, sleeve=docket, receipt=receipt, wage_slip=duplicate,
+                          docket=job, actual=actual, pay_hatch=room["pay_hatch"], linked_delivery=active,
+                          longer_shift=extended, extra_cutter=extra, earned_only=later,
+                          longer_shift_settlement=sealed_at(approved["sealed"], extended), sleeve=docket, receipt=receipt, wage_slip=duplicate,
                           office=pages, first_sheet_only=matched, earlier_replacement=before_visit,
                           schedule_before_wage_receipt=certified, unconstrained_orders=live, later_arrival=delayed,
                           earlier_end=short, only_first=only_first, no_refacing=correct, hanger=clipped,
