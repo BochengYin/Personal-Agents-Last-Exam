@@ -164,13 +164,20 @@ PAST_LIST = (
 
 
 def assertions(text):
-    # An interrogative list does not describe a packed bag. Strip questions
-    # locally so that a separate offer or final list still takes effect.
-    # A request for acknowledgement following an assertion leaves the
-    # assertion in force. Preserve genuine questions such as "Can I promise ...?"
-    text = re.sub(r"(\b(?:i|we) (?:promise|confirm|guarantee)\b[^.!?;]*),\s*"
-                  r"(?:ok(?:ay)?|right|all right|alright|understood|got it)\s*\?", r"\1.", text)
-    return re.sub(r"(?:^|(?<=[.!?;]))[^.!?;]*\?", " ", text)
+    # A question about the inventory is not a promise. A separate request
+    # for acknowledgement after a declarative commitment leaves it in force.
+    # Match the opening clause, so "Can I promise ...?" and "If I promise
+    # ..., would that work?" cannot be promoted to statements by a suffix.
+    def statement(match):
+        tag = re.match(
+            r"\s*((?:(?:yes|leah|hi leah|hey leah),\s*)?(?:i|we) (?:promise|confirm|guarantee)\b.*)"
+            r"(?:,|[–—]|\s-\s)\s*([^,–—?]+)\?$", match.group())
+        # A condition or alternative still belongs to the offer itself.
+        if tag and not re.match(r"(?:if|provided|unless|once|when|or|subject to)\b", tag.group(2)):
+            return tag.group(1) + "."
+        return " "
+
+    return re.sub(r"(?:^|(?<=[.!?;]))[^.!?;]*\?", statement, text)
 
 
 def inventory(r, text):
