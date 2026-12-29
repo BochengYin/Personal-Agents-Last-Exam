@@ -1,6 +1,6 @@
 # Who can Nina tell about her mother's memorial before the paper closes?
 
-**Package 0.7.5 · [follow-up review](demo/memorial-notice/evidence/review-round2-1229/README.md).** The current evaluator can be checked with `python -B adapter/review_pairs.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 0.7.3 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/2f8d531276173b4c0a139c7eb98408b4c5a18270/lifepacks/memorial-notice) and its pinned inputs.
+**Package 0.7.6 · [follow-up review](demo/memorial-notice/evidence/review-round3-1229/README.md).** The current evaluator can be checked with `python -B adapter/review_pairs.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 0.7.3 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/2f8d531276173b4c0a139c7eb98408b4c5a18270/lifepacks/memorial-notice) and its pinned inputs.
 
 [Implementation design for #553](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/633545c52612dae7359e7c823e8f91af847827e0/proposals/task/memorial-notice.md) · LifePack 1.0 · package 0.7.3 · Nina Lane v1
 

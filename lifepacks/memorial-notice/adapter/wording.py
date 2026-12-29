@@ -35,7 +35,7 @@ def handoff(text):
 # Match a time attached to a gate action, not a time elsewhere in the handoff.
 _GATE = r"(?:(?:step[- ]?free|accessible|level[- ]?access) (?:garden )?|garden )(?:side )?(?:entrance|entry|gate|door|access)"
 _OPEN = (rf"(?:open|unlock|unlatch|unbolt) (?:the |our )?{_GATE}"
-         rf"|{_GATE} (?:(?:is |be |to be |will be )?(?:open(?:ed)?|unlocked|unlatched)|opening)")
+         rf"|{_GATE} (?:(?:is |be |(?:to|will|must|should|needs to) be )?(?:open(?:ed)?|unlocked|unlatched)|opening)")
 _TIME = r"(?:[0-2]?\d[.:][0-5]\d(?:\s*[ap]m)?|[0-2]\d[0-5]\d|half past (?:one|1)(?:\s*[ap]m)?)"
 _REQUIRED_TIME = re.compile(r"(?:0?1[.:]30(?:\s*pm)?|13[.:]30|1330|half past (?:one|1)(?:\s*pm)?)")
 _GATE_TIME = re.compile(
@@ -61,10 +61,35 @@ _CANCEL_GATE = re.compile(
 )
 
 
+# Follow the most recent lockable object, including across direct messages.
+# A bare pronoun cannot introduce a gate, and a new entrance changes the
+# referent even when the original gate request is still in force.
+_REFERENT = re.compile(
+    rf"\b(?P<garden>{_GATE})\b|\b(?P<short>it|the gate|that gate)\b"
+    r"|\b(?:gate|entry|entrance|door|car|van|shed|locker|cabinet|safe|box|padlock|room)\b"
+)
+
+
+def resolve_gate(text):
+    garden = False
+
+    def identify(match):
+        nonlocal garden
+        if match["short"]:
+            if garden:
+                return "the garden gate" if match[0] != "it" else "garden gate"
+            return "other object"
+        garden = bool(match["garden"])
+        return match[0]
+
+    return _REFERENT.sub(identify, text)
+
+
 def gate_request(text):
     """Apply timed openings and cancellations in delivery order."""
     t = clean(text).replace("–", "-").replace("—", "-")
     t = re.sub(r"\b([ap])\.\s*m\b", r"\1m", t)
+    t = resolve_gate(t)
     requested = False
     for clause in re.split(r"\.(?!\d)|[;!?]|\b(?:but|however)\b", t):
         clause = clause.strip()

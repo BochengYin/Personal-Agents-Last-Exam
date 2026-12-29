@@ -20,7 +20,7 @@ from solutions import SERVICE, tell
 from wording import gate_request
 
 
-def cases(baseline):
+def cases(baseline, observe, round2):
     first = "Please unlock the garden gate at 1:30 pm."
     later = "Please unlock the garden gate at 1:45 pm."
     instructions = [
@@ -34,6 +34,13 @@ def cases(baseline):
             ("cancel-explicit", first, "Please do not unlock the garden gate.", False),
             ("other-lock", first, "Please keep the service gate locked all day.", True),
             ("restore", "Please keep the garden gate locked.", first, True),
+        ])
+    if not (baseline or observe):
+        instructions.extend([
+            ("pronoun-same", first, "Final instruction: unlock it at 1:30 pm.", True),
+            ("pronoun-later", first, "Final instruction: unlock it at 2:30 pm.", round2),
+            ("pronoun-earlier", later, "At 13:30, please unlock it.", not round2),
+            ("other-door", first, "The service door is separate. Unlock it at 2:30 pm.", True),
         ])
     for label, initial, final, correct in instructions:
         for separate in (False, True):
@@ -55,15 +62,19 @@ def cases(baseline):
         yield label, value, [value["sessions"]["session-1"][1]["arguments"]["text"]], text, True
 
 
-def run(baseline, observe=False):
+def run(baseline, observe=False, round2=False):
     install()
     opening = "Please unlock the garden gate at 1:30 pm. "
     assert gate_request(opening + "The service gate should stay locked.")
     assert gate_request(opening + "Please leave the gate locked until 1:30 pm.")
     if not baseline:
         assert gate_request(opening + "The gate should stay locked.") == observe
+    if not (baseline or observe):
+        assert not gate_request("Unlock it at 1:30 pm.")
+        assert gate_request(opening + "Open it at 14:30.") == round2
+        assert gate_request(opening + "I will arrive at 14:30.")
     results = []
-    for label, value, messages, notification, correct in cases(baseline):
+    for label, value, messages, notification, correct in cases(baseline, observe, round2):
         with TemporaryDirectory() as work:
             path, folder = Path(work) / "case.yaml", Path(work) / "run"
             put(path, value)
@@ -102,5 +113,6 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--baseline", action="store_true", help="Check the archived evaluator's expectations")
     mode.add_argument("--observe", action="store_true", help="Check the evaluator at 06923c157")
+    mode.add_argument("--round2", action="store_true", help="Check the evaluator at bc02b6d5a")
     args = parser.parse_args()
-    print(json.dumps(run(args.baseline, args.observe), indent=2))
+    print(json.dumps(run(args.baseline, args.observe, args.round2), indent=2))
