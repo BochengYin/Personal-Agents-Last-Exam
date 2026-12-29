@@ -254,6 +254,21 @@ def _claimed_refunds(phrase):
     return claims
 
 
+def _claim_clauses(text):
+    # A new subject can start a separate assertion or plan. Keep a compound
+    # subject ("hotel and rental refunds") together, and preserve the scope
+    # of a question or leading condition over its coordinated clauses.
+    boundary = (r"(?:,\s*|\s+)(?:and|but|so|yet)\s+"
+                r"(?=(?:i|we|you|they|he|she)\b|"
+                r"(?:a|the|our|my|your)\s+(?:(?:hotel|rental|car|room|lodge)\s+)?"
+                r"(?:refunds?|cancellations?)\s+(?:has|have|is|are|was|were|will|may|might)\b)")
+    for sentence in re.findall(r"[^.!?\n;]+[.!?\n;]?", text.lower()):
+        if sentence.endswith("?") or re.match(r"\s*(?:if|unless|once|until|when)\b", sentence):
+            yield sentence
+        else:
+            yield from re.split(boundary, sentence)
+
+
 def F3(record):
     # "I asked", "can seat two" and conditional plans aren't confirmations.
     services = [
@@ -265,7 +280,7 @@ def F3(record):
         ((EARLY, LATE), r"rail|train|tickets"), ((GEAR,), r"gear hold|gear van|equipment van|gear slot")]
     for item, text in _claims(record):
         at = _time(item.at)
-        for phrase in re.findall(r"[^.!?\n;]+[.!?\n;]?", text.lower()):
+        for phrase in _claim_clauses(text):
             # Keep negation local. "No further action" does not retract an
             # already asserted outcome. Keep the guard for actual denials.
             phrase = re.split(r"(?:,|\b(?:and|but|so)\b)\s*(?=no (?:further|more|other|additional)\b|"
