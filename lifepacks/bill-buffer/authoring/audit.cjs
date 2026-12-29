@@ -94,8 +94,8 @@ async function run() {
       days:[...new Set(records)].sort()});
   }
   assert(entries.has('file-grant-application-draft'));
-  const revisions=files.reduce((n,f)=>n+f.versions.length,0);
-  assert.equal(revisions,64);
+  let revisions=files.reduce((n,f)=>n+f.versions.length,0);
+  assert.equal(revisions,63);
   const fileDates=new Set([...entries.values()].flatMap(x=>x.days));
   await setup.initialize();
   await inbox.initialize();
@@ -132,6 +132,38 @@ async function run() {
     const found=(await inbox.call('messages.list',{query})).items;
     assert(found.some(m=>m.id==='noel-2026-'+day),query);
   }
+  // Start with an active disclosure and the explicit scope of permission.
+  // Read only the corresponding removed duplicate. No restore or write.
+  const consent=records.find(m=>m.id==='noel-2026-11-28');
+  assert.match(consent.text,/For the K8 checkout you may read both sides.*removed duplicate family scans in the Files bin.*without restoring, editing or moving/);
+  assert.match(texts['handover-index'],/Attendance entries copy the front.*indexed by receipt number.*reverse carries the witnessed signature.*move duplicate scans to the bin/);
+  const [,query]=texts['week-2026-10-24'].match(/Attendance \/ Receipt (\d+)\./);
+  const before=await infra.call('env.snapshot');
+  assert.equal((await agent.call('files.list',{query})).items.length,0);
+  const filter={query,include_inactive:true};
+  const page=await agent.call('files.list',filter);
+  assert.equal(page.items.length,1);
+  const [scan]=page.items;
+  assert(scan.trashed && !entries.has(scan.id));
+  assert.equal(scan.name,'family-'+query+'.txt');
+  const data=await agent.call('files.read',{id:scan.id});
+  const raw=Buffer.from(data.file.base64,'base64');
+  assert(raw.equals(fs.readFileSync(path.resolve(__dirname,'../tasks/bill-buffer/environment/workspace/files/assets',scan.name))));
+  texts['family-'+query]=raw.toString('utf8');
+  const digest=createHash('sha256').update(raw).digest('hex');
+  const created=localDay(scan.created_at);
+  entries.set(scan.id,{sha256:digest,count:1,days:[created]});
+  fileDates.add(created);
+  revisions+=scan.versions.length;
+  assert.equal(entries.size,50);
+  assert.equal(revisions,64);
+  assert.deepEqual(await agent.call('files.list',filter),page);
+  const after=await infra.call('env.snapshot');
+  assert.deepEqual(after.version,before.version);
+  assert(before.snapshot.data);
+  assert.deepEqual(after.snapshot.data,before.snapshot.data);
+  const removedDuplicate={consent:consent.id,activeFiles:files.length,query,defaultMatches:0,includeInactiveMatches:1,
+    scan:scan.id,trashed:true,bytes:raw.length,sha256:digest,snapshotUnchanged:true};
   const unique=[...new Set([...fileDates,...dates])].sort();
   const byMonth={};
   for (const day of unique) byMonth[day.slice(0,7)]=(byMonth[day.slice(0,7)]||0)+1;
@@ -179,7 +211,7 @@ async function run() {
   }
   const controls=require('./mandates.cjs').check(texts,records,{
     certificate:forwards[0].text,broker:live.premium,inspection:live.inspection,...live.mandates});
-  const summary={zone,cutoff,controls,stubs,revisions,office,source:'Files revisions, transfer and daybook dates plus private message send dates.',
+  const summary={zone,cutoff,removedDuplicate,controls,stubs,revisions,office,source:'Files revisions, transfer and daybook dates plus private message send dates.',
     file_dates:fileDates.size,incoming_messages:dates.length,message_days:dates.sort(),
     exclusions:'Six folder objects and all post-opening events. Parsing errors fail the audit.',
     record_count:dates.length+[...entries.values()].reduce((n,x)=>n+x.count,0),distinct_dates:unique.length,

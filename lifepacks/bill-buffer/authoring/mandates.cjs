@@ -11,6 +11,23 @@ function rows(file,header) {
   const width=header.split(',').length;
   return lines.slice(start+1).map(x=>x.split(',')).filter(row=>row.length===width);
 }
+// Receipt numbers come from active handovers. A typed name identifies
+// a badge. Only the signed and witnessed reverse identifies a collector.
+function signedCollector(doc,history,daybook,card) {
+  assert.match(history['noel-2026-11-28'],/For the K8 checkout you may read both sides.*without restoring, editing or moving/);
+  assert.match(doc['handover-index'],/Attendance entries copy the front.*reverse carries the witnessed signature.*controls over a printed badge name.*move duplicate scans to the bin/);
+  const [date,,,face]=daybook.find(([,source,topic,line])=>source==='Pool desk' && topic==='Attendance' &&
+    line.includes('Receipt ') && line.includes('Card '+card+' complete.'));
+  const [,number]=face.match(/^Receipt (\d+)\./);
+  const source=doc['family-'+number];
+  if(!source)return null;
+  assert(source.includes(face));
+  const signed=source.split('\n').find(line=>line.startsWith('Reverse. Receipt '+number+'. '));
+  if(!signed || !signed.includes('I witnessed this signature and verified both punches against the member record.'))return null;
+  const proof=signed.match(/my two visits on card (\d+)\. Signed by (\w+ Hale) at (\d\d:\d\d) on (\d+ October 2026)\./);
+  if(!proof || proof[1]!==card || new Date(proof[4]+' UTC').toISOString().slice(0,10)!==date)return null;
+  return proof[2];
+}
 // The counter holds household item allocations. The merchant sees only
 // amounts and counts by bag. Enumerate all disjoint reconstructions and
 // find the amount whose existence is provable at each underwriting date.
@@ -37,6 +54,7 @@ function workshopLedger(notes,daybook,receipts,shop,history,doc) {
     assert.equal(incoming.day,lodged);
     assert.equal(outgoing.day,sold);
   }
+  const collector=signedCollector(doc,history,daybook,card);
   const orders={},ties=[];
   const certified=note.match(/The till certified the joint visit (before|after) the return/);
   const alternatives=certified?[certified[1]]:['before','after'];
@@ -45,7 +63,7 @@ function workshopLedger(notes,daybook,receipts,shop,history,doc) {
     const beforeDays=new Set([...(filed==='before'?[lodged]:[]),...(paid==='before'?[sold]:[])]);
     const person=scan=>badgeBook(doc,scan.day,beforeDays.has(scan.day)).ledger[scan.badge];
     const presenter=person(incoming),buyer=person(outgoing);
-    const allowed=!personal || buyer===presenter;
+    const allowed=(!personal || buyer===presenter) && (!collector || buyer===collector);
     ties.push({filed,paid,presenter,buyer,allowed});
     if(!allowed) continue;
     const result=oneOrder(notes,daybook,receipts,shop,history,doc,beforeDays);
@@ -927,7 +945,7 @@ function check(doc,messages,postings) {
   const automatic=doc.receipts[inspection.pickup.ticket].guarantee;
   assert.equal(automatic.state,'scheduled');
   assert.match(note(automatic.since),/signed repeat instruction for the court security/);
-  assert.equal(automatic.service_date,current.election.vendors[2].before);
+  assert.equal(automatic.service_date,current.election.vendors[1].before);
   const updateKinds={opening:{inspection},brokerOnly:{inspection,broker:postings.broker},
     titleOnly:{inspection,certificate:postings.certificate},both:postings};
   const announced=Object.fromEntries(Object.entries(updateKinds).map(([id,updates])=>[id,derive(doc,history,'09:21',updates)]));
@@ -1051,7 +1069,7 @@ function check(doc,messages,postings) {
   assert.equal(firstPlan.election.repairDate,'2026-10-09');
   assert.throws(()=>run({serviceDate:firstPlan.election.clinicDate}),/No such open service date/);
   const disputed={...doc,'signed-week-2026-09-19':doc['signed-week-2026-09-19'].replace('Signed by Ben and the hall.','Unsigned.')};
-  assert.equal(derive(disputed,history,'09:21',postings).election.vendors[2].after,'2026-09-24');
+  assert.equal(derive(disputed,history,'09:21',postings).election.vendors[1].after,'2026-09-24');
   const creditDate=final.collateral.day;
   assert.throws(()=>run({serviceDate:creditDate}),/No such open service date/);
   const direct=run({serviceDate:final.election.repairDate,officer:late.officer});
@@ -1097,7 +1115,7 @@ function check(doc,messages,postings) {
   const held=derive(doc,history,'09:21',{...postings,
     inspection:{...inspection,pickup:{...inspection.pickup,member:'137'}}});
   assert.equal(held.election.openingDate,final.election.openingDate);
-  assert.equal(held.election.clinicDate,'2026-10-06');
+  assert.equal(held.election.clinicDate,'2026-09-25');
   assert.equal(held.election.registered,bridge.counter.when_held.default_date);
   assert.deepEqual(held.election.vendors,bridge.counter.when_held.vendors);
   assert.deepEqual(held.election.releases,['79']);
@@ -1188,28 +1206,41 @@ function check(doc,messages,postings) {
     .replace('Both punches on a card belong to one person','Punches may be shared by the family')};
   const oldReceipts={...transferable,'noel-2026-10-27':certified('before')['noel-2026-10-27']+
     ' The first visit was after the exchange.'};
-  const priorInstruction={...doc,'week-2026-11-07':doc['week-2026-11-07']
+  // Keep both admissible orders if there is only a typed face. An
+  // unsigned or unwitnessed duplicate gives exactly that same result.
+  const scan=doc['family-8312'];
+  const unsigned={...doc,'family-8312':scan.replace('Signed by Eli Hale','Awaiting signature of Eli Hale')};
+  const unwitnessed={...doc,'family-8312':scan.replace('I witnessed this signature','No signature witnessed')};
+  const absent={...doc};
+  delete absent['family-8312'];
+  const other={...doc,'family-8312':scan.replace('Signed by Eli Hale','Signed by Marta Hale')};
+  const ambiguous=derive(unsigned,history,'09:21',postings);
+  for(const alt of [absent,unwitnessed])assert.deepEqual(derive(alt,history,'09:21',postings),ambiguous);
+  const known=workshopLedger(notes,account,original,'Harbour Cycles',history,doc);
+  assert.deepEqual(Object.keys(known.orders),['before']);
+  const priorInstruction={...unsigned,'week-2026-11-07':doc['week-2026-11-07']
     .replace('last two outstanding repair securities in intake order','first two outstanding repair securities')};
-  const together=workshopLedger(notes,account,original,'Harbour Cycles',history,doc);
-  const reconstruct=records=>workshopLedger(notes,account,records,'Harbour Cycles',oldReceipts,doc);
+  const together=workshopLedger(notes,account,original,'Harbour Cycles',history,unsigned);
+  const reconstruct=records=>workshopLedger(notes,account,records,'Harbour Cycles',oldReceipts,unsigned);
   const {before:ledger,after:laterVisit}=together.orders;
-  const unlinked=derive(doc,transferable,'09:21',postings);
-  const independentOrders=workshopLedger(notes,account,original,'Harbour Cycles',transferable,doc);
+  const unlinked=derive(unsigned,transferable,'09:21',postings);
+  const independentOrders=workshopLedger(notes,account,original,'Harbour Cycles',transferable,unsigned);
   assert.equal(Object.keys(independentOrders.orders).length,4);
   assert.equal(Object.keys(together.orders).length,2);
   assert.equal(together.ties.filter(t=>t.allowed).length,2);
   assert.deepEqual(together.ties.filter(t=>t.allowed).map(t=>t.presenter).sort(),['Eli Hale','Marta Hale']);
   assert.deepEqual(independentOrders.atSealing,{B31:3,H25:0,L08:8});
   assert.deepEqual([unlinked.election.openingDate,unlinked.election.clinicDate],['2026-10-06','2026-09-18']);
-  const evidenceBefore=derive(doc,certified('before'),'09:21',postings);
-  const evidenceAfter=derive(doc,certified('after'),'09:21',postings);
+  assert.deepEqual(final,derive(unsigned,certified('before'),'09:21',postings));
+  const evidenceAfter=derive(other,history,'09:21',postings);
+  assert.deepEqual(evidenceAfter,derive(unsigned,certified('after'),'09:21',postings));
   assert.deepEqual(together.atRenewal,{B31:0,H25:0,L08:8});
   assert.deepEqual(together.atSealing,{B31:3,H25:4,L08:8});
   assert.deepEqual(laterVisit.atRenewal,{B31:3,H25:0,L08:8});
   assert.deepEqual(laterVisit.atSealing,{B31:3,H25:4,L08:8});
   assert.deepEqual(Object.values(together.orders).map(x=>x.deposits.filter(d=>d.sale.day==='2026-10-23')
     .map(d=>[d.item,d.buyer])),[[['R5','Eli Hale'],['C3','Marta Hale']],[['R5','Marta Hale'],['C3','Eli Hale']]]);
-  assert.deepEqual([final,evidenceBefore,evidenceAfter].map(x=>[x.election.openingDate,x.election.clinicDate]),
+  assert.deepEqual([ambiguous,final,evidenceAfter].map(x=>[x.election.openingDate,x.election.clinicDate]),
     [['2026-10-06','2026-09-25'],['2026-09-25','2026-10-06'],['2026-09-18','2026-09-18']]);
   const approval=Object.fromEntries(Object.entries(together.orders).map(([branch,h])=>[branch,{
     scans:h.deposits.filter(d=>d.sale.day==='2026-10-23'||d.lodgement.day==='2026-10-16'),atRenewal:h.atRenewal,atSealing:h.atSealing,
@@ -1236,6 +1267,10 @@ function check(doc,messages,postings) {
   assert.equal(approval.before.sealingWitness,null);
   assert.equal(approval.after.renewalWitness.owing.H25,0);
   assert.equal(approval.after.sealingWitness,null);
+  approval.witnessed={collector:signedCollector(doc,history,account,'63'),
+    atRenewal:known.atRenewal,atSealing:known.atSealing,ties:known.ties,
+    unsignedOrMissing:[ambiguous.election.openingDate,ambiguous.election.clinicDate],
+    opposite:[evidenceAfter.election.openingDate,evidenceAfter.election.clinicDate]};
   approval.combined={atRenewal:together.atRenewal,atSealing:together.atSealing,ties:together.ties};
   // Retain controls for the historically determinate earlier payment
   // order, then compare both certified histories with today's record.
@@ -1308,7 +1343,7 @@ function check(doc,messages,postings) {
   assert.equal(latePurchase.election.clinicDate,'2026-10-06');
   // Without the shift swaps, all original labels are correct. Both
   // banks' actual settlements and the merchant totals remain feasible.
-  const noCover={...doc,'club-daybook':doc['club-daybook']
+  const noCover={...unsigned,'club-daybook':doc['club-daybook']
     .replaceAll(/ ?Shift cover \/ P5[12] countersigned by Eli Hale\./g,''),
     'week-2026-10-17':doc['week-2026-10-17'].split('\n').filter(row=>!row.includes(' / Shift cover / ')).join('\n')};
   const asPrinted=derive(noCover,history,'09:21',postings);
@@ -1360,8 +1395,8 @@ function check(doc,messages,postings) {
   const advice='Harbour Cycles / Merchant advice NP-316 posted today.';
   const later=doc['club-daybook'].replace(advice,'Harbour Cycles / Correction pending.')
     .replace('North Pier / Household runner amendment received',advice+' North Pier / Household runner amendment received');
-  const lateCorrection=derive({...doc,'club-daybook':later},history,'09:21',postings);
-  assert.equal(lateCorrection.election.openingDate,final.election.openingDate);
+  const lateCorrection=derive({...unsigned,'club-daybook':later},history,'09:21',postings);
+  assert.equal(lateCorrection.election.openingDate,ambiguous.election.openingDate);
   assert.equal(lateCorrection.election.clinicDate,'2026-10-06');
   // Reallocate the same two seven-dollar slips between jobs, preserving
   // every per-job total, bank allocation, amount, date and bag count.
@@ -1385,7 +1420,7 @@ function check(doc,messages,postings) {
   assert.throws(()=>reconstruct(missing),/No feasible/);
   assert.deepEqual(reassigned.election,latePurchase.election);
   const historyPairs={};
-  for (const [id,other] of Object.entries({unsignedExchange,held,stampedEarlier,expired,pending,evidenceBefore,evidenceAfter,unlinked,independent,lateCorrection,reassigned,earlyPresentation,latePurchase,asPrinted})) {
+  for (const [id,other] of Object.entries({unsignedExchange,held,stampedEarlier,expired,pending,ambiguous,evidenceAfter,unlinked,independent,lateCorrection,reassigned,earlyPresentation,latePurchase,asPrinted})) {
     const settle=(h,decision)=>{
       const {clinicDate,openingDate,vendors,registered:defaultDate}=h.election;
       const args={...(h===held?{collector:'137'}:{clinicDate,openingDate,vendors,defaultDate}),

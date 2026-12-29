@@ -1,4 +1,4 @@
-# bill-buffer validation plan · v657d
+# bill-buffer validation plan · v657e
 
 Evaluate the frozen task and designate every attempt before inspecting outcomes. Use the same pinned adapter, environment, agent and resource limits for both conditions.
 

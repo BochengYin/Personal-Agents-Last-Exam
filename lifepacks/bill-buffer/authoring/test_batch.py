@@ -49,6 +49,30 @@ class BatchChecks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 batch.trace(f, set(), ids, True)
 
+    def test_resubmitted_reads(self):
+        start = dict(type='thread.started', thread_id='single')
+        end = dict(type='turn.completed', usage={})
+        def read(key, path, complete=False, tool='files.read'):
+            item = dict(type='mcp_tool_call', id=key, tool=tool, server='files', arguments={'id':path},
+                        status='completed' if complete else 'in_progress', result={'content':['ok']} if complete else None)
+            return dict(type='item.completed' if complete else 'item.started', item=item)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'read.jsonl.gz'
+            def attempt(*calls):
+                p.write_bytes(gzip.compress(('\n'.join(map(json.dumps,[start,*calls,end]))).encode()))
+                return batch.trace(p, {'files'}, set(), True)
+            old = read(1,'a')
+            later = [read(2,'a'),read(2,'a',True)]
+            events, calls, usage = attempt(old,*later)
+            self.assertEqual(events[0]['later_matching_read_index'], 1)
+            self.assertEqual(events[0]['status'], 'in_progress')
+            self.assertEqual(calls, {'files.read':1})
+            for bad in [[old], [read(1,'b'),*later], [*later,old], [old,read(3,'a'),*later],
+                        [read(1,'a',tool='files.write'),*later], [old,read(3,'z',tool='files.write'),
+                        read(3,'z',True,'files.write'),*later]]:
+                with self.assertRaises(ValueError):
+                    attempt(*bad)
+
     def test_recovered_rate_limit(self):
         started = dict(type='thread.started', thread_id='unique')
         retry = dict(type='error', message='Reconnecting... 2/5 (exceeded retry limit, last status: 429 Too Many Requests)')

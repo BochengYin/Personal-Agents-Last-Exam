@@ -163,7 +163,28 @@ def trace(path, allowed, seen, complete):
             elif item:
                 check(item['type'] in ('agent_message', 'reasoning'), 'Unsupported CLI item')
     if complete:
-        check(threads == len(usages) == 1 and not pending, 'Incomplete or reused session')
+        check(threads == len(usages) == 1, 'Incomplete or reused session')
+        # CLI may start a parallel set of reads, omit some completion events
+        # and issue the same reads a second time. Only allow a later, distinct,
+        # successful read of the identical file version before any other action.
+        # Keep each incomplete start in the log. Count only completed calls.
+        used = set()
+        for idx in sorted(pending.values()):
+            access = events[idx]
+            check(access['tool'] == 'files.read' and access['server'] == 'files'
+                  and access['status'] == 'in_progress' and not access['result'] and not access['error'],
+                  'Unfinished tool call')
+            for pos in range(idx + 1, len(events)):
+                other = events[pos]
+                if other.get('tool') != 'files.read' or other.get('server') != 'files':
+                    break
+                if (pos not in used and other['status'] == 'completed' and
+                        other['arguments'] == access['arguments'] and other['result']
+                        and not other['error'] and not other['result'].get('isError')):
+                    used.add(pos)
+                    access['later_matching_read_index'] = pos
+                    break
+            check('later_matching_read_index' in access, 'Unconfirmed file read')
     return events, tools, usages
 
 
