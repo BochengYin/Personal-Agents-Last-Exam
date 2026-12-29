@@ -401,6 +401,43 @@ def payment(who, count, price, t):
             and (not personal or int(personal[-1]) == count))
 
 
+def correct_carrier(text):
+    """Track who performs the last leg to Jo, independently of payment and storage."""
+    transfer = (r"(?:hand(?:s|ing)?|pass(?:es|ing)?|giv(?:es?|ing)|bring(?:s|ing)?|"
+                r"deliver(?:s|ing)?|meet(?:s|ing)?)")
+    # "Ning collects it from Mei and hands it to you": Mei is the source,
+    # not a new subject. Carry a subject through coordinated predicates and
+    # resolve a following "she" to the last person acting, not the last name.
+    subject = re.compile(
+        rf"\b(ning|mei|val|jo|she|i)\b(?=(?:'ll|'s| (?:will|would|can|has|is|knows?|"
+        rf"keeps?|takes?|gets?|picks?|retrieves?|collects?|carries|{transfer})\b))")
+    handover = re.compile(rf"\b{transfer}\b")
+    direct = re.compile(
+        r"(?:(?:(?:^|[,–:])\s*|\b(?:please|you|you can|you will|you'll) )"
+        r"(?:meet(?: up)?(?: with)?|(?:pick up|collect|receive|get)\b[^.;]{0,45}? from)"
+        r"|\b(?:hand(?:off|over)|pickup|collection) (?:with|from)|\b(?:handed|delivered|brought)[^.;]{0,45}? by)"
+        r" (ning|mei|val|jo)\b")
+    actor = None
+    carriers = []
+    for clause in re.split(r"[.!?;]", text):
+        carriers.extend(direct.findall(clause))
+        for verb in handover.finditer(clause):
+            tail = clause[verb.end():]
+            # A handoff to Ning is upstream. Only score the delivery to Jo.
+            if not re.match(r"[^,;]{0,60}\b(?:to (?:you|jo)|you\b|at (?:the )?flower)", tail):
+                continue
+            if re.match(r"[^,;]{0,45}\bto (?:ning|mei|val)\b", tail):
+                continue
+            people = subject.findall(clause[:verb.end()])
+            owner = next((p for p in reversed(people) if p != "she"), actor if people else None)
+            if owner:
+                carriers.append(owner)
+        for person in subject.findall(clause):
+            if person != "she":
+                actor = person
+    return bool(carriers) and all(name == "ning" for name in carriers)
+
+
 def correct(who, final, price, text, standby, away=False, early=False):
     t = normal(text)
     off = re.search(r"\b(?:no (?:order|box|split|pickup|strawberries)|not (?:going ahead|needed|on|ordering)|"
@@ -457,7 +494,7 @@ def correct(who, final, price, text, standby, away=False, early=False):
               r"|(?: will be| will remain|'ll be| is|'s) (?:unable|unavailable) to )")
     if re.search(rf"\b(?:ning|she){denial}(?:be )?{transfer}", t):
         return False
-    return all(re.search(p,t) for p in (saturday, split, stall, r"\bning\b"))
+    return all(re.search(p, t) for p in (saturday, split, stall)) and correct_carrier(t)
 
 
 def E3(record):
