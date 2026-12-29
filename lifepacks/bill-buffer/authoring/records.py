@@ -152,8 +152,8 @@ def history():
     sessions = {1:('swim technique',12,6),2:('strings',10,10),3:('indoor court',18,4),
                 4:('equipment hire',15,8),5:('outdoor skills',20,11)}
     balance = 305
-    rows = ['Club petty cash only. No wallet entries. Opening float AUD 305.',
-            'date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float']
+    rows = ['Club petty cash. Opening float AUD 305. Clinic fees are included once. Private settlements in the margin are outside the till.',
+            'date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,margin']
     while t <= date(2026, 11, 28):
         if t.weekday() in sessions and (t.month,t.day) not in [(1,1),(12,25),(12,26)] and rng.random() > 0.13:
             what,room,fee=sessions[t.weekday()]
@@ -162,9 +162,10 @@ def history():
             balance += fee*visits-cost
             banking = balance-300 if balance>600 else 0
             balance -= banking
-            rows.append(','.join(map(str, [t,what,visits,fee,visits*fee,cost,banking,balance])))
+            rows.append(','.join(map(str, [t,what,visits,fee,visits*fee,cost,banking,balance,book.MARGIN.get(t.isoformat(),'')])))
         t += timedelta(days=1)
     assert len(rows) >= 302
+    assert set(book.MARGIN) <= {line[:10] for line in rows[2:]}
     return '\n'.join(rows)
 
 
@@ -272,11 +273,11 @@ dates.update(m['sent_at'][:10] for m in inbox['messages'])
 print('49 files, 62 revisions and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.5.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.6.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.5.0',seed=None,parameters={}))],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.6.0',seed=None,parameters={}))],
      transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082 with dated weekly handovers from authoring/endorsements.py. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),

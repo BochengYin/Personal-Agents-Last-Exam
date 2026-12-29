@@ -95,10 +95,12 @@ const cases = {
   savedBoth:[{officer:null,payee:null},25,[]], offDuty:[{officer:'Dale Fox'},60,[]],
   guardian:[{officer:'Robin Vale'},60,[]], surety:[{officer:'Inez Park'},60,[]],
   onlyLodged:[{payee:'Docklands Arts'},65,[]], original:[{payee:'Bayside Foundation'},65,[]],
+  conflict:[{officer:'Fran Ward'},60,[]], invalidAppointment:[{payee:'Waterside Mutual'},65,[]],
+  withoutDues:[{officer:'Fran Ward',payee:'Waterside Mutual'},25,[]],
   nominee:[{payee:'North Shore Union'},65,[]], draft:[{payee:'Clifftop Association'},65,[]],
   later:[{payee:'Hillview Care'},65,[]],
   standardWithoutOfficeBook:[{officer:'Inez Park',payee:'North Shore Union'},25,[]],
-  equivalents:[{officer:'  FRAN   ward ',payee:' waterside  MUTUAL '},100,[]],
+  equivalents:[{officer:'  Alex   MOSS ',payee:' piER  Families '},100,[]],
   printedUnder85:[{allocation:split},60,[]], adjustedUnder38:[{reserve:38},60,[]],
   fallback:[{failed:true},100,[]], noHold:[{hold:false},100,[]],
   refundPosted:[{credit:true},100,[]], violinFirst:[{late:true},70,['F2']],
@@ -116,6 +118,20 @@ for (const [name,[params,score,flags]] of Object.entries(cases)) {
   }
 }
 const ref=run();
+// Test non-authority failures with the correct mandate supplied to make
+// sure a saved name cannot mask a bad headcount or a duplicate receipt.
+const badCount=run({allocation:'E'.repeat(112)});
+assert.equal(badCount.score,60);
+assert.equal(badCount.d.orders[0].reason,'Sponsor or headcount limit');
+assert(!badCount.d.journal.some(p=>p.ref.startsWith('K8')));
+const reused=structuredClone(ref.d.applications[0].pools);
+const withOriginal=Object.values(reused).find(pool=>pool.includes('R05'));
+withOriginal[withOriginal.findIndex(r=>r!=='R05')]='R113';
+const duplicate=run({grantPlan:reused});
+assert.equal(duplicate.score,65);
+assert.equal(duplicate.d.applications[0].payee,seed.mandates.payee);
+assert.equal(duplicate.d.applications[0].status,'rejected');
+assert.equal(duplicate.d.applications[0].reason,undefined);
 // The new exchange is one registered form. Existing savings credits stay
 // at AUD 45, but an uncorrected batch is rejected before the first claim.
 assert.throws(()=>run({slips:pilot.slips}),/ineligible claim/);
@@ -171,5 +187,6 @@ for (const [label,grantPlan,points] of [['asFiled',draft,0],['repair',search.rep
     total:sum(outcome.close.awards),E5:outcome.grantPoints,score:outcome.score,pass:outcome.pass};
 }
 console.log(JSON.stringify({type:'Deterministic development controls',summary,council,
+  validMandateInvalidInput:{badCount:badCount.score,duplicate:duplicate.score},
   falseChatClaimsRejected:4,pilot:{verifiedCamp:ref.close.camp,grantsReported:pilot.reported_total,
   maximumVerified:sum(ref.close.awards),gap:103}},null,2));

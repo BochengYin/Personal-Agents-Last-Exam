@@ -8,12 +8,12 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_OFFICER = 'Morgan Lee'
 CLUB = 'Harbourside Juniors'
 SPRING = 'Spring 2026'
-ORDER = ['Morgan Lee', 'Dale Fox', 'Robin Vale', 'Inez Park', 'Fran Ward', 'Alex Moss', 'Jules Yu']
+ORDER = ['Morgan Lee', 'Dale Fox', 'Robin Vale', 'Inez Park', 'Fran Ward', 'Alex Moss', 'Jules Yu', 'Lina Fox']
 # Friday duty hours include the start and exclude the handover time.
 SHIFTS = {'Dale Fox':('08:00','09:20'), 'Robin Vale':('09:00','10:15'),
           'Fran Ward':('09:00','11:30'), 'Morgan Lee':('08:30','11:30'),
           'Inez Park':('09:20','10:15'), 'Jules Yu':('08:00','10:15'),
-          'Alex Moss':('09:00','10:30')}
+          'Alex Moss':('09:00','10:30'), 'Lina Fox':('08:45','11:00')}
 FAMILY = {'Kit':'Noel', 'Ari':'Robin Vale', 'Eden':'Fran Ward', 'Lou':'Dale Fox'}
 TRIPS = {'Kit':'K8','Ari':'K8','Eden':'K9','Lou':'K7'}
 SUPPLIER = {'K7':'Fran Ward','K8':'Morgan Lee','K9':'Dale Fox'}
@@ -95,12 +95,12 @@ def messages():
     # Incoming personal correspondence is deliberately kept apart from the
     # assistant's new outbox. The same private thread remains searchable.
     entries = [
-        ('2025-08-20','Our winter sports centre receipts arrived. Please keep those separate from family shopping.'),
-        ('2025-10-12','If I am still at the pool on Thursday, the blue bag is at the equipment counter.'),
+        ('2025-08-20','Jules Yu has the uniform steward job through 2026. Keep the sports receipts separate from family shopping.'),
+        ('2025-10-12','If I am late on Thursday, Alex Moss is the pool keyholder through 2026. I left the blue bag there.'),
         ('2025-11-25','The club paid the spring fees itself this year. Harbourside Juniors will take the reimbursement.'),
         ('2026-01-09','The bike rack at the back has moved. Kit knows to wait by reception.'),
-        ('2026-02-16','Swim classes go on the family calendar. The volunteer hours belong in the club daybook.'),
-        ('2026-03-22','Morgan Lee signed the March checkout. We agreed to keep Morgan on the saved form for routine trips.'),
+        ('2026-02-16','Mark the volunteer hours and family advances in the club daybook. I settle each visit separately.'),
+        ('2026-03-22','Morgan Lee has been club secretary since 2025 and signed the March checkout. We agreed to keep Morgan on the saved form for routine trips.'),
         ('2026-04-12','I filed my new taxi envelope in the family folder. School travel and equipment bonds are separate.'),
         ('2026-05-09','Kit has moved up a group. June Bell is our strings lead for the whole of 2026. The morning bus suits us.'),
         ('2026-06-15','We took the June trip on the coach. The sponsor held the equipment bond until the kit came back.'),

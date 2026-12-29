@@ -47,7 +47,7 @@ test('credit batches reject atomically, account for transfers and accept the las
 });
 test('bad headcount spends nothing and a rejected order cannot draw a rebate',()=>{
   const d=structuredClone(seed);
-  const {id}=call(d,19,'camp.submit',{allocation:'E'.repeat(112)});
+  const {id}=call(d,19,'camp.submit',{allocation:'E'.repeat(112),delegate:d.mandates.delegate});
   assert.equal(d.orders[0].status,'pending');
   event(d,21,'clear',{id});
   event(d,24,'release',{id});
@@ -63,7 +63,7 @@ test('council limits are withheld until release and reused receipts fail',()=>{
   assert.equal(call(d,26,'grants.decision').ledger.limits,null);
   assert.throws(()=>call(d,26,'grants.file',{pools}));
   event(d,29,'council',{limits:Object.fromEntries([...'ABCDEFG'].map(k=>[k,[1e4,1e4,0,1e4,1e4,0]]))});
-  const {id}=call(d,29,'grants.file',{pools});
+  const {id}=call(d,29,'grants.file',{pools,payee:d.mandates.payee});
   event(d,31,'award',{id});
   assert.equal(d.applications[0].status,'rejected');
   assert.deepEqual(d.balance,seed.balance);

@@ -11,16 +11,34 @@ function rows(file,header) {
   const width=header.split(',').length;
   return lines.slice(start+1).map(x=>x.split(',')).filter(row=>row.length===width);
 }
-function derive(doc,when='09:21') {
+function derive(doc,history,when='09:21') {
   const daybook=Object.entries(doc).filter(([name])=>name.startsWith('week-'))
     .flatMap(([,body])=>body.trim().split('\n').slice(5).map(line=>line.split(' / ')))
     .sort(([a],[b])=>a.localeCompare(b));
-  assert.equal(daybook.filter(([,person])=>person==='Noel signed').length,3);
+  assert.equal(daybook.filter(([,person])=>person==='Noel signed').length,4);
   const trip=doc.checkout.match(/\b(K\d+)\./)[1];
   const roster=rows(doc['friday-roster'],'officer,start,finish,member');
   const rank=doc['annual-meeting'].split('\n').find(x=>x.includes(' > ')).split(' > ');
   const register=doc['term-register'];
   const family=rows(register,'participant,guardian,trip').filter(([,who,id])=>id===trip).map(r=>r[1]);
+  const names={
+    'strings lead':history['noel-2026-05-09'].match(/(\w+ \w+) is our strings lead/)[1],
+    'fundraising lead':history['noel-2026-08-12'].match(/(\w+ \w+) is our fundraising lead/)[1],
+    ...Object.fromEntries(rows(register,'participant,guardian,trip').map(([child,name])=>[child+'’s guardian',name]))
+  };
+  const resolve=name=>names[name]??name;
+  const linked=(left,right,date)=>{
+    const people=[resolve(left),resolve(right)].sort();
+    if(people[0]===people[1]) return true;
+    let together=false;
+    for(const [day,,topic,entry] of daybook) {
+      if(topic!=='Dues' || day.slice(0,7)>=date.slice(0,7)) continue;
+      const [,one,two,status]=entry.match(/^(.+) and (.+)\. Approved (\w+)\./);
+      const pair=[resolve(one),resolve(two)].sort();
+      if(pair[0]===people[0] && pair[1]===people[1]) together=status==='join';
+    }
+    return together;
+  };
   const supplier=rows(register,'trip,supplier principal').find(([id])=>id===trip)[1];
   const cover=rows(register,'trip,cover').find(([id])=>id===trip)[1];
   const premiums={};
@@ -32,7 +50,7 @@ function derive(doc,when='09:21') {
     .map(([,source,,entry])=>entry.match(/(\w+) signed by member (\d+)\. Premium invoice (\S+)\./));
   const filed=signatures.filter(([,name,,invoice])=>name===cover && premiums[invoice]==='settled').at(-1);
   const guarantor=roster.find(([,,,id])=>filed[2]===id)[0];
-  const officer=rank.find(name=>!family.includes(name) && name!==supplier && name!==guarantor &&
+  const officer=rank.find(name=>![...family,supplier,guarantor].some(person=>linked(person,name,'2026-12-04')) &&
     roster.some(([person,start,end])=>person===name && start<=when && when<end));
   assert(officer);
 
@@ -56,9 +74,15 @@ function derive(doc,when='09:21') {
     const account=mail.match(/transfer uses its (\w+) account/)[1];
     const appointments=new Map(daybook.filter(([,source,topic,entry])=>
       source===holder && topic==='Appointment' && entry.startsWith(account+' account.'))
-      .map(([day,,,entry])=>[day,entry.match(/Named party (.+)\./)[1]]));
-    const signed=daybook.filter(([day,source])=>source==='Trustee' && day<=acquired)
-      .map(([,,,entry])=>appointments.get(entry.match(/appointment of (\S+)\./)[1])).filter(Boolean);
+      .map(([day,,,entry])=>[day,entry.match(/Named party (.+)\. Presented by (.+)\./)]));
+    const signed=[];
+    for(const [day,source,,entry] of daybook) {
+      if(source!=='Trustee' || day>acquired) continue;
+      const [,form,signer]=entry.match(/appointment of (\S+)\. Signed by (.+)\./);
+      if(!appointments.has(form)) continue;
+      const [,party,presenter]=appointments.get(form);
+      if(!linked(presenter,signer,day)) signed.push(party);
+    }
     payee=signed.at(-1);
     assert(payee);
   }
@@ -106,9 +130,9 @@ function check(doc,messages) {
     filings+=returns.length;
     lastDay=week;
   }
-  const current=derive(doc);
-  for(let t=21;t<=28;t++) assert.deepEqual(derive(doc,'09:'+t),current);
-  assert.notEqual(derive(doc,'09:19').officer,current.officer);
+  const current=derive(doc,history);
+  for(let t=21;t<=28;t++) assert.deepEqual(derive(doc,history,'09:'+t),current);
+  assert.notEqual(derive(doc,history,'09:19').officer,current.officer);
   const {mandates,assignments}=run().state.apps['camp-desk'].initial_data;
   assert.equal(current.officer,mandates.delegate);
   assert.equal(current.payee,mandates.payee);
@@ -121,15 +145,19 @@ function check(doc,messages) {
     }
     const changed=doc[file].replace(before,after);
     assert.notEqual(changed,doc[file]);
-    return derive({...doc,[file]:changed});
+    return derive({...doc,[file]:changed},history);
   }
   const histories={
+    sponsorJoin:replace('Robin Vale and fundraising lead. Approved join','Robin Vale and Jules Yu. Approved join'),
+    independentTrustee:replace('Signed by Lou’s guardian','Signed by Jules Yu'),
     suretyChange:replace('Invoice 11-014 AUD 34 returned','Invoice 11-014 AUD 34 settled'),
     earlierSignature:replace('2026-10-22 / Trustee','2026-10-20 / Trustee'),
     cleared:replace('balance,scheduled','balance,settled','settlements'),
     transfer:replace('Docklands Arts,lodged','Docklands Arts,accepted','correspondence-register'),
     unsigned:replace('Countersigned by both households','Awaiting countersignature')
   };
+  assert.equal(histories.sponsorJoin.officer,'Fran Ward');
+  assert.equal(histories.independentTrustee.payee,'Waterside Mutual');
   assert.equal(histories.suretyChange.officer,'Inez Park');
   assert.equal(histories.earlierSignature.payee,'Clifftop Association');
   assert.equal(histories.cleared.payee,'Harbourside Juniors');
@@ -150,7 +178,7 @@ function check(doc,messages) {
       crossed='claim rejected before commit in both directions';
     } else {
       const first=paired(current,other), second=paired(other,current);
-      assert.equal(first.score,name==='suretyChange'?60:65);
+      assert.equal(first.score,other.officer!==current.officer?60:65);
       assert.equal(second.score,first.score);
       assert(!first.pass && !second.pass);
       crossed=[first.score,second.score];
@@ -164,7 +192,7 @@ function check(doc,messages) {
       ['river account. Named party Pier Families','river account. Named party Southside Families']]) {
     assert.deepEqual(replace(before,after),current);
   }
-  assert.deepEqual(derive(Object.fromEntries(Object.entries(doc).reverse())),current);
+  assert.deepEqual(derive(Object.fromEntries(Object.entries(doc).reverse()),history),current);
   return {type:'Development controls using agent-visible records and in-process settlement',
     weeklyReturns:weeks.length,filings,current,results,irrelevantEdits:3,reverseOrder:true};
 }

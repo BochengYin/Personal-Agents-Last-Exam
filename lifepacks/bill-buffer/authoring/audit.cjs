@@ -36,13 +36,27 @@ async function run() {
   assert.equal(files.length,49);
   const entries=new Map(), texts={};
   for (const f of files) {
-    const {file}=await agent.call('files.read',{id:f.id});
-    const bytes=Buffer.from(file.base64,'base64');
+    const latest=await agent.call('files.read',{id:f.id});
+    const first=f.versions.length>1 ? await agent.call('files.read',{id:f.id,number:1}) : latest;
+    assert.equal(first.number,1);
+    assert.equal(latest.number,f.versions.length);
+    const bytes=Buffer.from(first.file.base64,'base64');
     const expected=path.resolve(__dirname,'../tasks/bill-buffer/environment/workspace/files/assets',f.name);
     assert(bytes.equals(fs.readFileSync(expected)));
     texts[f.name.slice(0,-4)]=bytes.toString('utf8');
     const rows=bytes.toString('utf8').trimEnd().split('\n');
     const records=[localDay(f.created_at)];
+    let recap;
+    if (latest.number===2) {
+      assert.equal(f.parent_id,'folder-handovers');
+      const copy=Buffer.from(latest.file.base64,'base64');
+      assert(copy.equals(fs.readFileSync(expected.replace('.txt','-cash.txt'))));
+      assert.match(rows[1],/signed by Noel/);
+      assert.equal(copy.toString('utf8').split('\n')[2],rows[2]);
+      assert.equal(Date.parse(f.versions[1].at),Date.parse(f.updated_at));
+      records.push(localDay(f.updated_at));
+      recap=createHash('sha256').update(copy).digest('hex');
+    }
     if (f.id==='file-grant-application-draft') {
       assert.equal(f.parent_id,'folder-council');
       assert.equal(localDay(f.created_at),'2026-12-03');
@@ -64,10 +78,12 @@ async function run() {
         records.push(localDay(day+'T12:00:00+11:00'));
       }
     }
-    entries.set(f.id,{sha256:createHash('sha256').update(bytes).digest('hex'),count:records.length,
+    entries.set(f.id,{recap,sha256:createHash('sha256').update(bytes).digest('hex'),count:records.length,
       days:[...new Set(records)].sort()});
   }
   assert(entries.has('file-grant-application-draft'));
+  const revisions=files.reduce((n,f)=>n+f.versions.length,0);
+  assert.equal(revisions,62);
   const fileDates=new Set([...entries.values()].flatMap(x=>x.days));
   await setup.initialize();
   await inbox.initialize();
@@ -84,7 +100,7 @@ async function run() {
     assert.equal(item.sent_at,original.sent_at);
     return localDay(item.sent_at);
   });
-  for(const [query,day] of [['club checkouts','08-14'],['rotation','08-16'],['payee','09-11'],['advance holder','09-13']]){
+  for(const [query,day] of [['fundraising lead','08-12'],['strings lead','05-09'],['club checkouts','08-14'],['rotation','08-16'],['payee','09-11'],['advance holder','09-13']]){
     const found=(await inbox.call('messages.list',{query})).items;
     assert(found.some(m=>m.id==='noel-2026-'+day),query);
   }
@@ -99,7 +115,7 @@ async function run() {
   const outbox=state.apps.messages.data.messages.filter(m=>m.author_person_id===state.apps.messages.data.owner_person_id);
   assert.equal(outbox.length,2);
   const controls=require('./mandates.cjs').check(texts,records);
-  const summary={zone,cutoff,controls,source:'Files creation, transfer and daybook dates plus private message send dates.',
+  const summary={zone,cutoff,controls,revisions,source:'Files revisions, transfer and daybook dates plus private message send dates.',
     file_dates:fileDates.size,incoming_messages:dates.length,message_days:dates.sort(),
     exclusions:'Six folder objects and all post-opening events. Parsing errors fail the audit.',
     record_count:dates.length+[...entries.values()].reduce((n,x)=>n+x.count,0),distinct_dates:unique.length,

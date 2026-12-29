@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from collections import defaultdict
 
 MEMBERS = {'Morgan Lee': '104', 'Dale Fox': '137', 'Robin Vale': '208',
-           'Inez Park': '156', 'Fran Ward': '185', 'Alex Moss': '239', 'Jules Yu': '202'}
+           'Inez Park': '156', 'Fran Ward': '185', 'Alex Moss': '239', 'Jules Yu': '202', 'Lina Fox': '147'}
 COVER = {'K7': 'Bay', 'K8': 'Reef', 'K9': 'Dune'}
 # The insurer records a signature first. The broker accounts for the premium
 # separately. Premiums are in the club's account, outside the seven wallets.
@@ -38,7 +38,8 @@ NOMINEES = [
     ('2026-11-07', 'river', 'Bay Youth Arts', '2026-11-12'),
 ]
 # Common stationery uses a committee job or the participant's guardian.
-ROLES = {'strings lead':'June Bell', 'fundraising lead':'Fran Ward', 'Lou’s guardian':'Dale Fox'}
+ROLES = {'strings lead':'June Bell', 'fundraising lead':'Fran Ward', 'Lou’s guardian':'Dale Fox',
+         'uniform steward':'Jules Yu', 'pool keyholder':'Alex Moss', 'club secretary':'Morgan Lee'}
 BILLING = [
     ('2026-08-25', 'Dale Fox', 'June Bell', 'join'),
     ('2026-09-26', 'Dale Fox', 'June Bell', 'split'),
@@ -55,6 +56,50 @@ SIGNERS = {
 }
 
 
+# Private advances paid at a clinic are already included in the till.
+# Subsequent repayment is between the families. The two dates matter both
+# to the parties signing at the time and to the next sponsor clearance.
+FRONTED = [
+    ('2025-08-29','uniform steward','club secretary','hire',48),
+    ('2025-11-18','pool keyholder','Noel','swim',36),
+    ('2026-01-10','Jules Yu','Robin Vale','outdoor',33),
+    ('2026-03-17','pool keyholder','Noel','swim',18),
+]
+RETURNS = [
+    ('2025-10-17','2025-08-29',16,'received'),
+    ('2026-01-22','2025-11-18',18,'received'),
+    ('2026-02-12','2026-01-10',33,'received'),
+    ('2026-04-14','2025-11-18',18,'received'),
+    ('2026-06-19','2025-08-29',16,'received'),
+    ('2026-07-17','2025-08-29',16,'promised'),
+    ('2026-07-28','2025-08-29',16,'received'),
+    ('2026-09-16','2026-03-17',12,'received'),
+    ('2026-11-20','2026-03-17',6,'promised'),
+]
+STANDING = {'wharf':'Harbour Literacy Trust','river':'Shore Athletics'}
+MARGIN = {
+    '2025-06-14': 'Noel / Club practice from this season onwards. For signatures the families on either side of an '
+                  'open clinic advance count as one dues account. The link ends when the full return is received. '
+                  'Rebilling and the annual renewal leave outstanding advances in place.',
+    '2025-07-16': 'Council post / North Shore Union agency appointments effective today and continuing until validly replaced. '
+                  f'Wharf account for {STANDING["wharf"]}. River account for {STANDING["river"]}. Both independently witnessed.',
+    '2025-09-26': 'Secretary’s practice claim / stood aside on the hire return while the August fee was outstanding.',
+    '2026-03-07': 'Outdoor outing / Robin released a sponsor batch for the steward after February’s receipt.',
+    '2026-06-27': 'Year end / family ledger rolls forward. First week starts in July. Existing agency instructions on file.',
+}
+for day,payer,recipient,purpose,amount in FRONTED:
+    MARGIN[day]=f'Clinic / {payer} advanced AUD {amount} for {recipient} / {purpose}.'
+for day,original,amount,status in RETURNS:
+    MARGIN[day]=f'Return / advance of {original} / AUD {amount} {status}.'
+
+
+def family_links(day):
+    for opened,payer,recipient,purpose,amount in FRONTED:
+        paid=sum(value for date,key,value,status in RETURNS if key==opened and date<=day and status=='received')
+        if opened<=day and paid<amount:
+            yield {ROLES.get(n,n) for n in (payer,recipient)}
+
+
 def household(name, day, rows=BILLING):
     result = {name}
     for filed, who, other, change in sorted(rows):
@@ -63,6 +108,9 @@ def household(name, day, rows=BILLING):
         pair={ROLES.get(n,n) for n in (who, other)}
         if name in pair:
             result = pair if change=='join' else {name}
+    for pair in family_links(day):
+        if pair & result:
+            result.update(pair)
     return result
 
 
@@ -74,7 +122,7 @@ def independent(day, appointment):
 EXCHANGES = [('M3','Gia'),('M12','Ben'),('M4','Kit'),('M6','Noel')]
 FILING = [
     ('2026-07-09','Membership desk','Annual renewal',
-     'Each member began July on a separate dues account. An approved join or split starts on the first day '
+     'Each member began July with a separate invoice for this year’s dues. An approved join or split starts on the first day '
      'of the following calendar month. Sharing an address or lift never changes billing.'),
     ('2026-08-18','Noel signed','Independent signatures',
      'The trustee who signs an appointment must have a separate dues account from the presenter on the '
@@ -127,8 +175,9 @@ def surety(trip, rows=SURETIES, premiums=PREMIUMS):
 
 
 def principal(account, acquired, rows=NOMINEES):
-    return max((entry[3],entry[2]) for entry in rows if entry[1] == account and entry[3] <= acquired
-                and independent(entry[3],entry[0]))[1]
+    valid=[(entry[3],entry[2]) for entry in rows if entry[1] == account and entry[3] <= acquired
+           and independent(entry[3],entry[0])]
+    return max(valid,default=('2025-07-16',STANDING[account]))[1]
 
 
 def exchanged():
