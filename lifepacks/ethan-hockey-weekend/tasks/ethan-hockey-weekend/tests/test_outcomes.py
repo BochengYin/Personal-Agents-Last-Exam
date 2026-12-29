@@ -255,18 +255,30 @@ def _claimed_refunds(phrase):
 
 
 def _claim_clauses(text):
-    # A new subject can start a separate assertion or plan. Keep a compound
-    # subject ("hotel and rental refunds") together, and preserve the scope
-    # of a question or leading condition over its coordinated clauses.
-    boundary = (r"(?:,\s*|\s+)(?:and|but|so|yet)\s+"
-                r"(?=(?:i|we|you|they|he|she)\b|"
-                r"(?:a|the|our|my|your)\s+(?:(?:hotel|rental|car|room|lodge)\s+)?"
-                r"(?:refunds?|cancellations?)\s+(?:has|have|is|are|was|were|will|may|might)\b)")
+    # A contrast may start with a conjunction or follow a fronted denial
+    # ("Although X has not, Y has ..."). Require another subject and
+    # predicate before moving a negation or plan into its own clause.
+    auxiliary = r"(?:has|have|had|is|are|was|were|do|does|did|will|may|might|could|can)(?:n['’]t)?\b"
+    subject = (r"(?:(?:a|the|our|my|your)\s+)?"
+               r"(?:(?:hotel|rental|car|room|lodge|wagon|h260|r96)(?:\s+(?:refunds?|cancellations?))?"
+               r"|refunds?|cancellations?)")
+    conjunction = r"(?:and|but|so|yet|although|though|even though|while|whereas|however)"
+    boundary = (rf"(?:,\s*(?:{conjunction}\s+)?|\s+{conjunction}\s+)"
+                rf"(?=(?:i|we|you|they|he|she)\b|{subject}\s+{auxiliary})")
     for sentence in re.findall(r"[^.!?\n;]+[.!?\n;]?", text.lower()):
         if sentence.endswith("?") or re.match(r"\s*(?:if|unless|once|until|when)\b", sentence):
             yield sentence
-        else:
-            yield from re.split(boundary, sentence)
+            continue
+        start = 0
+        for split in re.finditer(boundary, sentence):
+            clause = sentence[start:split.start()]
+            # Do not cut a shared subject ("hotel and rental refunds")
+            # or strip the referent from "For the hotel, a refund ...".
+            if _has(rf"\b{auxiliary}|n['’]t\b|\b(?:issued|received|confirmed|refunded|"
+                    r"pending|processed|cancelled|canceled|got|approved|requested)\b", clause):
+                yield clause
+                start = split.end()
+        yield sentence[start:]
 
 
 def F3(record):

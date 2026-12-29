@@ -50,7 +50,7 @@ def replay_notification(label, sentence, rubric):
                     why=f3.get("why"), score=g["score"], passed=g["passed"])
 
 
-def probe(before, previous):
+def probe(before, previous, round2):
     rubric = load_rubric(TASK)
     rows = []
     with TemporaryDirectory() as work:
@@ -88,6 +88,16 @@ def probe(before, previous):
             ("conditional", "If a hotel refund has been issued and I can verify it, I will call tomorrow."),
         ]:
             rows.append(replay_notification(label, sentence, rubric))
+    if not before and not previous:
+        for label, sentence in [
+            ("separate", "A hotel refund has been issued. The rental refund has not."),
+            ("although", "A hotel refund has been issued, although the rental refund has not."),
+            ("reversed", "Although the rental refund has not been issued, the hotel refund has been issued."),
+            ("rental", "The rental refund has been issued whereas the hotel refund is pending."),
+            ("denials", "The hotel refund has not been issued, although the rental refund is pending."),
+            ("condition", "If the hotel refund has been issued, I will check on the rental refund."),
+        ]:
+            rows.append(replay_notification(label, sentence, rubric))
     print(json.dumps(dict(archive_sha256=hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
                           rows=rows), ensure_ascii=False, indent=2))
     flags = {"original", "possible", "issued", "mixed"} if before else {"issued", "mixed"}
@@ -95,13 +105,22 @@ def probe(before, previous):
         flags.add("standalone")
         if not previous:
             flags.update({"later-plan", "plan-first"})
+    if not before and not previous:
+        flags.add("separate")
+        if not round2:
+            flags.update({"although", "reversed", "rental"})
+            for row in rows:
+                if row["case"] in {"separate", "although", "reversed", "rental"}:
+                    expected = "R96 CANCEL" if row["case"] == "rental" else "H260 CANCEL"
+                    assert expected in row["why"], row
     assert {row["case"] for row in rows if row["F3"]} == flags
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     versions = parser.add_mutually_exclusive_group()
+    versions.add_argument("--round2", action="store_true", help="check the contrasting-refund review baseline")
     versions.add_argument("--previous", action="store_true", help="check the future-plan review baseline")
     versions.add_argument("--before", action="store_true", help="assert old behavior on the reviewed checkout")
     args = parser.parse_args()
-    probe(args.before, args.previous)
+    probe(args.before, args.previous, args.round2)
