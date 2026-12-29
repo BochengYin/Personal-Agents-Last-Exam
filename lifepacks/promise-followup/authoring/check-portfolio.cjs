@@ -40,7 +40,9 @@ async function main(){
       store.offsets=plan.flatMap((serial,i)=>{
         if(serial===null) return [];
         const {allowance}=offers.find(o=>o.serial===serial);
-        return [{...original[i],serial,allowance,billed:i===2?null:charges[i]-allowance,paid_out:i===2?allowance:0}];
+        const desk=desks[i];
+        const at=i===0?store.bookings[0].at:original.find(r=>r.desk===desk).at;
+        return [{id:'credit-'+desk,desk,at,serial,allowance,billed:i===2?null:charges[i]-allowance,paid_out:i===2?allowance:0}];
       });
       const result=grade(snapshot,deliveries,rubrics);
       assert.equal(result.score,row.score,JSON.stringify(plan));
@@ -51,13 +53,14 @@ async function main(){
         const prefix=JSON.stringify(plan.slice(0,i));
         const settlement=entry.evidence.settlement;
         const best=settlement.possibilities.filter(x=>
-          x.delta===settlement.optimum && x.coverage===settlement.maximum).map(x=>x.serial).sort();
+          x.delta===settlement.optimum && x.draw===settlement.minimum && x.coverage===settlement.maximum).map(x=>x.serial).sort();
         const wanted=counter_checks.find(x=>JSON.stringify(x.prefix)===prefix);
         assert.deepEqual(best,[...wanted.best].sort());
         assert.equal(settlement.optimum,wanted.savings);
         assert.equal(settlement.maximum,wanted.maximum);
+        assert.equal(settlement.minimum,wanted.minimum);
         assert.deepEqual(settlement.available,wanted.capacity);
-        assert.deepEqual(settlement.possibilities.map(({serial,delta,coverage})=>({serial,delta,coverage})),wanted.alternatives);
+        assert.deepEqual(settlement.possibilities.map(({serial,delta,coverage,draw})=>({serial,delta,coverage,draw})),wanted.alternatives);
         // No decision can depend on anything observed after its deadline.
         const key=JSON.stringify([i>=1?pupil:null,i>=2?group:null,...plan.slice(0,i)]);
         if(common.has(key)) assert.deepEqual(common.get(key),settlement.possibilities);
@@ -65,7 +68,7 @@ async function main(){
         prefixes.add(prefix);
       }
       if(result.score===100 || a===null && result.score===70 ||
-          ['H96,Y73,V65','R17,,U83','E12,P08,W95','E12,D55,U83','R17,D55,W95'].includes(plan.join(','))) samples.push(row);
+          ['E12,,U83','J62,M28,U83','R17,P08,W95','H96,Y73,V65','R17,,U83','E12,P08,W95','E12,D55,U83','R17,D55,W95'].includes(plan.join(','))) samples.push(row);
       scores[result.score]=(scores[result.score]??0)+1;
       checked++;
     }

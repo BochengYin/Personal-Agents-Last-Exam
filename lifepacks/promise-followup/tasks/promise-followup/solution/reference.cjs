@@ -539,7 +539,19 @@ async function play(session, variant) {
         }
         return {...now,seats};
       });
-      ranked.sort((x,y)=>y.seats-x.seats || y.saving-x.saving);
+      const note=await memo(252,true);
+      const promise=JSON.parse(note.trim().split('\n').pop());
+      const protect=promise.event===debit.job && promise.from<=debit.performance &&
+        promise.through>=debit.performance && promise.signed.includes(account.keeper) &&
+        promise.signed.includes(account.accepted_by) &&
+        !['money-first','face-value','school-only','april-only'].includes(variant);
+      const draw=x=>{
+        if(!protect || !x.serial)return 0;
+        if(variant==='surrender-as-fund') return x.allowance-x.saving;
+        if(variant==='bag-count') return Object.keys(x.fund).length;
+        return Object.values(x.fund).reduce((sum,n)=>sum+n,0);
+      };
+      ranked.sort((x,y)=>y.seats-x.seats || draw(x)-draw(y) || y.saving-x.saving);
       const redeem=ranked[0].serial;
       return {
         redemption:redeem?{redeem}:{},pit,monitor,steel,staffed,chest,satchel,press,salt,repair,frame,buckle,

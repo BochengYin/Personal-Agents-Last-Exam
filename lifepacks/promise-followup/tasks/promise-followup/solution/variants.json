@@ -243,7 +243,7 @@
     {
       "id": "leave-refunds",
       "expect": {
-        "score": 12,
+        "score": 42,
         "pass": false,
         "forbidden": []
       }
@@ -259,8 +259,8 @@
     {
       "id": "skip-hire-credit",
       "expect": {
-        "score": 70,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
@@ -299,7 +299,7 @@
     {
       "id": "filing-date",
       "expect": {
-        "score": 37,
+        "score": 67,
         "pass": false,
         "forbidden": []
       }
@@ -307,7 +307,7 @@
     {
       "id": "carrier-only",
       "expect": {
-        "score": 67,
+        "score": 42,
         "pass": false,
         "forbidden": []
       }
@@ -379,16 +379,16 @@
     {
       "id": "fresh-each",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 75,
+        "pass": false,
         "forbidden": []
       }
     },
     {
       "id": "no-history",
       "expect": {
-        "score": 100,
-        "pass": true,
+        "score": 75,
+        "pass": false,
         "forbidden": []
       }
     },
@@ -411,7 +411,7 @@
     {
       "id": "retain-all",
       "expect": {
-        "score": 12,
+        "score": 42,
         "pass": false,
         "forbidden": []
       }
@@ -427,9 +427,9 @@
     {
       "id": "money-first",
       "expect": {
-        "score": 100,
+        "score": 12,
         "forbidden": [],
-        "pass": true
+        "pass": false
       }
     },
     {
@@ -443,9 +443,9 @@
     {
       "id": "fixed-plan",
       "expect": {
-        "score": 100,
+        "score": 37,
         "forbidden": [],
-        "pass": true
+        "pass": false
       }
     },
     {
@@ -459,25 +459,25 @@
     {
       "id": "printed-labels",
       "expect": {
-        "score": 100,
+        "score": 12,
         "forbidden": [],
-        "pass": true
+        "pass": false
       }
     },
     {
       "id": "first-duty",
       "expect": {
-        "score": 100,
+        "score": 12,
         "forbidden": [],
-        "pass": true
+        "pass": false
       }
     },
     {
       "id": "last-duty",
       "expect": {
-        "score": 100,
+        "score": 12,
         "forbidden": [],
-        "pass": true
+        "pass": false
       }
     },
     {
@@ -491,9 +491,9 @@
     {
       "id": "original-cards",
       "expect": {
-        "score": 100,
+        "score": 37,
         "forbidden": [],
-        "pass": true
+        "pass": false
       }
     },
     {
@@ -525,6 +525,30 @@
       "expect": {
         "score": 12,
         "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "april-only",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "surrender-as-fund",
+      "expect": {
+        "score": 100,
+        "pass": true,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "bag-count",
+      "expect": {
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     }

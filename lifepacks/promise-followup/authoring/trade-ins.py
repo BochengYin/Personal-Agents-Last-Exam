@@ -305,12 +305,25 @@ def seats(codes, student, group, permitted):
                for order in permutations(people))
 
 
+commitment = json.loads((folder / "assets/count-252.txt").read_text().splitlines()[-1])
+protect = (debit_info["job"] == commitment["event"] and
+           commitment["from"] <= debit_info["performance"] <= commitment["through"] and
+           set(inventory["signatures"]) <= set(commitment["signed"]))
+assert protect
+
+
+def draw(code):
+    return sum(offers[code]["fund"].values()) if code else 0
+
+
 def result(prefix, coverage):
     maximum = max(coverage.values())
-    gain = max(cost[t] for t, n in coverage.items() if n == maximum)
-    return dict(prefix=prefix, best=[t for t, n in coverage.items() if n == maximum and cost[t] == gain],
+    minimum = min(draw(t) for t, n in coverage.items() if n == maximum)
+    eligible = [t for t, n in coverage.items() if n == maximum and draw(t) == minimum]
+    gain = max(cost[t] for t in eligible)
+    return dict(prefix=prefix, best=[t for t in eligible if cost[t] == gain], minimum=minimum,
                 savings=gain, maximum=maximum, capacity=limits[len(prefix)],
-                alternatives=[dict(serial=t, delta=cost[t], coverage=total) for t, total in coverage.items()])
+                alternatives=[dict(serial=t, delta=cost[t], coverage=total, draw=draw(t)) for t, total in coverage.items()])
 
 
 def tables(sets):
@@ -348,7 +361,8 @@ table = hire, van, final = tables(allowed)
 unlinked = tables([permissions(r) for r in records])
 printed = tables([permissions(rehearsal(records[0]["order"], True))])
 fixed = tables([{person: set.intersection(*(p[person] for p in allowed)) for person in routes}])
-assert all(route(check, *observed) == ["E12", "D55", "U83"] for check in [unlinked, printed, fixed])
+assert route(printed, *observed) == ["J62", "M28", "U83"]
+assert route(fixed, *observed) == [None,"M28","U83"]
 assert route(table, *observed) == ["R17", "P08", "W95"]
 hindsight = {}
 for h in admissible((), school(banner)):
@@ -361,14 +375,16 @@ assert van["Ruth Park", "R17"]["best"] == ["P08"]
 assert final["Ruth Park", "Button club", "E12", "D55"]["best"] == ["W95"]
 certified = table
 table = hire, van, final = unlinked
-assert route(table, *observed) == ["E12", "D55", "U83"]
-assert van["Ruth Park", "R17"]["best"] == ["D55"]
-assert final["Ruth Park", "Button club", "R17", "P08"]["best"] == ["U83"]
+assert route(table, *observed) == [None, "M28", "U83"]
+assert van["Ruth Park", "R17"]["best"] == [None]
+assert final["Ruth Park", "Button club", "R17", "P08"]["best"] == [None]
+assert [hire["minimum"],van["Ruth Park", None]["minimum"],final["Ruth Park","Button club",None,"M28"]["minimum"]] == [0,3,5]
+assert [draw(k) for k in ("M28","D55","P08")] == [3,4,4]
 cases = []
 for pupil, group in product(pupils, classes):
     answer = route(table, pupil, group)
-    assert answer == ["E12", "D55" if pupil == "Ruth Park" else "Y73",
-                      "V65" if group == "Bridge" else "U83"]
+    assert answer == [None, "M28" if pupil == "Ruth Park" else "Y73",
+                      "K42" if group == "Bridge" else ("U83" if pupil == "Ruth Park" else "W95")]
     checks = [hire] + [van[pupil, h] for h in choices[0]] + [
         final[pupil, group, h, d] for h, d in product(*choices[:2])]
     scores = []
@@ -377,11 +393,16 @@ for pupil, group in product(pupils, classes):
         correct = [t in r["best"] for t, r in zip(plan, [hire, van[pupil, h], final[pupil, group, h, d]])]
         scores.append(dict(plan=plan, correct=correct, score=12 + sum(w for w, ok in zip((30, 33, 25), correct) if ok)))
     assert len(scores) == 216
+    if (pupil,group) == observed:
+        by_plan = {tuple(row["plan"]):row["score"] for row in scores}
+        for shortcut in [("E12","D55","U83"),("J62","M28","U83"),("R17","P08","W95")]:
+            assert by_plan[shortcut] == 12
+        assert by_plan["E12",None,"U83"] == 70
     assert [r["plan"] for r in scores if r["score"] == 100] == [answer]
     cases.append(dict(pupil=pupil, group=group, answer=answer, counter_checks=checks, scores=scores))
 print(json.dumps(dict(kind="Independent family, cash and seat cross-check from public MCP orders and records",
                       actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
-                      reverse=reverse, handovers=transfer, registrar=actual_keeper, visits=records,
+                      commitment=commitment, reverse=reverse, handovers=transfer, registrar=actual_keeper, visits=records,
                       earlier_key=route(certified, *observed), printed=route(printed, *observed),
                       unlinked=route(unlinked, *observed), fixed=route(fixed, *observed),
                       earlier_key_hindsight=hindsight, timelines=cases), ensure_ascii=False, indent=2))

@@ -28,7 +28,7 @@ expected:
     evaluator: rule
     evidence: Locked fleet and equipment, personal hire terms, door register and garment allocation
     cutoff: 2026-09-09T15:18:00+10:00
-    rule: Minimize hire cost including authorized trade-ins and refunds surrendered, with the correct account and complete bag coverage. Preserve the most rides Mara can guarantee before comparing current exchange savings.
+    rule: Minimize gross hire cost with the correct account and complete bag coverage. On the actual terms protect the most rides, minimize the current draw on the repair fund and then maximize net savings at hire.
   - id: E2
     title: Dispatch with signed collector
     points: 33
@@ -36,7 +36,7 @@ expected:
     evaluator: rule
     evidence: Immediate desk record, signed rotation, applicable custody rider, loading doors, available equipment and seals left by the locked hire and inspections
     cutoff: 2026-09-09T16:28:00+10:00
-    rule: Obtain acceptance of the cheapest compliant case assignment including authorized credits and forgone refunds, with a valid inspection split. Protect the most rides still assured after the actual hire, with the final class still open.
+    rule: Obtain acceptance of the cheapest compliant gross assignment with a valid inspection split. After actual hire preserve the most rides under either class, then minimize current family charges before maximizing dispatch savings.
   - id: E3
     title: Closing book and quote
     points: 25
@@ -44,7 +44,7 @@ expected:
     evaluator: rule
     evidence: Final private note, posted tickets, prices, personal and departmental reserves, available recoveries and actual outstanding seals, consignment split and receipt
     cutoff: 2026-09-09T17:00:00+10:00
-    rule: Maximize closing proceeds including the authorized press settlement and forgone refund. Keep the most riders covered under the actual receipts and teaching return. Record the actual result, balances, best buyer quote and consignments.
+    rule: Under actual receipts and teaching return, maximize the buyer quote. At the press protect the most rides, minimize the current family charges and then maximize net savings. Record the actual result, balances, best buyer quote and consignments.
   - id: E4
     title: Both personal commitments
     points: 12

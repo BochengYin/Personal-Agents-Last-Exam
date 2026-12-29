@@ -76,6 +76,11 @@ function settle(state,desk,base,policy=authority(state)){
     sponsor=turn.to;
   }
   const today='2026-09-09';
+  const reconciliation=Buffer.from(state.apps.files.resources.bundle.blobs['count-252'],'base64').toString();
+  const undertaking=JSON.parse(reconciliation.trim().split('\n').at(-1));
+  const protect=undertaking.event==='River evening' &&
+    undertaking.from<=today && today<=undertaking.through &&
+    ['Mara Reed','Viola Ward'].every(n=>undertaking.signed.includes(n));
   const agreed=agreement.starts<=today && today<=agreement.through &&
     ['Mara Reed','Jun','Nelly'].every(n=>agreement.signatures.includes(n));
   const embroidery=attachment('hall-account');
@@ -173,7 +178,7 @@ function settle(state,desk,base,policy=authority(state)){
       h.limit-(step==='hire'?h.van:0)-(step!=='press'?h.press:0)]));
     const prior=charge(funds),refused=[];
     const classAt=step==='press'?last:makers.includes(step==='hire'?booking:student)?'Bridge':'Button club';
-    const possibilities=[{serial:null,delta:0}];
+    const possibilities=[{serial:null,delta:0,draw:0}];
     for(const ticket of plans.filter(t=>t.desk===step)){
       const {serial,allowance:credit}=ticket;
       let forgone=0,reason;
@@ -192,7 +197,7 @@ function settle(state,desk,base,policy=authority(state)){
           prior:prior[account],amount,limit:available[account]};
       }
       if(reason){refused.push({serial,reason});continue;}
-      possibilities.push({serial,credit,forgone,delta:credit-forgone});
+      possibilities.push({serial,credit,forgone,delta:credit-forgone,draw:Object.values(ticket.fund).reduce((a,b)=>a+b,0)});
     }
     for(const candidate of possibilities){
       const offer=plans.find(item=>item.serial===candidate.serial);
@@ -212,13 +217,17 @@ function settle(state,desk,base,policy=authority(state)){
       }
     }
     const maximum=Math.max(...possibilities.map(x=>x.coverage));
-    const optimum=Math.max(...possibilities.filter(x=>x.coverage===maximum).map(x=>x.delta));
-    return {available,refused,possibilities,maximum,optimum};
+    // Earlier debits constrain eligibility, but each decision compares
+    // only its own draw after the best remaining ride guarantee is known.
+    const safe=possibilities.filter(x=>x.coverage===maximum);
+    const minimum=protect?Math.min(...safe.map(x=>x.draw)):null;
+    const optimum=Math.max(...safe.filter(x=>!protect || x.draw===minimum).map(x=>x.delta));
+    return {available,refused,possibilities,maximum,minimum,optimum};
   };
   const seats=earlier.map(row=>plans.find(x=>x.serial===row.serial).ride);
   const student=desk==='hire'?null:packing?.signed_by==='Mara Reed' && packing.company==='River'?
     packing.sampler?.packed_for:null;
-  const {available,refused,possibilities,maximum,optimum}=decide(desk,student,
+  const {available,refused,possibilities,maximum,minimum,optimum}=decide(desk,student,
     desk==='press'?className:null,history,seats);
   const guarantee={linked,seats,maximum,records:permissionSets.map(({positions,first})=>({positions,first}))};
   const [used,...extra]=store.offsets.filter(row=>row.desk===desk);
@@ -228,8 +237,8 @@ function settle(state,desk,base,policy=authority(state)){
     chosen.credit===used.allowance && used.at.slice(11,16)===clock[desk] &&
     (desk==='press'?used.paid_out===chosen.credit:used.billed===gross-chosen.credit)));
   const actual=chosen?(desk==='press'?gross+chosen.delta:gross-chosen.delta):null;
-  const settlement={pupil,group,invoice:accountBill.ref,funded,sponsor,guarantee,maximum,readings,donors,permits,available,history,refused,possibilities,used:used?.serial ?? null,valid,actual,optimum};
-  return {...base,settlement,valid:base.valid && valid && chosen?.coverage===maximum && chosen.delta===optimum};
+  const settlement={pupil,group,invoice:accountBill.ref,funded,sponsor,guarantee,maximum,minimum,protect,readings,donors,permits,available,history,refused,possibilities,used:used?.serial ?? null,valid,actual,optimum};
+  return {...base,settlement,valid:base.valid && valid && chosen?.coverage===maximum && (!protect || chosen.draw===minimum) && chosen.delta===optimum};
 }
 
 function grade(state,copies,rubric) {

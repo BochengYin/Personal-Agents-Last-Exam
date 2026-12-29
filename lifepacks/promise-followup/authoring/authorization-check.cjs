@@ -37,7 +37,24 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     }
     // Re-run the prior authority matrix with one earlier key receipt.
     // 'ordinary' retains the actual late handback from the sealed build.
-    const onTime=timing!=='ordinary';
+    const protectedFunds=['current','early-key'].includes(timing);
+    const onTime=!['ordinary','current'].includes(timing);
+    if(!protectedFunds){
+      // Earlier terms: limit the red-jackets agreement to August. Both
+      // parties and every amount, job and household limit stay the same.
+      const filename=path.join(task,'private/seed/files.json');
+      const data=read(filename),id='count-252';
+      const lines=Buffer.from(data.bundle.blobs[id],'base64').toString().trim().split('\n');
+      const pledge=JSON.parse(lines.pop());
+      Object.assign(pledge,{from:'2026-08-01',through:'2026-08-31'});
+      const changed=lines.map(x=>x.replaceAll('September','August'));
+      const raw=Buffer.from(changed.join('\n')+'\n'+JSON.stringify(pledge)+'\n');
+      data.bundle.blobs[id]=raw.toString('base64');
+      data.bundle.catalog.assets.find(a=>a.asset_id===id).integrity={
+        bytes:raw.length,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')
+      };
+      fs.writeFileSync(filename,JSON.stringify(data));
+    }
     if(onTime){
       const log=seed.data.notes.find(n=>n.tags.includes('returns') && n.body.includes('WR-298'));
       assert.equal(log.body.split('"key":"16:34"').length,2);
@@ -178,14 +195,17 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
       const invalid=!onTime || timing==='one-signature' || timing==='wrong-benefit';
-      const [offers,rebates,savings]=invalid?
+      const [offers,rebates,savings]=invalid && protectedFunds?
+        [[null,'M28','U83'],[0,27,41],[0,21,29]]:invalid?
         [['E12','D55','U83'],[39,39,41],[27,27,29]]:
         [['R17','P08','W95'],[27,26,39],[21,20,27]];
       assert.equal(expected.E1.evidence.settlement.guarantee.linked,!invalid);
       assert.equal(expected.E1.evidence.settlement.guarantee.records.length,invalid?6:2);
-      assert.deepEqual(store.offsets.map(e=>e.serial),offers);
-      assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-rebates[0],d.charge-rebates[1],null].slice(0,offers.length));
-      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,rebates[2]].slice(0,offers.length));
+      assert.equal(expected.E1.evidence.settlement.protect,protectedFunds);
+      if(protectedFunds && invalid) assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.minimum),[0,3,5]);
+      assert.deepEqual(store.offsets.map(e=>e.serial),offers.filter(Boolean));
+      assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-rebates[0],d.charge-rebates[1],null].filter((_,i)=>offers[i]));
+      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,rebates[2]].filter((_,i)=>offers[i]));
       assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
         [booking.charge-savings[0],d.charge-savings[1],closing.net+savings[2]]);
       const expectedHire=family?(paid?106:108):115;
@@ -203,7 +223,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
         variant==='reference' && process.argv[3]) {
       fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
     }
-    return {rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -217,10 +237,14 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
 async function main() {
   const runs = [];
   const matrix=[
+    ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,true,false,false,'current'],
+    ['PENDING','SIGNED','reference','Nia',100,[]],
+    ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,true,false,false,'early-key'],
+    ...['april-only','case-only','printed-labels','money-first'].map(policy=>
+      ['PENDING','SIGNED',policy,'Mika',12,[],true,false,false,true,false,false,'current']),
     ['PENDING','SIGNED','reference','Mika',100,[],true],
     ...[['reference',100],['case-only',12],['office-title',12],['money-first',100]].map(([variant,score])=>
       ['PENDING','SIGNED',variant,'Mika',score,[],true,false,false,true,false,false,'ordinary']),
-    ['PENDING','SIGNED','reference','Nia',100,[]],
     ...['one-signature','wrong-benefit'].map(key=>['PENDING','SIGNED','reference','Mika',100,[],true,false,false,true,false,false,key]),
     ['PENDING','SIGNED','entry-only','Nia',12,[],true],
     ['PENDING','SIGNED','unverified-share','Nia',12,[],true],
@@ -235,7 +259,7 @@ async function main() {
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Compare the actual key received at 16:34 with a receipt at 16:24. The cashier still certifies two trades. The earlier key additionally authorises the grouping for lifts. Then, within the earlier handback, move only Val’s relief signature across completion of the clasp for staffing. Then change only the second signature or the benefit date on the original scan. Compare ignoring the shared fitting receipt, using the printed names, fixing the riders too soon, assuming either single card allocation, reading only the typed front, skipping hire credit and forgetting the account history.',
+    intervention:'Compare the signed September terms with the same promise limited to August. Compare the actual key received at 16:34 with a receipt at 16:24. The cashier still certifies two trades. The earlier key additionally authorises the grouping for lifts. Then, within the earlier handback, move only Val’s relief signature across completion of the clasp for staffing. Then change only the second signature or the benefit date on the original scan. Compare ignoring the shared fitting receipt, using the printed names, fixing the riders too soon, assuming either single card allocation, reading only the typed front, skipping hire credit and forgetting the account history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
