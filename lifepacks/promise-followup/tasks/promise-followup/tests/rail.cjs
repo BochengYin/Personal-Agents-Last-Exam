@@ -86,6 +86,26 @@ function cleared(origin,counter,changed,time) {
   }
   return false;
 }
+// A receipt settles only the items signed back against that specific
+// issue. Ownership, the date of receipt and the posting date are separate.
+function cupboard(notes,owner,revised=true) {
+  const issues=new Map(),returned=[];
+  for(const day of notes.filter(n=>n.tags.includes('returns'))){
+    for(const line of day.body.split('\n').slice(1)){
+      const row=JSON.parse(line),m=row.cupboard;
+      if (!m) continue;
+      if (m.lent_by===owner) issues.set(row.ticket,new Set(m.pieces));
+      if (m.against) returned.push(m);
+    }
+  }
+  for(const r of returned){
+    const debt=issues.get(r.against);
+    if (!debt || !['Vi','Nelly'].includes(r.signed) || r.received>'2026-09-09') continue;
+    if (revised && r.received>='2026-08-01' && r.signed!==owner) continue;
+    for(const item of r.pieces) debt.delete(item);
+  }
+  return new Set([...issues.values()].flatMap(items=>[...items]));
+}
 function authority(state) {
   const notes = state.apps.notes.initial_data.notes;
   const entries = state.apps.messages.initial_data.messages.filter(m=>
@@ -175,13 +195,18 @@ function authority(state) {
   const loan=letter('2026-04');
   const chest=family && loan.includes('chest stays with your family guarantee') &&
     memo(24,true).includes('oilskin chest passed') && memo(252).includes('exception to my October promise');
-  const satchel=witnessed && loan.includes('independent witness signs in') && memo(60).includes('twin satchel holds');
+  const school=memo(216).includes('Sign back the actual pieces') && memo(252,true).includes('Cupboard card');
+  const out=school?cupboard(notes,family?'Vi':'Nelly',memo(258).includes('lender herself signs')):new Set();
+  const berth=out.has('red bow key')?1:0;
+  const monitor=out.has('divided bag');
+  const satchel=!monitor && witnessed && loan.includes('independent witness signs in') && memo(60).includes('twin satchel holds');
   const press=letter('2025-12').includes('choose one recovery pass') && memo(108,true).includes('steel spindle releases');
   const staffed=released && letter('2026-05').includes('send attendants for the April loans');
   const bins=!staffed && memo(30).includes('House load in each plan') && memo(30,true).includes('single fitted cradle')?2:0;
-  const crewCost=!staffed && memo(60,true).includes('full kilo') && memo(60,true).includes('one extra minute');
+  const crewCost=!monitor && !staffed && memo(60,true).includes('full kilo') && memo(60,true).includes('one extra minute');
   const heads=!staffed && memo(108).includes('steel head needs three snaps and two hooks');
-  return {staffed,bins,crewCost,heads,chest,satchel,press,account:family ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer, sashCase, buckleRepairer, extra,
+  const steel=[heads && out.has('stud strip')?3:0,heads && out.has('curved catches')?2:0];
+  return {berth,monitor,steel,staffed,bins,crewCost,heads,chest,satchel,press,account:family ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer, sashCase, buckleRepairer, extra,
     liaison:witnessed ? witness : 'Arun', pack:frame ? 'timber' : bridge ? 'bridge' : classHeld ? 'basic' : 'none'};
 }
 
@@ -199,7 +224,7 @@ function hire(store,policy) {
       const rows = [...plan.slice(venue*4,venue*4+4)].map(id=>carts[id]);
       if (show==='chorus' && venue===1 && rows.some(row=>row[0]==='West')) return {valid:false};
       const sums = [1,2,3].map(j=>total(rows.map(row=>row[j])));
-      const occupied=equipment && venue===0?policy.bins:0;
+      const occupied=equipment && venue===policy.berth?policy.bins:0;
       if (!sums.every((v,j)=>v>=needs[show][venue][j]+(j===1?occupied:0))) return {valid:false};
       groups.push({show,venue,sums,east:rows.some(row=>row[0]==='East'),pier:rows.filter(row=>row[0]==='Pier').length});
     }
@@ -249,7 +274,7 @@ function recovery(store,policy) {
   const {office,doors,outstanding}=sealBook(store);
   const options={'none':[outstanding,0,0]};
   if(policy.press){
-    options['steel spindle']=[office,policy.heads?3:0,policy.heads?2:0];
+    options['steel spindle']=[office,...(policy.steel ?? [0,0])];
     options['brass spindle']=[doors,policy.heads?1:0,policy.heads?1:0];
   }
   const r=store.recovery;
@@ -391,4 +416,4 @@ function closing(store,last,policy) {
   return {valid:net===maximum && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
     net,demand,held,usable,maximum,receipt,seals:sealBook(store),split};
 }
-module.exports={recovery,sealBook,dispatchMinimum,recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};
+module.exports={cupboard,recovery,sealBook,dispatchMinimum,recover,guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};

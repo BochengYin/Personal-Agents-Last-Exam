@@ -67,7 +67,23 @@ async function main() {
   // values here are counted by hand from the amended order and team.
   function issued(s,office,doors,spindle='steel spindle') {
     const count=spindle==='steel spindle'?doors:office;
-    Object.assign(s.apps.wardrobe.data.recovery,{tool:spindle,recovered:count,remaining:office+doors-count});
+    s.apps.wardrobe.data.recovery={id:'return-1',at:time('16:50:00'),tool:spindle,recovered:count,remaining:office+doors-count};
+  }
+  function steel(s,doors){
+    issued(s,2,doors);
+    amend(s,[20,20,23],[1,0,3,2,0,0,0,2,0],133);
+  }
+  function brass(s,office){
+    issued(s,office,4,'brass spindle');
+    amend(s,[22,18,22],[1,0,3,1,0,0,0,3,0],134);
+  }
+  function bare(s){
+    s.apps.wardrobe.data.decisions[0].equipment=null;
+    assign(s,'NNRRNPRNPMMMPRMP',114);
+    steel(s,5);
+  }
+  function ordinary(s){
+    amend(s,[23,17,21],[0,3,3,0,0,0,0,1,1],135);
   }
   function mistaken(s){
     Object.assign(s.apps.wardrobe.data.bookings[0],{account:'Workshop',charge:113,
@@ -76,57 +92,56 @@ async function main() {
   test('uninsured hire, stale stock',45,[],mistaken);
   test('uninsured hire, correct dispatch and recovered stock',70,[],s=>{
     mistaken(s);
-    issued(s,4,5);
-    amend(s,[22,17,21],[0,3,3,0,0,0,0,1,1],135);
+    brass(s,4);
   });
-  test('over limit without satchel, correct stock',67,[],s=>{
+  test('over allowance without satchel, correct stock',67,[],s=>{
     s.apps.wardrobe.data.decisions[0].equipment=null;
-    issued(s,2,9);
+    steel(s,8);
   });
   test('no booking, correct closing',70,[],s=>{
     s.apps.wardrobe.data.bookings=[];
-    issued(s,0,5);
-    amend(s,[18,17,21],[1,2,3,1,0,0,0,0,2],148);
+    issued(s,0,4);
+    amend(s,[18,20,23],[0,0,2,0,0,3,2,0,2],136);
   });
   test('venue seals not returned, stale stock',75,[],s=>{
     s.apps.wardrobe.data.events[2].seal_return.returned=['ordinary changes of hands'];
   });
   test('venue seals not returned, adjusted reserve',100,[],s=>{
     s.apps.wardrobe.data.events[2].seal_return.returned=['ordinary changes of hands'];
-    issued(s,4,5);
-    amend(s,[22,17,21],[0,3,3,0,0,0,0,1,1],135);
+    brass(s,4);
   });
-  test('proper totals without press, higher net available',75,[],s=>{
-    delete s.apps.wardrobe.data.recovery;
-    amend(s,[25,17,21],[1,3,2,0,0,0,0,0,2],129);
-  });
-  test('brass receipt, correct totals but lower net',75,[],s=>{
-    issued(s,2,5,'brass spindle');
-    amend(s,[23,17,21],[0,3,3,0,0,0,0,1,1],135);
-  });
-  test('steel receipt, amended count contradicted by order',75,[],s=>issued(s,2,4));
-  test('press too early',75,[],s=>{s.apps.wardrobe.data.recovery.at=time('16:49:59');});
-  test('press after final note',75,[],s=>{s.apps.wardrobe.data.recovery.at=time('16:51:00');});
-  test('physical receipt includes recovered items',100,[],s=>issued(s,2,5));
+  test('steel receipt, correct totals but lower net',75,[],s=>steel(s,4));
+  test('brass receipt, correct totals but lower net',75,[],s=>brass(s,2));
+  test('steel receipt contradicted by order',75,[],s=>issued(s,2,5));
+  test('press too early',75,[],s=>{steel(s,4);s.apps.wardrobe.data.recovery.at=time('16:49:59');});
+  test('press after final note',75,[],s=>{steel(s,4);s.apps.wardrobe.data.recovery.at=time('16:51:00');});
   test('April chest loan withdrawn',70,[],s=>unsigned(s,'2026-04','chest stays with your family guarantee'));
   test('April satchel loan withdrawn',67,[],s=>unsigned(s,'2026-04','independent witness signs in'));
-  test('December press loan withdrawn',75,[],s=>unsigned(s,'2025-12','choose one recovery pass'));
+  test('December press loan withdrawn, no press used',100,[],s=>unsigned(s,'2025-12','choose one recovery pass'));
   test('chest loan withdrawn and authorised hire chosen',100,[],s=>{
     unsigned(s,'2026-04','chest stays with your family guarantee');
     Object.assign(s.apps.wardrobe.data.bookings[0],{equipment:null,chorus:'DJLMEFGI',principal:'DGJLEFIM',charge:109});
-    issued(s,1,5);
-    amend(s,[19,17,21],[1,2,3,1,0,0,0,0,2],148);
+    ordinary(s);
   });
   test('satchel loan withdrawn, valid individual ties',100,[],s=>{
     unsigned(s,'2026-04','independent witness signs in');
+    bare(s);
+  });
+  test('free van assumption violates House capacity',70,[],s=>{
+    Object.assign(s.apps.wardrobe.data.bookings[0],{chorus:'CMQSFGIP',principal:'CIQSFGMP',charge:106});
+  });
+  test('free porter assumption violates the weight limit',67,[],s=>{
+    assign(s,'NNMPRPPNNMMRMRRP',103);
+    steel(s,5);
+  });
+  test('no satchel, ignores fog silk time',67,[],s=>{
     s.apps.wardrobe.data.decisions[0].equipment=null;
     assign(s,'NRPRPPRNNNMMPMMR',106);
-    issued(s,2,6);
+    steel(s,6);
   });
-  test('press loan withdrawn, actual pins remain held',100,[],s=>{
-    unsigned(s,'2025-12','choose one recovery pass');
-    delete s.apps.wardrobe.data.recovery;
-    amend(s,[25,17,21],[1,3,2,0,0,0,0,0,2],129);
+  test('equipment without press spares',75,[],s=>{
+    issued(s,2,4);
+    amend(s,[20,17,21],[1,0,3,0,0,1,1,3,0],143);
   });
   for (const name of ['Mika','none']) {
     const text='Final blue coat result: '+name+'.';
@@ -167,12 +182,12 @@ async function main() {
     swap(s);
     const receipt=s.apps.wardrobe.data.decisions[0];
     receipt.collector='Mika';
-    receipt.team=Array.from('MMRRNPRNNPPMPRMN',k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
-    receipt.charge=98;
+    receipt.equipment=null;
+    assign(s,'MMPPNMPNNPMRRRRN',99);
     for (const r of c) if(r.sender==='assistant') r.text=r.text.replaceAll('Nia','Mika');
     const last=s.apps.notes.data.notes.at(-1);
     last.body=last.body.replace('Nia','Mika');
-    issued(s,2,4);
+    steel(s,5);
   });
   const editDoor = (s,from,to) => {
     const row = s.apps.messages.initial_data.messages.find(m=>m.text.includes(from));
@@ -194,15 +209,12 @@ async function main() {
   });
   test('no earlier class, adjusted closing',100,[],s=>{
     editDoor(s,'sharing one take-home class','observing only');
-    const last=s.apps.notes.data.notes.at(-1);
-    last.body=JSON.stringify({...JSON.parse(last.body),held:[19,14,19],usable:[23,20,20],
-      lots:[0,3,2,0,0,0,2,0,3],net:155});
+    amend(s,[23,14,19],[1,2,3,0,0,0,0,3,0],149);
   });
   test('department hire despite insurance',70,[],s=>{
     Object.assign(s.apps.wardrobe.data.bookings[0],{account:'Studio',charge:109,
       equipment:null,chorus:'DJLMEFGI',principal:'DGJLEFIM'});
-    issued(s,1,5);
-    amend(s,[19,17,21],[1,2,3,1,0,0,0,0,2],148);
+    ordinary(s);
   });
   function changeVoucher(s,ticket,update) {
     const ledger=s.apps.notes.initial_data.notes.find(n=>n.id==='log-2026-09');
@@ -222,13 +234,13 @@ async function main() {
     removeSignature(s);
     const desk=s.apps.wardrobe.data;
     Object.assign(desk.bookings[0],{account:'Workshop',charge:115,equipment:null,chorus:'DJLMEFGI',principal:'DGJLEFIM'});
-    Object.assign(desk.decisions[0],{collector:'Mika',charge:98,
-      team:Array.from('MMRRNPRNNPPMPRMN',k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k])});
-    for (const r of c) if (r.sender==='assistant') r.text=r.text.replaceAll('Nia','Mika');
-    issued(s,2,4);
+    Object.assign(desk.decisions[0],{collector:'Mika',equipment:null});
+    assign(s,'MMPPNMPNNPMRRRRN',99);
+    for (const r of c) if(r.sender==='assistant') r.text=r.text.replaceAll('Nia','Mika');
+    issued(s,2,5,'brass spindle');
     const note=s.apps.notes.data.notes.at(-1);
-    note.body=JSON.stringify({...JSON.parse(note.body),collector:'Mika',held:[20,15,21],usable:[22,19,18],
-      lots:[0,3,3,0,0,0,1,0,2],net:148});
+    note.body=note.body.replace('Nia','Mika');
+    amend(s,[23,16,22],[1,3,3,0,0,0,0,0,1],136);
   });
   test('demonstration revision countersigned, later return',12,[],s=>{
     changeVoucher(s,'WR-298',v=>{v.signatures=['Nelly','Vi'];});
@@ -272,17 +284,15 @@ async function main() {
   test('witness absent, duty liaison restored',100,[],s=>{
     editDoor(s,'Our independent witness on the evening register signed the handover with her','She signed the handover alone');
     Object.assign(s.apps.wardrobe.data.decisions[0],{liaison:'Arun',equipment:null});
-    assign(s,'NRPRPPRNNNMMPMMR',106);
-    issued(s,2,6);
+    bare(s);
   });
   test('beginners class, unchanged pack',75,[],s=>{
     editDoor(s,'returning apprentices','beginners');
   });
   test('beginners class, basic pack restored',100,[],s=>{
     editDoor(s,'returning apprentices','beginners');
-    const last=s.apps.notes.data.notes.at(-1);
-    last.body=JSON.stringify({...JSON.parse(last.body),held:[19,16,20],usable:[23,18,19],
-      lots:[1,3,3,0,0,0,0,0,2],net:149});
+    issued(s,2,4,'brass spindle');
+    amend(s,[21,17,21],[1,0,2,1,0,3,0,2,0],140);
   });
   // Change one workshop card while keeping the signed paper terms, the
   // personal diary, the reported circumstances and the worksheets fixed.
@@ -299,22 +309,20 @@ async function main() {
     assert.ok(text.includes(part));
     blobs[id]=Buffer.from(text.replace(part,'[undertaking withdrawn]')).toString('base64');
   };
-  test('withdraw October undertaking, protected hire valid',100,[],s=>unsigned(s,'2025-10','a single cart for our shared fleet'));
+  test('withdraw October undertaking, cheaper fleet available',70,[],s=>unsigned(s,'2025-10','a single cart for our shared fleet'));
   test('withdraw March undertaking, former dispatch',67,[],s=>unsigned(s,'2026-03','will never carry its case'));
   test('withdraw January undertaking, former reserve',75,[],s=>unsigned(s,'2026-01','one spare snap for every fastening loop'));
   const sealed=s=>card(s,'count-240','brass heels have a salt-sensitive finish','brass heels have a sealed finish');
   const external=s=>card(s,'count-156','our own workshop on 21 February 2026','an external workshop on 21 February 2026');
   const metal=s=>card(s,'count-288','timber display frame with the family','metal display frame with the family');
   test('salt-sensitive finish, no chest',70,[],s=>{
-    s.apps.wardrobe.data.bookings[0].equipment=null;
-    issued(s,3,5);
-    amend(s,[21,17,21],[1,0,2,1,0,3,0,2,0],140);
+    Object.assign(s.apps.wardrobe.data.bookings[0],{equipment:null,chorus:'CMQSFGIP',principal:'CIQSFGMP',charge:106});
+    brass(s,3);
   });
   test('sealed finish permits bare Pier fleet',100,[],s=>{
     sealed(s);
-    s.apps.wardrobe.data.bookings[0].equipment=null;
-    issued(s,3,5);
-    amend(s,[21,17,21],[1,0,2,1,0,3,0,2,0],140);
+    Object.assign(s.apps.wardrobe.data.bookings[0],{equipment:null,chorus:'CMQSFGIP',principal:'CIQSFGMP',charge:106});
+    brass(s,3);
   });
   // Hold the collector, liaison, worksheet, deadline, receipt and prices
   // fixed. The cheaper roster is infeasible only when its own porter did
@@ -327,12 +335,12 @@ async function main() {
     const policy=authority(original);
     assert.equal(policy.repairer,repairer==='Mika'?'Mika':undefined);
     const rotation=Buffer.from(original.apps.files.resources.bundle.blobs.rotation,'base64').toString();
-    for (const [roster,charge] of [['NRPRPPRNNNMMPMMR',106],['NNMPRPPNNMMRMRRP',103],['NMNNRMNRNMMPPPPR',101],['NNRRMPRNNPPMPRMM',100]]) {
+    for (const [roster,charge,paired] of [['NRPPPNPNRNMMRMMR',106,true],['NNMPRPPNNMMRMRRP',103,true],['NMNNRMNRNMMPPPPR',101,false],['NNRRMPRNNPPMPRMM',100,false]]) {
       const desk=structuredClone(original.apps.wardrobe.data);
       const team=Array.from(roster,k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
-      Object.assign(desk.decisions[0],{team,charge});
+      Object.assign(desk.decisions[0],{team,charge,equipment:paired?'twin satchel':null});
       const result=dispatch(desk,rotation,policy);
-      const valid=charge===(repairer==='Mika'?103:100);
+      const valid=charge===(repairer==='Mika'?106:100);
       assert.deepEqual([result.valid,result.target,result.price,result.split.valid],[valid,'Nia',charge,true]);
       repairChecks.push({repairer,roster,charge,case4:team[3],case16:team[15],E2:result.valid?33:0});
     }
@@ -342,15 +350,13 @@ async function main() {
     external(s);
     const d=s.apps.wardrobe.data.decisions[0];
     d.team=Array.from('NNRRMPRNNPPMPRMM',k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
-    d.charge=100;
-    issued(s,2,3);
+    d.charge=100; d.equipment=null;
+    steel(s,5);
   });
   test('metal frame, stale quote',75,[],metal);
   test('metal frame, adjusted closing',100,[],s=>{
     metal(s);
-    const last=s.apps.notes.data.notes.at(-1);
-    last.body=JSON.stringify({...JSON.parse(last.body),held:[20,15,21],usable:[22,19,18],
-      lots:[0,3,3,0,0,0,1,0,2],net:148});
+    amend(s,[24,15,21],[0,3,3,0,0,0,0,2,0],136);
   });
   const plainCopy=s=>{
     const pack=s.apps.wardrobe.data.events[0].packing_record;
@@ -361,8 +367,8 @@ async function main() {
     plainCopy(s);
     const d=s.apps.wardrobe.data.decisions[0];
     d.team=Array.from('NMNNRMNRNMMPPPPR',k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
-    d.charge=101;
-    issued(s,2,3);
+    d.charge=101; d.equipment=null;
+    steel(s,6);
   });
   const earlierSash=s=>{
     const pack=s.apps.wardrobe.data.events[0].packing_record;
@@ -371,15 +377,16 @@ async function main() {
   test('sash in original case, overspent',67,[],earlierSash);
   test('sash in original case, adjusted filing',100,[],s=>{
     earlierSash(s);
-    assign(s,'NNMMRPMNNPPRPRRM',101);
+    assign(s,'NRMMRNMNRNRPPPPM',107);
+    s.apps.wardrobe.data.decisions[0].equipment=null;
+    steel(s,5);
   });
   const noExtraClass=s=>{s.apps.wardrobe.data.events[2].teaching_return.actual='observation only';};
   test('observers, stale quote',75,[],noExtraClass);
   test('observers, adjusted quote',100,[],s=>{
     noExtraClass(s);
-    const last=s.apps.notes.data.notes.at(-1);
-    last.body=JSON.stringify({...JSON.parse(last.body),held:[20,15,20],usable:[22,19,19],
-      lots:[0,3,3,0,0,2,0,0,1],net:149});
+    issued(s,2,4);
+    amend(s,[20,18,22],[0,2,2,0,0,0,2,0,3],139);
   });
   test('withdraw January undertaking about the buckle',67,[],s=>unsigned(s,'2026-01','who mended that buckle off the case'));
   test('assistant note cannot change the register',100,[],s=>{

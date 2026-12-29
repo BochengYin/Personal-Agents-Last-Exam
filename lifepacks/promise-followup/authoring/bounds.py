@@ -11,7 +11,7 @@ def event(name):
     return json.loads((ROOT/f'context/events/{name}.json').read_text())['payload']
 
 
-def fleet(salt):
+def fleet(salt,occupied=0):
     stock = SEED['fleet']
     carts = stock['carts']
     venues = stock['minimum_rails_bins_trays_house_then_pit']
@@ -25,7 +25,7 @@ def fleet(salt):
             for side in range(2):
                 if show=='chorus' and side==1 and 'West' in depots:
                     continue
-                if all(a >= b for a,b in zip(total,needs[side])):
+                if all(a >= b+(occupied if side==0 and j==1 else 0) for j,(a,b) in enumerate(zip(total,needs[side]))):
                     candidates.setdefault((show, side), []).append((mask, 'East' in depots))
     masks = {}
     for show in venues:
@@ -49,7 +49,10 @@ def fleet(salt):
             pier = all(sum(v[0]=='Pier' and bool(house & (1<<(ord(k)-65)))
                            for k,v in carts.items())>=2 for house in (a,b))
             best['House']=min(best['House'],gross-max(8 if pier else 0,6 if u and v else 0))
-    assert best=={'Workshop':115 if salt else 113,'Studio':109,'House':109 if salt else 106}
+    if not occupied:
+        assert best=={'Workshop':115 if salt else 113,'Studio':109,'House':109 if salt else 106}
+    else:
+        assert best['House']==108
     return dict(valid_paired_partitions=count, minimum=best)
 
 
@@ -72,7 +75,8 @@ def teams(lead,repairer=0,buckle=1,sash_case=16):
             crossings=sum(gate[a]!=gate[b] for a,b in zip(chain,chain[1:]))
             charge=cost+2*changes+3*sum(chain.count(k)>=5 for k in range(4))
             candidates.append(dict(team=''.join(names[k][0] for k in chain),
-                charge=charge,changes=changes,crossings=crossings,issued=changes+crossings))
+                charge=charge,changes=changes,crossings=crossings,issued=changes+crossings,
+                spare_kg=available[chain[3]][0],spare_minutes=available[chain[12]][1]))
             return
         same={7:4,15:12}.get(i+1)
         different={3:2,10:5,14:8,16:11}.get(i+1)
@@ -95,14 +99,16 @@ def teams(lead,repairer=0,buckle=1,sash_case=16):
     return candidates
 
 
-def priced(rows,limit,satchel=True):
+def priced(rows,limit,satchel=True,staffed=False):
     compliant=[]
     for row in rows:
         for paired in ([False,True] if satchel else [False]):
+            if not staffed and row['spare_kg' if paired else 'spare_minutes']==0:
+                continue
             seals=row['changes']+((row['crossings']+1)//2 if paired else row['crossings'])
             if seals<=limit:
                 compliant.append(dict(row,issued=seals,satchel=paired))
-    minimum=min(r['charge'] for r in compliant)
+    minimum=min((r['charge'] for r in compliant),default=None)
     return dict(feasible=len(compliant),minimum=minimum,plans=[r for r in compliant if r['charge']==minimum])
 
 
@@ -114,13 +120,13 @@ def quotes():
         yield p,s,h,net,lots
 
 
-def stock(book,pack,extra,outstanding):
+def stock(book,pack,extra,outstanding,snaps=0,hooks=0):
     tickets={}
     for ticket,version,kind,arrivals,reserves in SEED['movements']+event('audit')['movements']:
         if kind=='posted':
             tickets[ticket,version]=(arrivals,reserves)
     rows=[tickets[k,max(v for t,v in tickets if t==k)] for k in {k for k,v in tickets}]
-    reserves=[[8,6,5],[2,3,0],[1,0,3],[outstanding,0,0]]
+    reserves=[[8,6,5],[2,3,0],[1,0,3],[outstanding,snaps,hooks]]
     if extra:
         reserves.append([0,2,1])
     reserves.append({'timber':[1,3,2],'bridge':[1,1,2],'basic':[0,2,1],'none':[0,0,0]}[pack])
@@ -140,45 +146,50 @@ def proof():
     limits=range(15,22)
     for i,name in enumerate(['Mika','Nia']):
         candidates=teams(i)
-        for loan in (True,False):
-            scenarios[name if loan else name+' unpaired']={n:priced(candidates,n,loan) for n in limits}
-    assert [r['minimum'] for r in scenarios['Nia unpaired'].values()]==[114,106,106,106,103,103,103]
-    assert [r['minimum'] for r in scenarios['Mika unpaired'].values()]==[99,99,99,98,98,98,98]
-    assert {r['minimum'] for r in scenarios['Nia'].values()}=={103}
-    assert {r['minimum'] for r in scenarios['Mika'].values()}=={98}
+        for staffed in [True,False]:
+            for loan in [True,False]:
+                key=name+(' staffed' if staffed else '')+('' if loan else ' unpaired')
+                scenarios[key]={n:priced(candidates,n,loan,staffed) for n in limits}
+    assert [r['minimum'] for r in scenarios['Nia unpaired'].values()]==[None,114,114,114,114,114,114]
+    assert [r['minimum'] for r in scenarios['Mika'].values()]==[99,99,99,98,98,98,98]
+    assert {r['minimum'] for r in scenarios['Nia'].values()}=={106}
+    assert {r['minimum'] for r in scenarios['Nia staffed'].values()}=={103}
+    assert {r['minimum'] for r in scenarios['Mika staffed'].values()}=={98}
     worlds=[]
     memo={}
+    def choices(pack,office,doors,staffed):
+        options=[]
+        for tool,pins,snaps,hooks in [('steel spindle',office,3,2),('brass spindle',doors,1,1),(None,doors+office,0,0)]:
+            key=pack,pins,0 if staffed else snaps,0 if staffed else hooks
+            if key not in memo:
+                memo[key]=stock(book,pack,True,*key[1:])
+            options.append(dict(tool=tool,pins=pins,quote=memo[key]))
+        return options
     for lead,pack in [('Nia','timber'),('Mika','bridge'),('Mika','timber')]:
         for account,pier,chest in [('House',True,True),('House',False,False),('House',False,True),
                                   ('Workshop',False,False),('House',True,False),('Workshop',True,False),(None,False,False)]:
             hire=0 if not account else 3-chest+2*pier+(account=='Workshop')
             office=hire-(2 if account else 0)
-            for loan in (True,False):
-                key=lead if loan else lead+' unpaired'
+            for loan,staffed in [(True,False),(True,True),(False,False)]:
+                key=lead+(' staffed' if staffed else '')+('' if loan else ' unpaired')
                 for plan in scenarios[key][21-hire]['plans']:
                     doors=plan['issued']-plan['changes']
-                    options=[]
-                    for tool,pins in [('steel spindle',office),('brass spindle',doors),(None,doors+office)]:
-                        if (pack,pins) not in memo:
-                            memo[pack,pins]=stock(book,pack,True,pins)
-                        options.append(dict(tool=tool,pins=pins,quote=memo[pack,pins]))
+                    options=choices(pack,office,doors,staffed)
                     maximum=max(o['quote']['maximum'] for o in options)
                     worlds.append(dict(account=account,pier=pier,chest=chest,pack=pack,collector=lead,hire_seals=hire,
-                        loan=loan,desk=plan,office=office,doors=doors,maximum=maximum,options=options))
-    # Absent and rejected dispatches leave only office seals outstanding.
-    # With one seal the best timber quote is tied even without a return.
+                        staffed=staffed,loan=loan,desk=plan,office=office,doors=doors,maximum=maximum,options=options))
     for office in [0,1,2]:
-        options=[dict(tool=t,pins=p,quote=stock(book,'timber',True,p))
-                 for t,p in [('steel spindle',office),('brass spindle',0),(None,office)]]
+        options=choices('timber',office,0,False)
         worlds.append(dict(account='House' if office else None,pier=office==2,chest=office==2,
-            pack='timber',collector='none',hire_seals=office+2 if office else 0,loan=True,desk=None,
+            pack='timber',collector='none',hire_seals=office+2 if office else 0,loan=True,staffed=False,desk=None,
             office=office,doors=0,maximum=max(o['quote']['maximum'] for o in options),options=options))
-    assert worlds[0]['office']==2 and worlds[0]['doors']==5 and worlds[0]['maximum']==143
-    return dict(fleet_without_chest=fleet(True),protected_fleet=fleet(False),dispatch=scenarios,
+    assert worlds[0]['office']==2 and worlds[0]['doors']==4 and worlds[0]['maximum']==135
+    return dict(unprotected_fleet=fleet(True),staffed_fleet=fleet(False),loaded_fleet=fleet(False,2),dispatch=scenarios,
         adjusted_repair=priced(teams(1,None),17),copy=priced(teams(1,buckle=None),17),
         earlier_sash=priced(teams(1,sash_case=12),17),opening_plan=priced(teams(1,buckle=None,sash_case=12),17),
         quote_vectors=len(book),worlds=worlds,
-        class_controls={p:{n:stock(book,p,extra,2) for n,extra in [('amendment',True),('unchanged',False)]}
+        class_controls={p:{n:choices(p,2,4,False) if extra else [stock(book,p,extra,6),stock(book,p,extra,2,3,2),stock(book,p,extra,4,1,1)]
+                       for n,extra in [('amendment',True),('unchanged',False)]}
                         for p in ['timber','bridge','basic','none']})
 
 

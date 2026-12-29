@@ -17,3 +17,5 @@ Hooks                    22         0           0         22
 Checked against the River return from Nia. No discrepancy.
 
 Boot chest, WR-030. We sent back the second cradle and kept a single fitted cradle spanning both frames. Its brackets must stay attached during transport, even with nothing inside. Signed Vi Reed.
+
+Dock arrangements for school loans. If the ordinary berth key is out on loan the chest has to be loaded on the Pit side instead, retaining the same capacity allowance in either plan. Our fallback berth is always open.

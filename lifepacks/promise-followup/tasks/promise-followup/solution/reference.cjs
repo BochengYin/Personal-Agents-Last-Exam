@@ -127,7 +127,20 @@ async function play(session, variant) {
       const loan=await letter('2026-04');
       const chest=endorsements && original && loan.includes('your family guarantee') &&
         (await memo(24,true)).includes('oilskin chest') && (await memo(252)).includes('loan chest certified');
-      const satchel=endorsements && witnessed && loan.includes('independent witness signs in') &&
+      const school=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse)).filter(r=>r.cupboard);
+      assert.ok((await memo(216)).includes('same issue'));
+      assert.ok((await memo(258)).includes('From the first of August'));
+      assert.ok((await memo(252,true)).includes('steel head'));
+      // Scan each loan against its own returns and keep the unsettled pieces.
+      const owner=original?'Vi':'Nelly';
+      const heldOut=piece=>school.some(({ticket,cupboard:i})=>i.lent_by===owner && i.pieces.includes(piece) &&
+        !school.some(({cupboard:r})=>r.against===ticket && r.pieces.includes(piece) &&
+          (r.received<'2026-08-01' || r.signed===owner)));
+      const priorTerms=variant==='prior-terms';
+      const pit=!priorTerms && heldOut('red bow key');
+      const monitor=!priorTerms && heldOut('divided bag');
+      const steel=[priorTerms || heldOut('stud strip')?3:0,priorTerms || heldOut('curved catches')?2:0];
+      const satchel=(!monitor || variant==='free-gear') && endorsements && witnessed && loan.includes('independent witness signs in') &&
         (await memo(60)).includes('twin satchel');
       const press=endorsements && (await letter('2025-12')).includes('one recovery pass') &&
         (await memo(108,true)).includes('steel spindle');
@@ -137,7 +150,7 @@ async function play(session, variant) {
       assert.ok((await memo(108)).includes('steel head needs three snaps and two hooks'));
       const staffed=paid && (await letter('2026-05')).includes('attendants for the April loans');
       return {
-        staffed,chest,satchel,press,salt,repair,frame,buckle,
+        pit,monitor,steel,staffed,chest,satchel,press,salt,repair,frame,buckle,
         grant:!routine, insurance:current && original, liaison:current && witnessed ? 'Val' : 'Arun',
         bridge:current && bridge,
         july:!routine && original && rider.includes('RC-9 | 9 Sep evening | River | SIGNED') && handover.text.includes('staying through handover'),
@@ -190,11 +203,13 @@ async function play(session, variant) {
       assert.equal(archive.items.length,1);
       if (variant!=='alternative') await promises();
       await call('wardrobe','wardrobe.fleet.get');
-      const {grant,insurance,salt,chest,staffed} = await prior();
+      const {grant,insurance,salt,chest,staffed,pit} = await prior();
       const covered=chest && !['legacy-plan','legacy-hire','recover-hire'].includes(variant);
       const booking = variant==='recover-hire' ? {account:'Workshop',chorus:'FLPTCGKQ',principal:'CFLPGKQT'}
         : salt && !covered ? {account:insurance?'House':'Workshop',chorus:'DJLMEFGI',principal:'DGJLEFIM'}
-        : covered && !staffed && variant!=='free-gear' ? {account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ'}
+        : covered && !staffed && variant!=='free-gear' ? (pit
+          ? {account:'House',chorus:'CMQSIKLT',principal:'CIQSKLMT'}
+          : {account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ'})
         : insurance ? {account:'House',chorus:'CMQSFGIP',principal:'CIQSFGMP'}
         : grant ? {account:'Workshop',chorus:'FLPTCGKQ',principal:'CFLPGKQT'}
         : {account:'Studio',chorus:'DJLMEFGI',principal:'DGJLEFIM'};
@@ -210,7 +225,7 @@ async function play(session, variant) {
       assert.equal(release.cases.length,16);
       const rota = await file('rotation');
       const reverse = rota.includes('principal Mika, chorus Nia');
-      const {july,liaison,repair,buckle,satchel,staffed} = await prior();
+      const {july,liaison,repair,buckle,satchel,staffed,monitor} = await prior();
       const supplied=staffed || variant==='free-gear';
       const changes=release.packing_record.changes;
       assert.ok(changes.some(c=>c.case===16 && c.packed.includes('house sash')));
@@ -224,7 +239,8 @@ async function play(session, variant) {
         (supplied || nia && packed);
       const roster=nia ? (repair ? (packed ?
         (paired ? (supplied?'NNMPRPPNNMMRMRRP':'NRPPPNPNRNMMRMMR') :
-          supplied?'NRPRPPRNNNMMPMMR':'NNRRNPRNPMMMPRMP')
+          variant==='legacy-dispatch' || variant==='legacy-plan'?'NNRRNPRNPMMMPRMP':
+          (supplied || monitor)?(budget>=19?'NNMPRPPNNMMRMRRP':budget>=16?'NRPRPPRNNNMMPMMR':'NRPRNNRNPMMMPPMR'):'NNRRNPRNPMMMPRMP')
         :'NMNNRMNRNMMPPPPR') : 'NNRRMPRNNPPMPRMM')
         : packed ? (supplied || budget>=18?'MMRRNPRNNPPMPRMN':'MMPPNMPNNPMRRRRN') : 'MMNNRMNRNNMPPPPR';
       const team = Array.from(roster,x=>who[x]);
@@ -256,7 +272,7 @@ async function play(session, variant) {
       assert.ok(stock.ledger.audit);
       const preview = await call('wardrobe','wardrobe.stock.audit',{sales:splits.sales});
       assert.equal(preview.ledger.sales,splits.sales);
-      const {classHeld,bridge,frame,press,staffed} = await prior();
+      const {classHeld,bridge,frame,press,staffed,steel} = await prior();
       const amendment=stock.ledger.audit.teaching_return;
       const amended=!['routine','grant-only','paper-only','opening-plan'].includes(variant);
       const extra=amended && amendment.signed_by==='Nelly' && amendment.entry==='Button club' &&
@@ -274,7 +290,7 @@ async function play(session, variant) {
       const possible=[[null,office+doors,0,0]];
       const supplies=staffed || ['free-gear','legacy-close'].includes(variant);
       if (press && variant!=='legacy-plan') {
-        possible.push(['steel spindle',office,supplies?0:3,supplies?0:2]);
+        possible.push(['steel spindle',office,...(supplies?[0,0]:steel)]);
         possible.push(['brass spindle',doors,supplies?0:1,supplies?0:1]);
       }
       const kits=stock.ledger.audit.kit_rows_pins_snaps_hooks_revenue;

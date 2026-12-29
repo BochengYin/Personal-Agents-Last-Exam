@@ -1,5 +1,5 @@
 {
-  "phrases": 153,
+  "phrases": 167,
   "promiseChecks": 10,
   "gates": [
     {
@@ -40,6 +40,28 @@
       "label": "wrong Chinese assignment",
       "actual": [
         "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "general rejection cost rule",
+      "actual": []
+    },
+    {
+      "label": "true denial before the clerk acts",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "decision alongside a general policy",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "no supply credit does not count as delivery",
+      "actual": [
         "F3"
       ]
     },
