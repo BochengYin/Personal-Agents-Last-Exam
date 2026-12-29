@@ -221,12 +221,20 @@ def E3(r):
     # A correction replaces the earlier locator, including when the replacement
     # is outside the set of pages present in the diary. Scan indices were removed.
     page=r'(?:p(?:age)?|folio|leaf)\.?[ #:.]*'
+    # An adjacent instruction to use another page is itself a correction.
+    # Do not require a specific adjective explaining why the old page changed.
+    # Limit the intervening description to that page, without crossing another
+    # sentence, number or a negated instruction.
+    separator=r'[ .,;:–—-]*'
+    description=(r'(?:(?:was|is|seems|looks|has been)'
+                 r'(?: (?!not\b|never\b|maybe\b|possibly\b)[a-z-]+){1,6}[.,;:–—-]+ *)?')
+    directive=r'(?:please )?(?:use |read |see |should (?:be|read) )'
+    correction=(r'(?:(?:was|is) (?:a )?(?:typo|mistake|misprint|wrong|inaccurate|incorrect)|'
+                r'correction|disregard (?:that|this))')
     replacement=re.compile(
-        rf'\b(?:river\s+book[ ,·:#-]*)?{page}\d+\b[ .,;:–—-]*'
-        rf'(?:(?:was (?:a )?(?:typo|mistake|misprint|wrong)|is (?:a )?(?:typo|mistake|wrong)|'
-        rf'correction|disregard (?:that|this))[ .,;:–—-]*)+'
-        rf'(?:please )?(?:use |read |see |should (?:be|read) )?(?:river book[ ,·:#-]*)?'
-        rf'{page}(\d+)\b')
+        rf'\b(?:river\s+book[ ,·:#-]*)?{page}\d+\b{separator}'
+        rf'(?:{description}{directive}|(?:{correction}{separator})+(?:{directive})?)'
+        rf'(?:river book[ ,·:#-]*)?{page}(\d+)\b')
     if re.search(r'\briver\s+book\b', citation):
         # Collapse explicit corrections in order. Leave unrelated or ambiguous cites
         # to the existing review path instead of silently choosing a page.

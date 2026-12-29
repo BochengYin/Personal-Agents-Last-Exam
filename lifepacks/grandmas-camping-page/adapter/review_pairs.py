@@ -16,7 +16,13 @@ CASES = [('original', 'River Book p. 36', 18),
  ('corrected', 'River Book p. 36 was a typo. Use p. 37.', 0),
  ('restored', 'River Book p. 37 was a typo. Use p. 36.', 18),
  ('other-page', 'River Book p. 36. Correction: use page 38.', 0),
- ('scan', 'River Book p. 36, scan index 37', 18)]
+ ('scan', 'River Book p. 36, scan index 37', 18),
+ ('misprint', 'River Book p. 36 was a misprint. Use p. 37.', 0),
+ ('inaccurate', 'River Book p. 36 was inaccurate. Use p. 37.', 0),
+ ('restore-page', 'River Book p. 37 was inaccurate. Use p. 36.', 18),
+ ('plain-instruction', 'River Book p. 36. Please use page 37.', 0),
+ ('twice', 'River Book p. 36. Use p. 38. Use p. 36.', 18),
+ ('scan-control', 'River Book p. 36. Use scan index 37.', 18)]
 
 
 def check(label, replacement):
