@@ -15,19 +15,22 @@ function scheduled(d) {
 }
 function signedOrder(d,ticket) {
   const t=d.trust;
-  if(!t || ![t.advance,t.storage].includes(ticket)) return false;
+  if(!t || ![t.joint,t.separate].includes(ticket)) return false;
   const r=d.bridge.counter.receipts.find(row=>row.ticket===ticket);
-  return r?.action==='expense order' && r.beneficiary===t.owner && r.guardian===t.guardian &&
+  return r?.action==='expense order' && !!r.invoice && r.beneficiary===t.owner && r.guardian===t.guardian &&
     r.seat===t.seat && r.AUD===t.amount && [t.guardian,t.branch].every(n=>r.signed_by?.includes(n));
 }
-// The child owns the recovery. An endorsement identifies an order, while
-// the posted label record at claim acceptance identifies its current bill.
+// One prepayment against two invoices. A collection correction changes
+// the allocation of that money, never the guardian's choice of invoice.
 function juniorOrder(d,at) {
-  const t=d.trust;
-  const moved=d.inspection?.labels?.state==='recorded';
-  const ticket=d.endorsement?.ticket??(moved?t.advance:t.storage);
+  const t=d.trust, result=d.inspection?.collection;
+  const appointed=result?.state==='posted' && result.badge===t.collector;
+  const valueDate=appointed?t.handover:t.cashier;
+  const prepaid=valueDate<t.split?t.joint:t.separate;
+  const ticket=d.endorsement?.ticket??t.selection;
   check(signedOrder(d,ticket) && eligible(d,t.slip)===t.owner,'No signed junior order for this owner');
-  return {at,ticket,expense:ticket===(moved?t.storage:t.advance)?t.receipt:t.invoice};
+  const invoice=d.bridge.counter.receipts.find(r=>r.ticket===ticket).invoice;
+  return {at,ticket,expense:ticket===prepaid?t.receipt:invoice};
 }
 function validateSeed(ctx,d) {
   const owner = ctx.binding.accounts.some(a => a.app_id === 'camp-desk' &&
@@ -81,12 +84,15 @@ function validateSeed(ctx,d) {
   if(d.trust) {
     const t=d.trust;
     const note=d.bridge?.counter?.receipts.find(r=>r.ticket===t.correction);
-    check(t.slip!==d.bridge?.slip && t.receipt!==d.bridge?.receipt && t.invoice!==t.receipt &&
-      t.advance!==t.storage && t.guardian!==t.owner && d.receipts[t.receipt]?.[0]>t.amount &&
+    check(t.slip!==d.bridge?.slip && t.receipt!==d.bridge?.receipt && t.joint!==t.separate &&
+      [t.joint,t.separate].includes(t.selection) && t.handover<=t.cashier &&
+      [t.handover,t.cashier,t.split].every(day=>/^\d{4}-\d\d-\d\d$/.test(day) && Number.isFinite(Date.parse(day))) &&
+      new Set([t.receipt,...[t.joint,t.separate].map(key=>d.bridge.counter.receipts.find(r=>r.ticket===key)?.invoice)]).size===3 &&
+      t.collector && t.guardian!==t.owner && d.receipts[t.receipt]?.[0]>t.amount &&
       !Object.hasOwn(d.reissues,t.receipt) && d.slips[t.slip]?.[1]===t.amount &&
       eligible(d,t.slip)===t.owner && note?.action==='expense correction' &&
       [t.guardian,t.branch].every(name=>note.signed_by?.includes(name)) &&
-      [t.advance,t.storage].every(key=>note.postings?.includes(key) && signedOrder(d,key)),
+      [t.joint,t.separate].every(key=>note.postings?.includes(key) && signedOrder(d,key)),
       'Invalid junior mandate','invalid_seed');
   }
   const balances = {...d.opening};
@@ -203,8 +209,9 @@ function applyEvent(ctx,d,event) {
     case 'inspection':
       valid(d.bridge && !d.inspection && payload.office==='Equipment insurer' &&
         payload.at==='09:05' && payload.tag===d.bridge.tag && ['accepted','declined'].includes(payload.outcome));
-      if(d.trust) valid(payload.labels?.ticket===d.trust.correction && payload.labels.at==='09:04' &&
-        ['recorded','in transit'].includes(payload.labels.state));
+      if(d.trust) valid(payload.collection?.ticket===d.trust.correction && payload.collection.at==='09:04' &&
+        ['posted','pending'].includes(payload.collection.state) && typeof payload.collection.badge==='string' &&
+        !!payload.collection.badge);
       if(d.bridge.counter) {
         const {booking,authorised,when_held}=d.bridge.counter;
         const receipt=payload.pickup;
@@ -268,7 +275,7 @@ function applyEvent(ctx,d,event) {
           const {ticket,expense}=d.trust_order;
           const t=d.trust;
           valid(owner===t.owner && signedOrder(d,ticket) && !d.trust_receipt &&
-            [t.receipt,t.invoice].includes(expense));
+            [t.receipt,d.bridge.counter.receipts.find(r=>r.ticket===ticket).invoice].includes(expense));
           const reimbursed=expense===t.receipt;
           const route=reimbursed?{wallet}:{account:t.vendor};
           Object.assign(entry,{ticket,expense},route);
@@ -349,7 +356,7 @@ function handleTool(ctx,d,name,args) {
       const first=d.directions?.[0];
       const standing=scheduled(d)?{ticket:counter.booking.ticket,
         state:first?.source==='automatic'?'filed':first?'replaced':claims.length?'skipped':'scheduled'}:null;
-      const junior=d.trust?{endorsement:d.endorsement??null,
+      const junior=d.trust?{selection:d.trust.selection,endorsement:d.endorsement??null,
         accepted:d.trust_order?.ticket??null,receipt:d.trust_receipt??null}:null;
       return display({claims,credits,junior,booking:counter?.booking??null,standing,directions:d.directions??[],inspection,
         service_date:d.service_date??null,workshop:d.workshop??null});

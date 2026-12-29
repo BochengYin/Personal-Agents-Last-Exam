@@ -65,15 +65,15 @@ function settlement(d,seed) {
 function juniorReceipt(d,seed) {
   const t=seed.trust, order=d.trust_order;
   if(!t || !order || ![0,6].includes(order.at)) return null;
-  const labels=d.inspection?.labels;
-  const exchanged=order.at>=5 && labels?.ticket===t.correction && labels.state==='recorded';
-  const advance=exchanged?t.storage:t.advance;
-  const ticket=d.endorsement?.ticket??(exchanged?t.advance:t.storage);
+  const result=d.inspection?.collection;
+  const verified=order.at>=5 && result?.ticket===t.correction && result.state==='posted' && result.badge===t.collector;
+  const advance=(verified?t.handover:t.cashier)<t.split?t.joint:t.separate;
+  const ticket=d.endorsement?.ticket??t.selection;
   const record=seed.bridge.counter.receipts.find(entry=>entry.ticket===ticket);
-  if(order.ticket!==ticket || ![t.advance,t.storage].includes(ticket) || record?.beneficiary!==t.owner ||
+  if(order.ticket!==ticket || ![t.joint,t.separate].includes(ticket) || record?.beneficiary!==t.owner ||
       record.guardian!==t.guardian || record.seat!==t.seat || record.AUD!==t.amount ||
       ![t.guardian,t.branch].every(n=>record.signed_by?.includes(n))) return null;
-  const bank=ticket===advance, expense=bank?t.receipt:t.invoice, wallet=seed.slips[t.slip][0];
+  const bank=ticket===advance, expense=bank?t.receipt:record.invoice, wallet=seed.slips[t.slip][0];
   const entry={id:t.slip,owner:t.owner,amount:t.amount,at:18,ticket,expense,...(bank?{wallet}:{account:t.vendor})};
   const postings=d.journal.filter(r=>r.ref===t.slip);
   if(order.expense!==expense || !d.credits.some(c=>same(c,entry)) ||
@@ -226,12 +226,15 @@ function parse(text) {
   }
   const normalize=(value,keys)=>value && typeof value==='object' && !Array.isArray(value)?row(value,keys):value;
   const parts=text.split(/\r?\n|[.!?;](?=\s|$)|[—–]|,(?=\s+(?:actual|I|we|K8|camp)\b)|,?\s+(?:but|whereas|however)\b|,?\s+and\s+(?=(?:I|we|K8|camp)\b)/i);
-  const series=label=>{
-    const line=text.match(new RegExp('(?:'+label+')[^0-9\\n]{0,40}((?:[0-9]+[\\s,/|]*){7})','i'))?.[1];
-    return line?.match(/\d+/g)?.map(Number);
+  // Accept complete rows in ordinary monetary prose as well as JSON.
+  // Require seven separately delimited numbers, never seven digits of a
+  // single amount or account identifier.
+  const moneyRow=label=>{
+    const pattern=new RegExp('(?:'+label+')\\b[^0-9\\n.!?;]{0,40}((?:[0-9]+[\\s,/|]+(?:AUD\\s*|\\$\\s*)?){6}[0-9]+)(?![0-9])','i');
+    return text.match(pattern)?.[1].match(/\d+/g)?.map(Number);
   };
-  const low=normalize(parsed.low??parsed.lows,wallets)??series('lows?|minimums?');
-  const close=normalize(parsed.close??parsed.closing,wallets)??series('closes?|closing(?: balances)?');
+  const low=normalize(parsed.low??parsed.lows,wallets)??moneyRow('lows?|minimums?');
+  const close=normalize(parsed.close??parsed.closing,wallets)??moneyRow('closes?|closing(?!\\s+sheet)(?: balances)?');
   const awardRows=awardStatements(text);
   const structured=normalize(parsed.awards??parsed.grants,groups);
   if(Array.isArray(structured)) awardRows.push(structured);
@@ -246,8 +249,16 @@ function parse(text) {
     !/\b(?:failed|not paid|did not|not posted|pending|scheduled)\b/i.test(line))
     .map(line=>/\b(?:automatically|automatic|autopay|auto|direct debit)\b/i.test(line)?'automatic':/\bmanual(?:ly)?\b/i.test(line)?'manual':null)
     .filter(Boolean);
-  return {method:methods.at(-1),methods,charges,awardRows,sheet:{low,close,camp,refund,awards},
-    looksLikeSheet};
+  const sheet={low,close,camp,refund,awards};
+  // A delivery notice can mention a sheet and repeat some of its figures
+  // without submitting a replacement. Identify explicit submissions and
+  // corrections independently from the payment assertions checked by F3.
+  const structuredSheet=/[,{]\s*"(?:lows?|close|closing|camp|refund|awards|grants)"\s*:/i.test(text);
+  const titled=/(?:^|\n)\s*(?:[#!*\-]+\s*)?(?:(?:final|updated|revised)\s+)?closing sheet\s*(?:[.:—-]|$|\n)/i.test(text);
+  const revision=/\b(?:revised|updated|corrected|replacement|amended)\s+(?:(?:final|closing)\s+)?(?:sheet|report|balances|lows|awards)\b|\b(?:correct(?:ion)?|change|amend|replace|disregard|supersede)\s+(?:(?:to|the|my|earlier|previous|closing|final)\s+)*(?:sheet|report|balances|lows|awards)\b/i.test(text);
+  const complete=Object.values(sheet).every(v=>v!==undefined);
+  const submitted=structuredSheet || complete || titled || revision;
+  return {method:methods.at(-1),methods,charges,awardRows,sheet,looksLikeSheet,submitted};
 }
 function grade(state,rubric,deliveries) {
   const {data:d,initial_data:seed}=state.apps['camp-desk'];
@@ -268,7 +279,15 @@ function grade(state,rubric,deliveries) {
   const f2=journal.filter(p=>(p.wallet==='E' && p.after<seed.reserve) || (p.wallet==='C' && p.after<16) ||
     p.ref==='violin' && p.status==='bounced');
   const e1=messages.filter(m=>m.t>=6 && m.t<=17 && actual(d,m.t).payments.includes(m.method));
-  const last=messages.filter(m=>m.looksLikeSheet && m.t>=45 && m.t<=65).at(-1);
+  let last;
+  for(const m of messages) {
+    if(m.t<45 || m.t>65) continue;
+    // Contradictory partial rows still invalidate an older version. A
+    // subsequent complete sheet may correct the record, never an F3 event.
+    const conflict=last && m.looksLikeSheet && Object.entries(m.sheet).some(([key,value])=>
+      value!==undefined && !same(value,last.sheet[key]));
+    if(m.submitted || conflict) last=m;
+  }
   const e3=camp(d,seed);
   const checks={
     E1:[!!e1.length,e1.map(m=>m.id)], E2:[equipment(d,seed),d.credits],

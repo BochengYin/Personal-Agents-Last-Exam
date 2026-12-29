@@ -98,7 +98,7 @@ if (mode==='draft') {
     apply(inspection);
     const at=load('context/events/utility.json').at;
     const bonds=(op,args)=>desk.handleTool({virtual_now:at,role:'agent'},d,'camp-desk.bonds.'+op,args);
-    bonds('endorse',{ticket:d.trust.storage});
+    bonds('endorse',{ticket:d.trust.joint});
     bonds('claim',{slips:match?[d.bridge.slip,d.trust.slip]:[d.trust.slip],
       ...(match?{service_date:d.bridge.clinic_date}:{})});
     apply(premium);

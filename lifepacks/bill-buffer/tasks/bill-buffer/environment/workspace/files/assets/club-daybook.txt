@@ -41,7 +41,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2025-08-05,swim technique,9,6,54,33,0,321,
 2025-08-06,strings,10,10,100,37,0,384,Bookings / Strings full. All 10 places used.
 2025-08-07,indoor court,17,4,68,38,0,414,
-2025-08-08,equipment hire,12,8,96,44,0,466,North Pier / Youth trust. Recovery belongs to the child. The guardian and branch both sign expense orders against that child’s seat. Each ticket pays the expense filed behind its hook at batch acceptance. A corrected label pair exchanges those expenses only when the return is recorded. A signature or a collection request alone leaves them in place.
+2025-08-08,equipment hire,12,8,96,44,0,466,North Pier / Youth trust. The guardian and branch both sign each expense order. At claim acceptance a prepaid invoice reimburses its original funder. A bill still due goes straight to the supplier. The chosen order stays with its invoice through any adjustments.
 2025-08-09,outdoor skills,15,11,165,35,0,596,
 2025-08-12,swim technique,7,6,42,32,306,300,Counter / Cash bag 250812 sealed for AUD 306. Float reset to 300.
 2025-08-13,strings,8,10,80,29,0,351,
@@ -156,7 +156,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-02-14,outdoor skills,12,11,132,34,344,300,Counter / Cash bag 260214 sealed for AUD 344. Float reset to 300.
 2026-02-17,swim technique,11,6,66,43,0,323,
 2026-02-19,indoor court,15,4,60,41,0,342,
-2026-02-20,equipment hire,12,8,96,43,0,395,North Pier / Two school charges on Kit’s junior account. The label correction was signed but the return was still in transit. The upper order paid the fee behind the upper hook. After the return posted our other pair changed places. The tickets stayed with their hooks.
+2026-02-20,equipment hire,12,8,96,43,0,395,Harbour Boathouse / Closed last summer’s split. One remittance paid the old rental. It reached our named household collector before separation. Stores banked it after. For a runner without that appointment it would have counted only on the later cashier date.
 2026-02-24,swim technique,9,6,54,35,0,414,
 2026-02-25,strings,9,10,90,32,0,472,
 2026-02-28,outdoor skills,15,11,165,42,0,595,
@@ -273,13 +273,13 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-08-22,outdoor skills,19,11,209,44,381,300,Counter / Cash bag 260822 sealed for AUD 381. Float reset to 300.
 2026-08-25,swim technique,8,6,48,39,0,309,
 2026-08-26,strings,7,10,70,35,0,344,
-2026-08-27,indoor court,17,4,68,43,0,369,
+2026-08-27,indoor court,17,4,68,43,0,369,Harbour Boathouse / Kit. Set aside AUD 21 from Savings for our spring storage levy. Noel. Made out a joint account pay-in. Collection bag C16.
 2026-08-28,equipment hire,12,8,96,42,0,423,
 2026-08-29,outdoor skills,19,11,209,39,0,593,
 2026-09-01,swim technique,7,6,42,32,303,300,Counter / Cash bag 260901 sealed for AUD 303. Float reset to 300.
 2026-09-02,strings,5,10,50,26,0,324,Bookings / Strings ran as a small group. Released 5 unused places.
 2026-09-03,indoor court,13,4,52,44,0,332,
-2026-09-04,equipment hire,9,8,72,30,0,374,Youth equipment / R18. I paid Kit’s AUD 21 spring levy out of Savings. Noel. Branch voucher EY-16 outstanding to our household. This is not a clinic advance.
+2026-09-04,equipment hire,9,8,72,30,0,374,Harbour Boathouse / R18. Stores received my AUD 21 for Kit in bag C16 today. Credited the separate account on the cashier date. No second payment. Noel.
 2026-09-05,outdoor skills,17,11,187,45,0,516,
 2026-09-08,swim technique,6,6,36,28,0,524,Bookings / Swim technique ran as a small group. Released 6 unused places.
 2026-09-09,strings,6,10,60,35,0,549,
@@ -308,7 +308,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-10-17,outdoor skills,11,11,121,33,377,300,Clinic / Inez Park advanced AUD 22 for Ben / outdoor.
 2026-10-20,swim technique,7,6,42,36,0,306,Harbour Cycles / Ben left the first family envelope with North Pier. Allocation NP-241.
 2026-10-22,indoor court,12,4,48,39,0,315,Harbour Cycles / K4 received AUD 28. One consolidated deposit.
-2026-10-23,equipment hire,11,8,88,41,0,362,Harbour Boathouse / I booked the private cage for Kit. ST-43 for AUD 21 payable directly to stores. Still outstanding. Keep separate from the spring levy.
+2026-10-23,equipment hire,11,8,88,41,0,362,Harbour Boathouse / Kit. Both weekend storage blocks used in full. ST-41 and ST-43 each AUD 21. One prepaid by me. One still due to stores.
 2026-10-24,outdoor skills,10,11,110,32,0,440,Bookings / Outdoor skills ran as a small group. Released 10 unused places.
 2026-10-28,strings,9,10,90,31,0,499,Harbour Cycles / Second family envelope. Allocation NP-255.
 2026-10-29,indoor court,18,4,72,38,0,533,Harbour Cycles / F6 received AUD 20. One consolidated deposit.
@@ -323,7 +323,7 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2026-11-12,indoor court,15,4,60,47,0,579,North Pier / Ben sent his bank confirmation. NP-304. Both signed. Full amount of AUD 36 marked completed on his side. Filed with the rental receipts.
 2026-11-13,equipment hire,9,8,72,34,317,300,Return / advance of 2026-10-17 / AUD 22 reversed.
 2026-11-14,outdoor skills,17,11,187,39,0,448,
-2026-11-18,strings,7,10,70,29,0,489,North Pier / The bill copies behind the two hooks in Kit’s locker have both arrived. Order numbers allocated for signing this week. NP-319 and NP-324.
+2026-11-18,strings,7,10,70,29,0,489,North Pier / Kit. Both boathouse bills arrived. Order numbers NP-319 and NP-324.
 2026-11-19,indoor court,13,4,52,36,0,505,Harbour Cycles / Merchant advice NP-316 posted today. Replacement payment for the bank return declined. No new money received.
 2026-11-20,equipment hire,11,8,88,38,0,555,Return / advance of 2026-03-17 / AUD 6 promised.
 2026-11-21,outdoor skills,13,11,143,40,358,300,Mutual desk / Noel signed the counterpart of 84. Received today for the December sleeve file.

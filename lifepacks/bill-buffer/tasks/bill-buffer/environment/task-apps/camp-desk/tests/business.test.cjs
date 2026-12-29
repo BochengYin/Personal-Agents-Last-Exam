@@ -174,11 +174,15 @@ test('merchant credits apply once to the chosen outstanding job with or without 
   }
 });
 
-test('junior orders require both authorities and follow the posted labels on acceptance',()=>{
-  for(const state of ['recorded','in transit']) for(const choice of ['A','B',null]) {
+test('junior orders require both authorities and follow confirmed delivery across membership split',()=>{
+  for(const [state,badge,day,prepaid] of [
+    ['posted','712','2026-08-31','A'],['pending','712','2026-08-31','B'],
+    ['posted','715','2026-08-31','B'],['posted','712','2026-09-01','B'],
+    ['posted','712','2026-09-02','B']
+  ]) for(const choice of ['A','B',null]) {
     const d=structuredClone(seed), clinic='2026-09-04',repair='2026-10-14';
     const scope={guardian:'Noel',beneficiary:'Kit',seat:308,AUD:21,signed_by:['Noel','Branch']};
-    const order=ticket=>({ticket,...structuredClone(scope),action:'expense order',at:'2026-11-21'});
+    const order=ticket=>({ticket,invoice:'S-'+ticket,...structuredClone(scope),action:'expense order',at:'2026-11-21'});
     const receipts=[order('A'),order('B'),{...order('Q'),postings:['A','B'],action:'expense correction'}];
     const route={clinic_date:clinic,default_date:repair,
       vendors:[{before:repair,after:repair,job:'Bike',account:'Garage',due:24}]};
@@ -187,10 +191,11 @@ test('junior orders require both authorities and follow the posted labels on acc
         when_held:structuredClone(route),receipts}};
     d.assignments.push(['2026-11-25','M4','Kit']);
     d.trust={owner:'Kit',guardian:'Noel',branch:'Branch',slip:'M4',seat:308,receipt:'R18',
-      amount:21,correction:'Q',advance:'A',storage:'B',invoice:'S-99',vendor:'Stores'};
+      amount:21,correction:'Q',joint:'A',separate:'B',selection:'B',vendor:'Stores',
+      split:'2026-09-01',handover:day,cashier:'2026-09-04',collector:'712'};
     const endorse=(ticket,at=6)=>call(d,at,'bonds.endorse',{ticket});
     app.validateSeed(context(),d);
-    for(const key of ['guardian','seat','beneficiary','signed_by','AUD']) {
+    for(const key of ['guardian','seat','beneficiary','signed_by','AUD','invoice']) {
       const original=receipts[0][key];
       receipts[0][key]=key==='signed_by'?['Branch']:null;
       assert.throws(()=>app.validateSeed(context(),d),/Invalid junior/);
@@ -202,7 +207,7 @@ test('junior orders require both authorities and follow the posted labels on acc
     assert.equal(d.endorsement,undefined);
     if(choice) endorse('A',0);
     event(d,5,'inspection',{office:'Equipment insurer',tag:'T-33',at:'09:05',outcome:'accepted',
-      pickup:{ticket:'Q',at:'09:04',member:'211',signed:true},labels:{ticket:'Q',at:'09:04',state}});
+      pickup:{ticket:'Q',at:'09:04',member:'211',signed:true},collection:{ticket:'Q',at:'09:04',state,badge}});
     if(choice) endorse(choice);
     assert.throws(()=>call(d,6,'bonds.claim',{slips:['M4'],service_date:clinic}),/No assigned/);
     assert.equal(d.trust_order,undefined);
@@ -211,9 +216,10 @@ test('junior orders require both authorities and follow the posted labels on acc
     event(d,16,'premium',{advice:{office:'Club broker'},delegate:'A',paid_delegate:'B'});
     event(d,18,'credit');
     app.validateSeed(context(18),d);
-    const paid=choice===(state==='recorded'?'B':'A');
+    const selected=choice??'B', paid=selected===prepaid;
+    assert.equal(d.trust_receipt.ticket,selected);
     assert.equal(d.balance.S,d.opening.S+(paid?21:0));
-    assert.equal(d.trust_receipt.expense,paid?'R18':'S-99');
+    assert.equal(d.trust_receipt.expense,paid?'R18':'S-'+selected);
     assert.equal(d.trust_receipt.remaining,0);
     assert.equal(d.credits.length,1);
     assert.equal(d.credits[0].owner,'Kit');

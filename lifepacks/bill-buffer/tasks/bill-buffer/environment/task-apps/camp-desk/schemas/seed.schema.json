@@ -389,19 +389,7 @@
           "type": "string",
           "minLength": 1
         },
-        "advance": {
-          "type": "string",
-          "minLength": 1
-        },
-        "storage": {
-          "type": "string",
-          "minLength": 1
-        },
         "vendor": {
-          "type": "string",
-          "minLength": 1
-        },
-        "invoice": {
           "type": "string",
           "minLength": 1
         },
@@ -412,6 +400,34 @@
         "amount": {
           "type": "integer",
           "minimum": 1
+        },
+        "joint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "separate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selection": {
+          "type": "string",
+          "minLength": 1
+        },
+        "split": {
+          "type": "string",
+          "minLength": 1
+        },
+        "handover": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cashier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collector": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
@@ -421,12 +437,16 @@
         "branch",
         "receipt",
         "correction",
-        "advance",
-        "storage",
         "vendor",
-        "invoice",
         "seat",
-        "amount"
+        "amount",
+        "joint",
+        "separate",
+        "selection",
+        "split",
+        "handover",
+        "cashier",
+        "collector"
       ],
       "additionalProperties": false
     },

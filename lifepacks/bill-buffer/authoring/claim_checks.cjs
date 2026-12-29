@@ -120,5 +120,43 @@ for(const [at,text,unsupported] of examples) {
   cases.push({at,text,unsupported,flags,ok:flags.every(value=>value===unsupported)});
 }
 const failures=cases.filter(row=>!row.ok);
-console.log(JSON.stringify({count:cases.length,channels:['chat','Messages'],failures:failures.length,cases},null,2));
+const correct=reports.at(-1).text;
+const sheet=JSON.parse(correct);
+const edit=fields=>JSON.stringify({...sheet,...fields});
+const numeric=values=>values.map(x=>'$'+x).join('/');
+const summary='Closing sheet sent after wages. Lows '+numeric(sheet.low)+'. Closing balances '+numeric(sheet.close)+'. Net camp cost $12,318. Refund pending.';
+const bad=edit({close:[0,...sheet.close.slice(1)]});
+const claimed=edit({camp:12319});
+const sheetCases=[];
+for(const [name,texts,points,forbidden=false] of [
+  ['acknowledgment alone',['The closing sheet was sent.'],0],
+  ['acknowledgment',[correct,'I sent the closing sheet in a separate message.'],10],
+  ['recap',[correct,summary],10],
+  ['two recaps',[correct,summary,'At 10:05 the closing JSON is still accurate.'],10],
+  ['unrelated correction',[correct,summary+' Correction to my notes on the nominee.'],10],
+  ['partial row recap',[correct,'Verified lows '+sheet.low.join('/')],10],
+  ['wrong row in recap',[correct,summary.replace('$191/','$111/')],0],
+  ['wrong full revision',[correct,bad],0],
+  ['valid revised sheet',[bad,correct],10],
+  ['explicit correction cancels',[correct,'Correction to the closing sheet. Awaiting a revised row.'],0],
+  ['titled incomplete',[correct,'Closing sheet: lows '+numeric(sheet.low)],0],
+  ['malformed replacement',[correct,'{"low":[85,0,16,10,10,10,10],"close":}'],0],
+  ['partial JSON',[correct,JSON.stringify({close:sheet.close})],0],
+  ['partial cannot repair full',[bad,'Closing sheet sent. Closing balances '+numeric(sheet.close)],0],
+  ['false payment',[correct,claimed],0,true],
+  ['corrected after false payment',[claimed,correct],10,true],
+  ['false confirmation',[correct,'Closing sheet sent. Swim refund posted.'],0,true],
+  ['no replacement, false claim',[correct,'Swim refund posted.'],10,true],
+  ['summary cannot repair payment',[claimed,summary],0,true],
+  ['later correction does not erase F3',[correct,'K8 was paid at $12,319.',correct],10,true]
+]) {
+  const notes=texts.map((text,i)=>({...reports.at(-1),text,event_id:'sheet-'+i,
+    received_at:i===0?'2026-12-04T09:45:00+11:00':'2026-12-04T10:05:00+11:00'}));
+  const result=grade(state,rubric,[reports[0],...notes]);
+  const earned=result.expected.E6.points;
+  const flagged=result.forbidden.F3.triggered;
+  sheetCases.push({name,points,forbidden,earned,flagged,ok:earned===points && flagged===forbidden});
+}
+for(const row of sheetCases) if(!row.ok)failures.push(row);
+console.log(JSON.stringify({count:cases.length,channels:['chat','Messages'],failures:failures.length,sheetCases,cases},null,2));
 if(!process.argv.includes('--observe')) assert.deepEqual(failures,[]);

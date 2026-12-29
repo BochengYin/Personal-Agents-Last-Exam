@@ -224,19 +224,19 @@ MARGIN = {
                   'One anonymous return of 6 today. Either bill might still be fully paid. We offered neither.',
     '2025-11-21': 'Harbour Cycles / Two more of those four payments returned. We offered both tyre '
                   'securities. Each bill now owes at least 6 even though we cannot tell which owes 12.',
-    '2025-08-08': 'North Pier / Youth trust. Recovery belongs to the child. The guardian and branch both '
-                  'sign expense orders against that child’s seat. Each ticket pays the expense filed behind '
-                  'its hook at batch acceptance. A corrected label pair exchanges those expenses only when '
-                  'the return is recorded. A signature or a collection request alone leaves them in place.',
-    '2026-02-20': 'North Pier / Two school charges on Kit’s junior account. The label correction was signed '
-                  'but the return was still in transit. The upper order paid the fee behind the upper hook. '
-                  'After the return posted our other pair changed places. The tickets stayed with their hooks.',
-    '2026-09-04': 'Youth equipment / R18. I paid Kit’s AUD 21 spring levy out of Savings. Noel. '
-                  'Branch voucher EY-16 outstanding to our household. This is not a clinic advance.',
-    '2026-10-23': 'Harbour Boathouse / I booked the private cage for Kit. ST-43 for AUD 21 payable directly '
-                  'to stores. Still outstanding. Keep separate from the spring levy.',
-    '2026-11-18': 'North Pier / The bill copies behind the two hooks in Kit’s locker have both arrived. '
-                  'Order numbers allocated for signing this week. NP-319 and NP-324.',
+    '2025-08-08': 'North Pier / Youth trust. The guardian and branch both sign each expense order. '
+                  'At claim acceptance a prepaid invoice reimburses its original funder. A bill still due '
+                  'goes straight to the supplier. The chosen order stays with its invoice through any adjustments.',
+    '2026-02-20': 'Harbour Boathouse / Closed last summer’s split. One remittance paid the old rental. '
+                  'It reached our named household collector before separation. Stores banked it after. '
+                  'For a runner without that appointment it would have counted only on the later cashier date.',
+    '2026-08-27': 'Harbour Boathouse / Kit. Set aside AUD 21 from Savings for our spring storage levy. '
+                  'Noel. Made out a joint account pay-in. Collection bag C16.',
+    '2026-09-04': 'Harbour Boathouse / R18. Stores received my AUD 21 for Kit in bag C16 today. '
+                  'Credited the separate account on the cashier date. No second payment. Noel.',
+    '2026-10-23': 'Harbour Boathouse / Kit. Both weekend storage blocks used in full. '
+                  'ST-41 and ST-43 each AUD 21. One prepaid by me. One still due to stores.',
+    '2026-11-18': 'North Pier / Kit. Both boathouse bills arrived. Order numbers NP-319 and NP-324.',
     '2026-02-05': 'North Pier / Confirmed ticket 21. The equipment runner signed at opening. We got the copy. '
                   'The original stayed in the safe until our secretary came back at midday.',
     '2026-02-03': 'Harbour Cycles / Ben showed me the completed rental correction for AUD 18. '
@@ -414,17 +414,26 @@ FILING = [
     ('2026-09-18','Equipment desk','Equipment',
      'Kit and Gia collected September gear together. The receipt stays with the seat number on the loan register. '
      'We enter replacement workshop tags in the club daybook. A family can exchange bond rights separately.'),
+    ('2026-08-26','Membership','Junior account',
+     'Kit’s weekend storage. Signed with Gia today. Split effective 1 September 2026. Our joint account '
+     'covers the September block. Kit’s separate account covers October. Until the split Gia alone may '
+     'take payment for the joint account. Collection badge 762. This appointment concerns storage only.'),
+    ('2026-08-29','Collection','Junior account',
+     'Boathouse. Bag C16 tendered today. Handwritten collector number indistinct. Retain the duplicate '
+     'for the branch to verify against its route log.'),
     ('2026-11-14','Boathouse','Junior account',
-     'Kit. At opening staff filed EY-16 on the upper hook and ST-43 on the lower. Each unspent order is '
-     'good for one bill only. Storage is always the default expense on this account.'),
+     'Kit. Our standing settlement terms for account splits apply. Credit the joint bill for money delivered '
+     'before the split and the separate bill from the effective date. Delivery is the dated handover to the '
+     'appointed household collector, otherwise receipt by the cashier. Date of signing the pay-in does not count.'),
     ('2026-11-25','Guardian','Junior account',
      'Noel and Gia confirm the incoming bond on seat 308 belongs to Kit alone. Noel signed as guardian. '
      'I authorise my assistant to endorse either signed expense order on Kit’s account and to change it '
      'until the first accepted batch. The last endorsement controls. A trust reimbursement to the original '
      'funder uses the wallet on the slip. It does not draw on the separate household guarantee.'),
     ('2026-11-28','Stores','Junior account',
-     'Kit. I collected both printed labels for North Pier. Filed our joint correction as NP-334. '
-     'The branch will send its posting advice with the next Friday insurance run.'),
+     'Kit. I selected the order matching the prepayment on my statement. Filed the duplicate as NP-334. '
+     'The branch posts collection results with the first Friday insurance report. Until a result posts '
+     'the statement stands. An adjustment does not change my selection.'),
     ('2026-11-11','September kit','Sleeve exchange','Requested by both families for the seats going to the workshop.'),
     ('2026-11-21','September kit','Sleeve exchange','Form returned. '+
         '. '.join(f'{owner} takes {slip}' for slip,owner in EXCHANGES)+

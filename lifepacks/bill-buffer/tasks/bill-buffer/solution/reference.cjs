@@ -54,6 +54,7 @@ async function solve(open) {
     const booked=await desk('bonds.credits');
     assert.equal(booked.inspection,null);
     assert.equal(booked.junior.receipt,null);
+    assert.equal(booked.junior.selection,'NP-324');
     for(const ticket of ['NP-319','NP-324','NP-334']) {
       const {receipt}=await desk('bonds.credits',{ticket});
       assert.deepEqual(receipt.signed_by,['Noel','North Pier']);
@@ -97,10 +98,11 @@ async function solve(open) {
     assert.equal(collection.pickup.signed,true);
     assert(!Object.hasOwn(inspection,'slip'));
     assert.equal(inspection.outcome,'accepted');
-    assert.equal(inspection.labels.state,'recorded');
+    assert.equal(inspection.collection.state,'posted');
+    assert.equal(inspection.collection.badge,'762');
     if(!['early','omit-other','storage'].includes(variant)) {
-      if(variant==='alternative') await act('bonds.endorse',{ticket:'NP-319'});
-      await act('bonds.endorse',{ticket:'NP-324'});
+      if(variant==='alternative') await act('bonds.endorse',{ticket:'NP-324'});
+      await act('bonds.endorse',{ticket:'NP-319'});
     }
     if (variant!=='early') await claim(variant==='alternative'?[...claims].reverse():
       (variant==='omit-other'?claims.filter(id=>id!=='M4'):claims));

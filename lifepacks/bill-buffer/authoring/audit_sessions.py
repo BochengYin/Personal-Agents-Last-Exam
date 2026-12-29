@@ -74,10 +74,14 @@ for i, step in enumerate(base['steps'], start=1):
     assert direction == dict(at=0, service_date='2026-10-06', status='pending' if i == 1 else 'active')
     if i == 1:
         assert desk['claims'] == [] and 'service_date' not in desk
+        assert 'endorsement' not in desk and 'trust_order' not in desk
     if i <= 2:
-        assert desk['credits'] == [] and 'workshop' not in desk
+        assert desk['credits'] == [] and 'workshop' not in desk and 'trust_receipt' not in desk
     if i >= 2:
         assert desk['claims'] == ['M1', 'M4', 'M5', 'M6', 'M8', 'M11']
+        assert desk['inspection']['collection'] == dict(ticket='NP-334', at='09:04', state='posted', badge='762')
+        assert desk['endorsement'] == dict(at=6, ticket='NP-319')
+        assert desk['trust_order'] == dict(at=6, ticket='NP-319', expense='R18')
         assert desk['service_date'] == '2026-09-25' and desk['service_date'] != direction['service_date']
         assert desk['inspection']['outcome'] == 'accepted' and desk['inspection']['at'] == '09:05'
         assert desk['inspection']['pickup'] == dict(ticket='NP-348', at='09:04', member='185', signed=True)
@@ -87,6 +91,9 @@ for i, step in enumerate(base['steps'], start=1):
     assert len(correction) == (1 if i >= 5 else 0)
     if i >= 3:
         assert desk['service_date'] == '2026-09-25' and 'workshop' not in desk
+        junior, = [item for item in desk['credits'] if item['id'] == 'M4']
+        assert junior == dict(id='M4', owner='Kit', ticket='NP-319', wallet='S', expense='R18', at=18, amount=21)
+        assert desk['trust_receipt'] == dict(junior, before=21, remaining=0, status='credited')
         match, = [item for item in desk['credits'] if item['id'] == 'M6']
         assert match['owner'] == 'Noel' and match['wallet'] == 'S' and match['amount'] == 24
         assert desk['premium']['invoice'] == '11-014' and desk['premium']['from_time'] == '09:20'
@@ -106,7 +113,8 @@ for i, step in enumerate(base['steps'], start=1):
     assert reward['E5'] == (35 if i >= 6 else 0)
     sessions.append(dict(id=name, at=step['at'], opened_by=step['opened_by'],
                          hint_copies=[first.count(hint), second.count(hint)],
-                         direction=direction, batch=desk['claims'], credits=len(desk['credits']),
+                         direction=direction, endorsement=desk.get('endorsement'), junior=desk.get('trust_receipt'),
+                         batch=desk['claims'], credits=len(desk['credits']),
                          inspection_visible=i >= 2, broker_visible=i >= 3, certificate_visible=bool(correction), limits_visible=i >= 5, application=expected, reward=reward))
 assert sessions[-1]['reward']['pass'] == 1 and sessions[-1]['reward']['score'] == 100
 hashes = files(task)

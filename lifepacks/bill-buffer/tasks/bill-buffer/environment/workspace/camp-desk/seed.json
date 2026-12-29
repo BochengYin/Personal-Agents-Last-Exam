@@ -211,7 +211,8 @@
           "at": "2026-11-20",
           "subject": "Kit / North Pier youth trust",
           "action": "expense order",
-          "card": "upper",
+          "invoice": "ST-41",
+          "block": "September",
           "seat": 308,
           "beneficiary": "Kit",
           "guardian": "Noel",
@@ -226,7 +227,8 @@
           "at": "2026-11-21",
           "subject": "Kit / North Pier youth trust",
           "action": "expense order",
-          "card": "lower",
+          "invoice": "ST-43",
+          "block": "October",
           "seat": 308,
           "beneficiary": "Kit",
           "guardian": "Noel",
@@ -249,7 +251,8 @@
             "Noel",
             "North Pier"
           ],
-          "memo": "Stores posted the two bills against the opposite hooks. Exchange their cover slips on recording the returned labels."
+          "bag": "C16",
+          "memo": "Apply our split terms to the receipt on verification of the collector."
         },
         {
           "ticket": "NP-348",
@@ -308,10 +311,14 @@
     "receipt": "R18",
     "amount": 21,
     "correction": "NP-334",
-    "advance": "NP-319",
-    "storage": "NP-324",
+    "joint": "NP-319",
+    "separate": "NP-324",
+    "selection": "NP-324",
     "vendor": "Harbour Boathouse",
-    "invoice": "ST-43"
+    "split": "2026-09-01",
+    "handover": "2026-08-29",
+    "cashier": "2026-09-04",
+    "collector": "762"
   },
   "slips": {
     "M1": [

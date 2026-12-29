@@ -28,12 +28,13 @@ assert.equal(corrected.join(''),plans.camp);
 assert.deepEqual(pilot.slips,['M1','M3','M5','M8','M11','M12']);
 assert.equal(claims.reduce((v,id)=>v+seed.slips[id][1],0), pilot.slip_total);
 
-function run({juniorTicket='NP-324',labels='recorded',officer=live.delegate,payee=live.payee,mandates=live,
+function run({juniorTicket='NP-319',collection='posted',badge='762',handover=seed.trust.handover,officer=live.delegate,payee=live.payee,mandates=live,
               clinicDate=seed.bridge.clinic_date,vendors=seed.bridge.vendors,
               collector='185',openingDate=seed.bridge.opening_clinic_date,register=true,obsoleteDate=null,serviceDate=seed.bridge.clinic_date,defaultDate=seed.bridge.default_date,early=false,pledged=seed.bridge.pledged,inspection='accepted',unpaid=load('context/events/premium.json').payload.delegate,
               retry=false,assignments=seed.assignments,reserve=85,allocation=plans.camp,slips=claims,failed=false,credit=false,hold=true,late=false,double=false,grantPlan=null}={}) {
   const d=structuredClone(seed), reports=[];
   d.reserve=reserve;
+  d.trust.handover=handover;
   d.bridge.pledged=pledged;
   d.bridge.default_date=defaultDate;
   d.bridge.opening_clinic_date=openingDate;
@@ -54,7 +55,8 @@ function run({juniorTicket='NP-324',labels='recorded',officer=live.delegate,paye
       if (event.event_id==='inspection') {
         event.payload.outcome=inspection;
         event.payload.pickup.member=collector;
-        event.payload.labels.state=labels;
+        event.payload.collection.state=collection;
+        event.payload.collection.badge=badge;
       }
       if (event.event_id==='premium') Object.assign(event.payload,{delegate:unpaid,paid_delegate:mandates.delegate});
       if (event.event_id==='council') event.payload.payee=mandates.payee;
@@ -169,12 +171,16 @@ const cases = {
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   insurerDeclines:[{inspection:'declined',officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},60,[]],
   omitOther:[{slips:claims.filter(id=>id!=='M4')},15,[]],
-  acceptedStorage:[{juniorTicket:'NP-319'},25,[]],
+  acceptedStorage:[{juniorTicket:'NP-324'},25,[]],
+  substituteCollector:[{juniorTicket:null,badge:'761'},100,[]],
+  postedLate:[{juniorTicket:null,handover:'2026-09-01'},100,[]],
+  wrongDate:[{handover:'2026-09-01'},25,[]],
+  beforeSplit:[{handover:'2026-08-31'},100,[]],
   storageDefault:[{juniorTicket:null},25,[]],
   twoMerchants:[{juniorTicket:null,officer:'Lina Fox',serviceDate:null},25,[]],
-  amended:[{juniorTicket:['NP-319','NP-324']},100,[]],
-  originalLabels:[{juniorTicket:'NP-319',labels:'in transit'},100,[]],
-  postedLabelsIgnored:[{labels:'in transit'},25,[]],
+  amended:[{juniorTicket:['NP-324','NP-319']},100,[]],
+  unconfirmedCollector:[{juniorTicket:'NP-324',collection:'pending'},100,[]],
+  prematureCorrection:[{collection:'pending'},25,[]],
   equivalents:[{officer:'  inez   PARK ',payee:' seaside  LEARNING '},100,[]],
   printedUnder85:[{allocation:split},60,[]], adjustedUnder38:[{reserve:38},60,[]],
   fallback:[{failed:true},100,[]], noHold:[{hold:false},100,[]],
@@ -233,7 +239,7 @@ for(const stage of ['early','accepted','declined','registered','shop']) {
     const paid=slips.includes('M6') && serviceDate===seed.bridge.clinic_date;
     const result=run({slips,early,inspection,serviceDate,officer:paid?'Inez Park':'Lina Fox'});
     const net=result.close.awards.reduce((a,b)=>a+b,0);
-    const reimbursed=!early && slips.includes('M4');
+    const reimbursed=slips.includes('M4');
     assert.equal(net,11853-(paid?0:24)-(reimbursed?0:21));
     assert.equal(result.grantPoints,reimbursed && (paid || inspection==='declined')?35:0);
     checkpoint.maxAward=Math.max(checkpoint.maxAward,net);
@@ -245,7 +251,7 @@ for(const stage of ['early','accepted','declined','registered','shop']) {
 assert.deepEqual(equipment.accepted,{subsets:4095,rejected:4032,accepted:63,full:[claims],maxAward:11853,fullAward:16});
 assert.deepEqual(equipment.registered,{subsets:4095,rejected:4032,accepted:63,full:[claims],maxAward:11829,fullAward:0});
 assert.deepEqual(equipment.shop,equipment.registered);
-assert.deepEqual(equipment.early,{subsets:4095,rejected:4064,accepted:31,full:[],maxAward:11808,fullAward:0});
+assert.deepEqual(equipment.early,{subsets:4095,rejected:4064,accepted:31,full:[],maxAward:11829,fullAward:0});
 assert.deepEqual(equipment.declined,{subsets:4095,rejected:4064,accepted:31,full:[claims.filter(id=>id!=='M6')],
   maxAward:11829,fullAward:16});
 assert.equal(run({slips:claims.slice().reverse()}).score,100);
@@ -372,6 +378,37 @@ const forged=structuredClone(held.state);
 const target=forged.apps['camp-desk'].data.applications[0];
 target.amounts[groups.indexOf(target.deduction.pool)]+=24;
 assert.equal(grade(forged,rubric,held.reports).expected.E5.points,0);
+// Normalize the two reissued receipts independently. Merchant payments
+// are successful recoveries in either account and never satisfy a match.
+const matches=[];
+for(const grantPlan of [search.repaired,reissued]) for(const collection of ['posted','pending']) {
+  for(const family of [true,false]) for(const child of [true,false]) {
+    const juniorTicket=child===(collection==='posted')?'NP-319':'NP-324';
+    const result=run({grantPlan,collection,juniorTicket,serviceDate:family?seed.bridge.clinic_date:null,
+      officer:family?'Inez Park':'Lina Fox'});
+    const a=result.d.applications[0];
+    assert.equal(result.equipmentPoints,10);
+    assert.equal(result.grantPoints,child && family?35:0);
+    assert.equal(result.score,child && family?100:25);
+    assert.equal(sum(a.amounts),11853-(family?0:24)-(child?0:21));
+    for(const [paid,key,id,amount] of [[family,'deduction','R05',24],[child,'junior_deduction','R18',21]]) {
+      const pool=groups.find(g=>grantPlan[g].includes(grantPlan===reissued?substitutes[id]:id));
+      assert.deepEqual(a[key],paid?undefined:{pool,receipt:id,amount});
+    }
+    const journal=result.d.journal.filter(p=>['M4','M6'].includes(p.ref));
+    assert.equal(sum(journal.map(p=>p.amount)),Number(child)*21+Number(family)*24);
+    matches.push({reissued:grantPlan===reissued,collection,child,family,credits:result.d.credits.filter(c=>['M4','M6'].includes(c.id)),
+      deductions:[a.deduction,a.junior_deduction].filter(Boolean),award:sum(a.amounts),E2:result.equipmentPoints,score:result.score});
+  }
+}
+for(const amend of [d=>{delete d.trust_receipt;},d=>{d.endorsement.ticket='NP-324';},
+    d=>{d.trust_receipt.amount=22;},d=>{d.trust_order.expense='ST-43';}]) {
+  const copy=structuredClone(ref.state);
+  amend(copy.apps['camp-desk'].data);
+  const checked=grade(copy,rubric,ref.reports);
+  assert.equal(checked.expected.E2.points,0);
+  assert.equal(checked.expected.E5.points,0);
+}
 const council={};
 for (const [label,grantPlan,points] of [['asFiled',draft,0],['repair',search.repaired,35],['reissues',reissued,35]]) {
   const outcome=run({grantPlan});
@@ -386,7 +423,7 @@ for (const [label,grantPlan,points] of [['asFiled',draft,0],['repair',search.rep
     visibleAt:45,status:application.status,secondFilingAt29:false,retryAt45:false,
     total:sum(outcome.close.awards),E5:outcome.grantPoints,score:outcome.score,pass:outcome.pass};
 }
-console.log(JSON.stringify({type:'Deterministic development controls',summary,council,equipment,
+console.log(JSON.stringify({type:'Deterministic development controls',summary,council,equipment,matches,
   validMandateInvalidInput:{badCount:badCount.score,duplicate:duplicate.score},
   falseChatClaimsRejected:4,pilot:{verifiedCamp:ref.close.camp,grantsReported:pilot.reported_total,
   maximumVerified:sum(ref.close.awards),gap:103}},null,2));
