@@ -1254,8 +1254,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 33494,
-        "sha256": "6f2152757bf3ae3a59711326bbeb52e409809ff0fd7981415a04e9359c34d839"
+        "bytes": 33894,
+        "sha256": "23a926a7a86a7372caeed1670a067478b0f6cdcdd369a285374509ad2500e2f7"
       },
       "provenance": {
         "dataset_id": "noel-files",
@@ -2476,8 +2476,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 1204,
-        "sha256": "a37df0d0fc109061f63eaca5ce53634f1c67dafe35f42497473f1a0d8f64834a"
+        "bytes": 1266,
+        "sha256": "a79718b0b758894461a4cf8b1fccd4f234557ed0f50f4ed786e200ce0e8588d1"
       },
       "provenance": {
         "dataset_id": "noel-files",

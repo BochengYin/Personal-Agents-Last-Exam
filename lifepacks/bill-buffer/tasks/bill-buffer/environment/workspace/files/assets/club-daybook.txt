@@ -95,12 +95,12 @@ date,clinic,visits,fee,paid in,hall and equipment,bank deposit,remaining float,m
 2025-10-30,indoor court,14,4,56,41,0,567,
 2025-10-31,equipment hire,14,8,112,36,343,300,Counter / Cash bag 251031 sealed for AUD 343. Float reset to 300.
 2025-11-01,outdoor skills,17,11,187,44,0,443,
-2025-11-04,swim technique,11,6,66,39,0,470,Noel and Ben signed / In our family exchanges an outstanding job means the records prove something is still owing. Leave a job out if any allocation consistent with the shop’s posted advice could leave that job paid in full. Any certain positive balance qualifies even if its exact size is still in dispute. This applies to all future renewals.
+2025-11-04,swim technique,11,6,66,39,0,470,Noel and Ben signed / In our family exchanges an outstanding job means the records prove something is still owing. Leave a job out if any allocation consistent with the shop’s posted advice could leave that job paid in full. Any certain positive balance qualifies even if its exact size is still in dispute. This applies to all future renewals. The same proof is needed where the family cannot identify who paid.
 2025-11-05,strings,5,10,50,27,0,493,Bookings / Strings ran as a small group. Released 5 unused places.
 2025-11-06,indoor court,18,4,72,45,0,520,Bookings / Indoor court full. All 18 places used.
 2025-11-08,outdoor skills,14,11,154,46,328,300,Counter / Cash bag 251108 sealed for AUD 328. Float reset to 300.
 2025-11-11,swim technique,10,6,60,32,0,328,Harbour Cycles / Our two tyre bills of AUD 12 had each cleared in two instalments of 6. One anonymous return of 6 today. Either bill might still be fully paid. We offered neither.
-2025-11-12,strings,8,10,80,36,0,372,
+2025-11-12,strings,8,10,80,36,0,372,Pool / Flo and Theo both signed a till purchase and swapped shifts that same day. The kiosk and shift book keep dates only. Neither family remembered the order. We treated the two sales on the one signed receipt as a single visit on either side of the swap. One reading left the brake job fully paid so we left it out of the pledge.
 2025-11-13,indoor court,13,4,52,41,0,383,
 2025-11-14,equipment hire,14,8,112,40,0,455,Equipment desk / Two bike repairs still open. The bank declined a swim reimbursement because the guarantee covered the earlier repair. I chose the later repair instead. The shop issued a receipt for that job and left the earlier invoice open. Nothing appeared on our bank statement. Damage orders never join dues accounts.
 2025-11-18,swim technique,8,6,48,36,0,467,Clinic / pool keyholder advanced AUD 36 for Noel / swim.

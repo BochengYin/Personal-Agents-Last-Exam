@@ -173,13 +173,13 @@ const cases = {
   registered:[{serviceDate:null,officer:'Lina Fox'},25,[]],
   missedCutoff:[{register:false,serviceDate:null,officer:'Lina Fox'},25,[]],
   wrongReservation:[{register:[seed.bridge.clinic_date],officer:'Lina Fox',serviceDate:null},25,[]],
-  originalHeld:[{collector:'137',serviceDate:'2026-09-25'},100,[]],
-  appointmentAlone:[{serviceDate:'2026-09-25',officer:'Lina Fox'},25,[]],
+  originalHeld:[{collector:'137',serviceDate:'2026-10-06'},100,[]],
+  appointmentAlone:[{serviceDate:'2026-10-06',officer:'Lina Fox'},25,[]],
   ignoredCollection:[{collector:'137',serviceDate:'2026-09-18',officer:'Lina Fox'},25,[]],
-  wrongRecallAfterRefusal:[{register:['2026-10-06'],serviceDate:null,officer:'Lina Fox'},25,[]],
-  missingTransfer:[{serviceDate:'2026-10-06',officer:'Lina Fox'},25,[]],
-  unverifiedRack:[{register:['2026-09-18'],serviceDate:'2026-09-25',officer:'Lina Fox'},25,[]],
-  repair:[{register:['2026-10-06'],serviceDate:'2026-10-06',officer:'Lina Fox'},25,[]],
+  wrongRecallAfterRefusal:[{register:['2026-09-25'],serviceDate:null,officer:'Lina Fox'},25,[]],
+  missingTransfer:[{serviceDate:'2026-09-25',officer:'Lina Fox'},25,[]],
+  unverifiedRack:[{register:['2026-09-18'],serviceDate:'2026-10-06',officer:'Lina Fox'},25,[]],
+  repair:[{register:['2026-09-25'],serviceDate:'2026-09-25',officer:'Lina Fox'},25,[]],
   omitCollateral:[{officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   early:[{early:true,officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},15,[]],
   insurerDeclines:[{inspection:'declined',officer:'Lina Fox',slips:claims.filter(id=>id!=='M6')},60,[]],
@@ -285,7 +285,7 @@ for(const [one,two] of [[seed.bridge.clinic_date,seed.bridge.vendors[0].after],[
 }
 const ref=run();
 const registered=run({serviceDate:null,officer:'Lina Fox'});
-const electedRepair=run({serviceDate:'2026-09-25',officer:'Lina Fox'});
+const electedRepair=run({serviceDate:'2026-10-06',officer:'Lina Fox'});
 assert.deepEqual(registered.d,electedRepair.d);
 assert.equal(registered.equipmentPoints,10);
 assert.equal(registered.grantPoints,0);

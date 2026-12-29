@@ -35,31 +35,31 @@
     "creditor": "Noel",
     "pledged": true,
     "clinic_date": "2026-09-18",
-    "default_date": "2026-09-25",
+    "default_date": "2026-10-06",
     "vendors": [
       {
         "before": "2026-09-18",
-        "after": "2026-09-25",
+        "after": "2026-10-06",
         "account": "Harbour Cycles",
         "job": "HC-31",
+        "due": 24
+      },
+      {
+        "before": "2026-09-25",
+        "after": "2026-09-25",
+        "account": "Harbour Cycles",
+        "job": "HC-25",
         "due": 24
       },
       {
         "before": "2026-10-01",
         "after": "2026-10-01",
         "account": "Harbour Cycles",
-        "job": "HC-25",
-        "due": 24
-      },
-      {
-        "before": "2026-10-06",
-        "after": "2026-10-06",
-        "account": "Harbour Cycles",
         "job": "HC-08",
         "due": 24
       }
     ],
-    "opening_clinic_date": "2026-09-25",
+    "opening_clinic_date": "2026-10-06",
     "counter": {
       "booking": {
         "branch": "North Pier",
@@ -221,7 +221,7 @@
               "item": "R5",
               "AUD": 7,
               "sale": {
-                "day": "2026-10-20",
+                "day": "2026-10-23",
                 "badge": "751",
                 "name": "Marta Hale"
               },
@@ -235,7 +235,7 @@
               "item": "C3",
               "AUD": 7,
               "sale": {
-                "day": "2026-10-20",
+                "day": "2026-10-23",
                 "badge": "752",
                 "name": "Eli Hale"
               },
@@ -487,7 +487,7 @@
         "185"
       ],
       "when_held": {
-        "clinic_date": "2026-09-25",
+        "clinic_date": "2026-10-06",
         "default_date": "2026-09-18",
         "vendors": [
           {
@@ -498,15 +498,15 @@
             "due": 24
           },
           {
-            "before": "2026-10-01",
-            "after": "2026-10-01",
+            "before": "2026-09-25",
+            "after": "2026-09-25",
             "account": "Harbour Cycles",
             "job": "HC-25",
             "due": 24
           },
           {
-            "before": "2026-10-06",
-            "after": "2026-10-06",
+            "before": "2026-10-01",
+            "after": "2026-10-01",
             "account": "Harbour Cycles",
             "job": "HC-08",
             "due": 24

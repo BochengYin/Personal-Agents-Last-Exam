@@ -237,9 +237,14 @@ MARGIN = {
     '2025-11-04': 'Noel and Ben signed / In our family exchanges an outstanding job means the records '
                   'prove something is still owing. Leave a job out if any allocation consistent with the '
                   'shop’s posted advice could leave that job paid in full. Any certain positive balance '
-                  'qualifies even if its exact size is still in dispute. This applies to all future renewals.',
+                  'qualifies even if its exact size is still in dispute. This applies to all future renewals. '
+                  'The same proof is needed where the family cannot identify who paid.',
     '2025-11-11': 'Harbour Cycles / Our two tyre bills of AUD 12 had each cleared in two instalments of 6. '
                   'One anonymous return of 6 today. Either bill might still be fully paid. We offered neither.',
+    '2025-11-12': 'Pool / Flo and Theo both signed a till purchase and swapped shifts that same day. '
+                  'The kiosk and shift book keep dates only. Neither family remembered the order. We treated '
+                  'the two sales on the one signed receipt as a single visit on either side of the swap. '
+                  'One reading left the brake job fully paid so we left it out of the pledge.',
     '2025-11-21': 'Harbour Cycles / Two more of those four payments returned. We offered both tyre '
                   'securities. Each bill now owes at least 6 even though we cannot tell which owes 12.',
     '2025-08-08': 'North Pier / Youth trust. The guardian and branch both sign each expense order. '
@@ -478,7 +483,8 @@ FILING = [
     ('2026-10-29','Family desk','Security register',
      'The insurer keeps all securities until final settlement. When an exchange names repairs, take the '
      'original workshop serials by intake, earliest first, counting only jobs with a proven balance under our family agreement on the stated '
-     'day. Later postings do not reopen that selection. Swap the debts then under the named serials.'),
+     'day. Later postings do not reopen that selection. Swap the debts then under the named serials. '
+     'If there are too few eligible serials the instruction lapses.'),
     ('2026-10-28','Family desk','Security register',
      'Exchange 79. P17 against the first outstanding repair at November renewal acceptance. Noel signed.'),
     ('2026-10-31','Family desk','Security register',

@@ -144,7 +144,7 @@ DEPOSITS_BY_BAG={
     'K4': [('P2',4,9,'753',17,'751'),('A4',6,9,'752',13,'751'),
            ('K5',7,9,'753',13,'751'),('J2',3,9,'752',17,'753'),
            ('P7',4,9,'753',13,'752'),('D4',4,9,'752',17,'752')],
-    'F6': [('R5',7,20,'751',28,'753'),('C3',7,20,'752',28,'751'),
+    'F6': [('R5',7,23,'751',28,'753'),('C3',7,23,'752',28,'751'),
            ('F2',4,24,'751',28,'752'),('W7',8,24,'752',28,'752'),
            ('C5',7,24,'751',28,'753'),('N8',7,24,'752',28,'753')]
 }
@@ -162,13 +162,18 @@ def allocations(bag):
 
 
 def workshop_due(day):
-    paid=[]
-    for bag,rows in DEPOSITS_BY_BAG.items():
-        for item,amount,sold,a,lodged,b in rows:
-            buyer=book.holders(october(sold))[a]
-            presenter=book.holders(october(lodged))[b]
-            paid.append((item,TABS[presenter],amount,bag,ACCOUNTS[buyer]))
-    possibilities=[(paid,None)]
+    # Both coupons were purchased together. Neither counter retained the
+    # hour of this sale or the shift return. The two payments must agree
+    # on which pair of cards was in use. Keep each assignment intact.
+    possibilities=[]
+    for at_sale in ('2026-10-22','2026-10-23'):
+        paid=[]
+        for bag,rows in DEPOSITS_BY_BAG.items():
+            for item,amount,sold,a,lodged,b in rows:
+                buyer=book.holders(at_sale if sold==23 else october(sold))[a]
+                presenter=book.holders(october(lodged))[b]
+                paid.append((item,TABS[presenter],amount,bag,ACCOUNTS[buyer]))
+        possibilities.append((paid,None))
     for when,total,count,recall in [('2026-11-04',11,1,True),('2026-11-05',11,1,True),
                                     ('2026-11-19',10,1,False),('2026-11-28',36,3,False)]:
         if when>day:
@@ -197,7 +202,7 @@ collector,=[tag for tag,name in book.holders(handover).items() if name=='Gia']
 def backing(collect):
     at_renewal=workshop_due('2026-11-06')
     at_sealing=workshop_due('2026-11-25')
-    assert at_renewal==['H25','L08'] and at_sealing==['B31','H25','L08']
+    assert at_renewal==['L08'] and at_sealing==['B31','L08']
     swaps=[] if withdrawn else [('P17',at_renewal[0])]
     if collect:
         swaps.append(tuple(at_sealing[:2]))
