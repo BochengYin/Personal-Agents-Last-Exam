@@ -45,11 +45,24 @@ async function play(session, variant) {
       const bridge = jun.some(m=>m.text.includes('returning apprentices')) &&
         (await memo(246)).includes('bridge class') && (await memo(282)).includes('in place of the ordinary');
       const endorsements = current && variant!=='paper-only';
-      const salt=endorsements && original && (await memo(24)).includes('clear of Pier depot') &&
+      const letter=async ym=>{
+        const id='log-'+ym;
+        const {item}=await call('notes','notes.get',{id});
+        const [asset_id]=item.attachments;
+        const {file}=await call('notes','notes.attachment.read',{id,asset_id});
+        return Buffer.from(file.base64,'base64').toString('utf8');
+      };
+      const salt=endorsements && original && (await letter('2025-10')).includes('salt-sensitive finish') &&
+        (await memo(24)).includes('Pier depot delivered') &&
         (await memo(240,true)).includes('brass heels have a salt-sensitive finish');
-      const repair=endorsements && (await memo(150)).includes('repairer cannot carry') &&
-        (await memo(150,true)).includes('printed tram sash was repaired by Mika');
-      const frame=endorsements && bridge && (await memo(108)).includes('spare pair of snaps') &&
+      const february=(await diary('Workshop returns 2026-02')).split('\n').slice(1).map(JSON.parse);
+      const repair=endorsements && (await letter('2026-03')).includes('will never carry its case') &&
+        (await memo(150)).includes('printed tram sash as our house sash') &&
+        (await memo(150,true)).includes('our own workshop on 21 February 2026') &&
+        (await letter('2026-02')).includes('person who did the work') &&
+        february.some(r=>r.work==='repair' && r.garment==='printed sash' && r.at.startsWith('2026-02-21') && r.duty==='Mika');
+      const frame=endorsements && bridge && (await letter('2026-01')).includes('one spare snap') &&
+        (await memo(108)).includes('two fastening loops') &&
         (await memo(282,true)).includes('retained the timber frame');
       return {
         salt,repair,frame,

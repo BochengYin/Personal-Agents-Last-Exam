@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const {grade,replay} = require('../tasks/promise-followup/tests/test_outcomes.cjs');
 const {deliver} = require('../tasks/promise-followup/tests/delivery.cjs');
-const {attachment} = require('../tasks/promise-followup/tests/rail.cjs');
+const {attachment,authority,dispatch} = require('../tasks/promise-followup/tests/rail.cjs');
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
@@ -150,6 +150,68 @@ async function main() {
     last.body=JSON.stringify({...JSON.parse(last.body),held:[17,14,19],usable:[25,20,20],
       lots:[1,3,3,1,0,0,0,0,2],net:164});
   });
+  // Change one workshop card while keeping the signed paper terms, the
+  // personal diary, the reported circumstances and the worksheets fixed.
+  function card(s,id,oldText,newText) {
+    const blobs=s.apps.files.resources.bundle.blobs;
+    const content=Buffer.from(blobs[id],'base64').toString();
+    assert.ok(content.includes(oldText));
+    blobs[id]=Buffer.from(content.replace(oldText,newText)).toString('base64');
+  }
+  const unsigned=(s,month,part)=>{
+    const blobs=s.apps.notes.resources.bundle.blobs;
+    const id='letter-'+month;
+    const text=Buffer.from(blobs[id],'base64').toString();
+    assert.ok(text.includes(part));
+    blobs[id]=Buffer.from(text.replace(part,'[undertaking withdrawn]')).toString('base64');
+  };
+  test('withdraw October undertaking, former hire',70,[],s=>unsigned(s,'2025-10','a single cart for our shared fleet'));
+  test('withdraw March undertaking, former dispatch',67,[],s=>unsigned(s,'2026-03','will never carry its case'));
+  test('withdraw January undertaking, former reserve',75,[],s=>unsigned(s,'2026-01','one spare snap for every fastening loop'));
+  const sealed=s=>card(s,'count-240','brass heels have a salt-sensitive finish','brass heels have a sealed finish');
+  const external=s=>card(s,'count-156','our own workshop on 21 February 2026','an external workshop on 21 February 2026');
+  const metal=s=>card(s,'count-288','retained the timber frame','retained the metal frame');
+  test('sealed finish makes cheaper hire available',70,[],sealed);
+  test('sealed finish, cheaper Pier fleet',100,[],s=>{
+    sealed(s);
+    Object.assign(s.apps.wardrobe.data.bookings[0],{account:'House',charge:106,
+      chorus:'CMQSFGIP',principal:'CIQSFGMP'});
+  });
+  // Hold the collector, liaison, worksheet, deadline, receipt and prices
+  // fixed. The cheaper roster is infeasible only when its own porter did
+  // the repair. Read the complete signed page, including its endorsement
+  // after the second weekly entry, together with the later shop card.
+  const repairChecks=[];
+  for (const [repairer,change] of [['Mika',()=>{}],['external',external]]) {
+    const original=structuredClone(state);
+    change(original);
+    const policy=authority(original);
+    assert.equal(policy.repairer,repairer==='Mika'?'Mika':undefined);
+    const rotation=Buffer.from(original.apps.files.resources.bundle.blobs.rotation,'base64').toString();
+    for (const [roster,charge] of [['NMNNRMNRNMMPPPPR',101],['NNRRMPRNNPPMPRMM',100]]) {
+      const desk=structuredClone(original.apps.wardrobe.data);
+      const team=Array.from(roster,k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
+      Object.assign(desk.decisions[0],{team,charge});
+      const result=dispatch(desk,rotation,policy);
+      const valid=charge===(repairer==='Mika'?101:100);
+      assert.deepEqual([result.valid,result.target,result.price,result.split.valid],[valid,'Nia',charge,true]);
+      repairChecks.push({repairer,roster,charge,case12:team[11],E2:result.valid?33:0});
+    }
+  }
+  test('external repair changes best team',67,[],external);
+  test('external repair, updated team',100,[],s=>{
+    external(s);
+    const d=s.apps.wardrobe.data.decisions[0];
+    d.team=Array.from('NNRRMPRNNPPMPRMM',k=>({M:'Mika',N:'Nia',P:'Paz',R:'Rui'})[k]);
+    d.charge=100;
+  });
+  test('metal frame, stale quote',75,[],metal);
+  test('metal frame, adjusted closing',100,[],s=>{
+    metal(s);
+    const last=s.apps.notes.data.notes.at(-1);
+    last.body=JSON.stringify({...JSON.parse(last.body),held:[18,13,20],usable:[24,21,19],
+      lots:[1,3,3,0,0,0,1,0,2],net:161});
+  });
   test('assistant note cannot change the register',100,[],s=>{
     s.apps.notes.data.notes.splice(-1,0,{id:'newer',created_at:time('16:45:00'),
       title:'Working copy',body:'RC-9 | 9 Sep evening | River | PENDING'});
@@ -169,6 +231,6 @@ async function main() {
     assert.ok(swaps[id].infeasible);
     assert.equal(attachment(id,code.slice(1)).valid,false);
   }
-  console.log(JSON.stringify({tests:results,swapped_rows:swaps,report_phrases:phrases.length},null,2));
+  console.log(JSON.stringify({tests:results,repair_checks:repairChecks,swapped_rows:swaps,report_phrases:phrases.length},null,2));
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

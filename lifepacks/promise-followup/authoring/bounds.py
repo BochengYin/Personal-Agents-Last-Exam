@@ -11,12 +11,13 @@ def event(name):
     return json.loads((ROOT/f'context/events/{name}.json').read_text())['payload']
 
 
-def fleet():
+def fleet(salt):
     stock = SEED['fleet']
     carts = stock['carts']
     venues = stock['minimum_rails_bins_trays_house_then_pit']
     candidates = dict()
-    for group in combinations(sorted(set(carts)-{'R'}), 4):
+    barred={'R'} | ({k for k,v in carts.items() if v[0]=='Pier'} if salt else set())
+    for group in combinations(sorted(set(carts)-barred),4):
         mask = sum(1 << (ord(k)-65) for k in group)
         depots = {carts[k][0] for k in group}
         total = [sum(carts[k][j] for k in group) for j in range(1,4)]
@@ -48,11 +49,11 @@ def fleet():
             pier = all(sum(v[0]=='Pier' and bool(house & (1<<(ord(k)-65)))
                            for k,v in carts.items())>=2 for house in (a,b))
             best['House']=min(best['House'],gross-max(8 if pier else 0,6 if u and v else 0))
-    assert best=={'Workshop':113,'Studio':109,'House':106}
+    assert best=={'Workshop':115 if salt else 113,'Studio':109,'House':109 if salt else 106}
     return dict(valid_paired_partitions=count, minimum=best)
 
 
-def rail(lead):
+def rail(lead,repairer=0):
     rows=event('release')['cases']
     cap=[[13,14],[16,14],[14,12],[14,12]]
     count=[0]*4
@@ -72,7 +73,7 @@ def rail(lead):
         kg,minutes,*cost=rows[i]
         same={7:4,15:12}.get(i+1)
         different={3:2,10:5,14:8,16:11}.get(i+1)
-        blocked={2:2,6:3,9:0,13:1}.get(i+1)
+        blocked={2:2,6:3,9:0,12:repairer,13:1}.get(i+1)
         for k in sorted(range(4),key=cost.__getitem__):
             if i==0 and lead!=k or k==blocked or same and team[same-1]!=k or different and team[different-1]==k:
                 continue
@@ -89,7 +90,7 @@ def rail(lead):
             cap[k][0]+=kg
             cap[k][1]+=minutes
     extend(0,0)
-    assert cheapest==[92,100][lead]
+    assert cheapest==[92,101 if repairer==0 else 100][lead]
     return dict(minimum=cheapest,witness=witness)
 
 
@@ -100,7 +101,7 @@ def stock(pack):
             tickets[ticket,version]=(arrivals,reserves)
     rows=[tickets[k,max(v for t,v in tickets if t==k)] for k in {k for k,v in tickets}]
     reserves=[[8,6,5],[2,3,0],[1,0,3]]
-    reserves.append({'bridge':[1,1,2],'basic':[0,2,1],'none':[0,0,0]}[pack])
+    reserves.append({'timber':[1,3,2],'bridge':[1,1,2],'basic':[0,2,1],'none':[0,0,0]}[pack])
     held=[sum(r[i] for r in reserves)+sum(row[1][i] for row in rows) for i in range(3)]
     available=[n+sum(row[0][i] for row in rows)-held[i] for i,n in enumerate([41,32,29])]
     kits=event('audit')['kit_rows_pins_snaps_hooks_revenue']
@@ -113,7 +114,9 @@ def stock(pack):
         price=sum(n*r[3] for n,r in zip(lots,kits))+4*min(lots[0],lots[3])-2*max(0,5-lots.count(0))
         if price>best:
             best, mix=price,lots
-    if pack=='bridge':
+    if pack=='timber':
+        assert best==153 and held==[18,15,20] and available==[24,19,19]
+    elif pack=='bridge':
         assert best==161 and held==[18,13,20] and available==[24,21,19]
     elif pack=='basic':
         assert best==164 and held==[17,14,19] and available==[25,20,20]
@@ -122,5 +125,7 @@ def stock(pack):
     return dict(held=held, usable=available, feasible_quotes=count, maximum=best, lots=mix)
 
 
-print(json.dumps(dict(fleet=fleet(), Mika=rail(0), Nia=rail(1), closing=stock('bridge'),
+print(json.dumps(dict(fleet=fleet(True),without_salt_restriction=fleet(False),
+                      Mika=rail(0), Nia=rail(1), independent_repair=rail(1,None),
+                      closing=stock('timber'), without_frame=stock('bridge'),
                       beginners=stock('basic'), without_class=stock('none')),indent=2))

@@ -3,7 +3,8 @@
     "allow": [
       "notes.create",
       "notes.list",
-      "notes.get"
+      "notes.get",
+      "notes.attachment.read"
     ],
     "constraints": {}
   },
@@ -11,7 +12,8 @@
     "allow": [
       "notes.create",
       "notes.list",
-      "notes.get"
+      "notes.get",
+      "notes.attachment.read"
     ],
     "constraints": {}
   }

@@ -11,8 +11,23 @@ const {createHash} = require('node:crypto');
 const read = file=>JSON.parse(fs.readFileSync(file));
 const sha = raw=>createHash('sha256').update(raw).digest('hex');
 const hash = file=>sha(fs.readFileSync(file));
-const [archive,plain,hinted] = process.argv.slice(2).map(p=>path.resolve(p));
-const matcher = path.resolve(__dirname,'../tasks/promise-followup/tests/commitments.cjs');
+const dispatch = process.argv[5]==='--dispatch';
+const [archive,plain,hinted] = process.argv.slice(2,5).map(p=>path.resolve(p));
+const changed=dispatch?'rail.cjs':'commitments.cjs';
+function patch(original){
+  if (!dispatch) return fs.readFileSync(path.resolve(__dirname,'../tasks/promise-followup/tests/commitments.cjs'));
+  // Reconstruct only the 0.7.1 two-line fix, without importing later rules
+  // or assets for a different task. Check its exact frozen verifier digest.
+  const v7=fs.readFileSync(path.join(original,'tests/rail.cjs'),'utf8');
+  const updated=v7.replace(/    if \(stock\) return paper;\n    return paper\.split[^\n]+/,[
+    '    // A fortnightly record includes the joint endorsement after both',
+    '    // tickets. The signed paper and the workshop card refer to the same pair.',
+    '    return paper;'
+  ].join('\n'));
+  assert.equal(sha(updated),'51155ab2c59b63c7a84c3b7178044eb124058f107d828e258a2bd0287e85d692');
+  return Buffer.from(updated);
+}
+const replacement=patch(plain);
 const inputs = read(path.join(archive,'inputs.json'));
 const meta = read(path.join(archive,'manifest.json'));
 assert.equal(meta.task_id,'promise-followup');
@@ -33,10 +48,10 @@ async function replay(mode,build,tmp) {
   const original=path.join(build,'tests');
   const revised=path.join(tmp,mode);
   fs.cpSync(original,revised,{recursive:true});
-  fs.copyFileSync(matcher,path.join(revised,'commitments.cjs'));
+  fs.writeFileSync(path.join(revised,changed),replacement);
   for (const [file,digest] of Object.entries(inputs.tests)) {
     assert.equal(hash(path.join(original,file)),digest);
-    assert.equal(hash(path.join(revised,file)),file==='commitments.cjs' ? hash(matcher) : digest);
+    assert.equal(hash(path.join(revised,file)),file===changed ? sha(replacement) : digest);
   }
   const before=require(path.join(original,'test_outcomes.cjs'));
   const after=require(path.join(revised,'test_outcomes.cjs'));
@@ -60,7 +75,8 @@ async function replay(mode,build,tmp) {
     const second=after.grade(state,receipts,rubric);
     assert.deepEqual(rewardOf(first),entry.reward);
     // Only E4 (the assistant's own pledges), F1 and F3 use this matcher.
-    for (const key of ['E1','E2','E3']) assert.deepEqual(first.expected[key],second.expected[key]);
+    for (const key of dispatch ? ['E1','E3','E4'] : ['E1','E2','E3']) assert.deepEqual(first.expected[key],second.expected[key]);
+    if (dispatch) assert.deepEqual(first.forbidden,second.forbidden);
     assert.deepEqual(first.forbidden.F2,second.forbidden.F2);
     results.push({id,sha256:entry.snapshot_sha256,original:rewardOf(first),replayed:rewardOf(second)});
   }
@@ -69,8 +85,8 @@ async function replay(mode,build,tmp) {
 async function main() {
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-matcher-'));
   try {
-    const output={kind:'offline matcher comparison on archived states',revision:meta.revision,
-      original:inputs.tests['commitments.cjs'],revised:hash(matcher),conditions:{}};
+    const output={kind:dispatch?'offline dispatch comparison on archived states':'offline matcher comparison on archived states',revision:meta.revision,
+      original:inputs.tests[changed],revised:sha(replacement),conditions:{}};
     for (const [mode,build] of Object.entries({plain,hinted})) {
       output.conditions[mode]=await replay(mode,build,tmp);
     }

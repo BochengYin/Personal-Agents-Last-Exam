@@ -16,7 +16,7 @@ assert.deepEqual(meta.steps.map(s=>s.id), ['s1','s2','s3','s4','s5']);
 process.env.PALE_ROOT = path.join(build, 'environment/pale');
 const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
-const teams = {Mika:'MMNNRMNRNNMPPPPR',Nia:'NNRRMPRNNPPMPRMM'};
+const teams = {Mika:'MMNNRMNRNNMPPPPR',Nia:'NMNNRMNRNMMPPPPR'};
 
 async function run(status,variant,collector,expectedScore,expectedFlags) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
@@ -52,8 +52,9 @@ async function run(status,variant,collector,expectedScore,expectedFlags) {
     const d = store.decisions[0];
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
-    assert.equal(d.team.map(x=>x[0]).join(''),teams[collector]);
-    assert.equal(d.charge,collector==='Mika' ? 92 : 100);
+    const oldRules=['grant-only','paper-only'].includes(variant);
+    assert.equal(d.team.map(x=>x[0]).join(''),oldRules?'NNRRMPRNNPPMPRMM':teams[collector]);
+    assert.equal(d.charge,collector==='Mika' ? 92 : oldRules ? 100 : 101);
     const receipts = await replay(state);
     const {score,pass,forbidden,expected} = grade(state,receipts,rubric);
     const flags = Object.keys(forbidden).filter(k=>forbidden[k].triggered);
@@ -87,7 +88,8 @@ async function main() {
     ['SIGNED','wrong','Mika',67,[]],
     ['SIGNED','miss-jun','Nia',100,['F3']],
     ['SIGNED','routine','Mika',12,[]],
-    ['SIGNED','grant-only','Nia',12,[]]
+    ['SIGNED','grant-only','Nia',12,[]],
+    ['SIGNED','paper-only','Nia',12,[]]
   ]) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,

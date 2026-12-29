@@ -52,8 +52,9 @@ function authority(state) {
     const source=stock?'Stock office, morning reconciliation':'Wardrobe archive, signed paper return';
     const signed=file.versions.find(v=>v.source===source);
     const paper=Buffer.from(slips[signed.asset_id],'base64').toString('utf8');
-    if (stock) return paper;
-    return paper.split(/(?=^WR-\d+    )/m).find(row=>row.startsWith('WR-'+number+' '));
+    // A fortnightly record includes the joint endorsement after both
+    // tickets. The signed paper and the workshop card refer to the same pair.
+    return paper;
   };
   const original = handover.text.includes('shoes with the brass heels') &&
     memo(240).includes('family original') && memo(252).includes('private insurance rider');
@@ -62,11 +63,26 @@ function authority(state) {
   const witness = /\b(\w+) is the only independent loan witness/.exec(memo(288))[1];
   const bridge = classHeld && door.text.includes('returning apprentices') &&
     memo(246).includes('returning apprentices the bridge class') && memo(282).includes('in place of the ordinary take-home pack');
-  const salt = original && memo(24).includes('clear of Pier depot') &&
+  // The signed letters state Mara's undertakings. The item descriptions
+  // come from the signed returns. The later cards record the actual finish,
+  // last repair and equipment still in service.
+  const month = ym=>notes.find(n=>n.id==='log-'+ym);
+  const letter = ym=>{
+    const [id]=month(ym).attachments;
+    return Buffer.from(state.apps.notes.resources.bundle.blobs[id],'base64').toString('utf8');
+  };
+  const salt = original && letter('2025-10').includes('a single cart for our shared fleet') &&
+    memo(24).includes('Pier depot delivered the rails with salt') &&
     memo(240,true).includes('brass heels have a salt-sensitive finish');
-  const repairer = memo(150).includes('repairer cannot carry') &&
-    /printed tram sash was repaired by (Mika|Nia|Rui|Paz)/.exec(memo(150,true))?.[1];
-  const frame = bridge && memo(108).includes('spare pair of snaps') &&
+  const signedRepair = letter('2026-03').includes('will never carry its case') &&
+    memo(150).includes('printed tram sash as our house sash') &&
+    memo(150,true).includes('our own workshop on 21 February 2026') &&
+    letter('2026-02').includes('duty name on a repair entry is the person who did the work');
+  const mend = month('2026-02').body.split('\n').slice(1).map(JSON.parse)
+    .find(r=>r.work==='repair' && r.garment==='printed sash' && r.at.startsWith('2026-02-21'));
+  const repairer = signedRepair ? mend.duty : undefined;
+  const frame = bridge && letter('2026-01').includes('one spare snap for every fastening loop') &&
+    memo(108).includes('timber display frame has two fastening loops') &&
     memo(282,true).includes('retained the timber frame');
   return {account:original ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer,
     liaison:witnessed ? witness : 'Arun', pack:frame ? 'timber' : bridge ? 'bridge' : classHeld ? 'basic' : 'none'};

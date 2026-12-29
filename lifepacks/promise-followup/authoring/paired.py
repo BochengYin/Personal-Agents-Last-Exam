@@ -124,7 +124,8 @@ def calculator(calc):
         'Run offline Python 3.11 standard library code. Print results. Each call is a new '
         'interpreter. Working files persist across this rollout, including previous sessions. '
         'Every successful files.read automatically copies that file to the working directory '
-        'under its id. Use os.listdir() to see available files. No network or external data.'),
+        'under its id. Attachments read through public tools are copied under attachment- '
+        'followed by their asset_id. Use os.listdir() to see available files. No network or external data.'),
         inputSchema=dict(type='object', properties=dict(code=dict(type='string')),
                          required=['code'], additionalProperties=False))
     for line in sys.stdin:
@@ -175,14 +176,18 @@ def relay(cid, calc, app):
             if 'id' not in req:
                 continue
             reply=json.loads(proc.stdout.readline())
-            if app=='files' and req.get('params',{}).get('name')=='files.read':
+            requested=req.get('params',{}).get('name')
+            read_file=app=='files' and requested=='files.read'
+            read_attachment=app=='notes' and requested=='notes.attachment.read'
+            if read_file or read_attachment:
                 result=reply.get('result',{})
                 f=result.get('structuredContent',{}).get('file',{})
                 if 'base64' in f:
                     raw=base64.b64decode(f['base64'],validate=True)
                     check(sha256(raw).hexdigest()==f['sha256'],'Invalid file digest')
                     result['content']=[dict(type='text',text=raw.decode('utf-8'))]
-                    name=req['params']['arguments']['id']
+                    source=req['params']['arguments']
+                    name=source['id'] if read_file else 'attachment-'+source['asset_id']
                     check(re.fullmatch(r'[A-Za-z0-9_-][A-Za-z0-9._-]{0,150}',name),'Invalid file id')
                     docker('exec','-i',calc,'python','-c',
                            'import sys; open(sys.argv[1],"wb").write(sys.stdin.buffer.read())',
@@ -246,7 +251,36 @@ def run_model(cid, calc, folder, opening):
     return dict(account=account,usage=usage,tool_calls=count)
 
 
+def smoke_attachment(cid, calc, app):
+    """Exercise the public read, decoded content and calculator copy without a model."""
+    def call(server, tool, **args):
+        requests=[
+            dict(id=1, method='initialize', params=dict(protocolVersion='2025-11-25',
+                 capabilities={}, clientInfo=dict(name='attachment-check', version='1.0'))),
+            dict(method='notifications/initialized'),
+            dict(id=2, method='tools/call', params=dict(name=tool, arguments=args)),
+        ]
+        payload=''.join(json.dumps(dict(m, jsonrpc='2.0'))+'\n' for m in requests)
+        lines=subprocess.check_output([sys.executable, '-B', HOST, '--relay', cid, calc, server],
+                                      input=payload, text=True, timeout=40, env=clean_env())
+        result=json.loads(lines.splitlines()[-1])['result']
+        check(not result.get('isError'), 'Attachment smoke call failed')
+        return result
+
+    items=call(app, app+'.list', include_inactive=True)['structuredContent']['items']
+    note=next(record for record in items if record.get('attachments'))
+    asset=note['attachments'][0]
+    data=call(app, app+'.attachment.read', id=note['id'], asset_id=asset)
+    digest=data['structuredContent']['file']['sha256']
+    check(sha256(data['content'][0]['text'].encode()).hexdigest()==digest, 'Text mismatch')
+    code=("from pathlib import Path\nfrom hashlib import sha256\n"
+          f"print(sha256(Path({'attachment-'+asset!r}).read_bytes()).hexdigest())")
+    actual=call('calculator', 'calculator.python', code=code)
+    check(actual['content'][0]['text'].strip()==digest, 'Scratch copy mismatch')
+
+
 def smoke(cid, calc):
+    smoke_attachment(cid, calc, 'notes')
     for app in APPS:
         tool,params={'files':('files.read',{'id':'file-rotation'}),'notes':('notes.list',{}),
             'camp-desk':('camp-desk.bank.ledger',{}),
