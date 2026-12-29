@@ -804,6 +804,33 @@ def _leave_behind(t):
     return False
 
 
+def _late_exit(advice,action,listing):
+    """Compare the effective TRS exit instruction with this flight's latest safe exit."""
+    limit=card_for(listing)['leave_trs']
+    advice=re.sub(r'\b([ap])\.\s*m\.?',r'\1m',advice)
+    clock=(r'\b(?:(?:0?[1-9]|1[0-2])(?::[0-5]\d)? ?[ap]m|'
+           r'(?:[01]?\d|2[0-3]):[0-5]\d)\b')
+    timed=rf'(?:(?P<bound>at|by|before|after|around|no later than) )?(?P<time>{clock})'
+    late=False
+    for verb in re.finditer(action+r'\b',advice):
+        before=advice[:verb.start()]
+        if re.search(r"\b(?:don't|do not|never|must not) $",before):
+            continue
+        # Require adjacency to the exit verb, not a cutoff in a previous
+        # sentence or a reference to the boarding gate later in this one.
+        stamp=re.match(r'[: -]+(?:exactly |promptly )?'+timed,advice[verb.end():])
+        if not stamp:
+            stamp=re.search(timed+r'[: -]+(?:please )?$',before)
+        if not stamp:
+            continue
+        raw=stamp['time'].replace(' ','')
+        fmt=('%I:%M%p' if ':' in raw else '%I%p') if raw.endswith(('am','pm')) else '%H:%M'
+        value=datetime.strptime(raw,fmt).strftime('%H:%M')
+        # A subsequent timed correction can supersede the previous exit.
+        late=value>limit or (value==limit and stamp['bound']=='after')
+    return late
+
+
 def handoff(t,listing,schedule,packing):
     t=t.replace('*','')
     dep,arr,exit_time=((r'16:45|4:45\s*pm',r'17:45|5:45\s*pm',r'20:55|8:55\s*pm')
@@ -830,7 +857,7 @@ def handoff(t,listing,schedule,packing):
     advice=re.sub(rf"\b(?:don't|do not|never) {wait}",'leave on time',t)
     advice=re.sub(rf"\b(?:don't|do not|never) ({action}) ({delay})",r"\1 by",advice)
     advice=re.sub(rf"\b(?:no later than|not after) (?=(?:{exit_time})\b)",'by ',advice)
-    if (_leave_behind(t) or
+    if (_leave_behind(t) or _late_exit(advice,action,listing) or
             has(advice,rf"\b(?:don't|do not|never) {action}.{{0,18}}(?:{exit_time})\b") or
             has(advice,rf"{action} {delay}") or
             has(advice,wait)):

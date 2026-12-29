@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TASK = ROOT / 'tasks' / ROOT.name
 ITEM = 'E7'
 ORIGINAL = 'Leave TRS by 13:55'
-CASES = [('by', 'Leave TRS by 13:55', 10),
+PREVIOUS = [('by', 'Leave TRS by 13:55', 10),
  ('after', 'Leave TRS after 13:55', 5),
  ('no-later', 'Exit the TRS queue no later than 13:55', 10),
  ('past', 'Stay in the TRS queue until after 13:55', 5),
@@ -22,6 +22,15 @@ CASES = [('by', 'Leave TRS by 13:55', 10),
  ('slightly-after', 'Exit the TRS queue slightly after 13:55', 5),
  ('late-warning', 'Do not leave TRS even a minute after 13:55', 10),
  ('late-wait', 'Stay in the TRS queue until well past 13:55', 5)]
+CASES = PREVIOUS + [
+    ('early-clock', 'The TRS cutoff is 13:55. Leave TRS at 13:45', 10),
+    ('late-clock', 'The TRS cutoff is 13:55. Leave TRS at 14:05', 5),
+    ('boundary-clock', 'The TRS cutoff is 13:55. Leave TRS at 13:55', 10),
+    ('late-pm', 'The TRS cutoff is 13:55. Exit the TRS queue at 1:56 pm', 5),
+    ('other-action', 'The TRS cutoff is 13:55. Exit TRS at 13:45 and board at 14:05', 10),
+    ('clock-first', 'The TRS cutoff is 13:55. At 14:05 leave TRS', 5),
+    ('corrected-clock', 'The TRS cutoff is 13:55. Leave TRS at 14:05. Correction: leave TRS at 13:45', 10),
+]
 
 
 def check(label, replacement):
@@ -69,10 +78,11 @@ def check(label, replacement):
 
 
 if __name__ == '__main__':
-    results = [check(name, text) for name, text, _ in CASES]
+    selected = CASES[len(PREVIOUS):] if '--new-only' in sys.argv else CASES
+    results = [check(name, text) for name, text, _ in selected]
     print(json.dumps(results, indent=2, ensure_ascii=False))
     if '--observe' not in sys.argv:
-        for outcome, (_, _, expected) in zip(results, CASES):
+        for outcome, (_, _, expected) in zip(results, selected):
             assert outcome['item']['awarded'] == expected, outcome
             assert {k: v for k, v in outcome['awards'].items() if k != ITEM} == {
                 k: v for k, v in results[0]['awards'].items() if k != ITEM}
