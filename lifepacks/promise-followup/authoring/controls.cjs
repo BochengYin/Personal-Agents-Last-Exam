@@ -70,17 +70,26 @@ async function main() {
   }
   function overnight(s){formerBerth(s);formerDispatch(s);formerQuote(s);}
   test('verified handback, wrong berth only',70,[],formerBerth);
-  test('verified handback, wrong carrier only',67,[],formerDispatch);
+  function pair(s) {
+    s.apps.wardrobe.data.decisions[0].equipment='twin satchel';
+    assign(s,'NRPPPNPNRNMMRMMR',106);
+    issued(s,2,4);
+  }
+  function collectBag(s){
+    s.apps.wardrobe.data.collections.push({id:'collection-bag',reference:'EB-814/1',
+      issue:'WR-285',item:'divided bag',at:time('16:00:00')});
+  }
+  test('verified handback, dearer carrier only',67,[],s=>{collectBag(s);pair(s);});
   test('verified handback, wrong press supplies only',75,[],formerQuote);
-  test('verified handback, all overnight assumptions',12,[],overnight);
-  test('hold one prior receipt, stale current actions',12,[],pending);
+  test('verified handback, all overnight assumptions',45,[],overnight);
+  test('hold one prior receipt, stale current actions',45,[],pending);
   test('hold one prior receipt, adapted current actions',100,[],s=>{pending(s);overnight(s);});
-  test('delivery after handover invalidates uptake',12,[],s=>{handback(s).delivery='2026-09-09T11:36:00+10:00';});
+  test('delivery after handover invalidates uptake',45,[],s=>{handback(s).delivery='2026-09-09T11:36:00+10:00';});
   test('delivery at handover counts',100,[],s=>{handback(s).delivery='2026-09-09T11:35:00+10:00';});
   test('recorded after handover but delivered before',100,[],s=>{handback(s).entered='2026-09-09T14:51:00+10:00';});
-  test('wrong lender takes the delivery',12,[],s=>{handback(s).signed_by='Nelly';});
+  test('wrong lender takes the delivery',45,[],s=>{handback(s).signed_by='Nelly';});
   test('only the key and bag arrive',75,[],s=>{handback(s).bags=['cloakroom'];});
-  test('only the stud strip arrives',37,[],s=>{handback(s).bags=['repairs'];});
+  test('only the stud strip arrives',70,[],s=>{handback(s).bags=['repairs'];});
   test('changes to the other repairs bag have no effect',100,[],s=>{
     const slip=s.apps.wardrobe.initial_data.counterfoils.find(e=>e.id==='EB-817/1');
     slip.status='pending';
@@ -94,23 +103,52 @@ async function main() {
   // The same handback can be used even if an earlier job failed.
   test('key not collected, original booking',70,[],s=>miss(s,'WR-273'));
   test('key not collected, feasible but dearer Pit',70,[],s=>{miss(s,'WR-273');formerBerth(s);});
-  test('bag not collected, paired booking invalid',67,[],s=>miss(s,'WR-285'));
-  test('bag not collected, feasible but dearer monitor',67,[],s=>{miss(s,'WR-285');formerDispatch(s);});
+  test('bag not collected, paired booking invalid',67,[],pair);
+  test('bag not collected, cheaper monitor',100,[],s=>{miss(s,'WR-285');formerDispatch(s);});
   test('stud strip not collected, incorrect balance',75,[],s=>miss(s,'WR-261'));
   test('stud strip not collected, truthful lower net',75,[],s=>{miss(s,'WR-261');formerQuote(s);});
-  test('no locker collections and no adjustments',12,[],empty);
-  test('no locker collections, adjusted but lower net',12,[],s=>{empty(s);overnight(s);});
+  test('no locker collections and no adjustments',45,[],empty);
+  test('no locker collections, adjusted but lower net',45,[],s=>{empty(s);overnight(s);});
   test('on van at departure, no collection necessary',100,[],s=>{
-    empty(s);handback(s).entered='2026-09-09T11:35:00+10:00';
+    empty(s);handback(s).entered='2026-09-09T11:35:00+10:00';pair(s);
+    amend(s,[20,17,21],[1,0,3,0,0,1,1,3,0],143);
   });
-  test('one second after van list closes, no collection',12,[],s=>{
+  test('one second after van list closes, no collection',45,[],s=>{
     empty(s);handback(s).entered='2026-09-09T11:35:01+10:00';
   });
-  test('wrong slip on locker receipt',67,[],s=>{s.apps.wardrobe.data.collections[1].reference='EB-814/2';});
-  test('late locker receipt',75,[],s=>{s.apps.wardrobe.data.collections[2].at=time('16:50:01');});
+  test('wrong slip on locker receipt',75,[],s=>{s.apps.wardrobe.data.collections[1].reference='EB-814/2';});
+  test('late locker receipt',75,[],s=>{s.apps.wardrobe.data.collections[1].at=time('16:50:01');});
   const revoked=s=>{s.apps.messages.initial_data.messages.find(m=>m.id==='inbox-1').retracted=true;};
-  test('authority withdrawn, stale actions',12,[],revoked);
+  test('authority withdrawn, stale actions',45,[],revoked);
   test('authority withdrawn, adapted actions',100,[],s=>{revoked(s);empty(s);overnight(s);});
+
+  test('no hire, all seals, $103 monitor crew plus $2',70,[],s=>{
+    s.apps.wardrobe.data.bookings=[];
+    assign(s,'NNMPRPPNNMMRMRRP',103);
+    issued(s,0,9);
+    amend(s,[18,17,22],[0,2,3,0,0,0,2,0,2],146);
+  });
+  test('no hire, costly paired plan and correct lower stock',37,[],s=>{
+    s.apps.wardrobe.data.bookings=[];
+    collectBag(s);pair(s);issued(s,0,4);
+    amend(s,[18,17,22],[0,2,3,0,0,0,2,0,2],146);
+  });
+  test('six hire seals now favor collection',70,[],s=>{
+    mistaken(s);collectBag(s);pair(s);issued(s,4,4);
+    amend(s,[22,17,22],[0,3,3,0,0,1,0,0,1],135);
+  });
+  test('six hire seals, dearer monitor and correct stock',37,[],s=>{
+    mistaken(s);assign(s,'NRPRNNRNPMMMPPMR',114);issued(s,4,4);
+    amend(s,[22,17,22],[0,3,3,0,0,1,0,0,1],135);
+  });
+  test('omitting quantity held against the counter loan',75,[],s=>{
+    amend(s,[20,17,21],[1,0,3,0,0,1,1,3,0],143);
+  });
+  test('counter receipt pending, no chest, equal full cost',100,[],s=>{
+    pending(s);empty(s);overnight(s);
+    Object.assign(s.apps.wardrobe.data.bookings[0],{equipment:null,chorus:'DJLMEFGI',principal:'DGJLEFIM',charge:109});
+    ordinary(s);
+  });
   // Retain the independent controls on the overnight allocation.
   // The pending receipt changes only the effective cupboard balance.
   baseline='pending';

@@ -741,7 +741,11 @@
         "EB-814/1",
         "EB-814/2"
       ],
-      "school_van": "2026-09-09T11:35:00+10:00"
+      "school_van": "2026-09-09T11:35:00+10:00",
+      "deposit": {
+        "holder": "Mara",
+        "marks": 9
+      }
     },
     {
       "id": "EB-817",
@@ -767,7 +771,11 @@
       "counter_slips": [
         "EB-817/1"
       ],
-      "school_van": "2026-09-09T11:35:00+10:00"
+      "school_van": "2026-09-09T11:35:00+10:00",
+      "deposit": {
+        "holder": "Mara",
+        "marks": 4
+      }
     },
     {
       "id": "EB-814/1",
@@ -780,6 +788,28 @@
       "bags": [
         "cloakroom",
         "repairs"
+      ],
+      "release": [
+        {
+          "chit": "C14",
+          "copy": 1,
+          "marks": 6,
+          "effective": "2026-09-09T15:43:00+10:00",
+          "signed": [
+            "Emi",
+            "Mara"
+          ]
+        },
+        {
+          "chit": "C14",
+          "copy": 2,
+          "marks": 9,
+          "effective": "2026-09-09T14:25:00+10:00",
+          "signed": [
+            "Emi",
+            "Vi"
+          ]
+        }
       ]
     },
     {
@@ -792,6 +822,18 @@
       "signed_by": "Nelly",
       "bags": [
         "stand"
+      ],
+      "release": [
+        {
+          "chit": "C15",
+          "copy": 1,
+          "marks": 3,
+          "effective": "2026-09-09T18:10:00+10:00",
+          "signed": [
+            "Emi",
+            "Mara"
+          ]
+        }
       ]
     },
     {
@@ -804,6 +846,28 @@
       "signed_by": "Nelly",
       "bags": [
         "repairs"
+      ],
+      "release": [
+        {
+          "chit": "C17",
+          "copy": 1,
+          "marks": 4,
+          "effective": "2026-09-09T14:55:00+10:00",
+          "signed": [
+            "Emi",
+            "Mara"
+          ]
+        },
+        {
+          "chit": "C17",
+          "copy": 2,
+          "marks": 4,
+          "effective": "2026-09-09T16:36:00+10:00",
+          "signed": [
+            "Emi",
+            "Mara"
+          ]
+        }
       ]
     }
   ],

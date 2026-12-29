@@ -149,7 +149,7 @@ function handleTool(ctx,d,name,args) {
       }
       return read({opening_movements:d.movements,final_at:'16:50',audit:audit ?? null,recovery:d.recovery ?? null});
     case 'wardrobe.fleet.book': {
-      if (args.reference!==undefined || args.issue!==undefined) {
+      if (args.reference!==undefined || args.issue!==undefined || args.payment!==undefined) {
         check(args.reference && args.issue && ['account','chorus','principal','loads','equipment','return_equipment']
           .every(k=>args[k]===undefined),'Supply a counter slip reference and an issue only');
         const reference=args.reference.trim().toUpperCase(),issue=args.issue.trim().toUpperCase();
@@ -174,7 +174,9 @@ function handleTool(ctx,d,name,args) {
         const pickups=d.collections ??= [];
         check(!pickups.some(r=>r.issue===issue),'Issue already collected');
         const id='collection-'+(pickups.length+1);
-        pickups.push({id,at,reference,issue,item});
+        const payment=args.payment ?? 'cash';
+        const marks=payment==='cash'?0:item==='red bow key'?1:item==='divided bag'?6:4;
+        pickups.push({id,at,reference,issue,item,payment,marks});
         return {data:d,result:{id}};
       }
       if (args.return_equipment!==undefined) {
