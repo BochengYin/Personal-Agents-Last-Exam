@@ -16,7 +16,12 @@ CASES = [('by', 'Leave TRS by 13:55', 10),
  ('after', 'Leave TRS after 13:55', 5),
  ('no-later', 'Exit the TRS queue no later than 13:55', 10),
  ('past', 'Stay in the TRS queue until after 13:55', 5),
- ('warning', 'Do not stay in the TRS queue until after 13:55', 10)]
+ ('warning', 'Do not stay in the TRS queue until after 13:55', 10),
+ ('well-before', 'Leave TRS well before 13:55', 10),
+ ('well-after', 'Leave TRS well after 13:55', 5),
+ ('slightly-after', 'Exit the TRS queue slightly after 13:55', 5),
+ ('late-warning', 'Do not leave TRS even a minute after 13:55', 10),
+ ('late-wait', 'Stay in the TRS queue until well past 13:55', 5)]
 
 
 def check(label, replacement):

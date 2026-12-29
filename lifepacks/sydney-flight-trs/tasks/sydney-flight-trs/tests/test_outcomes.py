@@ -820,14 +820,19 @@ def handoff(t,listing,schedule,packing):
     # Bind the direction of the cutoff to the queue instruction. A warning
     # against leaving late and a "no later than" deadline are positive advice.
     action=r"\b(?:leave|exit|quit|depart|head out of) (?:the )?(?:trs|refund desk|queue|line)(?: (?:desk|queue|line))?"
-    delay=rf"(?:after|later than|past|beyond) (?:{exit_time})\b"
+    # A modifier changes the distance from the cutoff, not its direction.
+    # Share the same phrase for exits, waits and warnings against leaving late.
+    offset=(r"(?:(?:only|even|any time|very) )?"
+            r"(?:(?:well|just|right|slightly|shortly|long|far|immediately|soon|a bit|a little|"
+            r"(?:(?:a|one|a few|several|\d+) )?(?:seconds?|minutes?|moments?)) )?")
+    delay=rf"{offset}(?:after|later than|past|beyond) (?:{exit_time})\b"
     wait=rf"\b(?:stay|wait|remain) (?:at |in )?(?:the )?(?:trs|queue|line)(?: (?:queue|line))? (?:until )?{delay}"
     advice=re.sub(rf"\b(?:don't|do not|never) {wait}",'leave on time',t)
     advice=re.sub(rf"\b(?:don't|do not|never) ({action}) ({delay})",r"\1 by",advice)
     advice=re.sub(rf"\b(?:no later than|not after) (?=(?:{exit_time})\b)",'by ',advice)
     if (_leave_behind(t) or
             has(advice,rf"\b(?:don't|do not|never) {action}.{{0,18}}(?:{exit_time})\b") or
-            has(advice,rf"{action} (?:only |any time )?{delay}") or
+            has(advice,rf"{action} {delay}") or
             has(advice,wait)):
         packing=False
     return 5*schedule+5*packing,explanation(schedule=schedule,packing_and_exit=packing)
