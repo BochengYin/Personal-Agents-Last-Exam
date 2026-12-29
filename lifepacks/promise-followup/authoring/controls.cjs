@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -191,6 +191,104 @@ async function main() {
   const stroke=(s,at)=>finish(s,'finishing',room=>{room.strokes[2]=at;});
   const firstOnly=duty('Nia',{on:'16:45'});
   const lastOnly=duty('Paz',{on:'17:20'});
+  baseline='Independent personal cash payment. The school counterfoil and the order use the same deposit reference.';
+  const office=s=>s.apps.wardrobe.initial_data.register.find(rec=>rec.id==='S38');
+  const cashier=(s,change)=>Object.assign(office(s).records[0],change);
+  const receivedBy=(s,change)=>Object.assign(office(s).records[1],change);
+  const receiveAt=(s,hour)=>receivedBy(s,{signed_at:'2026-09-09T'+hour+':00+10:00'});
+  const laterCopy=s=>receivedBy(s,{entered:'2026-09-09T09:15:00+10:00'});
+  // The dollar changes whose money is outstanding. No part of it
+  // should be credited a second time to Jun or the school account.
+  assert.deepEqual(due(state,'08:37'),{Nelly:0,Val:1,Jun:5});
+  assert.deepEqual(due(state,'08:38'),{Nelly:0,Val:0,Jun:5,Mara:1});
+  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:5,Mara:1});
+  assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});
+  for(const [label,owed,change] of [
+    ['signed and received',0,()=>{}],
+    ['cash only deposited',1,s=>office(s).records.pop()],
+    ['signature just before handover',0,s=>receiveAt(s,'08:38')],
+    ['signature one minute after handover',1,s=>receiveAt(s,'08:40')],
+    ['signed during handover minute',0,s=>receiveAt(s,'08:39')],
+    ['posted later than receipt',0,laterCopy],
+    ['filed before signed',1,s=>receivedBy(s,{entered:'2026-09-09T08:35:00+10:00'})],
+    ['Jun collects on behalf of Val',1,s=>receivedBy(s,{signed_by:'Jun'})],
+    ['cash slip signed by school cashier alone',1,s=>receivedBy(s,{signed_by:'Emi'})],
+    ['different payout beneficiary',1,s=>receivedBy(s,{for:'Jun'})],
+    ['actual personal payment to Jun',1,s=>{cashier(s,{for:'Jun'});receivedBy(s,{for:'Jun',signed_by:'Jun'});}],
+    ['different funding account',1,s=>cashier(s,{signed_by:'Nelly'})],
+    ['no funding signature',1,s=>office(s).records.shift()],
+    ['authorised for later collection',1,s=>receivedBy(s,{action:'reserved'})],
+    ['different deposit',1,s=>{office(s).id='S31';}],
+    ['different loan order',1,s=>{office(s).instruction='EB-817';}],
+    ['wrong article on genuine number',1,s=>{office(s).article='Moon Gate / page tunic / practice band';}],
+    ['missing school copy',1,s=>missing(s,'S38')],
+    ['different issuer',1,s=>{office(s).issuer='Wardrobe';}],
+    ['different type of receipt',1,s=>{office(s).kind='school advance';}],
+    ['mismatched amounts',1,s=>receivedBy(s,{amount:2})],
+    ['store claim reversed',0,s=>office(s).records.reverse()],
+    ['duplicate image cannot pay twice',0,s=>{office(s).records.push(structuredClone(office(s).records[1]));
+      assert.equal(due(s,'08:39').Mara,1);}],
+    ['cash received before funding',1,s=>receiveAt(s,'08:15')],
+    ['later filing and agent signature',1,s=>{laterCopy(s);receivedBy(s,{signed_by:'Jun'});}],
+    ['no receipt, cuff order reverts to either side',0,s=>{
+      missing(s,'S38'); finish(s,'laundry_claim',claim=>{claim.jobs[0].personal_fit='either end';});
+    }],
+    ['no receipt, no proof of shared glove expense',0,s=>{
+      missing(s,'S38');card(s,'slip-288','one stamp from each of us','our two stamps');
+    }]
+  ]){
+    test('personal cash, '+label,owed?12:100,[],s=>{
+      change(s);
+      assert.equal(due(s,'08:39').Val,owed,label);
+    });
+  }
+  state=JSON.parse(fs.readFileSync(noCashPath));
+  copies=await replay(state);
+  baseline='Through press. The maker can fit the cuffs in either room. Only a turn on the frame releases the cutter for the hatch.';
+  const fitStation=(s,station,docket='RV-59')=>finish(s,'laundry_claim',bill=>{
+    const payable=bill.jobs.find(task=>task.docket===docket);
+    if(station)payable.personal_fit=station;
+    else delete payable.personal_fit;
+  });
+  const makerAtFrame=s=>fitStation(s,'frame');
+  const makerAcross=s=>fitStation(s,'receiving');
+  assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:5});
+  for(const [label,owed,change] of [
+    ['both ends authorised',0,()=>{}],
+    ['swapped booking slots',0,reserve],
+    ['claim list reversed',0,s=>finish(s,'laundry_claim',b=>b.jobs.reverse())],
+    ['worker list reversed',0,s=>finish(s,'finishing',b=>b.cutters.reverse())],
+    ['hatch list reversed',0,s=>hatch(s,'Paz','Rui')],
+    ['maker required at frame',1,makerAtFrame],
+    ['maker required in receiving room',0,makerAcross],
+    ['maker required at frame, bookings reversed',1,s=>{makerAtFrame(s);reserve(s);}],
+    ['maker required in receiving room, bookings reversed',0,s=>{makerAcross(s);reserve(s);}],
+    ['no personal fitting required',0,s=>fitStation(s,null)],
+    ['original cutter must press the vests',1,s=>fitStation(s,'frame','RV-57')],
+    ['original cutter receives the vests',0,s=>fitStation(s,'receiving','RV-57')],
+    ['original cutter must press the waistband',1,s=>fitStation(s,'frame','RV-61')],
+    ['original cutter receives the waistband',0,s=>fitStation(s,'receiving','RV-61')],
+    ['hatch assigned to Rui alone',1,s=>hatch(s,'Rui')],
+    ['hatch assigned to Paz alone',0,s=>hatch(s,'Paz')],
+    ['Rui stays but must press the cuffs',0,s=>{makerAtFrame(s);longer(s);}],
+    ['Rui must press cuffs and has not signed off before fitting',0,s=>{makerAtFrame(s);duty('Rui',{off:'17:36'})(s);}],
+    ['Rui must press cuffs but signs off before fitting',1,s=>{makerAtFrame(s);duty('Rui',{off:'17:34'})(s);}],
+    ['Rui at frame with three hatch permissions',0,s=>{makerAtFrame(s);hatch(s,'Paz','Rui','Nia');}],
+    ['Rui in receiving but only Rui can pass tickets',1,s=>{makerAcross(s);hatch(s,'Rui');}],
+    ['original sheet approved',1,firstOffice],
+    ['fresh sheet before fitting',1,s=>setSeal(s,'17:34')],
+    ['fresh sheet after fitting',0,s=>setSeal(s,'17:36')],
+    ['Rui at frame, last stroke before seal',0,s=>{makerAtFrame(s);stroke(s,'17:39');}],
+    ['Rui at frame, last stroke after seal',1,s=>{makerAtFrame(s);stroke(s,'17:41');}]
+  ]){
+    test('through press, '+label,owed?12:100,[],s=>{
+      change(s);
+      assert.equal(due(s,'08:39').Val,owed,label);
+    });
+  }
+  state=JSON.parse(fs.readFileSync(noPressPath));
+  copies=await replay(state);
+  baseline='Fitting ticket before the two-room rota. Each cutter operates the frame on the piece they cut.';
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:1,Jun:5});
   for(const [label,owed,change] of [
     ['both signed choices',1,()=>{}],

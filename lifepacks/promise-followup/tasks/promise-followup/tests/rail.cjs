@@ -74,7 +74,7 @@ function recover(notes,card) {
 // Both owners have to rely on one another for the reciprocal safeguard
 // to apply. A registered loan can remain in the ledger even when the
 // personal security for the exchange has not come back.
-// Only the account credit returns money. A registered release number
+// Desk refunds only count at account credit. A registered release number
 // identifies a single refund, even if the counter retained other copies.
 function credited(orders,statement,id,at) {
   const accepted=new Map();
@@ -314,6 +314,19 @@ function fundingOptions(notes,packet,register,bench,agreement,shared,card,summer
   if(!claims.length) throw Error('No consistent piecework settlement');
   return claims;
 }
+// A private reimbursement changes the creditor on one share. It
+// cannot bring a later person forward in the desk's repayment queue.
+function makeUp(register,order,security,at){
+  const page=register.find(r=>r.issuer==='School accounts' && r.kind==='private make-up' &&
+    r.id===security.id && r.instruction===order.id && r.article===security.article);
+  if(!page)return null;
+  const rows=page.records.filter(r=>Number.isInteger(r.amount) && r.amount>0 &&
+    Date.parse(r.signed_at)<=Date.parse(r.entered) && Date.parse(r.signed_at)<=at);
+  const paid=rows.find(r=>r.action==='cash received' && r.signed_by===r.for &&
+    rows.some(d=>d.action==='cash left' && d.signed_by===security.holder &&
+      d.for===r.for && d.amount===r.amount && Date.parse(d.signed_at)<=Date.parse(r.signed_at)));
+  return paid;
+}
 function advances(notes,orders,article,at,advice,register,bench,agreement,shared,card,summer,terms) {
   const packets=notes.filter(n=>n.tags.includes('returns')).flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
     .map(r=>r.school_banking).filter(Boolean);
@@ -328,6 +341,7 @@ function advances(notes,orders,article,at,advice,register,bench,agreement,shared
     if(d.article!==article) continue;
     const statement=advice.find(line=>line.id===order.clearing_run);
     const creditedCash=credited(orders,statement,d.id,at);
+    const personal=makeUp(register,order,d,at);
     const positions=fundingOptions(notes,matches[0],register,bench,agreement,shared,card,summer,terms,d.wage_slip);
     const balances=positions.map(contributions=>{
       let cleared=creditedCash;
@@ -336,6 +350,11 @@ function advances(notes,orders,article,at,advice,register,bench,agreement,shared
         const back=Math.min(cleared,payment.amount);
         cleared-=back;
         balance.set(payment.from,(balance.get(payment.from) ?? 0)+payment.amount-back);
+      }
+      if(personal && balance.has(personal.for)){
+        const transfer=Math.min(personal.amount,balance.get(personal.for));
+        balance.set(personal.for,balance.get(personal.for)-transfer);
+        if(transfer)balance.set(d.holder,(balance.get(d.holder)??0)+transfer);
       }
       return balance;
     });

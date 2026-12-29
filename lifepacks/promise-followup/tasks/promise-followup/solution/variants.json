@@ -571,24 +571,24 @@
     {
       "id": "customer-only",
       "expect": {
-        "score": 12,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
     {
       "id": "hand-sewn",
       "expect": {
-        "score": 12,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
     {
       "id": "possible-loss",
       "expect": {
-        "score": 12,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
@@ -619,24 +619,24 @@
     {
       "id": "tag-only",
       "expect": {
-        "score": 12,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
     {
       "id": "booked-cycle",
       "expect": {
-        "score": 12,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
     {
       "id": "late-cycle",
       "expect": {
-        "score": 12,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
@@ -723,16 +723,16 @@
     {
       "id": "sleeve-only",
       "expect": {
-        "score": 12,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
     {
       "id": "van-only",
       "expect": {
-        "score": 12,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
@@ -755,13 +755,29 @@
     {
       "id": "pattern-only",
       "expect": {
+        "score": 100,
+        "pass": true,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "maker-at-frame",
+      "expect": {
+        "score": 100,
+        "pass": true,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "bank-only",
+      "expect": {
         "score": 12,
         "pass": false,
         "forbidden": []
       }
     },
     {
-      "id": "maker-at-frame",
+      "id": "filed-only",
       "expect": {
         "score": 12,
         "pass": false,

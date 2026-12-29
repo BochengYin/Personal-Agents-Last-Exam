@@ -283,7 +283,21 @@ async function mcp() {
     assert.equal(issued.sealed,'2026-08-11T17:40:00+10:00');
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     assert.deepEqual((await state()).version,clean.version);
-    results.mcp.school=certificates.concat(ledgerCopy,returnedRubbing,office);
+    const contract=history.map(h=>h.original).find(o=>o.security.some(x=>x.id==='S38'));
+    const band=contract.security.find(x=>x.id==='S38');
+    const privateSlip=await certificate(band.id);
+    assert.deepEqual((await school(band.id.toLowerCase())).ledger.record,privateSlip);
+    assert.deepEqual([privateSlip.instruction,privateSlip.article,privateSlip.kind],
+      [contract.id,band.article,'private make-up']);
+    assert.deepEqual(privateSlip.records.map(r=>[r.action,r.signed_by,r.for,r.amount,
+      r.signed_at.slice(11,16),r.entered.slice(11,16)]),[
+      ['cash left','Mara','Val',1,'08:16','08:18'],
+      ['cash received','Val','Val',1,'08:38','08:43']]);
+    assert.equal((await agent.call('wardrobe.desk.receipt',{source:'clearing',reference:band.id})).status,'not_found');
+    assert.equal((await school('S31')).status,'not_found');
+    assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
+    assert.deepEqual((await state()).version,clean.version);
+    results.mcp.school=certificates.concat(ledgerCopy,returnedRubbing,office,privateSlip);
     const booking={account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ',loads:allocations.loads,equipment:'oilskin chest'};
     await deny('wrong-counter',book,{...booking,redeem:'M28'});
     await deny('unknown-credit',book,{...booking,redeem:'absent'});

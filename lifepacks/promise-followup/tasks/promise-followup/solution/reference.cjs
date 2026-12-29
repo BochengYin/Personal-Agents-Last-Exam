@@ -158,12 +158,7 @@ async function play(session, variant) {
         .sort((x,y)=>x.at.localeCompare(y.at));
       const deduction=costs.find(day=>day.cash_out && day.at.startsWith(security.banked) &&
         queue.some(q=>q.envelope===day.cash_out.for && day.cash_out.dollars===q.amount));
-      const lastTurn=items=>items.reduce((a,p)=>{
-        a.paid+=p.amount;
-        if(p.from===first)a.end=a.paid;
-        return a;
-      },{paid:0,end:0}).end;
-      let through=lastTurn(queue);
+      const repaymentPlans=[];
       if(deduction && variant!=='entry-only'){
         const rule=await letter('2026-07'), term=await memo(216), shift=await memo(276);
         assert.match(rule,/oldest earnings first/);
@@ -316,7 +311,6 @@ async function play(session, variant) {
           });
         };
         const slips=costs.filter(row=>row.cash_out?.book===book && row.at<=deduction.at);
-        const ends=[];
         function redeem(i,left,armhole){
           const {at,cash_out:receipt}=slips[i];
           assert.equal(receipt.stamps,2);
@@ -331,23 +325,49 @@ async function play(session, variant) {
               redeem(i+1,left.filter(r=>!rows.includes(r)),armhole);
             } else {
               const split=rows.map(r=>({from:earnedBy(r,armhole),amount:r.piecework.earned}));
-              ends.push(lastTurn(queue.flatMap(q=>q.envelope===receipt.for?split:q)));
+              repaymentPlans.push(queue.flatMap(q=>q.envelope===receipt.for?split:q));
             }
           }
         }
         for(const at of completions)redeem(0,stamps,at);
-        assert.ok(ends.length);
-        through=variant==='possible-loss'?Math.max(...ends):Math.min(...ends);
+        assert.ok(repaymentPlans.length);
+      }else repaymentPlans.push(queue);
+      // School accounts keep a separate copy for private advances.
+      // A bank entry for this security and an in-person receipt are
+      // different kinds of repayment.
+      let cash;
+      if(variant!=='bank-only' && (await letter('2026-07')).includes('private make-up receipts')){
+        const practice=costs.find(r=>r.filing?.includes('tram fare'));
+        assert.ok(practice.filing.includes('security number on the original wardrobe order'));
+        const reply=await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference:security.id});
+        const own=reply.ledger?.record;
+        if(own?.id===security.id && own.kind==='private make-up' && own.instruction===holderOrder.id &&
+            own.issuer==='School accounts' && own.article===security.article){
+          const rows=own.records.filter(r=>r.signed_at<=r.entered && Number.isInteger(r.amount) && r.amount>0);
+          const left=rows.find(r=>r.action==='cash left' && r.for===first && r.signed_by===security.holder);
+          if(left)cash=rows.find(r=>r.action==='cash received' && r.signed_by===first &&
+            r.for===first && r.amount===left.amount && r.signed_at>=left.signed_at);
+        }
       }
       const renewed=variant!=='keeper-only' && (await memo(288,true)).includes('the school money reaches my client account') &&
         (await letter('2026-08')).includes('still personally out of pocket');
       const paid=custodyRows.some(v=>{
         if (v.item!==deposit.item || v.braid!==deposit.braid) return false;
         if (v.signed===(key && v.handover>=key.handover?keeper:first)) return true;
-        const established=refunds.filter(r=>r.paid<=v.handover)
-          .reduce((n,r)=>n+r.amount,0)<through;
-        return renewed && key && v.handover>=key.handover && v.signed===first &&
-          through>0 && established;
+        const credited=refunds.filter(r=>r.paid<=v.handover).reduce((n,r)=>n+r.amount,0);
+        const given=cash && (variant==='filed-only'?cash.entered:cash.signed_at)<=
+          '2026-09-09T'+v.handover+':00+10:00'?cash.amount:0;
+        const dues=repaymentPlans.map(plan=>{
+          let spent=0,claim=0;
+          for(const p of plan){
+            const covered=Math.min(p.amount,Math.max(0,credited-spent));
+            if(p.from===first)claim+=p.amount-covered;
+            spent+=p.amount;
+          }
+          return Math.max(0,claim-given);
+        });
+        const outstanding=variant==='possible-loss'?Math.max(...dues):Math.min(...dues);
+        return renewed && key && v.handover>=key.handover && v.signed===first && outstanding>0;
       });
       const original=variant!=='ledger-only' && reciprocal && !paid ? fern : ledger;
       const witnessed = handover.text.includes('independent witness on the evening register signed') &&

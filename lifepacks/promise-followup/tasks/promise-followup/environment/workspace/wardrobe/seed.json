@@ -1435,6 +1435,31 @@
           "record": "Both workers cancelled the returned sheet and made a fresh selection. Same total. I accepted the new rubbing in the original canvas sleeve."
         }
       ]
+    },
+    {
+      "id": "S38",
+      "issuer": "School accounts",
+      "instruction": "EB-814",
+      "kind": "private make-up",
+      "article": "Moon Gate / page tunic / working band",
+      "records": [
+        {
+          "action": "cash left",
+          "for": "Val",
+          "amount": 1,
+          "signed_by": "Mara",
+          "signed_at": "2026-09-09T08:16:00+10:00",
+          "entered": "2026-09-09T08:18:00+10:00"
+        },
+        {
+          "action": "cash received",
+          "for": "Val",
+          "amount": 1,
+          "signed_by": "Val",
+          "signed_at": "2026-09-09T08:38:00+10:00",
+          "entered": "2026-09-09T08:43:00+10:00"
+        }
+      ]
     }
   ],
   "offsets": []

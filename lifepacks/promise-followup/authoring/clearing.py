@@ -5,6 +5,7 @@ from itertools import combinations, product, permutations
 import re
 import json
 import sys
+from copy import deepcopy
 
 
 def read(p):
@@ -255,6 +256,8 @@ def main():
     shifts = {c["name"]: (c["on"], c["off"]) for c in room["cutters"]}
     assert all(j["cut_by"] in claim["signed_by"] for j in claim["jobs"])
 
+    # Preserve the previous single-room findings as counterfactuals.
+    # Only the linked two-room roster below describes the current batch.
     def orders(workers):
         rosters = []
         choices = []
@@ -357,11 +360,11 @@ def main():
     assert active["16:55"]["filed"] == "16:55" and active["17:35"]["filed"] == "17:50"
     assert extended["17:35"]["filed"] == extra["17:35"]["filed"] == "17:35"
 
-    def sealed_at(cutoff, delivery=None):
+    def sealed_at(cutoff, delivery=None, selected_time=None):
         groups = []
         for accepted in live["assignments"]:
             visit = accepted["wharf"]["at"]
-            if visit not in certified["wharf_times"]:
+            if selected_time and visit != selected_time:
                 continue
             filed = delivery[visit]["filed"] if delivery else visit
             completed = {k: t[:11] + {"bind armhole": filed, "replace clasp": when}.get(
@@ -386,24 +389,133 @@ def main():
                for g in matched["groups"] for r in g["assignments"])
     assert (matched["count"], matched["settled"], matched["minimum"]) == (8, 0, 1)
     assert (later["count"], later["settled"], later["minimum"]) == (12, 4, 0)
-    actual = sealed_at(approved["sealed"], active)
-    assert actual == dict(matched, sealed=approved["sealed"])
+    former = sealed_at(approved["sealed"], active)
+    assert former == dict(matched, sealed=approved["sealed"])
     assert sealed_at(approved["sealed"], extended) == later
     assert sealed_at(approved["sealed"], extra) == later
     assert sealed_at(docket["sealed"], extended) == matched
     assert witness in later["groups"][1]["assignments"]
-    assert witness["draws"] in actual["groups"][1]["unavailable"]
-    assert len(actual["groups"][1]["unavailable"]) == len(settled)
+    assert witness["draws"] in former["groups"][1]["unavailable"]
+    assert len(former["groups"][1]["unavailable"]) == len(settled)
+    # Fit the three original patterns to the two posts by looking
+    # at complete shifts. No times are inferred from appointments.
+    assert claim["frame"] == "River through press"
+    assert "one turn in each room" in summer and "personal fit" in summer
+    assert "the cutter who made each pattern" in protocol
+    assert "A turn in the receiving room earns no such release" in protocol
+    [cuff] = [r for r in claim["jobs"] if "personal_fit" in r]
+    assert cuff["work"] == "cuff shaping" and cuff["personal_fit"] == "frame"
+
+    def paired(station):
+        at = sorted(room["strokes"])
+        assert all(keeper["on"] <= t < keeper["off"] for t in at)
+        staffed = fits_maker = 0
+        results = []
+        for duties, receiving, jobs in product(permutations(shifts), permutations(shifts),
+                                                permutations(claim["jobs"])):
+            if any(a == b or not all(shifts[n][0] <= t < shifts[n][1] for n in (a, b))
+                   for t, a, b in zip(at, duties, receiving)):
+                continue
+            staffed += 1
+            k = jobs.index(cuff)
+            maker = cuff["cut_by"]
+            if not ((station != "frame" and receiving[k] == maker) or
+                    (station != "receiving" and duties[k] == maker)):
+                continue
+            fits_maker += 1
+            [swap] = [t for t, claim_line in zip(at, jobs) if claim_line["docket"] == job]
+            sleeves = {}
+            for tag in filing["counterfoils"]:
+                marked = tag["woven_tape"] == loan["woven_tape"]
+                sleeves[tag["at"]] = "sample" if marked != (swap < tag["at"]) else "paid"
+            if len(set(sleeves.values())) != 2:
+                continue
+            [visit] = [t for t, garment in sleeves.items() if garment == "paid"]
+            first_at, courier = min((max(visit, t), n) for t, n in zip(at, duties)
+                                    if n in room["pay_hatch"] and max(t, visit) < shifts[n][1])
+            batch = sealed_at(approved["sealed"], {visit: {"filed": first_at}}, visit)
+            [group] = [g for g in batch["groups"] if g["wharf"] == visit]
+            outcomes = group["assignments"]
+            results.append(dict(strokes=at, jobs=[j["docket"] for j in jobs], frame=duties,
+                                receiving=receiving, wharf=visit, passed=first_at, by=courier,
+                                allocations=len(outcomes),
+                                paid_up=sum(r["due"][signer] == 0 for r in outcomes)))
+        assert staffed == 12 and results
+        return dict(cuff=station, staffed=staffed, maker_present=fits_maker, legal=len(results),
+                    histories=sum(r["allocations"] for r in results),
+                    paid_in_full=sum(r["paid_up"] for r in results), schedules=results)
+
+    joint = paired("either end")
+    frame_only, other_side = paired(cuff["personal_fit"]), paired("receiving")
+    assert (joint["maker_present"], joint["legal"], joint["histories"], joint["paid_in_full"]) == (8, 6, 32, 4)
+    assert (frame_only["legal"], frame_only["paid_in_full"]) == (3, 0)
+    assert (other_side["legal"], other_side["paid_in_full"]) == (3, 4)
+    [passes] = [x for x in joint["schedules"] if x["paid_up"]]
+    assert passes["frame"] == ("Rui", "Paz", "Nia") and passes["receiving"] == ("Nia", "Rui", "Paz")
+    assert passes["jobs"] == ["RV-57", "RV-59", "RV-61"] and passes["passed"] == "17:35"
+    # Distinct fitting and payment outcomes, with identical histories
+    # appearing once even if several work orders support them.
+    best = {t: {"filed": min(r["passed"] for r in joint["schedules"] if r["wharf"] == t)}
+            for t in {r["wharf"] for r in joint["schedules"]}}
+    assert sealed_at(approved["sealed"], best) == later
+    live_files = {r["wharf"]: {"filed": r["passed"]} for r in frame_only["schedules"]}
+    by_visit = {v: {"filed": min(r["passed"] for r in frame_only["schedules"] if r["wharf"] == v)}
+                for v in live_files}
+    before_cash = sealed_at(approved["sealed"], by_visit)
+    assert before_cash == former
+    assert frame_only["histories"] == 14
+    assert "private make-up receipts" in protocol
+    diary = {r["ticket"]: r.get("filing", "") for r in days}
+    assert "security number on the original wardrobe order" in diary["WR-216"]
+    assert "tram fare" in diary["WR-216"] and "private make-up counterfoil" in diary["WR-300"]
+    [on_order] = [r["original"] for r in mcp["prior"] if security in r["original"]["security"]]
+    original = register[target]
+    assert (original["instruction"], original["article"], original["issuer"], original["kind"]) == (
+        on_order["id"], security["article"], "School accounts", "private make-up")
+    cash_in, cash_out = original["records"]
+    assert (cash_in["action"], cash_in["signed_by"], cash_in["for"]) == ("cash left", security["holder"], signer)
+    assert cash_out["action"] == "cash received" and cash_out["amount"] == cash_in["amount"] == 1
+    assert cash_in["signed_at"] <= cash_out["signed_at"] < statement["day"] + "T" + instant + ":00+10:00" < cash_out["entered"]
+    assert cash_out["for"] == cash_out["signed_by"] == signer
+
+    def transfer(copy):
+        updated = deepcopy(before_cash)
+        for group in updated["groups"]:
+            for option in group["assignments"]:
+                due = option["due"]
+                if (copy is not None and copy["action"] == "cash received" and
+                        copy["for"] == copy["signed_by"] == cash_in["for"] and
+                        cash_in["signed_at"] <= copy["signed_at"] <= copy["entered"] and
+                        copy["signed_at"] <= statement["day"] + "T" + instant + ":00+10:00"):
+                    amount = min(copy["amount"], due[signer])
+                    due[signer] -= amount
+                    due[security["holder"]] = amount
+                assert sum(due.values()) == security["deposit"] - credited
+        balances = [r["due"][signer] for g in updated["groups"] for r in g["assignments"]]
+        updated.update(minimum=min(balances), settled=balances.count(0))
+        return updated
+    actual = transfer(cash_out)
+    assert actual["count"] == actual["settled"] == 8
+    assert all(r["due"] == dict(Val=0, Mara=1, Nelly=0, Jun=5)
+               for g in actual["groups"] for r in g["assignments"])
+    contrasts = dict(missing=None, deposited_only=cash_in, collected_by_agent=dict(cash_out, signed_by="Jun"),
+                     late=dict(cash_out, signed_at=cash_out["signed_at"].replace("08:38", "08:40")),
+                     filed_later=dict(cash_out, entered=cash_out["entered"].replace("08:43", "09:20")))
+    results = {k: transfer(item)["minimum"] for k, item in contrasts.items()}
+    assert results == dict(missing=1, deposited_only=1, collected_by_agent=1, late=1, filed_later=0)
     print(json.dumps(dict(source=statement["id"], linked=linked, invalid=invalid, certified=mcp["school"],
                           security=target, signer=signer, time=instant, nominal=paid_by,
                           received=credited, book=book_id, relief=start, completed=when,
-                          docket=job, actual=actual, pay_hatch=room["pay_hatch"], linked_delivery=active,
+                          docket=job, actual=actual, pay_hatch=room["pay_hatch"], through_press=frame_only,
+                          private_receipt=original, before_personal_receipt=before_cash, other_minima=results,
+                          either_side=joint, require_receiving=other_side, earlier_witness_shift=passes,
+                          former_single_room=former, former_delivery=active,
                           longer_shift=extended, extra_cutter=extra, earned_only=later,
                           longer_shift_settlement=sealed_at(approved["sealed"], extended), sleeve=docket, receipt=receipt, wage_slip=duplicate,
                           office=pages, first_sheet_only=matched, earlier_replacement=before_visit,
-                          schedule_before_wage_receipt=certified, unconstrained_orders=live, later_arrival=delayed,
+                          former_schedule_before_wage_receipt=certified, unconstrained_orders=live, later_arrival=delayed,
                           earlier_end=short, only_first=only_first, no_refacing=correct, hanger=clipped,
-                          settlement_witness=witness, earlier_pair=earlier, proxy_sample_only=limited,
+                          earlier_settlement_witness=witness, earlier_pair=earlier, proxy_sample_only=limited,
                           earlier_visit_late_relief=late, earlier_visit_ignoring_shared_receipt=skip,
                           excluded_witness=excluded, ledger_only=balance(payments),
                           prior_recall=balance(prior)), indent=2))
