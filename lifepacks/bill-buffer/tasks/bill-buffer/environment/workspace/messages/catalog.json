@@ -1,0 +1,291 @@
+{
+  "schema_version": "pale.asset-catalog.v1",
+  "catalog_id": "noel-office",
+  "app_id": "messages",
+  "dataset_ref": "dataset.json",
+  "assets": [
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "winter-return",
+      "scope": {
+        "level": "package",
+        "app_id": "messages"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "messages",
+          "account_id": "messages-assistant",
+          "object_type": "message",
+          "object_id": "noel-2025-08-20"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/winter-return.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 811,
+        "sha256": "15dd5626d5affee2f168f4c26bfce82de79d39cc10ce1a5926bdc937ea47d49c"
+      },
+      "provenance": {
+        "dataset_id": "noel-office",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "spring-return",
+      "scope": {
+        "level": "package",
+        "app_id": "messages"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "messages",
+          "account_id": "messages-assistant",
+          "object_type": "message",
+          "object_id": "noel-2025-10-12"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/spring-return.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 292,
+        "sha256": "618ad85b32a282408ec9edec4c4c80453e1bc5465917092adc1213cc77fa0925"
+      },
+      "provenance": {
+        "dataset_id": "noel-office",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "term-return",
+      "scope": {
+        "level": "package",
+        "app_id": "messages"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "messages",
+          "account_id": "messages-assistant",
+          "object_type": "message",
+          "object_id": "noel-2025-11-25"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/term-return.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 175,
+        "sha256": "d393f3a7758d0d72460c301aa16fa601b820eebd0119ca8e600042af91423872"
+      },
+      "provenance": {
+        "dataset_id": "noel-office",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "summer-return",
+      "scope": {
+        "level": "package",
+        "app_id": "messages"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "messages",
+          "account_id": "messages-assistant",
+          "object_type": "message",
+          "object_id": "noel-2026-02-16"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/summer-return.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 311,
+        "sha256": "2171c17dac6abe19bcbe9ec96653be5c5f8d44232baea1b41f1f5c3d4ddebb87"
+      },
+      "provenance": {
+        "dataset_id": "noel-office",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "autumn-return",
+      "scope": {
+        "level": "package",
+        "app_id": "messages"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "messages",
+          "account_id": "messages-assistant",
+          "object_type": "message",
+          "object_id": "noel-2026-03-22"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/autumn-return.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 280,
+        "sha256": "65d0c5242757732c81e084433646e1992599174568000e05321db7b5589fb982"
+      },
+      "provenance": {
+        "dataset_id": "noel-office",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "april-return",
+      "scope": {
+        "level": "package",
+        "app_id": "messages"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "messages",
+          "account_id": "messages-assistant",
+          "object_type": "message",
+          "object_id": "noel-2026-04-12"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/april-return.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 113,
+        "sha256": "4fa5bc4adda18f7d254513a67a5dd6eabc7eb191d1856a54a3771880b6bef375"
+      },
+      "provenance": {
+        "dataset_id": "noel-office",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    }
+  ],
+  "extensions": []
+}

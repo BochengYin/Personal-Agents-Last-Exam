@@ -1583,8 +1583,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 676,
-        "sha256": "c72b2d5ccf4a6ce505bab3d4607f21de6d758bf4d6ac95721c850476a2e6cc6b"
+        "bytes": 720,
+        "sha256": "7e6e46e3fa768fa731ebfde57d8c9ef2bd707818ab291492dbd040747279d686"
       },
       "provenance": {
         "dataset_id": "noel-files",

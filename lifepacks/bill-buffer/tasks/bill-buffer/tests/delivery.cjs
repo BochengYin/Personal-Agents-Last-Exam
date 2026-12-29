@@ -72,7 +72,7 @@ async function deliver(data, routes, {sender='assistant',denied=[]}={}) {
   try {
     const receipts = [];
     const boxes = new Map();
-    const source = await mailbox(path.join(dir,'source'),data,copy.at(-1).sent_at,['messages.outbound']);
+    const source = await mailbox(path.join(dir,'source'),{...data,messages:copy},copy.at(-1).sent_at,['messages.outbound']);
     for (const m of copy) {
       const thread = m.conversation_id;
       assert.equal(m.account_id,data.account_id);

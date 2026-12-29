@@ -56,6 +56,74 @@ SIGNERS = {
 }
 
 
+# The clinic cashier and the member who supplied a drawer's float need
+# not be the same person. Each posting keeps its original backing.
+CARDS = [
+    ('2025-08-04','uniform steward','locker','approved'),
+    ('2025-08-27','uniform steward','jetty','approved'),
+    ('2025-08-28','uniform steward','locker','requested'),
+    ('2025-10-03','pool keyholder','jetty','approved'),
+    ('2025-11-01','uniform steward','locker','approved'),
+    ('2026-02-12','pool keyholder','locker','approved'),
+    ('2026-03-16','pool keyholder','jetty','requested'),
+    ('2026-03-19','pool keyholder','jetty','approved'),
+    ('2026-03-17','uniform steward','counter','approved'),
+]
+BACKERS = [
+    ('2025-07-01','locker','202'),
+    ('2025-07-01','jetty','185'),
+    ('2025-07-01','counter','104'),
+    ('2025-08-19','jetty','239'),
+    ('2025-09-01','jetty','185'),
+    ('2025-11-01','jetty','239'),
+    ('2026-01-01','locker','202'),
+    ('2026-03-18','locker','239'),
+    ('2026-04-01','jetty','147'),
+]
+
+
+def funding(title, opened):
+    if title not in {r[1] for r in CARDS}:
+        return title
+    drawer=max(r for r in CARDS if r[1]==title and r[0]<=opened and r[3]=='approved')[2]
+    number=max(r for r in BACKERS if r[1]==drawer and r[0]<=opened)[2]
+    return next(name for name,member in MEMBERS.items() if member==number)
+
+
+def letters():
+    """Dated copies in Noel’s private correspondence. No external assets."""
+    schedules={}
+    periods = [
+        ('2025-08-20','winter-return','August equipment hire'),
+        ('2025-10-12','spring-return','Recreation centre reopening'),
+        ('2025-11-25','term-return','Last spring practice'),
+        ('2026-02-16','summer-return','Summer programme'),
+        ('2026-03-22','autumn-return','Autumn sign-in'),
+        ('2026-04-12','april-return','April accounts'),
+    ]
+    start=''
+    for end,asset,subject in periods:
+        lines=[f'Harbourside Juniors. {subject}. Office copy {end}.']
+        if not start:
+            lines+=['Noel, treasurer. We record a person paying directly by name. A job title in the payer column '
+                    'means I used the counter float. In those cases the member providing the cash has the advance '
+                    'and carries the family interest. The staff member who handed it over only witnessed the receipt.',
+                    'Apply approved desk instructions and deposited floats from their dated entries until replaced. '
+                    'A later change covers new advances only. The custodian keeps the original members on the receipt.']
+        if end=='2026-02-16':
+            lines+=['At renewal we left old reimbursements with the families who fronted the fees. '
+                    'We do not reopen a completed witness check after a repayment.']
+        for day,role,drawer,status in sorted(CARDS):
+            if start<day<=end:
+                lines.append(f'{day} | desk | {role} | {drawer} | {status}')
+        for day,drawer,member in sorted(BACKERS):
+            if start<day<=end:
+                lines.append(f'{day} | float | {drawer} | member {member} | deposited')
+        schedules[end]=(asset,'\n'.join(lines)+'\n')
+        start=end
+    return schedules
+
+
 # Private advances paid at a clinic are already included in the till.
 # Subsequent repayment is between the families. The two dates matter both
 # to the parties signing at the time and to the next sponsor clearance.
@@ -97,7 +165,7 @@ def family_links(day):
     for opened,payer,recipient,purpose,amount in FRONTED:
         paid=sum(value for date,key,value,status in RETURNS if key==opened and date<=day and status=='received')
         if opened<=day and paid<amount:
-            yield {ROLES.get(n,n) for n in (payer,recipient)}
+            yield {funding(payer,opened),ROLES.get(recipient,recipient)}
 
 
 def household(name, day, rows=BILLING):
@@ -125,7 +193,7 @@ FILING = [
      'Each member began July with a separate invoice for this year’s dues. An approved join or split starts on the first day '
      'of the following calendar month. Sharing an address or lift never changes billing.'),
     ('2026-08-18','Noel signed','Independent signatures',
-     'The trustee who signs an appointment must have a separate dues account from the presenter on the '
+     'This standing rule has applied to every appointment since June 2025. The trustee must have a separate dues account from the presenter on the '
      'countersignature date. When they share one the existing appointment stands, even if the office files the new one.'),
     ('2026-08-26','Secretary','Sponsor meeting',
      'Last term we stood down a second officer who shared dues with a guardian. The same house rule applies '

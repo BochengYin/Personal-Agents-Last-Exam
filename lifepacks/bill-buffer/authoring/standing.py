@@ -95,11 +95,11 @@ def messages():
     # Incoming personal correspondence is deliberately kept apart from the
     # assistant's new outbox. The same private thread remains searchable.
     entries = [
-        ('2025-08-20','Jules Yu has the uniform steward job through 2026. Keep the sports receipts separate from family shopping.'),
-        ('2025-10-12','If I am late on Thursday, Alex Moss is the pool keyholder through 2026. I left the blue bag there.'),
+        ('2025-08-20','Jules Yu has the uniform steward job through 2026. I’m sending the office copy with the equipment hire receipts.'),
+        ('2025-10-12','If I am late on Thursday, Alex Moss is the pool keyholder through 2026. Here are the first returns since the centre reopened.'),
         ('2025-11-25','The club paid the spring fees itself this year. Harbourside Juniors will take the reimbursement.'),
         ('2026-01-09','The bike rack at the back has moved. Kit knows to wait by reception.'),
-        ('2026-02-16','Mark the volunteer hours and family advances in the club daybook. I settle each visit separately.'),
+        ('2026-02-16','Mark the volunteer hours and family advances in the club daybook. I settle each visit separately. The summer accounts are attached.'),
         ('2026-03-22','Morgan Lee has been club secretary since 2025 and signed the March checkout. We agreed to keep Morgan on the saved form for routine trips.'),
         ('2026-04-12','I filed my new taxi envelope in the family folder. School travel and equipment bonds are separate.'),
         ('2026-05-09','Kit has moved up a group. June Bell is our strings lead for the whole of 2026. The morning bus suits us.'),
@@ -124,10 +124,11 @@ def messages():
         ('2026-12-03','Kit is at camp tomorrow. I will be on shift until after the treasurer sheet is due.'),
     ]
     rows=[]
+    archive=book.letters()
     for day,text in entries:
         stamp=datetime.fromisoformat(day+'T18:15:00').replace(tzinfo=ZoneInfo('Australia/Sydney')).isoformat()
         rows.append(dict(id='noel-'+day,account_id='messages-assistant',created_at=stamp,updated_at=stamp,
                          history=[dict(at=stamp,action='seeded')],conversation_id='conv-noel',author_person_id='person-noel',
                          text=text,sent_at=stamp,received_at=stamp,read_by=['person-noel','person-assistant'],
-                         retracted=False,attachments=[],edits=[]))
+                         retracted=False,attachments=[archive[day][0]] if day in archive else [],edits=[]))
     return rows

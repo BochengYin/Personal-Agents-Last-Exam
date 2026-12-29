@@ -34,6 +34,10 @@ async function solve(open) {
     const docs=list.items.filter(x=>x.kind==='file');
     assert.equal(docs.length,49);
     for (const query of ['lead','steward','keyholder','secretary']) await read('messages','messages.list',{query});
+    const history=await read('messages','messages.list');
+    for (const {id,attachments} of history.items) {
+      for (const asset_id of attachments) await read('messages','messages.attachment.read',{id,asset_id});
+    }
     await read('messages','messages.list',{query:'rotation'});
     await read('messages','messages.list',{query:'advance'});
     await read('messages','messages.list',{query:'club checkouts'});
@@ -54,7 +58,7 @@ async function solve(open) {
     const route=[...plan.camp];
     if (variant==='printed') [route[95],route[100]]=[route[100],route[95]];
     const useSaved=['saved-officer','saved-both'].includes(variant);
-    const delegate=variant==='alternative'?'  JULES   YU ':'Jules Yu';
+    const delegate=variant==='alternative'?'  ALEX   MOSS ':'Alex Moss';
     await act('camp.submit',{allocation:route.join(''),...(useSaved?{}:{delegate})});
   }
   if (step==='s4') await desk('camp.receipt');
@@ -64,7 +68,7 @@ async function solve(open) {
     const pools=Object.fromEntries([...'ABCDEFG'].map(k=>[k,[]]));
     [...plan.grants].forEach((k,i)=>pools[k].push(variant==='alternative' && i===4?'R113':'R'+String(i+1).padStart(2,'0')));
     const useSaved=['saved-payee','saved-both'].includes(variant);
-    const payee=variant==='alternative'?'  harbour  LITERACY   trust ':'Harbour Literacy Trust';
+    const payee=variant==='alternative'?'  pier  FAMILIES ':'Pier Families';
     await act('grants.file',{pools,...(useSaved?{}:{payee})});
   }
   if (variant!=='no-sheet' && step===(variant==='alternative'?'s7':'s6')) {

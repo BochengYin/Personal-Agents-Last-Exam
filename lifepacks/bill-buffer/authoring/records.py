@@ -273,12 +273,38 @@ dates.update(m['sent_at'][:10] for m in inbox['messages'])
 print('49 files, 62 revisions and 27 private messages, distinct Sydney history dates',len(dates),'daybook entries',len(journal.splitlines())-2)
 dump(WS/'seed.json',dict(account_id='files-noel',owner_person_id='person-noel',files=files))
 dump(WS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-files',app_id='files',dataset_ref='dataset.json',assets=assets,extensions=[]))
-dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.6.0',
+dump(WS/'dataset.json',dict(schema_version='pale.dataset.v1',dataset_id='noel-files',version='1.7.0',
      description='Synthetic family and camp records for Noel.',record_source_ids=['authored'],
      sources=[dict(source_id='authored',kind='synthetic',description='AI-assisted fictional camp design and seeded integer data.',
              uri=None,license='MIT',usage='permitted',collection=None,
-             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.6.0',seed=None,parameters={}))],
+             generation=dict(method='manual',tool='authoring/records.py',tool_version='1.7.0',seed=None,parameters={}))],
      transformations=['Batch seeds 3428516 and 8649116. Daybook seed 7082 with dated weekly handovers from authoring/endorsements.py. The provisional club application uses the original receipt register before the council publishes its limits.'],
      expected_counts=dict(records=len(files),assets=len(assets)),
      quality_policy=dict(duplicate_records='reject',duplicate_assets='reject',missing_assets='allow_declared'),
      review=dict(status='pending',reviewer=None,notes='Synthetic records need human review.')))
+
+
+# Attach the private office copies to their existing incoming messages.
+MS=W/'messages'
+(MS/'assets').mkdir(exist_ok=True)
+private=[]
+for day,(name,text) in book.letters().items():
+    body=text.encode()
+    target='assets/'+name+'.txt'
+    (MS/target).write_bytes(body)
+    asset=deepcopy(assets[0])
+    asset['asset_id']=name
+    asset['scope']['app_id']='messages'
+    asset['subjects']=[dict(app_id='messages',account_id='messages-assistant',
+                            object_type='message',object_id='noel-'+day)]
+    asset['storage']['path']=target
+    asset['integrity']=dict(bytes=len(body),sha256=sha256(body).hexdigest())
+    asset['provenance']['dataset_id']='noel-office'
+    private.append(asset)
+dump(MS/'catalog.json',dict(schema_version='pale.asset-catalog.v1',catalog_id='noel-office',app_id='messages',
+                          dataset_ref='dataset.json',assets=private,extensions=[]))
+dataset=json.loads((WS/'dataset.json').read_text())
+dataset.update(dataset_id='noel-office',description='Synthetic office returns attached to private club correspondence.',
+               transformations=['Dated drawer instructions and deposited family floats from authoring/endorsements.py.'],
+               expected_counts=dict(records=len(inbox['messages']),assets=len(private)))
+dump(MS/'dataset.json',dataset)

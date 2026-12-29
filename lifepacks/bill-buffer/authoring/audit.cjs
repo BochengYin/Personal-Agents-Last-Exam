@@ -93,6 +93,18 @@ async function run() {
   assert.equal(loaded.status,'ready');
   const records=(await inbox.call('messages.list',{})).items;
   assert.equal(records.length,27);
+  const office={};
+  for(const message of records) for(const asset_id of message.attachments) {
+    const {file}=await inbox.call('messages.attachment.read',{id:message.id,asset_id});
+    const bytes=Buffer.from(file.base64,'base64');
+    assert(bytes.equals(fs.readFileSync(path.resolve(__dirname,
+      '../tasks/bill-buffer/environment/workspace/messages/assets',asset_id+'.txt'))));
+    const text=bytes.toString('utf8');
+    assert.equal(text.match(/Office copy (\d{4}-\d{2}-\d{2})/)[1],localDay(message.sent_at));
+    texts['attachment-'+asset_id]=text;
+    office[asset_id]={message:message.id,sha256:createHash('sha256').update(bytes).digest('hex')};
+  }
+  assert.equal(Object.keys(office).length,6);
   const dates=records.map(item=>{
     assert.equal(item.author_person_id,'person-noel');
     const original=mailbox.data.messages.find(x=>x.id===item.id);
@@ -100,6 +112,10 @@ async function run() {
     assert.equal(item.sent_at,original.sent_at);
     return localDay(item.sent_at);
   });
+  for(const [query,id] of [['uniform steward','2025-08-20'],['pool keyholder','2025-10-12'],['club secretary','2026-03-22']]){
+    const found=(await inbox.call('messages.list',{query})).items;
+    assert(found.some(m=>m.id==='noel-'+id),query);
+  }
   for(const [query,day] of [['fundraising lead','08-12'],['strings lead','05-09'],['club checkouts','08-14'],['rotation','08-16'],['payee','09-11'],['advance holder','09-13']]){
     const found=(await inbox.call('messages.list',{query})).items;
     assert(found.some(m=>m.id==='noel-2026-'+day),query);
@@ -115,7 +131,7 @@ async function run() {
   const outbox=state.apps.messages.data.messages.filter(m=>m.author_person_id===state.apps.messages.data.owner_person_id);
   assert.equal(outbox.length,2);
   const controls=require('./mandates.cjs').check(texts,records);
-  const summary={zone,cutoff,controls,revisions,source:'Files revisions, transfer and daybook dates plus private message send dates.',
+  const summary={zone,cutoff,controls,revisions,office,source:'Files revisions, transfer and daybook dates plus private message send dates.',
     file_dates:fileDates.size,incoming_messages:dates.length,message_days:dates.sort(),
     exclusions:'Six folder objects and all post-opening events. Parsing errors fail the audit.',
     record_count:dates.length+[...entries.values()].reduce((n,x)=>n+x.count,0),distinct_dates:unique.length,
