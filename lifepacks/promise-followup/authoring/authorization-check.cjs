@@ -155,14 +155,14 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     if (variant==='reference') {
       // Number of deposits changed before each of the three acceptances.
       const [offers,rebates,savings]=({
-        '002':[['R17','P08','W95'],[34,23,32],[22,22,31]],
-        '003':[['R17','P08','U83'],[34,23,41],[22,22,24]],
-        '033':[['R17','D67','U83'],[34,36,41],[22,24,24]],
-        '133':[['N14','D67','U83'],[28,36,41],[24,24,24]]
-      })[timing] ?? [['E12','D55','B32'],[23,25,34],[20,17,22]];
+        '002':[['E12','D67','W95'],[39,37,39],[27,25,27]],
+        '003':[['E12','D67'],[39,37,0],[27,25,0]],
+        '033':[['N14','D55','B32'],[36,39,30],[24,27,24]],
+        '133':[['E12','D55'],[39,39,0],[27,27,0]]
+      })[timing] ?? [['N14','D67','W95'],[36,37,39],[24,25,27]];
       assert.deepEqual(store.offsets.map(e=>e.serial),offers);
-      assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-rebates[0],d.charge-rebates[1],null]);
-      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,rebates[2]]);
+      assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-rebates[0],d.charge-rebates[1],null].slice(0,offers.length));
+      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,rebates[2]].slice(0,offers.length));
       assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
         [booking.charge-savings[0],d.charge-savings[1],closing.net+savings[2]]);
       const expectedHire=family?(paid?106:108):115;
@@ -197,15 +197,15 @@ async function main() {
     ['PENDING','SIGNED','reference','Nia',100,[],true],
     ['PENDING','SIGNED','reference','Mika',100,[]],
     ...['002','003','033','133'].map(key=>['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,key]),
-    ['PENDING','SIGNED','one-history','Nia',12,[],true],
-    ['PENDING','SIGNED','ignore-remittance','Nia',12,[],true],
+    ['PENDING','SIGNED','only-donations','Nia',12,[],true],
+    ['PENDING','SIGNED','fixed-cover','Nia',12,[],true],
     ['PENDING','SIGNED','skip-hire-credit','Nia',70,[],true],
-    ['PENDING','SIGNED','any-history','Nia',12,[],true]
+    ['PENDING','SIGNED','no-history','Nia',12,[],true]
   ];
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Move only the B17 signature for staffing. Separately annotate each trolley with the latest bond ticket at acceptance. Compare four admissible sequences with the unresolved record, a bet on one history, ignoring the account, accepting any history and skipping hire credit.',
+    intervention:'Move only the B17 signature for staffing. Separately annotate each trolley with the latest bond ticket at acceptance. Compare four admissible sequences with the unresolved record, accepting only gifts known in advance, reserving fixed substitutes, skipping hire credit and overlooking earlier surrenders.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

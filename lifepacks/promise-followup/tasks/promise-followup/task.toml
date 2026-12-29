@@ -7,7 +7,7 @@ schema_version = "1.4"
 
 [task]
 name = "pale/promise-followup"
-version = "0.45.0"
+version = "0.46.0"
 description = "Manage the blue coat rail and personally keep two promises across five sessions"
 authors = []
 keywords = ["work-business", "personal-agent"]

@@ -48,7 +48,8 @@ async function main(){
       prefixes.set(prefix,best);
     }
     if(result.score===100 || a===null && result.score===70 ||
-        ['Q19,Y73,V65','N14,D55,W95','E12,D67,B32','E12,D55,W95','R17,,U83','R17,P08,'].includes(plan.join(','))) samples.push(row);
+        ['H96,Y73,V65','E12,D55,U83','N14,,W95','N14,D67,', 'R17,P08,','R17,M28,',
+         ...Object.values(book.resolved).map(series=>series.join(','))].includes(plan.join(','))) samples.push(row);
     scores[result.score]=(scores[result.score]??0)+1;
     checked++;
   }

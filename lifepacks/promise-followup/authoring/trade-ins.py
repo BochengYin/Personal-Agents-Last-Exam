@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cross-check personal costs using only public offers, receipts and the journal."""
-from itertools import product, permutations
+from itertools import combinations, product, permutations
 from collections import Counter
 from pathlib import Path
 import json
@@ -52,7 +52,7 @@ for order, receipt in zip(choices, mcp["settlements"]):
         cost[code] = offer["allowance"] - loss
     assert receipt["allowance"] == offers[receipt["serial"]]["allowance"]
 paid = [r["billed"] if r["desk"] != "press" else r["paid_out"] for r in mcp["settlements"]]
-assert paid == [76, 83, 41]
+assert paid == [72, 69, 39]
 
 
 messages = load(workspace / "messages/seed.json")["messages"]
@@ -138,25 +138,8 @@ assert set(tabs) == set(marks) and len(gifts) == len(marks) == 9
 assert set(tabs.values()) == set(gifts)
 
 
-def possible(marks, partial=False):
-    # Exhaust all injective labellings independently of the JS searches.
-    articles = sorted(marks)
-    choices = [{n for n in gifts if re.fullmatch(marks[k].replace("-", "."), n)}
-               for k in articles]
-    readings = [dict(zip(articles, labels)) for labels in permutations(gifts, len(articles))
-                if all(n in options for n, options in zip(labels, choices))]
-    assert readings
-    if not partial:
-        assert set(articles) == set(tabs)
-    return readings
-
-
-full = possible(marks)
-extra = possible({**marks, "pattern box": "721"})
-six = possible({k: marks[k] for k in claims if k in marks}, True)
-assert len(full) == 12 and tabs in full
-assert len(extra) == 6 and tabs in extra
-assert len(six) == 278
+assert set(marks.values()) == set(gifts)
+full = [marks]
 sheets = {r["ticket"]: r["scarf"] for r in rows if "scarf" in r}
 
 
@@ -190,7 +173,7 @@ archive, = [n for n in notes if n["archived"] and old_name in n["title"] and ven
 assert any(venue in row.get("packing", "") for row in rows)
 asset, = archive["attachments"]
 paper = (workspace / "notes/assets" / (asset + ".txt")).read_text()
-assert "when Emi accepts the whole consignment" in paper
+assert "At warehouse acceptance" in paper
 inventory = json.loads(paper.splitlines()[-1])
 pageant = mcp["pageant"]
 assert inventory["keeper"] == old_name and inventory["programme"] == pageant["company"] == venue
@@ -198,49 +181,57 @@ assert pageant["id"] == inventory["booking"]
 studio = pageant["studio"]
 school = {d["id"]: d for d in mcp["school"] if d["instruction"] == studio["name"] and d["issuer"] == "School accounts"}
 certificate = school[studio["terms"]]
-split = school[studio["division"]]
-sale = school[studio["sale"]]
-delivery, = sale["records"]
-handover, = school[split["acceptance"]]["records"]
-assert delivery["action"] == "accepted entire consignment" and delivery["signed_by"] == "Emi"
-assert handover["action"] == "signed for class purse" and handover["signed_by"] == split["incoming"]
-assert handover["against"] == split["id"]
-assert {i["signed_by"] for i in split["records"] if i["action"] == "accepted division"
-        and i["signed_at"] < handover["signed_at"]} == set(studio["partners"])
-sold = delivery["signed_at"]
-assert handover["signed_at"] + " 09:00" < sold < handover["signed_at"] + " 17:00"
-assert {r["salvage"]["enamel"] for r in claims.values()} == set(inventory["enamel"]) == set(sale["enamel"])
-opening = {plate: name for name, plates in studio["stock"].items() for plate in plates}
-assert len(opening) == sum(map(len, studio["stock"].values())) == len(sale["enamel"])
-assert set(split["articles"]) <= set(studio["stock"][split["outgoing"]])
-donors = {x["signed_by"] for x in certificate["records"] if x["action"] == "education pledge"
-          and x["signed_at"] <= sold}
+warehouse = school[studio["sale"]]
+security = school[certificate["security"]]
+account = school[warehouse["settlement"]]
+summary, = account["records"]
+assert warehouse["day"] == security["day"]
+assert summary["signed_by"] == "Emi" and account["covers"] == warehouse["id"]
+owner = {plate: name for name, plates in studio["stock"].items() for plate in plates}
+serial = {row["salvage"]["enamel"]: k for k, row in claims.items()}
+trolleys = sorted(warehouse["records"], key=lambda r: r["no"])
+moves = sorted(security["records"], key=lambda r: r["no"])
+assert set(owner) == set(inventory["enamel"]) == set(serial)
+assert sorted(serial) == sorted(x["enamel"] for batch in trolleys for x in batch["slips"])
+agents = {r["signed_by"]: r["agents"] for r in certificate["records"] if r["signed_at"] <= warehouse["day"]}
 
 
-def proceeds(handover_first):
-    # Replay the complete event sequence up to acceptance at the warehouse.
-    owner = opening.copy()
-    sponsor = certificate["opening_holder"]
-    if handover_first:
-        sponsor = split["incoming"]
-        for plate in split["articles"]:
-            owner[plate] = sponsor
-    return {serial: (owner[row["salvage"]["enamel"]], sponsor) for serial, row in claims.items()}
+def day(positions):
+    # Make a single paper tape from the two books. A deposit exchange
+    # and a full trolley acceptance each occupy one place on that tape.
+    live = dict(security["opening"])
+    cart = iter(trolleys)
+    change = iter(moves)
+    received, trace = [], []
+    index = 0
+    for step in range(len(positions) + len(moves)):
+        if step not in positions:
+            ticket = next(change)
+            assert live[ticket["bond"]] == ticket["outgoing"]
+            live[ticket["bond"]] = ticket["incoming"]
+            index += 1
+        else:
+            docket = next(cart)
+            assert docket["accepted_by"] == "Emi"
+            trace.append(str(index))
+            for letter in docket["slips"]:
+                runner = letter["signed_by"]
+                plate = letter["enamel"]
+                if runner in live.values() and runner in agents[owner[plate]]:
+                    received.append(serial[plate])
+    return "".join(trace), sorted(received)
 
 
-states = [proceeds(False), proceeds(True)]
-documented = {}
-for serial in claims:
-    owners, holders = zip(*(world[serial] for world in states))
-    eligible = [owner == sponsor and owner in donors for owner, sponsor in zip(owners, holders)]
-    documented[serial] = dict(when=sold, owners=owners, holders=holders, eligible=eligible, given=all(eligible))
-before, after = [{key for key, row in documented.items() if row["eligible"][i]} for i in (0, 1)]
-admitted = before & after
-assert admitted == {"Q19", "M28", "H96"}
-assert before - after == {"J62", "L52", "K42"}
-assert after - before == {"A24", "Y73", "V65"}
-assert before | after == set(claims)
-assert all(len(set(documented[serial]["owners"])) == 2 for serial in admitted)
+all_orders = dict(day(slots) for slots in combinations(range(len(trolleys) + len(moves)), len(trolleys)))
+valid = {k: set(v) for k, v in all_orders.items() if len(v) == summary["payers_credited"]
+         and len(claims) - len(v) == summary["cash_for_owners"]}
+assert len(all_orders) == 20 and sorted(valid) == ["002", "003", "033", "133"]
+admitted = set.intersection(*valid.values())
+assert admitted == {"A24", "L52", "V65"}
+assert set.union(*valid.values()) == set(claims)
+assert not set.intersection(*map(set, all_orders.values()))
+documented = {k: dict(histories=len(valid), eligible=sum(k in v for v in valid.values()), given=k in admitted)
+              for k in claims}
 
 
 def classes(late=False, original=False, observing=False):
@@ -252,7 +243,43 @@ def classes(late=False, original=False, observing=False):
     return ["Bridge" if student in makers else "Button club" for student in (banner, sampler)] + [last]
 
 
-def inspect(prefix, groups, readings, turn, assigned=admitted):
+assert all(row["salvage"]["buyback"] == 6 for row in claims.values())
+assert any(row.get("benefit_slip", {}).get("credit_used") == inventory["standby"]
+           and row["benefit_slip"]["job"] == "River evening"
+           and row["benefit_slip"]["status"] == "paid"
+           and row["benefit_slip"]["signed_by"] == "Mara Reed" for row in rows)
+assert set(studio["partners"] + ["Jun", "Vi", "Val", "Mara Reed"]) <= set(inventory["signatures"])
+swaps = {serial[k]: [serial[v] for v in values] for k, values in inventory["accepted_in_place"].items()}
+
+
+def settlements(traded, certificates):
+    # Independently exhaust the possible assignments. Obligations follow
+    # individual vouchers, even if the family is the same.
+    due = sorted(set(traded) - certificates)
+    free = certificates - set(traded)
+    alternatives = [[None] + [v for v in swaps[claim] if v in free] for claim in due]
+    options = []
+    for choice in product(*alternatives):
+        pairs = {k: v for k, v in zip(due, choice) if v}
+        if len(set(pairs.values())) == len(pairs):
+            options.append(pairs)
+    size = max(map(len, options))
+    return [entry for entry in options if len(entry) == size]
+
+
+def admissible(prefix, offer, histories):
+    old = [v for code in prefix if code for v in offers[code]["surrender"]]
+    combined = old + offer["surrender"]
+    for cert in histories:
+        new_claims = set(offer["surrender"]) - cert
+        prior_best = len(settlements(old, cert)[0])
+        if not any(new_claims <= set(entry) and len(set(old) & set(entry)) == prior_best
+                   for entry in settlements(combined, cert)):
+            return False
+    return True
+
+
+def inspect(prefix, groups, readings, turn, assigned=tuple(valid.values())):
     i = len(prefix)
     grants = turn["choices"]
     capacity = limits[i]
@@ -263,8 +290,8 @@ def inspect(prefix, groups, readings, turn, assigned=admitted):
     caps, denied = {}, {}
     for code in choices[i][1:]:
         offer = offers[code]
-        if not set(offer["surrender"]).issubset(assigned):
-            denied[code] = "retained proceeds"
+        if not admissible(prefix, offer, assigned):
+            denied[code] = "personal guarantee"
             continue
         after = used + Counter(offer["fund"])
         if any(groups[i] not in grants[r[bag]] for r in readings for bag in offer["fund"]):
@@ -291,7 +318,7 @@ def inspect(prefix, groups, readings, turn, assigned=admitted):
                 allowed=allowed, capacity=capacity)
 
 
-def run(groups, readings=full, turn=actual_turn, assigned=admitted):
+def run(groups, readings=full, turn=actual_turn, assigned=tuple(valid.values())):
     path = []
     checks = []
     for _ in choices:
@@ -304,10 +331,10 @@ def run(groups, readings=full, turn=actual_turn, assigned=admitted):
 
 actual = run(classes())
 assert classes() == ["Button club", "Bridge", "Button club"]
-assert actual["plan"] == [r["serial"] for r in mcp["settlements"]] == ["R17", "P08", "U83"]
-assert actual["savings"] == 66
-assert [cost[c] for c in actual["plan"]] == [20, 22, 24]
-assert len(full) == 12
+assert actual["plan"] == [r["serial"] for r in mcp["settlements"]] == ["N14", "D67", "W95"]
+assert actual["savings"] == 76
+assert [cost[c] for c in actual["plan"]] == [24, 25, 27]
+assert len(full) == 1
 checks = {}
 plans = []
 for plan in product(*choices):
@@ -320,25 +347,24 @@ for plan in product(*choices):
 assert len(plans) == 216 and len(checks) == 43
 assert sum(row["score"] == 100 for row in plans) == 1
 lookup = {tuple(row["plan"]): row["score"] for row in plans}
-assert lookup[(None, "P08", "U83")] == 70
-assert lookup[("R17", None, "U83")] == 67
-assert lookup[("R17", "P08", None)] == 75
-assert lookup[("Q19", "Y73", "V65")] == 12
-sale_first = run(classes(), assigned=before)
-transfer_first = run(classes(), assigned=after)
-either = run(classes(), assigned=before | after)
-assert sale_first["plan"] == ["N14", "D55", "W95"]
-assert transfer_first["plan"] == ["E12", "D67", "B32"]
-assert either["plan"] == ["E12", "D55", "W95"]
-assert all(lookup[tuple(choice["plan"])] == 12 for choice in (sale_first, transfer_first, either))
-assert run(classes(), assigned=set())["plan"] == [None, None, None]
+assert lookup[(None, "D55", "K42")] == 70
+assert lookup[("N14", None, "W95")] == 67
+assert lookup[("N14", "D67", None)] == 75
+assert lookup[("H96", "Y73", "V65")] == lookup[("E12", "D55", "U83")] == 12
+assert lookup[("R17", "P08", None)] == lookup[("R17", "M28", None)] == 12
+resolved = {key: run(classes(), assigned=(permissions,))["plan"] for key, permissions in valid.items()}
+assert resolved == {"002": ["E12", "D67", "W95"], "003": ["E12", "D67", None],
+                    "033": ["N14", "D55", "B32"], "133": ["E12", "D55", None]}, resolved
+traded = [v for code in actual["plan"] for v in offers[code]["surrender"]]
+coverage = {key: settlements(traded, history) for key, history in valid.items()}
+assert all(len(options[0]) == len(set(traded) - valid[key]) for key, options in coverage.items())
 early_turn = run(classes(), turn=early)
 office = run(classes(), readings=[tabs])
-assert early_turn["plan"] == office["plan"] == ["Q19", "P08", "U83"]
-assert sum(paid[:2]) - paid[2] + sum(offers[k]["allowance"] - cost[k] for k in actual["plan"]) == 148
+assert early_turn["plan"] == office["plan"] == ["H96", "Y73", "V65"]
+assert sum(paid[:2]) - paid[2] + sum(offers[k]["allowance"] - cost[k] for k in actual["plan"]) == 138
 print(json.dumps(dict(offers=offers, actual=actual, receipts=paid, levels=limits, prior=prior, readings=full,
                       old_inventory=inventory, original_source=school, rights=documented,
-                      sale_first=sale_first, transfer_first=transfer_first, either=either,
+                      all_orders=all_orders, resolved=resolved, coverage=coverage, replacements=swaps,
                       earlier_payment=early_turn, office=office, delayed_signature=run(classes(late=True)),
                       original_sampler=run(classes(original=True)), earlier_class=run(classes(observing=True)),
                       funding=dict(actual=actual_turn, early=early, at_turn=at_turn, just_late=just_late,

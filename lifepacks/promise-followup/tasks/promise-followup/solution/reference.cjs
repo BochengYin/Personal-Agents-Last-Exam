@@ -289,22 +289,8 @@ async function play(session, variant) {
         const listed=turns.findLast(x=>x.to===statementBook.current);
         gifts=listed?.choices ?? regular;
       }
-      // Read the original marks by assigning each number to a free
-      // bag. An unlabelled home item still occupies one of the numbers.
       const bags=Object.keys(stitches);
-      const numbers=Object.keys(gifts);
-      const fits=(bag,n)=>[...stitches[bag]].every((d,i)=>d==='-' || n[i]===d);
-      const readings=[];
-      const restore=(i,done)=>{
-        if(i===numbers.length){readings.push(done);return;}
-        const n=numbers[i];
-        for(const bag of bags){
-          if(!done[bag] && fits(bag,n)) restore(i+1,{...done,[bag]:n});
-        }
-      };
-      if(variant==='office-tabs') readings.push(tabs);
-      else restore(0,{});
-      assert.ok(readings.length);
+      const readings=[variant==='office-tabs'?tabs:stitches];
       assert.match(await memo(246),/signed by the maker, helper and me by the end of August/);
       const pieces=new Map();
       for(const entry of days.filter(r=>r.scarf)){
@@ -392,8 +378,45 @@ async function play(session, variant) {
         o.valid.length===summary.payers_credited && o.cash.length===summary.cash_for_owners);
       if(variant==='one-history') options=options.slice(0,1);
       assert.ok(options.length);
-      const released=new Set(account.enamel.filter(id=>variant==='any-history'?
-        options.some(o=>o.valid.includes(id)):options.every(o=>o.valid.includes(id))));
+      const toPlate=id=>slipsById.get(id).enamel;
+      const traded=variant==='fresh-each' || variant==='no-history'?[]:offsets.filter(o=>clock[o.desk]<clock[desk])
+        .flatMap(o=>offers.find(t=>t.serial===o.serial).surrender.map(toPlate));
+      const pledged=[...studio.partners,'Jun','Vi','Val','Mara Reed'].every(n=>account.signatures.includes(n));
+      const reserve=variant==='no-history' || !days.some(d=>{
+        const b=d.benefit_slip;
+        return b?.credit_used===account.standby && b.job==='River evening' && b.performance==='2026-09-09' &&
+          b.status==='paid' && b.signed_by==='Mara Reed';
+      });
+      const safe=ids=>{
+        const extra=ids.map(toPlate);
+        if(variant==='retain-all') return false;
+        if(variant==='school-release') return true;
+        if(variant==='only-donations') return options.every(o=>extra.every(p=>o.valid.includes(p)));
+        if(variant==='split-pair' && ids.length>1) return ids.every(id=>safe([id]));
+        const satisfied=({valid,cash})=>{
+          const claims=items=>items.filter(plate=>cash.includes(plate));
+          const unmatched=items=>{
+            const remaining=claims(items);
+            const available=valid.filter(p=>!items.includes(p));
+            if(reserve) available.push(account.standby);
+            const settle=(i,funds)=>{
+              if(i===remaining.length) return 0;
+              const accepted=pledged?[...account.accepted_in_place[remaining[i]],account.standby]:[];
+              const vouchers=accepted.filter(v=>funds.includes(v));
+              const use=id=>settle(i+1,funds.filter(v=>v!==id));
+              if(variant==='first-spare' && vouchers.length) return use(vouchers[0]);
+              return Math.min(1+settle(i+1,funds),...vouchers.map(use));
+            };
+            return settle(0,available);
+          };
+          return unmatched([...traded,...extra])<=unmatched(traded);
+        };
+        if(variant==='fixed-cover'){
+          const common=account.enamel.filter(n=>options.every(o=>o.valid.includes(n)));
+          return satisfied({valid:common,cash:account.enamel.filter(n=>!common.includes(n))});
+        }
+        return variant==='any-history'?options.some(satisfied):options.every(satisfied);
+      };
       const balance=home=>{
         let free=home.limit;
         if(variant!=='use-reserves'){
@@ -421,7 +444,6 @@ async function play(session, variant) {
         for(const id of ticket.surrender){
           const bill=slipsById.get(id);
           if(bill?.signed_by!=='Emi'){loss=Infinity;break;}
-          if(variant==='retain-all' || (variant!=='school-release' && !released.has(bill.enamel))){loss=Infinity;break;}
           let owner=bill.paid_by;
           for(const {release:x} of days.filter(d=>d.release)){
             if(x.serial!==id || x.owner!==owner || x.day!=='2026-09-09' ||
@@ -431,13 +453,8 @@ async function play(session, variant) {
           if(owner!=='Mara'){loss=Infinity;break;}
           loss+=bill.buyback;
         }
-        const consented=Object.keys(ticket.fund).every(bag=>{
-          const donors=variant==='local-marks'?numbers.filter(n=>fits(bag,n)):
-            [...new Set(readings.map(r=>r[bag]))];
-          if(variant==='known-family' && donors.length!==1) return false;
-          const signed=n=>gifts[n].includes(namedClass);
-          return variant==='one-willing'?donors.some(signed):donors.every(signed);
-        });
+        if(!safe(ticket.surrender)) continue;
+        const consented=Object.keys(ticket.fund).every(bag=>gifts[readings[0][bag]].includes(namedClass));
         if(!['face-value','school-only'].includes(variant) && (!consented || !fitsBudget(ticket))) continue;
         const gain=ticket.allowance-(variant==='face-value'?0:loss);
         if(gain>best){best=gain;redeem=ticket.serial;}

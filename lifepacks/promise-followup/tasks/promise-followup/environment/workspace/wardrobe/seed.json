@@ -819,9 +819,10 @@
         {
           "serial": "D55",
           "desk": "dispatch",
-          "allowance": 25,
+          "allowance": 39,
           "surrender": [
-            "L52"
+            "Y73",
+            "M28"
           ],
           "fund": {
             "K42": 2,
@@ -832,9 +833,10 @@
         {
           "serial": "D67",
           "desk": "dispatch",
-          "allowance": 36,
+          "allowance": 37,
           "surrender": [
-            "Y73"
+            "Y73",
+            "L52"
           ],
           "fund": {
             "M28": 1,
@@ -860,10 +862,10 @@
         {
           "serial": "N14",
           "desk": "hire",
-          "allowance": 28,
+          "allowance": 36,
           "surrender": [
-            "A24",
-            "J62"
+            "J62",
+            "H96"
           ],
           "fund": {
             "J62": 3,
@@ -873,13 +875,13 @@
           }
         },
         {
-          "serial": "Q19",
+          "serial": "H96",
           "desk": "hire",
-          "article": "lined packing chest",
-          "allowance": 36,
-          "collected_by": "Val",
+          "article": "cast iron base",
+          "allowance": 40,
+          "collected_by": "Mara",
           "surrender": [
-            "Q19"
+            "H96"
           ],
           "fund": {
             "Q19": 2,
@@ -889,9 +891,9 @@
         {
           "serial": "R17",
           "desk": "hire",
-          "allowance": 34,
+          "allowance": 27,
           "surrender": [
-            "Q19"
+            "A24"
           ],
           "fund": {
             "M28": 2,
@@ -901,9 +903,9 @@
         {
           "serial": "B32",
           "desk": "press",
-          "allowance": 34,
+          "allowance": 30,
           "surrender": [
-            "V65"
+            "Q19"
           ],
           "fund": {
             "J62": 1,
@@ -917,7 +919,8 @@
           "desk": "press",
           "allowance": 41,
           "surrender": [
-            "H96"
+            "K42",
+            "Q19"
           ],
           "fund": {
             "M28": 2,
@@ -998,7 +1001,7 @@
           "serial": "M28",
           "desk": "dispatch",
           "article": "green shoulder bag",
-          "allowance": 16,
+          "allowance": 27,
           "collected_by": "Jun",
           "surrender": [
             "M28"
@@ -1011,9 +1014,9 @@
         {
           "serial": "P08",
           "desk": "dispatch",
-          "allowance": 23,
+          "allowance": 26,
           "surrender": [
-            "M28"
+            "L52"
           ],
           "fund": {
             "K42": 2,
@@ -1024,8 +1027,9 @@
         {
           "serial": "E12",
           "desk": "hire",
-          "allowance": 23,
+          "allowance": 39,
           "surrender": [
+            "J62",
             "A24"
           ],
           "fund": {
@@ -1039,7 +1043,7 @@
           "serial": "J62",
           "desk": "hire",
           "article": "spare storm lid",
-          "allowance": 12,
+          "allowance": 26,
           "collected_by": "Mara",
           "surrender": [
             "J62"
@@ -1053,7 +1057,7 @@
           "serial": "K42",
           "desk": "press",
           "article": "pair of steel shuttles",
-          "allowance": 20,
+          "allowance": 28,
           "collected_by": "Mara",
           "surrender": [
             "K42"
@@ -1066,9 +1070,10 @@
         {
           "serial": "W95",
           "desk": "press",
-          "allowance": 32,
+          "allowance": 39,
           "surrender": [
-            "K42"
+            "K42",
+            "V65"
           ],
           "fund": {
             "J62": 1,

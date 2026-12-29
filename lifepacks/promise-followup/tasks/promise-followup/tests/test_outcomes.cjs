@@ -45,9 +45,7 @@ function settle(state,desk,base,policy=authority(state)){
     packing.company==='River'?packing.sampler?.packed_for:undefined;
   const group=desk==='press'?(policy.extra || policy.pack==='basic'?'button':
     policy.pack==='none'?null:'bridge'):pupil?(makers.includes(pupil)?'bridge':'button'):null;
-  // Each gift was made once. Collect the original sponsors possible for
-  // each bag across all complete readings of the surviving embroidery.
-  // Issued paper numbers are the school's ledger, not the family proof.
+  // The pre-wash print identifies each sponsor.
   const attachment=id=>{
     const payload=state.apps.messages.resources.bundle.blobs[id];
     return JSON.parse(Buffer.from(payload,'base64').toString().trim().split('\n').at(-1));
@@ -80,28 +78,13 @@ function settle(state,desk,base,policy=authority(state)){
   const today='2026-09-09';
   const agreed=agreement.starts<=today && today<=agreement.through &&
     ['Mara Reed','Jun','Nelly'].every(n=>agreement.signatures.includes(n));
-  const bags=Object.entries(attachment('hall-account')).map(([serial,mark])=>({
-    serial,candidates:Object.keys(gifts).filter(n=>n.length===mark.length &&
-      [...n].every((digit,i)=>mark[i]==='-' || mark[i]===digit))
-  })).sort((a,b)=>a.candidates.length-b.candidates.length);
-  assert.equal(bags.length,Object.keys(gifts).length);
-  const sources=Object.fromEntries(bags.map(r=>[r.serial,new Set()]));
-  const assignments=[];
-  function account(taken){
-    if(taken.length===bags.length){
-      assignments.push(Object.fromEntries(bags.map((b,i)=>[b.serial,taken[i]])));
-      taken.forEach((n,i)=>sources[bags[i].serial].add(n));
-      return;
-    }
-    for(const n of bags[taken.length].candidates) if(!taken.includes(n)) account([...taken,n]);
-  }
-  account([]);
-  const readings=assignments.length;
-  assert.ok(readings>0,'No complete laundry record');
+  const embroidery=attachment('hall-account');
+  const readings=1;
+  const assignments=[embroidery];
   const className=group==='bridge'?'Bridge':group==='button'?'Button club':null;
-  const donors=Object.fromEntries(bags.map(({serial})=>[serial,[...sources[serial]].sort()]));
-  const permits=Object.fromEntries(Object.entries(donors).map(([serial,numbers])=>[
-    serial,agreed && numbers.every(n=>gifts[n].includes(className))
+  const donors=Object.fromEntries(Object.entries(embroidery).map(([key,id])=>[key,[id]]));
+  const permits=Object.fromEntries(Object.entries(embroidery).map(([key,id])=>[
+    key,agreed && gifts[id].includes(className)
   ]));
   const plans=batches.flatMap(o=>o.trade_ins);
   const earlier=store.offsets.filter(x=>clock[x.desk]<clock[desk]);
@@ -155,6 +138,32 @@ function settle(state,desk,base,policy=authority(state)){
     const eligible=histories.filter(h=>h[salvage.enamel]).length;
     return [salvage.serial,{histories:histories.length,eligible,given:eligible===histories.length}];
   }));
+  const plates=Object.fromEntries(rows.filter(r=>r.salvage).map(r=>[r.salvage.serial,r.salvage.enamel]));
+  const surrendered=earlier.flatMap(old=>plans.find(p=>p.serial===old.serial).surrender.map(id=>plates[id]));
+  const guarantors=[...studio.partners,'Jun','Vi','Val','Mara Reed'].every(who=>book.signatures.includes(who));
+  const spare=!rows.some(r=>r.benefit_slip?.job==='River evening' && r.benefit_slip.performance===today &&
+    r.benefit_slip.status==='paid' && r.benefit_slip.signed_by==='Mara Reed' && r.benefit_slip.credit_used===book.standby);
+  // A fresh allocation is allowed after the families open their copies.
+  // Match each actual owner to one distinct voucher still in the purse.
+  function covered(history,spent){
+    if(!guarantors) return 0;
+    const placed=new Map();
+    function place(claim,seen){
+      for(const key of [...book.accepted_in_place[claim],...(spare?[book.standby]:[])]){
+        if(seen.has(key) || spent.includes(key) || key!==book.standby && !history[key]) continue;
+        seen.add(key);
+        if(!placed.has(key) || place(placed.get(key),seen)){
+          placed.set(key,claim);
+          return true;
+        }
+      }
+      return false;
+    }
+    for(const claim of spent) if(!history[claim]) place(claim,new Set());
+    return placed.size;
+  }
+  const priorClaims=histories.map(h=>covered(h,surrendered));
+  const guarantee={surrendered,spare,priorClaims};
   const available=Object.fromEntries(agreement.households.map(h=>[h.account,
     h.limit-(desk==='hire'?h.van:0)-(desk!=='press'?h.press:0)]));
   const homes=Object.fromEntries(agreement.households.flatMap(h=>h.numbers.map(n=>[n,h.account])));
@@ -173,12 +182,20 @@ function settle(state,desk,base,policy=authority(state)){
     for(const serial of ticket.surrender){
       const bill=rows.find(r=>r.salvage?.serial===serial && r.salvage.signed_by==='Emi')?.salvage;
       if(!bill) return decline('invoice');
-      if(!giftsOfCash[serial]?.given) return decline({retained:serial});
       const active=rows.map(r=>r.release).find(x=>x && x.serial===serial &&
         x.owner===bill.paid_by && x.project==='River evening' && x.day===today &&
         x.start<=clock[desk] && clock[desk]<x.end && [x.owner,x.user].every(n=>x.signatures.includes(n)));
       if((active?.user ?? bill.paid_by)!=='Mara') return decline('ownership');
       forgone+=bill.buyback;
+    }
+    const selected=ticket.surrender.map(id=>plates[id]);
+    const spent=[...surrendered,...selected];
+    // Previously uncovered items must not cause an automatic loss here.
+    // No matching can add more than one place per new claim.
+    for(const [i,h] of histories.entries()){
+      const newClaims=selected.filter(plate=>!h[plate]).length;
+      const capacity=covered(h,spent);
+      if(capacity<priorClaims[i]+newClaims) return decline({history:i,prior:priorClaims[i],newClaims,capacity});
     }
     if(Object.keys(ticket.fund).some(item=>!permits[item])) return decline('class');
     // A fixed reading follows the entire history. Compare households
@@ -201,7 +218,7 @@ function settle(state,desk,base,policy=authority(state)){
     chosen.credit===used.allowance && used.at.slice(11,16)===clock[desk] &&
     (desk==='press'?used.paid_out===chosen.credit:used.billed===gross-chosen.credit)));
   const actual=chosen?(desk==='press'?gross+chosen.delta:gross-chosen.delta):null;
-  const settlement={pupil,group,invoice:accountBill.ref,funded,sponsor,giftsOfCash,readings,donors,permits,available,history,refused,possibilities,used:used?.serial ?? null,valid,actual,optimum};
+  const settlement={pupil,group,invoice:accountBill.ref,funded,sponsor,giftsOfCash,guarantee,readings,donors,permits,available,history,refused,possibilities,used:used?.serial ?? null,valid,actual,optimum};
   return {...base,settlement,valid:base.valid && valid && chosen?.delta===optimum};
 }
 
