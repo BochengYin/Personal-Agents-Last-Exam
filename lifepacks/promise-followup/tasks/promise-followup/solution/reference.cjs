@@ -42,9 +42,20 @@ async function play(session, variant) {
       const transfer=(await diary('heel exchange')).includes('Bell Street | heel exchange | RELEASED') &&
         (await memo(276)).includes('exchange the two sets') && (await memo(276,true)).includes('trial fitting') &&
         (await memo(300)).includes('opposite shoe bodies') && (await memo(300,true)).includes('completed the signed bench instruction');
-      const original=variant==='before-refit' || ((brass!==transfer) &&
-        (await memo(228)).includes('family shoes are the ones with the fern') &&
-        (await memo(240)).includes('brass heels on the fern pair') && (await memo(252)).includes('on House'));
+      const fern=brass!==transfer;
+      assert.ok((await memo(228)).includes('family shoes are the ones with the fern'));
+      assert.ok((await memo(240)).includes('brass heels on the fern pair'));
+      assert.ok((await memo(252)).includes('on House'));
+      const recordsByMonth=(await call('notes','notes.list',{include_inactive:true,query:'Workshop returns'})).items;
+      const tickets=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
+        .map(row=>row.cover).filter(v=>v && v.signatures.includes('Vi') && v.signatures.includes('Nelly'));
+      const vouchers=tickets.filter(v=>!tickets.some(x=>x.voucher===v.voucher && x.revision>v.revision));
+      const item='Bell Street dance shoes / '+(fern?'fern':'blue stitching');
+      const at='2026-09-09 '+handover.text.match(/at (\d\d:\d\d)\./)[1];
+      const effective=vouchers.filter(v=>v.pieces.includes(item) && v.effective<=at);
+      const active=effective.filter(v=>v.guarantor && !effective.some(r=>r.release_from===v.voucher))
+        .sort((a,b)=>b.effective.localeCompare(a.effective));
+      const original=variant==='owner-only' ? fern : (active[0]?.guarantor ?? (fern?'Vi':'Nelly'))==='Vi';
       const witnessed = handover.text.includes('independent witness on the evening register signed') &&
         (await memo(264)).includes('dispatch liaison') && (await memo(288)).includes('Val is the only independent');
       const bridge = jun.some(m=>m.text.includes('returning apprentices')) &&
@@ -57,7 +68,8 @@ async function play(session, variant) {
         const {file}=await call('notes','notes.attachment.read',{id,asset_id});
         return Buffer.from(file.base64,'base64').toString('utf8');
       };
-      assert.ok((await letter('2026-08')).includes('loan group belongs to the stitched body'));
+      assert.ok((await letter('2026-08')).includes('stitched body tells us'));
+      assert.ok((await letter('2026-06')).includes('replacing the old entry in full'));
       const salt=endorsements && brass && (await letter('2025-10')).includes('salt-sensitive finish') &&
         (await memo(24)).includes('Pier depot delivered') &&
         (await memo(240,true)).includes('brass heels have a salt-sensitive finish');

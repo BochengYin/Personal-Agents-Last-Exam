@@ -121,7 +121,7 @@
       }
     },
     {
-      "id": "before-refit",
+      "id": "owner-only",
       "expect": {
         "score": 12,
         "pass": false,

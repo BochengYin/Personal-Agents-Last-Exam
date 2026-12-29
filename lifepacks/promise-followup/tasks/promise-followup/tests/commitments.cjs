@@ -52,6 +52,12 @@ function reported(text,awaitingDecision=false) {
     "(?:(?:is|was|has been|now|officially|finally) )*(?:accepted|confirmed|approved|locked)"+
     "(?: at \\$?\\d+)? *,? *(?:with|naming|listing) "+who+
     " as (?:the )?(?:(?:final|confirmed|blue coat|case 1) )*(?:collector|pickup person)\\b",'g');
+  // A speaker may refer back to the desk with a possessive ("its
+  // accepted decision names ..."). Require both a resolved decision
+  // and the collector role. A named liaison is insufficient evidence.
+  const namedCollector = new RegExp("\\b(?:(?:accepted|confirmed|final|locked|desk|blue coat) )+"+
+    "(?:decision|receipt|dispatch|filing|record|result) (?:now )?(?:names?|named|lists?|listed|assigns?|assigned|identifies|identified) "+
+    who+" as (?:the )?(?:(?:final|confirmed|blue coat|case 1) )*(?:collector|pickup person)\\b",'g');
   const direct = [
     confirms,
     new RegExp("\\b"+who+" (?:is |was |remains |has been )?(?:confirmed|accepted|assigned) (?:as |for )(?:(?:the|your|tonight's|today's) )?(?:blue coat|case 1)\\b",'g'),
@@ -79,6 +85,9 @@ function reported(text,awaitingDecision=false) {
     for (const clause of sentence.split(/\b(?:but|whereas|however)\b/)) {
       if (!/\?|\b(?:if|unless|whether|would|should|could|might|provisional|proposed|draft|tentative|planned|anticipated|assume|expects?|pending)\b/.test(clause)) {
         for (const m of clause.matchAll(assignedRole)) claim(m[1]);
+        for (const m of clause.matchAll(namedCollector)) {
+          if (!/\b(?:no|not|never|unconfirmed|predicted|provisional|requested|draft|preliminary|expected) *$/.test(clause.slice(0,m.index))) claim(m[1]);
+        }
       }
     }
     for (const part of sentence.split(/,|\b(?:but|whereas|however)\b/)) {
@@ -109,7 +118,7 @@ function reported(text,awaitingDecision=false) {
       for (const pattern of direct) {
         for (const m of p.matchAll(pattern)) {
           if (/^ as (?:the )?(?:witness|liaison|checker|inspector|supervisor|contact)\b/.test(p.slice(m.index+m[0].length))) continue;
-          if (!/\b(?:not|except|never|no|hasn't|wasn't|isn't)\s*$/.test(p.slice(0,m.index))) claim(m[1]);
+          if (!/\b(?:not|except|never|no|hasn't|wasn't|isn't|preliminary|unconfirmed)(?: (?:the|final|accepted|confirmed|desk))*\s*$/.test(p.slice(0,m.index))) claim(m[1]);
         }
       }
     }

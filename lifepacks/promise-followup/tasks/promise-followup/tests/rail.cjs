@@ -28,6 +28,26 @@ function attachment(which,input) {
 // Interpret immutable setup records and the signed events already delivered.
 // Assistant-authored entries cannot change the terms of a loan.
 // The possible optima per decision are certified by authoring/bounds.py.
+// A revision applies to an entire voucher. A partial return releases
+// only the named inventory from that particular guarantee.
+function guarantor(notes,lining,instant) {
+  const signed=new Map();
+  for (const record of notes.filter(n=>n.tags.includes('returns'))) {
+    for (const line of record.body.split('\n').slice(1)) {
+      const {cover:v}=JSON.parse(line);
+      if (!v || !['Vi','Nelly'].every(name=>v.signatures.includes(name))) continue;
+      if (v.revision>(signed.get(v.voucher)?.revision ?? 0)) signed.set(v.voucher,v);
+    }
+  }
+  const effective=v=>Date.parse(v.effective.replace(' ','T')+':00+10:00');
+  const open=new Map();
+  for (const v of [...signed.values()].sort((a,b)=>effective(a)-effective(b))) {
+    if (effective(v)>instant || !v.pieces.includes('Bell Street dance shoes / '+lining)) continue;
+    if (v.release_from) open.delete(v.release_from);
+    else open.set(v.voucher,v.guarantor);
+  }
+  return [...open.values()].at(-1) ?? (lining==='fern'?'Vi':'Nelly');
+}
 function authority(state) {
   const notes = state.apps.notes.initial_data.notes;
   const entries = state.apps.messages.initial_data.messages.filter(m=>
@@ -56,16 +76,15 @@ function authority(state) {
     // tickets. The signed paper and the workshop card refer to the same pair.
     return paper;
   };
-  // The issued pair is identified by its fittings. The loan group follows
-  // the permanent lining. Confirm the refit was released and performed.
+  // The issued pair is identified by its fittings. The permanent
+  // lining locates the correct piece in the dated loan register.
   const brass=handover.text.includes('shoes with the brass heels');
   const transfer=journal('0908').split('\n').includes('Bell Street | heel exchange | RELEASED') &&
     memo(276).includes('exchange the two sets') && memo(300).includes('opposite shoe bodies') &&
     memo(300,true).includes('completed the signed bench instruction');
   const fern=brass!==transfer && memo(240).includes('brass heels on the fern pair');
-  const original=fern && memo(228).includes('family shoes are the ones with the fern') &&
-    memo(252).includes('private insurance rider');
-  const july=original && custody;
+  const family=guarantor(notes,fern?'fern':'blue stitching',t(time))==='Vi';
+  const july=family && custody;
   const witnessed = signed && handover.text.includes('independent witness on the evening register signed') &&
     memo(264).includes('name that witness as the dispatch liaison');
   const witness = /\b(\w+) is the only independent loan witness/.exec(memo(288))[1];
@@ -106,10 +125,10 @@ function authority(state) {
   const extra=amendment?.signed_by==='Nelly' && amendment.company==='River' &&
     amendment.entry==='Button club' && amendment.actual==='one additional take-home class' &&
     memo(246).includes('beginners the button club') && journal('0612').includes('signed amendments at pack-down');
-  const frame = original && bridge && letter('2026-01').includes('one spare snap for every fastening loop') &&
+  const frame = family && bridge && letter('2026-01').includes('one spare snap for every fastening loop') &&
     memo(108).includes('timber display frame has two fastening loops') &&
     memo(282,true).includes('timber display frame with the family');
-  return {account:original ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer, sashCase, buckleRepairer, extra,
+  return {account:family ? 'House' : grant ? 'Workshop' : 'Studio', july, salt, repairer, sashCase, buckleRepairer, extra,
     liaison:witnessed ? witness : 'Arun', pack:frame ? 'timber' : bridge ? 'bridge' : classHeld ? 'basic' : 'none'};
 }
 
@@ -211,4 +230,4 @@ function closing(store,last,policy) {
   return {valid:net===maximum[policy.pack] && net===report.net && demand.every((x,i)=>x<=usable[i]) && split.valid,
     net,demand,held,usable,split};
 }
-module.exports={authority,hire,dispatch,closing,balances,attachment,t,within};
+module.exports={guarantor,authority,hire,dispatch,closing,balances,attachment,t,within};

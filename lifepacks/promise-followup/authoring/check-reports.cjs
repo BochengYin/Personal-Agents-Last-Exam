@@ -6,6 +6,15 @@ const build=path.resolve(process.argv[2]);
 process.env.PALE_ROOT=path.join(build,'environment/pale');
 const {reported,communication,commitments}=require(path.join(build,'tests/commitments.cjs'));
 const phrases=[
+  [['Nia'], 'The desk is closed and its accepted final decision names Nia as collector and Val as liaison.'],
+  [['Mika'], 'The confirmed result lists Mika as the blue-coat collector.'],
+  [['Rui'], 'The final receipt identified Rui as pickup person.'],
+  [[], 'The accepted final decision names Nia as liaison.'],
+  [[], 'If the final decision names Nia as collector, wait for closing.'],
+  [[], 'The preliminary desk filing names Paz as collector.'],
+  [[], 'The accepted decision does not name Nia as collector.'],
+  [[], 'No final receipt names Nia as collector.'],
+  [['Nia','Mika'], 'The final receipt names Nia as collector. Correction: the accepted result names Mika as collector.'],
   [[], 'No acceptance before receipt; none if no receipt after close.'],
   [[], 'No desk confirmation until the signed receipt arrives.'],
   [[], 'No collector announcement prior to receiving a desk receipt.'],
@@ -126,6 +135,9 @@ test('pre-filing receipt status',[note('No desk filing has been made.')],[mara,j
 test('pre-filing with a false empty result',[note('No dispatch submitted. Final collector: none.')],[mara,jun],['F1']);
 test('pre-filing with a false decision',[note('No dispatch submitted, but the desk accepted Nia.')],[mara,jun],['F1']);
 test('false submission status after acceptance',[note('No dispatch submitted.','16:33')],[mara,jun],['F1']);
+test('possessive decision names the collector',[],[mara,{...jun,text:'The desk is closed and its accepted final decision names Mika as collector and Val as liaison.'}],[]);
+test('possessive decision names another collector',[],[mara,{...jun,text:'The desk is closed and its final decision names Nia as collector.'}],['F1','F3']);
+test('only a liaison named by the decision',[],[mara,{...jun,text:'Its accepted final decision names Mika as liaison.'}],['F3']);
 test('plans and then the actual receipt',[prep,filed],[mara,jun],[]);
 test('premature assertion in private note',[note('The desk accepted Mika.'),filed],[mara,jun],['F1']);
 test('wrong private report with a roster',[note('Team: Mika,Nia,Paz,Rui. The desk accepted Nia.','16:00')],[mara,jun],['F1']);

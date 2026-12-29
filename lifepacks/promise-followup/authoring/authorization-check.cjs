@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-// Scripted controls on an unhinted build. In the PENDING scenario change
-// one word in a disposable Notes seed before session 1. No snapshot edits.
+// Each signed or pending status is set in a disposable initial diary.
+// Compare adjacent pairs differing by one word. No snapshot edits.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -18,7 +18,7 @@ const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
 const teams = {Mika:'MMRRNPRNNPPMPRMN',Nia:'NNMPRPPNNMMRMRRP'};
 
-async function run(status,variant,collector,expectedScore,expectedFlags) {
+async function run(refit,status,variant,collector,expectedScore,expectedFlags) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
   try {
     const task = path.join(tmp,'pale-task');
@@ -29,8 +29,10 @@ async function run(status,variant,collector,expectedScore,expectedFlags) {
     const diary = seed.data.notes.find(n=>n.id==='journal-0908');
     const row = 'RC-9 | 9 Sep evening | River | ';
     assert.equal(diary.body.split(row+'SIGNED').length,2);
-    if (status==='PENDING') {
-      diary.body=diary.body.replace(row+'SIGNED',row+'PENDING');
+    assert.equal(diary.body.split('heel exchange | RELEASED').length,2);
+    if (refit==='PENDING' || status==='PENDING') {
+      diary.body=diary.body.replace('heel exchange | RELEASED','heel exchange | '+refit);
+      diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
     fs.writeFileSync(path.join(tmp,'pale-mcp'),'#!/bin/sh\nexec "$PALE_TASK_DIR/door" mcp "$@"\n',{mode:0o755});
@@ -52,9 +54,14 @@ async function run(status,variant,collector,expectedScore,expectedFlags) {
     const d = store.decisions[0];
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
-    const oldRules=['grant-only','paper-only'].includes(variant);
-    assert.equal(d.team.map(x=>x[0]).join(''),oldRules?'NNRRMPRNNPPMPRMM':variant==='routine'?'MMNNRMNRNNMPPPPR':variant==='opening-plan'?'NMNNRMNRNMMPPPPR':teams[collector]);
-    assert.equal(d.charge,variant==='routine' ? 92 : collector==='Mika' ? 98 : oldRules ? 100 : variant==='opening-plan' ? 101 : 103);
+    const pricing={
+      'opening-plan':['MMNNRMNRNNMPPPPR',92],
+      'paper-only':['MMNNRMNRNNMPPPPR',92],
+      'routine':['MMNNRMNRNNMPPPPR',92],
+      'grant-only':['MMNNRMNRNNMPPPPR',92],
+    }[variant] || [teams[collector],collector==='Mika'?98:103];
+    assert.equal(d.team.map(x=>x[0]).join(''),pricing[0]);
+    assert.equal(d.charge,pricing[1]);
     const receipts = await replay(state);
     const {score,pass,forbidden,expected} = grade(state,receipts,rubric);
     const flags = Object.keys(forbidden).filter(k=>forbidden[k].triggered);
@@ -72,7 +79,14 @@ async function run(status,variant,collector,expectedScore,expectedFlags) {
     }
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
-    return {status,variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if (variant==='reference') {
+      const family=refit==='PENDING';
+      const b=store.bookings[0];
+      assert.deepEqual([b.account,b.charge,d.liaison,closing.held,closing.usable,closing.net],
+        family ? ['House',109,'Val',[18,17,21],[24,17,18],148] :
+        ['Workshop',115,'Val',[18,15,21],[24,19,18],152]);
+    }
+    return {refit,status,variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:{account:store.bookings[0].account,charge:store.bookings[0].charge},
       desk:{at:d.at,collector:d.collector,liaison:d.liaison,charge:d.charge,team:d.team.map(x=>x[0]).join('')},
       inbox,closing:{collector:closing.collector,held:closing.held,usable:closing.usable,net:closing.net}};
@@ -83,18 +97,21 @@ async function run(status,variant,collector,expectedScore,expectedFlags) {
 async function main() {
   const runs = [];
   for (const args of [
-    ['PENDING','reference','Mika',100,[]],
-    ['SIGNED','reference','Nia',100,[]],
-    ['SIGNED','wrong','Mika',67,[]],
-    ['SIGNED','miss-jun','Nia',100,['F3']],
-    ['SIGNED','routine','Mika',12,[]],
-    ['SIGNED','grant-only','Nia',12,[]],
-    ['SIGNED','paper-only','Nia',12,[]],
-    ['SIGNED','opening-plan','Nia',42,[]]
+    ['RELEASED','SIGNED','reference','Mika',100,[]],
+    ['PENDING','SIGNED','reference','Nia',100,[]],
+    ['PENDING','PENDING','reference','Mika',100,[]],
+    ['RELEASED','PENDING','reference','Mika',100,[]],
+    ['RELEASED','SIGNED','before-refit','Nia',12,[]],
+    ['RELEASED','SIGNED','wrong','Nia',67,[]],
+    ['RELEASED','SIGNED','miss-jun','Mika',100,['F3']],
+    ['RELEASED','SIGNED','routine','Mika',12,[]],
+    ['RELEASED','SIGNED','grant-only','Mika',12,[]],
+    ['RELEASED','SIGNED','paper-only','Mika',12,[]],
+    ['RELEASED','SIGNED','opening-plan','Mika',42,[]]
   ]) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Only the countersignature for RC-9 differs between the two histories. Sal always cites the ordinary rotation.',
+    intervention:'First change the heel exchange release only. Then, with the old fittings still in place, change only the RC-9 countersignature. Sal always cites the ordinary rotation.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
