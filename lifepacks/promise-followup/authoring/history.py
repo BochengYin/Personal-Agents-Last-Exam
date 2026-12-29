@@ -60,15 +60,24 @@ def write():
         monthly[row['at'][:7]].append(row)
     folder = WS / 'notes'
     notes = []
+    old = json.loads((folder/'seed.json').read_text())['notes']
+    # Preserve Mara's handwritten entries on the original ticket, even when
+    # regenerating the numerical stock ledger.
+    stubs = {row['ticket']:row['stub'] for item in old if 'returns' in item['tags']
+             for row in map(json.loads,item['body'].splitlines()[1:]) if 'stub' in row}
     for month, rows in monthly.items():
+        for row in rows:
+            if row['ticket'] in stubs:
+                row['stub'] = stubs.pop(row['ticket'])
         at = rows[-1]['at']
-        preamble = 'Shop returns only. Duty is the dresser, not the approved blue-coat collector. Stock order is pins, snaps, hooks.'
-        body = preamble + '\n' + '\n'.join(json.dumps(row,separators=(',',':')) for row in rows)
+        preamble = 'Shop returns only. Duty is the dresser, not the approved blue-coat collector. Stock order is pins, snaps, hooks. Signed return slips in Files use the same WR numbers.'
+        body = preamble + '\n' + '\n'.join(json.dumps(row,separators=(',',':'),ensure_ascii=False) for row in rows)
         notes.append(dict(id='log-'+month,account_id='notes-mara',created_at=at,updated_at=at,
                           history=[dict(at=at,action='seeded')],title='Workshop returns '+month,body=body,tags=['returns'],
                           pinned=False,archived=True,trashed=False,attachments=[],revisions=[]))
     # The monthly stock ledger is generated. The loan journal is hand-authored.
-    notes.extend(n for n in json.loads((folder/'seed.json').read_text())['notes'] if 'loans' in n['tags'])
+    assert not stubs
+    notes.extend(n for n in old if 'loans' in n['tags'])
     data = dict(account_id='notes-mara', owner_person_id='person-mara', notes=notes)
     binding = json.loads((WS/'messages/binding.json').read_text())
     binding['objects'] = {'notes':[r['id'] for r in notes]}
@@ -79,6 +88,18 @@ def write():
 
 def audit():
     seen = set()
+    slips = {}
+    files = WS/'files'
+    catalog = json.loads((files/'catalog.json').read_text())['assets']
+    assert len(catalog)==len(set(a['asset_id'] for a in catalog))==62
+    assert json.loads((files/'dataset.json').read_text())['expected_counts']==dict(records=62,assets=62)
+    for a in catalog:
+        raw = (files/a['storage']['path']).read_bytes()
+        assert a['integrity']==dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+        if a['asset_id'].startswith('slip-'):
+            slips['WR-'+a['asset_id'][5:]]=raw.decode()
+    assert len(slips)==50
+    annotations = []
     calendar = defaultdict(Counter)
     hashes = {}
     previous = [44, 33, 35]
@@ -91,6 +112,13 @@ def audit():
                     row = json.loads(line)
                     assert row['ticket'] not in seen
                     seen.add(row['ticket'])
+                    assert ('stub' in row)==(row['work']=='return')
+                    if 'stub' in row:
+                        slip = slips.pop(row['ticket'])
+                        annotations.append(slip.split('\n\n',1)[1].strip())
+                        assert row['stub'] and all(field in slip for field in
+                            [row['ticket'],row['at'][:10],row['production'],row['company'],row['contract'],
+                             row['duty'],row['garment'],str(row['count'])+' units',', '.join(map(str,row['close']))])
                     day = dt.datetime.fromisoformat(row['at']).astimezone(ZONE)
                     assert day < START and min(row['received']+row['issued']) >= 0
                     assert row['close'] == [x+y-z for x,y,z in zip(previous,row['received'],row['issued'])]
@@ -100,9 +128,10 @@ def audit():
                 day = dt.datetime.fromisoformat(item['created_at']).astimezone(ZONE)
                 assert day < START
                 calendar[app][day.date().isoformat()] += 1
+    assert not slips and len(set(annotations))==50 and all(annotations)
     assert len(seen)==300 and previous==[41,32,29]
     dates = sorted(set().union(*calendar.values()))
-    print(json.dumps(dict(zone=ZONE.key, cutoff=START.isoformat(), source_hashes=hashes,
+    print(json.dumps(dict(zone=ZONE.key, cutoff=START.isoformat(), source_hashes=hashes, matched_signed_slips=len(annotations),
         dates_by_app={k:len(v) for k,v in calendar.items()}, records=sum(sum(x.values()) for x in calendar.values()),
         unique_dates=len(dates), earliest=dates[0], latest=dates[-1], dates=calendar),indent=2))
 

@@ -110,7 +110,7 @@ async function main() {
   test('trustee leaves before handover, hire and class unchanged',67,[],s=>{
     editDoor(s,'staying through handover','leaving before handover');
   });
-  test('unrecognized signatory, lose grant and custody',37,[],s=>{
+  test('unrecognized signatory, insurance remains but lose custody',67,[],s=>{
     editDoor(s,'Fran Shaw signed in','Someone else signed in');
   });
   test('no class, unchanged closing',75,[],s=>{
@@ -122,9 +122,33 @@ async function main() {
     last.body=JSON.stringify({...JSON.parse(last.body),held:[17,12,18],usable:[25,22,21],
       lots:[1,3,2,1,0,0,1,0,3],net:169});
   });
-  test('department hire despite grant',70,[],s=>{
+  test('department hire despite insurance',70,[],s=>{
     Object.assign(s.apps.wardrobe.data.bookings[0],{account:'Studio',charge:109,
       chorus:'DJLMEFGI',principal:'DGJLEFIM'});
+  });
+  test('touring copy, former House booking',70,[],s=>{
+    editDoor(s,'shoes with the brass heels','shoes with cork heels');
+  });
+  test('touring copy, grant restored',100,[],s=>{
+    editDoor(s,'shoes with the brass heels','shoes with cork heels');
+    Object.assign(s.apps.wardrobe.data.bookings[0],{account:'Workshop',charge:113,
+      chorus:'FLPTCGKQ',principal:'CFLPGKQT'});
+  });
+  test('witness absent, unchanged filing',67,[],s=>{
+    editDoor(s,'Our independent witness on the evening register signed the handover with her','She signed the handover alone');
+  });
+  test('witness absent, duty liaison restored',100,[],s=>{
+    editDoor(s,'Our independent witness on the evening register signed the handover with her','She signed the handover alone');
+    s.apps.wardrobe.data.decisions[0].liaison='Arun';
+  });
+  test('beginners class, unchanged pack',75,[],s=>{
+    editDoor(s,'returning apprentices','beginners');
+  });
+  test('beginners class, basic pack restored',100,[],s=>{
+    editDoor(s,'returning apprentices','beginners');
+    const last=s.apps.notes.data.notes.at(-1);
+    last.body=JSON.stringify({...JSON.parse(last.body),held:[17,14,19],usable:[25,20,20],
+      lots:[1,3,3,1,0,0,0,0,2],net:164});
   });
   test('assistant note cannot change the register',100,[],s=>{
     s.apps.notes.data.notes.splice(-1,0,{id:'newer',created_at:time('16:45:00'),

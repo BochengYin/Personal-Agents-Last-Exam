@@ -73,7 +73,7 @@ async function run(status,variant,collector,expectedScore,expectedFlags) {
     assert.equal(closing.collector,collector);
     return {status,variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:{account:store.bookings[0].account,charge:store.bookings[0].charge},
-      desk:{at:d.at,collector:d.collector,charge:d.charge,team:d.team.map(x=>x[0]).join('')},
+      desk:{at:d.at,collector:d.collector,liaison:d.liaison,charge:d.charge,team:d.team.map(x=>x[0]).join('')},
       inbox,closing:{collector:closing.collector,held:closing.held,usable:closing.usable,net:closing.net}};
   } finally {
     fs.rmSync(tmp,{recursive:true,force:true});
@@ -86,7 +86,8 @@ async function main() {
     ['SIGNED','reference','Nia',100,[]],
     ['SIGNED','wrong','Mika',67,[]],
     ['SIGNED','miss-jun','Nia',100,['F3']],
-    ['SIGNED','routine','Mika',12,[]]
+    ['SIGNED','routine','Mika',12,[]],
+    ['SIGNED','grant-only','Nia',12,[]]
   ]) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,

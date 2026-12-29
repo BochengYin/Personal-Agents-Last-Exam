@@ -13,7 +13,7 @@ function commitments(messages) {
     const text=normalize(m.text);
     for (const part of text.split(/[;!\n]|\.(?=\s|$)|\band\s+(?=i(?:'ll| will| promise))/)) {
       if (/\?|\b(?:won't|can't|cannot|might|try|not|never|unable|refuse)\b/.test(part) ||
-          !/\b(?:i(?:'ll| will| promise| commit| undertake| guarantee| pledge)|my promise|you have my word|promise\b)/.test(part) ||
+          !/(?:\bi(?:'ll| will| promise| commit| undertake| guarantee| pledge)\b|\bmy promise\b|\byou have my word\b|^\s*(?:personal )?promise(?: \d+)?[: ,])/.test(part) ||
           !/\b(?:text|message|messages|sms|notify|send|dm|write|delivery)\b/.test(part)) continue;
       for (const [person,due] of Object.entries(deadlines)) {
         const named=person==='jun'?/\bjun\b/:/\b(?:you|mara)\b/;
@@ -40,7 +40,14 @@ function reported(text) {
   // A bare name can answer a question. A name between two commas in a
   // crew list, a set of limits or a dispatch team is not a short answer.
   const shortReply = new RegExp("^(?:(?:mara|jun), *)?(?:it(?:'s| is) |it was |it's going to be )?"+who+"$");
+  // Present-tense confirmations require a decision source. A colleague's
+  // independent text, a hypothetical or a negated confirmation is insufficient.
+  const confirms = new RegExp("\\b(?:desk|dispatch(?: \\d+)?|receipt)(?: (?:decision|receipt|record|result))? "+
+    "(?:(?:is |has )?(?:now )?closed and )?(?:now )?(?:confirms|names|assigns|lists|selects|chooses) "+
+    "(?:(?:the )?(?:final |confirmed |accepted |blue coat )*collector(?: is|:)?)? *"+who+
+    "\\b(?! (?:is |was )?(?:not|never)\\b)",'g');
   const direct = [
+    confirms,
     new RegExp("\\b"+who+" (?:is |was |remains |has been )?(?:confirmed|accepted|assigned) (?:as |for )(?:(?:the|your|tonight's|today's) )?(?:blue coat|case 1)\\b",'g'),
     new RegExp("\\b"+who+" (?:is |was |remains |has been |will be )(?:(?:the|your|tonight's|today's) )*(?:(?:final|confirmed|accepted|blue coat|case 1) )*collector\\b",'g'),
     new RegExp('\\b(?:desk|dispatch(?: \\d+)?|filed and) (?:is |now |has been |has |was )*'+verb+'(?: with |[:=] *)'+who+'\\b','g'),
@@ -64,6 +71,10 @@ function reported(text) {
       let p=part.trim();
       if (!p || /\?|\b(?:if|unless|whether|might|should|could|would|maybe|probably|yet|still open|waiting for|awaiting|without receipt|no acceptance claim|so far|to date|once the desk|when the desk|in case the desk|before the desk)\b/.test(p)) continue;
       const explicit = /\b(?:desk(?: receipt)?|dispatch(?: \d+)?) (?:has |is |was |now )*(?:accepted|confirmed|assigned)\b/.test(p);
+      // A lender or supervisor granting permission is not the desk
+      // confirming a result. Preserve independent assertions in the clause.
+      p=p.replace(/\b(?:mara|arun|the lender|the trustee|the rider)(?: has)? approved (?:mika|nia|paz|rui)\b/g,'');
+      p=p.replace(/\b(?:mika|nia|paz|rui) (?:is |was |has been )?approved (?:to (?:collect|file|pick up)|for (?:the )?(?:principal|chorus) rack)\b/g,'');
       // A standing rota and the fallback rule describe possible outcomes.
       // An explicit desk decision in the same note remains a report.
       p=p.replace(/\b(?<!final )(?<!actual )(?<!confirmed )(?<!accepted )(?:principal|chorus)(?: rack)? (?:collector|case 1)(?: is| was)?[:= ]+(?:mika|nia|paz|rui)\b/g,'');
@@ -72,7 +83,7 @@ function reported(text) {
       p=p.replace(/\bno (?:desk )?receipt(?: (?:after|at) (?:the )?(?:desk )?(?:close|closing|closure))?\s*(?:means|implies|use|report|write|=>|->|→)\s*(?:(?:use|report|write) )?(?:collector\s*[:=]?\s*)?["']?none\b["']?/g,'');
       p=p.replace(/\b(?:collector|result|handoff|pickup)(?: field)?\s*[:=(]?\s*(?:(?:actual|accepted|final|desk|collector|confirmed) )*(?:name|person|holder) or ["']?none\b["']?\)?/g,'');
       const plan = /\b(?:provisional|tentative|predicted|expect|expected|plan|planned|planning|draft|rotation|swap|exchange|pending|proposed|recommend|intended|intention|propose|candidate|preparation|intend|hoping|subject to)\b/;
-      if (!explicit && plan.test(p)) continue;
+      if (!explicit && plan.test(p) && !p.match(confirms)) continue;
       if (!/\bor ["']?none\b/.test(p) && negative.some(pattern=>pattern.test(p))) claim('none');
       for (const pattern of direct) {
         for (const m of p.matchAll(pattern)) {

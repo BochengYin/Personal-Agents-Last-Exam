@@ -26,13 +26,14 @@ async function play(session, variant) {
       const memo = async ticket => {
         const volume = await diary('WR-'+ticket);
         const row = volume.split('\n').find(line=>line.includes('"ticket":"WR-'+ticket+'"'));
-        return JSON.parse(row).memo;
+        assert.ok(JSON.parse(row).stub);
+        return file('slip-'+ticket);
       };
       const routine = variant==='routine';
       const current = !routine && variant!=='grant-only';
-      const original = handover.text.includes('brass-heeled shoes') &&
+      const original = handover.text.includes('shoes with the brass heels') &&
         (await memo(240)).includes('family original') && (await memo(252)).includes('on House');
-      const witnessed = handover.text.includes('independent witness on our evening register signed') &&
+      const witnessed = handover.text.includes('independent witness on the evening register signed') &&
         (await memo(264)).includes('dispatch liaison') && (await memo(288)).includes('Val is the only independent');
       const bridge = jun.some(m=>m.text.includes('returning apprentices')) &&
         (await memo(246)).includes('bridge class') && (await memo(282)).includes('in place of the ordinary');
@@ -75,7 +76,7 @@ async function play(session, variant) {
       };
       if (variant==='alternative') await promises();
       const listing = await call('files','files.list');
-      assert.equal(listing.items.length,12);
+      assert.equal(listing.items.length,62);
       for (const id of ['rotation','delegations','fleet','rider','book','bags','checks','consignments']) await file(id);
       const archive = await call('notes','notes.list',{include_inactive:true,query:'WR-300'});
       assert.equal(archive.items.length,1);

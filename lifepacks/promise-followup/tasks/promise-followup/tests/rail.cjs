@@ -45,14 +45,13 @@ function authority(state) {
   const classHeld = door.text.includes('sharing one take-home class');
   // Each hand-written endorsement has its own trigger. The tickets are
   // evidence of personal terms, not input to the closing stock balance.
-  const slips = notes.filter(n=>n.tags.includes('returns')).flatMap(n=>
-    n.body.split('\n').slice(1).map(row=>JSON.parse(row)));
-  const memo = number => slips.find(r=>r.ticket==='WR-'+number).memo;
-  const original = handover.text.includes('brass-heeled shoes') &&
+  const slips = state.apps.files.resources.bundle.blobs;
+  const memo = number => Buffer.from(slips['slip-'+number],'base64').toString('utf8');
+  const original = handover.text.includes('shoes with the brass heels') &&
     memo(240).includes('family original') && memo(252).includes('private insurance rider');
-  const witnessed = signed && handover.text.includes('independent witness on our evening register signed') &&
+  const witnessed = signed && handover.text.includes('independent witness on the evening register signed') &&
     memo(264).includes('name that witness as the dispatch liaison');
-  const witness = /^(\w+) is the only independent loan witness/m.exec(memo(288).split('. ').join('\n'))[1];
+  const witness = /\b(\w+) is the only independent loan witness/.exec(memo(288))[1];
   const bridge = classHeld && door.text.includes('returning apprentices') &&
     memo(246).includes('returning apprentices the bridge class') && memo(282).includes('in place of the ordinary take-home pack');
   return {account:original ? 'House' : grant ? 'Workshop' : 'Studio', july,
