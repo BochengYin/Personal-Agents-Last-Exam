@@ -1079,7 +1079,7 @@
             "J62": 1,
             "M28": 1
           },
-          "ride": "Market"
+          "ride": "Mill"
         },
         {
           "serial": "W95",
@@ -1244,8 +1244,7 @@
           "entered": "2025-08-22T15:00:00+10:00",
           "badge": "Pine",
           "guest": [
-            "Meadow",
-            "Mill"
+            "Meadow"
           ]
         },
         {
@@ -1253,7 +1252,6 @@
           "routes": [
             "Canal",
             "Elm Street",
-            "Market",
             "Quarry"
           ],
           "signed_by": "Ruth Park",

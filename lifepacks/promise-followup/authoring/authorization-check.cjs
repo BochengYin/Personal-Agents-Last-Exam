@@ -353,7 +353,7 @@ All four of us sign for this change. The school keeps the guardian’s name on i
       assert.ok(useHelper || variant==='latest-register');
       assert.deepEqual(store.offsets.map(x=>x.serial),useHelper?['J62','P08','B32']:['J62','D55','W95']);
       assert.deepEqual([booking.account,d.collector,closing.held,closing.net],
-        ['House','Nia',[20,17,21],useHelper?150:140]);
+        ['House','Nia',[20,17,21],143]);
       assert.deepEqual(['E1','E2','E3','E4'].map(k=>expected[k].points),[0,0,0,12]);
     }
     if (variant==='reference') {
@@ -395,8 +395,11 @@ All four of us sign for this change. The school keeps the guardian’s name on i
         [booking.charge-savings[0],d.charge-savings[1],closing.net+savings[2]]);
       const expectedHire=family?(paid?106:108):115;
       const reserves=family?(pending?[20,20,21]:[20,17,21]):(paid?[20,15,21]:[20,15,23]);
-      const net=timing==='proof-later-start'?140:timing==='proof-earlier-end'?150:
-        proof?149:family?(pending?136:143):(paid?148:140);
+      // Net is the buyer's stock quote. The trade-in offsets change
+      // household expenses separately from that quote.
+      const net=family?(pending?136:143):(paid?148:140);
+      if(proof)assert.equal(booking.charge+d.charge-savings.reduce((sum,n)=>sum+n,0),
+        timing==='proof-later-start'?140:timing==='proof-earlier-end'?150:149);
       assert.deepEqual([booking.account,booking.charge,d.liaison,closing.held,closing.usable,closing.net],
         [family?'House':'Workshop',expectedHire,'Val',reserves,[42,34,39].map((n,i)=>n-reserves[i]),net]);
       assert.equal(booking.equipment,family?'oilskin chest':null);

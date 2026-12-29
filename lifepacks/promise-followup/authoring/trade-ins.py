@@ -310,6 +310,28 @@ assert confirmed["finish"] == "complete"
 companion = confirmed["maker"]
 assert ticket_id == "WR-296" and companion == "Ruth Park"
 assert on_file[0][-1]["maker"] == confirmed["helper"] == "Nora Bell"
+assert "last completed sheet signed by all three by the day copy closes" in terms
+forward = permission["forwarded"]
+inserts = []
+for r in rows:
+    if "family_insert" not in r:
+        continue
+    run = r["family_insert"]
+    if run["issue"] != "September River programme" or not {"Nelly Shaw", "Emi"} <= set(run["signed"]):
+        continue
+    assert run["copy_closed"] <= run["postmark"] <= r["at"][:10]
+    if not forward["first"] <= run["postmark"] <= forward["last"]:
+        continue
+    credit = max((record["signed_on"], key, record["maker"])
+                 for key, record in sheets.items()
+                 if record["piece"] == permission["companion_for"] and record["finish"] == "complete"
+                 and record["signed_on"] <= run["copy_closed"]
+                 and {record["maker"], record["helper"], "Nelly Shaw"} <= set(record["signatures"]))
+    inserts.append(dict(mailing=r["ticket"], seal=run["seal"], tray=run["tray"], copy_closed=run["copy_closed"],
+                        postmark=run["postmark"], credit=credit[1], maker=credit[2]))
+assert [(m["mailing"], m["credit"]) for m in inserts] == [("WR-295", "WR-250"), ("WR-299", "WR-296")]
+families = tuple(sorted({m["maker"] for m in inserts}))
+assert families == ("Nora Bell", "Ruth Park")
 stops = {stop: bus for bus, line in certificate["coaches"].items() for stop in line}
 assert len(stops) == sum(map(len, certificate["coaches"].values()))
 assert set(stops) == {ticket["ride"] for ticket in tickets}
@@ -358,13 +380,14 @@ def result(prefix, coverage):
                 alternatives=[dict(serial=t, delta=cost[t], coverage=total, draw=draw(t)) for t, total in coverage.items()])
 
 
-def tables(sets, aggregate=min, cap=3, who=companion, identical=False):
+def tables(sets, aggregate=min, cap=3, identical=False):
     # Bottom-up values for every possible prefix, even an erroneous one.
     final = {}
     for pupil, group, h, van in product(pupils, classes, *choices[:2]):
         prefix = (h, van)
         final[pupil, group, h, van] = result(prefix, {
-            press: min(cap, aggregate(seats((*prefix, press), pupil, group, rights, who, identical) for rights in sets))
+            press: min(cap, aggregate(min(seats((*prefix, press), pupil, group, rights, who, identical)
+                                         for who in (possibilities or (pupil,))) for rights, possibilities in sets))
             for press in admissible(prefix, group)})
     van = {}
     for pupil, h in product(pupils, choices[0]):
@@ -389,24 +412,52 @@ def route(table, pupil, group):
     return [h, d, one(final[pupil, group, h, d])]
 
 
-certified = tables(allowed)
+assert "A card covering more than one coach goes in the Office tray" in paper
+assert "came out of the same tray" in family_return
+
+
+def pickup(visit):
+    holder = permission["same_tray"]
+    issued = visit["guest_cards"][holder]
+    lines = {stops[s] for s in guest[issued]}
+    tray = lines.pop() if len(lines) == 1 else "Office"
+    return dict(holder=holder, printed_for=issued, tray=tray, mailing=[i for i in inserts if i["tray"] == tray])
+
+
+def combined(traces, seal=None):
+    feasible = []
+    for visit in traces:
+        covered = set(i["maker"] for i in pickup(visit)["mailing"] if seal is None or i["seal"] == seal)
+        if covered:
+            feasible.append((permissions(visit), tuple(sorted(covered))))
+    return feasible
+
+
+certified = tables(combined(valid))
 all_cards = [permissions(r) for r in records]
-unlinked = tables(all_cards)
-printed = tables([permissions(rehearsal(records[0]["order"], True))])
-fixed = tables([{person: set.intersection(*(p[person] for p in all_cards)) for person in routes}])
-possible = tables(all_cards, aggregate=max)
-two = tables(all_cards, cap=2)
-independent = tables(all_cards, who=None)
-helper = tables(all_cards, who=confirmed["helper"])
-same_stop = tables(all_cards, identical=True)
-assert route(printed, *observed) == ["J62", "M28", "K42"]
-assert route(fixed, *observed) == [None, "M28", "K42"]
-assert route(possible, *observed) == ["J62", "M28", "W95"]
-assert route(two, *observed) == [None, "M28", "K42"]
-assert route(certified, *observed) == ["J62", "P08", "W95"]
-assert route(independent, *observed) == ["N14", "P08", "K42"]
-assert route(helper, *observed) == [None, "D55", "K42"]
-assert route(same_stop, *observed) == [None, "P08", "U83"]
+pairs = combined(records)
+assert len(pairs) == 6
+assert len({(pickup(r)["printed_for"], pickup(r)["tray"]) for r in records}) == 3
+unlinked = tables(pairs)
+printed = tables(combined([rehearsal(records[0]["order"], True)]))
+fixed = tables([({person: set.intersection(*(p[person] for p in all_cards)) for person in routes}, families)])
+possible = tables(pairs, aggregate=max)
+two = tables(pairs, cap=2)
+independent = tables([(rights, (None,)) for rights in all_cards])
+helper = tables([(rights, (confirmed["helper"],)) for rights in all_cards])
+latest = tables([(rights, (confirmed["maker"],)) for rights in all_cards])
+blanket = tables([(rights, ()) for rights in all_cards])
+same_stop = tables(pairs, identical=True)
+separate = tables([(rights, families) for rights in all_cards])
+by_printing = {i["seal"]: tables(combined(records, i["seal"])) for i in inserts}
+by_card = {pickup(r)["printed_for"]: tables(combined([r])) for r in records}
+assert route(printed, *observed) == ["J62", "D55", "K42"]
+assert route(fixed, *observed) == ["J62", "P08", "K42"]
+assert route(two, *observed) == [None, "D55", "K42"]
+for reading in (possible, certified, independent, helper, latest, blanket, same_stop, separate):
+    assert route(reading, *observed) == ["J62", "D55", "W95"]
+assert route(by_printing["Fig"], *observed) == ["J62", "D55", "U83"]
+assert route(by_printing["Plum"], *observed) == ["J62", "D55", "W95"]
 
 
 def hindsight(final):
@@ -419,26 +470,29 @@ def hindsight(final):
 
 table = hire, van, final = unlinked
 afterwards = hindsight(final)
-assert route(table, *observed) == ["R17", "M28", "W95"]
+assert route(table, *observed) == ["R17", "P08", "K42"]
 assert [o["serial"] for o in hire["alternatives"] if o["coverage"] == 3] == ["R17"]
-assert van["Ruth Park", "N14"]["maximum"] == 2
-assert van["Ruth Park", "N14"]["best"] == ["M28"]
-assert final["Ruth Park", "Button club", "N14", "P08"]["best"] == ["W95"]
-closing = final["Ruth Park", "Button club", "R17", "M28"]
-assert [hire["minimum"], van["Ruth Park", "R17"]["minimum"], closing["minimum"]] == [3, 3, 2]
-assert {o["serial"]: o["draw"] for o in closing["alternatives"] if o["coverage"] == 3} == {
-    "K42": 2, "W95": 2, "U83": 5, "B32": 4}
-assert cost["K42"] == 22 < cost["W95"] == 27 < cost["U83"] == 29
+assert van["Ruth Park", "J62"]["maximum"] == 2
+assert van["Ruth Park", "J62"]["best"] == ["M28"]
+assert final["Ruth Park", "Button club", "J62", "D55"]["best"] == [None]
+closing = final["Ruth Park", "Button club", "R17", "P08"]
+assert [hire["minimum"], van["Ruth Park", "R17"]["minimum"], closing["minimum"]] == [3, 4, 2]
+assert [o["serial"] for o in closing["alternatives"] if o["coverage"] == 3] == ["B32", "K42"]
+assert [cost[t] for t in route(table, *observed)] == [21, 20, 22]
 cases = []
 for pupil, group in product(pupils, classes):
     answer = route(table, pupil, group)
-    assert answer == ["R17", "M28" if pupil == "Ruth Park" else "Y73",
-                      "K42" if (pupil, group) == ("Ruth Park", "Bridge") else "W95"]
+    assert answer == ["R17", "P08" if pupil == "Ruth Park" else "Y73",
+                      "K42" if (pupil, group) == observed else "W95"]
     placements = []
     for record, rights in zip(records, all_cards):
-        proof = [row for row in assignments(answer, pupil, group, rights) if len(row) == 3]
-        assert proof
-        placements.append(dict(order=record["order"], examples=proof))
+        by_seal = {}
+        pickup_record = pickup(record)
+        for run in pickup_record["mailing"]:
+            proof = [row for row in assignments(answer, pupil, group, rights, run["maker"]) if len(row) == 3]
+            assert proof
+            by_seal[run["seal"]] = proof
+        placements.append(dict(order=record["order"], pickup=pickup_record, by_seal=by_seal))
     checks = [hire] + [van[pupil, h] for h in choices[0]] + [
         final[pupil, group, h, d] for h, d in product(*choices[:2])]
     scores = []
@@ -449,20 +503,23 @@ for pupil, group in product(pupils, classes):
     assert len(scores) == 216
     if (pupil,group) == observed:
         by_plan = {tuple(row["plan"]):row["score"] for row in scores}
-        for shortcut in [("E12","D55","U83"), ("J62","M28","K42"), ("J62","P08","W95"),
-                         ("J62","M28","W95"), ("N14","P08","K42"), (None,None,None),
-                         (None,"D55","K42"), (None,"P08","U83")]:
-            assert by_plan[shortcut] == 12
-        assert by_plan["E12",None,"U83"] == by_plan["J62",None,"U83"] == 70
-        assert by_plan[None,"M28","K42"] == by_plan["N14","M28","U83"] == 70
-        assert by_plan["R17",None,"W95"] == 67
-        assert by_plan["R17","M28","K42"] == 75
+        for shortcut in [separate, printed, certified, helper, latest, independent, blanket,
+                         *by_card.values(), *by_printing.values()]:
+            assert by_plan[tuple(route(shortcut, *observed))] == 12
+        assert by_plan["J62","M28","W95"] == by_plan["N14","D55","U83"] == 70
+        assert by_plan[None,"D55","K42"] == 70
+        assert by_plan["R17",None,"K42"] == by_plan["R17","D55",None] == 67
+        assert by_plan["R17","P08","B32"] == 75
     assert [r["plan"] for r in scores if r["score"] == 100] == [answer]
     cases.append(dict(pupil=pupil, group=group, answer=answer, placements=placements, counter_checks=checks, scores=scores))
 print(json.dumps(dict(kind="Independent family, cash and seat cross-check from public MCP orders and records",
                       actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
-                      collection=permission, register_entry=ticket_id, accompanied=companion, coaches=certificate["coaches"],
+                      collection=permission, register_entry=ticket_id, inserts=inserts, accompanied=families, coaches=certificate["coaches"],
                       independent=route(independent, *observed), helper=route(helper, *observed),
+                      separate=route(separate, *observed),
+                      by_card={name: route(plan, *observed) for name, plan in by_card.items()},
+                      by_printing={name: route(plan, *observed) for name, plan in by_printing.items()},
+                      latest=route(latest, *observed), blanket=route(blanket, *observed),
                       identical_stop=route(same_stop, *observed), commitment=commitment, reverse=reverse, handovers=transfer, registrar=actual_keeper, visits=records,
                       earlier_key=route(certified, *observed), printed=route(printed, *observed),
                       unlinked=route(unlinked, *observed), fixed=route(fixed, *observed),

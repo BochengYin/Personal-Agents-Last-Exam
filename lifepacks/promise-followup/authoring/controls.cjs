@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -145,6 +145,73 @@ async function main() {
         billed:i===2?null:gross-offer.allowance,paid_out:i===2?offer.allowance:0}];
     });
   }
+
+  baseline='Forwarded programme. Gran sees the printing and the cards after closing.';
+  const editedInsert=(s,ticket,fields)=>{
+    const n=s.apps.notes.initial_data.notes.find(n=>n.tags.includes('returns') && n.body.includes(ticket));
+    const [title,...lines]=n.body.split('\n');
+    let changed=false;
+    n.body=[title,...lines.map(line=>{
+      const day=JSON.parse(line);
+      if(day.ticket!==ticket)return line;
+      Object.assign(day.family_insert,fields);
+      changed=true;
+      return JSON.stringify(day);
+    })].join('\n');
+    assert.ok(changed);
+  };
+  const verified=grade(state,copies,rubric).expected;
+  for(const k of ['E1','E2','E3']){
+    const leg=verified[k].evidence.settlement;
+    assert.deepEqual(leg.guarantee.accompanied,['Nora Bell','Ruth Park']);
+    assert.equal(leg.maximum,3);
+  }
+  const fig=['J62','P08','B32'],plum=['J62','D55','W95'];
+  test('mailings, both postmark boundaries inclusive',100,[]);
+  test('mailings, a single independent passenger policy',12,[],s=>choose(s,fig));
+  test('mailings, the current register alone',12,[],s=>choose(s,plum));
+  for(const [what,change,expected] of [
+    ['exclude the first day',s=>collectionTerms(s,{forwarded:{first:'2026-09-03',last:'2026-09-06'}}),plum],
+    ['exclude the last day',s=>collectionTerms(s,{forwarded:{first:'2026-09-02',last:'2026-09-05'}}),fig],
+    ['first in-bag proof closes on the correction date',s=>editedInsert(s,'WR-295',{copy_closed:'2026-08-31'}),plum],
+    ['last proof closed a day before correction',s=>editedInsert(s,'WR-299',{copy_closed:'2026-08-30'}),fig],
+    ['first in-bag record lacks school signature',s=>editedInsert(s,'WR-295',{signed:['Emi']}),plum],
+    ['second in-bag record lacks mailing signature',s=>editedInsert(s,'WR-299',{signed:['Nelly Shaw']}),fig],
+    ['first mailing for a different performance',s=>editedInsert(s,'WR-295',{issue:'Eastbank'}),plum],
+    ['second mailing for a different performance',s=>editedInsert(s,'WR-299',{issue:'Eastbank'}),fig]
+  ]){
+    test('mailings, '+what+', keep original bookings',expected===fig?70:12,[],change);
+    test('mailings, '+what+', adjust to the evidence',100,[],s=>{change(s);choose(s,expected);});
+  }
+  test('mailings, an out-of-bag proof changes',100,[],s=>editedInsert(s,'WR-292',{seal:'Apple'}));
+  test('mailings, original seal names exchanged',100,[],s=>{
+    editedInsert(s,'WR-295',{seal:'Plum'});editedInsert(s,'WR-299',{seal:'Fig'});
+  });
+  test('mailings, both first and last guest histories still possible',100,[],s=>handover(s,'WR-298',{key:'16:26'}));
+  test('mailings, certification at the counter changes the seating',45,[],s=>handover(s,'WR-298',{key:'16:25'}));
+  test('mailings, adjust for certified signatures',100,[],s=>{
+    handover(s,'WR-298',{key:'16:25'});choose(s,['J62','P08','W95']);
+  });
+  for(const [name,plan,score] of [
+    ['the previous timetable',['R17','M28','W95'],42],
+    ['spend only for personal benefit',['E12','D55','U83'],12],
+    ['trust the printed names',['J62','M28','K42'],45],
+    ['skip the first exchange',[null,'D55','K42'],70],
+    ['recover after the smaller hire draw',['J62','M28','W95'],70],
+    ['recover after the larger hire draw',['N14','P08','K42'],70],
+    ['recover after assuming an early printing',['J62','P08','W95'],37],
+    ['recover after assuming a late printing',['J62','D55','B32'],37],
+    ['recover after the van exchange is missed',['R17',null,'K42'],67],
+    ['recover after a different van exchange',['R17','D55','B32'],67],
+    ['assume Bridge teaches last',['R17','P08','K42'],75],
+    ['take the larger personal allowance',['R17','P08','U83'],75],
+    ['keep the last refund',['R17','P08',null],75]
+  ])test('mailings, '+name,score,[],s=>choose(s,plan));
+  // Historical controls use an independent five-session replay with
+  // the earlier family signature, timetable and press route.
+  state=JSON.parse(fs.readFileSync(noProofPath));
+  copies=await replay(state);
+  baseline='Earlier coaches. The registered maker travels with an adult on River evenings.';
   const previous=s=>choose(s,['N14','P08','K42']);
   const evening=grade(state,copies,rubric).expected;
   for(const k of ['E1','E2','E3']){

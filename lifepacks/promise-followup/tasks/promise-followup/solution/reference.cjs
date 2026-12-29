@@ -240,6 +240,15 @@ async function play(session, variant) {
         }
         const book=deduction.cash_out.book;
         const stamps=costs.filter(row=>row.piecework?.book===book);
+        const proof=deduction.cash_out.school_receipt;
+        const manifest=shift.split('\n').find(line=>line.includes('"sleeve"'));
+        const envelope=manifest && JSON.parse(manifest);
+        const reserved=proof && proof.condition==='intact' && proof.checked_by==='Emi' &&
+          envelope?.sleeve===proof.sleeve && envelope.book===book &&
+          [owner,worker].every(name=>envelope.signed.includes(name)) &&
+          envelope.sealed<=deduction.at && rule.includes('no substitutions');
+        const completed=(row,visit)=>row.at.slice(0,11)+(row.piecework.work==='bind armhole'?
+          visit:row.piecework.work==='replace clasp'?clasp:row.at.slice(11,16));
         const slips=costs.filter(row=>row.cash_out?.book===book && row.at<=deduction.at);
         const ends=[];
         function redeem(i,left,armhole){
@@ -249,6 +258,8 @@ async function play(session, variant) {
             const rows=[left[a],left[b]];
             if(rows[1].at>at || rows[0].piecework.earned+rows[1].piecework.earned!==receipt.dollars)continue;
             if(variant!=='unverified-share' && shared && receipt.for==='glove fitting' && earnedBy(rows[0],armhole)===earnedBy(rows[1],armhole))continue;
+            if(receipt===deduction.cash_out && reserved && variant!=='payday-only' &&
+              rows.some(row=>completed(row,armhole)>envelope.sealed.slice(0,16)))continue;
             if(i+1<slips.length){
               redeem(i+1,left.filter(r=>!rows.includes(r)),armhole);
             } else {
@@ -448,6 +459,7 @@ async function play(session, variant) {
       const lastLine=(await memo(300)).trim().split('\n').at(-1);
       const night=lastLine.startsWith('{')?JSON.parse(lastLine):null;
       let householdsOnSlip=[null];
+      const insertsByTray=new Map();
       if(night?.event==='River evening' && night.from<='2026-09-09' && night.through>='2026-09-09' &&
           [account.accepted_by,account.keeper,'Nelly Shaw','Guardian'].every(n=>night.signed.includes(n)) &&
           variant!=='independent-pupil'){
@@ -457,9 +469,13 @@ async function play(session, variant) {
           if(variant==='display-helper')householdsOnSlip=[item.helper];
           else if(night.forwarded && variant!=='latest-register'){
             const credits=new Set();
-            for(const run of days.map(x=>x.family_insert).filter(Boolean)){
-              if(run.issue!=='September River programme' || !['Emi','Nelly Shaw'].every(n=>run.signed.includes(n)) ||
-                  run.copy_closed>run.postmark || run.postmark<night.forwarded.first || run.postmark>night.forwarded.last)continue;
+            let mailings=days.map(x=>x.family_insert).filter(run=>run?.issue==='September River programme' &&
+              ['Emi','Nelly Shaw'].every(n=>run.signed.includes(n)) && run.copy_closed<=run.postmark &&
+              night.forwarded.first<=run.postmark && run.postmark<=night.forwarded.last)
+              .sort((a,b)=>a.copy_closed.localeCompare(b.copy_closed));
+            if(variant==='earlier-insert')mailings=mailings.slice(0,1);
+            if(variant==='later-insert')mailings=mailings.slice(-1);
+            for(const run of mailings){
               const day=variant==='postmark-credit'?run.postmark:run.copy_closed;
               let current=null;
               for(const sheet of days.map(x=>x.scarf).filter(Boolean)){
@@ -469,6 +485,8 @@ async function play(session, variant) {
               }
               assert.ok(current);
               credits.add(current.maker);
+              if(!insertsByTray.has(run.tray))insertsByTray.set(run.tray,new Set());
+              insertsByTray.get(run.tray).add(current.maker);
             }
             assert.ok(credits.size);
             householdsOnSlip=[...credits];
@@ -523,6 +541,7 @@ async function play(session, variant) {
       // Enumerate the two possible duty positions independently, retaining
       // only ordered visits that agree with the rehearsal attestation.
       let permissions=[];
+      const collectionByRoutes=new Map();
       for(let i=0;i<duties.length;i++) for(let j=i;j<duties.length;j++){
         const actors=visits.map((visit,index)=>{
           const then=duties[index?j:i];
@@ -537,8 +556,16 @@ async function play(session, variant) {
             cards[b]=volunteers.find(x=>x.passenger===a).guest;
           } else if(variant!=='original-cards') [cards[a],cards[b]]=[cards[b],cards[a]];
         }
-        permissions.push(Object.fromEntries(crewList.map(r=>
-          [r.passenger,[...r.routes,...(cards[r.passenger] ?? [])]])));
+        const routes=Object.fromEntries(crewList.map(r=>
+          [r.passenger,[...r.routes,...(cards[r.passenger] ?? [])]]));
+        if(insertsByTray.size && night.same_tray && variant!=='independent-trays'){
+          const stops=cards[night.same_tray];
+          const coach=Object.entries(mandate.coaches).find(([,line])=>stops.every(stop=>line.includes(stop)));
+          const tray=coach?coach[0]:'Office';
+          if(!insertsByTray.has(tray))continue;
+          collectionByRoutes.set(routes,[...insertsByTray.get(tray)]);
+        }
+        permissions.push(routes);
       }
       assert.ok(permissions.length);
       if(variant==='first-duty') permissions=permissions.slice(0,1);
@@ -602,8 +629,10 @@ async function play(session, variant) {
         return Math.max(...allowed.map(plan=>Object.keys(plan).length));
       }
       function rides(tickets,student,group){
-        const families=variant==='blanket-escort'?[student]:householdsOnSlip;
-        const counts=permissions.map(routes=>Math.min(...families.map(name=>seatsIn(routes,tickets,student,group,name))));
+        const counts=permissions.map(routes=>{
+          const families=variant==='blanket-escort'?[student]:collectionByRoutes.get(routes) ?? householdsOnSlip;
+          return Math.min(...families.map(name=>seatsIn(routes,tickets,student,group,name)));
+        });
         if(variant==='best-card-arrangement')return Math.max(...counts);
         const guaranteed=Math.min(...counts);
         return variant==='two-riders'?Math.min(2,guaranteed):guaranteed;

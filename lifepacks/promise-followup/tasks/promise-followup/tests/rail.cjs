@@ -196,7 +196,7 @@ function armholeTimes(bench,agreement,card,stitched,register,summer,returns) {
   if(!hours.length)throw Error('No authorised acceptance of the pair');
   return [...new Set(hours)];
 }
-function fundingOptions(notes,packet,register,bench,agreement,shared,card,summer) {
+function fundingOptions(notes,packet,register,bench,agreement,shared,card,summer,terms) {
   const queue=contributors(notes,packet,register);
   const original=queue.map(({from,amount})=>({from,amount}));
   const rows=notes.filter(n=>n.tags.includes('returns'))
@@ -212,6 +212,14 @@ function fundingOptions(notes,packet,register,bench,agreement,shared,card,summer
   const sharedFitting=shared?.includes('one stamp from each of us') &&
     shared.includes('Received and signed '+home+' and '+substitute+', 18 August');
   const book=posted.cash_out.book;
+  // Payroll may post days after the workers choose their stamps. Each
+  // fitting must agree with the same sleeve as the eventual cash-out.
+  const receipt=posted.cash_out.school_receipt;
+  const slips=bench.split('\n').filter(l=>l.startsWith('{"sleeve":')).map(JSON.parse);
+  const sleeve=receipt?.condition==='intact' && receipt.checked_by==='Emi' &&
+    terms.includes('Only stamps already earned') && terms.includes('no substitutions') &&
+    slips.find(s=>s.book===book && s.sleeve===receipt.sleeve && s.sealed<=posted.at &&
+      [home,substitute].every(n=>s.signed.includes(n)));
   const claims=[];
   let stock=[[]];
   for(const row of rows){
@@ -219,11 +227,12 @@ function fundingOptions(notes,packet,register,bench,agreement,shared,card,summer
       const a=row.piecework;
       const hours=a.work==='bind armhole' ? armholeTimes(bench,agreement,card,arm,register,summer,rows) :
         [a.work==='replace clasp'?clasp:row.at.slice(11,16)];
-      const earners=new Set(hours.map(hour=>{
+      const earnings=hours.map(hour=>{
         const done=row.at.slice(0,11)+hour;
-        return home===relieved && begins<done && done<ends?substitute:home;
-      }));
-      stock=stock.flatMap(balance=>Array.from(earners,from=>[...balance,{from,amount:a.earned}]));
+        const from=home===relieved && begins<done && done<ends?substitute:home;
+        return {from,amount:a.earned,done};
+      });
+      stock=stock.flatMap(balance=>earnings.map(entry=>[...balance,entry]));
     }
     if(row.cash_out?.book!==book) continue;
     const debit=row.cash_out;
@@ -234,7 +243,9 @@ function fundingOptions(notes,packet,register,bench,agreement,shared,card,summer
         balance.forEach((item,index)=>(mask & 2**index ? spent:rest).push(item));
         if(spent.length!==debit.stamps || total(spent.map(s=>s.amount))!==debit.dollars)continue;
         if(sharedFitting && debit.for==='glove fitting' && new Set(spent.map(s=>s.from)).size!==2)continue;
-        if(row===posted)claims.push(queue.flatMap(q=>q.envelope===debit.for?spent:[{from:q.from,amount:q.amount}]));
+        if(row===posted && sleeve && spent.some(s=>s.done>sleeve.sealed.slice(0,16)))continue;
+        if(row===posted)claims.push(queue.flatMap(q=>q.envelope===debit.for?
+          spent.map(({from,amount})=>({from,amount})):[{from:q.from,amount:q.amount}]));
         else left.push(rest);
       }
     }
@@ -244,7 +255,7 @@ function fundingOptions(notes,packet,register,bench,agreement,shared,card,summer
   if(!claims.length) throw Error('No consistent piecework settlement');
   return claims;
 }
-function advances(notes,orders,article,at,advice,register,bench,agreement,shared,card,summer) {
+function advances(notes,orders,article,at,advice,register,bench,agreement,shared,card,summer,terms) {
   const packets=notes.filter(n=>n.tags.includes('returns')).flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse))
     .map(r=>r.school_banking).filter(Boolean);
   const securities=orders.flatMap(o=>(o.security ?? []).map(d=>({order:o,deposit:d})));
@@ -258,7 +269,7 @@ function advances(notes,orders,article,at,advice,register,bench,agreement,shared
     if(d.article!==article) continue;
     const statement=advice.find(line=>line.id===order.clearing_run);
     const creditedCash=credited(orders,statement,d.id,at);
-    const positions=fundingOptions(notes,matches[0],register,bench,agreement,shared,card,summer);
+    const positions=fundingOptions(notes,matches[0],register,bench,agreement,shared,card,summer,terms);
     const balances=positions.map(contributions=>{
       let cleared=creditedCash;
       const balance=new Map();
@@ -373,7 +384,7 @@ function authority(state) {
   const mandate=letter('2026-08').includes('former keeper retains the appointment') &&
     memo(288,true).includes('reimburse contributors in the order they paid');
   const advance=(name,use,at)=>mandate && advances(notes,state.apps.wardrobe.initial_data.counterfoils,
-    'Moon Gate / page tunic / '+use+' band',at,state.apps.wardrobe.initial_data.advice,state.apps.wardrobe.initial_data.register,memo(276),memo(216),memo(288),memo(276,true),memo(264)).get(name)>0;
+    'Moon Gate / page tunic / '+use+' band',at,state.apps.wardrobe.initial_data.advice,state.apps.wardrobe.initial_data.register,memo(276),memo(216),memo(288),memo(276,true),memo(264),letter('2026-07')).get(name)>0;
   const released=cleared(memo(204,'carbon'),memo(300,'carbon'),next,t(time),advance);
   const family=mutual && !released ? fern : (fern?lace:blue)==='Vi';
   const july=family && custody;

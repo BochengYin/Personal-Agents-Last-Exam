@@ -158,7 +158,16 @@ function settle(state,desk,base,policy=authority(state)){
   function historyOf(i,j,badges,cards,first,positions){
     if(j===trades.length){
       const routes=new Map(permissions.map(r=>[r.passenger,[...r.routes,...(cards[r.passenger] ?? [])]]));
-      permissionSets.push({positions,first,routes});
+      let matching=families;
+      if(forwarded && agreementForRide.same_tray){
+        // Return sleeves follow the guest card after its final transfer.
+        // Keep the individual pass out of the school's postal routing.
+        const stops=cards[agreementForRide.same_tray];
+        const lines=new Set(stops.map(stop=>coach.get(stop)));
+        const tray=lines.size===1?[...lines][0]:'Office';
+        matching=[...new Set(covers.filter(run=>run.tray===tray).map(run=>titleAt(run.copy_closed)))];
+      }
+      if(matching.length)permissionSets.push({positions,first,routes,matching});
       return;
     }
     const trade=trades[j],x=badges[trade.presenter],y=badges[trade.other];
@@ -243,8 +252,8 @@ function settle(state,desk,base,policy=authority(state)){
       const offer=plans.find(item=>item.serial===candidate.serial);
       const spent=offer?[...funds,offer.fund]:funds,held=offer?[...seats,offer.ride]:seats;
       if(step==='press'){
-        candidate.byHistory=permissionSets.flatMap(({routes})=>
-          families.map(family=>covered(routes,held,student,book.teachers[last],family)));
+        candidate.byHistory=permissionSets.flatMap(({routes,matching})=>
+          matching.map(family=>covered(routes,held,student,book.teachers[last],family)));
         candidate.coverage=Math.min(...candidate.byHistory);
       } else {
         // The next decision may adapt only to an observation made by then.
@@ -270,7 +279,8 @@ function settle(state,desk,base,policy=authority(state)){
     packing.sampler?.packed_for:null;
   const {available,refused,possibilities,maximum,minimum,optimum}=decide(desk,student,
     desk==='press'?className:null,history,seats);
-  const guarantee={linked,accompanied,seats,maximum,records:permissionSets.map(({positions,first})=>({positions,first}))};
+  const guarantee={linked,accompanied,seats,maximum,records:permissionSets.map(({positions,first,matching})=>
+    forwarded && agreementForRide.same_tray?{positions,first,matching}:{positions,first})};
   const [used,...extra]=store.offsets.filter(row=>row.desk===desk);
   const gross=desk==='press'?base.net:base.price;
   const chosen=possibilities.find(x=>x.serial===(used?.serial ?? null));
