@@ -239,6 +239,46 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "leave-refunds",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "face-value",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "skip-hire-credit",
+      "expect": {
+        "score": 70,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "skip-dispatch-credit",
+      "expect": {
+        "score": 67,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "skip-press-credit",
+      "expect": {
+        "score": 75,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

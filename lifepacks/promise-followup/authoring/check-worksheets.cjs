@@ -231,10 +231,30 @@ async function mcp() {
     assert.deepEqual(statement,payload.data.advice[0]);
     const byTime=['08:36','08:37','08:39','08:42'].map(time=>({
       time,received:rail.credited(history.map(r=>r.original),statement,'S38',rail.t(time))}));
-    assert.deepEqual(byTime.map(r=>r.received),[[0],[34,39],[34,39],[43]]);
+    assert.deepEqual(byTime.map(r=>r.received),[0,39,39,43]);
     assert.deepEqual((await state()).version,clean.version);
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     results.mcp.clearing={statement,byTime};
+    const school=reference=>agent.call('wardrobe.desk.receipt',{source:'school',reference});
+    assert.equal((await agent.call('wardrobe.desk.receipt',{source:'school'})).status,'invalid_arguments');
+    assert.equal((await school('missing')).status,'not_found');
+    assert.equal((await school('EB-814')).status,'not_found');
+    assert.equal((await agent.call('wardrobe.desk.receipt',{reference:'B17'})).status,'not_found');
+    const certificates=[];
+    for (const name of ['A27','B17']){
+      const copy=await school(name);
+      assert.equal(copy.status,'ok');
+      assert.equal(copy.ledger.record.id,name);
+      assert.equal(copy.ledger.record.issuer,'School accounts');
+      assert.deepEqual(copy.ledger.record,payload.data.register.find(r=>r.id===name));
+      assert.deepEqual((await school(name.toLowerCase())).ledger,copy.ledger);
+      certificates.push(copy.ledger.record);
+    }
+    const signature=certificates[1].records.find(r=>r.action==='received recall' && r.signed_by==='Jun');
+    assert.deepEqual([signature.signed_at,signature.entered],['2026-08-14','2026-08-15']);
+    assert.deepEqual((await state()).version,clean.version);
+    assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
+    results.mcp.school=certificates;
     const booking={account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ',loads:allocations.loads,equipment:'oilskin chest'};
     const buy=await agent.call(book,{...booking,request_id:'working-hire',expected_version:(await state()).version});
     assert.equal(buy.status,'committed');

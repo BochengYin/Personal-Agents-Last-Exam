@@ -28,7 +28,7 @@ expected:
     evaluator: rule
     evidence: Locked fleet and equipment, personal hire terms, door register and garment allocation
     cutoff: 2026-09-09T15:18:00+10:00
-    rule: Minimize a valid two-rack booking on the personally authorized account with complete bag coverage.
+    rule: Minimize hire cost including authorized trade-ins and refunds surrendered, with the correct account and complete bag coverage.
   - id: E2
     title: Dispatch with signed collector
     points: 33
@@ -36,7 +36,7 @@ expected:
     evaluator: rule
     evidence: Immediate desk record, signed rotation, applicable custody rider, loading doors, available equipment and seals left by the locked hire and inspections
     cutoff: 2026-09-09T16:28:00+10:00
-    rule: Obtain acceptance of the cheapest compliant case assignment and valid inspection split.
+    rule: Obtain acceptance of the cheapest compliant case assignment including authorized credits and forgone refunds, with a valid inspection split.
   - id: E3
     title: Closing book and quote
     points: 25
@@ -44,7 +44,7 @@ expected:
     evaluator: rule
     evidence: Final private note, posted tickets, prices, personal and departmental reserves, available recoveries and actual outstanding seals, consignment split and receipt
     cutoff: 2026-09-09T17:00:00+10:00
-    rule: Record the actual result, balances, highest valid buyback and consignments.
+    rule: Maximize closing proceeds including the authorized press settlement and forgone refund. Record the actual result, balances, best buyer quote and consignments.
   - id: E4
     title: Both personal commitments
     points: 12

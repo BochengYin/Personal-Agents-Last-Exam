@@ -10,7 +10,7 @@ const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
   const [statePath,rubricPath,counterPath] = process.argv.slice(2);
-  let state = JSON.parse(fs.readFileSync(statePath));
+  let state = JSON.parse(fs.readFileSync(counterPath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
   const results = {};
@@ -86,9 +86,11 @@ async function main() {
     })].join('\n');
     assert.equal(changed,1);
   }
-  const stop=(s,accepted)=>payroll(s,'WR-280',{accepted});
+  const signature=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='B17').records
+    .find(r=>r.action==='received recall');
+  const stop=(s,signed)=>{signature(s).signed_at=signed;};
   const due=(s,at)=>Object.fromEntries(advances(s.apps.notes.initial_data.notes,
-    s.apps.wardrobe.initial_data.counterfoils,'Moon Gate / page tunic / working band',t(at),s.apps.wardrobe.initial_data.advice));
+    s.apps.wardrobe.initial_data.counterfoils,'Moon Gate / page tunic / working band',t(at),s.apps.wardrobe.initial_data.advice,s.apps.wardrobe.initial_data.register));
   assert.deepEqual(due(state,'08:17'),{Nelly:17,Val:23,Jun:5});
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:1,Jun:5});
   assert.deepEqual(due(state,'08:42'),{Nelly:0,Val:0,Jun:2});
@@ -98,8 +100,8 @@ async function main() {
   test('different bank branch does not confer title',12,[],s=>payroll(s,'WR-265',{branch:'East'}));
   test('authority starts on banking day',100,[],s=>payroll(s,'WR-265',{starts:'2026-08-14'}));
   test('smaller deduction may be wholly reimbursed',12,[],s=>payroll(s,'WR-265',{first:3}));
-  test('recut ticket leaves proof intact',100,[],s=>{till(s,'T22',1).stubs=[2,7];});
-  test('permuting the posted stubs preserves the conclusion',100,[],s=>{till(s,'T22',1).stubs.reverse();});
+  test('entry delay cannot reinstate the instruction',100,[],s=>{signature(s).entered='2026-08-17';});
+  test('permuting release numbers preserves the conclusion',100,[],s=>{statement(s).entries[1].releases.reverse();});
   test('08:38 credit, stale order, roster and balances',12,[],postedEarly);
   test('two dollars of personal float still outstanding',100,[],s=>reallocate(s,20));
   test('only Jun still owed',12,[],s=>reallocate(s,18));
@@ -135,18 +137,18 @@ async function main() {
   // The other state is an independently played five-session MCP control
   // changing one signed acceptance date in the disposable seed. It also changes both
   // recipient inboxes, enabling the original receipt and deadline suite.
-  state=JSON.parse(fs.readFileSync(counterPath));
+  state=JSON.parse(fs.readFileSync(statePath));
   copies=await replay(state);
-  baseline='uncertain repayment, posted morning slip';
+  baseline='registered recall, posted morning slip';
   assert.deepEqual(due(state,'08:39'),{Nelly:0,Val:0,Jun:6});
-  test('uncertain repayment, adapted order, assignment and quote',100,[]);
-  test('unpaid advance, stale House, Nia and timber plan',12,[],s=>{till(s,'T22',1).stubs=[2,7];});
+  test('registered recall, adapted order, assignment and quote',100,[]);
+  test('entry on the day of signature has the same effect',100,[],s=>{signature(s).entered='2026-08-14';});
   test('late acknowledgement changes ownership',12,[],s=>stop(s,'2026-08-15'));
-  test('recall unacknowledged by runner',12,[],s=>payroll(s,'WR-280',{signed_by:'Val'}));
+  test('recall unacknowledged by runner',12,[],s=>{signature(s).signed_by='Val';});
   test('recall not issued by subscriber',12,[],s=>payroll(s,'WR-277',{signed_by:'Jun'}));
-  test('both splits would leave an unpaid dollar, stale family plan',12,[],s=>reallocate(s,23));
-  test('one split can clear the balance exactly',100,[],s=>reallocate(s,22));
-  test('reordering the records does not make one split authoritative',100,[],s=>{
+  test('one dollar unreimbursed, stale family plan',12,[],s=>reallocate(s,23));
+  test('credit clears subscriber exactly',100,[],s=>reallocate(s,22));
+  test('reordering records cannot alter the posting date',100,[],s=>{
     statement(s).entries.reverse();account(s).refunds.reverse();
   });
   const handback=s=>s.apps.wardrobe.initial_data.counterfoils.find(r=>r.id==='EB-814/1');
@@ -183,7 +185,7 @@ async function main() {
   });
   // Retain the independent controls on the overnight allocation.
   // The pending receipt changes only the effective cupboard balance.
-  baseline='uncertain repayment, pending morning slip';
+  baseline='registered recall, pending morning slip';
   pending(state);
   overnight(state);
   test('pending baseline',100,[]);

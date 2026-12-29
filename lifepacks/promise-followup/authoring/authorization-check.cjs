@@ -112,6 +112,11 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
+      assert.deepEqual(store.offsets.map(e=>e.serial),['J62','M28','K42']);
+      assert.deepEqual(store.offsets.map(e=>e.billed),[booking.charge-10,d.charge-11,null]);
+      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,9]);
+      assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
+        [booking.charge-5,d.charge-6,closing.net+7]);
       const expectedHire=family?(paid?106:108):115;
       const reserves=family?(pending?[20,20,21]:[20,17,21]):(paid?[20,15,21]:[20,15,23]);
       const net=family?(pending?136:143):(paid?148:140);
@@ -129,6 +134,8 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     }
     return {refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
+      offsets:store.offsets,
+      economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
       seals:expected.E3.evidence.seals,recovery:store.recovery ?? null,
       desk:{equipment:d.equipment,ties:d.ties,at:d.at,collector:d.collector,liaison:d.liaison,charge:d.charge,team:d.team.map(x=>x[0]).join('')},
       inbox,closing:{collector:closing.collector,held:closing.held,usable:closing.usable,net:closing.net}};
@@ -148,11 +155,13 @@ async function main() {
     ['PENDING','SIGNED','reference','Mika',100,[],true,true],
     ['RELEASED','SIGNED','reference','Mika',100,[],true],
     ['RELEASED','SIGNED','reference','Nia',100,[]],
-    ['PENDING','PENDING','reference','Mika',100,[],true]
+    ['PENDING','PENDING','reference','Mika',100,[],true],
+    ['PENDING','SIGNED','leave-refunds','Nia',12,[],true],
+    ['PENDING','SIGNED','face-value','Nia',12,[],true]
   ]) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Keep the credits, envelope amounts and request date. Move only the acceptance of recall B17 from 14 to 15 August in the certified register. Compare the date of entry, attribution to the runner and request date with the signed receipt. Also test the separate 11:27 receipt change. In separate controls change only the key handover, refit or RC-9 signature. Sal always cites the ordinary rotation.',
+    intervention:'Keep the credits, envelope amounts and request date. Move only the acceptance of recall B17 from 14 to 15 August in the certified register. Compare the date of entry, attribution to the runner and request date with the signed receipt. Also test the separate 11:27 receipt change. In separate controls change only the key handover, refit or RC-9 signature. Sal always cites the ordinary rotation. Compare retaining every automatic refund and using the largest nominal credit at each counter.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

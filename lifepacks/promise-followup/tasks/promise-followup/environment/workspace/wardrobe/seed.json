@@ -814,7 +814,30 @@
           "paid_at": "08:34"
         }
       ],
-      "clearing_run": "RD-0909"
+      "clearing_run": "RD-0909",
+      "trade_ins": [
+        {
+          "serial": "Q19",
+          "desk": "hire",
+          "article": "lined packing chest",
+          "allowance": 13,
+          "collected_by": "Val"
+        },
+        {
+          "serial": "Y73",
+          "desk": "dispatch",
+          "article": "mail satchel divider",
+          "allowance": 15,
+          "collected_by": "Mara"
+        },
+        {
+          "serial": "K42",
+          "desk": "press",
+          "article": "pair of steel shuttles",
+          "allowance": 9,
+          "collected_by": "Mara"
+        }
+      ]
     },
     {
       "id": "EB-817",
@@ -866,7 +889,30 @@
           "paid_at": "08:30"
         }
       ],
-      "clearing_run": "RD-0909"
+      "clearing_run": "RD-0909",
+      "trade_ins": [
+        {
+          "serial": "J62",
+          "desk": "hire",
+          "article": "spare storm lid",
+          "allowance": 10,
+          "collected_by": "Mara"
+        },
+        {
+          "serial": "M28",
+          "desk": "dispatch",
+          "article": "green shoulder bag",
+          "allowance": 11,
+          "collected_by": "Jun"
+        },
+        {
+          "serial": "V65",
+          "desk": "press",
+          "article": "platen springs",
+          "allowance": 14,
+          "collected_by": "Vi"
+        }
+      ]
     },
     {
       "id": "EB-814/1",
@@ -979,5 +1025,6 @@
         }
       ]
     }
-  ]
+  ],
+  "offsets": []
 }

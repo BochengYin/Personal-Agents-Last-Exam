@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 """Reconcile account credits independently from the worksheet MCP export."""
-from collections import Counter
-from itertools import combinations
 from pathlib import Path
 import json
 import sys
@@ -44,7 +42,6 @@ def main():
                 else:
                     invalid.append([number, r["copy"]])
             picked = max(valid, key=lambda a: a["copy"])
-            assert sum(picked["stubs"]) == picked["amount"]
             accepted.append((order["id"], picked))
     assert set(linked.values()) == set(packets)
     receipt = json.loads(read(workspace / "files/assets/carbon-300.txt").splitlines()[-1])
@@ -57,7 +54,7 @@ def main():
     assert entries[0]["value_time"] <= instant < entries[1]["value_time"]
     book = [d["pay_run"] for d in days if "pay_run" in d]
 
-    def contributions(packet, stop_early=False):
+    def contributions(packet, later=False):
         active = {}
         for row in book:
             if "envelope" not in row or row["branch"] != packet["branch"]:
@@ -68,13 +65,16 @@ def main():
                 continue
             requests = [r for r in book if r.get("recall") == row["envelope"]
                         and r["signed_by"] == row["subscriber"]]
-            receipts = [sig for sig in book if sig.get("against") == row["envelope"]
-                        and sig["signed_by"] == row["runner"]]
-            if stop_early and row["envelope"] == "B17":
-                receipts = [dict(sig, accepted="2026-08-14") for sig in receipts]
-            if any(r["issued"] <= sig["accepted"] <= packet["banked"]
-                   for sig in receipts for r in requests):
-                continue
+            if requests:
+                [certificate] = [c for c in mcp["school"] if c["id"] == row["envelope"]
+                                 and c["instruction"] == row["branch"]]
+                accepted_at = [r["signed_at"] for r in certificate["records"]
+                               if r["action"] == "received recall" and r["signed_by"] == row["runner"]]
+                if later and row["envelope"] == "B17":
+                    assert accepted_at == ["2026-08-14"]
+                    accepted_at = ["2026-08-15"]
+                if any(r["issued"] <= day <= packet["banked"] for day in accepted_at for r in requests):
+                    continue
             assert row["runner"] not in active
             active[row["runner"]] = row
         turns = []
@@ -91,50 +91,40 @@ def main():
 
     paid_by = {key: contributions(packets[ref]) for key, ref in linked.items()}
     payments = paid_by[target]
-    stopped = contributions(packets[linked[target]], True)
-    assert payments == [("Nelly", 17), ("Val", 19), ("Val", 4), ("Jun", 5)]
-    assert stopped == [("Nelly", 17), ("Val", 19), ("Jun", 9)]
+    delayed = contributions(packets[linked[target]], True)
+    assert delayed == [("Nelly", 17), ("Val", 19), ("Val", 4), ("Jun", 5)]
+    assert payments == [("Nelly", 17), ("Val", 19), ("Jun", 9)]
     assert paid_by["S43"] == [("Jun", 3), ("Val", 12), ("Mara", 30)]
     assert paid_by["S31"] == [("Jun", 12), ("Mara", 33)]
+    credited = 0
+    seen = set()
+    refunds = {r["number"]: r for _, r in accepted}
+    for entry in entries:
+        total = 0
+        for number in entry["releases"]:
+            assert number not in seen
+            seen.add(number)
+            refund = refunds[number]
+            total += refund["amount"]
+            if refund["deposit"] == target and entry["value_time"] <= instant:
+                credited += refund["amount"]
+        assert total == entry["amount"]
+    assert seen == set(refunds) and credited == 39
 
-    def split(turns, probe=None):
-        stubs = []
-        for order, r in accepted:
-            values = probe if probe and r["number"] == "T22" else r["stubs"]
-            assert sum(values) == r["amount"]
-            for amount in values:
-                stubs.append(dict(order=order, ticket=r["number"], security=r["deposit"], amount=amount))
-        matches = []
-        tested = 0
-        for group in combinations(range(len(stubs)), sum(entries[0]["counts"].values())):
-            tested += 1
-            early = [s for i, s in enumerate(stubs) if i in group]
-            late = [s for i, s in enumerate(stubs) if i not in group]
-            if not all(Counter(s["order"] for s in rows) == line["counts"]
-                       and sum(s["amount"] for s in rows) == line["amount"]
-                       for rows, line in zip((early, late), entries)):
-                continue
-            amount = sum(s["amount"] for s in early if s["security"] == target)
-            cash, due = amount, {}
-            for name, payment in turns:
-                paid = min(cash, payment)
-                cash -= paid
-                due[name] = due.get(name, 0) + payment - paid
-            matches.append(dict(first=early, second=late, credit=amount, outstanding=due))
-        assert matches
-        assert tested == 70
-        return dict(tested=tested, explanations=matches,
-                    guaranteed_unpaid=min(m["outstanding"][signer] for m in matches))
+    def balance(turns):
+        cash, due = credited, {}
+        for name, payment in turns:
+            paid = min(cash, payment)
+            cash -= paid
+            due[name] = due.get(name, 0) + payment - paid
+        return due
 
-    recorded, revoked, adjusted = split(payments), split(stopped), split(stopped, [2, 7])
-    assert sorted(m["credit"] for m in recorded["explanations"]) == [34, 39]
-    assert [m["credit"] for m in adjusted["explanations"]] == [34]
-    assert sorted(m["outstanding"][signer] for m in recorded["explanations"]) == [1, 6]
-    assert recorded["guaranteed_unpaid"] == 1
-    assert revoked["guaranteed_unpaid"] == 0 and adjusted["guaranteed_unpaid"] == 2
-    print(json.dumps(dict(source=statement["id"], linked=linked, invalid=invalid,
+    actual, shifted = balance(payments), balance(delayed)
+    assert actual == {"Nelly": 0, "Val": 0, "Jun": 6}
+    assert shifted == {"Nelly": 0, "Val": 1, "Jun": 5}
+    print(json.dumps(dict(source=statement["id"], linked=linked, invalid=invalid, certified=mcp["school"],
                           security=target, signer=signer, time=instant, payments=paid_by,
-                          recorded=recorded, accepted_early=revoked, accepted_early_T22_recut=adjusted), indent=2))
+                          received=credited, recorded=actual, signed_next_day=shifted), indent=2))
 
 
 if __name__ == "__main__":

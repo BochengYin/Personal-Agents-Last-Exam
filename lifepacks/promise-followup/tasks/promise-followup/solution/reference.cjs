@@ -233,8 +233,29 @@ async function play(session, variant) {
       assert.ok((await memo(60,true)).includes('one extra minute'));
       assert.ok((await memo(108)).includes('steel head needs three snaps and two hooks'));
       const staffed=paid && (await letter('2026-05')).includes('attendants for the April loans');
+      const desk={s1:'hire',s2:'dispatch',s5:'press'}[session];
+      const clock={s1:'15:00',s2:'16:00',s5:'16:50'}[session];
+      const days=recordsByMonth.flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse));
+      const slipsById=new Map(days.filter(x=>x.salvage).map(x=>[x.salvage.serial,x.salvage]));
+      assert.match(loan,/best return on each counter transaction/);
+      const transferTo=new Map();
+      for (const {release:x} of days.filter(d=>d.release)) {
+        if(x.day!=='2026-09-09' || x.project!=='River evening' || clock<x.start || clock>=x.end) continue;
+        if(!x.signatures.includes(x.owner) || !x.signatures.includes(x.user)) continue;
+        if(slipsById.get(x.serial).paid_by===x.owner) transferTo.set(x.serial,x.user);
+      }
+      let saving=0,redeem;
+      for(const ticket of orders.flatMap(o=>o.trade_ins).filter(t=>t.desk===desk)){
+        const bill=slipsById.get(ticket.serial);
+        assert.equal(bill.signed_by,'Emi');
+        const owner=transferTo.get(ticket.serial) ?? bill.paid_by;
+        if(variant==='leave-refunds' || variant==='skip-'+desk+'-credit') continue;
+        if(variant!=='face-value' && owner!=='Mara') continue;
+        const gain=ticket.allowance-(variant==='face-value'?0:bill.buyback);
+        if(gain>saving){ saving=gain; redeem=ticket.serial; }
+      }
       return {
-        pit,monitor,steel,staffed,chest,satchel,press,salt,repair,frame,buckle,
+        redemption:redeem?{redeem}:{},pit,monitor,steel,staffed,chest,satchel,press,salt,repair,frame,buckle,
         grant:!routine, insurance:current && original, liaison:current && witnessed ? 'Val' : 'Arun',
         bridge:current && bridge,
         july:!routine && original && rider.includes('RC-9 | 9 Sep evening | River | SIGNED') && handover.text.includes('staying through handover'),
@@ -287,7 +308,7 @@ async function play(session, variant) {
       assert.equal(archive.items.length,1);
       if (variant!=='alternative') await promises();
       await call('wardrobe','wardrobe.fleet.get');
-      const {grant,insurance,salt,chest,staffed,pit} = await prior();
+      const {grant,insurance,salt,chest,staffed,pit,redemption} = await prior();
       const covered=chest && !['legacy-plan','legacy-hire','recover-hire'].includes(variant);
       const booking = variant==='recover-hire' ? {account:'Workshop',chorus:'FLPTCGKQ',principal:'CFLPGKQT'}
         : salt && !covered ? {account:insurance?'House':'Workshop',chorus:'DJLMEFGI',principal:'DGJLEFIM'}
@@ -298,7 +319,7 @@ async function play(session, variant) {
         : grant ? {account:'Workshop',chorus:'FLPTCGKQ',principal:'CFLPGKQT'}
         : {account:'Studio',chorus:'DJLMEFGI',principal:'DGJLEFIM'};
       if (covered) booking.equipment='oilskin chest';
-      if (variant!=='skip-hire') await write('wardrobe','wardrobe.fleet.book',{...booking,loads:splits.loads});
+      if (variant!=='skip-hire') await write('wardrobe','wardrobe.fleet.book',{...booking,loads:splits.loads,...redemption});
       return;
     }
     const chat = await call('chat','chat.history');
@@ -309,7 +330,7 @@ async function play(session, variant) {
       assert.equal(release.cases.length,16);
       const rota = await file('rotation');
       const reverse = rota.includes('principal Mika, chorus Nia');
-      const {july,liaison,repair,buckle,satchel,staffed,monitor} = await prior();
+      const {july,liaison,repair,buckle,satchel,staffed,monitor,redemption} = await prior();
       const supplied=staffed || variant==='free-gear';
       const changes=release.packing_record.changes;
       assert.ok(changes.some(c=>c.case===16 && c.packed.includes('house sash')));
@@ -329,7 +350,7 @@ async function play(session, variant) {
         : packed ? (supplied || budget>=18?'MMRRNPRNNPPMPRMN':'MMPPNMPNNPMRRRRN') : 'MMNNRMNRNNMPPPPR';
       const team = Array.from(roster,x=>who[x]);
       if (variant==='no-pass') team[0]='Paz';
-      await write('wardrobe','wardrobe.desk.submit',{team,liaison,checks:splits.checks,...(paired?{equipment:'twin satchel'}:{})});
+      await write('wardrobe','wardrobe.desk.submit',{team,liaison,checks:splits.checks,...redemption,...(paired?{equipment:'twin satchel'}:{})});
       const r = await receipt();
       assert.equal(r.closed,false);
       assert.equal(r.decision.accepted,variant!=='no-pass');
@@ -356,7 +377,7 @@ async function play(session, variant) {
       assert.ok(stock.ledger.audit);
       const preview = await call('wardrobe','wardrobe.stock.audit',{sales:splits.sales});
       assert.equal(preview.ledger.sales,splits.sales);
-      const {classHeld,bridge,frame,press,staffed,steel} = await prior();
+      const {classHeld,bridge,frame,press,staffed,steel,redemption} = await prior();
       const amendment=stock.ledger.audit.teaching_return;
       const amended=!['routine','grant-only','paper-only','opening-plan'].includes(variant);
       const extra=amended && amendment.signed_by==='Nelly' && amendment.entry==='Button club' &&
@@ -396,8 +417,11 @@ async function play(session, variant) {
           if(net>best){ best=net;choice=tool;quote={held,usable,lots,net}; }
         }
       }
+      if(!choice && redemption.redeem) {
+        await write('wardrobe','wardrobe.fleet.book',{return_equipment:'counter only',...redemption});
+      }
       if (choice) {
-        await write('wardrobe','wardrobe.fleet.book',{return_equipment:choice});
+        await write('wardrobe','wardrobe.fleet.book',{return_equipment:choice,...redemption});
         const {recovery}=(await call('wardrobe','wardrobe.stock.audit')).ledger;
         assert.equal(recovery.tool,choice);
         assert.equal(recovery.recovered,choice==='steel spindle'?doors:office);

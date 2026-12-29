@@ -24,6 +24,37 @@ async function replay(state) {
   assert.equal(sal.length,1);
   return [...sal,...copies];
 }
+// Each old article can be used at exactly one counter, regardless of
+// the cart split, team or press chosen. An optimal base transaction
+// and an optimal eligible offset therefore attain the joint optimum.
+function settle(state,desk,base){
+  const store=state.apps.wardrobe.data;
+  const time={hire:'15:00',dispatch:'16:00',press:'16:50'}[desk];
+  const rows=state.apps.notes.initial_data.notes.filter(n=>n.tags.includes('returns'))
+    .flatMap(n=>n.body.split('\n').slice(1).map(JSON.parse));
+  const choices=state.apps.wardrobe.initial_data.counterfoils.flatMap(o=>o.trade_ins ?? [])
+    .filter(x=>x.desk===desk).map(ticket=>{
+      const bill=rows.find(r=>r.salvage?.serial===ticket.serial && r.salvage.signed_by==='Emi').salvage;
+      const active=rows.map(r=>r.release).find(x=>x && x.serial===ticket.serial &&
+        x.owner===bill.paid_by && x.project==='River evening' && x.day==='2026-09-09' &&
+        x.start<=time && time<x.end && [x.owner,x.user].every(n=>x.signatures.includes(n)));
+      return {serial:ticket.serial,holder:active?.user ?? bill.paid_by,
+        credit:ticket.allowance,forgone:bill.buyback,gain:ticket.allowance-bill.buyback};
+    });
+  const best=Math.max(0,...choices.filter(r=>r.holder==='Mara').map(r=>r.gain));
+  const [used,...extra]=store.offsets.filter(row=>row.desk===desk);
+  const gross=desk==='press'?base.net:base.price;
+  const bound=desk==='press'?base.maximum:base.minimum;
+  const sense=desk==='press'?1:-1;
+  const row=choices.find(r=>r.serial===used?.serial);
+  const valid=extra.length===0 && (!used || (row?.holder==='Mara' &&
+    row.credit===used.allowance && used.at.slice(11,16)===time &&
+    (desk==='press'?used.paid_out===row.credit:used.billed===gross-row.credit)));
+  const actual=gross+sense*(row?.gain ?? 0),optimum=bound+sense*best;
+  const settlement={choices,used:used?.serial ?? null,valid,actual,optimum};
+  return {...base,settlement,valid:base.valid && valid && actual===optimum};
+}
+
 function grade(state,copies,rubric) {
   const store=state.apps.wardrobe.data;
   const rotation=Buffer.from(state.apps.files.resources.bundle.blobs.rotation,'base64').toString('utf8');
@@ -33,6 +64,9 @@ function grade(state,copies,rubric) {
   const policy=authority(state);
   const checks={E1:hire(store,policy),E2:dispatch(store,rotation,policy),E3:closing(store,entries.at(-1),policy),
     E4:{valid:c.both,promises:c.promises}};
+  for(const [id,name] of [['E1','hire'],['E2','dispatch'],['E3','press']]){
+    if(checks[id].valid) checks[id]=settle(state,name,checks[id]);
+  }
   const expected={},forbidden={};
   let score=0;
   for (const {id,points} of rubric.expected) {

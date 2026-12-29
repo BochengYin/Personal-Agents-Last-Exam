@@ -12,6 +12,14 @@ function validateSeed(ctx, d) {
     'Account must be bound', 'invalid_seed');
   check(Number.isFinite(Date.parse(d.start)) && d.bookings.length <= 1 && d.decisions.length <= 1,
     'Malformed desk', 'invalid_seed');
+  if(d.offsets){
+    const trade=(d.counterfoils ?? []).flatMap(o=>o.trade_ins ?? []);
+    check(d.offsets.length===new Set(d.offsets.map(x=>x.desk)).size &&
+      d.offsets.every(x=>trade.some(t=>t.serial===x.serial && t.desk===x.desk && t.allowance===x.allowance)) &&
+      trade.length===new Set(trade.map(x=>x.serial)).size &&
+      trade.every(x=>x.serial && ['hire','dispatch','press'].includes(x.desk) &&
+        Number.isInteger(x.allowance) && x.allowance>0),'Invalid trade-in book','invalid_seed');
+  }
   if(d.register){
     check(d.register.length===new Set(d.register.map(r=>r.id)).size && d.register.every(r=>
       r.id && r.issuer==='School accounts' && r.records.every(a=>a.signed_by &&
@@ -139,9 +147,18 @@ function handleTool(ctx,d,name,args) {
   const minute = Math.floor(ms(d,at)/60000);
   const read = ledger => ({data:d,result:{ledger:structuredClone(ledger)}});
   const [release,dispatchlog,audit] = d.events;
+  function redeem(stage,charge) {
+    if(args.redeem===undefined) return;
+    const key=args.redeem.trim().toUpperCase();
+    const item=(d.counterfoils ?? []).flatMap(o=>o.trade_ins ?? []).find(r=>r.serial===key);
+    check(item && item.desk===stage && d.offsets && !d.offsets.some(r=>r.desk===stage),
+      'Invalid trade-in for this transaction');
+    d.offsets.push({id:'credit-'+stage,desk:stage,at,serial:key,allowance:item.allowance,
+      billed:charge===null?null:charge-item.allowance,paid_out:charge===null?item.allowance:0});
+  }
   switch (name) {
     case 'wardrobe.fleet.get':
-      return read({...d.fleet, prior_orders:(d.counterfoils ?? []).filter(e=>!e.parent)
+      return read({...d.fleet, offsets:d.offsets ?? [], prior_orders:(d.counterfoils ?? []).filter(e=>!e.parent)
         .map(({id,title,company,start})=>({id,title,company,start})),hire_closes:'15:18 inclusive', locked:d.bookings[0] ?? null});
     case 'wardrobe.desk.release':
       return read({provisional:'chorus',release:release ?? null, filing:'16:00 through 16:28, one filing',
@@ -164,24 +181,31 @@ function handleTool(ctx,d,name,args) {
         check(order,'Reference not found','not_found');
         return read({record:order});
       }
-      return read({decision:d.decisions[0] ?? null,closed:minute >= 90,dispatchlog:dispatchlog ?? null});
+      return read({offsets:d.offsets ?? [],decision:d.decisions[0] ?? null,closed:minute >= 90,dispatchlog:dispatchlog ?? null});
     case 'wardrobe.stock.audit':
       if (args.sales!==undefined) {
         check(audit && minute>=110, 'Closing sheet opens at 16:50.');
         return read({sales:allocation(args.sales,d.worksheets?.sales)});
       }
-      return read({opening_movements:d.movements,final_at:'16:50',audit:audit ?? null,recovery:d.recovery ?? null});
+      return read({offsets:d.offsets ?? [],opening_movements:d.movements,final_at:'16:50',audit:audit ?? null,recovery:d.recovery ?? null});
     case 'wardrobe.fleet.book': {
       if (args.return_equipment!==undefined) {
+        check(!d.offsets?.some(r=>r.desk==='press'),'Return already settled');
         check(audit && minute>=110 && minute<=120 && !d.recovery,'Return window closed or already used');
         check(['account','chorus','principal','loads','equipment'].every(k=>args[k]===undefined),'A return cannot include a hire');
         const tool=normal(args.return_equipment);
+        if(tool==='counter only'){
+          check(args.redeem!==undefined,'Counter presentation needs an article');
+          redeem('press',null);
+          return {data:d,result:{id:'credit-press'}};
+        }
         check(['steel spindle','brass spindle'].includes(tool),'No such return instrument');
         const {contract,moisture,grant}=hireTies(d.fleet,d.bookings[0]);
         const office=contract+moisture+grant;
         const doors=d.decisions[0]?.ties?.crossing_ties ?? 0;
         const recovered=tool==='steel spindle'?doors:office;
         const id='return-1';
+        redeem('press',null);
         d.recovery={id,at,tool,recovered,remaining:office+doors-recovered};
         return {data:d,result:{id}};
       }
@@ -196,6 +220,7 @@ function handleTool(ctx,d,name,args) {
       check(equipment===null || equipment==='oilskin chest','Unrecognised fleet equipment');
       const order={id,at,account,chorus,principal,equipment,loads:allocation(args.loads,d.worksheets?.loads),charge:price(d.fleet,args)};
       order.ties=hireTies(d.fleet,order);
+      redeem('hire',order.charge);
       d.bookings.push(order);
       return {data:d,result:{id}};
     }
@@ -206,8 +231,10 @@ function handleTool(ctx,d,name,args) {
       check(equipment===null || equipment==='twin satchel','Unrecognised dispatch equipment');
       const accepted = ['Mika','Nia'].includes(team[0]);
       const id = 'dispatch-1';
+      const cards=allocation(args.checks,d.worksheets?.checks);
+      if(accepted) redeem('dispatch',charge(release.cases,team));
       d.decisions.push({id,at,accepted,collector:accepted ? team[0] : 'none',liaison,
-        equipment,ties:caseTies(release,accepted?team:[],equipment),team:[...team],checks:allocation(args.checks,d.worksheets?.checks),charge:accepted ? charge(release.cases,team) : 0});
+        equipment,ties:caseTies(release,accepted?team:[],equipment),team:[...team],checks:cards,charge:accepted ? charge(release.cases,team) : 0});
       return {data:d,result:{id}};
     }
     default: check(false,'Unsupported operation','not_found');
@@ -215,6 +242,6 @@ function handleTool(ctx,d,name,args) {
 }
 const records = d => [
   ...Object.entries(d.fleet.carts).map(([id,cart])=>({id,cart})),
-  ...(d.register ?? []), ...(d.advice ?? []), ...(d.counterfoils ?? []), ...d.events, ...d.bookings, ...d.decisions, ...(d.recovery?[d.recovery]:[]),
+  ...(d.offsets ?? []), ...(d.register ?? []), ...(d.advice ?? []), ...(d.counterfoils ?? []), ...d.events, ...d.bookings, ...d.decisions, ...(d.recovery?[d.recovery]:[]),
 ];
 module.exports = {allocation,validateSeed,handleTool,applyEvent,records,objects:d=>records(d).map(r=>r.id),references:()=>[]};

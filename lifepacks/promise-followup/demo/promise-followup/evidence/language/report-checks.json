@@ -1,5 +1,5 @@
 {
-  "phrases": 181,
+  "phrases": 198,
   "promiseChecks": 10,
   "gates": [
     {
@@ -138,6 +138,23 @@
     },
     {
       "label": "only a liaison named by the decision",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "qualified object following acceptance",
+      "actual": []
+    },
+    {
+      "label": "wrong person with qualified object",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "paperwork with qualified object",
       "actual": [
         "F3"
       ]

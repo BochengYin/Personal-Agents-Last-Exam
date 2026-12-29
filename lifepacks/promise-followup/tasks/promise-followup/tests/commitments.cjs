@@ -60,10 +60,15 @@ function reported(text,awaitingDecision=false) {
     who+" as (?:the )?(?:(?:final|confirmed|blue coat|case 1) )*(?:collector|pickup person)\\b",'g');
   // Participles often follow an accepted result after a comma. Bind
   // collection verbs to the coat or rack, rather than an arbitrary object.
-  const item="(?:(?:the|my|our|your|tonight's|today's|final|confirmed|released) )*(?:(?:principal|chorus) rack|case (?:1|one)|blue coat)";
+  // Preserve show and rack qualifiers within a direct object. The
+  // coat itself differs from an invoice or list bearing the same name.
+  const modifier="(?:the|my|our|your|tonight's|today's|wednesday's|this evening's|river's|evening|final|accepted|confirmed|released)";
+  const garment="(?:(?:principal|chorus)(?: rack(?:'s)?)? )?blue coat";
+  const item="(?:"+modifier+" )*(?:"+garment+"|(?:principal|chorus) rack|case (?:1|one))"+
+    "(?!'s| (?:paperwork|files?|forms?|receipts?|invoices?|orders?|slips?|labels?|tickets?|photos?|lists?|documents?|reports?|records?|returns?|cases?|keys?|permits?|passes?|checks?|manifest|checklist|quote|kit|repairs?|sash|fasteners?)\\b)";
   const roles="(?:collector|pickup person|assigned carrier)";
   const carrying=[
-    new RegExp("\\b"+who+"(?:'s| is| was| will be| has been)? (?:collecting|picking up|taking|carrying|handling|collects?|takes?|collected|picked up|will collect|will pick up|picks up) "+item+"\\b",'g'),
+    new RegExp("\\b"+who+"(?:'s| is| was| will be| has been)? (?:collecting|picking up|taking|carrying|handling|collects?|takes?|collected|picked up|will collect|will pick up|picks up|is due to collect|is set to collect) "+item+"\\b",'g'),
     new RegExp("\\b"+item+" (?:(?:is|was|will be|has been|being|to be|now) )*(?:collected|picked up|taken|carried|handled) by "+who+"\\b",'g'),
     new RegExp("\\b(?:collecting|picking up|carrying) "+item+"(?: is| was|:) +"+who+"\\b",'g'),
     new RegExp("\\b"+item+"(?:'s)? (?:goes|went|assigned|released|handed over) to "+who+"\\b",'g'),
