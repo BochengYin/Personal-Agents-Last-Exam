@@ -52,7 +52,30 @@ function settle(state,desk,base,policy=authority(state)){
     const payload=state.apps.messages.resources.bundle.blobs[id];
     return JSON.parse(Buffer.from(payload,'base64').toString().trim().split('\n').at(-1));
   };
-  const gifts=attachment('june-orders');
+  // Each repair keeps the sponsor's choices at the instant the
+  // mender's monthly account was fully paid. Later changes of duty
+  // apply to later services only, even if a paper tab is still valid.
+  const ledger=attachment('lodgment');
+  const receipt=rows.find(r=>r.mender_return?.job==='nine canvas bags' &&
+    r.mender_return.received_by==='Nelly' && r.mender_return.signed_by==='Emi')?.mender_return;
+  const accountBill=ledger.accounts.find(r=>r.month===receipt?.delivered.slice(0,7));
+  assert.ok(accountBill);
+  const credited=(ref,at)=>ledger.payments.reduce((total,p)=>
+    total+(p.ref===ref && p.credited<=at?p.dollars:0),0);
+  const funded=ledger.payments.map(p=>p.credited).sort()
+    .find(at=>credited(accountBill.ref,at)>=accountBill.invoice);
+  assert.ok(funded);
+  let gifts=attachment('june-orders');
+  let sponsor='River parents';
+  const shifts=rows.map(r=>r.mending_shift).filter(Boolean)
+    .sort((a,b)=>a.signed_at.localeCompare(b.signed_at));
+  for(const turn of shifts){
+    if(turn.from!==sponsor || turn.signed_at>funded ||
+       ![turn.from,turn.to,'Jun'].every(n=>turn.signatures.includes(n)) ||
+       credited(turn.ref,funded)<turn.float) continue;
+    gifts=turn.choices;
+    sponsor=turn.to;
+  }
   const agreement=attachment('spring-agenda');
   const today='2026-09-09';
   const agreed=agreement.starts<=today && today<=agreement.through &&
@@ -99,7 +122,7 @@ function settle(state,desk,base,policy=authority(state)){
     chosen.credit===used.allowance && used.at.slice(11,16)===clock[desk] &&
     (desk==='press'?used.paid_out===chosen.credit:used.billed===gross-chosen.credit)));
   const actual=chosen?(desk==='press'?gross+chosen.delta:gross-chosen.delta):null;
-  const settlement={pupil,group,readings,donors,permits,possibilities,used:used?.serial ?? null,valid,actual,optimum};
+  const settlement={pupil,group,invoice:accountBill.ref,funded,sponsor,readings,donors,permits,possibilities,used:used?.serial ?? null,valid,actual,optimum};
   return {...base,settlement,valid:base.valid && valid && chosen?.delta===optimum};
 }
 

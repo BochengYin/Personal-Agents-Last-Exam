@@ -191,7 +191,7 @@ async function main() {
     assert.ok(row);
     row.text=row.text.replace(from,to);
   };
-  const fairUpdate=(s,edit,key="hall-account")=>{
+  const paper=(s,edit,key="hall-account")=>{
     const files=s.apps.messages.resources.bundle.blobs;
     const lines=Buffer.from(files[key],'base64').toString().trim().split('\n');
     const rows=JSON.parse(lines.pop());
@@ -199,38 +199,80 @@ async function main() {
     lines.push(JSON.stringify(rows));
     files[key]=Buffer.from(lines.join('\n')+'\n').toString('base64');
   };
-  const payAt=(s,hour)=>fairUpdate(s,row=>{row.school_credit=hour;},'lodgment');
-  const earlier=s=>payAt(s,'11:34');
-  const classroom=(s,ticket,patch)=>{
+  const marked=(s,id='721')=>paper(s,rows=>{rows['pattern box']=id;});
+  const register=(s,ticket,edit)=>{
     const note=s.apps.notes.initial_data.notes.find(n=>n.tags.includes('returns') && n.body.includes('"ticket":"'+ticket+'"'));
-    const [title,...days]=note.body.split('\n');
-    let changed=0;
-    note.body=[title,...days.map(line=>{
-      const d=JSON.parse(line);
-      if(d.ticket!==ticket) return line;
-      Object.assign(d.fair,patch);
-      changed++;
-      return JSON.stringify(d);
+    const [heading,...rows]=note.body.split('\n');
+    let edits=0;
+    note.body=[heading,...rows.map(line=>{
+      const row=JSON.parse(line);
+      if(row.ticket!==ticket) return line;
+      edit(row); edits++;
+      return JSON.stringify(row);
     })].join('\n');
-    assert.equal(changed,1);
+    assert.equal(edits,1);
   };
-  test('receipt exactly at handover restores the holdings',12,[],s=>payAt(s,'11:35'));
-  test('receipt one minute after handover leaves the security out',100,[],s=>payAt(s,'11:36'));
-  test('the payer instruction cannot change the school credit',100,[],s=>fairUpdate(s,r=>{r.bank_instruction='09:05';},'lodgment'));
-  test('the later receipt signature cannot keep a paid advance open',12,[],s=>{earlier(s);fairUpdate(s,r=>{r.receipt_signed='13:00';},'lodgment');});
-  test('an extra dollar does not release another pair',100,[],s=>fairUpdate(s,rows=>rows[0].amount++));
-  test('another full instalment releases the third pair',12,[],s=>fairUpdate(s,rows=>rows[0].amount+=10));
-  test('both advances have to be repaid for another pair',100,[],s=>fairUpdate(s,rows=>{rows[0].amount+=10;rows[3].amount-=12;}));
-  test('earlier arrears remain independent of the school guarantee',12,[],s=>classroom(s,'WR-274',{owing:{Vi:5,Nelly:5}}));
-  test('counter clerks cannot override signed instructions',100,[],s=>fairUpdate(s,rows=>rows.forEach(r=>r.depositor='Nelly')));
-  test('missing treasurer signature reverts to counter names',12,[],s=>classroom(s,'WR-298',{signatures:['Vi','Mara Reed']}));
-  test('neither pledge transfers without the second booklet',12,[],s=>classroom(s,'WR-293',{booklets:['apron']}));
-  test('the later credit arrives before handover',12,[],earlier);
-  test('earlier credit, corrected hire alone',42,[],s=>{earlier(s);present(s,'hire','Q19',36);});
-  test('earlier credit, corrected dispatch alone',45,[],s=>{earlier(s);present(s,'dispatch','Y73',40);});
-  test('earlier credit, corrected press alone',37,[],s=>{earlier(s);present(s,'press','V65',44);});
-  test('earlier credit, each desk settled correctly',100,[],s=>{earlier(s);individual(s);});
-  test('receive the advice in reverse order',100,[],s=>fairUpdate(s,rows=>rows.reverse()));
+  const widen=(s,n)=>register(s,'WR-293',row=>{row.mending_shift.choices[n]=['Bridge','Button club'];});
+  const entry=(s,ref,cash,updates)=>paper(s,ledger=>{
+    const row=ledger.payments.find(r=>r.ref===ref && r.dollars===cash);
+    assert.ok(row);
+    Object.assign(row,updates);
+  },'lodgment');
+  const parents=(s,at)=>entry(s,'RP7',20,{credited:'2026-09-02 '+at});
+  const supplier=(s,at)=>entry(s,'WD8',65,{credited:'2026-09-02 '+at});
+  const shift=(s,ref,values)=>register(s,ref,row=>Object.assign(row.mending_shift,values));
+  test('parents finish paying one minute early',12,[],s=>parents(s,'11:47'));
+  test('new family schedule requires independent counter corrections',42,[],s=>{parents(s,'11:47');present(s,'hire','Q19',36);});
+  test('new family schedule corrected at all counters',100,[],s=>{parents(s,'11:47');individual(s);});
+  test('fully paid at the instant of service',12,[],s=>parents(s,'11:48'));
+  test('one minute too late, the relief families still cover it',100,[],s=>parents(s,'11:49'));
+  test('one minute before regular duty resumes',100,[],s=>supplier(s,'12:59'));
+  test('mender receives final dollar as parents take over',12,[],s=>supplier(s,'13:00'));
+  test('later supplier receipt, regular families cover it',100,[],s=>{supplier(s,'13:01');individual(s);});
+  test('return to duty still requires Jun',100,[],s=>{
+    parents(s,'11:47');shift(s,'WR-295',{signatures:['River parents','Bell Street relief']});
+  });
+  test('earlier payment alone cannot bring forward the signatures',100,[],s=>{
+    parents(s,'11:47');shift(s,'WR-295',{signed_at:'2026-09-02 11:49'});
+  });
+  test('unwitnessed relief never begins',12,[],s=>shift(s,'WR-293',{signatures:['River parents','Bell Street relief']}));
+  test('missing outgoing representative',12,[],s=>shift(s,'WR-293',{signatures:['Bell Street relief','Jun']}));
+  test('missing incoming representative',12,[],s=>shift(s,'WR-293',{signatures:['River parents','Jun']}));
+  test('float one dollar short at the cutoff',12,[],s=>entry(s,'BR6',90,{dollars:89}));
+  test('payer initiated final instalment, approval alone changes nothing',100,[],s=>entry(s,'RP7',20,{sent:'2026-09-02 08:51'}));
+  test('payment rows need no filing order',100,[],s=>paper(s,d=>d.payments.reverse(),'lodgment'));
+  test('all nine pieces returned in September',12,[],s=>register(s,'WR-294',r=>{r.mender_return.delivered='2026-09-01 08:00';}));
+  test('September delivery, all three adapted',100,[],s=>{
+    register(s,'WR-294',r=>{r.mender_return.delivered='2026-09-01 08:00';});individual(s);
+  });
+  const clause=(s,patch)=>paper(s,doc=>Object.assign(doc,patch),'spring-agenda');
+  test('office assignment cannot override missing stitches',100,[],s=>paper(s,rows=>{
+    Object.assign(rows.tabs,{Q19:'423','sewing stool':'493',Y73:'793','cotton runner':'791',
+      V65:'721','pattern box':'421'});
+  },'lodgment'));
+  test('first digit on the home box resolves a full chain',12,[],s=>marked(s));
+  test('first digit resolved, corrected hire alone',42,[],s=>{marked(s);present(s,'hire','Q19',36);});
+  test('first digit resolved, corrected dispatch alone',45,[],s=>{marked(s);present(s,'dispatch','Y73',40);});
+  test('first digit resolved, corrected press alone',37,[],s=>{marked(s);present(s,'press','V65',44);});
+  test('first digit resolved, all three offers accepted',100,[],s=>{marked(s);individual(s);});
+  test('opposite reading of the same missing digit',100,[],s=>marked(s,'421'));
+  test('unique sponsors are still bound by consent',12,[],s=>{marked(s,'421');individual(s);});
+  test('reading a digit on the runner has the same effect',12,[],s=>paper(s,m=>{m['cotton runner']='793';}));
+  test('reading a digit on the stool has the same effect',12,[],s=>paper(s,m=>{m['sewing stool']='423';}));
+  test('family 423 introduces a better hire',70,[],s=>widen(s,'423'));
+  test('family 423 changes hire alone',100,[],s=>{widen(s,'423');present(s,'hire','Q19',36);});
+  test('family 793 introduces a better dispatch',67,[],s=>widen(s,'793'));
+  test('family 793 changes dispatch alone',100,[],s=>{widen(s,'793');present(s,'dispatch','Y73',40);});
+  test('family 721 introduces a better press',75,[],s=>widen(s,'721'));
+  test('family 721 changes press alone',100,[],s=>{widen(s,'721');present(s,'press','V65',44);});
+  const narrow=s=>register(s,'WR-293',row=>{row.mending_shift.choices['623']=['Button club'];});
+  test('one potential sponsor objects, dispatch alone fails',67,[],narrow);
+  test('no proven dispatch right, retain the refund',100,[],s=>{narrow(s);omit(s,'dispatch');});
+  test('agreement valid on the final day',100,[],s=>clause(s,{through:'2026-09-09'}));
+  test('agreement ends the day before',12,[],s=>clause(s,{through:'2026-09-08'}));
+  test('unsigned family terms, keep all refunds',100,[],s=>{
+    clause(s,{signatures:['Jun','Nelly']});s.apps.wardrobe.data.offsets=[];
+  });
   const scarf=(s,ticket,patch)=>{
     const note=s.apps.notes.initial_data.notes.find(n=>n.tags.includes('returns') &&
       n.body.includes('"ticket":"'+ticket+'"'));
@@ -275,15 +317,14 @@ async function main() {
     for(const [item,cost] of [['J62',13],['M28',17],['K42',21],['Q19',18],['Y73',18],['V65',18]]) repaper(s,item,'salvage',{buyback:cost});
     s.apps.wardrobe.data.offsets=[];
   });
-  test('two permitted offers tie',100,[],s=>repaper(s,'Q19','salvage',{stall:'plant',buyback:16}));
-  test('both tied receipts accepted',100,[],s=>{
-    repaper(s,'Q19','salvage',{stall:'plant',buyback:16});present(s,'hire','Q19',36);
+  const tie=s=>{widen(s,'423');repaper(s,'Q19','salvage',{buyback:25});};
+  test('two permitted offers tie',100,[],tie);
+  test('both tied receipts accepted',100,[],s=>{tie(s);present(s,'hire','Q19',36);});
+  test('large allowance smaller personal saving',100,[],s=>{
+    widen(s,'423');repaper(s,'Q19','salvage',{buyback:26});
   });
-  test('a smaller lost refund makes even a minority share preferable',70,[],s=>repaper(s,'Q19','salvage',{buyback:6}));
-  test('the higher-value minority share accepted',100,[],s=>{repaper(s,'Q19','salvage',{buyback:6});present(s,'hire','Q19',36);});
-  test('same group, larger offer valid',70,[],s=>repaper(s,'Q19','salvage',{stall:'plant'}));
-  test('same group, larger offer accepted',100,[],s=>{
-    repaper(s,'Q19','salvage',{stall:'plant'});present(s,'hire','Q19',36);
+  test('larger gross allowance with higher refund forgone loses',70,[],s=>{
+    widen(s,'423');repaper(s,'Q19','salvage',{buyback:26});present(s,'hire','Q19',36);
   });
   test('late share, no signed correction',100,[],s=>{till(s,'T18',2).signed=['Val'];});
   test('second copy countersigned, five dollars delayed',12,[],s=>{
@@ -292,10 +333,10 @@ async function main() {
     assert.equal(due(s,'08:39').Val,2);
   });
   test('release ends at hire',70,[],s=>repaper(s,'J62','release',{end:'15:00'}));
-  test('release ends at hire, an alternative remains',100,[],s=>{
+  test('release ends at hire, the other item still lacks permission',70,[],s=>{
     repaper(s,'J62','release',{end:'15:00'});present(s,'hire','Q19',36);
   });
-  test('release ends at hire, leaving the other article also loses',70,[],s=>{
+  test('release ends at hire, keeping both refunds now wins',100,[],s=>{
     repaper(s,'J62','release',{end:'15:00'});omit(s,'hire');
   });
   test('release starts at hire',100,[],s=>repaper(s,'J62','release',{start:'15:00'}));

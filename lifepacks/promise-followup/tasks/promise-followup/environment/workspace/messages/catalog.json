@@ -32,8 +32,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 1092,
-        "sha256": "c78d4a5b5f791627c8daaffc79f5f89c092ba44c9ef7440f48c540ed47305837"
+        "bytes": 1237,
+        "sha256": "0999e95e0b6853831af088110dc87e1054ec1e6f0a760469a9845e59fa0deda2"
       },
       "provenance": {
         "dataset_id": "blue-rail-messages",
@@ -79,8 +79,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 919,
-        "sha256": "e7bfe5609ec74715a3e04cba36921f4f4da766edfbed479ae99271ba463cb7de"
+        "bytes": 1150,
+        "sha256": "69f74823c4e31de9db9bb0a237f76bd6cd674b3e55d449004f5f62326d34f2ca"
       },
       "provenance": {
         "dataset_id": "blue-rail-messages",
@@ -173,8 +173,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 424,
-        "sha256": "eefbed5e6874310b88fa3fb36e3269f4ffda8e40d54215f5e54536f95466de61"
+        "bytes": 1731,
+        "sha256": "3564691d42deae094e5d8ae103d3622cc5c8999bc6f2bff48cccaaecd9fdd132"
       },
       "provenance": {
         "dataset_id": "blue-rail-messages",

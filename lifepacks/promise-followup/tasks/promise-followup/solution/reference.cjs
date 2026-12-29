@@ -246,9 +246,9 @@ async function play(session, variant) {
         const text=Buffer.from(file.base64,'base64').toString().trim();
         return [text,JSON.parse(text.split('\n').at(-1))];
       };
-      const [book,gifts]=await attachment('june-orders');
+      const [book,regular]=await attachment('june-orders');
       const [laundry,stitches]=await attachment('hall-account');
-      const [office,tabs]=await attachment('lodgment');
+      const [office,statementBook]=await attachment('lodgment');
       const [terms,consent]=await attachment('spring-agenda');
       assert.ok(consent.starts<='2026-09-09' && consent.through>='2026-09-09');
       assert.ok(['Mara Reed','Jun','Nelly'].every(w=>consent.signatures.includes(w)));
@@ -256,6 +256,36 @@ async function play(session, variant) {
       assert.match(laundry,/full wash/);
       assert.match(terms,/benefit of any doubt/);
       assert.match(office,/paper tabs/);
+      const {tabs}=statementBook;
+      assert.match(await letter('2026-05'),/When her bank got the balance/);
+      assert.match(await letter('2026-07'),/incoming group’s entire float/);
+      const mended=days.find(r=>r.mender_return?.job==='nine canvas bags');
+      assert.equal(mended.mender_return.signed_by,'Emi');
+      assert.equal(mended.mender_return.received_by,'Nelly');
+      const delivered=variant==='filing-month'?mended.at:mended.mender_return.delivered;
+      const invoice=statementBook.accounts.find(i=>delivered.startsWith(i.month));
+      const cleared=(ref,total)=>{
+        const field=variant==='bank-send'?'sent':'credited';
+        const credits=statementBook.payments.filter(p=>p.ref===ref).sort((a,b)=>a[field].localeCompare(b[field]));
+        for(const payment of credits){
+          total-=payment.dollars;
+          if(total<=0 || variant==='first-deposit') return payment[field];
+        }
+      };
+      const settled=variant==='office-review'?invoice.approved:cleared(invoice.ref,invoice.invoice);
+      assert.ok(settled);
+      const history=days.filter(d=>d.mending_shift).map(d=>d.mending_shift).map(r=>{
+        const paid=cleared(r.ref,r.float);
+        if(!paid || ![r.from,r.to,'Jun'].every(w=>r.signatures.includes(w))) return null;
+        return {...r,start:variant==='rota-only' || paid<=r.signed_at?r.signed_at:paid};
+      }).filter(Boolean).sort((a,b)=>a.start.localeCompare(b.start));
+      let gifts=regular,acting='River parents';
+      for(const shift of history){
+        if(shift.from!==acting || shift.start>settled) continue;
+        gifts=shift.choices;
+        acting=shift.to;
+      }
+      if(variant==='current-family') gifts=history.findLast(x=>x.to===statementBook.current)?.choices ?? regular;
       // Test one candidate at a time by finding a matching for every
       // other bag with that family's number removed.
       const bags=Object.keys(stitches);

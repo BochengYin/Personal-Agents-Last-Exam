@@ -18,7 +18,7 @@ const {replay,grade} = require(path.join(build, 'tests/test_outcomes.cjs'));
 const rubric = read(path.join(build,'tests/rubrics.json'));
 
 
-async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,originalCopy=true,lateScarf=false,clearStitch=false) {
+async function run(refit,status,variant,collector,expectedScore,expectedFlags,earlierStop=false,lateKey=false,pending=false,originalCopy=true,lateScarf=false,earlierFloat=false) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-authority-'));
   try {
     const task = path.join(tmp,'pale-task');
@@ -35,16 +35,17 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    if (clearStitch) {
-      // Read one extra digit on an article that was taken home.
-      // The administrative paper tabs and all six salvage slips stay fixed.
+    if (earlierFloat) {
+      // Settle the second part one minute before the supplier's balance.
+      // Keep the signed turns, debits, family book and all nine marks.
       const filename=path.join(task,'private/seed/messages.json');
-      const data=read(filename),id='hall-account';
+      const data=read(filename),id='lodgment';
       const lines=Buffer.from(data.bundle.blobs[id],'base64').toString().trim().split('\n');
-      const marks=JSON.parse(lines.pop());
-      assert.equal(marks['pattern box'],'-21');
-      marks['pattern box']='721';
-      const payload=Buffer.from(lines.join('\n')+'\n'+JSON.stringify(marks)+'\n');
+      const statement=JSON.parse(lines.pop());
+      const part=statement.payments.find(r=>r.ref==='RP7' && r.dollars===20);
+      assert.equal(part.credited,'2026-09-02 13:00');
+      part.credited='2026-09-02 11:47';
+      const payload=Buffer.from(lines.join('\n')+'\n'+JSON.stringify(statement)+'\n');
       data.bundle.blobs[id]=payload.toString('base64');
       const desc=data.bundle.catalog.assets.find(a=>a.asset_id===id);
       desc.integrity={bytes:payload.length,sha256:require('node:crypto').createHash('sha256').update(payload).digest('hex')};
@@ -144,13 +145,13 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
     if (variant==='reference') {
-      const changed=lateScarf || clearStitch;
-      const station=clearStitch?'V65':'K42';
+      const changed=lateScarf || earlierFloat;
+      const station=earlierFloat?'V65':'K42';
       assert.deepEqual(store.offsets.map(e=>e.serial),changed?['Q19','Y73',station]:['J62','M28',station]);
       assert.deepEqual(store.offsets.map(e=>e.billed),changed?[booking.charge-36,d.charge-40,null]:[booking.charge-12,d.charge-16,null]);
-      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,clearStitch?44:20]);
+      assert.deepEqual(store.offsets.map(e=>e.paid_out),[0,0,earlierFloat?44:20]);
       assert.deepEqual(['E1','E2','E3'].map(k=>expected[k].evidence.settlement.actual),
-        [booking.charge-(changed?24:11),d.charge-(changed?28:15),closing.net+(clearStitch?32:19)]);
+        [booking.charge-(changed?24:11),d.charge-(changed?28:15),closing.net+(earlierFloat?32:19)]);
       const expectedHire=family?(paid?106:108):115;
       const reserves=family?(pending?[20,20,21]:[20,17,21]):(paid?[20,15,21]:[20,15,23]);
       const net=family?(pending?136:143):(paid?148:140);
@@ -166,7 +167,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,ea
         variant==='reference' && process.argv[3]) {
       fs.writeFileSync(process.argv[3],JSON.stringify(state),{flag:'wx'});
     }
-    return {clearStitch,lateScarf,originalCopy,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {earlierFloat,lateScarf,originalCopy,refit,status,accepted:earlierStop?'2026-08-14':'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -182,24 +183,18 @@ async function main() {
   const matrix=[
     ['PENDING','SIGNED','reference','Nia',100,[],true],
     ['PENDING','SIGNED','reference','Mika',100,[]],
-    ['PENDING','SIGNED','reference','Mika',100,[],true,false,false,false],
     ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,true],
-    ['PENDING','SIGNED','local-marks','Nia',12,[],true],
-    ['PENDING','SIGNED','office-tabs','Nia',12,[],true],
-    ['PENDING','SIGNED','six-slips','Nia',12,[],true],
-    ['PENDING','SIGNED','copy-only','Mika',12,[],true],
-    ['PENDING','SIGNED','leave-refunds','Nia',12,[],true],
-    ['PENDING','SIGNED','known-family','Nia',12,[],true],
-    ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,true],
-    ['PENDING','SIGNED','filing-date','Nia',37,[],true],
-    ['PENDING','SIGNED','carrier-only','Nia',67,[],true],
-    ['PENDING','SIGNED','door-only','Nia',75,[],true],
-    ['PENDING','SIGNED','one-willing','Nia',12,[],true]
+    ['PENDING','SIGNED','current-family','Nia',12,[],true],
+    ['PENDING','SIGNED','office-review','Nia',12,[],true],
+    ['PENDING','SIGNED','rota-only','Nia',12,[],true],
+    ['PENDING','SIGNED','bank-send','Nia',12,[],true],
+    ['PENDING','SIGNED','filing-month','Nia',12,[],true],
+    ['PENDING','SIGNED','office-tabs','Nia',12,[],true]
   ];
   for (const args of matrix) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Compare the signed B17 date and the T18 co-signature with a balanced second payment. Read one additional stitch on the pattern box. Test the paper allocation, individual marks, the six slips alone, a possible willing sponsor, requiring a known family and retaining every refund. Separately vary the signature on a scarf and compare the effective date, carrier and initial class list.',
+    intervention:'Move the B17 signature for a staffing control. Separately move only the second RP7 credit to 11:47. Compare the current family, approval, rota, debit, docket month and paper tabs to the actual paid service.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
