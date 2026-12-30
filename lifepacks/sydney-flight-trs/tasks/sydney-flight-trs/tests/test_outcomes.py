@@ -810,7 +810,8 @@ def _late_exit(advice,action,listing):
     advice=re.sub(r'\b([ap])\.\s*m\.?',r'\1m',advice)
     clock=(r'\b(?:(?:0?[1-9]|1[0-2])(?::[0-5]\d)? ?[ap]m|'
            r'(?:[01]?\d|2[0-3]):[0-5]\d)\b')
-    timed=rf'(?:(?P<bound>at|by|before|after|around|no later than) )?(?P<time>{clock})'
+    timed=(rf'(?:(?P<bound>at|by|before|after|around|no later than) )?'
+           rf'(?:exactly |promptly )?(?P<time>{clock})')
     late=False
     for verb in re.finditer(action+r'\b',advice):
         before=advice[:verb.start()]
@@ -847,6 +848,12 @@ def handoff(t,listing,schedule,packing):
     # Bind the direction of the cutoff to the queue instruction. A warning
     # against leaving late and a "no later than" deadline are positive advice.
     action=r"\b(?:leave|exit|quit|depart|head out of) (?:the )?(?:trs|refund desk|queue|line)(?: (?:desk|queue|line))?"
+    # Day phrases describe the exit, not another action. Keep the verb and
+    # its clock adjacent for the cutoff, delay and warning checks. A second
+    # verb (e.g. "and board") must still break that attachment.
+    day=r"(?:today|tonight|this (?:morning|afternoon|evening)|on (?:the )?(?:flight|departure) day)"
+    t=re.sub(rf"({action}) {day}(?=[ ,:]|$)",r"\1",t)
+    t=re.sub(rf"(?<=\d) {day} (?=(?:please )?{action}\b)",' ',t)
     # A modifier changes the distance from the cutoff, not its direction.
     # Share the same phrase for exits, waits and warnings against leaving late.
     offset=(r"(?:(?:only|even|any time|very) )?"
