@@ -431,8 +431,8 @@ original = {r["issued_to"]: set(r["stops"]) for r in applications["records"]
 assert original.keys() == guest.keys()
 supplements = [r for r in applications["records"] if r["action"] == "add stop"
            and r["issued_to"] == r["signed_by"] and r["countersigned_by"] == "Nelly Shaw"]
-assert len(supplements) == 2
-claim, = [r for r in supplements if r["issued_to"] == inventory["gran"]]
+assert len(supplements) == 3
+claim, = [r for r in supplements if r["issued_to"] == inventory["gran"] and r["stop"] == "Canal"]
 assert claim["issued_to"] + " and " + claim["countersigned_by"] in november
 assert claim["stop"] == "Canal" and claim["from"] == "2025-11-18" and claim["through"] == "2025-11-23"
 assert original[claim["issued_to"]] == {"Meadow"}
@@ -452,10 +452,19 @@ assert "Canal" in guest_on(inventory["gran"], "2025-11-23")
 assert "Canal" not in guest_on(inventory["gran"], "2025-11-24")
 
 
-def pickup(visit, date=permission["sorted_on"]):
+first, = [r for r in supplements if r["stop"] == extra["stop"] and r["issued_to"] != extra["issued_to"]]
+assert first["from"] <= permission["sorted_on"] == first["through"] < extra["from"]
+assert {"Mill", "Market", "Meadow", "Quarry"} == routes["Nora Bell"]
+assert "Mill" in guest_on(inventory["gran"], permission["sorted_on"])
+assert "Mill" not in guest_on(inventory["gran"], debit_info["performance"])
+assert "Mill" not in guest_on("Jo", permission["sorted_on"])
+assert "Mill" in guest_on("Jo", debit_info["performance"])
+
+
+def pickup(visit, date=permission["sorted_on"], face_at=guest_on):
     holder = permission["same_tray"]
     issued = visit["guest_cards"][holder]
-    face = guest_on(issued, date)
+    face = face_at(issued, date)
     lines = {stops[s] for s in face}
     tray = lines.pop() if len(lines) == 1 else "Office"
     return dict(holder=holder, printed_for=issued, tray=tray, stops_at_sort=sorted(face),
@@ -476,6 +485,28 @@ all_cards = [permissions(r) for r in records]
 pairs = combined(records)
 present = tables(combined(records, date=certificate["guest_as_of"]))
 assert route(present, *observed) == ["J62", "D55", "W95"]
+# Three additional readings, each making a different mistake with the same signed records.
+def shortcut(face, departure=debit_info["performance"]):
+    tests = []
+    for visit in records:
+        pupil = tuple(sorted({r["maker"] for r in pickup(visit, face_at=face)["mailing"]}))
+        current = {r: (stops | face(visit["guest_cards"][r], departure)) if r in guest else stops
+                   for r, stops in routes.items()}
+        tests.append((current, pupil))
+    return tables(tests)
+
+
+def from_signature(owner, day):
+    return original[owner] | {r["stop"] for r in supplements if r["issued_to"] == owner
+                              and r["signed_at"][:10] <= day <= r["through"]}
+
+
+issue_only = shortcut(lambda owner, day: original[owner])
+signed_only = shortcut(from_signature)
+sorted_only = shortcut(guest_on, permission["sorted_on"])
+assert route(issue_only, *observed) == [None, "D55", "K42"]
+assert route(signed_only, *observed) == ["J62", "D55", "W95"]
+assert route(sorted_only, *observed) == ["J62", "D55", "K42"]
 assert len(pairs) == 6
 assert len({(pickup(r)["printed_for"], pickup(r)["tray"]) for r in records}) == 3
 unlinked = tables(pairs)
@@ -493,10 +524,10 @@ by_printing = {i["seal"]: tables(combined(records, i["seal"])) for i in inserts}
 by_card = {pickup(r)["printed_for"]: tables(combined([r])) for r in records}
 assert route(printed, *observed) == ["J62", "D55", "K42"]
 assert route(fixed, *observed) == ["J62", "P08", "K42"]
-assert route(two, *observed) == [None, "D55", "K42"]
+assert route(two, *observed) == [None, "P08", "K42"]
 for reading in (possible, certified, independent, helper, latest, blanket, same_stop, separate):
     assert route(reading, *observed) == ["J62", "D55", "W95"]
-assert route(by_printing["Fig"], *observed) == ["J62", "D55", "U83"]
+assert route(by_printing["Fig"], *observed) == ["J62", "D55", "K42"]
 assert route(by_printing["Plum"], *observed) == ["J62", "D55", "W95"]
 
 
@@ -522,7 +553,7 @@ assert [cost[t] for t in route(table, *observed)] == [21, 20, 22]
 cases = []
 for pupil, group in product(pupils, classes):
     answer = route(table, pupil, group)
-    assert answer == ["R17", "P08" if pupil == "Ruth Park" else "Y73",
+    assert answer == ["R17", "P08" if pupil == "Ruth Park" else "M28",
                       "K42" if (pupil, group) == observed else "W95"]
     placements = []
     for record, rights in zip(records, all_cards):
@@ -543,12 +574,14 @@ for pupil, group in product(pupils, classes):
     assert len(scores) == 216
     if (pupil,group) == observed:
         by_plan = {tuple(row["plan"]):row["score"] for row in scores}
-        for shortcut in [present, separate, printed, certified, helper, latest, independent, blanket,
+        for reading in [present, separate, printed, certified, helper, latest, independent, blanket, issue_only, signed_only, sorted_only,
                          *by_card.values(), *by_printing.values()]:
-            assert by_plan[tuple(route(shortcut, *observed))] == 12
+            assert by_plan[tuple(route(reading, *observed))] == 12
         assert by_plan["J62","M28","W95"] == by_plan["N14","D55","U83"] == 70
-        assert by_plan[None,"D55","K42"] == 70
-        assert by_plan["R17",None,"K42"] == by_plan["R17","D55",None] == 67
+        assert by_plan[None,"P08","K42"] == 70
+        assert by_plan[None,"D55",None] == by_plan["J62","D55",None] == 37
+        assert by_plan["R17",None,"K42"] == 42
+        assert by_plan["R17",None,None] == by_plan["R17","D55",None] == 67
         assert by_plan["R17","P08","B32"] == 75
     assert [r["plan"] for r in scores if r["score"] == 100] == [answer]
     cases.append(dict(pupil=pupil, group=group, answer=answer, placements=placements, counter_checks=checks, scores=scores))
@@ -556,7 +589,9 @@ print(json.dumps(dict(kind="Independent family, cash and seat cross-check from p
                       actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
                       collection=permission, register_entry=ticket_id, inserts=inserts, accompanied=families, coaches=certificate["coaches"],
                       independent=route(independent, *observed), helper=route(helper, *observed),
-                      separate=route(separate, *observed), applications=applications, extension=extra, present_card=route(present, *observed),
+                      separate=route(separate, *observed), applications=applications, closing_stop=first, extension=extra,
+                      present_card=route(present, *observed), original_only=route(issue_only, *observed),
+                      sorting_only=route(sorted_only, *observed), signed_only=route(signed_only, *observed),
                       by_card={name: route(plan, *observed) for name, plan in by_card.items()},
                       by_printing={name: route(plan, *observed) for name, plan in by_printing.items()},
                       latest=route(latest, *observed), blanket=route(blanket, *observed),

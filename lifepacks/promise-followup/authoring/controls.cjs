@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -227,7 +227,6 @@ async function main() {
       jo.guest=jo.guest.filter(stop=>stop!==row.stop);
     }
   };
-  baseline='The family copy receipt names a closed costume order. The school sorted bag 9 on 7 September.';
   const sortLater=s=>{
     collectionTerms(s,{sorted_on:'2026-09-08'});
     const original=paperAsset(s,'slip-300');
@@ -236,6 +235,70 @@ async function main() {
     assert.notEqual(original,revised);
     s.apps.files.resources.bundle.blobs['slip-300']=Buffer.from(revised).toString('base64');
   };
+  baseline='The Mill permission on the guest card changed between the programme sort and the ride.';
+  const checkMailings=(s,vi,jo)=>{
+    const records=grade(s,copies,rubric).expected.E3.evidence.settlement.guarantee.records;
+    assert.equal(records.length,6);
+    for(const {positions,matching} of records){
+      const order=positions.join(',');
+      const companion=['0,0','2,2'].includes(order)?jo:['0,1','1,1'].includes(order)?true:vi;
+      assert.deepEqual(matching,[companion?'Ruth Park':'Nora Bell']);
+    }
+  };
+  const millForGran=(s,patch)=>{
+    const row=schoolFile(s).records.find(r=>r.issued_to==='Vi Reed' && r.stop==='Mill');
+    Object.assign(row,patch);
+    if(row.through>='2026-09-09' && row.from<='2026-09-09' &&
+        row.signed_by===row.issued_to && row.countersigned_by==='Nelly Shaw'){
+      timetable(s).records.find(r=>r.passenger==='Vi Reed').guest.push('Mill');
+    }
+  };
+  const issuePlan=[null,'D55','K42'],postPlan=['J62','D55','K42'];
+  test('Mill, both dates inclusive',100,[],s=>checkMailings(s,true,false));
+  test('Mill, reversed archive',100,[],s=>{
+    schoolFile(s).records.reverse();
+    checkMailings(s,true,false);
+  });
+  for(const [what,plan,score] of [
+    ['evening list throughout',earlyPlan,12],
+    ['post room list throughout',postPlan,12],
+    ['original print throughout',issuePlan,12],
+    ['recover with no hire exchange',[null,'P08','K42'],70],
+    ['recover with no hire exchange and the wrong van',[null,'D55',null],37],
+    ['recover after a market hire',['J62','M28','W95'],70],
+    ['keep the refund after both mistakes',['J62','D55',null],37],
+    ['draw more from the families',['R17','P08','B32'],75],
+    ['miss the van exchange and use the normal press',['R17',null,'K42'],42],
+    ['keep both later refunds',['R17',null,null],67]
+  ])test('Mill, '+what,score,[],s=>choose(s,plan));
+  for(const [what,mutate,vi,jo,answer] of [
+    ['sort after the change',sortLater,false,true,earlyPlan],
+    ['sort before the first permission ends',s=>millForGran(s,{through:'2026-09-08'}),true,false,frozenPlan],
+    ['first expired before sorting',s=>millForGran(s,{through:'2026-09-06'}),false,false,issuePlan],
+    ['first missing school signature',s=>millForGran(s,{countersigned_by:null}),false,false,issuePlan],
+    ['first signed by a borrower',s=>millForGran(s,{signed_by:'Jo'}),false,false,issuePlan],
+    ['both active at sorting',s=>changeExtra(s,{from:'2026-09-07'}),true,true,earlyPlan],
+    ['second starts before sorting',s=>changeExtra(s,{from:'2026-09-06'}),true,true,earlyPlan],
+    ['second starts on the day of travel',s=>changeExtra(s,{from:'2026-09-09'}),true,false,frozenPlan],
+    ['both active for travel',s=>millForGran(s,{through:'2026-09-09'}),true,false,postPlan],
+    ['second already expired for travel',s=>changeExtra(s,{through:'2026-09-08'}),true,false,['J62','M28','W95']]
+  ]){
+    test('Mill, '+what+', licensed exchange',100,[],s=>{
+      mutate(s);
+      checkMailings(s,vi,jo);
+      choose(s,answer);
+    });
+    const other=answer===frozenPlan?earlyPlan:frozenPlan;
+    const score=answer===issuePlan || answer[1]==='M28'?70:answer===postPlan?37:12;
+    test('Mill, '+what+', opposite assumption',score,[],s=>{
+      mutate(s);
+      choose(s,other);
+    });
+  }
+  // The previous receipt fixes the same dates, without Vi’s Mill stop.
+  state=JSON.parse(fs.readFileSync(noRelayPath));
+  copies=await replay(state);
+  baseline='The family copy receipt names a closed costume order. The school sorted bag 9 on 7 September.';
   test('copy receipt, full record',100,[],s=>showExtension(s,'Nora Bell'));
   test('copy receipt, current face only',12,[],s=>choose(s,earlyPlan));
   test('copy receipt, recover after hire',70,[],s=>choose(s,['J62','M28','W95']));
