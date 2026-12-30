@@ -224,7 +224,10 @@ def action_precedes_strategy(body, strategy):
     # the next sentence continues the sequence ("Next", "Second", "Step 2").
     # Normalize list punctuation first so "2. ..." stays attached to its step.
     ordered = re.sub(r"(?:^|(?<=[.!?;]))\s*\(?(\d{1,2})[.)]\s+", r" step \1: ", body)
-    continuation = (r"(?:(?:only )?then|next|afterwards?|after that|finally|"
+    # A numbered or relative step may be a noun phrase ("her next step").
+    # Require a sequence marker, not just a new sentence about the plan.
+    step = r"(?:(?:the|her|our|evie's) )?(?:next|second|third|following|final) (?:step|part|stage|activity)"
+    continuation = (rf"(?:{step}|(?:only )?then|next|afterwards?|after that|finally|"
                     r"second(?:ly)?|third(?:ly)?|(?:step|part) (?:two|three|[2-9]))\b")
     events = re.compile(rf"(?P<action>{action})|(?P<strategy>{strategy})")
     other = re.compile(r"\b(?:teachers?|adult|parents?|staff|peers?|classmates?|you|they|we|i)"
