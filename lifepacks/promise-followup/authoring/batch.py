@@ -43,9 +43,10 @@ def inventory(folder):
 
 # Only allowlisted event fields are exported. Stop on sensitive content instead of
 # silently redacting evidence that the verifier or a reviewer might need.
+# The one literal prose exception describes a costume carrier in a saved note.
 PRIVATE = re.compile(
     rb'/Users/|/private/(?:var|tmp)/|/var/folders/|/home/|/Volumes/|/tmp/|[a-z]:\\+Users\\+'
-    rb'|[A-Z_]+_TOKEN\b|Bearer\s+[A-Za-z0-9]|sk-(?:proj-|svcacct-)?[\w-]{16,}'
+    rb'|[A-Z_]+_TOKEN\b|(?!(?<=waistcoat )bearer or loose-stub check)Bearer\s+[A-Za-z0-9]|sk-(?:proj-|svcacct-)?[\w-]{16,}'
     rb'|api[_-]?key|access[_-]?token|refresh[_-]?token|auth\.json|@gmail\.com|gh[pousr]_[\w]{20}'
     rb'|github_pat_|-----BEGIN [A-Z ]*PRIVATE KEY|"(?:thread_id|encrypted_content|reasoning|analysis)"\s*:', re.I)
 
@@ -135,15 +136,28 @@ def trace(path, allowed, seen, complete):
                 threads += 1
             elif kind == 'turn.completed':
                 usages.append(ev['usage'])
-            elif kind == 'error' and re.fullmatch(
-                r'Reconnecting\.\.\. [1-5]/5 \(exceeded retry limit, last status: 429 Too Many Requests\)',
+            elif kind == 'error' and (retry := re.fullmatch(
+                r'(Reconnecting\.\.\. [1-5]/5) \((?:'
+                r'exceeded retry limit, last status: (429) Too Many Requests'
+                r'|unexpected status (403) Forbidden: Unknown error, url: '
+                r'wss://chatgpt\.com/backend-api/codex/responses, cf-ray: [0-9a-fA-F]+-[A-Z]{3})\)',
                 ev.get('message', ''),
-            ):
-                # A documented CLI retry before any action can precede one
-                # successful turn. Preserve it and still require completion.
+            )):
+                # Keep startup transport retries only when the same session
+                # completes once. Never publish the network request identifier.
                 check(threads == 1 and not usages and not pending and
                       all(e['type']=='retry' for e in events), 'Unexpected retry after action')
-                events.append(dict(type='retry', status=429, message=ev['message']))
+                status = int(retry[2] or retry[3])
+                message = ev['message'] if status == 429 else retry[1] + ' (403 Forbidden, WebSocket)'
+                events.append(dict(type='retry', status=status, message=message))
+            elif kind == 'item.completed' and item.get('type') == 'error' and re.fullmatch(
+                r'Falling back from WebSockets to HTTPS transport\. unexpected status 403 Forbidden: '
+                r'Unknown error, url: wss://chatgpt\.com/backend-api/codex/responses, cf-ray: [0-9a-fA-F]+-[A-Z]{3}',
+                item.get('message', ''),
+            ):
+                check(threads == 1 and not usages and not pending and events and
+                      all(e['type']=='retry' and e['status']==403 for e in events), 'Unexpected change of transport')
+                events.append(dict(type='transport', status=403, message='WebSocket to HTTPS'))
             elif kind in ('error', 'turn.failed'):
                 check(not complete, 'Unexpected failed turn')
                 events.append(dict(type=kind))

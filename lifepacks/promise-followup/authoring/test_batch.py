@@ -28,6 +28,12 @@ class BatchChecks(unittest.TestCase):
         self.assertFalse(goal(*plain, trial(29), trial(100, False, True), ok))
         self.assertFalse(goal(*plain, dict(status='execution_error'), ok))
 
+    def test_costume_wording(self):
+        phrase = b'waistcoat bearer or loose-stub check1min'
+        self.assertIsNone(batch.PRIVATE.search(phrase))
+        for marker in (b'Authorization: Bearer or', b'Bearer or', b'waistcoat bearer sensitive'):
+            self.assertIsNotNone(batch.PRIVATE.search(phrase + b' ' + marker))
+
     def test_private_content(self):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / 'trace.json.gz'
@@ -84,6 +90,20 @@ class BatchChecks(unittest.TestCase):
                 f.write_bytes(gzip.compress(('\n'.join(map(json.dumps, events))).encode()))
                 return batch.trace(f, set(), set(), True)
             self.assertEqual(run(started, retry, action, done)[0][0]['status'], 429)
+            ws = dict(type='error', message='Reconnecting... 3/5 (unexpected status 403 Forbidden: '
+                      'Unknown error, url: wss://chatgpt.com/backend-api/codex/responses, cf-ray: 123abc-XYZ)')
+            trace = run(started, ws, retry, action, done)[0]
+            self.assertEqual(trace[0]['status'], 403)
+            self.assertEqual(trace[1]['status'], 429)
+            self.assertNotIn('123abc', repr(trace))
+            transport = dict(type='item.completed', item=dict(type='error',
+                message='Falling back from WebSockets to HTTPS transport. ' + ws['message'].split('(')[1][:-1]))
+            self.assertEqual(run(started, ws, transport, action, done)[0][1]['type'], 'transport')
+            for attempt in ([ws], [action, ws, done], [ws, dict(type='turn.failed'), done],
+                            [transport, done], [ws, action, transport, done], [ws, transport]):
+                with self.assertRaises(ValueError):
+                    run(started, *attempt)
+
             for items in ([retry], [action, retry, done], [done, retry], [retry, done, done],
                           [dict(type='turn.failed'), done], [dict(type='error', message='other'), done]):
                 with self.assertRaises(ValueError):
