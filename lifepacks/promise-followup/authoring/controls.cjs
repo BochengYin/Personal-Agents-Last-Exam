@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath,noVoucherPath,noStubPath,noMemberPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath,noVoucherPath,noStubPath,noMemberPath,noCardPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -235,7 +235,7 @@ async function main() {
     assert.notEqual(original,revised);
     s.apps.files.resources.bundle.blobs['slip-300']=Buffer.from(revised).toString('base64');
   };
-  baseline='The family applications belong to the member on the closed wardrobe booking. The passenger voucher has its own receipt.';
+  baseline='The signed enrolment slip is with the September boot return. The order still names the original subscriber.';
   const checkMailings=(s,vi,jo)=>{
     const records=grade(s,copies,rubric).expected.E3.evidence.settlement.guarantee.records;
     assert.equal(records.length,6);
@@ -256,6 +256,50 @@ async function main() {
   const issuePlan=[null,'D55','K42'],postPlan=['J62','D55','K42'];
   const passengerOrder=s=>s.apps.wardrobe.initial_data.counterfoils.find(r=>r.id==='CR-22');
   const memberFile=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='58341');
+  test('joining slip, old surname matches order and application',100,[],s=>checkMailings(s,true,false));
+  test('joining slip, new number on paper and in family file',100,[],s=>{
+    card(s,'slip-012','Member 58341','Member 72850');
+    memberFile(s).id='72850';
+    checkMailings(s,true,false);
+  });
+  test('joining slip, stock clerk omitted or mistyped a number',100,[],s=>{
+    const blobs=s.apps.files.resources.bundle.blobs;
+    blobs['count-012']=Buffer.from(paperAsset(s,'count-012')+'\nMember 72850\n').toString('base64');
+    checkMailings(s,true,false);
+  });
+  for(const [what,plan,score] of [
+    ['name or wardrobe order at school',earlyPlan,12],
+    ['member file but omit school travel voucher',issuePlan,12],
+    ['recover after hire',['J62','M28','W95'],70],
+    ['recover after two mistakes',['J62','D55',null],37],
+    ['recover after missing school voucher',[null,'P08','K42'],70]
+  ])test('joining slip, '+what,score,[],s=>choose(s,plan));
+  test('joining slip, Jo covered at sorting',100,[],s=>{
+    memberFile(s).records.find(r=>r.issued_to==='Jo' && r.stop==='Mill').from='2026-09-06';
+    checkMailings(s,true,true);
+    choose(s,earlyPlan);
+  });
+  for(const [what,mutate] of [
+    ['unmatched number',s=>card(s,'slip-012','Member 58341','Member 58342')],
+    ['different member',s=>card(s,'slip-012','58341 · Viola Ward','58341 · Jo')],
+    ['other signature',s=>card(s,'slip-012','Signed Viola Ward','Signed Jo')],
+    ['missing signature',s=>card(s,'slip-012','Signed Viola Ward','Signature absent')],
+    ['clerk copy alone',s=>{s.apps.files.resources.bundle.blobs['slip-012']=s.apps.files.resources.bundle.blobs['count-012'];}],
+    ['other order subscriber',s=>passengerOrder(s).member.name='Jo'],
+    ['other holder on school copy',s=>memberFile(s).holder='Jo'],
+    ['school copy for another booking',s=>memberFile(s).order='EB-817'],
+    ['missing family copy',s=>missing(s,'58341')]
+  ]){
+    test('joining slip, '+what+', retain evening register',100,[],s=>{
+      mutate(s);
+      checkMailings(s,false,true);
+      choose(s,earlyPlan);
+    });
+    test('joining slip, '+what+', use unmatched copy',12,[],s=>{mutate(s);choose(s,frozenPlan);});
+  }
+  state=JSON.parse(fs.readFileSync(noCardPath));
+  copies=await replay(state);
+  baseline='The family applications belong to the member on the closed wardrobe booking. The passenger voucher has its own receipt.';
   test('family number, actual holder',100,[],s=>checkMailings(s,true,false));
   test('family number, reissue number in both records',100,[],s=>{
     passengerOrder(s).member.number='64929';

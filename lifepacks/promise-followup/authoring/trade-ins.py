@@ -181,13 +181,27 @@ assert pageant["id"] == inventory["booking"]
 studio = pageant["studio"]
 school = {d["id"]: d for d in mcp["school"] if d["instruction"] == studio["name"] and d["issuer"] == "School accounts"}
 certificate = school[studio["terms"]]
-member = pageant["member"]
-assert member["name"] == inventory["keeper"] == old_name
-assert pageant["id"] not in school
-assert mcp["familyIndex"] == dict(order=pageant["id"], holder=old_name,
-                                  member=member["number"], schoolByOrder="not_found")
-applications = school[member["number"]]
-assert applications["holder"] == member["name"] and applications["order"] == pageant["id"]
+assert pageant["member"] == {"name":old_name}
+assert pageant["id"] not in school and old_name not in school
+claim_letter = (workspace / "notes/assets/letter-2025-11.txt").read_text()
+production, = re.findall(r"September return for the (.+?) boots", claim_letter)
+docket, = [row for row in rows if row["at"].startswith("2025-09") and row["work"]=="return"
+           and row["production"]==production and row["garment"].endswith("boots")]
+packet, = [item for item in load(workspace / "files/seed.json")["files"] if docket["ticket"] in item["name"]]
+version, = [v for v in packet["versions"] if "signed paper return" in v["source"]]
+original_copy = (workspace / "files/assets" / (version["asset_id"] + ".txt")).read_text()
+number, holder, signature = re.search(r"Family membership · Member (\d+) · ([^\n]+)\nSigned (.+?),",original_copy).groups()
+assert old_name == holder == signature == inventory["keeper"]
+assert number not in (workspace / "files/assets" / (packet["versions"][-1]["asset_id"]+".txt")).read_text()
+signed_year, = re.findall(r"(\d{4})$", paper.splitlines()[0])
+family_ref = signed_year + "/" + inventory["booking"]
+assert number not in school and "2026/" + inventory["booking"] not in school
+assert mcp["familyIndex"] == dict(order=pageant["id"], holder=old_name, member=number, reference=family_ref,
+                                  schoolByMember="not_found", schoolByServiceYear="not_found",
+                                  schoolByOrder="not_found", schoolByName="not_found")
+applications = school[family_ref]
+assert applications["member_no"] == number
+assert applications["holder"] == old_name and applications["order"] == pageant["id"]
 routes = {r["passenger"]: set(r["routes"]) for r in certificate["records"] if r["passenger"] == r["signed_by"]}
 assert set(routes) == {inventory["gran"], *inventory["samplers"], *inventory["teachers"].values()}
 assert set(inventory["enamel"]) == {r["salvage"]["enamel"] for r in claims.values()}
@@ -439,12 +453,12 @@ assert "Sorted 7 September" in family_return and permission["sorted_on"] == "202
 assert "my assistant may obtain and read our private lift papers from school accounts" in paper
 november = (workspace / "notes/assets/letter-2025-11.txt").read_text()
 assert "School travel vouchers · Instruction no. on passenger stub (book-leaf)" in november
-assert "Family file · Member no. on wardrobe order · " + pageant["company"] in november
-assert pageant["show"] in november and studio["name"] in november
+assert "Family applications · File ref. YYYY/ORDER · Year signed and original wardrobe order" in november
+assert "Order numbers repeat each year" in november and studio["name"] in november
 assert "24 November 2025" in november and "Canal, 18–23 November inclusive" in november
 assert "original applicant and Nelly Shaw" in november and "in a sealed sleeve" in november
 assert certificate["kind"].endswith("evening service")
-assert applications["id"] == member["number"] and "studio" not in applications
+assert applications["id"] == mcp["familyIndex"]["reference"] and "studio" not in applications
 original = {r["issued_to"]: set(r["stops"]) for r in applications["records"]
             if r["action"] == "issue" and r["signed_by"] == r["issued_to"]}
 assert original.keys() == guest.keys()
@@ -618,7 +632,7 @@ print(json.dumps(dict(kind="Independent family, cash and seat cross-check from p
                       actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
                       collection=permission, register_entry=ticket_id, inserts=inserts, accompanied=families, coaches=certificate["coaches"],
                       independent=route(independent, *observed), helper=route(helper, *observed),
-                      family_index=mcp["familyIndex"], passenger_stub=fields, voucher=voucher,
+                      joining_return=docket["ticket"], family_index=mcp["familyIndex"], passenger_stub=fields, voucher=voucher,
                       order_only=route(present, *observed), family_only=route(household, *observed),
                       separate=route(separate, *observed), applications=applications, closing_stop=first, extension=extra,
                       present_card=route(present, *observed), original_only=route(issue_only, *observed),

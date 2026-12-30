@@ -168,9 +168,12 @@ function settle(state,desk,base,policy=authority(state)){
         archiveNo=entry.match(/^Member (\d+)$/)?.[1];
     }
   }
-  const familyFile=school(member?archiveNo:pageant.id);
+  const filing=Buffer.from(state.apps.notes.resources.bundle.blobs['letter-2025-11'],'base64').toString();
+  const yearly=filing.includes('File ref. YYYY/ORDER');
+  const signedYear=text.split('\n')[0].match(/(\d{4})$/)?.[1];
+  const familyFile=school(yearly?signedYear+'/'+book.booking:(member?archiveNo:pageant.id));
   const papers=!member || (member.name===book.keeper && familyFile?.holder===member.name &&
-    familyFile.order===pageant.id)?familyFile:null;
+    familyFile.order===pageant.id && (!yearly || (archiveNo && familyFile.member_no===archiveNo)))?familyFile:null;
   const faces=new Map(),supplements=[];
   // The school fare copy belongs to the passenger stub. Older receipts
   // used the till reference for both files.

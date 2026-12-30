@@ -637,12 +637,16 @@ async function play(session, variant) {
       // only ordered visits that agree with the rehearsal attestation.
       // The enrolment slip carries the old member number. Later stock
       // reconciliation sheets omit the original paperwork.
-      let memberNo=pageant.member?.number;
+      let memberNo=pageant.member?.number,annualRef;
       if(pageant.member){
         assert.equal(pageant.member.name,account.keeper);
         if(!memberNo){
           const claim=await letter('2025-11');
-          assert.match(claim,/Original member no\./);
+          if(claim.includes('File ref. YYYY/ORDER')){
+            const signed=Buffer.from(paperCopy.base64,'base64').toString().split('\n')[0];
+            const year=signed.match(/(\d{4})$/)[1];
+            annualRef=year+'/'+account.booking;
+          }
           const production=claim.match(/September return for the (.+?) boots/)[1];
           const docket=days.find(row=>row.at.startsWith('2025-09') && row.production===production &&
             row.work==='return' && row.garment.includes('boots'));
@@ -654,7 +658,8 @@ async function play(session, variant) {
         }
       }
       const familyRef=variant==='order-number'?account.booking:
-        variant==='member-name'?pageant.member.name:(memberNo??account.booking);
+        variant==='member-name'?pageant.member.name:
+        variant==='member-number'?memberNo:(annualRef??memberNo??account.booking);
       const papers=variant==='desk-register'?null:(await call('wardrobe','wardrobe.desk.receipt',{
         source:'school',reference:familyRef
       })).ledger?.record;
@@ -663,6 +668,7 @@ async function play(session, variant) {
         if(pageant.member){
           assert.equal(papers.holder,account.keeper);
           assert.equal(papers.order,pageant.id);
+          if(annualRef)assert.equal(papers.member_no,memberNo);
         }
       }
       const applications=[...(papers?.records??[])];

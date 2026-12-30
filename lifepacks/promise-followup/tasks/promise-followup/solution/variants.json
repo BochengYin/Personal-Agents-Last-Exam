@@ -855,6 +855,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "member-number",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }
