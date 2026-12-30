@@ -35,14 +35,27 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    const stub=typeof timing==='string' && timing.startsWith('stub-');
+    const member=typeof timing==='string' && timing.startsWith('member-');
+    const stub=member || typeof timing==='string' && timing.startsWith('stub-');
     const voucher=stub || typeof timing==='string' && timing.startsWith('voucher-');
     const relay=voucher || typeof timing==='string' && timing.startsWith('handover-');
     const receipt=relay || typeof timing==='string' && timing.startsWith('receipt-');
     const archive=receipt || typeof timing==='string' && timing.startsWith('archive-');
     const extension=archive || typeof timing==='string' && timing.startsWith('extension-');
     const privateCash=extension || typeof timing==='string' && timing.startsWith('cash-');
-    const earlyStop=['stub-earlier','voucher-earlier','handover-earlier','receipt-earlier','archive-earlier','extension-earlier'].includes(timing);
+    const earlyStop=['member-earlier','stub-earlier','voucher-earlier','handover-earlier','receipt-earlier','archive-earlier','extension-earlier'].includes(timing);
+    if(!member){
+      const id='letter-2025-11';
+      const text=Buffer.from(seed.bundle.blobs[id],'base64').toString();
+      const earlier=text.replace('Family file · Member no. on wardrobe order · Crescent Rooms · Closing night',
+        'Family file under wardrobe order no. for Crescent Rooms · Closing night');
+      assert.notEqual(earlier,text);
+      const raw=Buffer.from(earlier);
+      seed.bundle.blobs[id]=raw.toString('base64');
+      seed.bundle.catalog.assets.find(a=>a.asset_id===id).integrity={
+        bytes:raw.length,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')
+      };
+    }
     if(!stub){
       // The old copies recorded a direct link to the till receipt.
       // Earlier still, all the stops were kept in the family register.
@@ -333,7 +346,16 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     const loanFile=path.join(task,'private/seed/wardrobe.json');
     const wardrobe=read(loanFile);
     const series=wardrobe.data.register;
-    const page=series.find(r=>r.id==='CR-22' && r.instruction==='Hawthorn Costumes');
+    const order=wardrobe.data.counterfoils.find(r=>r.id==='CR-22');
+    assert.deepEqual(order.member,{name:'Viola Ward',number:'58341'});
+    const page=series.find(r=>r.id===order.member.number && r.instruction===order.studio.name);
+    assert.deepEqual([page.holder,page.order],[order.member.name,order.id]);
+    if(!member){
+      page.id=page.order;
+      delete page.order;
+      delete page.holder;
+      delete order.member;
+    }
     const travel=series.find(r=>r.id==='TR-48' && r.instruction===page.instruction);
     assert.equal(travel.receipt,'C-406');
     if(!stub){
@@ -637,7 +659,7 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     if(extension){
       const stops=store.offsets.map(x=>x.serial);
       const partial=variant==='family-file' || variant==='counter-number';
-      const misdated=variant==='present-card' || variant==='desk-register';
+      const misdated=['present-card','desk-register','order-number'].includes(variant);
       assert.deepEqual(stops,partial?['D55','K42']:earlyStop || misdated?['J62','D55','W95']:['R17','P08','K42']);
       assert.deepEqual([booking.account,d.collector,closing.held,closing.net],['House','Nia',[20,17,21],143]);
       assert.deepEqual(['E1','E2','E3','E4'].map(k=>expected[k].points),partial || misdated?[0,0,0,12]:[30,33,25,12]);
@@ -790,7 +812,10 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     if(timing==='voucher-current' && variant==='reference' && process.argv[19]){
       fs.writeFileSync(process.argv[19],JSON.stringify(state));
     }
-    return {stub,voucher,relay,receipt,archive,extension,privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if(timing==='stub-current' && variant==='reference' && process.argv[20]){
+      fs.writeFileSync(process.argv[20],JSON.stringify(state));
+    }
+    return {member,stub,voucher,relay,receipt,archive,extension,privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -804,6 +829,11 @@ All four of us sign for this change. The school keeps the guardian’s name on i
 async function main() {
   const runs = [];
   const current=[
+    ...['member-current','member-earlier'].map(mode=>
+      ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
+    ['PENDING','SIGNED','order-number','Nia',12,[],true,false,false,true,false,false,'member-current']
+  ];
+  const memberPrior=[
     ...['stub-current','stub-earlier'].map(mode=>
       ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
     ['PENDING','SIGNED','counter-number','Nia',12,[],true,false,false,true,false,false,'stub-current']
@@ -915,13 +945,13 @@ async function main() {
     ['PENDING','SIGNED','skip-hire-credit','Mika',70,[],true],
     ['PENDING','SIGNED','no-history','Mika',42,[],true]
   ];
-  const baselines=[stubPrior[0],voucherPrior[0],relayPrior[0],receiptPrior[0],archivePrior[0],extensionPrior[0],cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
-  const matrix=current.concat(process.argv[20]==='all'?stubPrior.concat(voucherPrior,relayPrior,receiptPrior,archivePrior,extensionPrior,cashPrior,pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
-  const selected=!process.argv[20] || process.argv[20]==='all'?matrix:[matrix[Number(process.argv[20])]];
+  const baselines=[memberPrior[0],stubPrior[0],voucherPrior[0],relayPrior[0],receiptPrior[0],archivePrior[0],extensionPrior[0],cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
+  const matrix=current.concat(process.argv[21]==='all'?memberPrior.concat(stubPrior,voucherPrior,relayPrior,receiptPrior,archivePrior,extensionPrior,cashPrior,pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
+  const selected=!process.argv[21] || process.argv[21]==='all'?matrix:[matrix[Number(process.argv[21])]];
   for (const args of selected) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Follow the school travel stub separately from the payment receipt. Move the second permission ahead of sorting and compare using the cash receipt number alone. Include seventeen previous baselines or supply all for the full history.',
+    intervention:'Use the family membership from the original wardrobe order. Move the second permission ahead of sorting and compare searching school records by wardrobe order number alone. Include eighteen previous baselines or supply all for the full history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

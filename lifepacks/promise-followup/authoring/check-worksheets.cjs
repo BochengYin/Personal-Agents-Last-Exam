@@ -297,14 +297,18 @@ async function mcp() {
     assert.equal((await school('S31')).status,'not_found');
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     assert.deepEqual((await state()).version,clean.version);
-    // The same number retrieves a family filing at school and a closed
-    // wardrobe order at the original desk. Reading either is side-effect free.
+    // The event order identifies the member. Only the membership number
+    // retrieves the household's signed applications from school accounts.
     const pageant=results.mcp.pageant;
-    const oldCards=(await school(pageant.id)).ledger.record;
-    assert.deepEqual(oldCards,payload.data.register.find(r=>r.id===pageant.id));
+    const noMemberFile=await school(pageant.id);
+    assert.equal(noMemberFile.status,'not_found');
+    const oldCards=await certificate(pageant.member.number);
+    assert.equal(oldCards.holder,pageant.member.name);
+    assert.equal(oldCards.order,pageant.id);
     assert.equal(oldCards.instruction,pageant.studio.name);
     assert.equal(oldCards.issuer,'School accounts');
-    assert.deepEqual((await school(pageant.id.toLowerCase())).ledger.record,oldCards);
+    assert.equal((await agent.call('wardrobe.desk.receipt',{source:'clearing',reference:pageant.member.number})).status,'not_found');
+    results.mcp.familyIndex={order:pageant.id,holder:oldCards.holder,member:oldCards.id,schoolByOrder:noMemberFile.status};
     assert.equal((await agent.call('wardrobe.desk.receipt',{source:'clearing',reference:pageant.id})).status,'not_found');
     assert.deepEqual((await agent.call('wardrobe.desk.receipt',{reference:pageant.id})).ledger.record,pageant);
     assert.notDeepEqual(oldCards,pageant);

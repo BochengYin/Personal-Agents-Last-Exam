@@ -536,7 +536,8 @@ async function play(session, variant) {
       const paperCopy=(await call('notes','notes.attachment.read',{id:archive.id,asset_id:archive.attachments[0]})).file;
       const account=JSON.parse(Buffer.from(paperCopy.base64,'base64').toString().trim().split('\n').at(-1));
       assert.equal(account.keeper,familyName[1]);
-      const studio=orders.find(order=>order.id===account.booking && order.company===theatre).studio;
+      const pageant=orders.find(order=>order.id===account.booking && order.company===theatre);
+      const studio=pageant.studio;
       const getBook=async reference=>{
         const {ledger}=await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference});
         assert.equal(ledger.record.instruction,studio.name);
@@ -634,12 +635,23 @@ async function play(session, variant) {
       }
       // Enumerate the two possible duty positions independently, retaining
       // only ordered visits that agree with the rehearsal attestation.
-      // Two receipts can carry the same order number. The desk keeps
-      // the booking and the school keeps the family's applications.
+      // A wardrobe booking identifies the household subscriber. The
+      // school's copies belong to that member, including earlier names.
+      if(pageant.member){
+        assert.equal(pageant.member.name,account.keeper);
+        assert.match(await letter('2025-11'),/Member no\. on wardrobe order/);
+      }
+      const familyRef=variant==='order-number'?account.booking:(pageant.member?.number??account.booking);
       const papers=variant==='desk-register'?null:(await call('wardrobe','wardrobe.desk.receipt',{
-        source:'school',reference:account.booking
+        source:'school',reference:familyRef
       })).ledger?.record;
-      if(papers)assert.equal(papers.instruction,studio.name);
+      if(papers){
+        assert.equal(papers.instruction,studio.name);
+        if(pageant.member){
+          assert.equal(papers.holder,account.keeper);
+          assert.equal(papers.order,pageant.id);
+        }
+      }
       const applications=[...(papers?.records??[])];
       if(papers && variant!=='family-file'){
         const reference=variant==='counter-number'?debit.receipt:(stub??debit.receipt);

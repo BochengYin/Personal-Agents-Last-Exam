@@ -181,7 +181,13 @@ assert pageant["id"] == inventory["booking"]
 studio = pageant["studio"]
 school = {d["id"]: d for d in mcp["school"] if d["instruction"] == studio["name"] and d["issuer"] == "School accounts"}
 certificate = school[studio["terms"]]
-applications = school[pageant["id"]]
+member = pageant["member"]
+assert member["name"] == inventory["keeper"] == old_name
+assert pageant["id"] not in school
+assert mcp["familyIndex"] == dict(order=pageant["id"], holder=old_name,
+                                  member=member["number"], schoolByOrder="not_found")
+applications = school[member["number"]]
+assert applications["holder"] == member["name"] and applications["order"] == pageant["id"]
 routes = {r["passenger"]: set(r["routes"]) for r in certificate["records"] if r["passenger"] == r["signed_by"]}
 assert set(routes) == {inventory["gran"], *inventory["samplers"], *inventory["teachers"].values()}
 assert set(inventory["enamel"]) == {r["salvage"]["enamel"] for r in claims.values()}
@@ -433,12 +439,12 @@ assert "Sorted 7 September" in family_return and permission["sorted_on"] == "202
 assert "my assistant may obtain and read our private lift papers from school accounts" in paper
 november = (workspace / "notes/assets/letter-2025-11.txt").read_text()
 assert "School travel vouchers · Instruction no. on passenger stub (book-leaf)" in november
-assert "Family file under wardrobe order no. for " + pageant["company"] in november
+assert "Family file · Member no. on wardrobe order · " + pageant["company"] in november
 assert pageant["show"] in november and studio["name"] in november
 assert "24 November 2025" in november and "Canal, 18–23 November inclusive" in november
 assert "original applicant and Nelly Shaw" in november and "in a sealed sleeve" in november
 assert certificate["kind"].endswith("evening service")
-assert applications["id"] == pageant["id"] and "studio" not in applications
+assert applications["id"] == member["number"] and "studio" not in applications
 original = {r["issued_to"]: set(r["stops"]) for r in applications["records"]
             if r["action"] == "issue" and r["signed_by"] == r["issued_to"]}
 assert original.keys() == guest.keys()
@@ -612,7 +618,8 @@ print(json.dumps(dict(kind="Independent family, cash and seat cross-check from p
                       actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
                       collection=permission, register_entry=ticket_id, inserts=inserts, accompanied=families, coaches=certificate["coaches"],
                       independent=route(independent, *observed), helper=route(helper, *observed),
-                      passenger_stub=fields, voucher=voucher, family_only=route(household, *observed),
+                      family_index=mcp["familyIndex"], passenger_stub=fields, voucher=voucher,
+                      order_only=route(present, *observed), family_only=route(household, *observed),
                       separate=route(separate, *observed), applications=applications, closing_stop=first, extension=extra,
                       present_card=route(present, *observed), original_only=route(issue_only, *observed),
                       sorting_only=route(sorted_only, *observed), signed_only=route(signed_only, *observed),

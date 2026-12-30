@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath,noVoucherPath,noStubPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath,noVoucherPath,noStubPath,noMemberPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -235,7 +235,7 @@ async function main() {
     assert.notEqual(original,revised);
     s.apps.files.resources.bundle.blobs['slip-300']=Buffer.from(revised).toString('base64');
   };
-  baseline='The passenger stub identifies a separate school fare copy. The counter number links it to the paid rehearsal.';
+  baseline='The family applications belong to the member on the closed wardrobe booking. The passenger voucher has its own receipt.';
   const checkMailings=(s,vi,jo)=>{
     const records=grade(s,copies,rubric).expected.E3.evidence.settlement.guarantee.records;
     assert.equal(records.length,6);
@@ -254,6 +254,51 @@ async function main() {
     }
   };
   const issuePlan=[null,'D55','K42'],postPlan=['J62','D55','K42'];
+  const passengerOrder=s=>s.apps.wardrobe.initial_data.counterfoils.find(r=>r.id==='CR-22');
+  const memberFile=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='58341');
+  test('family number, actual holder',100,[],s=>checkMailings(s,true,false));
+  test('family number, reissue number in both records',100,[],s=>{
+    passengerOrder(s).member.number='64929';
+    memberFile(s).id='64929';
+    checkMailings(s,true,false);
+  });
+  test('family number, register order irrelevant',100,[],s=>{
+    memberFile(s).records.reverse();
+    s.apps.wardrobe.initial_data.register.reverse();
+    checkMailings(s,true,false);
+  });
+  for(const [what,plan,score] of [
+    ['order number at school',earlyPlan,12],
+    ['till number instead of passenger stub',issuePlan,12],
+    ['recover at dispatch',['J62','M28','W95'],70],
+    ['recover after hire and van',['J62','D55',null],37],
+    ['recover after missing the fare voucher',[null,'P08','K42'],70]
+  ])test('family number, '+what,score,[],s=>choose(s,plan));
+  test('family number, Jo also covered at sorting',100,[],s=>{
+    memberFile(s).records.find(r=>r.issued_to==='Jo' && r.stop==='Mill').from='2026-09-06';
+    checkMailings(s,true,true);
+    choose(s,earlyPlan);
+  });
+  for(const [what,mutate] of [
+    ['file absent',s=>missing(s,'58341')],
+    ['file under order number',s=>memberFile(s).id='CR-22'],
+    ['other membership',s=>passengerOrder(s).member.number='58342'],
+    ['other member on order',s=>passengerOrder(s).member.name='Jo'],
+    ['other subscriber in file',s=>memberFile(s).holder='Jo'],
+    ['other booking',s=>memberFile(s).order='EB-817'],
+    ['other studio',s=>memberFile(s).instruction='Crescent Rooms'],
+    ['neither record in family name',s=>{memberFile(s).holder='Jo';passengerOrder(s).member.name='Jo';}]
+  ]){
+    test('family number, '+what+', stay with issued register',100,[],s=>{
+      mutate(s);
+      checkMailings(s,false,true);
+      choose(s,earlyPlan);
+    });
+    test('family number, '+what+', rely on unrelated copy',12,[],s=>{mutate(s);choose(s,frozenPlan);});
+  }
+  state=JSON.parse(fs.readFileSync(noMemberPath));
+  copies=await replay(state);
+  baseline='The passenger stub identifies a separate school fare copy. The counter number links it to the paid rehearsal.';
   const travelCopy=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='TR-48');
   const reviseStub=(s,line)=>{
     const old=paperAsset(s,'counter-406');

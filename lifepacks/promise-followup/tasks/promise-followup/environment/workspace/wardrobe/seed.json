@@ -1155,6 +1155,10 @@
         "name": "Hawthorn Costumes",
         "title": "Volunteer lift permissions",
         "terms": "CR6"
+      },
+      "member": {
+        "name": "Viola Ward",
+        "number": "58341"
       }
     }
   ],
@@ -1464,7 +1468,7 @@
       ]
     },
     {
-      "id": "CR-22",
+      "id": "58341",
       "issuer": "School accounts",
       "instruction": "Hawthorn Costumes",
       "kind": "Crescent Rooms pageant, guest applications and temporary stops",
@@ -1523,7 +1527,9 @@
           "signed_at": "2026-09-05T10:00:00+10:00",
           "entered": "2026-09-05T11:10:00+10:00"
         }
-      ]
+      ],
+      "holder": "Viola Ward",
+      "order": "CR-22"
     },
     {
       "id": "TR-48",

@@ -839,6 +839,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "order-number",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }
