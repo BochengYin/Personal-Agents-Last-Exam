@@ -51,7 +51,9 @@ The Harbor 0.27.0 oracle earned 100 and passed. A separate no-op earned 0 and fa
 
 ## Earlier revisions
 
-The [0.2.0 pair](pair-v0.2.0/README.md) was followed by the attempts below. Each row gives the original outcome of one frozen batch, with all attempts kept in place. A replay on a revised checker is a diagnostic only.
+All formal validations retain individual files. Only the development state and trace files are grouped in [one ZIP per pilot pair](pilot-archives/README.md). Use the [restore utility](../../../authoring/restore_pilots.py) from the current package before switching to a pilot’s frozen build. The [unpacked development records](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/f39e5c36153ba14fb71d5d12fc0cb268eac1e933/lifepacks/promise-followup/demo/promise-followup/evidence/development) are also available at the preceding commit.
+
+The [0.2.0 pair](pair-v0.2.0/README.md) was followed by the attempts below. Each row gives the original outcome of one frozen batch, with all attempts preserved. A replay on a revised checker is a diagnostic only.
 
 | Batch | Frozen package | Unhinted | Hinted | Clean hinted pass |
 | --- | --- | --- | --- | --- |

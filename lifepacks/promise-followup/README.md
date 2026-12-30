@@ -98,6 +98,16 @@ python3 -B "$P/authoring/paired.py" --build "$B" --out "$D/smoke"
 
 The last command is an offline smoke test without a model. The [paired driver](authoring/paired.py) runs the script in an isolated Docker world and verifies deliveries outside it. It uses a separate offline Python 3.11 calculator. Preload the calculator image and the task base image before going offline.
 
+### Replay earlier development runs
+
+The final validation and all earlier formal batches are directly readable. The [pilot archives](demo/promise-followup/evidence/pilot-archives/README.md) keep the 78 earlier development batches small enough for review as one PR. To expand their traces into a new temporary directory, run this from the package root.
+
+```sh
+PILOTS=$(python3 -B authoring/restore_pilots.py)
+```
+
+For a development batch, use its subdirectory in `$PILOTS` with the corresponding frozen build. The index records both the ZIP hashes and each file’s original digest. The script verifies every member and leaves the checkout unchanged.
+
 ### Development pilot pair
 
 Use the same harness and budget for both pilots and the validation batch. With existing ChatGPT subscription access, run the following from the same directory. Each command invokes the model and requires the local `python:3.11-slim` calculator image. Each output directory must be new.

@@ -22,5 +22,6 @@ The [archived development runs](../development/d660e/manifest.json) each initial
 In the [language replay instructions](../language/README.md#reproduction), use just batch `d660e`. With the same two historical builds, run the following comparison. The command applies the 0.7.1 correction in a temporary copy and checks its exact SHA-256 digest before grading. It uses neither the newer exhibits nor subsequent dispatch conditions.
 
 ```bash
+A=$PILOTS/d660e
 node "$P/authoring/replay-language.cjs" "$A" "$D/plain" "$D/hinted" --dispatch | cmp - "$E/personal-v0.7.1/d660e-replay.json"
 ```

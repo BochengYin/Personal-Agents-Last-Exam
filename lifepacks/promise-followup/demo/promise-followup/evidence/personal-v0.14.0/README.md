@@ -7,7 +7,7 @@ Version 0.14.0 is an offline comparison. There was no new model attempt. The [sa
 First run the [language replay](../language/README.md#reproduction) from the current package. With the same package path, adapter and Git checkout, assemble the intermediate version from the archived task. Use the archived 0.15.0 matcher, identical to the one used in this comparison. The only evaluated changes are the version label and matcher.
 
 ```bash
-A=$E/development/d660k
+A=$PILOTS/d660k
 REV=$(node -p "require('$A/manifest.json').revision")
 D=$(mktemp -d)
 git -C "$R" archive "$REV" lifepacks/promise-followup | tar -x -C "$D"

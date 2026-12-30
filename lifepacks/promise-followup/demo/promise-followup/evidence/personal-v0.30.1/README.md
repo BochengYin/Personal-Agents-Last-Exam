@@ -13,6 +13,7 @@ The [independent interventions](decisions.json) keep the original grade code and
 Reproduce after building the original plain task in the [language replay instructions](../language/README.md#reproduction) for batch d660z.
 
 ```bash
+A=$PILOTS/d660z
 node "$P/authoring/check-pilot-decisions.cjs" "$A" "$D/plain" | cmp - "$E/personal-v0.30.1/decisions.json"
 ```
 

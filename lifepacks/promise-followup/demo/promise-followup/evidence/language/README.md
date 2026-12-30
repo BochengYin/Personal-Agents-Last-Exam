@@ -122,6 +122,7 @@ Run from the current package root with the pinned adapter in `$S` as in the [pac
 ```bash
 P=$PWD
 E=$P/demo/promise-followup/evidence
+PILOTS=$(python3 -B "$P/authoring/restore_pilots.py")
 R=$(git rev-parse --show-toplevel)
 H=$(mktemp -d)
 OLD=$(node -p "require('$E/development/d660zd/manifest.json').revision")
@@ -151,7 +152,7 @@ V=$(mktemp -d)
 PREVIOUS=$(node -p "require('$E/development/d660zzo/manifest.json').revision")
 git -C "$R" archive "$PREVIOUS" lifepacks/promise-followup | tar -x -C "$V"
 for batch in d660a d660b d660c d660f d660g d660h d660j d660k d660l d660m d660s d660u d660v d660w d660y d660z d660zd d660ze d660zq d660zu d660zw d660zza d660zzb d660zzc v660d v660e d660zzn d660zzo; do
-  A=$E/development/$batch
+  A=$PILOTS/$batch
   if [ "$batch" = v660d ] || [ "$batch" = v660e ]; then A=$E/validation/$batch; fi
   REV=$(node -p "require('$A/manifest.json').revision")
   D=$(mktemp -d)

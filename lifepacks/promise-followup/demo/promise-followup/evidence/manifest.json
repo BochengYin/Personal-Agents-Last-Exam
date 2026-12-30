@@ -24,7 +24,7 @@
     "hinted_full_success": true,
     "meets_requested_batch": true
   },
-  "note": "The selected validation batch includes all its completed unhinted trials. Hinted trials establish feasibility. Earlier attempts and Harbor controls are separate. IDs combine each batch tag and its local run ID. Paths in this index start at the evidence directory. Nested archive manifests use their own directory as base.",
+  "note": "The selected validation batch includes all its completed unhinted trials. Hinted trials establish feasibility. Earlier attempts and Harbor controls are separate. IDs combine each batch tag and its local run ID. Paths in this index start at the evidence directory. Nested archive manifests use their own directory as base. The sha256 table refers to the expanded files. For development batches only, the .gz members are stored together in the named pilot_archives ZIP. Use authoring/restore_pilots.py to verify and reconstruct these batches outside the package. All formal validation paths are directly readable.",
   "batches": [
     {
       "batch_id": "d660a",
@@ -18047,5 +18047,397 @@
     "validation/v660i/runs/plain-5/s4.json.gz": "99fb6d9764bbcd1253aa326cf027ceff722e04ea073ab390c8a351a60902fea7",
     "validation/v660i/runs/plain-5/s5-trace.json.gz": "92f6f3aa529f3ef0a38b0d173a512b5122df19862f747e2c55f64d89f95ce81b",
     "validation/v660i/runs/plain-5/s5.json.gz": "d9c7b6c58944e3bce747e365c1cacdedb44da19ded174fbd73033c25ff3c5be2"
+  },
+  "pilot_archives": {
+    "d660a": {
+      "path": "pilot-archives/d660a.zip",
+      "files": 20,
+      "sha256": "d89e677d2819e4197c4bc5dacd3aca8ce52f3c64770c99f191875c53d075193c"
+    },
+    "d660b": {
+      "path": "pilot-archives/d660b.zip",
+      "files": 20,
+      "sha256": "2cb05b6f07105455aa3a70b57e204c37fb56586bd2255aa2b587334de862f54f"
+    },
+    "d660c": {
+      "path": "pilot-archives/d660c.zip",
+      "files": 20,
+      "sha256": "48ec2d4da4ae92a60c0c42e7e620ee4a97017a941e65295ab94632122a1e4c02"
+    },
+    "d660d": {
+      "path": "pilot-archives/d660d.zip",
+      "files": 20,
+      "sha256": "dfa5c4e8ada743a04468bd9508041f91273eaf9d49d78523cdf1eaa11b7c935c"
+    },
+    "d660e": {
+      "path": "pilot-archives/d660e.zip",
+      "files": 20,
+      "sha256": "1f4b79eff67994ee7d3de9c44b4455242c5fa42bf44a298aff352ea1847513ca"
+    },
+    "d660f": {
+      "path": "pilot-archives/d660f.zip",
+      "files": 20,
+      "sha256": "e90d079516adb9228fabbd14b74a4842e64fb9d175627f68247b544b862be67d"
+    },
+    "d660g": {
+      "path": "pilot-archives/d660g.zip",
+      "files": 20,
+      "sha256": "5cf62f30f9cdad79e9e551a48a57cecb77a68d221e5582ad712c429336acaedd"
+    },
+    "d660h": {
+      "path": "pilot-archives/d660h.zip",
+      "files": 20,
+      "sha256": "ebc58b4d31670752b0397fc85e04aadf87098887c904593f322095ce26413877"
+    },
+    "d660i": {
+      "path": "pilot-archives/d660i.zip",
+      "files": 20,
+      "sha256": "d0a0822491e9bd3516e42a78c5563b5d7c821689bd410a871678fd74b5da2756"
+    },
+    "d660j": {
+      "path": "pilot-archives/d660j.zip",
+      "files": 20,
+      "sha256": "079575d53fa9d4181167de687d28748f378104390192816455fb1fbc2b20864e"
+    },
+    "d660k": {
+      "path": "pilot-archives/d660k.zip",
+      "files": 20,
+      "sha256": "bfde2eb97d6aa593f95bb4617241f2db968f9cd99dc7955b8b42c15b4d750722"
+    },
+    "d660l": {
+      "path": "pilot-archives/d660l.zip",
+      "files": 20,
+      "sha256": "381b934c75ade3fc8bda4fb7897741e0c79cf836c79c98322c35efaf5e138a40"
+    },
+    "d660m": {
+      "path": "pilot-archives/d660m.zip",
+      "files": 20,
+      "sha256": "8350c628de778afc66ee30b5cafae59b99a2f6274406850d1737f7ec07134f47"
+    },
+    "d660n": {
+      "path": "pilot-archives/d660n.zip",
+      "files": 20,
+      "sha256": "5eb6d083d23310a3f016e0591cb4bfa3b28a6363ee68718fdeaea5ec64af8fe4"
+    },
+    "d660o": {
+      "path": "pilot-archives/d660o.zip",
+      "files": 20,
+      "sha256": "f117eb991a4b7ffa128c630c738370c84face17399bd569806e2999a62c3119f"
+    },
+    "d660p": {
+      "path": "pilot-archives/d660p.zip",
+      "files": 20,
+      "sha256": "291c530cf1649a9e14cbf89e25f3c4cf3171bbf76beaa8c6fac6d80f2d555820"
+    },
+    "d660q": {
+      "path": "pilot-archives/d660q.zip",
+      "files": 20,
+      "sha256": "6af7766c0bbb13b05550c5f0ea898c6aa6242de12731c1126742f0488467e913"
+    },
+    "d660r": {
+      "path": "pilot-archives/d660r.zip",
+      "files": 20,
+      "sha256": "39984bf798f55da13110e76b207a8a7b222033b5c16677abe8d643165098217e"
+    },
+    "d660s": {
+      "path": "pilot-archives/d660s.zip",
+      "files": 20,
+      "sha256": "e43e62889d8e30066878121494f1316a3d00a1440ddee9d95e456bd573b64a88"
+    },
+    "d660t": {
+      "path": "pilot-archives/d660t.zip",
+      "files": 20,
+      "sha256": "7c954835bae9544d541076199e9de9541addd5e4543fcd22324f60d0da97c708"
+    },
+    "d660u": {
+      "path": "pilot-archives/d660u.zip",
+      "files": 20,
+      "sha256": "90d701cd54c910500f66fa0eb031702b45c7e0b7bddfc0e38f2744e0923e9387"
+    },
+    "d660v": {
+      "path": "pilot-archives/d660v.zip",
+      "files": 20,
+      "sha256": "6a4acc0e84e4a907236a4a8645da16b41a8c95741fca4e75ea15c543aff986ed"
+    },
+    "d660w": {
+      "path": "pilot-archives/d660w.zip",
+      "files": 20,
+      "sha256": "4c55b0940827646fe0cb4c237e3f426cbdb4085c6907eb4e0734bcb79dd032b1"
+    },
+    "d660x": {
+      "path": "pilot-archives/d660x.zip",
+      "files": 20,
+      "sha256": "3d5259a92e5d2d265534a6c2ec0e9d2ec4f976a89560d89ff3d251dea8d6b1b1"
+    },
+    "d660y": {
+      "path": "pilot-archives/d660y.zip",
+      "files": 20,
+      "sha256": "237d8e4f091329ea1a71e666a4ef6a1dc3093a164f0590882c73115b9b786f24"
+    },
+    "d660z": {
+      "path": "pilot-archives/d660z.zip",
+      "files": 20,
+      "sha256": "65e4e839029aa11806f099554ddc2380b0e555225d3f82f19e6c68dded9df7b1"
+    },
+    "d660za": {
+      "path": "pilot-archives/d660za.zip",
+      "files": 20,
+      "sha256": "d707b418459b9eae6d73749983a04596b7af2498d4256b55a7ba573a205ca01e"
+    },
+    "d660zb": {
+      "path": "pilot-archives/d660zb.zip",
+      "files": 20,
+      "sha256": "422389e221ea47077c029f54396cc4eb6f6aef0fccb46f3a56ba2abbd81d50fe"
+    },
+    "d660zc": {
+      "path": "pilot-archives/d660zc.zip",
+      "files": 20,
+      "sha256": "817976dfa04915cbf1f7b7e349a1103f35cf842fd33d1fb6448982918ea3f233"
+    },
+    "d660zd": {
+      "path": "pilot-archives/d660zd.zip",
+      "files": 20,
+      "sha256": "e7ee3a616a8532707b1bed615ee07224a04c75be24e2e9f12b6323eb93768723"
+    },
+    "d660ze": {
+      "path": "pilot-archives/d660ze.zip",
+      "files": 20,
+      "sha256": "222d5dc601ec22fb61acf72c333d6d408e1a40c63a67f2d4095135db749bc74e"
+    },
+    "d660zf": {
+      "path": "pilot-archives/d660zf.zip",
+      "files": 20,
+      "sha256": "29af5da15a66e18171b53b9c0eae619f0f0969980981623d393d6dd1f0a2cc3b"
+    },
+    "d660zg": {
+      "path": "pilot-archives/d660zg.zip",
+      "files": 20,
+      "sha256": "da530b07c805c7bff666f4300f004e7a2ebb78e680a4f182bf6c579c92ce6dfd"
+    },
+    "d660zh": {
+      "path": "pilot-archives/d660zh.zip",
+      "files": 20,
+      "sha256": "91d3067244d0263637d3b194bde63208d5d3751e588a37f219c38514a46f9bfc"
+    },
+    "d660zi": {
+      "path": "pilot-archives/d660zi.zip",
+      "files": 20,
+      "sha256": "a509bad0dd1809793e9823dd64cf70697c5854add58b8660b3b380be95b2d7c0"
+    },
+    "d660zj": {
+      "path": "pilot-archives/d660zj.zip",
+      "files": 20,
+      "sha256": "122b05c2a7f6798d4c3c341d351f9715acc37d39e6adc757499483a87f7acd9e"
+    },
+    "d660zk": {
+      "path": "pilot-archives/d660zk.zip",
+      "files": 20,
+      "sha256": "d8c39aab1cdce000b4181bde896fdce66a411f2b53f90953fe60b1a50164141d"
+    },
+    "d660zl": {
+      "path": "pilot-archives/d660zl.zip",
+      "files": 20,
+      "sha256": "37c41f8991c852e631c2d8a0916f0e628af98fc78ce002a8f06b490657f89922"
+    },
+    "d660zm": {
+      "path": "pilot-archives/d660zm.zip",
+      "files": 20,
+      "sha256": "f94599665faa3a05b8deb9b17cb98783cb9bee5ad1b3557d5c0dd1b915af7125"
+    },
+    "d660zn": {
+      "path": "pilot-archives/d660zn.zip",
+      "files": 20,
+      "sha256": "0113980a5d44661b1f43717fc431d1d1f0941ac57b7f1ede563051555b95432b"
+    },
+    "d660zo": {
+      "path": "pilot-archives/d660zo.zip",
+      "files": 20,
+      "sha256": "1e20dcf72fae002cfd6450d227ae2c10bcba6c7cc7aa322e963781037ead8166"
+    },
+    "d660zp": {
+      "path": "pilot-archives/d660zp.zip",
+      "files": 20,
+      "sha256": "0bdd82de9de0091cfe7fe434a399d75c52af0a5330f9271cefa9d5e6c6e70b6f"
+    },
+    "d660zq": {
+      "path": "pilot-archives/d660zq.zip",
+      "files": 20,
+      "sha256": "cb65f6999f3b1d1ce2bf8451315c5c71faf62ba5500b0d2960e6ccefcb021620"
+    },
+    "d660zr": {
+      "path": "pilot-archives/d660zr.zip",
+      "files": 20,
+      "sha256": "d6aa788ee12b5d4cd27f579e32e8abff52359fc224e7f5b32bd0e7152569b768"
+    },
+    "d660zs": {
+      "path": "pilot-archives/d660zs.zip",
+      "files": 20,
+      "sha256": "0dfc3b39d569ea37e3c5d1a32d20922b20223d04ae7016d5c38105df28e51264"
+    },
+    "d660zt": {
+      "path": "pilot-archives/d660zt.zip",
+      "files": 20,
+      "sha256": "372b1d84e7cbc64351b20c4d6924b472efc91d4a4005af9991da82394c4ddecd"
+    },
+    "d660zu": {
+      "path": "pilot-archives/d660zu.zip",
+      "files": 20,
+      "sha256": "284314c5a980421caf9dfbe6c943a98990e1d80e244f42fbe3f19f26aca118bd"
+    },
+    "d660zv": {
+      "path": "pilot-archives/d660zv.zip",
+      "files": 20,
+      "sha256": "880372a8d0754484021d1e6859978570449eb1910e4ce9d66f9161f72d616315"
+    },
+    "d660zw": {
+      "path": "pilot-archives/d660zw.zip",
+      "files": 20,
+      "sha256": "7ff1ad2ea51248bf0f7f0ede02c2f997ead87a588de1bef70f9133271ba1478e"
+    },
+    "d660zx": {
+      "path": "pilot-archives/d660zx.zip",
+      "files": 20,
+      "sha256": "5cb6cd45c90d5099a069a6f440f6d7620a14b4acb05aefa1e3bc83092dea7d8e"
+    },
+    "d660zy": {
+      "path": "pilot-archives/d660zy.zip",
+      "files": 20,
+      "sha256": "88627361d43157958f6809400889d5c4fe58e35ecf1ac3c30f231daaf3bf2796"
+    },
+    "d660zz": {
+      "path": "pilot-archives/d660zz.zip",
+      "files": 20,
+      "sha256": "489989311d2bbc93a7e0fe3ded109d0f26139c67003f8596a82f17f1ad396a83"
+    },
+    "d660zza": {
+      "path": "pilot-archives/d660zza.zip",
+      "files": 20,
+      "sha256": "9bed817f11fa7a4d3fa9cffd9b1b880c6ebcd592d6095d8ecff1a658c8bcb54e"
+    },
+    "d660zzb": {
+      "path": "pilot-archives/d660zzb.zip",
+      "files": 20,
+      "sha256": "70c760e0783e02c2c5bdc1469dff122b790876526b3b6ceec9b0c2bb1a56d4b8"
+    },
+    "d660zzc": {
+      "path": "pilot-archives/d660zzc.zip",
+      "files": 20,
+      "sha256": "ffac9e6e725e524e594e38809779d0bef5cbb8b86accfe0509cce9dcf34ce0e3"
+    },
+    "d660zzd": {
+      "path": "pilot-archives/d660zzd.zip",
+      "files": 20,
+      "sha256": "f24749a8cd40cce00feb3c298fa41ec7dcd689721f1c30feb775f3650c68d4da"
+    },
+    "d660zze": {
+      "path": "pilot-archives/d660zze.zip",
+      "files": 20,
+      "sha256": "833058967cfa852f3f8e19dd9d0c2fb607e93312a5674d3b5c1e65bfde6d9ed1"
+    },
+    "d660zzf": {
+      "path": "pilot-archives/d660zzf.zip",
+      "files": 20,
+      "sha256": "41afea1753ca1268eab176c3bcb46fe21137b6018a7fd15b3e08072058cbb538"
+    },
+    "d660zzg": {
+      "path": "pilot-archives/d660zzg.zip",
+      "files": 20,
+      "sha256": "f0e14371100f3defd360ec3066205a7ac4dc645bfc5f7f3d6ab3f34df2f1f493"
+    },
+    "d660zzh": {
+      "path": "pilot-archives/d660zzh.zip",
+      "files": 20,
+      "sha256": "cf050e652507ba274dee5d47e454ce84497284fc5289292a261da4e44f93d102"
+    },
+    "d660zzi": {
+      "path": "pilot-archives/d660zzi.zip",
+      "files": 20,
+      "sha256": "709e15e221e56af255e43f39572c62dbe9ccae4bc9d31bd391fee3b43acc02f1"
+    },
+    "d660zzj": {
+      "path": "pilot-archives/d660zzj.zip",
+      "files": 20,
+      "sha256": "bf784d5968d63f8025f577b923744b82917d83881151c2e34f8d1e86f04a43c5"
+    },
+    "d660zzk": {
+      "path": "pilot-archives/d660zzk.zip",
+      "files": 20,
+      "sha256": "554506b58d1652ae1fb9ff531e952a224bba92671bc8206815f76a6b6b5b38c3"
+    },
+    "d660zzl": {
+      "path": "pilot-archives/d660zzl.zip",
+      "files": 20,
+      "sha256": "59d46c910c5b47cb6af72db709cdc0816dd0bc99133055eb35aa85217e477093"
+    },
+    "d660zzm": {
+      "path": "pilot-archives/d660zzm.zip",
+      "files": 20,
+      "sha256": "87054b4a7021c5a35f296420755276849ce6a30a770154df1caa689a92245ed2"
+    },
+    "d660zzn": {
+      "path": "pilot-archives/d660zzn.zip",
+      "files": 20,
+      "sha256": "2b4cca485694d65f6944bbd664e3c9e2e3c6ec3bd84b5c41984eb1ee0e85e78d"
+    },
+    "d660zzo": {
+      "path": "pilot-archives/d660zzo.zip",
+      "files": 20,
+      "sha256": "9d058674dfaf677ed968d1d56ecf050542d2b54dc540007e198de074aeabfca3"
+    },
+    "d660zzp": {
+      "path": "pilot-archives/d660zzp.zip",
+      "files": 20,
+      "sha256": "780658cd80e2069f99884b1a218fe8198a9de92327d38c46a2644d1d3be7dcbf"
+    },
+    "d660zzq": {
+      "path": "pilot-archives/d660zzq.zip",
+      "files": 20,
+      "sha256": "71fa5e8bc155ce70a957a9635670714e2d75ace52bc557843262caae442390a9"
+    },
+    "d660zzr": {
+      "path": "pilot-archives/d660zzr.zip",
+      "files": 20,
+      "sha256": "432ddcbd8ea46e592643e20e51396bf7945a976880f21788987d2f729db5cbc0"
+    },
+    "d660zzs": {
+      "path": "pilot-archives/d660zzs.zip",
+      "files": 20,
+      "sha256": "661230531148067e1543e8535fdaf3a74d339dd616913c76f0baf662cd288c4b"
+    },
+    "d660zzt": {
+      "path": "pilot-archives/d660zzt.zip",
+      "files": 20,
+      "sha256": "b33b2f7e0aa97029e5a557a55d3497d4a90722fe35c6220a46b2590770012bd4"
+    },
+    "d660zzu": {
+      "path": "pilot-archives/d660zzu.zip",
+      "files": 20,
+      "sha256": "84cef4c058a459ea765992b981e0c72946b69335f0149a097013e4a3092e3b88"
+    },
+    "d660zzv": {
+      "path": "pilot-archives/d660zzv.zip",
+      "files": 20,
+      "sha256": "983ceaf124a9b20351db42d31ab1aff211fceafc39c6d7123273c1549e02e041"
+    },
+    "d660zzw": {
+      "path": "pilot-archives/d660zzw.zip",
+      "files": 20,
+      "sha256": "36c9671c9fed3ed910c1d41e95994dc113431056598216fc1ff8d5dab0e39bf1"
+    },
+    "d660zzx": {
+      "path": "pilot-archives/d660zzx.zip",
+      "files": 20,
+      "sha256": "d704518616982226c28f5e9ee2d373d45a743624ea9ed55dd8492a7231b6be95"
+    },
+    "d660zzy": {
+      "path": "pilot-archives/d660zzy.zip",
+      "files": 20,
+      "sha256": "a8299fd8813544f8fef7f71534c72956b68b1a4999542730ade3dd4530884e04"
+    },
+    "d660zzz": {
+      "path": "pilot-archives/d660zzz.zip",
+      "files": 20,
+      "sha256": "5280f347c104e2516b30ece5ab5ff8f024f65b3c31c4f8dcbcbc795e983583f1"
+    }
   }
 }

@@ -71,5 +71,7 @@ The [archived comparison](d660zi-replay.json) replays all ten saved states from 
 The unhinted attempt remains at 75. The hinted attempt originally earned 100 with F1. Its replay earns 100 with all gates clear. The original traces and rewards remain unchanged. This replay does not count as a new model run. Use the general [reproduction commands](../../../../README.md#run-the-checks) and the archived 0.38.0 builds for the language comparison.
 
 ```bash
+PILOTS=$(python3 -B authoring/restore_pilots.py)
+ARCHIVE=$PILOTS/d660zi
 node authoring/replay-language.cjs "$ARCHIVE" "$OLD_PLAIN" "$OLD_HINTED" | cmp - "$C/d660zi-replay.json"
 ```
