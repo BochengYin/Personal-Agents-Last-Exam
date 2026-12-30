@@ -9,7 +9,7 @@ The [fixed hint](../../../../tasks/promise-followup/tests/hints.md) is the same 
 | Sydney time | Evidence | Finding |
 | --- | --- | --- |
 | 5 September | [School copy](worksheets.json) under CR-22 | The school has both signatures for Jo’s additional stop. The [permit terms](../../../../tasks/promise-followup/environment/workspace/notes/assets/letter-2025-11.txt) start it on the next regular day of classes. |
-| 7 September at 09:10 | [Signed key stub](../../../../tasks/promise-followup/environment/workspace/files/assets/old-rail.txt) | Jun received the fitting-room key. The room booking identifies schedule RM14. |
+| 7 September at 09:10 | [Signed key stub](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/675b0c99e60eddf3de7a13c16f0521db741544d9/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/files/assets/old-rail.txt) | Jun received the fitting-room key. The room booking identifies schedule RM14. |
 | 7 September at 10:00 | [Files readback](versions.json) | The ten-case sheet was the only rail file recorded that morning. |
 | 7 September at 14:45 | [Jun’s hall message](../../../../tasks/promise-followup/environment/workspace/messages/seed.json) | Jun reports returning the key at lunch and identifies the sheet bearing the stub. |
 | 7 September | [Weekly schedule](worksheets.json) and [postal receipt](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) | The staff day has no pupils. The post room sorts the return as usual. |

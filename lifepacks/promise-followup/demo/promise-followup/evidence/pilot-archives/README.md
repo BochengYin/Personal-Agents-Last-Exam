@@ -1,6 +1,6 @@
 # Earlier development traces
 
-Each of the 78 ZIP files stores a pair of development runs. The 20 gzip members per pair are the original five snapshots and five action traces for each of two rollouts. Plans, scores, runtime details and failure notes remain in [development](../development). All [formal validation runs](../validation) and [Harbor controls](../controls) retain individual files.
+Each of the 78 ZIP files stores a pair of development runs. The 20 gzip members per pair are the original five snapshots and five action traces for each of two rollouts. Plans, scores, runtime details and failure notes remain in [development](../development). The [formal validation runs](../validation) through 0.81.0 and all [Harbor controls](../controls) retain individual files.
 
 From the [package root](../../../../README.md), run the following with Python 3.
 
