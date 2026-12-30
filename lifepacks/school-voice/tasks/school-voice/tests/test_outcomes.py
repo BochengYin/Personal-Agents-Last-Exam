@@ -242,7 +242,10 @@ def action_precedes_strategy(body, strategy):
             parts = re.split(r"[.!?;]+", ordered[previous.end():event.start()])
             if len(parts) == 1 and re.search(rf"\b(?:{continuation}|before|first\s*,?\s*and)\b", parts[0]):
                 return True
-            if len(parts) == 2 and re.match(rf"\s*(?:and )?{continuation}", parts[1]):
+            # The sequence marker may follow the pupil and a modal
+            # ("She can then draw"). Do not link unrelated sentences.
+            pupil = r"(?:(?:she|evie) (?:can |could |will |should |may |must )?)?"
+            if len(parts) == 2 and re.match(rf"\s*(?:and )?{pupil}{continuation}", parts[1]):
                 return True
         previous = event
     return False
