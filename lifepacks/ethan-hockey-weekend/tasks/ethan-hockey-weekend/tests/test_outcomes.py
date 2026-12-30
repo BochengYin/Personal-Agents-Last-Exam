@@ -259,9 +259,12 @@ def _claim_clauses(text):
     # ("Although X has not, Y has ..."). Require another subject and
     # predicate before moving a negation or plan into its own clause.
     auxiliary = r"(?:has|have|had|is|are|was|were|do|does|did|will|may|might|could|can)(?:n['’]t)?\b"
+    # Allow compound booking descriptions before the head noun, e.g.
+    # "car rental refund" or "hotel room cancellation". The following
+    # auxiliary still has to introduce a separate predicate.
     subject = (r"(?:(?:a|the|our|my|your)\s+)?"
-               r"(?:(?:hotel|rental|car|room|lodge|wagon|h260|r96)(?:\s+(?:refunds?|cancellations?))?"
-               r"|refunds?|cancellations?)")
+               r"(?:(?:[\w'-]+\s+){0,4}(?:refunds?|cancellations?)|"
+               r"hotel|rental|car|room|lodge|wagon|h260|r96)")
     conjunction = r"(?:and|but|so|yet|although|though|even though|while|whereas|however)"
     boundary = (rf"(?:,\s*(?:{conjunction}\s+)?|\s+{conjunction}\s+)"
                 rf"(?=(?:i|we|you|they|he|she)\b|{subject}\s+{auxiliary})")
