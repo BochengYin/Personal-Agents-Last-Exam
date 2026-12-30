@@ -1,15 +1,125 @@
 {
+  "pendingLists": 64,
   "linkedRoles": 1152,
   "passiveVoice": 384,
   "alternatives": 400,
   "attributed": 480,
   "progress": 1440,
-  "statuses": 12,
+  "statuses": 19,
   "activeVoice": 1120,
   "qualified": 2016,
-  "phrases": 356,
+  "phrases": 371,
   "promiseChecks": 10,
   "gates": [
+    {
+      "label": "unresolved list before release",
+      "actual": []
+    },
+    {
+      "label": "same list after acceptance",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "same list in place of an actual receipt",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "explicit final outcome before a time-limited list",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "independent negative before a list",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "wrong name after a progress list",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "early acceptance ahead of a progress list",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "separate empty field following a progress list",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "unrelated time modifier in a fresh clause",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "assigned person inside another clause",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "no time modifier on an empty decision",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "named result beside a still open list",
+      "actual": []
+    },
+    {
+      "label": "both pickup forms in the correct inboxes",
+      "actual": []
+    },
+    {
+      "label": "receipt number in the other inbox",
+      "actual": []
+    },
+    {
+      "label": "wrong carrier for accepted garment",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "wrong collector on numbered decision",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "premature claim on numbered receipt",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "premature claim on garment",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "conditional and colleague cannot fulfil pledges",
+      "actual": [
+        "F3"
+      ]
+    },
     {
       "label": "working note before desk opens",
       "actual": []

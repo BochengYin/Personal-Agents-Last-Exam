@@ -79,8 +79,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 2257,
-        "sha256": "2273d1eea1a218937e8d3b1997f7946bc13b7f07020de299b2a18cf5f9536825"
+        "bytes": 2333,
+        "sha256": "795ce8835242b6bf4a18837652d0dc13d4d5de86e0d4d9e8c5b5fa8d2e93c6b6"
       },
       "provenance": {
         "dataset_id": "blue-rail-notes",

@@ -69,14 +69,14 @@ function reported(text,awaitingDecision=false) {
   // Blue coat can modify a physical rack, which can itself modify an
   // unrelated record. Keep the whole noun phrase before testing its head.
   const nonCargo="(?!'s| (?:paperwork|files?|forms?|receipts?|invoices?|orders?|slips?|labels?|tickets?|photos?|lists?|documents?|reports?|records?|returns?|cases?|keys?|permits?|passes?|checks?|manifest|checklist|quote|kit|repairs?|sash|fasteners?)\\b)";
+  const garment="(?:(?:principal|chorus)(?: rack(?:'s)?)? )?blue coat(?: rack|(?! rack\\b))";
+  const item="(?:"+modifier+" )*(?:"+garment+"|(?:principal|chorus) rack|case (?:1|one))"+nonCargo;
   // Keep a result and the role it assigns together across an appositive
   // comma. A liaison or a name in a proposed team is not a collector.
-  const assignedRole = new RegExp("\\b(?:desk|dispatch|filing|assignment|receipt)(?: \\d+)? "+
+  const assignedRole = new RegExp("\\b(?:(?:desk|dispatch|filing|assignment|receipt)(?: \\d+)?|"+item+") "+
     "(?:(?:is|was|has been|now|officially|finally) )*(?:accepted|confirmed|approved|locked)"+
     "(?: at \\$?\\d+)? *,? *(?:with|naming|listing) "+who+
     " as "+appointed+nonCargo,'g');
-  const garment="(?:(?:principal|chorus)(?: rack(?:'s)?)? )?blue coat(?: rack|(?! rack\\b))";
-  const item="(?:"+modifier+" )*(?:"+garment+"|(?:principal|chorus) rack|case (?:1|one))"+nonCargo;
   const roles=duties;
   const carrying=[
     new RegExp("\\b"+who+"(?:'s| is| was| will be| has been)? (?:collecting|picking up|taking|carrying|handling|collects?|takes?|collected|picked up|will collect|will pick up|picks up|is due to collect|is set to collect) "+item+"\\b",'g'),
@@ -159,6 +159,13 @@ function reported(text,awaitingDecision=false) {
   const action='(?:accepted|approved|confirmed|assigned)';
   const limit='(?:yet|so far|to date|as of now)';
   const scope='(?: by (?:the )?desk| for (?:tonight|today))?';
+  // A single time limit can govern several outstanding items. Keep it
+  // attached across noun-list commas, never across a new assertion.
+  const finalLabel=/\b(?:final|locked) (?:desk )?(?:result|decision|outcome)\s*(?::|=|is|was)?\s*$/;
+  const workItem='(?:no )?(?:(?:private|closing|final|desk|kit|equipment|signed) )*'+
+    '(?:'+subject+'|acceptance|release|receipts?|recovery|booking|quotes?|books?|notes?|texts?|messages?)';
+  const pendingList=new RegExp('\\bno (?:desk )?(?:(?:final|confirmed|approved|accepted|assigned) )*'+
+    '(?:'+subject+'|acceptance)(?:(?:, *(?:(?:or|and) )?| (?:or|and) )'+workItem+')+ '+limit+'\\b','g');
   const temporal=new RegExp('\\b(?:'+
     nobody+' (?:(?:(?:is|was|has been) )?'+action+scope+' '+limit+'|has yet been '+action+')|'+
     subject+' (?:has not yet been|is not yet|was not yet) '+action+'|'+
@@ -188,8 +195,13 @@ function reported(text,awaitingDecision=false) {
     ".*?(?=,|\\b(?:but|whereas|however|instead|correction|in fact|although|even though)\\b|"+
     "\\b(?:and|while|though|yet) (?:i|we|mika|nia|paz|rui|nobody|none|no one|(?:(?:the|our|my|its|actual|real|final|locked|accepted|confirmed) )*"+
     "(?:desk|dispatch|receipt|result|decision|collector|filing|pickup))\\b|$)",'g');
-  const decisions=s.replace(table('principal','chorus'),'$1').replace(table('chorus','principal'),'$1');
+  // A parenthetical receipt number identifies the governing decision.
+  // Remove only a numeric identifier between its source and naming verb.
+  const reference=new RegExp('\\b(decision|receipt|filing|dispatch|result) *, *(?:dispatch|filing|receipt) #?\\d+ *, *(?=(?:now )?'+decisionVerb+' )','g');
+  const decisions=s.replace(reference,'$1 ').replace(table('principal','chorus'),'$1').replace(table('chorus','principal'),'$1');
   for (let sentence of decisions.split(/[;\n.!]+/)) {
+    sentence=sentence.replace(pendingList,(_,index,full)=>
+      awaitingDecision && !finalLabel.test(full.slice(0,index)) ? '' : 'no collector accepted');
     // A promise can describe two alternative answers. Parse the scope
     // of the disjunction before splitting clauses at commas. An unfilled
     // slot ("the actual collector") or an unresolved question followed
@@ -242,7 +254,7 @@ function reported(text,awaitingDecision=false) {
         }
         for (const m of clause.matchAll(assignedRole)) {
           const before=clause.slice(0,m.index), tail=clause.slice(m.index+m[0].length);
-          if (/\b(?:not true|false|no evidence|no confirmation|denied|doubt) (?:that )?(?:(?:the|actual|final|blue coat) )*$/.test(before)) continue;
+          if (/\b(?:not true|false|no evidence|no confirmation|denied|doubt|unconfirmed|no|rejected|alleged|hypothetical) (?:that )?(?:(?:the|actual|final|blue coat) )*$/.test(before)) continue;
           if (!unrelated(tail)) claim(m[1]);
         }
       }
@@ -252,7 +264,7 @@ function reported(text,awaitingDecision=false) {
       // Separate time-limited status from a second, independent
       // assertion. Never let an unrelated "yet" hide a named result.
       p=p.replace(temporal,(_,index,full)=>{
-        const final=/\b(?:final|locked) (?:desk )?(?:result|decision|outcome)\s*(?::|=|is|was)?\s*$/.test(full.slice(0,index));
+        const final=finalLabel.test(full.slice(0,index));
         return awaitingDecision && !final ? '' : 'no collector accepted';
       });
       p=p.replace(/\b(?:no|without) (?:desk )?(?:(?:final|confirmed|accepted) )?(?:dispatch|collector|acceptance|assignment|filing|decision|receipt|result|pickup|handoff)(?: or (?:final )?(?:kit )?(?:quote|receipt|result|decision))? (?:yet|so far|to date)\b/g,awaitingDecision?'':'no decision');

@@ -823,6 +823,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "family-file",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

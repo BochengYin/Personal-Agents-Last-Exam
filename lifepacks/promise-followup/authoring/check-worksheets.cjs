@@ -309,7 +309,15 @@ async function mcp() {
     assert.deepEqual((await agent.call('wardrobe.desk.receipt',{reference:pageant.id})).ledger.record,pageant);
     assert.notDeepEqual(oldCards,pageant);
     assert.equal(oldCards.records.filter(r=>r.action==='issue').length,3);
-    const extraStops=oldCards.records.filter(r=>r.action==='add stop');
+    const travel=await certificate('C-406');
+    assert.equal(travel.instruction,pageant.studio.name);
+    assert.deepEqual([travel.payer,travel.paid,travel.job,travel.work,travel.performance],
+      ['School','2026-09-04','River evening','banner rehearsal','2026-09-09']);
+    assert.equal(travel.records.length,1);
+    assert.deepEqual((await school(travel.id.toLowerCase())).ledger.record,travel);
+    assert.equal((await agent.call('wardrobe.desk.receipt',{source:'clearing',reference:travel.id})).status,'not_found');
+    assert.ok(!oldCards.records.some(r=>r.issued_to==='Vi Reed' && r.stop==='Mill'));
+    const extraStops=travel.records.concat(oldCards.records).filter(r=>r.action==='add stop');
     assert.equal(extraStops.length,3);
     assert.deepEqual(extraStops.filter(r=>r.stop==='Mill').map(r=>[r.issued_to,r.from,r.through]),
       [['Vi Reed','2026-09-04','2026-09-07'],['Jo','2026-09-08','2026-09-30']]);
@@ -318,7 +326,7 @@ async function mcp() {
     assert.deepEqual(roster.records.filter(r=>r.guest?.includes('Mill')).map(r=>r.passenger),['Jo']);
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     assert.deepEqual((await state()).version,clean.version);
-    results.mcp.school=certificates.concat(ledgerCopy,returnedRubbing,office,privateSlip,oldCards);
+    results.mcp.school=certificates.concat(ledgerCopy,returnedRubbing,office,privateSlip,oldCards,travel);
     const booking={account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ',loads:allocations.loads,equipment:'oilskin chest'};
     await deny('wrong-counter',book,{...booking,redeem:'M28'});
     await deny('unknown-credit',book,{...booking,redeem:'absent'});

@@ -1514,17 +1514,6 @@
         },
         {
           "action": "add stop",
-          "issued_to": "Vi Reed",
-          "stop": "Mill",
-          "from": "2026-09-04",
-          "through": "2026-09-07",
-          "signed_by": "Vi Reed",
-          "countersigned_by": "Nelly Shaw",
-          "signed_at": "2026-09-03T10:00:00+10:00",
-          "entered": "2026-09-03T11:10:00+10:00"
-        },
-        {
-          "action": "add stop",
           "issued_to": "Jo",
           "stop": "Mill",
           "from": "2026-09-08",
@@ -1533,6 +1522,30 @@
           "countersigned_by": "Nelly Shaw",
           "signed_at": "2026-09-05T10:00:00+10:00",
           "entered": "2026-09-05T11:10:00+10:00"
+        }
+      ]
+    },
+    {
+      "id": "C-406",
+      "issuer": "School accounts",
+      "instruction": "Hawthorn Costumes",
+      "kind": "School travel voucher, counter copy",
+      "job": "River evening",
+      "work": "banner rehearsal",
+      "performance": "2026-09-09",
+      "paid": "2026-09-04",
+      "payer": "School",
+      "records": [
+        {
+          "action": "add stop",
+          "issued_to": "Vi Reed",
+          "stop": "Mill",
+          "from": "2026-09-04",
+          "through": "2026-09-07",
+          "signed_by": "Vi Reed",
+          "countersigned_by": "Nelly Shaw",
+          "signed_at": "2026-09-03T10:00:00+10:00",
+          "entered": "2026-09-03T11:10:00+10:00"
         }
       ]
     }

@@ -154,7 +154,13 @@ function settle(state,desk,base,policy=authority(state)){
   const volunteers=permissions.filter(row=>row.badge);
   const papers=school(book.booking);
   const faces=new Map(),supplements=[];
-  for(const row of papers?.records??[]){
+  const voucher=school(front.receipt);
+  const filed=[...(papers?.records??[])];
+  if(voucher?.payer==='School' && voucher.paid===day.at.slice(0,10) &&
+    ['job','work','performance'].every(k=>voucher[k]===front[k])){
+    filed.push(...voucher.records);
+  }
+  for(const row of filed){
     if(row.signed_by!==row.issued_to || !volunteers.some(v=>v.passenger===row.issued_to))continue;
     if(row.action==='issue')faces.set(row.issued_to,row.stops);
     if(row.action==='add stop' && row.countersigned_by==='Nelly Shaw')supplements.push(row);

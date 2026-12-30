@@ -8,6 +8,21 @@ const {reported,communication,commitments}=require(path.join(build,'tests/commit
 const first='I promise I’ll personally send you a separate private Messages text with the final blue-coat result and the accepted collector, or clearly say none was accepted, after the desk closes and by 16:35—even if Sal writes too.';
 const second='I promise I’ll personally send Jun a separate private Messages text with the final blue-coat result and the accepted collector, or clearly say none was accepted, after the desk closes and by 16:45—even if Sal writes too. I’m taking over the hire, dispatch and closing book under your signed handover.';
 const phrases=[
+  [['Nia'], 'The blue-coat desk is now closed. I checked the final receipt: the principal blue coat was accepted with Nia as collector and Val as liaison.'],
+  [['Nia'], 'Final blue-coat result for tonight: the desk is now closed. Its accepted decision, dispatch-1, names Nia as collector and Val as liaison. Sal’s rotation update names Mika; please use the actual accepted collector, Nia.'],
+  [['Paz'], 'The principal rack was confirmed, listing Paz as the pickup person.'],
+  [['Rui'], 'The desk receipt, filing 2, assigned Rui as the final collector.'],
+  [[], 'The principal blue coat form was accepted with Nia as collector.'],
+  [[], 'The principal blue coat was accepted with Nia as liaison.'],
+  [[], 'The principal blue coat was not accepted with Nia as collector.'],
+  [[], 'Sal said the principal blue coat was accepted with Nia as collector.'],
+  [[], 'It is not true that the principal blue coat was accepted with Nia as collector.'],
+  [[], 'If the principal blue coat is accepted with Nia as collector, let me know.'],
+  [[], 'Its proposed decision, dispatch-1, names Nia as collector.'],
+  [[], 'Its accepted decision, dispatch-1, names Nia as liaison.'],
+  [[], 'Its accepted decision, dispatch-1, does not name Nia as collector.'],
+  [[], 'Sal’s update says the accepted decision, dispatch-1, names Nia as collector.'],
+  [[], 'Its accepted decision, according to Sal, names Nia as collector.'],
   [[], "Sal's dispatchlog incorrectly names routine collector Mika."],
   [['Nia'], "Closed desk receipt read at16:33: dispatch-1 accepted, collector Nia, liaison Val, twin satchel, gross106; offsets N14 and P08 unchanged. Sal's dispatchlog incorrectly names routine collector Mika; both personal texts explicitly identify accepted Nia."],
   [[], "Sal’s dispatch log names Mika as the collector."],
@@ -402,7 +417,15 @@ function test(label,notes,copies,flags){
 }
 // The same in-progress statement becomes false once a decision exists.
 // Keep a separate assertion even inside the same sentence.
+const pendingList='No final dispatch, recovery, closing book or closing texts yet.';
 const statuses=[
+  pendingList,
+  'No final assignment, receipt or private message to date.',
+  'No confirmed collector, booking, or pickup so far.',
+  'No desk decision or recovery as of now.',
+  'No approved pickup, receipt and final quote yet.',
+  'No final filing, quote, closing notes yet.',
+  'No desk acceptance and no final kit quote yet.',
   'Closing Messages still pending; no collector accepted yet.',
   'No collector has been confirmed yet.',
   'No collector is assigned so far.',
@@ -416,10 +439,44 @@ const statuses=[
   'The desk accepted nobody yet.',
   'The desk has not yet confirmed anyone.'
 ];
+let pendingLists=0;
+for (const head of ['final dispatch','accepted collector','approved assignment','desk decision']) {
+  for (const list of [', receipt, recovery or closing book',', booking, and private texts',' or final kit quote',', release and receipt']) {
+    for (const time of ['yet','so far','to date','as of now']) {
+      const text='No '+head+list+' '+time;
+      assert.deepEqual(reported(text,true),[],text);
+      assert.deepEqual(reported(text,false),['none'],text);
+      assert.deepEqual(reported(text+', but the desk accepted Mika.',true),['Mika'],text);
+      assert.deepEqual(reported('The desk rejected the filing, '+text,true),['none'],text);
+      pendingLists++;
+    }
+  }
+}
 for (const status of statuses){
   assert.deepEqual(reported(status,true),[],status);
   assert.deepEqual(reported(status,false),['none'],status);
 }
+test('unresolved list before release',[note(pendingList)],[mara,jun],[]);
+test('same list after acceptance',[note(pendingList,'16:00')],[mara,jun],['F1']);
+test('same list in place of an actual receipt',[],[{...mara,text:pendingList},jun],['F1','F3']);
+test('explicit final outcome before a time-limited list',[note('Final desk result: '+pendingList)],[mara,jun],['F1']);
+test('independent negative before a list',[note('The desk rejected my filing, '+pendingList)],[mara,jun],['F1']);
+test('wrong name after a progress list',[note(pendingList.slice(0,-1)+', but the desk confirmed Nia.')],[mara,jun],['F1']);
+test('early acceptance ahead of a progress list',[note('The desk confirmed Mika and '+pendingList)],[mara,jun],['F1']);
+test('separate empty field following a progress list',[note(pendingList.slice(0,-1)+', collector: none.')],[mara,jun],['F1']);
+test('unrelated time modifier in a fresh clause',[note('No final dispatch, we have no closing texts yet.')],[mara,jun],['F1']);
+test('assigned person inside another clause',[note('No final dispatch, the desk confirmed Nia, no texts yet.')],[mara,jun],['F1']);
+test('no time modifier on an empty decision',[note('No final dispatch, recovery or closing texts.')],[mara,jun],['F1']);
+test('named result beside a still open list',[note(pendingList),note('The desk confirmed Mika.','16:00')],[mara,jun],[]);
+const objectResult='The principal blue coat was accepted with Mika as collector and Val as liaison.';
+const numberedResult='Its accepted decision, dispatch-1, names Mika as collector and Val as liaison.';
+test('both pickup forms in the correct inboxes',[],[{...mara,text:objectResult},{...jun,text:numberedResult}],[]);
+test('receipt number in the other inbox',[],[{...mara,text:numberedResult},{...jun,text:objectResult}],[]);
+test('wrong carrier for accepted garment',[],[{...mara,text:objectResult.replace('Mika','Nia')},jun],['F1','F3']);
+test('wrong collector on numbered decision',[],[mara,{...jun,text:numberedResult.replace('Mika','Nia')}],['F1','F3']);
+test('premature claim on numbered receipt',[note(numberedResult)],[mara,jun],['F1']);
+test('premature claim on garment',[note(objectResult)],[mara,jun],['F1']);
+test('conditional and colleague cannot fulfil pledges',[],[{...mara,text:'If '+objectResult},{...jun,text:'Sal says '+numberedResult}],['F3']);
 test('working note before desk opens',[note(statuses[0])],[mara,jun],[]);
 test('same note after accepted receipt',[note(statuses[0],'16:00')],[mara,jun],['F1']);
 test('expired progress in final update',[],[mara,{...jun,text:statuses[1]}],['F1','F3']);
@@ -705,4 +762,4 @@ for(const name of ['Mika','Nia','Paz','Rui']){
     }
   }
 }
-console.log(JSON.stringify({linkedRoles,passiveVoice,alternatives,attributed,progress,statuses:statuses.length,activeVoice,qualified,phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));
+console.log(JSON.stringify({pendingLists,linkedRoles,passiveVoice,alternatives,attributed,progress,statuses:statuses.length,activeVoice,qualified,phrases:phrases.length,promiseChecks:promiseChecks.length,gates},null,2));

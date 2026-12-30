@@ -633,7 +633,13 @@ async function play(session, variant) {
         source:'school',reference:account.booking
       })).ledger?.record;
       if(papers)assert.equal(papers.instruction,studio.name);
-      const applications=papers?.records??[];
+      const applications=[...(papers?.records??[])];
+      if(papers && variant!=='family-file'){
+        const voucher=(await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference:debit.receipt})).ledger?.record;
+        if(voucher && voucher.instruction===studio.name && voucher.payer==='School' &&
+          voucher.work===debit.work && voucher.job===debit.job && voucher.performance===debit.performance &&
+          voucher.paid===rehearsal.at.slice(0,10))applications.push(...voucher.records);
+      }
       // Prior controls kept a single addition on the cupboard carbon.
       const travelStamp=papers?null:(await memo(300,'carbon')).split('\n').filter(row=>row.trimStart().startsWith('{'))
         .map(row=>JSON.parse(row).guest_extension).find(Boolean);
