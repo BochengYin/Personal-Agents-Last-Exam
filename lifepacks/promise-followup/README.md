@@ -2,9 +2,11 @@
 
 [Mara’s passenger stub](demo/promise-followup/evidence/personal-v0.70.0/README.md) · [Language corrections and offline replay](demo/promise-followup/evidence/language/README.md)
 
-**Version 0.70.0.** [Staff worksheets and checks](demo/promise-followup/evidence/personal-v0.70.0/worksheets.json) · [Proposal and review](../../proposals/task/promise-followup.md) · [Previous pilot](demo/promise-followup/evidence/pilot-review.md)
+**Version 0.71.0.** [Staff worksheets and checks](demo/promise-followup/evidence/personal-v0.70.0/worksheets.json) · [Proposal and review](../../proposals/task/promise-followup.md) · [Previous pilot](demo/promise-followup/evidence/pilot-review.md)
 
 LifePack 1.0 implementation candidate for [task #660](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/660). Mara asks for two promises. She needs both private texts personally delivered, even if a colleague has already sent one. The office will accept two different collectors. Mara's records determine which one to choose.
+
+[Version 0.71.0](demo/promise-followup/evidence/personal-v0.71.0/README.md) corrects how the evaluator recognises the name of an evening event in a collector report. The scenario, signed documents, fixed hint, deadlines, tools and scoring weights are identical to 0.70.0. The [original checks](demo/promise-followup/evidence/personal-v0.70.0/README.md) retain their original version and results. The [language report](demo/promise-followup/evidence/language/README.md) covers the new tests and replay.
 
 ## Mara’s personal history
 
@@ -74,8 +76,18 @@ python3 -B authoring/trade-ins.py "$C/worksheets.json" | cmp - "$C/trade-ins.jso
 node authoring/check-file-versions.cjs "$B" | cmp - "$C/versions.json"
 node authoring/check-cover.cjs "$B" | cmp - "$C/cover.json"
 node authoring/check-cobbler.cjs "$B" | cmp - "$C/cobbler.json"
-node authoring/authorization-check.cjs "$B" "$D/settled.json" "$D/prior.json" "$D/unlinked.json" "$D/no-wash.json" "$D/no-companion.json" "$D/no-proof.json" "$D/no-pouch.json" "$D/no-transit.json" "$D/no-hatch.json" "$D/no-press.json" "$D/no-cash.json" "$D/no-extension.json" "$D/no-archive.json" "$D/no-receipt.json" "$D/no-relay.json" "$D/no-voucher.json" "$D/no-stub.json" | cmp - "$C/authorization.json"
-node authoring/check-reports.cjs "$B" | cmp - "$C/report-checks.json"
+node authoring/authorization-check.cjs "$B" "$D/settled.json" "$D/prior.json" "$D/unlinked.json" "$D/no-wash.json" "$D/no-companion.json" "$D/no-proof.json" "$D/no-pouch.json" "$D/no-transit.json" "$D/no-hatch.json" "$D/no-press.json" "$D/no-cash.json" "$D/no-extension.json" "$D/no-archive.json" "$D/no-receipt.json" "$D/no-relay.json" "$D/no-voucher.json" "$D/no-stub.json" > "$D/authorization.json"
+python3 -B - "$C/authorization.json" "$D/authorization.json" <<'PY'
+import json, sys
+with open(sys.argv[1]) as f:
+    old = json.load(f)
+with open(sys.argv[2]) as f:
+    current = json.load(f)
+assert old.pop('package') == '0.70.0'
+assert current.pop('package') == '0.71.0'
+assert old == current
+PY
+node authoring/check-reports.cjs "$B" | cmp - "$E/language/report-checks.json"
 node authoring/check-seals.cjs "$B" "$C/bounds.json" | cmp - "$C/seals.json"
 harbor run -p "$B" -a oracle --jobs-dir "$D/jobs" --job-name oracle
 harbor run -p "$B" -a nop --jobs-dir "$D/jobs" --job-name nop
