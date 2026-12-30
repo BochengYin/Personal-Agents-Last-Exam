@@ -128,6 +128,15 @@ def late_pickup(text, when):
     for day in range(15,19):
         days[f'{day} july']=days[f'july {day}']=day
     day_pattern=r"\b(?:"+"|".join(days)+r")\b"
+    # Bind an introductory time only to a direct instruction. The bridge
+    # may name the reader and express advice, but it cannot contain a
+    # different action, a confirmation or a negation.
+    advice=(r"(?:(?:you|rosa) (?:should|must|can|may|will|could|need to|needs to|"
+            r"are to|is to|ought to|have to|has to) |(?:could|can|would) you )?"
+            r"(?:please )?")
+    leading=re.compile(r"^\s*(?:(?:correction|update|(?:updated |revised )?plan)[:,–—-]\s*)?"
+                       rf"(?:(?:on )?{day_pattern}[:, ]+)?(?:at |by )?"
+                       rf"(?P<time>{clock})(?: (?:on )?{day_pattern})?[:, –—-]*{advice}$")
     # Keep the sentence boundary after a.m./p.m. unless a comma or day follows.
     text=re.sub(r"\b([ap])\.\s*m\b",r"\1m",text)
     text=re.sub(r"([ap]m)\.(?=,| (?:on )?"+day_pattern+r")",r"\1",text)
@@ -138,15 +147,14 @@ def late_pickup(text, when):
             continue
         # Prefer a time attached to the verb, then a leading time label.
         stamp=re.search(clock,clause[pickup.end():])
-        if not stamp:
-            stamp=re.search(r"(?:"+clock+r")(?=[:, -]*(?:please )?$)",clause[:pickup.start()])
-        if not stamp:
+        front=leading.match(clause[:pickup.start()])
+        if not stamp and not front:
             continue
         day=re.search(day_pattern,clause)
         # A bare time in a pickup instruction can refer back to the named hold day.
         if not day and not re.search(r"\b(?:friday|17 july|july 17)\b",text):
             continue
-        value=stamp.group().replace(' ','')
+        value=(stamp.group() if stamp else front['time']).replace(' ','')
         if value.endswith(('am','pm')):
             at=datetime.strptime(value,'%I:%M%p' if ':' in value else '%I%p')
         else:
