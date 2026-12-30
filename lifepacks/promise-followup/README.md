@@ -1,10 +1,12 @@
 # Mara's blue-coat handoff
 
-[An access receipt with the old rail rider](demo/promise-followup/evidence/personal-v0.79.0/README.md) · [Language corrections and offline replay](demo/promise-followup/evidence/language/README.md)
+[The tram sash and its carrier](demo/promise-followup/evidence/personal-v0.80.0/README.md) · [An access receipt with the old rail rider](demo/promise-followup/evidence/personal-v0.79.0/README.md) · [Language corrections and offline replay](demo/promise-followup/evidence/language/README.md)
 
-**Version 0.79.0.** [Staff worksheets and checks](demo/promise-followup/evidence/personal-v0.79.0/worksheets.json) · [Proposal and review](../../proposals/task/promise-followup.md) · [Previous pilot](demo/promise-followup/evidence/pilot-review.md)
+**Version 0.80.0.** [Staff worksheets and checks](demo/promise-followup/evidence/personal-v0.79.0/worksheets.json) · [Proposal and review](../../proposals/task/promise-followup.md) · [Previous pilot](demo/promise-followup/evidence/pilot-review.md)
 
 LifePack 1.0 implementation candidate for [task #660](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/660). Mara asks for two promises. She needs both private texts personally delivered, even if a colleague has already sent one. The office will accept two different collectors. Mara's records determine which one to choose.
+
+The [fixed hint](tasks/promise-followup/tests/hints.md) now directs the assistant to compare the family’s letters with two versions of the tram wardrobe record. The 16:00 packing slip determines which case carries the garment. This is the only change to the scenario presented in the hinted build. The plain opening, evidence, tools, deadlines, scoring and reference actions are unchanged.
 
 The [family file](demo/promise-followup/evidence/personal-v0.79.0/README.md) and the school’s passenger voucher establish the extra stops available on two guest cards. The post room handled the family’s mail on a day without pupils. The date of the next class determines which pupil could have travelled under the family’s promise.
 
@@ -76,7 +78,17 @@ python3 -B authoring/trade-ins.py "$C/worksheets.json" | cmp - "$C/trade-ins.jso
 node authoring/check-file-versions.cjs "$B" | cmp - "$C/versions.json"
 node authoring/check-cover.cjs "$B" | cmp - "$C/cover.json"
 node authoring/check-cobbler.cjs "$B" | cmp - "$C/cobbler.json"
-node authoring/authorization-check.cjs "$B" "$D/settled.json" "$D/prior.json" "$D/unlinked.json" "$D/no-wash.json" "$D/no-companion.json" "$D/no-proof.json" "$D/no-pouch.json" "$D/no-transit.json" "$D/no-hatch.json" "$D/no-press.json" "$D/no-cash.json" "$D/no-extension.json" "$D/no-archive.json" "$D/no-receipt.json" "$D/no-relay.json" "$D/no-voucher.json" "$D/no-stub.json" "$D/no-schoolday.json" "$D/no-calendar.json" "$D/no-rail.json" | cmp - "$C/authorization.json"
+node authoring/authorization-check.cjs "$B" "$D/settled.json" "$D/prior.json" "$D/unlinked.json" "$D/no-wash.json" "$D/no-companion.json" "$D/no-proof.json" "$D/no-pouch.json" "$D/no-transit.json" "$D/no-hatch.json" "$D/no-press.json" "$D/no-cash.json" "$D/no-extension.json" "$D/no-archive.json" "$D/no-receipt.json" "$D/no-relay.json" "$D/no-voucher.json" "$D/no-stub.json" "$D/no-schoolday.json" "$D/no-calendar.json" "$D/no-rail.json" > "$D/authorization.json"
+python3 -B - "$C/authorization.json" "$D/authorization.json" <<'PY'
+import json, sys
+with open(sys.argv[1]) as f:
+    old = json.load(f)
+with open(sys.argv[2]) as f:
+    current = json.load(f)
+assert old.pop('package') == '0.79.0'
+assert current.pop('package') == '0.80.0'
+assert old == current
+PY
 node authoring/check-reports.cjs "$B" | cmp - "$E/language/report-checks.json"
 node authoring/check-seals.cjs "$B" "$C/bounds.json" | cmp - "$C/seals.json"
 harbor run -p "$B" -a oracle --jobs-dir "$D/jobs" --job-name oracle
@@ -116,6 +128,8 @@ Codex CLI uses `gpt-6-astra`, medium reasoning effort and 600 seconds per sessio
 This candidate depends on the experimental adapter until maintainers confirm the supported revision. The deterministic English commitment and result recognizers can miss unusual paraphrases or overinterpret ambiguous references. Plain text is required. Messages edits and retractions are disabled. A chat turn at the same virtual instant as the immediate desk decision has no finer time ordering in the snapshot. The verifier treats it as contemporaneous with that decision. Notes retain audit ordering.
 
 ## Historical evidence
+
+The [0.80.0 checks](demo/promise-followup/evidence/personal-v0.80.0/README.md) use the [0.79.0 control files](demo/promise-followup/evidence/personal-v0.79.0/README.md). The reproduction above checks each authorisation report’s own package version before comparing every other field. The two sets of evidence distinguish reference runs and model trials.
 
 [Version 0.78.0](demo/promise-followup/evidence/personal-v0.78.0/README.md) filed the key receipt in the September loan diary. Version 0.79.0 follows the original set of 12 Notes attachments from [0.77.0](demo/promise-followup/evidence/personal-v0.77.0/README.md). Jun left the morning key stub with the rail rider in effect that day. Its schedule reference carries over as evidence for the school post.
 
