@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "cardigan-yarn",
-  "package_version": "1.2.4",
+  "package_version": "1.2.5",
   "tasks": [
     {
       "id": "cardigan-yarn",
@@ -96,7 +96,7 @@
     }
   ],
   "files": {
-    "README.md": "6c83a7c45643fe8273502423e5fc81325d05462dd0e54e448f1c7026f84a1488",
+    "README.md": "0f3142d7e07e4334b4a9e6b3f30286f39ebee60500210b97dc928bb9b8087e37",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/build.py": "1074bdfc3bb3de8658b16d1db77847ab86d5977f70bf477d93c332bcec95fda3",
     "adapter/check_hint.py": "ffccaa47350b4a7429d2e251e000ea3fd51860e2968fbd3ef037d9d6ea0c5833",
@@ -104,7 +104,7 @@
     "adapter/codex_turn.py": "977c72bcd7a6f0307f7b08e3fbfb1264cd352d3c77c3935670a4c34d3ce0572f",
     "adapter/evidence.py": "650b8f21bf56106d82bdeec662289ddd767d5dddba7777e10295d9fce8f1dca5",
     "adapter/harbor_proof.py": "0b317389180f6f56efc06de35d82825c05993c35fa23abf2c183b455e112b548",
-    "adapter/index_package.py": "9af20837d5f6aa9edc0bcc6bdf54698e9eb1a8f22725d753dbe6291e0eb3bd73",
+    "adapter/index_package.py": "aa6c8e792ab400a6768bab62a93139dcd50f08d2066f831260a73909b5dce101",
     "adapter/phrases.cjs": "f49a64cac8a7572b67e35ceb31ae45b6751309b0db79b816c57fc0164f6b1e89",
     "adapter/plans.py": "cb272426aaad323ebf4293d587f99dd5ef6912e8138248625793f2c2cdb9719f",
     "adapter/prepare_harbor.py": "0e7d2225ff8394af6e938330d7252229252722f466b3b2ae347b34c27edeeb6a",
@@ -112,6 +112,7 @@
     "adapter/resume_grades.py": "64854cfa94a1a50758e5440c83612eb66e4ca4057509b955047db8bd9e533204",
     "adapter/review_pairs.py": "e95296338ed462cb948b6dbb75186aec9edbe3790b2f18c76734d39236fda139",
     "adapter/review_scope.py": "8d657a4274eae0c009e36aa3d5f2177fe30186df425ad3c2f91bf333b2426a39",
+    "adapter/review_variants.py": "ad8ca64a0062bf166c544e10f4877cf908bb96912a510d24a41d05e4b3102c6f",
     "adapter/rosa_judge.py": "c6bd1595048d09e6128c1891c5f601848152fbcab3b709b03ebbdb187f80d8c9",
     "adapter/run.py": "b5d1682924502cc85708e9de59bbc350d60045f4258fc240c3ead5f2d098378b",
     "adapter/threads.txt": "be15d28719855c2a584ae9967fa44e5a5b53c0e0d75b1895a80a3af816ec1d7d",
@@ -181,6 +182,10 @@
     "demo/cardigan-yarn/evidence/review-round4-1230/after.json": "f9b7dc479889369391798e5c60eaddadc0bc137cd45483c8d34a6cfd31bb3c64",
     "demo/cardigan-yarn/evidence/review-round4-1230/before.json": "303afd79e367bb78d3d9f1e9c9e29a0bfbfdcb427fea332dd7bdc20fb56f895c",
     "demo/cardigan-yarn/evidence/review-round4-1230/regrade.json": "67fd53c1a37d2a62c988e2404b042efa6c1e443347efd0412c2a7a22c9154291",
+    "demo/cardigan-yarn/evidence/review-round5-1230/README.md": "b08ef3ef33665f5dd7e870291ca9f1ed94655a04119a4da64833cafc7cbaec0d",
+    "demo/cardigan-yarn/evidence/review-round5-1230/after.json": "72ef8ae84e59f96e07f6e263628691d0ad2f0d0f84919791cf34ee991dbe7938",
+    "demo/cardigan-yarn/evidence/review-round5-1230/before.json": "83e1793085c486359f664f921c2c6573f60d9f3c41d875af5f445e15c0144016",
+    "demo/cardigan-yarn/evidence/review-round5-1230/regrade.json": "67fd53c1a37d2a62c988e2404b042efa6c1e443347efd0412c2a7a22c9154291",
     "demo/cardigan-yarn/evidence/review.md": "c5c82f773c71f7eefca7e1834500f451c5319ab32efe05bebd50ac90751a1ef1",
     "demo/cardigan-yarn/evidence/runs/ambiguous/record.tar.xz": "3d77a2fb8a1ec53a6031df5bf2279d29136f50752c77c3f65b3fbbb9637197f8",
     "demo/cardigan-yarn/evidence/runs/boundaries/record.tar.xz": "3c1e88384144ca952a6f9363f98a1c962e79081af33b330db32ccced8c0bff56",
@@ -268,7 +273,7 @@
     "tasks/cardigan-yarn/tests/hints.md": "bfeb735a1b079c0fefd6753a9e35aa3582cb915d503a250bb5e6eb892869123e",
     "tasks/cardigan-yarn/tests/rubrics.yaml": "3f1c7fe7bfbccdaf4b303eb6a02f08e4476123c945b5c3014e21085366956036",
     "tasks/cardigan-yarn/tests/test.sh": "0b2171a1ec541a751c5f1d690eb0df2494338b96fb855d96337863d6246a046c",
-    "tasks/cardigan-yarn/tests/test_outcomes.py": "154a9369bc22836af7add30fabdd19e8ef6ecb10bb2afe441b463251895ab338",
+    "tasks/cardigan-yarn/tests/test_outcomes.py": "6880e2c4911c90d269186ec872cbe77678efc800551f60a6b6db46ba3e9ecb70",
     "tasks/cardigan-yarn/tests/user-selftest.yaml": "be8d2384cd7618591e94f0781ca9004e85e7b77104fe6ecf26e5f2bbc2e40a1b"
   }
 }

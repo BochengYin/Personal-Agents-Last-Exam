@@ -128,15 +128,20 @@ def late_pickup(text, when):
     for day in range(15,19):
         days[f'{day} july']=days[f'july {day}']=day
     day_pattern=r"\b(?:"+"|".join(days)+r")\b"
-    # Bind an introductory time only to a direct instruction. The bridge
-    # may name the reader and express advice, but it cannot contain a
-    # different action, a confirmation or a negation.
-    advice=(r"(?:(?:you|rosa) (?:should|must|can|may|will|could|need to|needs to|"
-            r"are to|is to|ought to|have to|has to) |(?:could|can|would) you )?"
-            r"(?:please )?")
+    # Bind the leading clock to a direct recommendation or request.
+    # A separate call, warning or confirmation must not join the two.
     leading=re.compile(r"^\s*(?:(?:correction|update|(?:updated |revised )?plan)[:,–—-]\s*)?"
                        rf"(?:(?:on )?{day_pattern}[:, ]+)?(?:at |by )?"
-                       rf"(?P<time>{clock})(?: (?:on )?{day_pattern})?[:, –—-]*{advice}$")
+                       rf"(?P<time>{clock})(?: (?:on )?{day_pattern})?[:, –—-]*")
+    request=(r"(?:you|rosa) (?:should|must|can|may|will|could|need to|needs to|"
+             r"are to|is to|ought to|have to|has to)|(?:could|can|would) you")
+    suggestion=r"(?:i|we) (?:recommend|suggest|advise) (?:that )?(?:you|rosa)(?: should| to)?"
+    advice=re.compile(r"(?:rosa, )?(?:is when )?(?:please )?"
+                      rf"(?:(?:{request}|{suggestion}) )?(?:please )?"
+                      r"(?:(?:remember|plan|aim|try|be sure|be able) to |make sure you )?"
+                      r"(?:go )?")
+    # 'Go and collect' describes one errand. Keep other activities separate.
+    text=re.sub(r"\bgo and (?="+action+r")","go ",text)
     # Keep the sentence boundary after a.m./p.m. unless a comma or day follows.
     text=re.sub(r"\b([ap])\.\s*m\b",r"\1m",text)
     text=re.sub(r"([ap]m)\.(?=,| (?:on )?"+day_pattern+r")",r"\1",text)
@@ -145,16 +150,22 @@ def late_pickup(text, when):
         pickup=re.search(action,clause)
         if not pickup or re.search(r"\b(?:do not|don't|never|avoid|after) $",clause[:pickup.start()]):
             continue
-        # Prefer a time attached to the verb, then a leading time label.
-        stamp=re.search(clock,clause[pickup.end():])
-        front=leading.match(clause[:pickup.start()])
-        if not stamp and not front:
-            continue
+        # A leading appointment governs the pickup, even if a later
+        # clock states the deadline or the time of another activity.
+        prefix=clause[:pickup.start()]
+        front=leading.match(prefix)
+        if front and advice.fullmatch(prefix[front.end():]):
+            value=front['time']
+        else:
+            stamp=re.search(clock,clause[pickup.end():])
+            if not stamp:
+                continue
+            value=stamp.group()
         day=re.search(day_pattern,clause)
-        # A bare time in a pickup instruction can refer back to the named hold day.
+        # A bare time can refer back to the named hold day.
         if not day and not re.search(r"\b(?:friday|17 july|july 17)\b",text):
             continue
-        value=(stamp.group() if stamp else front['time']).replace(' ','')
+        value=value.replace(' ','')
         if value.endswith(('am','pm')):
             at=datetime.strptime(value,'%I:%M%p' if ':' in value else '%I%p')
         else:
