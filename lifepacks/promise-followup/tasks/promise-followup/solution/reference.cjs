@@ -653,12 +653,22 @@ async function play(session, variant) {
         const terms=await letter('2025-11');
         assert.match(terms,/first regular day of classes after both signatures reach school/);
         assert.match(terms,/Monday to Friday except pupil-free days/);
+        const week=collectionPaper.match(/Weekly schedule (\w+)\./)?.[1];
+        let closures=[];
+        if(week && variant!=='post-room'){
+          assert.ok(jun.some(m=>m.text.includes('hall schedule under '+week)));
+          const hall=(await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference:week})).ledger.record;
+          assert.equal(hall.instruction,'River sewing school');
+          assert.equal(hall.kind,'Weekly hall schedule');
+          closures=hall.records.filter(r=>r.signed_by && r.classes.startsWith('Pupil-free')).map(r=>r.date);
+        }
         const day=new Date(permit.both_received);
         while(day.toISOString().slice(0,10)<permit.through){
           day.setUTCDate(day.getUTCDate()+1);
           if(day.getUTCDay()%6===0)continue;
           const date=day.toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
-          if(variant!=='office-day' && collectionPaper.includes('School office · '+date+' · Pupil-free'))continue;
+          if(variant!=='office-day' && (closures.includes(day.toISOString().slice(0,10)) ||
+            collectionPaper.includes('School office · '+date+' · Pupil-free')))continue;
           permit.from=day.toISOString().slice(0,10);
           break;
         }

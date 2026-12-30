@@ -178,8 +178,15 @@ function settle(state,desk,base,policy=authority(state)){
   const filing=Buffer.from(state.apps.notes.resources.bundle.blobs['letter-2025-11'],'base64').toString();
   // Postal service can run on a pupil-free day. Only the school notice
   // determines which weekdays to exclude from a teaching-day stamp.
+  // Earlier fixtures kept the school notice with the postal receipt.
   const pupilFree=new Set([...weekly.matchAll(/^School office · (\d+ \w+ \d{4}) · Pupil-free\b/gm)]
     .map(m=>new Date(m[1]+' UTC').toISOString().slice(0,10)));
+  const scheduleRef=weekly.match(/Weekly schedule (\w+)\./)?.[1];
+  const schedule=deskRecords.register.find(r=>r.id===scheduleRef && r.instruction==='River sewing school' &&
+    r.kind==='Weekly hall schedule' && r.issuer==='School accounts');
+  for(const entry of schedule?.records??[]){
+    if(entry.signed_by && entry.classes==='Pupil-free staff day')pupilFree.add(entry.date);
+  }
   function firstDay(row){
     if(row.starts!=='next teaching day')return row.from;
     if(!row.both_received || row.both_received<row.signed_at.slice(0,10) ||

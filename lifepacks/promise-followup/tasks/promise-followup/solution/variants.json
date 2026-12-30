@@ -847,6 +847,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "post-room",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

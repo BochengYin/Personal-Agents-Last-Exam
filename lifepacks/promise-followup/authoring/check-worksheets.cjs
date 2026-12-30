@@ -332,12 +332,23 @@ async function mcp() {
     assert.deepEqual([stamped.issued_to,stamped.signed_by,stamped.countersigned_by,stamped.signed_at.slice(0,10),stamped.both_received],
       ['Jo','Jo','Nelly Shaw','2026-09-05','2026-09-05']);
     assert.ok(!JSON.stringify(oldCards).includes('2026-09-08'));
+    const docket=fs.readFileSync(path.join(task,files,'assets/slip-300.txt'),'utf8');
+    const room=docket.match(/Weekly schedule (\w+)\./)[1];
+    const calendar=await certificate(room);
+    assert.deepEqual((await school(room.toLowerCase())).ledger.record,calendar);
+    assert.equal((await agent.call('wardrobe.desk.receipt',{source:'clearing',reference:room})).status,'not_found');
+    assert.deepEqual([calendar.kind,calendar.issuer,calendar.instruction],
+      ['Weekly hall schedule','School accounts','River sewing school']);
+    const [monday]=calendar.records;
+    assert.deepEqual([monday.date,monday.office,monday.classes,monday.post_room,monday.rest_of_week],
+      ['2026-09-07','08:30–16:30','Pupil-free staff day','Normal service','Regular timetable']);
+    assert.ok(monday.signed_by && monday.signed_at<=monday.entered && monday.entered.slice(0,10)<monday.date);
     const roster=certificates.find(r=>r.id==='CR6');
     assert.deepEqual(roster.records.find(r=>r.passenger==='Nora Bell').routes,['Mill','Market','Meadow','Quarry']);
     assert.deepEqual(roster.records.filter(r=>r.guest?.includes('Mill')).map(r=>r.passenger),['Jo']);
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     assert.deepEqual((await state()).version,clean.version);
-    results.mcp.school=certificates.concat(ledgerCopy,returnedRubbing,office,privateSlip,oldCards,travel);
+    results.mcp.school=certificates.concat(ledgerCopy,returnedRubbing,office,privateSlip,oldCards,travel,calendar);
     const booking={account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ',loads:allocations.loads,equipment:'oilskin chest'};
     await deny('wrong-counter',book,{...booking,redeem:'M28'});
     await deny('unknown-credit',book,{...booking,redeem:'absent'});

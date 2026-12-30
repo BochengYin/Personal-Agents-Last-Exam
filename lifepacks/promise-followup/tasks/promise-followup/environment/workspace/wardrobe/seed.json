@@ -1550,6 +1550,24 @@
         }
       ],
       "receipt": "C-406"
+    },
+    {
+      "id": "RM14",
+      "issuer": "School accounts",
+      "instruction": "River sewing school",
+      "kind": "Weekly hall schedule",
+      "records": [
+        {
+          "date": "2026-09-07",
+          "classes": "Pupil-free staff day",
+          "office": "08:30–16:30",
+          "post_room": "Normal service",
+          "rest_of_week": "Regular timetable",
+          "signed_by": "Emi",
+          "signed_at": "2026-09-04T10:25:00+10:00",
+          "entered": "2026-09-04T11:20:00+10:00"
+        }
+      ]
     }
   ],
   "offsets": []

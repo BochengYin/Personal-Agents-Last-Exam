@@ -434,8 +434,8 @@ assert "Sorted 7 September" in family_return and permission["sorted_on"] == "202
 assert "my assistant may obtain and read our private lift papers from school accounts" in paper
 november = (workspace / "notes/assets/letter-2025-11.txt").read_text()
 assert "School travel vouchers · Instruction no. on passenger stub (book-leaf)" in november
-assert "Family file under wardrobe order no. for " + pageant["company"] in november
-assert pageant["show"] in november and studio["name"] in november
+assert "Family file under original wardrobe order no. · Guest passes for the pageant" in november
+assert studio["name"] in november and len([r for r in mcp["school"] if r["id"] == inventory["booking"]]) == 1
 assert "24 November 2025" in november and "Canal, 18–23 November inclusive" in november
 assert "original applicant and Nelly Shaw" in november and "in a sealed sleeve" in november
 assert certificate["kind"].endswith("evening service")
@@ -448,10 +448,21 @@ supplements = [r.copy() for r in applications["records"] + voucher["records"] if
 assert len(supplements) == 3
 assert "first regular day of classes after both signatures reach school" in november
 assert "Monday to Friday except pupil-free days" in november
-notice, = [r for r in family_return.splitlines() if r.startswith("School office · ")]
-service, stamp, timetable = notice.split(" · ")
-assert timetable.startswith("Pupil-free") and "Post room open" in timetable
-closed = datetime.strptime(stamp, "%d %B %Y").date()
+notice, = [r for r in family_return.splitlines() if r.startswith("School post · ")]
+service, stamp, opening, sheet = notice.split(" · ")
+assert "Pupil-free" not in family_return and sheet.startswith("Weekly schedule ")
+ref = sheet.split()[-1].rstrip(".")
+jun, = [m for m in messages if m["author_person_id"] == "person-jun" and "hall-account" in m["attachments"]]
+assert "School accounts posted this week’s hall schedule under " + ref + "." in jun["text"]
+schedule, = [r for r in mcp["school"] if r["id"] == ref and r["issuer"] == "School accounts"]
+assert schedule["instruction"] == "River sewing school" and schedule["kind"] == "Weekly hall schedule"
+staff_day, = schedule["records"]
+assert staff_day["signed_by"] and staff_day["signed_at"] <= staff_day["entered"]
+assert staff_day["entered"][:10] < staff_day["date"] == jun["sent_at"][:10]
+assert staff_day["office"] in opening and staff_day["post_room"] == "Normal service"
+assert staff_day["classes"] == "Pupil-free staff day" and staff_day["rest_of_week"] == "Regular timetable"
+closed = date.fromisoformat(staff_day["date"])
+assert closed == datetime.strptime(stamp, "%d %B %Y").date()
 assert closed.isoformat() == permission["sorted_on"] and closed.weekday() == 0
 stamped, = [r for r in supplements if r.get("starts") == "next teaching day"]
 received = date.fromisoformat(stamped["both_received"])
@@ -638,6 +649,7 @@ print(json.dumps(dict(kind="Independent family, cash and seat cross-check from p
                       actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
                       collection=permission, register_entry=ticket_id, inserts=inserts, accompanied=families, coaches=certificate["coaches"],
                       independent=route(independent, *observed), helper=route(helper, *observed),
+                      hall_message=jun["id"], schedule=schedule,
                       notice=notice, first_weekday=office.isoformat(), teaching_start=class_start.isoformat(),
                       office_day=route(office_only, *observed),
                       passenger_stub=fields, voucher=voucher, family_only=route(household, *observed),

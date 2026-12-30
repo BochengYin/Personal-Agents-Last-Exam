@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath,noVoucherPath,noStubPath,noSchooldayPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath,noVoucherPath,noStubPath,noSchooldayPath,noCalendarPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -235,7 +235,7 @@ async function main() {
     assert.notEqual(original,revised);
     s.apps.files.resources.bundle.blobs['slip-300']=Buffer.from(revised).toString('base64');
   };
-  baseline='The post room was open on a pupil-free day. Extra stops start on the first regular teaching day after receipt.';
+  baseline='School accounts keep the hall schedule. The date of receipt and the calendar determine whether the stop applied at sorting.';
   const checkMailings=(s,vi,jo)=>{
     const records=grade(s,copies,rubric).expected.E3.evidence.settlement.guarantee.records;
     assert.equal(records.length,6);
@@ -255,6 +255,50 @@ async function main() {
   };
   const issuePlan=[null,'D55','K42'],postPlan=['J62','D55','K42'];
   const travelCopy=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='TR-48');
+  const room=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='RM14');
+  function renumberHall(s){
+    room(s).id='RM17';
+    card(s,'slip-300','Weekly schedule RM14.','Weekly schedule RM17.');
+    const jun=s.apps.messages.initial_data.messages.find(m=>m.id==='inbox-4');
+    jun.text=jun.text.replace('RM14','RM17');
+  }
+  function secondHall(s){
+    const spare=structuredClone(room(s));
+    spare.id='RM16';
+    spare.instruction='Eastbank';
+    spare.records[0].classes='Regular teaching day';
+    s.apps.wardrobe.initial_data.register.unshift(spare);
+  }
+  for(const [what,plan,score] of [
+    ['treat receipt as calendar',earlyPlan,12],
+    ['omit paid stop',issuePlan,12],
+    ['recover at dispatch',['J62','M28','W95'],70],
+    ['recover at closing',['J62','D55',null],37]
+  ])test('hall schedule, '+what,score,[],s=>choose(s,plan));
+  for(const [what,scenario,usable] of [
+    ['staff day with mail service',s=>{},false],
+    ['reference updated in all three places',renumberHall,false],
+    ['unrelated room has classes',secondHall,false],
+    ['school opens the hall earlier',s=>{
+      room(s).records[0].office='08:00–16:30';
+      card(s,'slip-300','Hall office 08:30','Hall office 08:00');
+    },false],
+    ['hall open with classes',s=>room(s).records[0].classes='Regular teaching day',true],
+    ['school moves staff day to Tuesday',s=>room(s).records[0].date='2026-09-08',true]
+  ]){
+    test('hall schedule, '+what,100,[],s=>{
+      scenario(s);
+      checkMailings(s,true,usable);
+      choose(s,usable?earlyPlan:frozenPlan);
+    });
+    test('hall schedule, reverse inference for '+what,12,[],s=>{
+      scenario(s);
+      choose(s,usable?frozenPlan:earlyPlan);
+    });
+  }
+  state=JSON.parse(fs.readFileSync(noCalendarPath));
+  copies=await replay(state);
+  baseline='The post room was open on a pupil-free day. Extra stops start on the first regular teaching day after receipt.';
   const stampedPermit=s=>schoolFile(s).records.find(r=>r.starts==='next teaching day');
   const regularMonday=s=>card(s,'slip-300','Pupil-free staff day.','Regular teaching day.');
   const received=(s,day)=>{

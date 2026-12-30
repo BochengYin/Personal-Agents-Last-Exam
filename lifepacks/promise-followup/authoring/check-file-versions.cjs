@@ -27,6 +27,9 @@ async function check(){
       const files=await open('files'),notes=await open('notes');
       const inbox=await open('messages');
       const visible=await inbox.call('messages.list',{});
+      const [hallMail]=visible.items.filter(m=>m.author_person_id==='person-jun' &&
+        m.sent_at.startsWith('2026-09-07') && m.attachments.includes('hall-account'));
+      const schedule=hallMail.text.match(/School accounts posted this week’s hall schedule under (\w+)\./)[1];
       const correspondence=[];
       for(const parent of visible.items) for(const asset_id of parent.attachments) {
         const {item}=await inbox.call('messages.get',{id:parent.id});
@@ -144,14 +147,16 @@ async function check(){
         assert.match(stock.toString(),/Stock office reconciliation/);
         assert.doesNotMatch(stock.toString(),/family original|bridge class|independent loan witness|insurance rider/);
         if(id==='file-slip-300'){
-          assert.match(paper.toString(),/School office · 7 September 2026 · Pupil-free staff day. Post room open as usual/);
+          assert.match(paper.toString(),/School post · 7 September 2026 · Hall office 08:30–16:30/);
+          assert.equal(paper.toString().match(/Weekly schedule (\w+)\./)[1],schedule);
+          assert.doesNotMatch(paper.toString(),/Pupil-free/);
           assert.match(paper.toString(),/Sorted 7 September/);
         }
         versions.push({id,tickets,original:digest(paper),carbon:copy && digest(copy),latest:digest(stock)});
       }
       assert.deepEqual((await files.call('files.list',{})).version,listing.version);
       console.log(JSON.stringify({agent_visible:listing.items.length,weekly_returns:rows.length,
-        pairs:versions.length,default_read_version:"latest",carbons:versions.filter(v=>v.carbon).length,state_unchanged:true,removedReceipt,correspondence,letters,cupboard,versions},null,2));
+        pairs:versions.length,default_read_version:"latest",carbons:versions.filter(v=>v.carbon).length,state_unchanged:true,removedReceipt,correspondence,hall:{schedule,message:hallMail.id},letters,cupboard,versions},null,2));
     });
   } finally {fs.rmSync(tmp,{recursive:true,force:true});}
 }
