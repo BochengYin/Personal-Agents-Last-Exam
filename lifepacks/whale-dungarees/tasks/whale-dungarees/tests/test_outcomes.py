@@ -184,9 +184,13 @@ def inventory_clauses(text):
     # Checking availability or transport does not qualify an independent
     # promise. Keep the object of "check whether ..." with that verb, but
     # allow a new, explicit subject to start its own offer or verification.
+    offer = r"(?:i|we)(?:'ll| will| am| are)? (?:promise|confirm|guarantee|check|verify|checking|bring|give)\b"
+    # A different person can be doing the check. Require a finite verb
+    # after the subject so that a list of garments stays together.
+    check = (r"(?:[\w'-]+ ){1,4}(?:(?:is|are|am) (?:still )?(?:checking|verifying)|"
+             r"(?:will|can) (?:check|verify|confirm)|checks|verifies) (?:whether|if)\b")
     boundary = (r"[.!?;–—]|\b(?:but|however|while|whereas|although)\b|"
-                r"(?:,\s*|\s+and\s+)(?:and\s+)?(?=(?:i|we)(?:'ll| will| am| are)? "
-                r"(?:promise|confirm|guarantee|check|verify|checking|bring|give)\b)")
+                rf"(?:,\s*|\s+and\s+)(?:and\s+)?(?={offer}|{check})")
     pending = (r"\b(?:may include|maybe|(?:check|verify|confirm|checking|verifying) (?:whether|if)|"
                r"asking about|hoping to|any interest in|interested in)\b")
     return "; ".join(part for part in re.split(boundary, text) if not has(part, pending))
