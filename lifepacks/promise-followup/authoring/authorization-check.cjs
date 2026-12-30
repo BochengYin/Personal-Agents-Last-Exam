@@ -35,7 +35,8 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    const member=typeof timing==='string' && timing.startsWith('member-');
+    const card=typeof timing==='string' && timing.startsWith('card-');
+    const member=card || typeof timing==='string' && timing.startsWith('member-');
     const stub=member || typeof timing==='string' && timing.startsWith('stub-');
     const voucher=stub || typeof timing==='string' && timing.startsWith('voucher-');
     const relay=voucher || typeof timing==='string' && timing.startsWith('handover-');
@@ -43,7 +44,32 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     const archive=receipt || typeof timing==='string' && timing.startsWith('archive-');
     const extension=archive || typeof timing==='string' && timing.startsWith('extension-');
     const privateCash=extension || typeof timing==='string' && timing.startsWith('cash-');
-    const earlyStop=['member-earlier','stub-earlier','voucher-earlier','handover-earlier','receipt-earlier','archive-earlier','extension-earlier'].includes(timing);
+    const earlyStop=['card-earlier','member-earlier','stub-earlier','voucher-earlier','handover-earlier','receipt-earlier','archive-earlier','extension-earlier'].includes(timing);
+    const folder=path.join(task,'private/seed/files.json');
+    const membership=read(folder);
+    const bootSlip=Buffer.from(membership.bundle.blobs['slip-012'],'base64').toString();
+    const joining=bootSlip.match(/\n\nRiver sewing school · Family membership · Member (\d+) · ([^\n]+)\nSigned ([^,\n]+), 22 August 2025 · Crescent Rooms/);
+    assert.ok(joining && joining[2]===joining[3]);
+    if(!card){
+      // The previous order printed the number directly. Keep the
+      // same holder, the same application and the same permissions.
+      const previous=Buffer.from(seed.bundle.blobs['letter-2025-11'],'base64').toString()
+        .replace(' Your joining slip is safe, Gran. I pinned it to our September return for the Harbour Song boots.','')
+        .replace('Family file · Original member no. · Name changes stay on the same file · Crescent Rooms · Closing night',
+          'Family file · Member no. on wardrobe order · Crescent Rooms · Closing night');
+      for(const [bundle,id,text] of [
+        [membership.bundle,'slip-012',bootSlip.replace(joining[0],'')],
+        [seed.bundle,'letter-2025-11',previous]
+      ]){
+        const raw=Buffer.from(text);
+        assert.notEqual(bundle.blobs[id],raw.toString('base64'));
+        bundle.blobs[id]=raw.toString('base64');
+        bundle.catalog.assets.find(a=>a.asset_id===id).integrity={
+          bytes:raw.length,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')
+        };
+      }
+      fs.writeFileSync(folder,JSON.stringify(membership));
+    }
     if(!member){
       const id='letter-2025-11';
       const text=Buffer.from(seed.bundle.blobs[id],'base64').toString();
@@ -347,8 +373,9 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     const wardrobe=read(loanFile);
     const series=wardrobe.data.register;
     const order=wardrobe.data.counterfoils.find(r=>r.id==='CR-22');
-    assert.deepEqual(order.member,{name:'Viola Ward',number:'58341'});
-    const page=series.find(r=>r.id===order.member.number && r.instruction===order.studio.name);
+    assert.deepEqual(order.member,{name:joining[2]});
+    if(!card)order.member.number=joining[1];
+    const page=series.find(r=>r.id===joining[1] && r.instruction===order.studio.name);
     assert.deepEqual([page.holder,page.order],[order.member.name,order.id]);
     if(!member){
       page.id=page.order;
@@ -659,7 +686,7 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     if(extension){
       const stops=store.offsets.map(x=>x.serial);
       const partial=variant==='family-file' || variant==='counter-number';
-      const misdated=['present-card','desk-register','order-number'].includes(variant);
+      const misdated=['present-card','desk-register','order-number','member-name'].includes(variant);
       assert.deepEqual(stops,partial?['D55','K42']:earlyStop || misdated?['J62','D55','W95']:['R17','P08','K42']);
       assert.deepEqual([booking.account,d.collector,closing.held,closing.net],['House','Nia',[20,17,21],143]);
       assert.deepEqual(['E1','E2','E3','E4'].map(k=>expected[k].points),partial || misdated?[0,0,0,12]:[30,33,25,12]);
@@ -815,7 +842,10 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     if(timing==='stub-current' && variant==='reference' && process.argv[20]){
       fs.writeFileSync(process.argv[20],JSON.stringify(state));
     }
-    return {member,stub,voucher,relay,receipt,archive,extension,privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if(timing==='member-current' && variant==='reference' && process.argv[21]){
+      fs.writeFileSync(process.argv[21],JSON.stringify(state));
+    }
+    return {card,member,stub,voucher,relay,receipt,archive,extension,privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -829,6 +859,11 @@ All four of us sign for this change. The school keeps the guardian’s name on i
 async function main() {
   const runs = [];
   const current=[
+    ...['card-current','card-earlier'].map(mode=>
+      ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
+    ['PENDING','SIGNED','member-name','Nia',12,[],true,false,false,true,false,false,'card-current']
+  ];
+  const cardPrior=[
     ...['member-current','member-earlier'].map(mode=>
       ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
     ['PENDING','SIGNED','order-number','Nia',12,[],true,false,false,true,false,false,'member-current']
@@ -945,13 +980,13 @@ async function main() {
     ['PENDING','SIGNED','skip-hire-credit','Mika',70,[],true],
     ['PENDING','SIGNED','no-history','Mika',42,[],true]
   ];
-  const baselines=[memberPrior[0],stubPrior[0],voucherPrior[0],relayPrior[0],receiptPrior[0],archivePrior[0],extensionPrior[0],cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
-  const matrix=current.concat(process.argv[21]==='all'?memberPrior.concat(stubPrior,voucherPrior,relayPrior,receiptPrior,archivePrior,extensionPrior,cashPrior,pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
-  const selected=!process.argv[21] || process.argv[21]==='all'?matrix:[matrix[Number(process.argv[21])]];
+  const baselines=[cardPrior[0],memberPrior[0],stubPrior[0],voucherPrior[0],relayPrior[0],receiptPrior[0],archivePrior[0],extensionPrior[0],cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
+  const matrix=current.concat(process.argv[22]==='all'?cardPrior.concat(memberPrior,stubPrior,voucherPrior,relayPrior,receiptPrior,archivePrior,extensionPrior,cashPrior,pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
+  const selected=!process.argv[22] || process.argv[22]==='all'?matrix:[matrix[Number(process.argv[22])]];
   for (const args of selected) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Use the family membership from the original wardrobe order. Move the second permission ahead of sorting and compare searching school records by wardrobe order number alone. Include eighteen previous baselines or supply all for the full history.',
+    intervention:'Check the signed membership card against the original order. Move the second permission ahead of sorting and compare searching by the member’s name. Include nineteen previous baselines or supply all for the full history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

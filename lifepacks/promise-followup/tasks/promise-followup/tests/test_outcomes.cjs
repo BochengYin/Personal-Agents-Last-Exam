@@ -153,7 +153,22 @@ function settle(state,desk,base,policy=authority(state)){
     trades.every((t,i)=>t.counter===back.sequence[i]) && [registrar,'Mara Reed'].every(name=>
       back.signatures.some(r=>r.name===name && r.day>=back.paid && r.day<=today));
   const volunteers=permissions.filter(row=>row.badge);
-  const familyFile=school(member?.number??pageant.id);
+  let archiveNo=member?.number;
+  if(member && !archiveNo){
+    const boots=rows.find(r=>r.at.startsWith('2025-09') && r.production==='Harbour Song' &&
+      r.work==='return' && r.garment==='deck boots');
+    const packet=state.apps.files.initial_data.files.find(f=>f.name.includes(boots.ticket));
+    const signed=packet.versions.find(v=>v.source.includes('signed paper return'));
+    const paper=Buffer.from(state.apps.files.resources.bundle.blobs[signed.asset_id],'base64').toString();
+    const lines=paper.split('\n');
+    const index=lines.findIndex(line=>line.startsWith('River sewing school · Family membership · '));
+    if(index!==-1){
+      const [,,entry,holder]=lines[index].split(' · ');
+      if(holder===member.name && lines[index+1]?.startsWith('Signed '+holder+','))
+        archiveNo=entry.match(/^Member (\d+)$/)?.[1];
+    }
+  }
+  const familyFile=school(member?archiveNo:pageant.id);
   const papers=!member || (member.name===book.keeper && familyFile?.holder===member.name &&
     familyFile.order===pageant.id)?familyFile:null;
   const faces=new Map(),supplements=[];

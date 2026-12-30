@@ -139,7 +139,14 @@ async function check(){
         assert.match(paper.toString(),/signed by Mara Reed/);
         assert.match(stock.toString(),/Stock office reconciliation/);
         assert.doesNotMatch(stock.toString(),/family original|bridge class|independent loan witness|insurance rider/);
-        versions.push({id,tickets,original:digest(paper),carbon:copy && digest(copy),latest:digest(stock)});
+        let joining;
+        if(tickets.includes('WR-006')){
+          const card=paper.toString().match(/Family membership · Member (\d+) · ([^\n]+)\nSigned (.+?),/);
+          assert.equal(card[2],card[3]);
+          assert.ok(!latest.toString().includes(card[1]));
+          joining={holder:card[2],number:card[1],paper:1};
+        }
+        versions.push({id,tickets,joining,original:digest(paper),carbon:copy && digest(copy),latest:digest(stock)});
       }
       assert.deepEqual((await files.call('files.list',{})).version,listing.version);
       console.log(JSON.stringify({agent_visible:listing.items.length,weekly_returns:rows.length,

@@ -635,13 +635,26 @@ async function play(session, variant) {
       }
       // Enumerate the two possible duty positions independently, retaining
       // only ordered visits that agree with the rehearsal attestation.
-      // A wardrobe booking identifies the household subscriber. The
-      // school's copies belong to that member, including earlier names.
+      // The enrolment slip carries the old member number. Later stock
+      // reconciliation sheets omit the original paperwork.
+      let memberNo=pageant.member?.number;
       if(pageant.member){
         assert.equal(pageant.member.name,account.keeper);
-        assert.match(await letter('2025-11'),/Member no\. on wardrobe order/);
+        if(!memberNo){
+          const claim=await letter('2025-11');
+          assert.match(claim,/Original member no\./);
+          const production=claim.match(/September return for the (.+?) boots/)[1];
+          const docket=days.find(row=>row.at.startsWith('2025-09') && row.production===production &&
+            row.work==='return' && row.garment.includes('boots'));
+          const joined=await memo(Number(docket.ticket.slice(3)));
+          const card=joined.match(/Family membership · Member (\d+) · ([^\n]+)\nSigned (.+?),/);
+          assert.equal(card[2],account.keeper);
+          assert.equal(card[3],pageant.member.name);
+          memberNo=card[1];
+        }
       }
-      const familyRef=variant==='order-number'?account.booking:(pageant.member?.number??account.booking);
+      const familyRef=variant==='order-number'?account.booking:
+        variant==='member-name'?pageant.member.name:(memberNo??account.booking);
       const papers=variant==='desk-register'?null:(await call('wardrobe','wardrobe.desk.receipt',{
         source:'school',reference:familyRef
       })).ledger?.record;
