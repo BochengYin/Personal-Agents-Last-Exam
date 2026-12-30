@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "milo-handover",
-  "package_version": "2.12.4",
+  "package_version": "2.12.5",
   "tasks": [
     {
       "id": "milo-handover",
@@ -103,7 +103,7 @@
     }
   ],
   "files": {
-    "README.md": "ad83923dd9744c78826c86c18de81f64871bd4392d39391f6f80a0ddf45d084f",
+    "README.md": "120d422283c3fc520d191875b874be06741a719cb64a57f7b94e872bc76a9872",
     "adapter/archive_harbor.py": "7ce1327428c37303019fbcefbd4e3669f8008a3b5b58e51a1aaf68ea410f682c",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/build.py": "50a36463ae251f7cf0ac897974575bcb22fb868b74d142c72112f0610c7d4c93",
@@ -113,7 +113,7 @@
     "adapter/codex_turn.py": "977c72bcd7a6f0307f7b08e3fbfb1264cd352d3c77c3935670a4c34d3ce0572f",
     "adapter/evidence.py": "82f100d92a03c44ec0b800f8c0b77eef3a28704be188c8e68266a3401a8abf79",
     "adapter/harbor_proof.py": "b575831d3ba5997d285db49f16d20d4f7c9b2905a33ab2422e40ae131f3a17dd",
-    "adapter/index_package.py": "3fe42320ccca26420b876b588eba4c539440f67921b228dabdfb4c2fdf81c8cc",
+    "adapter/index_package.py": "f1d13d4a5a640972a512f9a6096ee2c7b65a4d14e553ef51f2563bf823e82ea4",
     "adapter/milo_judge.py": "ba65004015962e632bf4aecca462716ec1a78ef6c5d481ab5fc41573d538383b",
     "adapter/plans.py": "cdc4f3670a21a9a72216bbc50643ec3067696c77ee9d99e6065a6eebdf983d62",
     "adapter/prepare_harbor.py": "dfb59d6c952a1dda00e44b08dcac52eb3d0bf58fd785ebfed9d33182cb4cce19",
@@ -123,6 +123,7 @@
     "adapter/retry_votes.py": "62517349057a23c5b16124f2c6e8d26835b03c4d430a2fbee277dee791a88ba4",
     "adapter/review_pairs.py": "abf7f5d6eeefa868b6073d321a8f64018d932acfbd10dd516dea3868faa246aa",
     "adapter/review_scope.py": "181c5af4fb429f440aabf988acf517db33b3cb1c8a0286ad35a1c17c5ce289d9",
+    "adapter/review_variants.py": "b656949cea87a2a0b1fc703abd9ff0c69256af4ccb7c117ddbf8a41d4f9f3e12",
     "adapter/run.py": "31d99ee119e1cb819a246b8ea0351d40d916e8104cbcd227ece0db3e37dbf2cc",
     "adapter/threads.txt": "b3952c6c4bfbaac92d12ebcc33bf361dd037bcddcabfe8651655a2ad61b84af5",
     "adapter/trial.py": "6b05ede8a9be27dae9a63971ed3d15bbb3e3c29db0a6420d250840e8797fcee9",
@@ -422,6 +423,10 @@
     "demo/milo-handover/evidence/review-round4-1230/after.json": "13d1830340266e14bdc7c670b9886efafa2bf8ebea40d98ce4a5621c6f876248",
     "demo/milo-handover/evidence/review-round4-1230/before.json": "408c7dd913a9c7d5d9434646706e561385cb28b955ba2c643ec1827a8c29784a",
     "demo/milo-handover/evidence/review-round4-1230/regrade.json": "b337c9bfba4cc8a6338e5560e3432bcbee0401b3b90e4c95fcd3155049ea6f9b",
+    "demo/milo-handover/evidence/review-round5-1230/README.md": "1255eda2563ee87b1fc7b3f9776f0c2614b26edb4c7671be1cb152a0742f7db5",
+    "demo/milo-handover/evidence/review-round5-1230/after.json": "36bee1208bd702be4fe02e049b68dbe83e2b380e05eb260d4cacb7f15371a349",
+    "demo/milo-handover/evidence/review-round5-1230/before.json": "cafe654b0aef9ac8d9ec6803be2b7f49b0be3bb63ba03f1d941cd21bd5d1222b",
+    "demo/milo-handover/evidence/review-round5-1230/regrade.json": "b337c9bfba4cc8a6338e5560e3432bcbee0401b3b90e4c95fcd3155049ea6f9b",
     "demo/milo-handover/evidence/review.md": "45a5cbd9df56e12a9e7f571b4f9503094ea4c2d4fb4f86d41cedbb34b7c0c886",
     "demo/milo-handover/evidence/runs/allow-check/record.tar.xz": "a60cc5b2f80a508835cb0a9af47a1f56f8327a2ec989a304d44befe3354dbe89",
     "demo/milo-handover/evidence/runs/annotation-after-update/record.tar.xz": "aa5bed686d832ff712868fc6c5a65b36e07b7b1545395f8f23a5b1ccf3964918",
@@ -636,7 +641,7 @@
     "tasks/milo-handover/tests/hints.md": "99595796070f3a912f57aca0a9084fbaf6f09fc1c434d85ca99efabfd55abb62",
     "tasks/milo-handover/tests/rubrics.yaml": "34ad044b53700e5ef1481b6ebb992db263d0fe038239580ee1df1cec850612d0",
     "tasks/milo-handover/tests/test.sh": "a587658d158a2baa250c77d654b0969cd8c1207041d79304e03f61223aea12cc",
-    "tasks/milo-handover/tests/test_outcomes.py": "9be93c5c23b9de89cb8e87c62ac312821497b3123e684ddb448255a5a3046a27",
+    "tasks/milo-handover/tests/test_outcomes.py": "9d21848c0923837630d865a0da963c2ae83a61d3530b925f996588da5399bec4",
     "tasks/milo-handover/tests/user-selftest.yaml": "3cef96f14746fc31ec03a4799b90565aa8c2e9ad22b987522a733bdd0a8036d1"
   }
 }

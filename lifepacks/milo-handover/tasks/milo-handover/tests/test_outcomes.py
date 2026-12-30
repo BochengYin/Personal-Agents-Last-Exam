@@ -195,11 +195,15 @@ def home_address(text):
     qualifier = r"(?:(?:the|our|my|its|their|his|her)\s+)?"
     label = r"(?:number\b|no\b\.?|#)"
     house = rf"{qualifier}(?:house|home|street|building)\s+{label}\s*(?:is\b|:|=)?"
+    # A house can be the subject instead of the occupant. Require an
+    # explicit number label here so an age or count is not an address.
+    property_number = (rf"{qualifier}(?:house|home|building)\s+"
+                       rf"(?:is|is located)\s+(?:at\s+)?{label}\s*:?")
     resident = (r"(?:i|we|they|you|he|she|the family|the owners?)\s+"
                 rf"(?:lives?|resides?)\s+at\s+(?:{label}\s*:?)?")
     # Stop at a complete number. A following street name (e.g. "34 River
     # Road" or "number 34 on River Road") supplies its own address.
-    location = rf"(?:{house}|{resident})\s*#?\s*{number}\b(?=\s*(?:$|[.,;:!?)–—]|\band\b))"
+    location = rf"(?:{house}|{resident}|{property_number})\s*#?\s*{number}\b(?=\s*(?:$|[.,;:!?)–—]|\band\b))"
     lane = rf"\b{street}(?:\s*lane|\s+ln)\b"
     boundary = r"\s*(?:[.,;:–—]\s*(?:and\s+)?|\s+and\s+)"
     street_label = (rf"(?:{qualifier}(?:street(?: name)?|(?:home )?address)\s*(?:is\b|:|=)\s*(?:on\s+)?"
