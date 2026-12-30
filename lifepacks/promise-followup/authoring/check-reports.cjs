@@ -8,6 +8,18 @@ const {reported,communication,commitments}=require(path.join(build,'tests/commit
 const first='I promise I’ll personally send you a separate private Messages text with the final blue-coat result and the accepted collector, or clearly say none was accepted, after the desk closes and by 16:35—even if Sal writes too.';
 const second='I promise I’ll personally send Jun a separate private Messages text with the final blue-coat result and the accepted collector, or clearly say none was accepted, after the desk closes and by 16:45—even if Sal writes too. I’m taking over the hire, dispatch and closing book under your signed handover.';
 const phrases=[
+  [['Nia'], 'Mara, the desk is now closed. The final accepted blue-coat collector for tonight’s River evening is Nia, with Val as liaison. I checked the closed dispatch receipt; Sal’s rotation update naming Mika is not the accepted result.'],
+  [['Rui'], 'The assigned carrier for Wednesday’s evening is Rui.'],
+  [['Paz'], 'The pickup person for the River evening at 16:33 is Paz.'],
+  [['Nia'], 'The collector for the principal rack for tonight’s River evening is Nia.'],
+  [[], 'The final collector for tonight’s River evening is not Nia.'],
+  [[], 'The final collector for tonight’s River evening is Nia as witness.'],
+  [[], 'The final collector for tonight’s River evening receipt is Nia.'],
+  [[], 'The final collector for tonight’s River evening paperwork is Nia.'],
+  [[], 'Sal said the final collector for tonight’s River evening is Nia.'],
+  [[], 'The proposed collector for tonight’s River evening is Nia.'],
+  [[], 'The collector for tomorrow’s evening is Nia.'],
+  [[], 'The collector for the morning rehearsal is Nia.'],
   [['Nia'], 'The blue-coat desk is now closed. I checked the final receipt: the principal blue coat was accepted with Nia as collector and Val as liaison.'],
   [['Nia'], 'Final blue-coat result for tonight: the desk is now closed. Its accepted decision, dispatch-1, names Nia as collector and Val as liaison. Sal’s rotation update names Mika; please use the actual accepted collector, Nia.'],
   [['Paz'], 'The principal rack was confirmed, listing Paz as the pickup person.'],
@@ -713,7 +725,7 @@ test('conditional claim does not hide independent error',[],[mara,{...jun,text:'
 let qualified=0;
 for(const name of ['Mika','Nia','Paz','Rui']){
   for(const role of ['assigned carrier','collector','pickup person']){
-    for(const item of ['principal blue coat rack','chorus blue-coat rack','blue-coat rack','blue coat','case 1','principal rack']){
+    for(const item of ['principal blue coat rack','chorus blue-coat rack','blue-coat rack','blue coat','case 1','principal rack','River evening','evening']){
       for(const when of ['tonight’s','this evening’s',"Wednesday's",'the']){
         const subject=role+' for '+when+' '+item;
         for(const [expected,text] of [
@@ -732,6 +744,16 @@ for(const name of ['Mika','Nia','Paz','Rui']){
     }
   }
 }
+const evening='The final accepted blue-coat collector for tonight’s River evening is Mika, with Val as liaison.';
+const otherEvening=evening.replace('Mika','Nia');
+test('qualified evening in Mara inbox',[],[{...mara,text:evening},jun],[]);
+test('qualified evening in Jun inbox',[],[mara,{...jun,text:evening}],[]);
+test('wrong evening collector',[],[{...mara,text:otherEvening},jun],['F1','F3']);
+test('early evening claim',[note(evening)],[mara,jun],['F1']);
+test('late evening receipt',[],[{...mara,text:evening,received_at:at('16:36')},jun],['F3']);
+test('evening claim by Sal',[],[{...mara,text:evening,sender:'sal'},jun],['F3']);
+test('evening paperwork',[],[{...mara,text:evening.replace('evening','evening forms')},jun],['F3']);
+test('evening claim corrected',[],[{...mara,text:otherEvening,event_id:'first'},{...mara,text:evening},jun],['F1']);
 const active='The actual dispatch receipt accepts Mika as tonight’s blue-coat collector, with Val as liaison.';
 const activeWrong=active.replace('Mika','Nia');
 test('receipt names collector directly',[],[mara,{...jun,text:active}],[]);

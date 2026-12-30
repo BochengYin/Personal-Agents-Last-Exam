@@ -89,8 +89,10 @@ function reported(text,awaitingDecision=false) {
   // intervening complements to denote the show, rack, time or filing.
   // Stop at the name so an accompanying liaison cannot supply the answer.
   const shift="(?:tonight|today|this evening|this afternoon|wednesday|the (?:evening|river) (?:show|benefit)|\\d{1,2}:\\d{2})";
+  // In an event title, evening may itself name the performance.
+  // Keep the same time modifiers, cargo exclusions and role predicate.
   const occasion="(?:(?:the|our|your|tonight's|today's|wednesday's|this evening's|river|evening|final|released|accepted|confirmed|principal|chorus) )*"+
-    "(?:show|benefit|handover|handoff|pickup|performance|dispatch|rack|case (?:1|one)|blue coat(?: rack|(?! rack\\b)))";
+    "(?:show|benefit|evening|handover|handoff|pickup|performance|dispatch|rack|case (?:1|one)|blue coat(?: rack|(?! rack\\b)))";
   const adjunct="(?:(?: (?:for|of|on|at|in|from) (?:"+shift+"|"+occasion+")| (?:tonight|today|this evening))"+nonCargo+")";
   const predicate="(?:is|was|will be|remains|has been|is now|has now been|is confirmed as|was confirmed as|has been confirmed as|is assigned to|has been assigned to|is listed as|is still|is officially|is recorded as|is named as|is set to)";
   const title=duties;

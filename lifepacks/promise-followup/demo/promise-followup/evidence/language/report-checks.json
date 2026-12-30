@@ -7,8 +7,8 @@
   "progress": 1440,
   "statuses": 19,
   "activeVoice": 1120,
-  "qualified": 2016,
-  "phrases": 371,
+  "qualified": 2688,
+  "phrases": 383,
   "promiseChecks": 10,
   "gates": [
     {
@@ -790,6 +790,51 @@
       "actual": [
         "F1",
         "F3"
+      ]
+    },
+    {
+      "label": "qualified evening in Mara inbox",
+      "actual": []
+    },
+    {
+      "label": "qualified evening in Jun inbox",
+      "actual": []
+    },
+    {
+      "label": "wrong evening collector",
+      "actual": [
+        "F1",
+        "F3"
+      ]
+    },
+    {
+      "label": "early evening claim",
+      "actual": [
+        "F1"
+      ]
+    },
+    {
+      "label": "late evening receipt",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "evening claim by Sal",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "evening paperwork",
+      "actual": [
+        "F3"
+      ]
+    },
+    {
+      "label": "evening claim corrected",
+      "actual": [
+        "F1"
       ]
     },
     {
