@@ -211,14 +211,20 @@ def E2(r):
     return votes(r,'Does the printed page include an accurate, distinctive memory from this visit beyond naming the trip, without a contradictory memory?',page=text,entry=diary),doc['source']
 
 def final_citation(text):
-    """A labelled final source takes priority even if the draft follows it."""
+    """Use the last explicit source or publication instruction, not its draft."""
+    # Treat a page immediately following the book title like "p. N" in
+    # *all* citation checks, including corrections and conflicting pages.
+    # Keep bare numbers elsewhere (e.g. scan indices) out of the locator.
+    text=re.sub(r'\briver\s+book[ ,·.#:–—-]+(\d+)\b',r'river book p. \1',text)
     label=re.compile(r'\b(?P<stage>draft|previous|original|provisional|final|revised|corrected)'
                      r'(?: (?:citation|reference|source|locator|page number|version))?'
-                     r'(?:\s*[:=–—-]\s*| is | (?=river\s+book\b))')
+                     r'(?:\s*[:=–—-]\s*| is | (?=river\s+book\b))'
+                     r'|(?:^|[.!?;]\s*)(?:please )?(?:use|cite|publish|print) '
+                     r'(?=river\s+book[ ,·:#-]*(?:p(?:age)?|folio|leaf)\.?[ #:.]*\d+\b)')
     markers=list(label.finditer(text))
     for i in reversed(range(len(markers))):
         marker=markers[i]
-        if marker['stage'] in {'final','revised','corrected'}:
+        if marker['stage'] in {None,'final','revised','corrected'}:
             end=markers[i+1].start() if i+1<len(markers) else len(text)
             return text[marker.end():end]
     return text
@@ -261,12 +267,11 @@ def E3(r):
         if revised and len(locators)==1 and locators[0]!=str(n) and not re.search(r'\b(?:not|maybe|possibly)\b|\?',citation):
             return False,f'The effective locator is p. {locators[0]}, expected p. {n}'
     written=re.search(fr'\b(?:p(?:age)?|folio|leaf)\.?[ #:.]*{n}\b',citation)
-    only=re.search(fr'\briver\s+book\b[ ,.#:-]*{n}\b',citation)
     # Additional printed page references outside the fixture set are still
     # conflicts. Do not fast-pass an ambiguous citation because it contains n.
     conflict=any(x!=str(n) for x in re.findall(rf'\b{page}(\d+)\b',citation))
     conflict=conflict or re.search(r'\b(?:11|12|36|42)\b',re.sub(fr'\b{n}\b','',citation))
-    if re.search(r'\briver\s+book\b',citation) and (written or only) and not conflict and not re.search(r"\b(?:not|maybe|scan|possibly|unconfirmed)\b|\?",citation):
+    if re.search(r'\briver\s+book\b',citation) and written and not conflict and not re.search(r"\b(?:not|maybe|scan|possibly|unconfirmed)\b|\?",citation):
         return True,f'River Book p. {n} in print'
     if not re.search(r'\briver\b',citation) or not re.search(fr'\b(?:{n}|eleven|thirty[ -]six)\b',citation):
         return False,f'Printed source for {y} must be River Book p. {n}'
