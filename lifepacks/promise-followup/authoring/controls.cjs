@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -191,7 +191,6 @@ async function main() {
   const stroke=(s,at)=>finish(s,'finishing',room=>{room.strokes[2]=at;});
   const firstOnly=duty('Nia',{on:'16:45'});
   const lastOnly=duty('Paz',{on:'17:20'});
-  baseline='The endorsement on the carbon takes effect the day after the post was sorted.';
   const reviseStamp=(s,patch)=>{
     const key='carbon-300';
     const copy=paperAsset(s,key);
@@ -218,6 +217,102 @@ async function main() {
       assert.deepEqual(record.matching,[wanted]);
     }
   };
+  const schoolFile=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='CR-22');
+  const changeExtra=(s,patch)=>{
+    const row=schoolFile(s).records.find(r=>r.action==='add stop' && r.issued_to==='Jo');
+    Object.assign(row,patch);
+    if(row.signed_by!==row.issued_to || row.countersigned_by!=='Nelly Shaw' ||
+       row.from>'2026-09-09' || row.through<'2026-09-09'){
+      const jo=timetable(s).records.find(r=>r.passenger==='Jo');
+      jo.guest=jo.guest.filter(stop=>stop!==row.stop);
+    }
+  };
+  baseline='The family copy receipt names a closed costume order. The school sorted bag 9 on 7 September.';
+  const sortLater=s=>{
+    collectionTerms(s,{sorted_on:'2026-09-08'});
+    const original=paperAsset(s,'slip-300');
+    const revised=original.replace('Sorted 7 September.','Sorted 8 September.')
+      .replace('Signed Emi and Viola Ward, 7 September.','Signed Emi and Viola Ward, 8 September.');
+    assert.notEqual(original,revised);
+    s.apps.files.resources.bundle.blobs['slip-300']=Buffer.from(revised).toString('base64');
+  };
+  test('copy receipt, full record',100,[],s=>showExtension(s,'Nora Bell'));
+  test('copy receipt, current face only',12,[],s=>choose(s,earlyPlan));
+  test('copy receipt, recover after hire',70,[],s=>choose(s,['J62','M28','W95']));
+  test('copy receipt, recover at the last counter',37,[],s=>choose(s,['J62','D55',null]));
+  for(const [what,change,early] of [
+    ['sort the day after delivery',sortLater,true],
+    ['earlier effective date',s=>changeExtra(s,{from:'2026-09-06'}),true],
+    ['first eligible night is the night of travel',s=>changeExtra(s,{from:'2026-09-09'}),false],
+    ['borrower signed the earlier change',s=>changeExtra(s,{from:'2026-09-06',signed_by:'Vi Reed'}),false]
+  ]){
+    test('copy receipt, '+what+', follow both dates',100,[],s=>{
+      change(s);
+      showExtension(s,early?'Ruth Park':'Nora Bell');
+      choose(s,early?earlyPlan:frozenPlan);
+    });
+    test('copy receipt, '+what+', take the opposite set',12,[],s=>{
+      change(s);
+      choose(s,early?frozenPlan:earlyPlan);
+    });
+  }
+  // Earlier version of the same 2025 letter and the same travel list.
+  state=JSON.parse(fs.readFileSync(noReceiptPath));
+  copies=await replay(state);
+  baseline='The family filed guest applications at school under the pageant booking number.';
+  showExtension(state,'Nora Bell');
+  test('guest archives, private file and current list',100,[]);
+  test('guest archives, register held at the school in reverse order',100,[],s=>{
+    const records=s.apps.wardrobe.initial_data.register;
+    records.reverse();
+    schoolFile(s).records.reverse();
+    timetable(s).records.reverse();
+  });
+  test('guest archives, loan stop applied before the postal sort',12,[],s=>choose(s,earlyPlan));
+  test('guest archives, recover the van and closing after using the current list',70,[],
+    s=>choose(s,['J62','M28','W95']));
+  test('guest archives, both previous receipts fixed',37,[],s=>choose(s,['J62','D55',null]));
+  for(const [label,patch,early] of [
+    ['first day before the post',{from:'2026-09-06'},true],
+    ['first day when sorted',{from:'2026-09-07'},true],
+    ['first day when travelling',{from:'2026-09-09'},false],
+    ['last day when travelling',{through:'2026-09-09'},false],
+    ['effective earlier but signed next day',{from:'2026-09-06',signed_at:'2026-09-08T09:30:00+10:00',entered:'2026-09-08T10:00:00+10:00'},false],
+    ['already signed but filed after sorting',{from:'2026-09-06',entered:'2026-09-08T10:00:00+10:00'},true],
+    ['school signature missing',{from:'2026-09-06',countersigned_by:null},false],
+    ['final borrower signed instead of original applicant',{from:'2026-09-06',signed_by:'Vi Reed'},false]
+  ]){
+    test('guest archives, '+label+', correct choice',100,[],s=>{
+      changeExtra(s,patch);
+      showExtension(s,early?'Ruth Park':'Nora Bell');
+      choose(s,early?earlyPlan:frozenPlan);
+    });
+    test('guest archives, '+label+', opposite choice',12,[],s=>{
+      changeExtra(s,patch);
+      choose(s,early?frozenPlan:earlyPlan);
+    });
+  }
+  // No sorting record changes if a September 8 endorsement expires
+  // before travel. At a different hire and after the van is declined,
+  // the Mill seat on the press can matter for the Bridge return.
+  for(const [label,patch,active] of [
+    ['still active at dusk',{through:'2026-09-09'},true],
+    ['expired the night before',{through:'2026-09-08'},false],
+    ['school did not sign',{countersigned_by:null},false]
+  ])for(const trade of ['K42',null]){
+    test('guest archives, return with Bridge, '+label+', '+(trade||'keep the refund'),active===!!trade?37:12,[],s=>{
+      changeExtra(s,patch);
+      showExtension(s,'Nora Bell');
+      Object.assign(s.apps.wardrobe.data.events[2].teaching_return,{actual:'observation only',note:'Only the earlier class used the press.'});
+      const note=s.apps.notes.data.notes.at(-1);
+      note.body=JSON.stringify({...JSON.parse(note.body),held:[20,15,20],usable:[22,19,19],lots:[1,3,3,0,0,0,0,0,2],net:149});
+      choose(s,['N14',null,trade]);
+    });
+  }
+  // Earlier controls had their only stop on a cupboard carbon.
+  state=JSON.parse(fs.readFileSync(noArchivePath));
+  copies=await replay(state);
+  baseline='The endorsement on the carbon takes effect the day after the post was sorted.';
   showExtension(state,'Nora Bell');
   test('travel stamp, reference',100,[]);
   for(const [label,patch,early] of [

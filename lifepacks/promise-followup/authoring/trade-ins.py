@@ -417,23 +417,31 @@ assert "A card covering more than one coach goes in the Office tray" in paper
 assert "came out of the same tray" in family_return
 
 
-assert "post desk sorts on the collection date" in paper
-assert "my assistant can ask school accounts" in paper
+assert "Sorted 7 September" in family_return and permission["sorted_on"] == "2026-09-07"
+assert "my assistant may obtain and read our private lift papers from school accounts" in paper
 november = (workspace / "notes/assets/letter-2025-11.txt").read_text()
-assert "under our old pageant order number" in november and "The Canal stop" in november
+assert "Family file under wardrobe order no. for " + pageant["company"] in november
+assert pageant["show"] in november and studio["name"] in november
+assert "24 November 2025" in november and "Canal, 18–23 November inclusive" in november
+assert "original applicant and Nelly Shaw" in november and "in a sealed sleeve" in november
+assert certificate["kind"].endswith("evening service")
 assert applications["id"] == pageant["id"] and "studio" not in applications
 original = {r["issued_to"]: set(r["stops"]) for r in applications["records"]
             if r["action"] == "issue" and r["signed_by"] == r["issued_to"]}
 assert original.keys() == guest.keys()
-changes = [r for r in applications["records"] if r["action"] == "add stop"
+supplements = [r for r in applications["records"] if r["action"] == "add stop"
            and r["issued_to"] == r["signed_by"] and r["countersigned_by"] == "Nelly Shaw"]
-assert len(changes) == 2
+assert len(supplements) == 2
+claim, = [r for r in supplements if r["issued_to"] == inventory["gran"]]
+assert claim["issued_to"] + " and " + claim["countersigned_by"] in november
+assert claim["stop"] == "Canal" and claim["from"] == "2025-11-18" and claim["through"] == "2025-11-23"
+assert original[claim["issued_to"]] == {"Meadow"}
 assert certificate["guest_as_of"] == debit_info["performance"]
-extra, = [r for r in changes if permission["sorted_on"] < r["from"] <= debit_info["performance"] <= r["through"]]
+extra, = [r for r in supplements if permission["sorted_on"] < r["from"] <= debit_info["performance"] <= r["through"]]
 
 
 def guest_on(owner, day):
-    return original[owner] | {r["stop"] for r in changes if owner == r["issued_to"]
+    return original[owner] | {r["stop"] for r in supplements if owner == r["issued_to"]
                               and day >= r["signed_at"][:10] and r["from"] <= day <= r["through"]}
 
 

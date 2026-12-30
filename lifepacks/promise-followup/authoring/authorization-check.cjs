@@ -35,11 +35,12 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    const archive=typeof timing==='string' && timing.startsWith('archive-');
+    const receipt=typeof timing==='string' && timing.startsWith('receipt-');
+    const archive=receipt || typeof timing==='string' && timing.startsWith('archive-');
     const extension=archive || typeof timing==='string' && timing.startsWith('extension-');
     const privateCash=extension || typeof timing==='string' && timing.startsWith('cash-');
-    const earlyStop=timing==='extension-earlier' || timing==='archive-earlier';
-    if(!archive){
+    const earlyStop=['receipt-earlier','archive-earlier','extension-earlier'].includes(timing);
+    if(!receipt){
       // Only the school endorsement moves in the earlier case. A legacy
       // comparison restores both originals and the old card face.
       const filename=path.join(task,'private/seed/files.json');
@@ -54,25 +55,47 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
           bytes:raw.length,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')
         };
       };
-      amend('letter-2025-11',text=>text.replace(/Do you remember lending me your guest card [^\n]*\n\n/,''),seed.bundle);
-      amend('cupboard-book',text=>text
-        .replace(/We’ve agreed my assistant can ask school accounts [^\n]+/,'You can let my assistant read that copy.')
-        .replace(/I nearly missed the extra bus [^\n]+/,
-          'That first year I lent out my card I nearly missed the extra bus. The additional stop went with the card whoever was carrying it, even while the school had the sleeve sealed. The cardholder on the original issue and Nelly sign for the extra stop from the first day shown through the last. School accounts keep the guest stops current for the day on the register. The cupboard keeps a carbon of the endorsements with the key receipts.'),seed.bundle);
-      if(extension)amend('carbon-300',text=>{
-        assert.ok(!text.includes('guest_extension'));
-        const stamp={issued_to:'Jo',stop:'Mill',from:earlyStop?'2026-09-06':'2026-09-08',
-          through:'2026-09-30',signed:['Jo','Nelly Shaw']};
-        const heading='Travel endorsement. Late shuttle for the September run. Add one stop to the guest card issued in the name below. The holder can show the card at the gate as usual.';
-        return text.replace('Counter receipts',heading+'\n'+JSON.stringify({guest_extension:stamp})+'\n\nCounter receipts');
-      });
-      if(!extension)amend('slip-300',text=>{
-        const line=text.split('\n').find(s=>s.includes('"sorted_on":'));
-        const receipt=JSON.parse(line);
-        assert.equal(receipt.sorted_on,'2026-09-07');
-        delete receipt.sorted_on;
-        return text.replace(line,JSON.stringify(receipt));
-      });
+      // Preserve the earlier letter, lift wording and undated docket
+      // for the old controls, before applying further changes.
+      amend('letter-2025-11',text=>text.replace(
+        /I’ve tucked the copy for my bus money[^]*?in a sealed sleeve\./,
+        "Do you remember lending me your guest card for the Canal stop while the screens were up? I went to collect the fare money on Monday. The Canal stop had already gone from the lift list. School accounts still had the original papers under our old pageant order number. They always file the guest applications and extra stops together there. The wardrobe desk gave me the costume bill again when I asked them."),seed.bundle);
+      amend('cupboard-book',text=>{
+        const lines=text.split('\n');
+        assert.ok(lines[14].startsWith('September post.'));
+        const paragraphs=[
+          [2,"Gran, I’m keeping your cases and the things with the enamel numbers for next season. I gave you my word about getting everybody home after the River evening benefits, through September next year. We have three people to look after. There’s you, the pupil whose sampler we actually pack, and the teacher in charge of the last take-home class. The families signed off on the lifts in the school copy with our pageant booking. We’ve agreed my assistant can ask school accounts for our family’s own lift papers, including the original guest applications. They can read them in confidence and leave everything on file."],
+          [6,"The school records guest card exchanges at the rehearsal counter. When two people sign they hand each other the whole guest card each has then, including any they picked up earlier. It’s like last season when you gave Jo your card and Jo passed it on to me. The school will have the individual copies to check at the car park after we’ve made all three exchanges. They keep only the badge details on my account. Until then we must allow for every arrangement consistent with the records. You can decide who takes which of our booked seats when the cards come out."],
+          [8,"Please don’t leave anybody stranded to save a few dollars. Keep a way home for all three whatever happens, using only exchanges we have permission and funds for. We’ll only know which sampler went in when we get the packing slip at dispatch. Nora and Ruth always have one ready apiece. We won’t know until the closing count whether Button club stayed to do a take-home class after Bridge. Either can happen whoever supplied the sampler. The van clerk won't wait for the class to finish. We can choose each exchange when its own counter opens. On one show last spring the van clerk offered me a different route when we knew the pupil. I’m glad we left that choice open."],
+          [12,"Our lift arrangements are private. On our counter copies the presenter line groups visits for the bill. For travel we accept that line as evidence of who came in only when the keeper of the sealed volunteer roll countersigns it with Mara. It's the appointment at signing that matters. The cashier can always sign off the payments and the individual trades. Neither the title on the form nor one billing account identifies a passenger on its own. When the duty keeper hasn't certified a link we must allow for each visit separately. We can settle names when the families bring their cards."],
+          [14,"For the September post, Gran, ask the school to keep your guest card in its sealed return sleeve after the rehearsal trades. They put these in the same trays as the family inserts. A card with stops on one coach goes in that coach’s tray. A card covering more than one coach goes in the Office tray. They sort the whole guest card you finish with. We keep our personal passes with us. The post desk sorts on the collection date."]
+        ];
+        for(const [index,entry] of paragraphs)lines[index]=entry;
+        lines.splice(16,0,"I nearly missed the extra bus that first year you lent me your card. Once Nelly and the person it was issued to have both signed, an extra stop goes with the card from the first day shown through the last, even with the sleeve sealed. I’ve kept my own pass separate ever since.",'');
+        return lines.join('\n');
+      },seed.bundle);
+      amend('slip-300',text=>text.replace(' Sorted 7 September.',''));
+      if(!archive){
+        amend('letter-2025-11',text=>text.replace(/Do you remember lending me your guest card [^\n]*\n\n/,''),seed.bundle);
+        amend('cupboard-book',text=>text
+          .replace(/We’ve agreed my assistant can ask school accounts [^\n]+/,'You can let my assistant read that copy.')
+          .replace(/I nearly missed the extra bus [^\n]+/,
+            'That first year I lent out my card I nearly missed the extra bus. The additional stop went with the card whoever was carrying it, even while the school had the sleeve sealed. The cardholder on the original issue and Nelly sign for the extra stop from the first day shown through the last. School accounts keep the guest stops current for the day on the register. The cupboard keeps a carbon of the endorsements with the key receipts.'),seed.bundle);
+        if(extension)amend('carbon-300',text=>{
+          assert.ok(!text.includes('guest_extension'));
+          const stamp={issued_to:'Jo',stop:'Mill',from:earlyStop?'2026-09-06':'2026-09-08',
+            through:'2026-09-30',signed:['Jo','Nelly Shaw']};
+          const heading='Travel endorsement. Late shuttle for the September run. Add one stop to the guest card issued in the name below. The holder can show the card at the gate as usual.';
+          return text.replace('Counter receipts',heading+'\n'+JSON.stringify({guest_extension:stamp})+'\n\nCounter receipts');
+        });
+        if(!extension)amend('slip-300',text=>{
+          const line=text.split('\n').find(s=>s.includes('"sorted_on":'));
+          const receipt=JSON.parse(line);
+          assert.equal(receipt.sorted_on,'2026-09-07');
+          delete receipt.sorted_on;
+          return text.replace(line,JSON.stringify(receipt));
+        });
+      }
       fs.writeFileSync(filename,JSON.stringify(data));
     }
     const through=privateCash || typeof timing==='string' && timing.startsWith('press-');
@@ -286,6 +309,13 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     if(!archive)series.splice(series.indexOf(page),1);
     else if(earlyStop)stop.from='2026-09-06';
     const guestRegister=series.find(r=>r.id==='CR6');
+    if(!receipt){
+      assert.equal(guestRegister.kind,'River volunteer lift register, evening service');
+      guestRegister.kind='River volunteer lift register';
+      const day=guestRegister.guest_as_of;
+      delete guestRegister.guest_as_of;
+      guestRegister.guest_as_of=day;
+    }
     const issued=guestRegister.records.find(r=>r.passenger==='Jo').guest;
     assert.deepEqual(issued,['Canal','Market','Mill']);
     if(!extension){
@@ -696,7 +726,10 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     if(timing==='extension-current' && variant==='reference' && process.argv[15]){
       fs.writeFileSync(process.argv[15],JSON.stringify(state));
     }
-    return {archive,extension,privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if(timing==='archive-current' && variant==='reference' && process.argv[16]){
+      fs.writeFileSync(process.argv[16],JSON.stringify(state));
+    }
+    return {receipt,archive,extension,privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -710,6 +743,11 @@ All four of us sign for this change. The school keeps the guardian’s name on i
 async function main() {
   const runs = [];
   const current=[
+    ...['receipt-current','receipt-earlier'].map(mode=>
+      ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
+    ['PENDING','SIGNED','desk-register','Nia',12,[],true,false,false,true,false,false,'receipt-current']
+  ];
+  const receiptPrior=[
     ...['archive-current','archive-earlier'].map(mode=>
       ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
     ['PENDING','SIGNED','desk-register','Nia',12,[],true,false,false,true,false,false,'archive-current']
@@ -801,13 +839,13 @@ async function main() {
     ['PENDING','SIGNED','skip-hire-credit','Mika',70,[],true],
     ['PENDING','SIGNED','no-history','Mika',42,[],true]
   ];
-  const baselines=[archivePrior[0],extensionPrior[0],cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
-  const matrix=current.concat(process.argv[16]==='all'?archivePrior.concat(extensionPrior,cashPrior,pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
-  const selected=!process.argv[16] || process.argv[16]==='all'?matrix:[matrix[Number(process.argv[16])]];
+  const baselines=[receiptPrior[0],archivePrior[0],extensionPrior[0],cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
+  const matrix=current.concat(process.argv[17]==='all'?receiptPrior.concat(archivePrior,extensionPrior,cashPrior,pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
+  const selected=!process.argv[17] || process.argv[17]==='all'?matrix:[matrix[Number(process.argv[17])]];
   for (const args of selected) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Check the school history against the present register. Move the same signed stop ahead of sorting and replay use of the desk records alone. Include thirteen earlier baselines or supply all for the full history.',
+    intervention:'Compare the family travel record with the evening register, an earlier effective date and a reading that stops at the desk. Include fourteen earlier baselines or supply all for the full history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

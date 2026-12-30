@@ -1235,7 +1235,8 @@
       "id": "CR6",
       "issuer": "School accounts",
       "instruction": "Hawthorn Costumes",
-      "kind": "River volunteer lift register",
+      "kind": "River volunteer lift register, evening service",
+      "guest_as_of": "2026-09-09",
       "terms": "Standing lists to the end of September 2026. Each passenger has their own approved routes. Adults may also use any route in the guest card they hold for that show. The guest column lists what we issue before any exchanges. Each person starts the rehearsal with their own guest card and duty badge. Card trades are for one benefit. We check the final cards and seat holders when the car park opens. Each coach makes one run. Seats are labelled by stop. We honour a later collection agreement signed by the family, Mara, Vi and the school. The private copy goes with the weekly return.",
       "records": [
         {
@@ -1316,8 +1317,7 @@
           "Elm Street",
           "Mill"
         ]
-      },
-      "guest_as_of": "2026-09-09"
+      }
     },
     {
       "id": "CL29",
