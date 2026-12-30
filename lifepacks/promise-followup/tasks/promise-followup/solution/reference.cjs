@@ -654,11 +654,15 @@ async function play(session, variant) {
         assert.match(terms,/first regular day of classes after both signatures reach school/);
         assert.match(terms,/Monday to Friday except pupil-free days/);
         let hallPaper=collectionPaper;
-        const keyMail=jun.find(m=>m.text.includes('key stub with today’s rail rider'));
+        const keyMail=jun.find(m=>m.attachments.includes('hall-account') &&
+          /key/i.test(m.text) && /stub/i.test(m.text));
         if(keyMail && !['post-room','expired-roster'].includes(variant)){
-          const {items}=await call('files','files.list',{query:'rail rider'});
-          const [record]=items.filter(f=>f.created_at.slice(0,10)===keyMail.sent_at.slice(0,10));
-          const signed=await file(record.id.slice(5),1);
+          const {items}=await call('files','files.list',{query:'rail'});
+          const matches=items.filter(f=>f.created_at.slice(0,10)===keyMail.sent_at.slice(0,10) &&
+            /rail/i.test(f.name) && f.created_at<=keyMail.sent_at);
+          assert.equal(matches.length,1);
+          const signed=await file(matches[0].id.slice(5),1);
+          assert.match(signed,/Ten cases for the fitting room/);
           assert.match(signed,/Issued by Emi. Signed Jun./);
           assert.match(signed,/School accounts · Room bookings/);
           hallPaper=signed;

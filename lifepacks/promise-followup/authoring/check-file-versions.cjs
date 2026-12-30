@@ -27,11 +27,15 @@ async function check(){
       const files=await open('files'),notes=await open('notes');
       const inbox=await open('messages');
       const visible=await inbox.call('messages.list',{});
-      const [hallMail]=visible.items.filter(m=>m.author_person_id==='person-jun' &&
-        m.sent_at.startsWith('2026-09-07') && m.attachments.includes('hall-account'));
-      assert.match(hallMail.text,/key stub with today’s rail rider/);
-      const rails=await files.call('files.list',{query:'rail rider'});
-      const sameDate=rails.items.filter(r=>r.created_at.slice(0,10)===hallMail.sent_at.slice(0,10));
+      const mails=visible.items.filter(m=>m.author_person_id==='person-jun' &&
+        m.attachments.includes('hall-account') && /key/i.test(m.text) && /stub/i.test(m.text));
+      assert.equal(mails.length,1);
+      const [hallMail]=mails;
+      assert.match(hallMail.text,/ten-case rail/i);
+      assert.doesNotMatch(hallMail.text,/rail rider|weekly schedule/i);
+      const rails=await files.call('files.list',{query:'rail'});
+      const sameDate=rails.items.filter(r=>/rail/i.test(r.name) &&
+        r.created_at.slice(0,10)===hallMail.sent_at.slice(0,10) && r.created_at<=hallMail.sent_at);
       assert.equal(sameDate.length,1);
       const [rail]=sameDate;
       assert.equal(rail.name,'Sep 7 · rail rider through Sep 8.txt');
@@ -41,6 +45,7 @@ async function check(){
       const signed=Buffer.from(returned.file.base64,'base64');
       assert.equal(digest(signed),returned.file.sha256);
       const hallSlip=signed.toString();
+      assert.match(hallSlip,/Ten cases for the fitting room/);
       assert.match(hallSlip,/This roster ends on 8 September/);
       assert.match(hallSlip,/School accounts · Room bookings/);
       assert.match(hallSlip,/Issued by Emi. Signed Jun./);

@@ -451,14 +451,15 @@ assert "Monday to Friday except pupil-free days" in november
 notice, = [r for r in family_return.splitlines() if r.startswith("School post · ")]
 service, stamp, opening = notice.split(" · ")
 assert "Pupil-free" not in family_return and "Weekly schedule" not in family_return
-jun, = [m for m in messages if m["author_person_id"] == "person-jun" and "hall-account" in m["attachments"]]
-assert "key stub with today’s rail rider" in jun["text"]
-rail, = [f for f in load(folder / "seed.json")["files"] if "rail rider" in f["name"] and not f["trashed"]
-         and f["created_at"][:10] == jun["sent_at"][:10]]
+jun, = [m for m in messages if m["author_person_id"] == "person-jun" and "hall-account" in m["attachments"]
+        and all(word in m["text"].lower() for word in ("key", "stub"))]
+assert "ten-case rail" in jun["text"].lower() and "rail rider" not in jun["text"].lower()
+rail, = [f for f in load(folder / "seed.json")["files"] if "rail" in f["name"].lower() and not f["trashed"]
+         and f["created_at"][:10] == jun["sent_at"][:10] and f["created_at"] <= jun["sent_at"]]
 edition, = rail["versions"]
 hall_receipt = (folder / "assets" / (edition["asset_id"] + ".txt")).read_text()
 assert "School accounts · Room bookings" in hall_receipt and "Issued by Emi. Signed Jun." in hall_receipt
-assert "This roster ends on 8 September" in hall_receipt
+assert "Ten cases for the fitting room" in hall_receipt and "This roster ends on 8 September" in hall_receipt
 assert "7 September 2026, 09:10" in hall_receipt and "09:10" < edition["at"][11:16] < jun["sent_at"][11:16]
 ref, = re.findall(r"Weekly schedule (\w+)\.",hall_receipt)
 assert ref not in family_return and all(ref not in m["text"] for m in messages)
