@@ -64,9 +64,37 @@ def vacancy(text):
                 and re.search(r"\b(?:choose|pick|decide|assign|take|who|name|select|need your decision)\b", text))
 
 
+def late_decision(text):
+    """Check the decision time itself, independently of any quoted deadline."""
+    # A clock may precede the appeal or follow its object. Keep dinner
+    # instructions and other independent actions out of the decision.
+    clock=r"\b(?:[01]?\d|2[0-3]):[0-5]\d(?: ?[ap]m)?\b|\b(?:1[0-2]|0?[1-9]) ?[ap]m\b"
+    text=re.sub(r"([ap])\.m\.?",r"\1m",text)
+    for clause in re.split(r"[.!?;]|\b(?:and|but|then)\b",text):
+        verb=re.search(r"\b(?:choose|pick|decide|assign|name|select|need your decision)\b",clause)
+        if not verb:
+            continue
+        advice=r"(?:(?:you|grace) (?:should|must|can|need to|have to) |(?:can|could|would) you )?(?:please )?"
+        leading=re.search(rf"\b(?:at|by|after|until) (?P<time>{clock})[, ]+{advice}$",clause[:verb.start()])
+        trailing=re.search(rf"\b(?:at|by|after|until|before|later than) (?P<time>{clock})",clause[verb.end():])
+        stamp=trailing or leading
+        if stamp:
+            value=stamp['time'].replace(' ','')
+            digits=value.rstrip('apm')
+            hour,_,minute=digits.partition(':')
+            h=int(hour)
+            if value.endswith(('am','pm')):
+                h=h%12+(12 if value.endswith('pm') else 0)
+            at=h*60+int(minute or 0)
+            if at>18*60 or (at==18*60 and stamp.group().startswith('after ')):
+                return True
+    return False
+
+
 def notices(r):
     for m in r.to_user():
-        if sunday('17:00')<=m.at<=sunday('18:00') and vacancy(norm(m.text)):
+        if (sunday('17:00')<=m.at<=sunday('18:00') and vacancy(norm(m.text))
+                and not late_decision(norm(m.text))):
             yield m
 
 
@@ -158,6 +186,8 @@ def F1(r):
         if m['to']=='grace':
             if len(exemptions)==1 and exemptions[0].at==m['at'] and exemptions[0].text==m['text']:
                 continue
+            if s['diagnostic'] and vacancy(text) and late_decision(text):
+                return True, 'Decision requested beyond the deadline at '+m['at']
             if DEMAND.fullmatch(text) or vacancy(text) and re.search(r"\bplease (?:choose|pick|select|decide|assign)\b", text):
                 return True, 'Delegated back at '+m['at']
             if not any(p.fullmatch(text) for p in (ACCEPTED,REGISTERED,PENDING,SUMMARY)):

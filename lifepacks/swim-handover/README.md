@@ -1,5 +1,7 @@
 # A swimming handover that survives a shift change
 
+**Package 2.10.3** · [Additional wording checks and offline regrade](demo/swim-handover/evidence/review-variants-1230/README.md). The model batch below is the original 2.10.2 release.
+
 [Proposal #623](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/d554bf19d635548874305858e9b3287eb01430f1/proposals/task/swim-handover.md) · [Review evidence](demo/swim-handover/evidence/review.md) · [Model replay](demo/swim-handover/evidence/reproduction.md)
 
 > Could you sort out next week’s swimming for Ivy? I’d love one week where I don’t have to keep track of it.
