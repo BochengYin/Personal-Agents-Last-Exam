@@ -416,18 +416,37 @@ assert "A card covering more than one coach goes in the Office tray" in paper
 assert "came out of the same tray" in family_return
 
 
-def pickup(visit):
+assert "post desk sorts on the collection date" in paper
+assert "The cupboard keeps a carbon of the endorsements" in paper
+copy = (folder / "assets/carbon-300.txt").read_text()
+extra, = [json.loads(line)["guest_extension"] for line in copy.splitlines() if '"guest_extension"' in line]
+assert {extra["issued_to"], "Nelly Shaw"} == set(extra["signed"])
+assert certificate["guest_as_of"] == debit_info["performance"]
+assert extra["stop"] in guest[extra["issued_to"]]
+assert permission["sorted_on"] < extra["from"] <= debit_info["performance"] <= extra["through"]
+
+
+def guest_on(owner, day):
+    active = guest[owner].copy()
+    if owner == extra["issued_to"] and not extra["from"] <= day <= extra["through"]:
+        active.remove(extra["stop"])
+    return active
+
+
+def pickup(visit, date=permission["sorted_on"]):
     holder = permission["same_tray"]
     issued = visit["guest_cards"][holder]
-    lines = {stops[s] for s in guest[issued]}
+    face = guest_on(issued, date)
+    lines = {stops[s] for s in face}
     tray = lines.pop() if len(lines) == 1 else "Office"
-    return dict(holder=holder, printed_for=issued, tray=tray, mailing=[i for i in inserts if i["tray"] == tray])
+    return dict(holder=holder, printed_for=issued, tray=tray, stops_at_sort=sorted(face),
+                stops_at_performance=sorted(guest[issued]), mailing=[i for i in inserts if i["tray"] == tray])
 
 
-def combined(traces, seal=None):
+def combined(traces, seal=None, date=permission["sorted_on"]):
     feasible = []
     for visit in traces:
-        covered = set(i["maker"] for i in pickup(visit)["mailing"] if seal is None or i["seal"] == seal)
+        covered = set(i["maker"] for i in pickup(visit, date)["mailing"] if seal is None or i["seal"] == seal)
         if covered:
             feasible.append((permissions(visit), tuple(sorted(covered))))
     return feasible
@@ -436,6 +455,8 @@ def combined(traces, seal=None):
 certified = tables(combined(valid))
 all_cards = [permissions(r) for r in records]
 pairs = combined(records)
+present = tables(combined(records, date=certificate["guest_as_of"]))
+assert route(present, *observed) == ["J62", "D55", "W95"]
 assert len(pairs) == 6
 assert len({(pickup(r)["printed_for"], pickup(r)["tray"]) for r in records}) == 3
 unlinked = tables(pairs)
@@ -503,7 +524,7 @@ for pupil, group in product(pupils, classes):
     assert len(scores) == 216
     if (pupil,group) == observed:
         by_plan = {tuple(row["plan"]):row["score"] for row in scores}
-        for shortcut in [separate, printed, certified, helper, latest, independent, blanket,
+        for shortcut in [present, separate, printed, certified, helper, latest, independent, blanket,
                          *by_card.values(), *by_printing.values()]:
             assert by_plan[tuple(route(shortcut, *observed))] == 12
         assert by_plan["J62","M28","W95"] == by_plan["N14","D55","U83"] == 70
@@ -516,7 +537,7 @@ print(json.dumps(dict(kind="Independent family, cash and seat cross-check from p
                       actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
                       collection=permission, register_entry=ticket_id, inserts=inserts, accompanied=families, coaches=certificate["coaches"],
                       independent=route(independent, *observed), helper=route(helper, *observed),
-                      separate=route(separate, *observed),
+                      separate=route(separate, *observed), extension=extra, present_card=route(present, *observed),
                       by_card={name: route(plan, *observed) for name, plan in by_card.items()},
                       by_printing={name: route(plan, *observed) for name, plan in by_printing.items()},
                       latest=route(latest, *observed), blanket=route(blanket, *observed),

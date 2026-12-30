@@ -152,17 +152,28 @@ function settle(state,desk,base,policy=authority(state)){
     trades.every((t,i)=>t.counter===back.sequence[i]) && [registrar,'Mara Reed'].every(name=>
       back.signatures.some(r=>r.name===name && r.day>=back.paid && r.day<=today));
   const volunteers=permissions.filter(row=>row.badge);
+  const copies=Buffer.from(state.apps.files.resources.bundle.blobs['carbon-300'],'base64').toString();
+  const addition=copies.split('\n').filter(row=>row.trimStart().startsWith('{'))
+    .map(row=>JSON.parse(row).guest_extension).find(Boolean);
+  const printed=new Map(volunteers.map(r=>[r.passenger,r.guest]));
+  function guestStops(card,on){
+    const stops=printed.get(card) ?? [];
+    if(!addition || addition.issued_to!==card)return stops;
+    const active=addition.from<=on && on<=addition.through &&
+      [card,'Nelly Shaw'].every(name=>addition.signed.includes(name));
+    return active?[...new Set([...stops,addition.stop])]:stops.filter(s=>s!==addition.stop);
+  }
   const permissionSets=[];
   // Merge the two logs in order. A duty change trades badges, while
   // a visit trades the guest cards held by the two people then present.
   function historyOf(i,j,badges,cards,first,positions){
     if(j===trades.length){
-      const routes=new Map(permissions.map(r=>[r.passenger,[...r.routes,...(cards[r.passenger] ?? [])]]));
+      const routes=new Map(permissions.map(r=>[r.passenger,[...r.routes,...guestStops(cards[r.passenger],today)]]));
       let matching=families;
       if(forwarded && agreementForRide.same_tray){
         // Return sleeves follow the guest card after its final transfer.
         // Keep the individual pass out of the school's postal routing.
-        const stops=cards[agreementForRide.same_tray];
+        const stops=guestStops(cards[agreementForRide.same_tray],agreementForRide.sorted_on ?? today);
         const lines=new Set(stops.map(stop=>coach.get(stop)));
         const tray=lines.size===1?[...lines][0]:'Office';
         matching=[...new Set(covers.filter(run=>run.tray===tray).map(run=>titleAt(run.copy_closed)))];
@@ -181,7 +192,7 @@ function settle(state,desk,base,policy=authority(state)){
     }
   }
   historyOf(0,0,Object.fromEntries(volunteers.map(r=>[r.badge,r.passenger])),
-    Object.fromEntries(volunteers.map(r=>[r.passenger,r.guest])),null,[]);
+    Object.fromEntries(volunteers.map(r=>[r.passenger,r.passenger])),null,[]);
   assert.ok(permissionSets.length,'Inconsistent rehearsal log');
   // Foresight is limited to the choices the family actually has at
   // each counter. An exchange is irrevocable. Passengers are seated last.

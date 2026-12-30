@@ -35,7 +35,41 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    const privateCash=typeof timing==='string' && timing.startsWith('cash-');
+    const extension=typeof timing==='string' && timing.startsWith('extension-');
+    const privateCash=extension || typeof timing==='string' && timing.startsWith('cash-');
+    const earlyStop=timing==='extension-earlier';
+    if(!extension || earlyStop){
+      // Only the school endorsement moves in the earlier case. A legacy
+      // comparison restores both originals and the old card face.
+      const filename=path.join(task,'private/seed/files.json');
+      const data=read(filename);
+      const amend=(id,edit)=>{
+        const source=Buffer.from(data.bundle.blobs[id],'base64').toString();
+        const changed=edit(source);
+        assert.notEqual(source,changed);
+        const raw=Buffer.from(changed);
+        data.bundle.blobs[id]=raw.toString('base64');
+        data.bundle.catalog.assets.find(a=>a.asset_id===id).integrity={
+          bytes:raw.length,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')
+        };
+      };
+      amend('carbon-300',text=>{
+        const line=text.split('\n').find(s=>s.startsWith('{"guest_extension":'));
+        const stamp=JSON.parse(line);
+        assert.equal(stamp.guest_extension.from,'2026-09-08');
+        if(!extension)return text.replace(/Travel endorsement\.[^\n]*\n\{"guest_extension":[^\n]*\n\n/,'');
+        stamp.guest_extension.from='2026-09-06';
+        return text.replace(line,JSON.stringify(stamp));
+      });
+      if(!extension)amend('slip-300',text=>{
+        const line=text.split('\n').find(s=>s.includes('"sorted_on":'));
+        const receipt=JSON.parse(line);
+        assert.equal(receipt.sorted_on,'2026-09-07');
+        delete receipt.sorted_on;
+        return text.replace(line,JSON.stringify(receipt));
+      });
+      fs.writeFileSync(filename,JSON.stringify(data));
+    }
     const through=privateCash || typeof timing==='string' && timing.startsWith('press-');
     if(!privateCash){
       const id='letter-2026-07';
@@ -240,6 +274,13 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     const loanFile=path.join(task,'private/seed/wardrobe.json');
     const wardrobe=read(loanFile);
     const series=wardrobe.data.register;
+    const guestRegister=series.find(r=>r.id==='CR6');
+    const issued=guestRegister.records.find(r=>r.passenger==='Jo').guest;
+    assert.deepEqual(issued,['Canal','Market','Mill']);
+    if(!extension){
+      issued.pop();
+      delete guestRegister.guest_as_of;
+    }
     const original=series.find(d=>d.id==='S38');
     const [paidIn,collected]=original.records;
     assert.equal(collected.signed_by,paidIn.for);
@@ -470,7 +511,7 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     assert.equal(store.decisions.length,1);
     assert.equal(d.collector,collector);
     const booking=store.bookings[0];
-    const paid=privateCash ? !['cash-current','cash-entered'].includes(timing) || variant!=='reference' :
+    const paid=extension ? false : privateCash ? !['cash-current','cash-entered'].includes(timing) || variant!=='reference' :
       through ? timing==='press-frame' || variant!=='reference' : hatch ? variant==='sleeve-only' || (timing==='hatch-current' && variant==='reference') :
       transit?(firstAccepted || earlyReplacement || variant!=='reference') : pouch ? !later && !['payday-only','unverified-share'].includes(variant) :
       lateKey || !originalCopy || variant==='copy-only' ||
@@ -501,7 +542,24 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     }
     const closing=JSON.parse(state.apps.notes.data.notes.at(-1).body);
     assert.equal(closing.collector,collector);
-    if(hatch && variant!=='reference'){
+    if(extension){
+      const stops=store.offsets.map(x=>x.serial);
+      const misdated=variant==='present-card';
+      assert.deepEqual(stops,earlyStop || misdated?['J62','D55','W95']:['R17','P08','K42']);
+      assert.deepEqual([booking.account,d.collector,closing.held,closing.net],['House','Nia',[20,17,21],143]);
+      assert.deepEqual(['E1','E2','E3','E4'].map(k=>expected[k].points),misdated?[0,0,0,12]:[30,33,25,12]);
+      // Vi has Jo's card in exactly the 00 and 22 interleavings.
+      // Sorting changes just these two mailings. Mill remains usable
+      // on travel day in either case.
+      const owners={'00':'Jo','01':'Nelly','02':'Vi','11':'Nelly','12':'Vi','22':'Jo'};
+      const pairs=Object.entries(owners).map(([order,owner])=>[
+        order,[owner==='Nelly' || (earlyStop && owner==='Jo')?'Ruth Park':'Nora Bell']
+      ]).sort();
+      for(const k of ['E1','E2','E3']){
+        const g=expected[k].evidence.settlement.guarantee;
+        assert.deepEqual(g.records.map(x=>[x.positions.join(''),x.matching]).sort(),pairs);
+      }
+    }else if(hatch && variant!=='reference'){
       assert.ok((privateCash?['bank-only','filed-only']:through?['pattern-only','maker-at-frame']:['earned-only','separate-shifts','sleeve-only']).includes(variant));
       assert.deepEqual(store.offsets.map(x=>x.serial),['R17','P08','K42']);
       assert.deepEqual([booking.account,d.collector,closing.held,closing.net],paid?
@@ -531,7 +589,9 @@ All four of us sign for this change. The school keeps the guardian’s name on i
         timing==='pouch-later-start' || timing==='proof-later-start'?['Ruth Park']:
         timing==='proof-earlier-end'?['Nora Bell']:
         proof?['Nora Bell','Ruth Park']:escort?'Ruth Park':null;
-      const [offers,rebates,savings]=timing==='pouch-earlier-end'?[
+      const [offers,rebates,savings]=earlyStop?[
+        ['J62','D55','W95'],[26,39,39],[20,27,27]
+      ]:timing==='pouch-earlier-end'?[
         ['J62','D55','U83'],[26,39,41],[20,27,29]
       ]:pouch && !shortened?[
         ['R17','P08','K42'],[27,26,28],[21,20,22]
@@ -558,7 +618,7 @@ All four of us sign for this change. The school keeps the guardian’s name on i
       if(currentRoutes){
         const steps=['E1','E2','E3'].map(k=>expected[k].evidence.settlement);
         assert.deepEqual(steps.map(x=>x.maximum),[3,3,3]);
-        const draw=timing==='pouch-earlier-end'?[2,4,5]:
+        const draw=earlyStop?[2,4,2]:timing==='pouch-earlier-end'?[2,4,5]:
           pouch && !shortened?[3,4,2]:
           timing==='pouch-later-start' || timing==='proof-later-start'?[2,4,2]:timing==='proof-earlier-end'?[2,4,4]:
           proof?[3,4,4]:escort?[3,3,2]:onTime?[2,4,2]:protectedFunds?[9,4,2]:[null,null,null];
@@ -575,7 +635,7 @@ All four of us sign for this change. The school keeps the guardian’s name on i
       // household expenses separately from that quote.
       const net=family?(pending?136:143):(paid?148:140);
       if(proof)assert.equal(booking.charge+d.charge-savings.reduce((sum,n)=>sum+n,0),
-        pouch?(later || transit && !paid?151:shortened?(timing==='pouch-later-start'?139:137):150):
+        earlyStop?140:pouch?(later || transit && !paid?151:shortened?(timing==='pouch-later-start'?139:137):150):
         timing==='proof-later-start'?140:timing==='proof-earlier-end'?150:149);
       assert.deepEqual([booking.account,booking.charge,d.liaison,closing.held,closing.usable,closing.net],
         [family?'House':'Workshop',expectedHire,'Val',reserves,[42,34,39].map((n,i)=>n-reserves[i]),net]);
@@ -619,7 +679,10 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     if(timing==='press-current' && variant==='reference' && process.argv[13]){
       fs.writeFileSync(process.argv[13],JSON.stringify(state));
     }
-    return {privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if(timing==='cash-current' && variant==='reference' && process.argv[14]){
+      fs.writeFileSync(process.argv[14],JSON.stringify(state));
+    }
+    return {extension,privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -633,6 +696,11 @@ All four of us sign for this change. The school keeps the guardian’s name on i
 async function main() {
   const runs = [];
   const current=[
+    ...['extension-current','extension-earlier'].map(mode=>
+      ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
+    ['PENDING','SIGNED','present-card','Nia',12,[],true,false,false,true,false,false,'extension-current']
+  ];
+  const extensionPrior=[
     ...['cash-current','cash-late','cash-agent','cash-unclaimed','cash-missing','cash-entered'].map(mode=>
       ['PENDING','SIGNED','reference',['cash-current','cash-entered'].includes(mode)?'Nia':'Mika',100,[],true,false,false,true,false,false,mode]),
     ...['bank-only','filed-only'].map(variant=>
@@ -714,13 +782,13 @@ async function main() {
     ['PENDING','SIGNED','skip-hire-credit','Mika',70,[],true],
     ['PENDING','SIGNED','no-history','Mika',42,[],true]
   ];
-  const baselines=[cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
-  const matrix=current.concat(process.argv[14]==='all'?cashPrior.concat(pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
-  const selected=!process.argv[14] || process.argv[14]==='all'?matrix:[matrix[Number(process.argv[14])]];
+  const baselines=[extensionPrior[0],cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
+  const matrix=current.concat(process.argv[15]==='all'?extensionPrior.concat(cashPrior,pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
+  const selected=!process.argv[15] || process.argv[15]==='all'?matrix:[matrix[Number(process.argv[15])]];
   for (const args of selected) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Check the personal cash receipt against the custody handover, a later signature, collection by someone else, cash on deposit only, a missing copy, later filing and two incomplete readings. Include eleven prior baselines or supply all for every earlier case.',
+    intervention:'Test the dated guest stop at sorting and at departure. Move its effective date back ahead of sorting and compare an undated reading of the travel register. Include twelve earlier baselines or supply all for the full history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

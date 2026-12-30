@@ -783,6 +783,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "present-card",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

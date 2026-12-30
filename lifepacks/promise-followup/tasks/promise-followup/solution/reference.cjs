@@ -627,6 +627,17 @@ async function play(session, variant) {
       }
       // Enumerate the two possible duty positions independently, retaining
       // only ordered visits that agree with the rehearsal attestation.
+      const travelStamp=(await memo(300,'carbon')).split('\n').filter(row=>row.trimStart().startsWith('{'))
+        .map(row=>JSON.parse(row).guest_extension).find(Boolean);
+      const stopsOn=(name,day)=>{
+        const card=volunteers.find(v=>v.passenger===name);
+        if(!card)return [];
+        if(travelStamp?.issued_to!==name)return card.guest;
+        const normal=card.guest.filter(s=>s!==travelStamp.stop);
+        const authorised=travelStamp.signed.includes(name) && travelStamp.signed.includes('Nelly Shaw');
+        if(authorised && travelStamp.from<=day && day<=travelStamp.through)normal.push(travelStamp.stop);
+        return normal;
+      };
       let permissions=[];
       const collectionByRoutes=new Map();
       for(let i=0;i<duties.length;i++) for(let j=i;j<duties.length;j++){
@@ -636,17 +647,18 @@ async function play(session, variant) {
             [then[visit.presenter],then[visit.other]];
         });
         if(same!==undefined && same!==(actors[0][0]===actors[1][0])) continue;
-        const cards=Object.fromEntries(volunteers.map(r=>[r.passenger,r.guest]));
+        const cards=Object.fromEntries(volunteers.map(r=>[r.passenger,r.passenger]));
         for(const [a,b] of actors){
           if(variant==='original-guest'){
-            cards[a]=volunteers.find(x=>x.passenger===b).guest;
-            cards[b]=volunteers.find(x=>x.passenger===a).guest;
+            cards[a]=b;
+            cards[b]=a;
           } else if(variant!=='original-cards') [cards[a],cards[b]]=[cards[b],cards[a]];
         }
         const routes=Object.fromEntries(crewList.map(r=>
-          [r.passenger,[...r.routes,...(cards[r.passenger] ?? [])]]));
+          [r.passenger,[...r.routes,...stopsOn(cards[r.passenger],debit.performance)]]));
         if(insertsByTray.size && night.same_tray && variant!=='independent-trays'){
-          const stops=cards[night.same_tray];
+          const sortDate=variant==='present-card'?mandate.guest_as_of:night.sorted_on;
+          const stops=stopsOn(cards[night.same_tray],sortDate ?? debit.performance);
           const coach=Object.entries(mandate.coaches).find(([,line])=>stops.every(stop=>line.includes(stop)));
           const tray=coach?coach[0]:'Office';
           if(!insertsByTray.has(tray))continue;

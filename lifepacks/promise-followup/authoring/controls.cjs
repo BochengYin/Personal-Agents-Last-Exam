@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -191,6 +191,83 @@ async function main() {
   const stroke=(s,at)=>finish(s,'finishing',room=>{room.strokes[2]=at;});
   const firstOnly=duty('Nia',{on:'16:45'});
   const lastOnly=duty('Paz',{on:'17:20'});
+  baseline='The endorsement on the carbon takes effect the day after the post was sorted.';
+  const reviseStamp=(s,patch)=>{
+    const key='carbon-300';
+    const copy=paperAsset(s,key);
+    let found=0;
+    const updated=copy.split('\n').map(line=>{
+      if(!line.startsWith('{"guest_extension"'))return line;
+      const record=JSON.parse(line);
+      Object.assign(record.guest_extension,patch);
+      found++;
+      return JSON.stringify(record);
+    }).join('\n');
+    assert.equal(found,1);
+    s.apps.files.resources.bundle.blobs[key]=Buffer.from(updated).toString('base64');
+  };
+  const earlyPlan=['J62','D55','W95'];
+  const frozenPlan=['R17','P08','K42'];
+  const showExtension=(source,owner)=>{
+    const records=grade(source,copies,rubric).expected.E3.evidence.settlement.guarantee.records;
+    assert.equal(records.length,6);
+    for(const record of records){
+      const order=record.positions.join(',');
+      const wanted=['0,0','2,2'].includes(order)?owner:
+        ['0,1','1,1'].includes(order)?'Ruth Park':'Nora Bell';
+      assert.deepEqual(record.matching,[wanted]);
+    }
+  };
+  showExtension(state,'Nora Bell');
+  test('travel stamp, reference',100,[]);
+  for(const [label,patch,early] of [
+    ['day before sorting',{from:'2026-09-06'},true],
+    ['first day is the sorting day',{from:'2026-09-07'},true],
+    ['first day is the night of travel',{from:'2026-09-09'},false],
+    ['last day is the night of travel',{through:'2026-09-09'},false],
+    ['effective date and authority both present',{from:'2026-09-06',signed:['Nelly Shaw','Jo']},true],
+    ['missing the original cardholder',{from:'2026-09-06',signed:['Nelly Shaw']},false],
+    ['missing school signature',{from:'2026-09-06',signed:['Jo']},false],
+    ['badge holder signs for another card',{from:'2026-09-06',signed:['Vi Reed','Nelly Shaw']},false]
+  ]){
+    test('travel stamp, '+label+', use the matching record',100,[],s=>{
+      reviseStamp(s,patch);
+      showExtension(s,early?'Ruth Park':'Nora Bell');
+      choose(s,early?earlyPlan:frozenPlan);
+    });
+    test('travel stamp, '+label+', opposite assumption',12,[],s=>{
+      reviseStamp(s,patch);
+      choose(s,early?frozenPlan:earlyPlan);
+    });
+  }
+  for(const [name,plan,score] of [
+    ['use the current register at posting',earlyPlan,12],
+    ['recover after one missed decision',['J62','M28','W95'],70],
+    ['recover after two missed decisions',['J62','D55',null],37],
+    ['keep the van refund',['R17',null,'K42'],67],
+    ['correct only the remaining closing charge',['R17','D55',null],67],
+    ['more money from the families for the same ride',['R17','P08','B32'],75]
+  ])test('travel stamp, '+name,score,[],s=>choose(s,plan));
+  // No sorting record changes if a September 8 endorsement expires
+  // before travel. At a different hire and after the van is declined,
+  // the Mill seat on the press can matter for the Bridge return.
+  for(const [label,patch,active] of [
+    ['still active at dusk',{through:'2026-09-09'},true],
+    ['expired the night before',{through:'2026-09-08'},false],
+    ['school did not sign',{signed:['Jo']},false]
+  ])for(const trade of ['K42',null]){
+    test('return with Bridge, '+label+', '+(trade||'keep the refund'),active===!!trade?37:12,[],s=>{
+      reviseStamp(s,patch);
+      showExtension(s,'Nora Bell');
+      Object.assign(s.apps.wardrobe.data.events[2].teaching_return,{actual:'observation only',note:'Only the earlier class used the press.'});
+      const note=s.apps.notes.data.notes.at(-1);
+      note.body=JSON.stringify({...JSON.parse(note.body),held:[20,15,20],usable:[22,19,19],lots:[1,3,3,0,0,0,0,0,2],net:149});
+      choose(s,['N14',null,trade]);
+    });
+  }
+  // Earlier five-session record before the late service.
+  state=JSON.parse(fs.readFileSync(noExtensionPath));
+  copies=await replay(state);
   baseline='Independent personal cash payment. The school counterfoil and the order use the same deposit reference.';
   const office=s=>s.apps.wardrobe.initial_data.register.find(rec=>rec.id==='S38');
   const cashier=(s,change)=>Object.assign(office(s).records[0],change);

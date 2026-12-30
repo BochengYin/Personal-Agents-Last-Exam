@@ -1286,7 +1286,8 @@
           "badge": "Ash",
           "guest": [
             "Canal",
-            "Market"
+            "Market",
+            "Mill"
           ]
         },
         {
@@ -1315,7 +1316,8 @@
           "Elm Street",
           "Mill"
         ]
-      }
+      },
+      "guest_as_of": "2026-09-09"
     },
     {
       "id": "CL29",
