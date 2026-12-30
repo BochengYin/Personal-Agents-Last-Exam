@@ -51,30 +51,6 @@
       ]
     },
     {
-      "id": "file-bus",
-      "account_id": "files-mara",
-      "created_at": "2026-08-05T10:00:00+10:00",
-      "updated_at": "2026-08-05T10:00:00+10:00",
-      "history": [
-        {
-          "at": "2026-08-05T10:00:00+10:00",
-          "action": "seeded"
-        }
-      ],
-      "name": "August 5 · bus hire for rehearsal.txt",
-      "parent_id": null,
-      "kind": "file",
-      "trashed": false,
-      "versions": [
-        {
-          "number": 1,
-          "asset_id": "bus",
-          "at": "2026-08-05T10:00:00+10:00",
-          "source": "Mara Reed, wardrobe archive"
-        }
-      ]
-    },
-    {
       "id": "file-fleet",
       "account_id": "files-mara",
       "created_at": "2026-09-09T10:00:00+10:00",
@@ -102,11 +78,15 @@
       "id": "file-old-rail",
       "account_id": "files-mara",
       "created_at": "2026-09-07T10:00:00+10:00",
-      "updated_at": "2026-09-07T10:00:00+10:00",
+      "updated_at": "2026-09-08T17:25:00+10:00",
       "history": [
         {
           "at": "2026-09-07T10:00:00+10:00",
           "action": "seeded"
+        },
+        {
+          "at": "2026-09-08T17:25:00+10:00",
+          "action": "version_added"
         }
       ],
       "name": "Sep 7 · rail rider through Sep 8.txt",
@@ -119,6 +99,12 @@
           "asset_id": "old-rail",
           "at": "2026-09-07T10:00:00+10:00",
           "source": "Mara Reed, wardrobe archive"
+        },
+        {
+          "number": 2,
+          "asset_id": "rail-return",
+          "at": "2026-09-08T17:25:00+10:00",
+          "source": "Paz, stock office return count"
         }
       ]
     },
