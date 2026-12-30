@@ -791,6 +791,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "desk-register",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

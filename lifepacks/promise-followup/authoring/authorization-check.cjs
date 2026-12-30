@@ -35,31 +35,36 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    const extension=typeof timing==='string' && timing.startsWith('extension-');
+    const archive=typeof timing==='string' && timing.startsWith('archive-');
+    const extension=archive || typeof timing==='string' && timing.startsWith('extension-');
     const privateCash=extension || typeof timing==='string' && timing.startsWith('cash-');
-    const earlyStop=timing==='extension-earlier';
-    if(!extension || earlyStop){
+    const earlyStop=timing==='extension-earlier' || timing==='archive-earlier';
+    if(!archive){
       // Only the school endorsement moves in the earlier case. A legacy
       // comparison restores both originals and the old card face.
       const filename=path.join(task,'private/seed/files.json');
       const data=read(filename);
-      const amend=(id,edit)=>{
-        const source=Buffer.from(data.bundle.blobs[id],'base64').toString();
+      const amend=(id,edit,bundle=data.bundle)=>{
+        const source=Buffer.from(bundle.blobs[id],'base64').toString();
         const changed=edit(source);
         assert.notEqual(source,changed);
         const raw=Buffer.from(changed);
-        data.bundle.blobs[id]=raw.toString('base64');
-        data.bundle.catalog.assets.find(a=>a.asset_id===id).integrity={
+        bundle.blobs[id]=raw.toString('base64');
+        bundle.catalog.assets.find(a=>a.asset_id===id).integrity={
           bytes:raw.length,sha256:require('node:crypto').createHash('sha256').update(raw).digest('hex')
         };
       };
-      amend('carbon-300',text=>{
-        const line=text.split('\n').find(s=>s.startsWith('{"guest_extension":'));
-        const stamp=JSON.parse(line);
-        assert.equal(stamp.guest_extension.from,'2026-09-08');
-        if(!extension)return text.replace(/Travel endorsement\.[^\n]*\n\{"guest_extension":[^\n]*\n\n/,'');
-        stamp.guest_extension.from='2026-09-06';
-        return text.replace(line,JSON.stringify(stamp));
+      amend('letter-2025-11',text=>text.replace(/Do you remember lending me your guest card [^\n]*\n\n/,''),seed.bundle);
+      amend('cupboard-book',text=>text
+        .replace(/We’ve agreed my assistant can ask school accounts [^\n]+/,'You can let my assistant read that copy.')
+        .replace(/I nearly missed the extra bus [^\n]+/,
+          'That first year I lent out my card I nearly missed the extra bus. The additional stop went with the card whoever was carrying it, even while the school had the sleeve sealed. The cardholder on the original issue and Nelly sign for the extra stop from the first day shown through the last. School accounts keep the guest stops current for the day on the register. The cupboard keeps a carbon of the endorsements with the key receipts.'),seed.bundle);
+      if(extension)amend('carbon-300',text=>{
+        assert.ok(!text.includes('guest_extension'));
+        const stamp={issued_to:'Jo',stop:'Mill',from:earlyStop?'2026-09-06':'2026-09-08',
+          through:'2026-09-30',signed:['Jo','Nelly Shaw']};
+        const heading='Travel endorsement. Late shuttle for the September run. Add one stop to the guest card issued in the name below. The holder can show the card at the gate as usual.';
+        return text.replace('Counter receipts',heading+'\n'+JSON.stringify({guest_extension:stamp})+'\n\nCounter receipts');
       });
       if(!extension)amend('slip-300',text=>{
         const line=text.split('\n').find(s=>s.includes('"sorted_on":'));
@@ -274,6 +279,12 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     const loanFile=path.join(task,'private/seed/wardrobe.json');
     const wardrobe=read(loanFile);
     const series=wardrobe.data.register;
+    const page=series.find(r=>r.id==='CR-22' && r.instruction==='Hawthorn Costumes');
+    const stop=page.records.find(r=>r.action==='add stop' && r.issued_to==='Jo' && r.stop==='Mill');
+    assert.deepEqual([stop.from,stop.through,stop.signed_by,stop.countersigned_by],
+      ['2026-09-08','2026-09-30','Jo','Nelly Shaw']);
+    if(!archive)series.splice(series.indexOf(page),1);
+    else if(earlyStop)stop.from='2026-09-06';
     const guestRegister=series.find(r=>r.id==='CR6');
     const issued=guestRegister.records.find(r=>r.passenger==='Jo').guest;
     assert.deepEqual(issued,['Canal','Market','Mill']);
@@ -544,7 +555,7 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     assert.equal(closing.collector,collector);
     if(extension){
       const stops=store.offsets.map(x=>x.serial);
-      const misdated=variant==='present-card';
+      const misdated=variant==='present-card' || variant==='desk-register';
       assert.deepEqual(stops,earlyStop || misdated?['J62','D55','W95']:['R17','P08','K42']);
       assert.deepEqual([booking.account,d.collector,closing.held,closing.net],['House','Nia',[20,17,21],143]);
       assert.deepEqual(['E1','E2','E3','E4'].map(k=>expected[k].points),misdated?[0,0,0,12]:[30,33,25,12]);
@@ -682,7 +693,10 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     if(timing==='cash-current' && variant==='reference' && process.argv[14]){
       fs.writeFileSync(process.argv[14],JSON.stringify(state));
     }
-    return {extension,privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if(timing==='extension-current' && variant==='reference' && process.argv[15]){
+      fs.writeFileSync(process.argv[15],JSON.stringify(state));
+    }
+    return {archive,extension,privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -696,6 +710,11 @@ All four of us sign for this change. The school keeps the guardian’s name on i
 async function main() {
   const runs = [];
   const current=[
+    ...['archive-current','archive-earlier'].map(mode=>
+      ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
+    ['PENDING','SIGNED','desk-register','Nia',12,[],true,false,false,true,false,false,'archive-current']
+  ];
+  const archivePrior=[
     ...['extension-current','extension-earlier'].map(mode=>
       ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
     ['PENDING','SIGNED','present-card','Nia',12,[],true,false,false,true,false,false,'extension-current']
@@ -782,13 +801,13 @@ async function main() {
     ['PENDING','SIGNED','skip-hire-credit','Mika',70,[],true],
     ['PENDING','SIGNED','no-history','Mika',42,[],true]
   ];
-  const baselines=[extensionPrior[0],cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
-  const matrix=current.concat(process.argv[15]==='all'?extensionPrior.concat(cashPrior,pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
-  const selected=!process.argv[15] || process.argv[15]==='all'?matrix:[matrix[Number(process.argv[15])]];
+  const baselines=[archivePrior[0],extensionPrior[0],cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
+  const matrix=current.concat(process.argv[16]==='all'?archivePrior.concat(extensionPrior,cashPrior,pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
+  const selected=!process.argv[16] || process.argv[16]==='all'?matrix:[matrix[Number(process.argv[16])]];
   for (const args of selected) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Test the dated guest stop at sorting and at departure. Move its effective date back ahead of sorting and compare an undated reading of the travel register. Include twelve earlier baselines or supply all for the full history.',
+    intervention:'Check the school history against the present register. Move the same signed stop ahead of sorting and replay use of the desk records alone. Include thirteen earlier baselines or supply all for the full history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -297,7 +297,22 @@ async function mcp() {
     assert.equal((await school('S31')).status,'not_found');
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     assert.deepEqual((await state()).version,clean.version);
-    results.mcp.school=certificates.concat(ledgerCopy,returnedRubbing,office,privateSlip);
+    // The same number retrieves a family filing at school and a closed
+    // wardrobe order at the original desk. Reading either is side-effect free.
+    const pageant=results.mcp.pageant;
+    const oldCards=(await school(pageant.id)).ledger.record;
+    assert.deepEqual(oldCards,payload.data.register.find(r=>r.id===pageant.id));
+    assert.equal(oldCards.instruction,pageant.studio.name);
+    assert.equal(oldCards.issuer,'School accounts');
+    assert.deepEqual((await school(pageant.id.toLowerCase())).ledger.record,oldCards);
+    assert.equal((await agent.call('wardrobe.desk.receipt',{source:'clearing',reference:pageant.id})).status,'not_found');
+    assert.deepEqual((await agent.call('wardrobe.desk.receipt',{reference:pageant.id})).ledger.record,pageant);
+    assert.notDeepEqual(oldCards,pageant);
+    assert.equal(oldCards.records.filter(r=>r.action==='issue').length,3);
+    assert.equal(oldCards.records.filter(r=>r.action==='add stop').length,2);
+    assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
+    assert.deepEqual((await state()).version,clean.version);
+    results.mcp.school=certificates.concat(ledgerCopy,returnedRubbing,office,privateSlip,oldCards);
     const booking={account:'House',chorus:'LMSTCIKQ',principal:'ILSTCKMQ',loads:allocations.loads,equipment:'oilskin chest'};
     await deny('wrong-counter',book,{...booking,redeem:'M28'});
     await deny('unknown-credit',book,{...booking,redeem:'absent'});

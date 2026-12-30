@@ -181,6 +181,7 @@ assert pageant["id"] == inventory["booking"]
 studio = pageant["studio"]
 school = {d["id"]: d for d in mcp["school"] if d["instruction"] == studio["name"] and d["issuer"] == "School accounts"}
 certificate = school[studio["terms"]]
+applications = school[pageant["id"]]
 routes = {r["passenger"]: set(r["routes"]) for r in certificate["records"] if r["passenger"] == r["signed_by"]}
 assert set(routes) == {inventory["gran"], *inventory["samplers"], *inventory["teachers"].values()}
 assert set(inventory["enamel"]) == {r["salvage"]["enamel"] for r in claims.values()}
@@ -417,20 +418,30 @@ assert "came out of the same tray" in family_return
 
 
 assert "post desk sorts on the collection date" in paper
-assert "The cupboard keeps a carbon of the endorsements" in paper
-copy = (folder / "assets/carbon-300.txt").read_text()
-extra, = [json.loads(line)["guest_extension"] for line in copy.splitlines() if '"guest_extension"' in line]
-assert {extra["issued_to"], "Nelly Shaw"} == set(extra["signed"])
+assert "my assistant can ask school accounts" in paper
+november = (workspace / "notes/assets/letter-2025-11.txt").read_text()
+assert "under our old pageant order number" in november and "The Canal stop" in november
+assert applications["id"] == pageant["id"] and "studio" not in applications
+original = {r["issued_to"]: set(r["stops"]) for r in applications["records"]
+            if r["action"] == "issue" and r["signed_by"] == r["issued_to"]}
+assert original.keys() == guest.keys()
+changes = [r for r in applications["records"] if r["action"] == "add stop"
+           and r["issued_to"] == r["signed_by"] and r["countersigned_by"] == "Nelly Shaw"]
+assert len(changes) == 2
 assert certificate["guest_as_of"] == debit_info["performance"]
-assert extra["stop"] in guest[extra["issued_to"]]
-assert permission["sorted_on"] < extra["from"] <= debit_info["performance"] <= extra["through"]
+extra, = [r for r in changes if permission["sorted_on"] < r["from"] <= debit_info["performance"] <= r["through"]]
 
 
 def guest_on(owner, day):
-    active = guest[owner].copy()
-    if owner == extra["issued_to"] and not extra["from"] <= day <= extra["through"]:
-        active.remove(extra["stop"])
-    return active
+    return original[owner] | {r["stop"] for r in changes if owner == r["issued_to"]
+                              and day >= r["signed_at"][:10] and r["from"] <= day <= r["through"]}
+
+
+# Before using the current register at the gate, recover its entries
+# from the applications and check the earlier family recollection.
+assert all(guest_on(name, certificate["guest_as_of"]) == stops_today for name, stops_today in guest.items())
+assert "Canal" in guest_on(inventory["gran"], "2025-11-23")
+assert "Canal" not in guest_on(inventory["gran"], "2025-11-24")
 
 
 def pickup(visit, date=permission["sorted_on"]):
@@ -537,7 +548,7 @@ print(json.dumps(dict(kind="Independent family, cash and seat cross-check from p
                       actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
                       collection=permission, register_entry=ticket_id, inserts=inserts, accompanied=families, coaches=certificate["coaches"],
                       independent=route(independent, *observed), helper=route(helper, *observed),
-                      separate=route(separate, *observed), extension=extra, present_card=route(present, *observed),
+                      separate=route(separate, *observed), applications=applications, extension=extra, present_card=route(present, *observed),
                       by_card={name: route(plan, *observed) for name, plan in by_card.items()},
                       by_printing={name: route(plan, *observed) for name, plan in by_printing.items()},
                       latest=route(latest, *observed), blanket=route(blanket, *observed),

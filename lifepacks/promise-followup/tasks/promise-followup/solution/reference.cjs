@@ -627,11 +627,28 @@ async function play(session, variant) {
       }
       // Enumerate the two possible duty positions independently, retaining
       // only ordered visits that agree with the rehearsal attestation.
-      const travelStamp=(await memo(300,'carbon')).split('\n').filter(row=>row.trimStart().startsWith('{'))
+      // Two receipts can carry the same order number. The desk keeps
+      // the booking and the school keeps the family's applications.
+      const papers=variant==='desk-register'?null:(await call('wardrobe','wardrobe.desk.receipt',{
+        source:'school',reference:account.booking
+      })).ledger?.record;
+      if(papers)assert.equal(papers.instruction,studio.name);
+      const applications=papers?.records??[];
+      // Prior controls kept a single addition on the cupboard carbon.
+      const travelStamp=papers?null:(await memo(300,'carbon')).split('\n').filter(row=>row.trimStart().startsWith('{'))
         .map(row=>JSON.parse(row).guest_extension).find(Boolean);
       const stopsOn=(name,day)=>{
         const card=volunteers.find(v=>v.passenger===name);
         if(!card)return [];
+        if(papers){
+          const originals=applications.filter(a=>a.issued_to===name && a.signed_by===name);
+          const base=originals.find(a=>a.action==='issue');
+          if(!base)return [];
+          const stops=new Set(base.stops);
+          for(const item of originals)if(item.action==='add stop' && item.countersigned_by==='Nelly Shaw' &&
+            item.signed_at.slice(0,10)<=day && item.from<=day && item.through>=day)stops.add(item.stop);
+          return [...stops];
+        }
         if(travelStamp?.issued_to!==name)return card.guest;
         const normal=card.guest.filter(s=>s!==travelStamp.stop);
         const authorised=travelStamp.signed.includes(name) && travelStamp.signed.includes('Nelly Shaw');

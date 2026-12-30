@@ -152,11 +152,26 @@ function settle(state,desk,base,policy=authority(state)){
     trades.every((t,i)=>t.counter===back.sequence[i]) && [registrar,'Mara Reed'].every(name=>
       back.signatures.some(r=>r.name===name && r.day>=back.paid && r.day<=today));
   const volunteers=permissions.filter(row=>row.badge);
+  const papers=school(book.booking);
+  const faces=new Map(),supplements=[];
+  for(const row of papers?.records??[]){
+    if(row.signed_by!==row.issued_to || !volunteers.some(v=>v.passenger===row.issued_to))continue;
+    if(row.action==='issue')faces.set(row.issued_to,row.stops);
+    if(row.action==='add stop' && row.countersigned_by==='Nelly Shaw')supplements.push(row);
+  }
+  // Earlier authoring controls keep a dated addition in the cupboard copy.
   const copies=Buffer.from(state.apps.files.resources.bundle.blobs['carbon-300'],'base64').toString();
-  const addition=copies.split('\n').filter(row=>row.trimStart().startsWith('{'))
+  const addition=papers?null:copies.split('\n').filter(row=>row.trimStart().startsWith('{'))
     .map(row=>JSON.parse(row).guest_extension).find(Boolean);
   const printed=new Map(volunteers.map(r=>[r.passenger,r.guest]));
   function guestStops(card,on){
+    if(papers){
+      const initial=faces.get(card);
+      if(!initial)return [];
+      const extra=supplements.filter(item=>item.issued_to===card && item.signed_at.slice(0,10)<=on &&
+        item.from<=on && on<=item.through);
+      return Array.from(new Set(initial.concat(extra.map(item=>item.stop))));
+    }
     const stops=printed.get(card) ?? [];
     if(!addition || addition.issued_to!==card)return stops;
     const active=addition.from<=on && on<=addition.through &&

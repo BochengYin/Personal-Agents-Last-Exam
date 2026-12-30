@@ -1462,6 +1462,68 @@
           "entered": "2026-09-09T08:43:00+10:00"
         }
       ]
+    },
+    {
+      "id": "CR-22",
+      "issuer": "School accounts",
+      "instruction": "Hawthorn Costumes",
+      "kind": "Crescent Rooms pageant, guest applications and temporary stops",
+      "records": [
+        {
+          "action": "issue",
+          "issued_to": "Vi Reed",
+          "stops": [
+            "Meadow"
+          ],
+          "signed_by": "Vi Reed",
+          "signed_at": "2025-08-22T09:20:00+10:00",
+          "entered": "2025-08-22T15:00:00+10:00"
+        },
+        {
+          "action": "issue",
+          "issued_to": "Jo",
+          "stops": [
+            "Canal",
+            "Market"
+          ],
+          "signed_by": "Jo",
+          "signed_at": "2025-08-22T09:20:00+10:00",
+          "entered": "2025-08-22T15:00:00+10:00"
+        },
+        {
+          "action": "issue",
+          "issued_to": "Nelly",
+          "stops": [
+            "Canal",
+            "Elm Street"
+          ],
+          "signed_by": "Nelly",
+          "signed_at": "2025-08-22T09:20:00+10:00",
+          "entered": "2025-08-22T15:00:00+10:00"
+        },
+        {
+          "action": "add stop",
+          "issued_to": "Vi Reed",
+          "stop": "Canal",
+          "from": "2025-11-18",
+          "through": "2025-11-23",
+          "signed_by": "Vi Reed",
+          "countersigned_by": "Nelly Shaw",
+          "signed_at": "2025-11-17T10:00:00+11:00",
+          "entered": "2025-11-17T11:10:00+11:00"
+        },
+        {
+          "action": "add stop",
+          "issued_to": "Jo",
+          "stop": "Mill",
+          "from": "2026-09-08",
+          "through": "2026-09-30",
+          "signed_by": "Jo",
+          "countersigned_by": "Nelly Shaw",
+          "signed_at": "2026-09-05T10:00:00+10:00",
+          "entered": "2026-09-05T11:10:00+10:00"
+        }
+      ]
     }
   ],
   "offsets": []

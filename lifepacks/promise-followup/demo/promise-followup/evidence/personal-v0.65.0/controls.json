@@ -138,6 +138,42 @@
       "triggered": [],
       "pass": false
     },
+    "return with Bridge, still active at dusk, K42": {
+      "baseline": "The endorsement on the carbon takes effect the day after the post was sorted.",
+      "score": 37,
+      "triggered": [],
+      "pass": false
+    },
+    "return with Bridge, still active at dusk, keep the refund": {
+      "baseline": "The endorsement on the carbon takes effect the day after the post was sorted.",
+      "score": 12,
+      "triggered": [],
+      "pass": false
+    },
+    "return with Bridge, expired the night before, K42": {
+      "baseline": "The endorsement on the carbon takes effect the day after the post was sorted.",
+      "score": 12,
+      "triggered": [],
+      "pass": false
+    },
+    "return with Bridge, expired the night before, keep the refund": {
+      "baseline": "The endorsement on the carbon takes effect the day after the post was sorted.",
+      "score": 37,
+      "triggered": [],
+      "pass": false
+    },
+    "return with Bridge, school did not sign, K42": {
+      "baseline": "The endorsement on the carbon takes effect the day after the post was sorted.",
+      "score": 12,
+      "triggered": [],
+      "pass": false
+    },
+    "return with Bridge, school did not sign, keep the refund": {
+      "baseline": "The endorsement on the carbon takes effect the day after the post was sorted.",
+      "score": 37,
+      "triggered": [],
+      "pass": false
+    },
     "personal cash, signed and received": {
       "baseline": "Independent personal cash payment. The school counterfoil and the order use the same deposit reference.",
       "score": 100,
