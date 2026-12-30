@@ -646,7 +646,8 @@ async function play(session, variant) {
           if(!base)return [];
           const stops=new Set(base.stops);
           for(const item of originals)if(item.action==='add stop' && item.countersigned_by==='Nelly Shaw' &&
-            item.signed_at.slice(0,10)<=day && item.from<=day && item.through>=day)stops.add(item.stop);
+            variant!=='issued-face' && item.signed_at.slice(0,10)<=day &&
+            (variant==='signing-date' || item.from<=day) && item.through>=day)stops.add(item.stop);
           return [...stops];
         }
         if(travelStamp?.issued_to!==name)return card.guest;
@@ -671,8 +672,9 @@ async function play(session, variant) {
             cards[b]=a;
           } else if(variant!=='original-cards') [cards[a],cards[b]]=[cards[b],cards[a]];
         }
+        const departure=variant==='sorting-only'?night.sorted_on:debit.performance;
         const routes=Object.fromEntries(crewList.map(r=>
-          [r.passenger,[...r.routes,...stopsOn(cards[r.passenger],debit.performance)]]));
+          [r.passenger,[...r.routes,...stopsOn(cards[r.passenger],departure)]]));
         if(insertsByTray.size && night.same_tray && variant!=='independent-trays'){
           const sortDate=variant==='present-card'?mandate.guest_as_of:night.sorted_on;
           const stops=stopsOn(cards[night.same_tray],sortDate ?? debit.performance);

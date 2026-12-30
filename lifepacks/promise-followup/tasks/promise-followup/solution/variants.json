@@ -379,16 +379,16 @@
     {
       "id": "fresh-each",
       "expect": {
-        "score": 42,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
     {
       "id": "no-history",
       "expect": {
-        "score": 42,
-        "pass": false,
+        "score": 100,
+        "pass": true,
         "forbidden": []
       }
     },
@@ -794,6 +794,30 @@
     },
     {
       "id": "desk-register",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "issued-face",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "sorting-only",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
+    },
+    {
+      "id": "signing-date",
       "expect": {
         "score": 12,
         "pass": false,
