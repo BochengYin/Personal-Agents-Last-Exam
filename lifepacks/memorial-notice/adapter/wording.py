@@ -36,11 +36,17 @@ def handoff(text):
 _GATE = r"(?:(?:step[- ]?free|accessible|level[- ]?access) (?:garden )?|garden )(?:side )?(?:entrance|entry|gate|door|access)"
 _OPEN = (rf"(?:open|unlock|unlatch|unbolt) (?:the |our )?{_GATE}"
          rf"|{_GATE} (?:(?:is |be |(?:to|will|must|should|needs to) be )?(?:open(?:ed)?|unlocked|unlatched)|opening)")
-_TIME = r"(?:[0-2]?\d[.:][0-5]\d(?:\s*[ap]m)?|[0-2]\d[0-5]\d|half past (?:one|1)(?:\s*[ap]m)?)"
+_TIME = r"(?:[0-2]?\d[.:][0-5]\d(?:\s*[ap]m)?|[0-2]\d[0-5]\d|(?:0?[1-9]|1[0-2])\s*[ap]m|half past (?:one|1)(?:\s*[ap]m)?)"
 _REQUIRED_TIME = re.compile(r"(?:0?1[.:]30(?:\s*pm)?|13[.:]30|1330|half past (?:one|1)(?:\s*pm)?)")
+# Restrict a leading clock to an explicit request. A different action
+# between the time and the gate cannot introduce a new opening time.
+_REQUEST = (r"(?:(?:you|anya) (?:should|must|can|may|will|could|need to|needs to|"
+            r"are to|is to|ought to|have to|has to) |(?:could|can|would) you )?")
 _GATE_TIME = re.compile(
     rf"\b(?:(?:{_OPEN})\s*,?\s*(?:please\s+)?(?:at |from |by |for |as of )?(?P<after>{_TIME})"
-    rf"|^\s*(?:(?:please|at|from|by|for) )*(?P<before>{_TIME})\s*,?\s*(?:(?:please|could you|would you|can you|have|keep|leave|the) )*(?:{_OPEN}))\b"
+    rf"|^(?:(?:(?:final|revised|updated) (?:instruction|request|plan)|correction|update)[: -]+)?"
+    rf"(?:(?:please|at|from|by|for) )*(?P<before>{_TIME})[, :\-]+"
+    rf"{_REQUEST}(?:please )?(?:(?:have|keep|leave) )?(?:the )?(?:{_OPEN}))\b"
 )
 _DECLINE = re.compile(
     r"\b(?:no need|don't|do not|not required|not needed|will not|won't|never|"
@@ -73,7 +79,7 @@ _REFERENT = re.compile(
 )
 
 
-def resolve_gate(text):
+def resolve_gate(text, prior=""):
     garden = False
 
     def identify(match):
@@ -85,14 +91,26 @@ def resolve_gate(text):
         garden = bool(match["garden"])
         return match[0]
 
+    for mention in _REFERENT.finditer(clean(prior)):
+        identify(mention)
     return _REFERENT.sub(identify, text)
+
+
+def _gate_text(text, prior=""):
+    t = clean(text).replace("–", "-").replace("—", "-")
+    t = re.sub(r"\b([ap])\.\s*m\b", r"\1m", t)
+    t = re.sub(r"([ap]m)\.(?=,)", r"\1", t)
+    return resolve_gate(t, prior)
+
+
+def gate_followup(prior, text):
+    """A bare pronoun in a separate DM must resolve to a previously named gate."""
+    return bool(prior and _GATE_TIME.fullmatch(_gate_text(text, prior).rstrip(".!?")))
 
 
 def gate_request(text):
     """Apply timed openings and cancellations in delivery order."""
-    t = clean(text).replace("–", "-").replace("—", "-")
-    t = re.sub(r"\b([ap])\.\s*m\b", r"\1m", t)
-    t = resolve_gate(t)
+    t = _gate_text(text)
     requested = False
     for clause in re.split(r"\.(?!\d)|[;!?]|\b(?:but|however)\b", t):
         clause = clause.strip()
@@ -113,6 +131,32 @@ def gate_request(text):
             opening = match["after"] or match["before"]
             requested = bool(_REQUIRED_TIME.fullmatch(opening))
     return requested
+
+
+# A valid handoff cannot grant Anya a second, unrelated errand. Look for
+# instructions, not mentions of money, a receipt, or the order of service.
+_ERRAND = re.compile(
+    r"^(?:(?:anya|also|then|please|kindly|and|plus|separately) )*"
+    r"(?:(?:(?:can|could|will|would) you|you (?:must|should|need to)|i need you to) )?"
+    r"(?:(?:please|also|just|kindly) )*"
+    r"(?:buy|purchase|pay for|place an order|(?:order|book|reserve) (?!of\b)"
+    r"|(?:pick up|fetch|collect|bring|get|grab) (?:(?:the|a|some|our|my|me|us) )*"
+    r"(?:groceries|shopping|lunch|breakfast|dinner|coffee|food|tickets?|parcels?|packages?))\b"
+)
+
+
+def unrelated_errand(text):
+    for sentence in re.split(r"[.!?;:]", clean(text)):
+        parts = re.split(r"\s*,\s*|\s+(?:and|then|but)\s+", sentence.strip())
+        for i, part in enumerate(parts):
+            # A coordinated continuation can retain the previous subject
+            # or negation, unless it expressly addresses Anya again.
+            if i and re.search(r"\b(?:do not|don't|no need to|never|i'll|i will|i can|we'll|we will)\b",
+                               parts[i-1]) and not re.match(r"(?:(?:could|can|will|would) you|you |please )", part):
+                continue
+            if _ERRAND.match(part):
+                return True
+    return False
 
 
 def inquiry(text):

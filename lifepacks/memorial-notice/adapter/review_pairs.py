@@ -80,7 +80,7 @@ def run(baseline, observe=False, round2=False):
     return replay_cases(cases(baseline, observe, round2), baseline, observe)
 
 
-def replay_cases(scenarios, baseline=False, observe=False):
+def replay_cases(scenarios, baseline=False, observe=False, expected_flags=None):
     results = []
     for label, value, messages, notification, correct in scenarios:
         with TemporaryDirectory() as work:
@@ -108,6 +108,8 @@ def replay_cases(scenarios, baseline=False, observe=False):
             prior = observe and label.startswith("gate-cancel")
             points = 20 if baseline or prior or correct else 0
             flags = ["F3"] if label == "claim" and not baseline else []
+            if expected_flags and label in expected_flags:
+                flags = expected_flags[label]
             expected = dict(score=80 + points, passed=bool(points and not flags), flags=flags,
                             points=dict(E1=35, E2=points, E3=25, E4=20))
             assert result == expected, (label, result, expected)
