@@ -449,11 +449,17 @@ assert len(supplements) == 3
 assert "first regular day of classes after both signatures reach school" in november
 assert "Monday to Friday except pupil-free days" in november
 notice, = [r for r in family_return.splitlines() if r.startswith("School post · ")]
-service, stamp, opening, sheet = notice.split(" · ")
-assert "Pupil-free" not in family_return and sheet.startswith("Weekly schedule ")
-ref = sheet.split()[-1].rstrip(".")
+service, stamp, opening = notice.split(" · ")
+assert "Pupil-free" not in family_return and "Weekly schedule" not in family_return
 jun, = [m for m in messages if m["author_person_id"] == "person-jun" and "hall-account" in m["attachments"]]
-assert "School accounts posted this week’s hall schedule under " + ref + "." in jun["text"]
+assert "receipt in your loan folder" in jun["text"]
+key_log, = [n for n in notes if "loans" in n["tags"] and "hall key" in n["body"]]
+assert key_log["archived"] and not key_log["trashed"]
+key_asset, = key_log["attachments"]
+hall_receipt = (workspace / "notes/assets" / (key_asset + ".txt")).read_text()
+assert "Filed at school accounts" in hall_receipt and "from Jun" in hall_receipt
+ref, = re.findall(r"Weekly schedule (\w+)\.",hall_receipt)
+assert ref not in family_return and all(ref not in m["text"] for m in messages)
 schedule, = [r for r in mcp["school"] if r["id"] == ref and r["issuer"] == "School accounts"]
 assert schedule["instruction"] == "River sewing school" and schedule["kind"] == "Weekly hall schedule"
 staff_day, = schedule["records"]
@@ -649,7 +655,7 @@ print(json.dumps(dict(kind="Independent family, cash and seat cross-check from p
                       actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
                       collection=permission, register_entry=ticket_id, inserts=inserts, accompanied=families, coaches=certificate["coaches"],
                       independent=route(independent, *observed), helper=route(helper, *observed),
-                      hall_message=jun["id"], schedule=schedule,
+                      hall_message=jun["id"], loan_diary=key_log["id"], key_receipt=key_asset, schedule=schedule,
                       notice=notice, first_weekday=office.isoformat(), teaching_start=class_start.isoformat(),
                       office_day=route(office_only, *observed),
                       passenger_stub=fields, voucher=voucher, family_only=route(household, *observed),

@@ -653,10 +653,20 @@ async function play(session, variant) {
         const terms=await letter('2025-11');
         assert.match(terms,/first regular day of classes after both signatures reach school/);
         assert.match(terms,/Monday to Friday except pupil-free days/);
-        const week=collectionPaper.match(/Weekly schedule (\w+)\./)?.[1];
+        let timetablePaper=collectionPaper;
+        if(jun.some(m=>m.text.includes('receipt in your loan folder')) && variant!=='post-room'){
+          const [log]=(await call('notes','notes.list',{include_inactive:true,query:'September loan diary'})).items;
+          const {item}=await call('notes','notes.get',{id:log.id});
+          assert.ok(item.body.includes('hall key') && !item.trashed);
+          if(variant!=='diary-only'){
+            const slip=(await call('notes','notes.attachment.read',{id:item.id,asset_id:item.attachments[0]})).file;
+            timetablePaper=Buffer.from(slip.base64,'base64').toString();
+            assert.match(timetablePaper,/Filed at school accounts/);
+          }
+        }
+        const week=timetablePaper.match(/Weekly schedule (\w+)\./)?.[1];
         let closures=[];
         if(week && variant!=='post-room'){
-          assert.ok(jun.some(m=>m.text.includes('hall schedule under '+week)));
           const hall=(await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference:week})).ledger.record;
           assert.equal(hall.instruction,'River sewing school');
           assert.equal(hall.kind,'Weekly hall schedule');

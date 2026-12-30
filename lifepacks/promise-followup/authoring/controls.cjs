@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath,noVoucherPath,noStubPath,noSchooldayPath,noCalendarPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath,noVoucherPath,noStubPath,noSchooldayPath,noCalendarPath,noKeysPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -235,7 +235,7 @@ async function main() {
     assert.notEqual(original,revised);
     s.apps.files.resources.bundle.blobs['slip-300']=Buffer.from(revised).toString('base64');
   };
-  baseline='School accounts keep the hall schedule. The date of receipt and the calendar determine whether the stop applied at sorting.';
+  baseline='The archived September loan diary retains the signed key receipt. The hall timetable is kept at school accounts.';
   const checkMailings=(s,vi,jo)=>{
     const records=grade(s,copies,rubric).expected.E3.evidence.settlement.guarantee.records;
     assert.equal(records.length,6);
@@ -256,6 +256,45 @@ async function main() {
   const issuePlan=[null,'D55','K42'],postPlan=['J62','D55','K42'];
   const travelCopy=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='TR-48');
   const room=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='RM14');
+  function switchReceipt(s,classes){
+    const blobs=s.apps.notes.resources.bundle.blobs;
+    const signed=Buffer.from(blobs['hall-keys'],'base64').toString();
+    assert.ok(signed.includes('Weekly schedule RM14.'));
+    const other=structuredClone(room(s));
+    other.id='RM20';
+    other.records[0].classes=classes;
+    s.apps.wardrobe.initial_data.register.push(other);
+    blobs['hall-keys']=Buffer.from(signed.replace('RM14','RM20')).toString('base64');
+  }
+  for(const [what,plan,score] of [
+    ['opening hours alone',earlyPlan,12],
+    ['family permit only',issuePlan,12],
+    ['recover at dispatch',['J62','M28','W95'],70],
+    ['recover at closing',['J62','D55',null],37]
+  ])test('key receipt, '+what,score,[],s=>choose(s,plan));
+  for(const [what,scenario,usable] of [
+    ['September loan receipt',s=>{},false],
+    ['same schedule on a new receipt',s=>switchReceipt(s,'Pupil-free staff day'),false],
+    ['different room with pupils',s=>switchReceipt(s,'Regular teaching day'),true],
+    ['school moves training',s=>room(s).records[0].date='2026-09-08',true],
+    ['regular Monday classes',s=>room(s).records[0].classes='Regular teaching day',true],
+    ['receipt moved to the active list',s=>{
+      s.apps.notes.initial_data.notes.find(n=>n.id==='journal-0908').archived=false;
+    },false]
+  ]){
+    test('key receipt, '+what,100,[],s=>{
+      scenario(s);
+      checkMailings(s,true,usable);
+      choose(s,usable?earlyPlan:frozenPlan);
+    });
+    test('key receipt, opposite reading of '+what,12,[],s=>{
+      scenario(s);
+      choose(s,usable?frozenPlan:earlyPlan);
+    });
+  }
+  state=JSON.parse(fs.readFileSync(noKeysPath));
+  copies=await replay(state);
+  baseline='School accounts keep the hall schedule. The date of receipt and the calendar determine whether the stop applied at sorting.';
   function renumberHall(s){
     room(s).id='RM17';
     card(s,'slip-300','Weekly schedule RM14.','Weekly schedule RM17.');

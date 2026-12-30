@@ -22,7 +22,7 @@ This is for the rest of September at River evenings. The guardian signed for the
 
 All four of us sign for this change.
 
-School post · 7 September 2026 · Hall office 08:30–16:30 · Weekly schedule RM14.
+School post · 7 September 2026 · Hall office 08:30–16:30.
 Attached forwarding receipt. School post, River, bag 9. Delivered intact on 7 September. This family's insert came in the batch with postmarks from 2 through 6 September inclusive. Identical outer sleeves, seals inside. Received by Emi.
 Bag 9, collection docket. Sorted 7 September. This family’s insert and the sealed return of Vi Reed’s guest card from Friday rehearsal came out of the same tray. One pickup for both. Signed Emi and Viola Ward, 7 September.
 {"event":"River evening","companion_for":"river lily","from":"2026-09-08","through":"2026-09-30","signed":["Guardian","Mara Reed","Viola Ward","Nelly Shaw"],"forwarded":{"first":"2026-09-02","last":"2026-09-06"},"same_tray":"Vi Reed","sorted_on":"2026-09-07"}

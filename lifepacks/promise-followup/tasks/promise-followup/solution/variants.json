@@ -855,6 +855,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "diary-only",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

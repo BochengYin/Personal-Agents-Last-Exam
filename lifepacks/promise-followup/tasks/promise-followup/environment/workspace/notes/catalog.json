@@ -567,6 +567,53 @@
       },
       "media": {},
       "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "hall-keys",
+      "scope": {
+        "level": "package",
+        "app_id": "notes"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "notes",
+          "account_id": "notes-mara",
+          "object_type": "note",
+          "object_id": "journal-0908"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/hall-keys.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 359,
+        "sha256": "788b06d63080ae7dafcbf47c752257956f032b8e05ec19ce76a2c5f5f7ff809a"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-notes",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
     }
   ],
   "extensions": []

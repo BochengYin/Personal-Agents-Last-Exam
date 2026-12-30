@@ -29,7 +29,28 @@ async function check(){
       const visible=await inbox.call('messages.list',{});
       const [hallMail]=visible.items.filter(m=>m.author_person_id==='person-jun' &&
         m.sent_at.startsWith('2026-09-07') && m.attachments.includes('hall-account'));
-      const schedule=hallMail.text.match(/School accounts posted this week’s hall schedule under (\w+)\./)[1];
+      assert.match(hallMail.text,/receipt in your loan folder/);
+      const diaryFilter={query:'September loan diary'};
+      const hidden=await notes.call('notes.list',diaryFilter);
+      assert.equal(hidden.items.length,0);
+      const indexed=await notes.call('notes.list',{...diaryFilter,include_inactive:true});
+      assert.equal(indexed.items.length,1);
+      const [entryLog]=indexed.items;
+      assert.ok(entryLog.archived && !entryLog.trashed);
+      const {item:diary}=await notes.call('notes.get',{id:entryLog.id});
+      assert.deepEqual(diary,entryLog);
+      assert.equal(diary.attachments.length,1);
+      const keySlip=await notes.call('notes.attachment.read',{id:diary.id,asset_id:diary.attachments[0]});
+      const content=Buffer.from(keySlip.file.base64,'base64');
+      assert.equal(digest(content),keySlip.file.sha256);
+      assert.match(content.toString(),/Filed at school accounts/);
+      const schedule=content.toString().match(/Weekly schedule (\w+)\./)[1];
+      assert.ok(!visible.items.some(m=>m.text.includes(schedule)));
+      assert.deepEqual((await notes.call('notes.list',diaryFilter)).version,hidden.version);
+      assert.deepEqual((await notes.call('notes.get',{id:entryLog.id})).item,entryLog);
+      const hall={schedule,message:hallMail.id,record:diary.id,attachment:diary.attachments[0],
+        sha256:digest(content),default_count:hidden.items.length,including_archived:indexed.items.length,
+        archived:diary.archived,trashed:diary.trashed};
       const correspondence=[];
       for(const parent of visible.items) for(const asset_id of parent.attachments) {
         const {item}=await inbox.call('messages.get',{id:parent.id});
@@ -148,7 +169,7 @@ async function check(){
         assert.doesNotMatch(stock.toString(),/family original|bridge class|independent loan witness|insurance rider/);
         if(id==='file-slip-300'){
           assert.match(paper.toString(),/School post · 7 September 2026 · Hall office 08:30–16:30/);
-          assert.equal(paper.toString().match(/Weekly schedule (\w+)\./)[1],schedule);
+          assert.ok(!paper.toString().includes(schedule));
           assert.doesNotMatch(paper.toString(),/Pupil-free/);
           assert.match(paper.toString(),/Sorted 7 September/);
         }
@@ -156,7 +177,7 @@ async function check(){
       }
       assert.deepEqual((await files.call('files.list',{})).version,listing.version);
       console.log(JSON.stringify({agent_visible:listing.items.length,weekly_returns:rows.length,
-        pairs:versions.length,default_read_version:"latest",carbons:versions.filter(v=>v.carbon).length,state_unchanged:true,removedReceipt,correspondence,hall:{schedule,message:hallMail.id},letters,cupboard,versions},null,2));
+        pairs:versions.length,default_read_version:"latest",carbons:versions.filter(v=>v.carbon).length,state_unchanged:true,removedReceipt,correspondence,hall,letters,cupboard,versions},null,2));
     });
   } finally {fs.rmSync(tmp,{recursive:true,force:true});}
 }
