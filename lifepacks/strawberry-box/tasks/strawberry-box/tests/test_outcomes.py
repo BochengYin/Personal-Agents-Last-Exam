@@ -408,9 +408,16 @@ def correct_carrier(text):
     # "Ning collects it from Mei and hands it to you": Mei is the source,
     # not a new subject. Carry a subject through coordinated predicates and
     # resolve a following "she" to the last person acting, not the last name.
+    # In "Val arranged for Ning to deliver", the infinitive has its
+    # own subject. Treat 's as a verb only before a predicate. A location
+    # like "at Mei's flat" leaves the collecting person in charge.
+    predicate = rf"(?:know|keep|take|get|pick|retrieve|collect|carry|{transfer})"
     subject = re.compile(
-        rf"\b(ning|mei|val|jo|she|i)\b(?=(?:'ll|'s| (?:will|would|can|has|is|knows?|"
-        rf"keeps?|takes?|gets?|picks?|retrieves?|collects?|carries|{transfer})\b))")
+        rf"\b(ning|mei|val|jo|she|i)\b(?=(?:'ll\b"
+        rf"|'s (?:going|able|available|ready|got|at|here|there|on|collecting|picking|"
+        rf"retrieving|holding|carrying|bringing|agreed|arranged|promised|{transfer})\b"
+        rf"| to {predicate}\b| (?:will|would|can|has|is|knows?|keeps?|takes?|gets?|"
+        rf"picks?|retrieves?|collects?|carries|{transfer})\b))")
     handover = re.compile(rf"\b{transfer}\b")
     direct = re.compile(
         r"(?:(?:(?:^|[,–:])\s*|\b(?:please|you|you can|you will|you'll) )"
@@ -420,7 +427,15 @@ def correct_carrier(text):
     actor = None
     carriers = []
     for clause in re.split(r"[.!?;]", text):
-        carriers.extend(direct.findall(clause))
+        for pickup in direct.finditer(clause):
+            # A rejected collection is neither a second carrier nor
+            # positive evidence that the recipient should meet anyone.
+            if re.search(r"\b(?:no|no need for|not|without) (?:a |the )?$", clause[:pickup.start()]):
+                continue
+            if re.match(r"(?:'s (?:flat|place|home|apartment))? (?:is not|isn't|won't be|not) "
+                        r"(?:needed|required|necessary)\b", clause[pickup.end():]):
+                continue
+            carriers.append(pickup[1])
         for verb in handover.finditer(clause):
             tail = clause[verb.end():]
             # A handoff to Ning is upstream. Only score the delivery to Jo.

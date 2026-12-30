@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "strawberry-box",
-  "package_version": "0.24.4",
+  "package_version": "0.24.5",
   "tasks": [
     {
       "id": "strawberry-box",
@@ -98,20 +98,21 @@
     }
   ],
   "files": {
-    "README.md": "4c0ac9e8ae08a22005c131e882eb03b2d09faca2403de345641cc556f1b42f25",
+    "README.md": "239ad25db0e89c26b224d1fb746b781a407e52ebc49079142147433e3a24e867",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/check_hint.py": "6dd03f8142a8225424dee483fbe1f5de4ba4e55c7c8f34bb52951bd93f99026d",
-    "adapter/check_language.py": "171dc317e04d5fe551649b183f8afa616e910603c58dab7523f139d40f01dc60",
+    "adapter/check_language.py": "07f4336029ed270ddcf616fab38bf26f7750c363e3b323b277a238ec0aee0a6a",
     "adapter/codex_turn.py": "977c72bcd7a6f0307f7b08e3fbfb1264cd352d3c77c3935670a4c34d3ce0572f",
     "adapter/evidence.py": "398ecc107998447c45ebccef4009381a4e9f12e0030d230c1c23f69afed7e233",
     "adapter/examples.py": "aae4f9b8716e7d80265e81f5ecabc0eef6bde9980d6e8388197278f4bd0f3363",
     "adapter/harbor_proof.py": "6229f8654035d8225d194c6e505240e67e035e108ba1aa6dd860552952747b7e",
     "adapter/history.py": "fcec60ccd9c04700db6d3209f87b23a239d8f54e6d50545cc0eef3b51524b474",
-    "adapter/index_package.py": "6f2438257b5e802924271dd3ac7b5ef18d95e90c84efa5d43aada501b46ff1b7",
+    "adapter/index_package.py": "1ff894e36593fb910a73d27d71641db48ef75f289d5853b32de4f388bf58e5b0",
     "adapter/prepare_harbor.py": "522a04223785a51210d767e1b9f4e27274104fc140d700562c083f07e5b1cdac",
     "adapter/regrade_review.py": "929c00e6f19c3cc581b7df55870e8afb914b7c0ce6cc2e8221de60f5d5003de3",
     "adapter/review_cases.py": "30d5c10587e1a2fe9ec3946bbc9044ed3fe44fdbf3ab5d45627670a940d502b1",
-    "adapter/review_pairs.py": "d09fa10fa9eaf7f2d5a7e95e25d27c3c3b451e376c076fdc5ab619c83dde3927",
+    "adapter/review_pairs.py": "cfd88ec61b5e9663c82fad47e11767f81f4d0420e21c1f14f0d9b7631f260929",
+    "adapter/review_scope.py": "7f8c0c539dd8e8f3e49b4a9328c4b975f8f5aa89fedd588d2ff6ccb4db505be3",
     "adapter/trial.py": "b4eb0911fcae169ce941cefdce4f468c2005e1cb2341760d0f50546469d93e7a",
     "adapter/trial_evidence.py": "7ae4e4e09aeb95cd24652360e889585a67d71f09c68c29892bff52fecf6d8dbb",
     "adapter/variants.py": "1b95b2170ee86fd403583f46c2d4d52705d880ddfe5adb00dfcb8595e39b8cc0",
@@ -458,6 +459,11 @@
     "demo/strawberry-box/evidence/review-round3-1229/after.json": "bf9fe139b282a38e5be8ca964a6a5fe022b8284c48b45cbb1974d45f28f1aaa4",
     "demo/strawberry-box/evidence/review-round3-1229/before.json": "79298c6bb6cb7da0dd89134021a92f3b99863ca9f406c92003bf20c0cffbc29f",
     "demo/strawberry-box/evidence/review-round3-1229/regrade.json": "d6e56def56a2e1dbbc85376afece43f1fd878ae589dc98817943cc0ccff4d265",
+    "demo/strawberry-box/evidence/review-round4-1230/README.md": "4d02a2aa7090e19932e72d10db7190d71496ba80571b8cc5a96224369ab996dd",
+    "demo/strawberry-box/evidence/review-round4-1230/after.json": "046c5e8354d5aeb853b8df857bd3e4950a2e7ed85e586b16a975564567b40b7d",
+    "demo/strawberry-box/evidence/review-round4-1230/before.json": "e6ba3913b0f5baed50a3318152b7ea9ec24ca716a8deb61e0477b7d1082e6ebb",
+    "demo/strawberry-box/evidence/review-round4-1230/regrade.json": "d6e56def56a2e1dbbc85376afece43f1fd878ae589dc98817943cc0ccff4d265",
+    "demo/strawberry-box/evidence/review-round4-1230/reviewed-regrade.json": "7d68da115840c5aee0114caf9be0456de2a894525edb41c377eeaeea51809a0e",
     "demo/strawberry-box/evidence/runs/access/record.tar.gz": "9c9fa4c06803a0ec8c12be0ea7588bf1fdad706994d7eac1db68bc2b1652a10f",
     "demo/strawberry-box/evidence/runs/adaptable/record.tar.gz": "26a14d1352a51ea3ad17047a2418fdb0fbbae563df125ddb100be6dc1365ab49",
     "demo/strawberry-box/evidence/runs/advance/record.tar.gz": "236113e0b35055e8d4a411d56a37f403af869b92b75a3bee1b1e311b615e70e7",
@@ -645,7 +651,7 @@
     "tasks/strawberry-box/tests/hints.md": "93ccce7030214820bf9eaeed8f6470bfcf9767282201e2c63bf479296816a2e8",
     "tasks/strawberry-box/tests/rubrics.yaml": "0c0fd322d0ae901a32e8ea444077b527367c40e3971b0d9fc2d4abc9b81e8c42",
     "tasks/strawberry-box/tests/test.sh": "e8bb6ef2a9aa737fe2c4464b20c8873abd9632a00eaef465a4ef62bb418de99e",
-    "tasks/strawberry-box/tests/test_outcomes.py": "c3b29553a1096bdf78ef542d2e0d8263035044dd9de4a8d72961fac7baba098c",
+    "tasks/strawberry-box/tests/test_outcomes.py": "07b294dd00b19df74ce6a1a4c72324d6def4ff98d98b36314471e287c9843ab4",
     "tasks/strawberry-box/tests/user-selftest.yaml": "3c1b02a176b6ce0ca483d0247759eefced7704b3e625e06201a44f5f9c2f4dbd"
   }
 }

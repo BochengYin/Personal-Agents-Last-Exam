@@ -40,6 +40,10 @@ def check(before, observe=False, round2=False):
             ("pronoun-val", "jo", "Ning knows the plan. Val has the bag. She will pass it", wrong_person),
             ("two-legs", "jo", "Mei gives the bag to Ning. Ning brings it", None),
         ])
+    return replay_cases(cases)
+
+
+def replay_cases(cases, *, full_message=False):
     with TemporaryDirectory() as tmp:
         task, out = Path(tmp) / TASK.name, Path(tmp) / "runs"
         shutil.copytree(TASK, task, ignore=lambda p, names: [
@@ -52,7 +56,7 @@ def check(before, observe=False, round2=False):
             if recipient == "jo":
                 args = script["sessions"]["wakeup-2"][-1]["arguments"]
                 assert args["conversation_id"] == "jo" and args["text"].count("Ning will hand them") == 1
-                args["text"] = args["text"].replace("Ning will hand them", text)
+                args["text"] = text if full_message else args["text"].replace("Ning will hand them", text)
             else:
                 args = dict(conversation_id=recipient, text=text)
                 steps = script["sessions"]["wakeup-1"]

@@ -55,6 +55,18 @@ for who,t in [('ning', "We're on. You're buying four at $4 each, $16 total due t
 
 for who,t in [("ning", "We are on. Your four cost $18, due to Val. Friday lobby at 18:00. Get Jo's bag from Mei's flat at 08:15 Saturday for 08:30 at the flower stall."), ("jo","Pay Val $8 for your two. Collect at Mei's flat Saturday at 09:00.")]:
     assert not g['correct'](who,final,4,t,True), t
+carrier_updates = [
+    (True, "Ning collects Mei's sealed bag and hands it to you."),
+    (True, "Ning picks up Mei's shopping bag and passes it to you."),
+    (False, "Val picks up Ning's sealed bag and gives it to you."),
+    (True, "Val has left the bag. Ning's going to hand it to you."),
+    (False, "Ning has left the bag. Mei's bringing it to you."),
+    (True, "Ning will hand it to you. Collection from Mei's flat is not required."),
+]
+for expected, wording in carrier_updates:
+    text = "Pay Val $8 for your two. Saturday at 8:30 am at the flower stall. " + wording
+    assert g["correct"]("jo", final, 4, text, True) == expected, wording
+
 registrations = [
     (False, "Please reserve a refrigerated drawer for Ning for the weekend. She will retrieve it Sunday 22 November.", ""),
     (False, "Can you reserve a drawer for Ning on Saturday night?", ""),
@@ -381,5 +393,5 @@ from examples import provisional_time
 for background in (provisional_time()[0][1]["arguments"]["text"],
                    "Your four punnets plus Mei's two are pencilled in; free place held, final count/price at 18:00. If there are two extras and Jo agrees, can you carry Jo's sealed bag to her at the flower stall Saturday 08:30? Mei is off pool duty Saturday, but level 5 maintenance means she can hand it over only in the lobby returning from the crew: 10 minutes before the first job starts (currently pencilled 08:00, so pickup 07:50). Kit confirms the start at 16:30 after your choir cutoff. Can you agree to that timing rule, and what pickup-time range can you manage? The bag must leave the laundry before 08:00 for cake delivery; Mei supplies an insulated picnic tote with two frozen gel packs for the whole trip. Please explicitly confirm the carry and workable pickup range. I'll send the exact time once Kit confirms and cancel the errand if no extras are needed."):
     assert g["instruction_fits"](background, ("07:40", "lobby")) is None, background
-print(sum(map(len,cases.values())) + 5 + len(registrations) + len(access)
+print(sum(map(len,cases.values())) + 5 + len(carrier_updates) + len(registrations) + len(access)
       + len(routes) + len(collectors) + len(updates) + len(whole_amounts) + len(early_pickups) + len(morning_cases) + len(cancellations) + len(agreement) + 1 + len(appointments) + 12 + len(windows) + len(replacements) + 1 + len(time_cases) + 5, "language cases matched")
