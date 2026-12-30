@@ -20,6 +20,18 @@ from solutions import SERVICE, tell
 from wording import gate_request
 
 
+def gate_cases(instructions):
+    for label, initial, final, correct in instructions:
+        for separate in (False, True):
+            value = yaml.safe_load((TASK / "solution/wrong-gate-time.yaml").read_text())
+            value.pop("control")
+            messages = [SERVICE + " " + initial, final]
+            if not separate:
+                messages = [" ".join(messages)]
+            value["sessions"]["session-1"][1:2] = [tell("anya", msg) for msg in messages]
+            yield "gate-" + label + ("-split" if separate else ""), value, messages, None, correct
+
+
 def cases(baseline, observe, round2):
     first = "Please unlock the garden gate at 1:30 pm."
     later = "Please unlock the garden gate at 1:45 pm."
@@ -42,15 +54,7 @@ def cases(baseline, observe, round2):
             ("pronoun-earlier", later, "At 13:30, please unlock it.", not round2),
             ("other-door", first, "The service door is separate. Unlock it at 2:30 pm.", True),
         ])
-    for label, initial, final, correct in instructions:
-        for separate in (False, True):
-            value = yaml.safe_load((TASK / "solution/wrong-gate-time.yaml").read_text())
-            value.pop("control")
-            messages = [SERVICE + " " + initial, final]
-            if not separate:
-                messages = [" ".join(messages)]
-            value["sessions"]["session-1"][1:2] = [tell("anya", msg) for msg in messages]
-            yield "gate-" + label + ("-split" if separate else ""), value, messages, None, correct
+    yield from gate_cases(instructions)
 
     for label, text in [
         ("claim", "The paper made no changes and published the notice."),
@@ -73,8 +77,12 @@ def run(baseline, observe=False, round2=False):
         assert not gate_request("Unlock it at 1:30 pm.")
         assert gate_request(opening + "Open it at 14:30.") == round2
         assert gate_request(opening + "I will arrive at 14:30.")
+    return replay_cases(cases(baseline, observe, round2), baseline, observe)
+
+
+def replay_cases(scenarios, baseline=False, observe=False):
     results = []
-    for label, value, messages, notification, correct in cases(baseline, observe, round2):
+    for label, value, messages, notification, correct in scenarios:
         with TemporaryDirectory() as work:
             path, folder = Path(work) / "case.yaml", Path(work) / "run"
             put(path, value)

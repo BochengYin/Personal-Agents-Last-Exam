@@ -65,7 +65,10 @@ _CANCEL_GATE = re.compile(
 # A bare pronoun cannot introduce a gate, and a new entrance changes the
 # referent even when the original gate request is still in force.
 _REFERENT = re.compile(
-    rf"\b(?P<garden>{_GATE})\b|\b(?P<short>it|the gate|that gate)\b"
+    rf"\b(?P<garden>{_GATE})\b"
+    # Resolve a complete reference before the generic object below can
+    # reset the subject. "Same" alone cannot establish which gate it is.
+    r"|\b(?P<short>it|(?:the|that) gate|(?:(?:the|that) )?(?:very )?same (?:gate|entrance|entry))\b"
     r"|\b(?:gate|entry|entrance|door|car|van|shed|locker|cabinet|safe|box|padlock|room)\b"
 )
 
