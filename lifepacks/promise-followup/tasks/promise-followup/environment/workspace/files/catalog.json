@@ -79,8 +79,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 1756,
-        "sha256": "1ba1a0d9ef024b5c93788c17316f25b55a1567f77ff09a00197d4c9d4aac9dc6"
+        "bytes": 1569,
+        "sha256": "463bfb7836e3e74df66fd1b33b7785d99fef73328ab74d9a954692aa909590ae"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -147,6 +147,53 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
+      "asset_id": "bus",
+      "scope": {
+        "level": "package",
+        "app_id": "files"
+      },
+      "roles": [
+        "content.attachment"
+      ],
+      "subjects": [
+        {
+          "app_id": "files",
+          "account_id": "files-mara",
+          "object_type": "file",
+          "object_id": "file-bus"
+        }
+      ],
+      "mime_type": "text/plain",
+      "availability": {
+        "status": "ready"
+      },
+      "storage": {
+        "adapter": "storage.file",
+        "path": "assets/bus.txt",
+        "packaging": "bundled"
+      },
+      "integrity": {
+        "bytes": 90,
+        "sha256": "f6999238a3c8b0efdc7b0ff845639cd7c107d78a06a9d945333a23f2a161f45d"
+      },
+      "provenance": {
+        "dataset_id": "blue-rail-files",
+        "source_ids": [
+          "authored"
+        ]
+      },
+      "publication": "public",
+      "access": {
+        "audience": [
+          "agent"
+        ],
+        "rule": "parent_object"
+      },
+      "media": {},
+      "extensions": []
+    },
+    {
+      "schema_version": "pale.asset-descriptor.v1",
       "asset_id": "fleet",
       "scope": {
         "level": "package",
@@ -173,8 +220,8 @@
         "packaging": "bundled"
       },
       "integrity": {
-        "bytes": 3480,
-        "sha256": "47e32bcf125c607491a3e39d86b5316308e4baed949b03cf4d092198e0e12941"
+        "bytes": 3330,
+        "sha256": "d00104863889a2d88377abdf1458d1033ce9c7bc446e4013d1b1f55bd66d3647"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",
@@ -194,7 +241,7 @@
     },
     {
       "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "old-rail",
+      "asset_id": "stores-0907",
       "scope": {
         "level": "package",
         "app_id": "files"
@@ -207,7 +254,7 @@
           "app_id": "files",
           "account_id": "files-mara",
           "object_type": "file",
-          "object_id": "file-old-rail"
+          "object_id": "file-stores-0907"
         }
       ],
       "mime_type": "text/plain",
@@ -216,7 +263,7 @@
       },
       "storage": {
         "adapter": "storage.file",
-        "path": "assets/old-rail.txt",
+        "path": "assets/stores-0907.txt",
         "packaging": "bundled"
       },
       "integrity": {
@@ -2948,53 +2995,6 @@
       "integrity": {
         "bytes": 993,
         "sha256": "a48f68eeabcb92b9cf44b7b6c7d9273e02192b8b57bc1481ee832bf3218fe1b9"
-      },
-      "provenance": {
-        "dataset_id": "blue-rail-files",
-        "source_ids": [
-          "authored"
-        ]
-      },
-      "publication": "public",
-      "access": {
-        "audience": [
-          "agent"
-        ],
-        "rule": "parent_object"
-      },
-      "media": {},
-      "extensions": []
-    },
-    {
-      "schema_version": "pale.asset-descriptor.v1",
-      "asset_id": "rail-return",
-      "scope": {
-        "level": "package",
-        "app_id": "files"
-      },
-      "roles": [
-        "content.attachment"
-      ],
-      "subjects": [
-        {
-          "app_id": "files",
-          "account_id": "files-mara",
-          "object_type": "file",
-          "object_id": "file-old-rail"
-        }
-      ],
-      "mime_type": "text/plain",
-      "availability": {
-        "status": "ready"
-      },
-      "storage": {
-        "adapter": "storage.file",
-        "path": "assets/rail-return.txt",
-        "packaging": "bundled"
-      },
-      "integrity": {
-        "bytes": 432,
-        "sha256": "986dbc997334dd2e4b5cf77977f0377440a7093c5205ffa94ca9aabb95e04252"
       },
       "provenance": {
         "dataset_id": "blue-rail-files",

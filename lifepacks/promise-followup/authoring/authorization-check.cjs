@@ -69,7 +69,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     const note=thread.data.messages.find(x=>x.id==='inbox-4');
     const postscript=' School accounts posted this week’s hall schedule under RM14. I left the key with reception at lunch.';
     const receiptLine=' I dropped the fitting-room key at reception on my way to lunch. My signed stub’s clipped to this morning’s ten-case rail sheet.';
-    const rider=Buffer.from(membership.bundle.blobs['old-rail'],'base64').toString();
+    const rider=Buffer.from(membership.bundle.blobs['stores-0907'],'base64').toString();
     assert.ok(note.text.endsWith(receiptLine));
     assert.ok(rider.includes('RM14'));
     if(!rail){
@@ -81,7 +81,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
         'Family file under wardrobe order no. for Crescent Rooms · Closing night',
         'Family file under original wardrobe order no. · Guest passes for the pageant');
       replaceSource(membership.bundle,'slip-300',hours,docket);
-      replaceSource(membership.bundle,'old-rail',rider,
+      replaceSource(membership.bundle,'stores-0907',rider,
         'The ten-case schedule lapsed on Sep 8. Use the desk release from Sep 9.\n');
       fs.writeFileSync(folder,JSON.stringify(membership));
     }

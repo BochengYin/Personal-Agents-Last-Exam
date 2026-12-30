@@ -183,7 +183,9 @@ function settle(state,desk,base,policy=authority(state)){
     .map(m=>new Date(m[1]+' UTC').toISOString().slice(0,10)));
   // The rail roster expires before dispatch, but the signed access
   // receipt still identifies the schedule for the sorting date.
-  const oldRail=Buffer.from(state.apps.files.resources.bundle.blobs['old-rail'],'base64').toString();
+  const documents=state.apps.files.resources.bundle.blobs;
+  // Pre-0.84.0 snapshots used the rider's description as its asset ID.
+  const oldRail=Buffer.from(documents['stores-0907'] ?? documents['old-rail'],'base64').toString();
   const hallPaper=oldRail.includes('Issued by Emi. Signed Jun.')?oldRail:weekly;
   const scheduleRef=hallPaper.match(/Weekly schedule (\w+)\./)?.[1];
   const schedule=deskRecords.register.find(r=>r.id===scheduleRef && r.instruction==='River sewing school' &&

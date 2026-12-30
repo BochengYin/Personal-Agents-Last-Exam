@@ -102,7 +102,7 @@ def audit():
     files = WS/'files'
     catalog = json.loads((files/'catalog.json').read_text())['assets']
     assert len(catalog)==len(set(a['asset_id'] for a in catalog))==64
-    assert json.loads((files/'dataset.json').read_text())['expected_counts']==dict(records=36,assets=64)
+    assert json.loads((files/'dataset.json').read_text())['expected_counts']==dict(records=37,assets=64)
     for a in catalog:
         raw = (files/a['storage']['path']).read_bytes()
         assert a['integrity']==dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())

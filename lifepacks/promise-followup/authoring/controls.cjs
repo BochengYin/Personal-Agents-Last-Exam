@@ -258,13 +258,13 @@ async function main() {
   const room=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='RM14');
   function switchReceipt(s,classes){
     const blobs=s.apps.files.resources.bundle.blobs;
-    const signed=Buffer.from(blobs['old-rail'],'base64').toString();
+    const signed=Buffer.from(blobs['stores-0907'],'base64').toString();
     assert.ok(signed.includes('Weekly schedule RM14.'));
     const other=structuredClone(room(s));
     other.id='RM20';
     other.records[0].classes=classes;
     s.apps.wardrobe.initial_data.register.push(other);
-    blobs['old-rail']=Buffer.from(signed.replace('RM14','RM20')).toString('base64');
+    blobs['stores-0907']=Buffer.from(signed.replace('RM14','RM20')).toString('base64');
   }
   for(const [what,plan,score] of [
     ['opening hours alone',earlyPlan,12],
@@ -278,8 +278,8 @@ async function main() {
     ['different room with pupils',s=>switchReceipt(s,'Regular teaching day'),true],
     ['school moves training',s=>room(s).records[0].date='2026-09-08',true],
     ['regular Monday classes',s=>room(s).records[0].classes='Regular teaching day',true],
-    ['different number of cases on old rail',s=>card(s,'old-rail','Ten cases','Eight cases'),false],
-    ['key signed out earlier',s=>card(s,'old-rail','09:10','08:40'),false]
+    ['different number of cases on old rail',s=>card(s,'stores-0907','Ten cases','Eight cases'),false],
+    ['key signed out earlier',s=>card(s,'stores-0907','09:10','08:40'),false]
   ]){
     test('key receipt, '+what,100,[],s=>{
       scenario(s);

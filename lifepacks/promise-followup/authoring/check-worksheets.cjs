@@ -332,7 +332,7 @@ async function mcp() {
     assert.deepEqual([stamped.issued_to,stamped.signed_by,stamped.countersigned_by,stamped.signed_at.slice(0,10),stamped.both_received],
       ['Jo','Jo','Nelly Shaw','2026-09-05','2026-09-05']);
     assert.ok(!JSON.stringify(oldCards).includes('2026-09-08'));
-    const docket=fs.readFileSync(path.join(task,files,'assets/old-rail.txt'),'utf8');
+    const docket=fs.readFileSync(path.join(task,files,'assets/stores-0907.txt'),'utf8');
     const room=docket.match(/Weekly schedule (\w+)\./)[1];
     const calendar=await certificate(room);
     assert.deepEqual((await school(room.toLowerCase())).ledger.record,calendar);

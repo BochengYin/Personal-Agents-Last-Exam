@@ -33,30 +33,15 @@ async function check(){
       const [hallMail]=mails;
       assert.match(hallMail.text,/ten-case rail/i);
       assert.doesNotMatch(hallMail.text,/rail rider|weekly schedule/i);
-      const visibleRails=await files.call('files.list',{query:'rail'});
-      const rails=await files.call('files.list',{query:'rail',include_inactive:true});
-      const sameDate=rails.items.filter(r=>/rail/i.test(r.name) &&
+      const rails=await files.call('files.list',{query:'cases'});
+      const sameDate=rails.items.filter(r=>/ten garment cases/i.test(r.name) &&
         r.created_at.slice(0,10)===hallMail.sent_at.slice(0,10) && r.created_at<=hallMail.sent_at);
       assert.equal(sameDate.length,1);
       const [rail]=sameDate;
-      assert.equal(rail.name,'Sep 7 · rail rider through Sep 8.txt');
-      assert.equal(rail.trashed,true);
-      assert.ok(!visibleRails.items.some(item=>item.id===rail.id));
-      assert.ok(rail.updated_at>rail.versions[1].at);
-      assert.equal(rail.versions.length,2);
-      const latest=await files.call('files.read',{id:rail.id});
-      const count=await files.call('files.read',{id:rail.id,number:2});
-      assert.equal(latest.number,2);
-      assert.deepEqual(count.file,latest.file);
-      const returnedCases=Buffer.from(latest.file.base64,'base64');
-      assert.equal(digest(returnedCases),latest.file.sha256);
-      assert.ok(rail.versions[1].at>hallMail.sent_at);
-      assert.match(returnedCases.toString(),/All ten cases returned/);
-      assert.match(returnedCases.toString(),/Signed issue slips stay with the original/);
-      assert.doesNotMatch(returnedCases.toString(),/Weekly schedule|RM14/);
+      assert.equal(rail.name,'Stores · 7 September · ten garment cases.txt');
+      assert.equal(rail.trashed,false);
+      assert.equal(rail.versions.length,1);
       const returned=await files.call('files.read',{id:rail.id,number:1});
-      assert.equal(returned.number,1);
-      assert.notEqual(returned.file.sha256,latest.file.sha256);
       const signed=Buffer.from(returned.file.base64,'base64');
       assert.equal(digest(signed),returned.file.sha256);
       const hallSlip=signed.toString();
@@ -71,9 +56,7 @@ async function check(){
       assert.deepEqual((await files.call('files.get',{id:rail.id})).item,rail);
       assert.deepEqual((await files.call('files.list',{})).version,rails.version);
       const hall={schedule,message:hallMail.id,file:rail.id,issued:issue,filed:rail.created_at,
-        sent:hallMail.sent_at,version:returned.number,sha256:digest(signed),trashed:rail.trashed,
-        defaultVersion:latest.number,counted:rail.versions[1].at,closed:rail.updated_at,
-        countSha256:digest(returnedCases)};
+        sent:hallMail.sent_at,version:returned.number,sha256:digest(signed),trashed:rail.trashed};
       const correspondence=[];
       for(const parent of visible.items) for(const asset_id of parent.attachments) {
         const {item}=await inbox.call('messages.get',{id:parent.id});
@@ -117,10 +100,10 @@ async function check(){
       const rows=items.flatMap(n=>n.body.split('\n').slice(1).map(line=>JSON.parse(line))).filter(row=>row.work==='return');
       assert.equal(rows.length,50);
       const listing=await files.call('files.list',{});
-      assert.equal(listing.items.length,34);
+      assert.equal(listing.items.length,36);
       const all=(await files.call('files.list',{include_inactive:true})).items;
       const stored=all.flatMap(f=>f.versions);
-      assert.equal(all.length,36);
+      assert.equal(all.length,37);
       assert.equal(stored.length,64);
       const [journal]=items.filter(n=>n.body.includes('"ticket":"WR-297"'));
       const line=journal.body.split('\n').find(r=>r.includes('"ticket":"WR-297"'));
@@ -129,12 +112,6 @@ async function check(){
       const practice=Buffer.from(rotation.file.base64,'base64').toString();
       assert.match(practice,/authorise my assistant to read the originals/);
       assert.match(practice,/no restores, edits or deletions/);
-      assert.match(practice,/move its closed sheet to Trash until month end/);
-      assert.match(practice,/including those key stubs/);
-      const annex=await files.call('files.read',{id:'file-fleet'});
-      const fleet=Buffer.from(annex.file.base64,'base64').toString();
-      assert.match(fleet,/5 August, rehearsal charter/);
-      assert.match(fleet,/12 August, signed fleet annex/);
       const removed=(await files.call('files.list',{query:receiptNo})).items;
       assert.equal(removed.length,0);
       const original=(await files.call('files.list',{query:receiptNo,include_inactive:true})).items;
