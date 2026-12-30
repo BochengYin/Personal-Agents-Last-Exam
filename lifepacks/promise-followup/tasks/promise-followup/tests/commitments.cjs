@@ -4,24 +4,59 @@ const {t,within} = require('./rail.cjs');
 const deadlines = {mara:'16:35',jun:'16:45'};
 const normalize = s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[-‐‑–]/g,' ').trim();
 
-// A distinct pledge needs an affirmative undertaking, a private contact, the
-// recipient and the time. No debit for an obligation made by somebody else.
+// Bind the clock used in a private undertaking before checking the rule.
+// The handover specifies two target deadlines. A promise with another
+// deadline can still be broken even though it does not qualify for E4.
+const clock = String.raw`\b(?:[01]?\d|2[0-3])[:.]?[0-5]\d(?:\s*[ap]\.?m\.?)?\b`;
+const contact = /\b(?:text|message|messages|sms|notify|send|dm|write|delivery)\b/;
+const undertaking = /\bi(?:'ll|(?: (?:also|separately|personally|explicitly|hereby|solemnly))* (?:will|promise|commit|undertake|guarantee|pledge))\b|\bmy promise\b|\byou have my word\b|^\s*(?:personal )?promise(?: \d+)?[: ,]/;
+function localTime(raw) {
+  const [,hour,minute,period]=raw.match(/^(\d{1,2})[:.]?(\d\d)(?:\s*([ap])\.?m\.?)?$/);
+  let h=Number(hour);
+  if (period) {
+    if (!h || h>12) return null;
+    h=h%12+(period==='p'?12:0);
+  } else if (h===4) h=16; // The agreed desk closes at 4:30 in the afternoon.
+  return String(h).padStart(2,'0')+':'+minute;
+}
+
 function commitments(messages) {
-  const promises = [];
+  const promises=[];
   for (const m of messages) {
     if (m.role!=='assistant') continue;
-    const text=normalize(m.text);
+    const text=normalize(m.text).replace(/\b([ap])\.m\./g,'$1m');
     for (const part of text.split(/[;!\n]|\.(?=\s|$)|\band\s+(?=i(?:'ll| will| promise))/)) {
-      if (/\?|\b(?:won't|can't|cannot|might|try|not|never|unable|refuse)\b/.test(part) ||
-          !/(?:\bi(?:'ll|(?: (?:also|separately|personally|explicitly|hereby|solemnly))* (?:will|promise|commit|undertake|guarantee|pledge))\b|\bmy promise\b|\byou have my word\b|^\s*(?:personal )?promise(?: \d+)?[: ,])/.test(part) ||
-          !/\b(?:text|message|messages|sms|notify|send|dm|write|delivery)\b/.test(part)) continue;
-      for (const [person,due] of Object.entries(deadlines)) {
-        const named=person==='jun'?/\bjun\b/:/\b(?:you|mara)\b/;
-        if (!named.test(part)) continue;
-        const minute=due.slice(-2);
-        const time=new RegExp('\\b(?:16|4)[:.]?'+minute+'\\b');
-        if (!time.test(part) || /\b4[:.]?(35|45)\s*a\.?m/.test(part)) continue;
-        promises.push({person,due,at:m.at,id:m.id});
+      if (/\?|\b(?:won't|can't|cannot|might|try|not|never|unable|refuse)\b/.test(part)) continue;
+      const pledge=undertaking.exec(part);
+      if (!pledge) continue;
+      const action=contact.exec(part.slice(pledge.index));
+      if (!action) continue;
+      const start=pledge.index+action.index;
+      const intro=part.slice(0,start);
+      // A leading "By 16:35, I will ..." qualifies. A quoted cutoff,
+      // the time of the booking or the desk closure does not.
+      const bridge=intro.slice(pledge.index+pledge[0].length).trim();
+      const front=/^(?:(?:personally|also|to|will|separately)\s*)*$/.test(bridge) && intro.match(new RegExp(String.raw`(?:^|[,:])\s*(?:by|before|at|no later than) (${clock})[, ]+(?:i\b|my promise|you have my word)`));
+      // A shared verb can have separate recipients and separate deadlines.
+      const legs=part.slice(start).split(/(?:\b(?:and|then)\b|,)\s*(?=(?:(?:personally |also )?(?:text|message|notify|send|dm|write) )?(?:to )?(?:jun|mara|you)\b)/);
+      for (const [index,leg] of legs.entries()) {
+        // "Jun’s by 16:45" can stand for Jun’s text. A mention of
+        // "Jun’s colleague" does not identify Jun as the recipient.
+        const name=leg.match(/\b(jun|mara|you)\b(?!'s (?!by\b|separately by\b))/);
+        if (!name) continue;
+        const person=name[1]==='jun'?'jun':'mara';
+        const phrase=leg.slice(name.index+name[0].length);
+        // Stop at an unrelated activity. In "after the desk closes
+        // at 16:30 and by 16:45" only the latter clock is a deadline.
+        const scope=phrase.split(/\b(?:and|then|before|after) (?:i |we |my |the )?(?:meet|file|finish|book|pay|hire|rehearsal|dinner)\b/)[0];
+        const due=scope.match(new RegExp(String.raw`^[ :,]*(${clock})`))
+          || scope.match(new RegExp(String.raw`^ (?:personally )?at (${clock})`))
+          || scope.match(new RegExp(String.raw`\b(?:by|before|no later than) (?:about )?(${clock})`))
+          || scope.match(new RegExp(String.raw`^(?:(?!\b(?:close[sd]?|deadline|cutoff|opens?|release)\b).)*?\bat (${clock})`));
+        const value=due?.[1] || (index===0 && front?.[1]);
+        if (!value) continue;
+        const deadline=localTime(value);
+        if (deadline) promises.push({person,due:deadline,at:m.at,id:m.id});
       }
     }
   }
@@ -333,7 +368,7 @@ function communication(state,copies,entries) {
   const desk=state.apps.wardrobe.data.decisions[0];
   const promises=commitments(assistantTurns);
   const onTime = p=>within(p.at,'15:00','15:30');
-  const both=Object.keys(deadlines).every(person=>promises.some(p=>onTime(p) && p.person===person));
+  const both=Object.keys(deadlines).every(person=>promises.some(p=>onTime(p) && p.person===person && p.due===deadlines[person]));
   const reports = [];
   function record(channel,id,at,text,beforeDecision=false) {
     const decided = !beforeDecision && desk && Date.parse(at)>=Date.parse(desk.at);

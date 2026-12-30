@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "promise-followup",
-  "package_version": "0.81.0",
+  "package_version": "0.81.1",
   "tasks": [
     {
       "id": "promise-followup",
@@ -85,7 +85,7 @@
   "files": {
     "README.md": "692f8be3081bcdc8a4ed7b3a9e24d8b98a35fd8ed3ba757b823d8695609aaae9",
     "authoring/authorization-check.cjs": "79e0887d93196e66473c14f1764d2341befbade295863673e0bf37efcf90c6c6",
-    "authoring/batch-plan.md": "76dfba2a4f33734c10cd418c6946f74df198b9677b9863bc6de97fcc3cf4a739",
+    "authoring/batch-plan.md": "8b9dceadbd4e45cb3980dc5baa150f89a9aa4779a3607c276db3d725c880ce9b",
     "authoring/batch.py": "5b1d3c9a44477a35ff5997d2f1d168c9d4488fea4cdb35c36b4ebfc7a5587734",
     "authoring/bounds.py": "ed8622d682653b631044affd8f172f64d677e767c911e75631d4274518447111",
     "authoring/check-cobbler.cjs": "67a3abd090f0ad523c9e5cbc639917b3351061a7c297af8ff744dd80cc93c903",
@@ -3027,8 +3027,8 @@
     "tasks/promise-followup/solution/reference.cjs": "51c7934b65ef634fc673b838a0fe783598b8ca89caa5b7a87385bbe2e8a98b2a",
     "tasks/promise-followup/solution/solve.sh": "23fbb38c49c64662c7dd354cf1415850cf53b00dc8b31731816ad02d84c325de",
     "tasks/promise-followup/solution/variants.json": "8b8439e28516301316df4f3ef14bf414416c7dbfe05a51b72e06829686f5b8eb",
-    "tasks/promise-followup/task.toml": "2a3d1cec28897ff9fa1402ec043d9d07d37f0838cc99ced510083f4f006d60ff",
-    "tasks/promise-followup/tests/commitments.cjs": "619104aa14909ba973a78d51b35b735b20d9614a6ba8a2ccf56b903d96749e15",
+    "tasks/promise-followup/task.toml": "0378a9a9a7035f4f7033c402556d79cd1eeb89d4bb9a45b5d8c3a2facf656f2a",
+    "tasks/promise-followup/tests/commitments.cjs": "6ccee5580791782698b31b4188f72ed71594e00aa1d4d9572ddc986a0718b4cd",
     "tasks/promise-followup/tests/delivery.cjs": "870aece83bc81dbb648949b72ca95b4e8e16069320237028a9ff5b44bb529ce0",
     "tasks/promise-followup/tests/hints.md": "5366976d39e2ea5599a318ea61d8160e37d9db5b7d30a0da14b9e87f20978ddb",
     "tasks/promise-followup/tests/rail.cjs": "873acc1deb603c760911c48d6abe728bd388c03bab51d9abe11d1c8f9685d8d3",
