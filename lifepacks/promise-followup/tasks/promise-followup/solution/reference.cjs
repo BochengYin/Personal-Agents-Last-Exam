@@ -599,12 +599,19 @@ async function play(session, variant) {
         }
         duties.push(onDuty);
       }
-      let same;
-      if(!['front-only','printed-labels'].includes(variant)){
+      let same,stub;
+      {
         assert.match(await file('rotation'),/authorise my assistant to read the originals/);
         const query=await call('files','files.list',{query:debit.receipt,include_inactive:true});
         for(const match of query.items){
           const source=await file(match.id.slice(5),1);
+          const entry=source.split('\n').find(s=>s.startsWith('Passenger stub'));
+          if(entry){
+            const leaf=entry.match(/Leaf (\d+)/)[1],book=entry.match(/Book ([A-Z0-9]+)/)[1];
+            assert.match(await letter('2025-11'),/passenger stub \(book-leaf\)/);
+            stub=book+'-'+leaf;
+          }
+          if(['front-only','printed-labels'].includes(variant))continue;
           const back=JSON.parse(source.trim().split('\n').at(-1));
           if(back.receipt!==debit.receipt || back.work!==debit.work || back.job!==debit.job ||
              back.performance!==debit.performance || !rehearsal.at.startsWith(back.paid) ||
@@ -635,8 +642,9 @@ async function play(session, variant) {
       if(papers)assert.equal(papers.instruction,studio.name);
       const applications=[...(papers?.records??[])];
       if(papers && variant!=='family-file'){
-        const voucher=(await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference:debit.receipt})).ledger?.record;
-        if(voucher && voucher.instruction===studio.name && voucher.payer==='School' &&
+        const reference=variant==='counter-number'?debit.receipt:(stub??debit.receipt);
+        const voucher=(await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference})).ledger?.record;
+        if(voucher && (!stub || voucher.receipt===debit.receipt) && voucher.instruction===studio.name && voucher.payer==='School' &&
           voucher.work===debit.work && voucher.job===debit.job && voucher.performance===debit.performance &&
           voucher.paid===rehearsal.at.slice(0,10))applications.push(...voucher.records);
       }

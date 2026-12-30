@@ -309,7 +309,14 @@ async function mcp() {
     assert.deepEqual((await agent.call('wardrobe.desk.receipt',{reference:pageant.id})).ledger.record,pageant);
     assert.notDeepEqual(oldCards,pageant);
     assert.equal(oldCards.records.filter(r=>r.action==='issue').length,3);
-    const travel=await certificate('C-406');
+    const scan=fs.readFileSync(path.join(task,files,'assets/counter-406.txt'),'utf8');
+    const paidCounter=JSON.parse(scan.trim().split('\n').at(-1)).receipt;
+    const [,stubLeaf,stubBook]=scan.match(/Passenger stub · Leaf (\d+) · Book (\w+)/);
+    const missing=await school(paidCounter);
+    assert.equal(missing.status,'not_found');
+    const travel=await certificate(stubBook+'-'+stubLeaf);
+    assert.equal(travel.receipt,paidCounter);
+    results.mcp.passengerStub={counter:paidCounter,leaf:stubLeaf,book:stubBook,reference:travel.id,schoolByCounter:missing.status};
     assert.equal(travel.instruction,pageant.studio.name);
     assert.deepEqual([travel.payer,travel.paid,travel.job,travel.work,travel.performance],
       ['School','2026-09-04','River evening','banner rehearsal','2026-09-09']);

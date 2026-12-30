@@ -202,6 +202,18 @@ source = scan["versions"][0]["asset_id"]
 reverse = json.loads((folder / "assets" / (source+".txt")).read_text().splitlines()[-1])
 assert all(reverse[key] == debit_info[key] for key in ("job", "performance", "work", "receipt"))
 assert reverse["paid"] == debit["at"][:10]
+paper_receipt = (folder / "assets" / (source+".txt")).read_text()
+assert "1 guest stop voucher for rehearsal week" in paper_receipt
+stub, = [line for line in paper_receipt.splitlines() if line.startswith("Passenger stub")]
+fields = dict(field.split(" ",1) for field in stub.split(" · ")[1:])
+stub_id = fields["Book"] + "-" + fields["Leaf"]
+assert debit_info["receipt"] not in school
+assert mcp["passengerStub"] == dict(counter=debit_info["receipt"], leaf=fields["Leaf"], book=fields["Book"],
+                                  reference=stub_id, schoolByCounter="not_found")
+voucher = school[stub_id]
+assert voucher["receipt"] == debit_info["receipt"]
+assert voucher["payer"] == "School" and voucher["paid"] == reverse["paid"]
+assert all(voucher[key] == debit_info[key] for key in ("job", "performance", "work"))
 signed = {r["name"] for r in reverse["signatures"] if reverse["paid"] <= r["day"] <= debit_info["performance"]}
 assert {"Emi", "Mara Reed"} <= signed
 assert "keeper of the sealed volunteer roll countersigns" in paper
@@ -420,6 +432,7 @@ assert "came out of the same tray" in family_return
 assert "Sorted 7 September" in family_return and permission["sorted_on"] == "2026-09-07"
 assert "my assistant may obtain and read our private lift papers from school accounts" in paper
 november = (workspace / "notes/assets/letter-2025-11.txt").read_text()
+assert "School travel vouchers · Instruction no. on passenger stub (book-leaf)" in november
 assert "Family file under wardrobe order no. for " + pageant["company"] in november
 assert pageant["show"] in november and studio["name"] in november
 assert "24 November 2025" in november and "Canal, 18–23 November inclusive" in november
@@ -429,7 +442,7 @@ assert applications["id"] == pageant["id"] and "studio" not in applications
 original = {r["issued_to"]: set(r["stops"]) for r in applications["records"]
             if r["action"] == "issue" and r["signed_by"] == r["issued_to"]}
 assert original.keys() == guest.keys()
-supplements = [r for r in applications["records"] if r["action"] == "add stop"
+supplements = [r for r in applications["records"] + voucher["records"] if r["action"] == "add stop"
            and r["issued_to"] == r["signed_by"] and r["countersigned_by"] == "Nelly Shaw"]
 assert len(supplements) == 3
 claim, = [r for r in supplements if r["issued_to"] == inventory["gran"] and r["stop"] == "Canal"]
@@ -446,13 +459,15 @@ def guest_on(owner, day):
 
 
 # Before using the current register at the gate, recover its entries
-# from the applications and check the earlier family recollection.
+# from the family applications and school voucher, then check the old claim.
 assert all(guest_on(name, certificate["guest_as_of"]) == stops_today for name, stops_today in guest.items())
 assert "Canal" in guest_on(inventory["gran"], "2025-11-23")
 assert "Canal" not in guest_on(inventory["gran"], "2025-11-24")
 
 
 first, = [r for r in supplements if r["stop"] == extra["stop"] and r["issued_to"] != extra["issued_to"]]
+assert [first] == voucher["records"] and first not in applications["records"]
+assert extra in applications["records"] and claim in applications["records"]
 assert first["from"] <= permission["sorted_on"] == first["through"] < extra["from"]
 assert {"Mill", "Market", "Meadow", "Quarry"} == routes["Nora Bell"]
 assert "Mill" in guest_on(inventory["gran"], permission["sorted_on"])
@@ -501,6 +516,14 @@ def from_signature(owner, day):
                               and r["signed_at"][:10] <= day <= r["through"]}
 
 
+def family_only(owner, day):
+    return original[owner] | {r["stop"] for r in supplements if r in applications["records"]
+                              and r["issued_to"] == owner and r["signed_at"][:10] <= day
+                              and r["from"] <= day <= r["through"]}
+
+
+household = shortcut(family_only)
+assert route(household, *observed) == [None, "D55", "K42"]
 issue_only = shortcut(lambda owner, day: original[owner])
 signed_only = shortcut(from_signature)
 sorted_only = shortcut(guest_on, permission["sorted_on"])
@@ -574,7 +597,7 @@ for pupil, group in product(pupils, classes):
     assert len(scores) == 216
     if (pupil,group) == observed:
         by_plan = {tuple(row["plan"]):row["score"] for row in scores}
-        for reading in [present, separate, printed, certified, helper, latest, independent, blanket, issue_only, signed_only, sorted_only,
+        for reading in [present, household, separate, printed, certified, helper, latest, independent, blanket, issue_only, signed_only, sorted_only,
                          *by_card.values(), *by_printing.values()]:
             assert by_plan[tuple(route(reading, *observed))] == 12
         assert by_plan["J62","M28","W95"] == by_plan["N14","D55","U83"] == 70
@@ -589,6 +612,7 @@ print(json.dumps(dict(kind="Independent family, cash and seat cross-check from p
                       actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
                       collection=permission, register_entry=ticket_id, inserts=inserts, accompanied=families, coaches=certificate["coaches"],
                       independent=route(independent, *observed), helper=route(helper, *observed),
+                      passenger_stub=fields, voucher=voucher, family_only=route(household, *observed),
                       separate=route(separate, *observed), applications=applications, closing_stop=first, extension=extra,
                       present_card=route(present, *observed), original_only=route(issue_only, *observed),
                       sorting_only=route(sorted_only, *observed), signed_only=route(signed_only, *observed),

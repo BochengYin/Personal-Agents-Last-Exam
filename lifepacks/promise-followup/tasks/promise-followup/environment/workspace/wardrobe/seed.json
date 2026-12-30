@@ -1526,7 +1526,7 @@
       ]
     },
     {
-      "id": "C-406",
+      "id": "TR-48",
       "issuer": "School accounts",
       "instruction": "Hawthorn Costumes",
       "kind": "School travel voucher, counter copy",
@@ -1547,7 +1547,8 @@
           "signed_at": "2026-09-03T10:00:00+10:00",
           "entered": "2026-09-03T11:10:00+10:00"
         }
-      ]
+      ],
+      "receipt": "C-406"
     }
   ],
   "offsets": []

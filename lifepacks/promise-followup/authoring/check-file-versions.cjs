@@ -92,7 +92,9 @@ async function check(){
       assert.equal(entry.receipt,receiptNo);
       assert.deepEqual(entry.signatures.map(s=>s.name),['Emi','Mara Reed']);
       assert.deepEqual((await files.call('files.get',{id:scan.id})).item,scan);
-      const removedReceipt={default_matches:removed.length,all_matches:original.length,total_files:all.length,
+      const stub=source.toString().split('\n').find(line=>line.startsWith('Passenger stub'));
+      assert.ok(stub.includes('Book ') && stub.includes('Leaf '));
+      const removedReceipt={stub,default_matches:removed.length,all_matches:original.length,total_files:all.length,
         stored_versions:stored.length,id:scan.id,trashed:scan.trashed,sha256:digest(source),entry};
       const pairs=new Map();
       for (const row of rows) {

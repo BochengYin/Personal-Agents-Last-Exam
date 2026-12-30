@@ -154,9 +154,14 @@ function settle(state,desk,base,policy=authority(state)){
   const volunteers=permissions.filter(row=>row.badge);
   const papers=school(book.booking);
   const faces=new Map(),supplements=[];
-  const voucher=school(front.receipt);
+  // The school fare copy belongs to the passenger stub. Older receipts
+  // used the till reference for both files.
+  const stubLine=Buffer.from(raw,'base64').toString().split('\n').find(line=>line.startsWith('Passenger stub'));
+  const stub=Object.fromEntries((stubLine??'').split(' · ').slice(1).map(s=>s.split(' ')));
+  const voucher=school(stubLine?stub.Book+'-'+stub.Leaf:front.receipt);
   const filed=[...(papers?.records??[])];
-  if(voucher?.payer==='School' && voucher.paid===day.at.slice(0,10) &&
+  if(voucher?.payer==='School' && (!stubLine || voucher.receipt===front.receipt) &&
+    voucher.paid===day.at.slice(0,10) &&
     ['job','work','performance'].every(k=>voucher[k]===front[k])){
     filed.push(...voucher.records);
   }

@@ -35,26 +35,34 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    const voucher=typeof timing==='string' && timing.startsWith('voucher-');
+    const stub=typeof timing==='string' && timing.startsWith('stub-');
+    const voucher=stub || typeof timing==='string' && timing.startsWith('voucher-');
     const relay=voucher || typeof timing==='string' && timing.startsWith('handover-');
     const receipt=relay || typeof timing==='string' && timing.startsWith('receipt-');
     const archive=receipt || typeof timing==='string' && timing.startsWith('archive-');
     const extension=archive || typeof timing==='string' && timing.startsWith('extension-');
     const privateCash=extension || typeof timing==='string' && timing.startsWith('cash-');
-    const earlyStop=['voucher-earlier','handover-earlier','receipt-earlier','archive-earlier','extension-earlier'].includes(timing);
-    if(!voucher){
-      // Move the rehearsal stop back to the old family file and
-      // restore the two copies that predated the separate voucher.
+    const earlyStop=['stub-earlier','voucher-earlier','handover-earlier','receipt-earlier','archive-earlier','extension-earlier'].includes(timing);
+    if(!stub){
+      // The old copies recorded a direct link to the till receipt.
+      // Earlier still, all the stops were kept in the family register.
       const filename=path.join(task,'private/seed/files.json');
       const files=read(filename);
       for(const [bundle,id,prefix] of [
-        [files.bundle,'counter-406','Travel · 1 guest stop voucher'],
-        [seed.bundle,'letter-2025-11','School travel vouchers under paid counter receipt']
+        [files.bundle,'counter-406','Passenger stub · '],
+        [seed.bundle,'letter-2025-11','School travel vouchers · ']
       ]){
         const source=Buffer.from(bundle.blobs[id],'base64').toString();
         const lines=source.split('\n');
-        const old=lines.filter(s=>!s.startsWith(prefix));
-        assert.equal(old.length,lines.length-1);
+        assert.equal(lines.filter(s=>s.startsWith(prefix)).length,1);
+        const old=lines.flatMap(line=>{
+          if(line.startsWith(prefix)){
+            if(id==='counter-406' || !voucher)return [];
+            return ['School travel vouchers under paid counter receipt no. · None on this claim'];
+          }
+          if(!voucher && line.startsWith('Travel · 1 guest stop voucher'))return [];
+          return [line];
+        });
         const raw=Buffer.from(old.join('\n'));
         bundle.blobs[id]=raw.toString('base64');
         bundle.catalog.assets.find(a=>a.asset_id===id).integrity={
@@ -326,7 +334,12 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     const wardrobe=read(loanFile);
     const series=wardrobe.data.register;
     const page=series.find(r=>r.id==='CR-22' && r.instruction==='Hawthorn Costumes');
-    const travel=series.find(r=>r.id==='C-406' && r.instruction===page.instruction);
+    const travel=series.find(r=>r.id==='TR-48' && r.instruction===page.instruction);
+    assert.equal(travel.receipt,'C-406');
+    if(!stub){
+      travel.id=travel.receipt;
+      delete travel.receipt;
+    }
     assert.equal(travel.records.length,1);
     if(!voucher){
       page.records.splice(page.records.length-1,0,travel.records[0]);
@@ -623,7 +636,7 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     assert.equal(closing.collector,collector);
     if(extension){
       const stops=store.offsets.map(x=>x.serial);
-      const partial=variant==='family-file';
+      const partial=variant==='family-file' || variant==='counter-number';
       const misdated=variant==='present-card' || variant==='desk-register';
       assert.deepEqual(stops,partial?['D55','K42']:earlyStop || misdated?['J62','D55','W95']:['R17','P08','K42']);
       assert.deepEqual([booking.account,d.collector,closing.held,closing.net],['House','Nia',[20,17,21],143]);
@@ -774,7 +787,10 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     if(timing==='handover-current' && variant==='reference' && process.argv[18]){
       fs.writeFileSync(process.argv[18],JSON.stringify(state));
     }
-    return {voucher,relay,receipt,archive,extension,privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    if(timing==='voucher-current' && variant==='reference' && process.argv[19]){
+      fs.writeFileSync(process.argv[19],JSON.stringify(state));
+    }
+    return {stub,voucher,relay,receipt,archive,extension,privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -788,6 +804,11 @@ All four of us sign for this change. The school keeps the guardian’s name on i
 async function main() {
   const runs = [];
   const current=[
+    ...['stub-current','stub-earlier'].map(mode=>
+      ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
+    ['PENDING','SIGNED','counter-number','Nia',12,[],true,false,false,true,false,false,'stub-current']
+  ];
+  const stubPrior=[
     ...['voucher-current','voucher-earlier'].map(mode=>
       ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
     ['PENDING','SIGNED','family-file','Nia',12,[],true,false,false,true,false,false,'voucher-current']
@@ -894,13 +915,13 @@ async function main() {
     ['PENDING','SIGNED','skip-hire-credit','Mika',70,[],true],
     ['PENDING','SIGNED','no-history','Mika',42,[],true]
   ];
-  const baselines=[voucherPrior[0],relayPrior[0],receiptPrior[0],archivePrior[0],extensionPrior[0],cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
-  const matrix=current.concat(process.argv[19]==='all'?voucherPrior.concat(relayPrior,receiptPrior,archivePrior,extensionPrior,cashPrior,pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
-  const selected=!process.argv[19] || process.argv[19]==='all'?matrix:[matrix[Number(process.argv[19])]];
+  const baselines=[stubPrior[0],voucherPrior[0],relayPrior[0],receiptPrior[0],archivePrior[0],extensionPrior[0],cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
+  const matrix=current.concat(process.argv[20]==='all'?stubPrior.concat(voucherPrior,relayPrior,receiptPrior,archivePrior,extensionPrior,cashPrior,pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
+  const selected=!process.argv[20] || process.argv[20]==='all'?matrix:[matrix[Number(process.argv[20])]];
   for (const args of selected) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Reconcile the family register with the rehearsal voucher. Move the second permission ahead of sorting and check the effect of reading the family record alone. Include sixteen previous baselines or supply all for the full history.',
+    intervention:'Follow the school travel stub separately from the payment receipt. Move the second permission ahead of sorting and compare using the cash receipt number alone. Include seventeen previous baselines or supply all for the full history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

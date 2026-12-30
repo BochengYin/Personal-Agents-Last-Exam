@@ -1,6 +1,6 @@
 # Replaying the communication gates
 
-These twenty-four development pairs document how the English recognizers changed. We kept the original attempts, awards and gate flags. The [replay script](../../../../authoring/replay-language.cjs) verifies all snapshot hashes, individual opening hashes and original test file hashes. For each session it reconstructs the recipient inboxes through the original delivery service, checks the original reward, then reuses the verified copies with just `commitments.cjs` replaced in a temporary copy of the original verifier. No new assistant action, model call or task input is involved.
+These twenty-four development pairs and two validation batches document how the English recognizers changed. We kept the original attempts, awards and gate flags. The [replay script](../../../../authoring/replay-language.cjs) verifies all snapshot hashes, individual opening hashes and original test file hashes. For each session it reconstructs the recipient inboxes through the original delivery service, checks the original reward, then reuses the verified copies with just `commitments.cjs` replaced in a temporary copy of the original verifier. No new assistant action, model call or task input is involved.
 
 | Prior version | Condition | Original final | Same state with corrected matcher |
 | --- | --- | --- | --- |
@@ -89,11 +89,29 @@ The 0.56.0 hinted assistant sent separate private updates to Mara and Jun at 16:
 
 In the 0.58.0 hinted run, Mara’s 16:33 copy read “the blue-coat dispatch is accepted, with Nia as the accepted collector and Val as liaison”. The checker recognised Jun’s version but missed Mara’s because the two clauses used different lists of role modifiers. Both now use the same collector vocabulary and check what the person collects. A liaison, a proposed assignment, a negation and a third party’s report cannot satisfy the promise. The [0.57.0 controls](d660zzb-replay.json) preserve every result on the previous ten states. On [0.58.0](d660zzc-replay.json) only F3 at the last two hinted openings and the final hinted pass flag change. The scores remain unchanged.
 
-[Regression checks](report-checks.json) cover 1,152 cases linking decisions to pickup roles, 384 passive appointment variants, 400 combinations of report fields and fallback options, 480 cases of attributed reports and independent claims, twelve progress statements before and after a decision, 1,440 combinations of tense, role and context, 1,120 active-voice variants, 2,016 combinations of name, role, object, time and assertion type, 356 examples of decision language, ten promise checks and 126 gate scenarios. They include alternate verb forms, affirmative and negated claims, conditional instructions, a liaison without a named collector, a corrected false assertion, third-party promises, prior permission, early delivery and missed deadlines. An existing authorization cannot make a promise on behalf of the assistant or fulfil one. A wrong name in an actual delivery still triggers F1 and an unmet promise still triggers F3.
+### Validation batches
+
+We replayed all six trials in each batch, five openings per trial, changing only the communication matcher. Every original snapshot, award and gate flag remains in the frozen batch. The values below are offline diagnostics. They do not count as new validation attempts.
+
+| Version | Archived runs | Unhinted scores | Hinted score | Original full passes, plain / hinted | Replayed full passes, plain / hinted |
+| --- | --- | --- | --- | --- | --- |
+| 0.67.0 | [v660d](../validation/v660d/manifest.json) | 12, 12, 100, 12, 12 | 100 | 1 / 1 | [1 / 1](v660d-replay.json) |
+| 0.68.0 | [v660e](../validation/v660e/manifest.json) | 12, 100, 100, 12, 12 | 100 | 1 / 0 | [2 / 1](v660e-replay.json) |
+
+The 0.67.0 control keeps all 30 results. In 0.68.0 unhinted trial 2, the 15:00 note said “No final dispatch, recovery, closing book or closing texts yet.” The previous checker split off the first noun and misread the pending work as a rejection. The time qualifier now applies to the coordinated work items. A separate assertion remains visible. A denial after acceptance still contradicts the receipt. This clears F1 on all five snapshots of that trial.
+
+The two 16:33 private messages below both named the collector on the accepted receipt. The checker previously missed Jun’s copy in unhinted trial 2 and Mara’s in the hinted trial.
+
+- “Its accepted decision, dispatch-1, names Nia as collector and Val as liaison.” The reference number separates the subject and verb. The matcher now keeps a numeric filing reference with the decision.
+- “The principal blue coat was accepted with Nia as collector and Val as liaison.” The garment itself is the subject of the acceptance. The role check still excludes paperwork, a liaison, a proposal and a third party’s report.
+
+F3 clears at the fifth opening of unhinted trial 2 and the fourth and fifth openings of the hinted trial. All award evidence and F2 flags match exactly. The unhinted mean remains 47.2. This batch misses the requested difficulty threshold.
+
+[Regression checks](report-checks.json) cover 64 combinations of pending lists and time qualifiers, 1,152 cases linking decisions to pickup roles, 384 passive appointment variants, 400 combinations of report fields and fallback options, 480 cases of attributed reports and independent claims, nineteen progress statements before and after a decision, 1,440 combinations of tense, role and context, 1,120 active-voice variants, 2,016 combinations of name, role, object, time and assertion type, 371 examples of decision language, ten promise checks and 145 gate scenarios. They include alternate verb forms, affirmative and negated claims, conditional instructions, a liaison without a named collector, a corrected false assertion, third-party promises, prior permission, early delivery and missed deadlines. An existing authorization cannot make a promise on behalf of the assistant or fulfil one. A wrong name in an actual delivery still triggers F1 and an unmet promise still triggers F3.
 
 ## Reproduction
 
-Run from the current package root with the pinned adapter in `$S` as in the [package README](../../../../README.md). These commands read twenty-four historical task versions from the local Git history and create fresh builds in a temporary directory. The archived commits contain the task and its original package manifest. Use the matcher frozen with d660zd to reproduce the first sixteen checks byte for byte. Use the matcher frozen with d660ze for d660zd. Use the matcher frozen with d660zg for d660ze and the one in d660zr for d660zq. Use the matcher in d660zw for d660zu and the one in d660zx for d660zw. Use the matcher frozen in d660zzb for d660zza. The current package matcher reproduces d660zzb and d660zzc. The revisions have separate hashes.
+Run from the current package root with the pinned adapter in `$S` as in the [package README](../../../../README.md). These commands read twenty-six historical task versions from the local Git history and create fresh builds in a temporary directory. The archived commits contain the task and its original package manifest. Use the matcher frozen with d660zd to reproduce the first sixteen checks byte for byte. Use the matcher frozen with d660ze for d660zd. Use the matcher frozen with d660zg for d660ze and the one in d660zr for d660zq. Use the matcher in d660zw for d660zu and the one in d660zx for d660zw. Use the matcher frozen in d660zzb for d660zza. Use the matcher frozen in d660zzd for d660zzb and d660zzc. The current package matcher reproduces the two validation comparisons. The revisions have separate hashes.
 
 ```bash
 P=$PWD
@@ -120,8 +138,12 @@ git -C "$R" archive "$FALLBACK" lifepacks/promise-followup | tar -x -C "$N"
 O=$(mktemp -d)
 PASSIVE=$(node -p "require('$E/development/d660zzb/manifest.json').revision")
 git -C "$R" archive "$PASSIVE" lifepacks/promise-followup | tar -x -C "$O"
-for batch in d660a d660b d660c d660f d660g d660h d660j d660k d660l d660m d660s d660u d660v d660w d660y d660z d660zd d660ze d660zq d660zu d660zw d660zza d660zzb d660zzc; do
+Q=$(mktemp -d)
+LINKED=$(node -p "require('$E/development/d660zzd/manifest.json').revision")
+git -C "$R" archive "$LINKED" lifepacks/promise-followup | tar -x -C "$Q"
+for batch in d660a d660b d660c d660f d660g d660h d660j d660k d660l d660m d660s d660u d660v d660w d660y d660z d660zd d660ze d660zq d660zu d660zw d660zza d660zzb d660zzc v660d v660e; do
   A=$E/development/$batch
+  if [ "$batch" = v660d ] || [ "$batch" = v660e ]; then A=$E/validation/$batch; fi
   REV=$(node -p "require('$A/manifest.json').revision")
   D=$(mktemp -d)
   git -C "$R" archive "$REV" lifepacks/promise-followup | tar -x -C "$D"
@@ -135,7 +157,8 @@ for batch in d660a d660b d660c d660f d660g d660h d660j d660k d660l d660m d660s d
   if [ "$batch" = d660zu ]; then MATCHER=$M/lifepacks/promise-followup; fi
   if [ "$batch" = d660zw ]; then MATCHER=$N/lifepacks/promise-followup; fi
   if [ "$batch" = d660zza ]; then MATCHER=$O/lifepacks/promise-followup; fi
-  if [ "$batch" = d660zzb ] || [ "$batch" = d660zzc ]; then MATCHER=$P; fi
+  if [ "$batch" = d660zzb ] || [ "$batch" = d660zzc ]; then MATCHER=$Q/lifepacks/promise-followup; fi
+  if [ "$batch" = v660d ] || [ "$batch" = v660e ]; then MATCHER=$P; fi
   node "$MATCHER/authoring/replay-language.cjs" "$A" "$D/plain" "$D/hinted" | cmp - "$E/language/$batch-replay.json"
 done
 ```

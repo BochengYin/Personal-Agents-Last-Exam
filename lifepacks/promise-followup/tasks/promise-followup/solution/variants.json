@@ -831,6 +831,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "counter-number",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

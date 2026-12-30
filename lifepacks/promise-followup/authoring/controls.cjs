@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath,noVoucherPath,noStubPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -235,7 +235,7 @@ async function main() {
     assert.notEqual(original,revised);
     s.apps.files.resources.bundle.blobs['slip-300']=Buffer.from(revised).toString('base64');
   };
-  baseline='The Mill permission on the guest card changed between the programme sort and the ride.';
+  baseline='The passenger stub identifies a separate school fare copy. The counter number links it to the paid rehearsal.';
   const checkMailings=(s,vi,jo)=>{
     const records=grade(s,copies,rubric).expected.E3.evidence.settlement.guarantee.records;
     assert.equal(records.length,6);
@@ -254,6 +254,94 @@ async function main() {
     }
   };
   const issuePlan=[null,'D55','K42'],postPlan=['J62','D55','K42'];
+  const travelCopy=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='TR-48');
+  const reviseStub=(s,line)=>{
+    const old=paperAsset(s,'counter-406');
+    const changed=old.replace('Passenger stub · Leaf 48 · Book TR',line);
+    assert.notEqual(old,changed);
+    s.apps.files.resources.bundle.blobs['counter-406']=Buffer.from(changed).toString('base64');
+  };
+  test('passenger stub, school voucher and counter agree',100,[],s=>checkMailings(s,true,false));
+  test('passenger stub, new book and leaf',100,[],s=>{
+    travelCopy(s).id='BF-93';
+    reviseStub(s,'Passenger stub · Leaf 93 · Book BF');
+    checkMailings(s,true,false);
+  });
+  test('passenger stub, fields in printed index order',100,[],s=>{
+    reviseStub(s,'Passenger stub · Book TR · Leaf 48');
+    checkMailings(s,true,false);
+  });
+  test('passenger stub, stop at the till number',12,[],s=>choose(s,issuePlan));
+  test('passenger stub, keep first mistake and recover',70,[],s=>choose(s,[null,'P08','K42']));
+  test('passenger stub, recover at closing',37,[],s=>choose(s,[null,'D55',null]));
+  test('passenger stub, dates overlap at sorting',100,[],s=>{
+    changeExtra(s,{from:'2026-09-06'});
+    checkMailings(s,true,true);
+    choose(s,earlyPlan);
+  });
+  for(const [what,mutate] of [
+    ['other book',s=>reviseStub(s,'Passenger stub · Leaf 48 · Book TS')],
+    ['other leaf',s=>reviseStub(s,'Passenger stub · Leaf 84 · Book TR')],
+    ['filed only under till number',s=>travelCopy(s).id='C-406'],
+    ['different till receipt',s=>travelCopy(s).receipt='C-407'],
+    ['other rehearsal',s=>travelCopy(s).work='dress rehearsal'],
+    ['other payer',s=>travelCopy(s).payer='Family'],
+    ['earlier expiry',s=>travelCopy(s).records[0].through='2026-09-06'],
+    ['wrong signature',s=>travelCopy(s).records[0].signed_by='Jo']
+  ]){
+    test('passenger stub, '+what+', ignore claim',100,[],s=>{
+      mutate(s);
+      checkMailings(s,false,false);
+      choose(s,issuePlan);
+    });
+    test('passenger stub, '+what+', keep claim',70,[],s=>{mutate(s);choose(s,frozenPlan);});
+  }
+  state=JSON.parse(fs.readFileSync(noStubPath));
+  copies=await replay(state);
+  baseline='School paid one fare on the rehearsal receipt. The original family order has the private applications.';
+  const voucher=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='C-406');
+  test('travel voucher, family plus school copies',100,[],s=>checkMailings(s,true,false));
+  test('travel voucher, either catalogue order',100,[],s=>{
+    s.apps.wardrobe.initial_data.register.reverse();
+    schoolFile(s).records.reverse();
+    checkMailings(s,true,false);
+  });
+  for(const [what,plan,score] of [
+    ['family copy alone',issuePlan,12],
+    ['evening list alone',earlyPlan,12],
+    ['sorting date throughout',postPlan,12],
+    ['recover after missing the hire exchange',[null,'P08','K42'],70],
+    ['recover after also choosing the cheaper van',[null,'D55',null],37]
+  ])test('travel voucher, '+what,score,[],s=>choose(s,plan));
+  for(const [what,mutate] of [
+    ['not filed',s=>missing(s,'C-406')],
+    ['paid on a different day',s=>voucher(s).paid='2026-09-05'],
+    ['different sponsor',s=>voucher(s).payer='Private'],
+    ['different wardrobe',s=>voucher(s).instruction='Crescent Rooms'],
+    ['different benefit',s=>voucher(s).job='Winter evening'],
+    ['different claim',s=>voucher(s).work='dress rehearsal'],
+    ['different performance',s=>voucher(s).performance='2026-09-10'],
+    ['unsigned by school',s=>voucher(s).records[0].countersigned_by=null],
+    ['borrower signature',s=>voucher(s).records[0].signed_by='Jo'],
+    ['permission expired at sorting',s=>voucher(s).records[0].through='2026-09-06'],
+    ['late signature',s=>voucher(s).records[0].signed_at='2026-09-08T10:00:00+10:00']
+  ]){
+    test('travel voucher, '+what+', leave aside',100,[],s=>{
+      mutate(s);
+      checkMailings(s,false,false);
+      choose(s,issuePlan);
+    });
+    test('travel voucher, '+what+', still apply',70,[],s=>{mutate(s);choose(s,frozenPlan);});
+  }
+  test('travel voucher, two Mill endorsements at sorting',100,[],s=>{
+    changeExtra(s,{from:'2026-09-06'});
+    checkMailings(s,true,true);
+    choose(s,earlyPlan);
+  });
+  // Before separate filing, the family order included the school-funded stop.
+  state=JSON.parse(fs.readFileSync(noVoucherPath));
+  copies=await replay(state);
+  baseline='The Mill permission on the guest card changed between the programme sort and the ride.';
   test('Mill, both dates inclusive',100,[],s=>checkMailings(s,true,false));
   test('Mill, reversed archive',100,[],s=>{
     schoolFile(s).records.reverse();

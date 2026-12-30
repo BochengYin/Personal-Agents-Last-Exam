@@ -1,7 +1,7 @@
 {
   "schema_version": "pale.dataset.v1",
   "dataset_id": "blue-rail-files",
-  "version": "0.69.0",
+  "version": "0.70.0",
   "description": "Synthetic wardrobe permissions, rail records and three allocation manifests.",
   "record_source_ids": [
     "authored"
