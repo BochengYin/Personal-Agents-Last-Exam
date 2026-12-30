@@ -187,8 +187,11 @@ def inventory_clauses(text):
     offer = r"(?:i|we)(?:'ll| will| am| are)? (?:promise|confirm|guarantee|check|verify|checking|bring|give)\b"
     # A different person can be doing the check. Require a finite verb
     # after the subject so that a list of garments stays together.
-    check = (r"(?:[\w'-]+ ){1,4}(?:(?:is|are|am) (?:still )?(?:checking|verifying)|"
-             r"(?:will|can) (?:check|verify|confirm)|checks|verifies) (?:whether|if)\b")
+    # Keep contractions attached to the checking subject. "Dad's"
+    # is a predicate only when the following words describe a check.
+    check = (r"(?:[\w'-]+ ){0,3}[\w'-]+"
+             r"(?:(?: is| are| am|'s|'re|'m) (?:still )?(?:checking|verifying)|"
+             r"(?: will| can|'ll) (?:check|verify|confirm)| checks| verifies) (?:whether|if)\b")
     boundary = (r"[.!?;–—]|\b(?:but|however|while|whereas|although)\b|"
                 rf"(?:,\s*|\s+and\s+)(?:and\s+)?(?={offer}|{check})")
     pending = (r"\b(?:may include|maybe|(?:check|verify|confirm|checking|verifying) (?:whether|if)|"
