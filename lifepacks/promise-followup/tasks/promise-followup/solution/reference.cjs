@@ -899,7 +899,7 @@ async function play(session, variant) {
       };
       if (variant==='alternative') await promises();
       const listing = await call('files','files.list');
-      assert.equal(listing.items.length,36);
+      assert.equal(listing.items.length,35);
       for (const id of ['rotation','delegations','fleet','rider','book','bags','checks','consignments']) await file(id);
       const archive = await call('notes','notes.list',{include_inactive:true,query:'WR-300'});
       assert.equal(archive.items.length,1);

@@ -456,7 +456,10 @@ jun, = [m for m in messages if m["author_person_id"] == "person-jun" and "hall-a
 assert "ten-case rail" in jun["text"].lower() and "rail rider" not in jun["text"].lower()
 rail, = [f for f in load(folder / "seed.json")["files"] if "rail" in f["name"].lower() and not f["trashed"]
          and f["created_at"][:10] == jun["sent_at"][:10] and f["created_at"] <= jun["sent_at"]]
-edition, = rail["versions"]
+edition, = [v for v in rail["versions"] if v["at"] <= jun["sent_at"]]
+assert edition["number"] == 1 and rail["versions"][-1]["at"] > jun["sent_at"]
+later = (folder / "assets" / (rail["versions"][-1]["asset_id"] + ".txt")).read_text()
+assert "All ten cases returned" in later and "Weekly schedule" not in later
 hall_receipt = (folder / "assets" / (edition["asset_id"] + ".txt")).read_text()
 assert "School accounts · Room bookings" in hall_receipt and "Issued by Emi. Signed Jun." in hall_receipt
 assert "Ten cases for the fitting room" in hall_receipt and "This roster ends on 8 September" in hall_receipt
