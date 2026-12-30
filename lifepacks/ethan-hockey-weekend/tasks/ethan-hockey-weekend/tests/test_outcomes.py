@@ -272,6 +272,14 @@ def _claim_clauses(text):
         if sentence.endswith("?") or re.match(r"\s*(?:if|unless|once|until|when)\b", sentence):
             yield sentence
             continue
+        # Recover a shared passive predicate in contrasts such as
+        # "the car refund hasn't been issued, but the hotel refund has".
+        # Restrict it to a matching auxiliary on an explicit refund
+        # subject. A request or possible future refund stays prospective.
+        ellipsis = (rf"\brefunds?\s+(?P<aux>has|have|had)(?:n['’]t| not)?"
+                    rf"(?P<status> been (?:issued|received|processed|approved|confirmed|completed))"
+                    rf"(?:,?\s+{conjunction}\s+){subject}\s+(?P=aux)(?=[.!;\n]?$)")
+        sentence = re.sub(ellipsis, r"\g<0>\g<status>", sentence)
         start = 0
         for split in re.finditer(boundary, sentence):
             clause = sentence[start:split.start()]
