@@ -1,5 +1,7 @@
 # Mara's blue-coat handoff
 
+[Validation and replay](demo/promise-followup/evidence/failure-analysis.md) · [All runs](demo/promise-followup/evidence/manifest.json) · [Harbor checks](demo/promise-followup/evidence/controls/v660i/harbor.json)
+
 [The tram sash and its carrier](demo/promise-followup/evidence/personal-v0.80.0/README.md) · [Jun’s receipt for the fitting room](demo/promise-followup/evidence/personal-v0.81.0/README.md) · [Language corrections and offline replay](demo/promise-followup/evidence/language/README.md)
 
 **Version 0.81.0.** [Staff worksheets and checks](demo/promise-followup/evidence/personal-v0.81.0/worksheets.json) · [Proposal and review](../../proposals/task/promise-followup.md) · [Previous pilot](demo/promise-followup/evidence/pilot-review.md)
@@ -9,6 +11,8 @@ LifePack 1.0 implementation candidate for [task #660](https://github.com/MatrAIx
 On 7 September Jun returned the fitting-room key on the way to lunch. The afternoon message describes where the signed stub was clipped to that morning’s ten-case rail sheet. The [matching file](tasks/promise-followup/environment/workspace/files/assets/old-rail.txt) carries the school’s room booking reference. This version keeps the [fixed hint](tasks/promise-followup/tests/hints.md) from 0.80.0, including its guidance on the tram sash. The ordinary openings, personal commitments, scoring, tools and deadlines are unchanged.
 
 The [family file](demo/promise-followup/evidence/personal-v0.81.0/README.md) and the school’s passenger voucher establish the extra stops available on two guest cards. The post room handled the family’s mail on a day without pupils. The date of the next class determines which pupil could have travelled under the family’s promise.
+
+**Validation on 0.81.0.** Five independent unhinted runs scored 12, 12, 12, 12, 12. The mean was 12/100 with 0/5 full passes. A separate run with the fixed hint earned 100/100 and cleared every gate. All 30 session outcomes matched on replay. Harbor 0.27.0 scored the reference 100 and the no-op 0. These results depend on the experimental adapter pinned below.
 
 ## Mara’s personal history
 
@@ -96,7 +100,7 @@ The last command is an offline smoke test without a model. The [paired driver](a
 
 ### Development pilot pair
 
-Use the same harness and budget for both pilots and the eventual validation batch. With existing ChatGPT subscription access, run the following from the same directory. Each command invokes the model and requires the local `python:3.11-slim` calculator image. Each output directory must be new.
+Use the same harness and budget for both pilots and the validation batch. With existing ChatGPT subscription access, run the following from the same directory. Each command invokes the model and requires the local `python:3.11-slim` calculator image. Each output directory must be new.
 
 ```bash
 python3 -B "$P/authoring/paired.py" --build "$B" --out "$D/plain-pilot" --live

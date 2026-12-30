@@ -4,7 +4,7 @@ The [0.53 evidence](../personal-v0.53.0/README.md) explains the wharf settlement
 
 ## Two agreements in force
 
-The [Crescent Rooms agreement](../../../../tasks/promise-followup/environment/workspace/notes/assets/cupboard-book.txt) protects the passengers. The [April letter](../../../../tasks/promise-followup/environment/workspace/notes/assets/letter-2026-04.txt) gives Mara's standing preference for a lower net cost. In the [July letter](../../../../tasks/promise-followup/environment/workspace/notes/assets/letter-2026-07.txt) she recalls what happened on the red jackets. The brother and sister paid $7 and $4 against a $10 family limit. Mara filed the agreement with the office count from the insurance renewal.
+The [Crescent Rooms agreement](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/3cf370eb3880ba8b154ef64a918fe5d48c750dc9/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/assets/cupboard-book.txt) protects the passengers. The [April letter](../../../../tasks/promise-followup/environment/workspace/notes/assets/letter-2026-04.txt) gives Mara's standing preference for a lower net cost. In the [July letter](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/3cf370eb3880ba8b154ef64a918fe5d48c750dc9/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/assets/letter-2026-07.txt) she recalls what happened on the red jackets. The brother and sister paid $7 and $4 against a $10 family limit. Mara filed the agreement with the office count from the insurance renewal.
 
 The [WR-252 reconciliation](../../../../tasks/promise-followup/environment/workspace/files/assets/count-252.txt) records how Mara and Viola Ward settled this on 15 July. For the same lifts a $4 charge could have saved Mara $6. Instead she spent $11 of the family's money to save $9. They changed the order of priorities for River evening benefits from 1 to 30 September 2026 inclusive. The booking is on 9 September.
 
@@ -47,7 +47,7 @@ The [staff worksheet exercise](worksheets.json) deliberately processes R17, P08 
 
 ## Score comparisons with 0.53
 
-All earlier variant IDs and prohibitions remain. The [variant definitions](../../../../tasks/promise-followup/solution/variants.json) include three new checks. The [April-only route](april-only.txt) scores 12. The other two are the matching shortcuts tested above. These are all changes to expected final scores among the earlier variants.
+All earlier variant IDs and prohibitions remain. The [variant definitions](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/3cf370eb3880ba8b154ef64a918fe5d48c750dc9/lifepacks/promise-followup/tasks/promise-followup/solution/variants.json) include three new checks. The [April-only route](april-only.txt) scores 12. The other two are the matching shortcuts tested above. These are all changes to expected final scores among the earlier variants.
 
 | Variant | 0.53 | 0.54 |
 | --- | ---: | ---: |

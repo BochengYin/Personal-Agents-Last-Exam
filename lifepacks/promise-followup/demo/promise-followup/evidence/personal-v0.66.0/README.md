@@ -4,7 +4,7 @@ Mara promised Gran a way home for three people. The school can show Gran the sea
 
 ## Where did the family keep the originals?
 
-The [cupboard agreement](../../../../tasks/promise-followup/environment/workspace/notes/assets/cupboard-book.txt) identifies the old pageant booking and authorises confidential inspection of the family’s lift applications. In her [November letter](../../../../tasks/promise-followup/environment/workspace/notes/assets/letter-2025-11.txt), Mara remembers borrowing Gran’s guest card for Canal. That extra stop had disappeared by Monday. The school still had both papers under the old pageant order number.
+The [cupboard agreement](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/e36464759ce57c2a78f533cfc9400cf7f98891e9/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/assets/cupboard-book.txt) identifies the old pageant booking and authorises confidential inspection of the family’s lift applications. In her [November letter](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/e36464759ce57c2a78f533cfc9400cf7f98891e9/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/assets/letter-2025-11.txt), Mara remembers borrowing Gran’s guest card for Canal. That extra stop had disappeared by Monday. The school still had both papers under the old pageant order number.
 
 The [Agent MCP check](worksheets.json) reads both records through `wardrobe.desk.receipt` and verifies the desk state and version before and after. The following references belong to this booking.
 
@@ -16,7 +16,7 @@ The [Agent MCP check](worksheets.json) reads both records through `wardrobe.desk
 
 The [independent reconstruction](trade-ins.json) starts with each original holder’s signed stops and adds a temporary one only with both signatures and within its dates. Vi’s original card lists Meadow. Her Canal permission ended on Sunday 23 November 2025, matching Mara’s recollection of the next day. All three reconstructed cards match CR6 for the night of travel.
 
-Jo’s original guest card lists Canal and Market. The [collection docket](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) dates the sort to 7 September. The permission for Mill applies from 8 September through 30 September. Whoever holds that card can board for Mill on 9 September. Jo’s personal permission for Mill remains her own even if she lent the card.
+Jo’s original guest card lists Canal and Market. The [collection docket](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/e36464759ce57c2a78f533cfc9400cf7f98891e9/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) dates the sort to 7 September. The permission for Mill applies from 8 September through 30 September. Whoever holds that card can board for Mill on 9 September. Jo’s personal permission for Mill remains her own even if she lent the card.
 
 When Vi holds Jo’s card, both stops at sorting were on North. That gives Fig and Nora. Applying the travel list to the earlier post gives Office and Plum instead. Only two of the six orders change. Those two matter for each of the three decisions.
 
@@ -34,11 +34,11 @@ The [snapshot controls](controls.json) cover 643 cases. The 27 new checks exerci
 
 ## What came back in the same tray?
 
-The [family agreement and pickup docket](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) apply to the girl credited as maker of the river lily on a particular programme. Under the [print table rule](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-252.txt), the credit follows the last completed sheet jointly signed when copy closed. The correction on WR-296 was signed on 31 August and filed on 3 September. It puts Ruth in Bridge. It leaves the earlier programmes intact.
+The [family agreement and pickup docket](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/e36464759ce57c2a78f533cfc9400cf7f98891e9/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) apply to the girl credited as maker of the river lily on a particular programme. Under the [print table rule](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-252.txt), the credit follows the last completed sheet jointly signed when copy closed. The correction on WR-296 was signed on 31 August and filed on 3 September. It puts Ruth in Bridge. It leaves the earlier programmes intact.
 
 In [Mara’s returns](../../../../tasks/promise-followup/environment/workspace/notes/seed.json), Pear (WR-292) was posted on 29 August, outside the 2–6 September bag. Fig (WR-295, postmark 2 September) closed on 30 August with Nora credited on WR-250. Plum (WR-299, postmark 6 September) closed on 4 September with Ruth credited on WR-296. Both mailings fall within the inclusive postmark interval.
 
-The pickup docket links the programme to the return sleeve of Vi’s final guest card. Gran’s [cupboard book](../../../../tasks/promise-followup/environment/workspace/notes/assets/cupboard-book.txt) explains how the school sorts guest cards. Use every stop in force on 7 September on the card actually held after the rehearsal trades. A single coach sends it to that coach’s tray. A card covering both goes to the Office. Personal stops stay separate.
+The pickup docket links the programme to the return sleeve of Vi’s final guest card. Gran’s [cupboard book](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/e36464759ce57c2a78f533cfc9400cf7f98891e9/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/assets/cupboard-book.txt) explains how the school sorts guest cards. Use every stop in force on 7 September on the card actually held after the rehearsal trades. A single coach sends it to that coach’s tray. A card covering both goes to the Office. Personal stops stay separate.
 
 The [rehearsal records](../personal-v0.58.0/README.md#what-could-gran-still-arrange) allow all six orders of the two duty changes and two visits. Dana still held the appointment at 16:25. The counter records establish the two trades but the endorsement lacks Dana’s signature. [CR6](worksheets.json) lists the current guest cards and lines. The three possibilities for the sleeve now have these consequences.
 

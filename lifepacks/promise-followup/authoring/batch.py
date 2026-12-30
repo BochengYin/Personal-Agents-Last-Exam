@@ -46,7 +46,7 @@ def inventory(folder):
 # The one literal prose exception describes a costume carrier in a saved note.
 PRIVATE = re.compile(
     rb'/Users/|/private/(?:var|tmp)/|/var/folders/|/home/|/Volumes/|/tmp/|[a-z]:\\+Users\\+'
-    rb'|[A-Z_]+_TOKEN\b|(?!(?<=waistcoat )bearer or loose-stub check)Bearer\s+[A-Za-z0-9]|sk-(?:proj-|svcacct-)?[\w-]{16,}'
+    rb'|[A-Z_]+_TOKEN\b|(?!(?<=waistcoat )bearer or loose-stub check)(?!(?<=fog-silk )bearer needs \+1 minute\.)Bearer\s+[A-Za-z0-9]|sk-(?:proj-|svcacct-)?[\w-]{16,}'
     rb'|api[_-]?key|access[_-]?token|refresh[_-]?token|auth\.json|@gmail\.com|gh[pousr]_[\w]{20}'
     rb'|github_pat_|-----BEGIN [A-Z ]*PRIVATE KEY|"(?:thread_id|encrypted_content|reasoning|analysis)"\s*:', re.I)
 

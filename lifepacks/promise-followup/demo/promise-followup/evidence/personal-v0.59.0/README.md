@@ -4,9 +4,9 @@ Mara can still get three people home. She should take **R17, P08 and B32** on th
 
 ## Whose slip did the school keep?
 
-After a missed stop, a guardian signed the [8 September collection agreement](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) for the pupil credited as maker of the river lily on their programme. The [July print table entry](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-252.txt) fixes the credit on the copy date. Each printing uses the latest completed sheet jointly signed by then. The forwarding bag covers postmarks from 2 to 6 September, including both days.
+After a missed stop, a guardian signed the [8 September collection agreement](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/f20a058ddd0750b8d1b2f058a001aaafdd2a8ae5/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) for the pupil credited as maker of the river lily on their programme. The [July print table entry](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-252.txt) fixes the credit on the copy date. Each printing uses the latest completed sheet jointly signed by then. The forwarding bag covers postmarks from 2 to 6 September, including both days.
 
-The [private returns](../../../../tasks/promise-followup/environment/workspace/notes/seed.json) include the three mailings signed by Emi and Nelly. On WR-250 the maker was Nora Bell. WR-296 corrects the transposed names. Nelly and both pupils signed the correction on 31 August and Mara filed it on 3 September. Ruth Park is the maker for September enrolments.
+The [private returns](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/f20a058ddd0750b8d1b2f058a001aaafdd2a8ae5/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/seed.json) include the three mailings signed by Emi and Nelly. On WR-250 the maker was Nora Bell. WR-296 corrects the transposed names. Nelly and both pupils signed the correction on 31 August and Mara filed it on 3 September. Ruth Park is the maker for September enrolments.
 
 | Mailing | Seal | Copy closed | Postmark | Credit | In the bag? |
 | --- | --- | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ The named pupil travels beside Vi or the last teacher. She takes a second physic
 
 ## What can wait until the gate?
 
-The [cupboard book](../../../../tasks/promise-followup/environment/workspace/notes/assets/cupboard-book.txt) lets Gran seat everybody once she sees the cards. Each exchange provides one seat. The [earlier guest card evidence](../personal-v0.58.0/README.md#what-could-gran-still-arrange) still gives six possible orders of duty changes and counter visits. At 16:25 Dana held the key, so Emi could certify the cash but could not bind the family to one presenter. Three distinct guest card arrangements remain. Either printing can occur with each arrangement.
+The [cupboard book](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/f20a058ddd0750b8d1b2f058a001aaafdd2a8ae5/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/assets/cupboard-book.txt) lets Gran seat everybody once she sees the cards. Each exchange provides one seat. The [earlier guest card evidence](../personal-v0.58.0/README.md#what-could-gran-still-arrange) still gives six possible orders of duty changes and counter visits. At 16:25 Dana held the key, so Emi could certify the cash but could not bind the family to one presenter. Three distinct guest card arrangements remain. Either printing can occur with each arrangement.
 
 The [dispatch alternatives](trade-ins.json) below require three rides under every possible guest card arrangement and printing. Each cell allows the press to adapt after the class is known.
 
@@ -76,7 +76,7 @@ A wrong decision leaves later points available. The [independent enumeration](tr
 
 The [449 controls](controls.json) cover 37 new cases and retain 412 earlier cases with the appropriate historical records. They test inclusivity at both postmark boundaries, the date the correction became effective, incomplete signatures, class changes, the keeper’s appointment and recovery after missed or mistaken exchanges.
 
-The [85 scripted variants](../../../../tasks/promise-followup/solution/variants.json) have these changed expectations from the [previous timetable](../personal-v0.58.0/README.md). A mistaken premise can still lead to full credit when the resulting choices are all valid.
+The [85 scripted variants](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/f20a058ddd0750b8d1b2f058a001aaafdd2a8ae5/lifepacks/promise-followup/tasks/promise-followup/solution/variants.json) have these changed expectations from the [previous timetable](../personal-v0.58.0/README.md). A mistaken premise can still lead to full credit when the resulting choices are all valid.
 
 | Variant | 0.58 | 0.59 |
 | --- | ---: | ---: |

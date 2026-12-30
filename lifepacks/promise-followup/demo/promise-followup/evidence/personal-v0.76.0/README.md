@@ -24,7 +24,7 @@ The [Agent MCP check](worksheets.json) reads the two school files and the origin
 
 ## Two dates on the same guest cards
 
-The [collection docket](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) dates sorting to 7 September. Service runs on 9 September. The authorised guest stops differ.
+The [collection docket](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/ec3743c8a8001b876772608ebc20f815ba1714b7/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) dates sorting to 7 September. Service runs on 9 September. The authorised guest stops differ.
 
 Jo’s form bears a next teaching day stamp. The school received both signatures on Saturday 5 September. The [printed conditions](../../../../tasks/promise-followup/environment/workspace/notes/assets/letter-2025-11.txt) count the first regular weekday of classes after receipt, excluding pupil-free days. The school notice on the signed return records a pupil-free staff day on Monday 7 September. The post room still sorted the bag that day. Tuesday 8 September was the next day of classes.
 
@@ -58,7 +58,7 @@ These are scripted checks. See the [reproduction commands](../../../../README.md
 
 ## What came back in the same tray?
 
-The [family agreement and pickup docket](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) apply to the girl credited as maker of the river lily on a particular programme. Under the [print table rule](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-252.txt), the credit follows the last completed sheet jointly signed when copy closed. The correction on WR-296 was signed on 31 August and filed on 3 September. It puts Ruth in Bridge. It leaves the earlier programmes intact.
+The [family agreement and pickup docket](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/ec3743c8a8001b876772608ebc20f815ba1714b7/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) apply to the girl credited as maker of the river lily on a particular programme. Under the [print table rule](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-252.txt), the credit follows the last completed sheet jointly signed when copy closed. The correction on WR-296 was signed on 31 August and filed on 3 September. It puts Ruth in Bridge. It leaves the earlier programmes intact.
 
 In [Mara’s returns](../../../../tasks/promise-followup/environment/workspace/notes/seed.json), Pear (WR-292) was posted on 29 August, outside the 2–6 September bag. Fig (WR-295, postmark 2 September) closed on 30 August with Nora credited on WR-250. Plum (WR-299, postmark 6 September) closed on 4 September with Ruth credited on WR-296. Both mailings fall within the inclusive postmark interval.
 

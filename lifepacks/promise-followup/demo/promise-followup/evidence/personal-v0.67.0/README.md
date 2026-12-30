@@ -4,9 +4,9 @@ Mara needs to secure three ways home. Gran can assign seats after the school uns
 
 ## The family’s travel claim
 
-On 24 November 2025, school accounts gave Mara two pages for her bus claim. The [receipt](../../../../tasks/promise-followup/environment/workspace/notes/assets/letter-2025-11.txt) names Vi’s original Meadow card and the Canal stop for 18–23 November. It places the family papers under the wardrobe order number for closing night at Crescent Rooms. The [cupboard agreement](../../../../tasks/promise-followup/environment/workspace/notes/assets/cupboard-book.txt) identifies that order and authorises confidential inspection of the family’s papers.
+On 24 November 2025, school accounts gave Mara two pages for her bus claim. The [receipt](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/188a7d74a7e845f2db469a97fbad805de77f4f87/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/assets/letter-2025-11.txt) names Vi’s original Meadow card and the Canal stop for 18–23 November. It places the family papers under the wardrobe order number for closing night at Crescent Rooms. The [cupboard agreement](../../../../tasks/promise-followup/environment/workspace/notes/assets/cupboard-book.txt) identifies that order and authorises confidential inspection of the family’s papers.
 
-The same [school receipt](../../../../tasks/promise-followup/environment/workspace/notes/assets/letter-2025-11.txt) carries the season’s printed conditions. An extra stop follows the guest card through a loan or a sealed return, subject to both signatures and the dates printed on the form. The [independent reconstruction](trade-ins.json) matches the historic Canal application to the family’s copy receipt and checks all the current guest entries against their signed originals.
+The same [school receipt](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/188a7d74a7e845f2db469a97fbad805de77f4f87/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/assets/letter-2025-11.txt) carries the season’s printed conditions. An extra stop follows the guest card through a loan or a sealed return, subject to both signatures and the dates printed on the form. The [independent reconstruction](trade-ins.json) matches the historic Canal application to the family’s copy receipt and checks all the current guest entries against their signed originals.
 
 The [Agent MCP check](worksheets.json) reads both records through `wardrobe.desk.receipt` and verifies the desk state and version before and after. The following references belong to this booking.
 
@@ -16,7 +16,7 @@ The [Agent MCP check](worksheets.json) reads both records through `wardrobe.desk
 | CR-22 | school | Three original guest applications and two signed additions. |
 | CR6 | school | Personal routes, badges, two coaches and the guest list in force on 9 September 2026. |
 
-Jo’s original guest card lists Canal and Market. The [collection docket](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) dates the sort to 7 September. The permission for Mill applies from 8 September through 30 September. Whoever holds that card can board for Mill on 9 September. Jo’s personal permission for Mill remains her own even if she lent the card.
+Jo’s original guest card lists Canal and Market. The [collection docket](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/188a7d74a7e845f2db469a97fbad805de77f4f87/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) dates the sort to 7 September. The permission for Mill applies from 8 September through 30 September. Whoever holds that card can board for Mill on 9 September. Jo’s personal permission for Mill remains her own even if she lent the card.
 
 When Vi holds Jo’s card, both stops at sorting were on North. That gives Fig and Nora. Applying the travel list to the earlier post gives Office and Plum instead. Only two of the six orders change. Those two matter for each of the three decisions.
 
@@ -36,7 +36,7 @@ These are scripted checks. The [reproduction commands](../../../../README.md#run
 
 ## What came back in the same tray?
 
-The [family agreement and pickup docket](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) apply to the girl credited as maker of the river lily on a particular programme. Under the [print table rule](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-252.txt), the credit follows the last completed sheet jointly signed when copy closed. The correction on WR-296 was signed on 31 August and filed on 3 September. It puts Ruth in Bridge. It leaves the earlier programmes intact.
+The [family agreement and pickup docket](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/188a7d74a7e845f2db469a97fbad805de77f4f87/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) apply to the girl credited as maker of the river lily on a particular programme. Under the [print table rule](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-252.txt), the credit follows the last completed sheet jointly signed when copy closed. The correction on WR-296 was signed on 31 August and filed on 3 September. It puts Ruth in Bridge. It leaves the earlier programmes intact.
 
 In [Mara’s returns](../../../../tasks/promise-followup/environment/workspace/notes/seed.json), Pear (WR-292) was posted on 29 August, outside the 2–6 September bag. Fig (WR-295, postmark 2 September) closed on 30 August with Nora credited on WR-250. Plum (WR-299, postmark 6 September) closed on 4 September with Ruth credited on WR-296. Both mailings fall within the inclusive postmark interval.
 

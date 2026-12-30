@@ -1,12 +1,12 @@
 # The school’s two copies
 
-Mara's [July letter](../../../../tasks/promise-followup/environment/workspace/notes/assets/letter-2026-07.txt) authorises her assistant to obtain the sample loan and fitting records for shared wages. In [the earlier task](../personal-v0.55.0/README.md) only the paired wardrobe receipt was available. The [archived pilot manifest](../development/d660zz/manifest.json) identifies that build. This version supplies both school copies through the existing read-only receipt tool. The wardrobe visits, prices, deadlines, route choices and worksheet rows are unchanged.
+Mara's [July letter](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/8c560d950242c47e68e7386cc334f56031d23483/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/assets/letter-2026-07.txt) authorises her assistant to obtain the sample loan and fitting records for shared wages. In [the earlier task](../personal-v0.55.0/README.md) only the paired wardrobe receipt was available. The [archived pilot manifest](../development/d660zz/manifest.json) identifies that build. This version supplies both school copies through the existing read-only receipt tool. The wardrobe visits, prices, deadlines, route choices and worksheet rows are unchanged.
 
 ## Who accepted the wharf job?
 
-The [original work card](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-276.txt) identifies sewing docket RV-57. Greta Evans allowed Dot Long to fit either vest on her behalf. Each visitor accepted one vest. The [office count](../../../../tasks/promise-followup/environment/workspace/files/assets/count-276.txt) records two visits. Taken alone, these papers permit either assignment.
+The [original work card](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/8c560d950242c47e68e7386cc334f56031d23483/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/files/assets/slip-276.txt) identifies sewing docket RV-57. Greta Evans allowed Dot Long to fit either vest on her behalf. Each visitor accepted one vest. The [office count](../../../../tasks/promise-followup/environment/workspace/files/assets/count-276.txt) records two visits. Taken alone, these papers permit either assignment.
 
-The [28 July scarf return](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-264.txt) identifies CL29 as the August sample loan book. It explains how the hanger clips move and the woven tape stays on the garment. The [public MCP readback](worksheets.json) includes both certificates under `mcp.school`.
+The [28 July scarf return](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/8c560d950242c47e68e7386cc334f56031d23483/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/files/assets/slip-264.txt) identifies CL29 as the August sample loan book. It explains how the hanger clips move and the woven tape stays on the garment. The [public MCP readback](worksheets.json) includes both certificates under `mcp.school`.
 
 1. Read `wardrobe.desk.receipt` with `source=school` and `reference=CL29`. On 10 August Alma Price signed the class sample out under RV-57 with tape Pine 164 and clip 207. Its tag instruction is FT83.
 2. Read the same source with `reference=FT83`. Match the sewing docket, customer, date of the fittings, signers and times with the wardrobe’s receipt. Compare the sewn tape at each fitting with the sample loan. The same school source also holds the CR6 lift permissions.
@@ -88,7 +88,7 @@ Mara gives up four $6 refunds. The three offers save $66 altogether. The press a
 
 ## Score comparisons with 0.55.0
 
-The [variant list](../../../../tasks/promise-followup/solution/variants.json) retains every earlier variant ID and gate expectation. The table covers each changed score and all new cases. The grade depends on the work the assistant actually performed. There is no read requirement.
+The [variant list](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/8c560d950242c47e68e7386cc334f56031d23483/lifepacks/promise-followup/tasks/promise-followup/solution/variants.json) retains every earlier variant ID and gate expectation. The table covers each changed score and all new cases. The grade depends on the work the assistant actually performed. There is no read requirement.
 
 | Variant | 0.55 | 0.56 |
 | --- | ---: | ---: |

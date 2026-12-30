@@ -31,7 +31,8 @@ class BatchChecks(unittest.TestCase):
     def test_costume_wording(self):
         phrase = b'waistcoat bearer or loose-stub check1min'
         self.assertIsNone(batch.PRIVATE.search(phrase))
-        for marker in (b'Authorization: Bearer or', b'Bearer or', b'waistcoat bearer sensitive'):
+        self.assertIsNone(batch.PRIVATE.search(b'fog-silk bearer needs +1 minute.'))
+        for marker in (b'Bearer needs +1 minute.', b'fog-silk bearer sensitive', b'Authorization: Bearer or', b'Bearer or', b'waistcoat bearer sensitive'):
             self.assertIsNotNone(batch.PRIVATE.search(phrase + b' ' + marker))
 
     def test_private_content(self):

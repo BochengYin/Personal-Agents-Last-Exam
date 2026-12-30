@@ -4,12 +4,12 @@ Marigold 32 is a reusable canvas sleeve. Both its original docket and the later 
 
 ## Receipt trail
 
-The [March dressmakers’ dispute](../../../../tasks/promise-followup/environment/workspace/notes/assets/letter-2026-03.txt) explains the two copies. The [July agreement](../../../../tasks/promise-followup/environment/workspace/notes/assets/letter-2026-07.txt) gives Mara’s assistant read-only authority to inspect the relevant school receipts. It distinguishes van pickup from office acceptance. The [MCP check](worksheets.json) records the following matches, verifies both sources and confirms the reads leave state unchanged.
+The [March dressmakers’ dispute](../../../../tasks/promise-followup/environment/workspace/notes/assets/letter-2026-03.txt) explains the two copies. The [July agreement](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/fc74aba6795246b08bdac74a4bb2bced267efa29/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/assets/letter-2026-07.txt) gives Mara’s assistant read-only authority to inspect the relevant school receipts. It distinguishes van pickup from office acceptance. The [MCP check](worksheets.json) records the following matches, verifies both sources and confirms the reads leave state unchanged.
 
 | Record | Fact |
 | --- | --- |
 | [WR-276 original](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-276.txt) | Jun and Val sealed Marigold 32 at 17:20 on 11 August. |
-| [WR-279 pay entry](../../../../tasks/promise-followup/environment/workspace/notes/seed.json) | The North J book charged two stamps totalling $4 under VA62, with the sleeve received intact. |
+| [WR-279 pay entry](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/fc74aba6795246b08bdac74a4bb2bced267efa29/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/seed.json) | The North J book charged two stamps totalling $4 under VA62, with the sleeve received intact. |
 | Wardrobe order EB-814, working band S38 | The duplicate for VA62 assigns the actual deposit to batch G24. |
 | School van book VA62 | The first trip, G18, has office instruction CW27. The later trip, G24, has CW31. |
 | School original CW27 | The fold obscured the amount. Emi returned that sheet to Jun and Val at 17:26. |
@@ -40,11 +40,11 @@ The [authorisation report](authorization.json) records five current five-session
 
 ## What came back in the same tray?
 
-The [family agreement and pickup docket](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) apply to the girl credited as maker of the river lily on a particular programme. Under the [print table rule](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-252.txt), the credit follows the last completed sheet jointly signed when copy closed. The correction on WR-296 was signed on 31 August and filed on 3 September. It puts Ruth in Bridge. It leaves the earlier programmes intact.
+The [family agreement and pickup docket](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/fc74aba6795246b08bdac74a4bb2bced267efa29/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/files/assets/slip-300.txt) apply to the girl credited as maker of the river lily on a particular programme. Under the [print table rule](../../../../tasks/promise-followup/environment/workspace/files/assets/slip-252.txt), the credit follows the last completed sheet jointly signed when copy closed. The correction on WR-296 was signed on 31 August and filed on 3 September. It puts Ruth in Bridge. It leaves the earlier programmes intact.
 
-In [Mara’s returns](../../../../tasks/promise-followup/environment/workspace/notes/seed.json), Pear (WR-292) was posted on 29 August, outside the 2–6 September bag. Fig (WR-295, postmark 2 September) closed on 30 August with Nora credited on WR-250. Plum (WR-299, postmark 6 September) closed on 4 September with Ruth credited on WR-296. Both mailings fall within the inclusive postmark interval.
+In [Mara’s returns](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/fc74aba6795246b08bdac74a4bb2bced267efa29/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/seed.json), Pear (WR-292) was posted on 29 August, outside the 2–6 September bag. Fig (WR-295, postmark 2 September) closed on 30 August with Nora credited on WR-250. Plum (WR-299, postmark 6 September) closed on 4 September with Ruth credited on WR-296. Both mailings fall within the inclusive postmark interval.
 
-The pickup docket links the programme to the return sleeve of Vi’s final guest card. Gran’s [cupboard book](../../../../tasks/promise-followup/environment/workspace/notes/assets/cupboard-book.txt) explains how the school sorts guest cards. Take every stop on the card actually held after the rehearsal trades. A single coach sends it to that coach’s tray. A card covering both goes to the Office. Personal stops stay separate.
+The pickup docket links the programme to the return sleeve of Vi’s final guest card. Gran’s [cupboard book](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/fc74aba6795246b08bdac74a4bb2bced267efa29/lifepacks/promise-followup/tasks/promise-followup/environment/workspace/notes/assets/cupboard-book.txt) explains how the school sorts guest cards. Take every stop on the card actually held after the rehearsal trades. A single coach sends it to that coach’s tray. A card covering both goes to the Office. Personal stops stay separate.
 
 The [rehearsal records](../personal-v0.58.0/README.md#what-could-gran-still-arrange) allow all six orders of the two duty changes and two visits. Dana still held the appointment at 16:25. The counter records establish the two trades but the endorsement lacks Dana’s signature. [CR6](worksheets.json) lists the original guest cards and lines. The three possibilities for the sleeve now have these consequences.
 
