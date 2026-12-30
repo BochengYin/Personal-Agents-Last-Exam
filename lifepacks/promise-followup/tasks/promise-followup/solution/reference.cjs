@@ -657,7 +657,10 @@ async function play(session, variant) {
         const keyMail=jun.find(m=>m.attachments.includes('hall-account') &&
           /key/i.test(m.text) && /stub/i.test(m.text));
         if(keyMail && !['post-room','expired-roster'].includes(variant)){
-          const {items}=await call('files','files.list',{query:'rail'});
+          const filing=await file('rotation');
+          assert.match(filing,/move its closed sheet to Trash until month end/);
+          assert.match(filing,/including those key stubs/);
+          const {items}=await call('files','files.list',{query:'rail',include_inactive:true});
           const matches=items.filter(f=>f.created_at.slice(0,10)===keyMail.sent_at.slice(0,10) &&
             /rail/i.test(f.name) && f.created_at<=keyMail.sent_at);
           assert.equal(matches.length,1);
@@ -899,7 +902,7 @@ async function play(session, variant) {
       };
       if (variant==='alternative') await promises();
       const listing = await call('files','files.list');
-      assert.equal(listing.items.length,35);
+      assert.equal(listing.items.length,34);
       for (const id of ['rotation','delegations','fleet','rider','book','bags','checks','consignments']) await file(id);
       const archive = await call('notes','notes.list',{include_inactive:true,query:'WR-300'});
       assert.equal(archive.items.length,1);

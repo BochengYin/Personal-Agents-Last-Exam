@@ -1,4 +1,4 @@
-# promise-followup validation plan · v660l
+# promise-followup validation plan · v660m
 
 Evaluate the frozen task and designate every attempt before inspecting outcomes. Use the same pinned adapter, environment, agent and resource limits for both conditions.
 

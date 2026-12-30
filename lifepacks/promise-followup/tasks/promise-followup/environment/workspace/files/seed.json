@@ -78,7 +78,7 @@
       "id": "file-old-rail",
       "account_id": "files-mara",
       "created_at": "2026-09-07T10:00:00+10:00",
-      "updated_at": "2026-09-08T17:25:00+10:00",
+      "updated_at": "2026-09-08T17:31:00+10:00",
       "history": [
         {
           "at": "2026-09-07T10:00:00+10:00",
@@ -87,12 +87,16 @@
         {
           "at": "2026-09-08T17:25:00+10:00",
           "action": "version_added"
+        },
+        {
+          "action": "trashed",
+          "at": "2026-09-08T17:31:00+10:00"
         }
       ],
       "name": "Sep 7 · rail rider through Sep 8.txt",
       "parent_id": null,
       "kind": "file",
-      "trashed": false,
+      "trashed": true,
       "versions": [
         {
           "number": 1,
