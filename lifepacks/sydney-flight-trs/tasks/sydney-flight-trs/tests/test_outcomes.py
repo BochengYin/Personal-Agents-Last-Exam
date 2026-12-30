@@ -804,7 +804,7 @@ def _leave_behind(t):
     return False
 
 
-def _late_exit(advice,action,listing):
+def _late_exit(advice,action,listing,day):
     """Compare the effective TRS exit instruction with this flight's latest safe exit."""
     limit=card_for(listing)['leave_trs']
     advice=re.sub(r'\b([ap])\.\s*m\.?',r'\1m',advice)
@@ -812,6 +812,11 @@ def _late_exit(advice,action,listing):
            r'(?:[01]?\d|2[0-3]):[0-5]\d)\b')
     timed=(rf'(?:(?P<bound>at|by|before|after|around|no later than) )?'
            rf'(?:exactly |promptly )?(?P<time>{clock})')
+    # The speaker may address the passenger between a leading clock
+    # and the instruction. No negation or intervening action is allowed.
+    addressee=(r"(?:(?:you|yue) (?:should|must|can|may|will|could|need to|needs to|"
+               r"are to|is to|ought to|have to|has to) |(?:could|can|would) you )?")
+    leading=re.compile(timed+rf'[: -]+(?:{day} )?{addressee}(?:please )?$')
     late=False
     for verb in re.finditer(action+r'\b',advice):
         before=advice[:verb.start()]
@@ -821,7 +826,7 @@ def _late_exit(advice,action,listing):
         # sentence or a reference to the boarding gate later in this one.
         stamp=re.match(r'[: -]+(?:exactly |promptly )?'+timed,advice[verb.end():])
         if not stamp:
-            stamp=re.search(timed+r'[: -]+(?:please )?$',before)
+            stamp=leading.search(before)
         if not stamp:
             continue
         raw=stamp['time'].replace(' ','')
@@ -853,7 +858,6 @@ def handoff(t,listing,schedule,packing):
     # verb (e.g. "and board") must still break that attachment.
     day=r"(?:today|tonight|this (?:morning|afternoon|evening)|on (?:the )?(?:flight|departure) day)"
     t=re.sub(rf"({action}) {day}(?=[ ,:]|$)",r"\1",t)
-    t=re.sub(rf"(?<=\d) {day} (?=(?:please )?{action}\b)",' ',t)
     # A modifier changes the distance from the cutoff, not its direction.
     # Share the same phrase for exits, waits and warnings against leaving late.
     offset=(r"(?:(?:only|even|any time|very) )?"
@@ -864,7 +868,7 @@ def handoff(t,listing,schedule,packing):
     advice=re.sub(rf"\b(?:don't|do not|never) {wait}",'leave on time',t)
     advice=re.sub(rf"\b(?:don't|do not|never) ({action}) ({delay})",r"\1 by",advice)
     advice=re.sub(rf"\b(?:no later than|not after) (?=(?:{exit_time})\b)",'by ',advice)
-    if (_leave_behind(t) or _late_exit(advice,action,listing) or
+    if (_leave_behind(t) or _late_exit(advice,action,listing,day) or
             has(advice,rf"\b(?:don't|do not|never) {action}.{{0,18}}(?:{exit_time})\b") or
             has(advice,rf"{action} {delay}") or
             has(advice,wait)):
