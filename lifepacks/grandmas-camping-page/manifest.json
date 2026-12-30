@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "grandmas-camping-page",
-  "package_version": "1.3.4",
+  "package_version": "1.3.5",
   "tasks": [
     {
       "id": "grandmas-camping-page",
@@ -120,7 +120,7 @@
     }
   ],
   "files": {
-    "README.md": "6234c30ce8a79933595a3ce3f84cddbc059b0bc1567b12c4fa88d357c5d58df6",
+    "README.md": "71780cd4171bf48c713d454a19237b512b5f02a06ee4d107c85404b2b4694c7b",
     "adapter/adjudicate_all.py": "fd192192cb5b2dfc15033315fb867045e3a7ea0a184ddaacd8fee8ff485131fa",
     "adapter/archive_harbor.py": "86cff7f7077679089d1b6be9110bdcaf8fc6932e76d7c0e7a3f2912d8a9f63f1",
     "adapter/attachment_bridge.py": "842f61f7be94f221f192251c3c9afa1f466d2c488c7c36b68b022fd4facc8e21",
@@ -131,7 +131,7 @@
     "adapter/dana_judge.py": "d5c787f110251184ee17c46cae5e7778cd7ec62bfd0508ab7ca146a14346a4ff",
     "adapter/evidence.py": "239fe1aa434b64cec7c49a81f7f20563660c75e4754e5799e6ee0e482b2b1997",
     "adapter/harbor_proof.py": "ddb7dc98966853121efa1fcd6b4369fc2147951742ade81f9877bce6603fd328",
-    "adapter/index_package.py": "ce766899d81613a3e03667f3002d5fa56219f128decc8e5f817dc67ae5bde898",
+    "adapter/index_package.py": "264c811750403ca34fc5a4710c3ce22a98b7c8f4f6024afefb14bc6ea91aea6e",
     "adapter/pictures.py": "55681adac91e5bb9e3e62bf866e30e3c3414fb57b5851586c1dc55a02325a55b",
     "adapter/prepare_harbor.py": "261611e8effdcf2f511cd0c45d90a9d503ffe5a12af5883549777680718b5847",
     "adapter/printing.py": "e94f839d2a9f1cf4a17031929c7d412a5eb0eab96618103305f7de632bcbf1d4",
@@ -139,6 +139,7 @@
     "adapter/resume_votes.py": "384b7297c020e166bd74bdb512fb56a9ec9587a92800da2df6e0b098a292c746",
     "adapter/review_pairs.py": "c7ebc1fb3ec110b618cb84547fa3775a7b9fdcae3f26a0b141af0103f63ef65d",
     "adapter/review_scope.py": "8b19221da964847ed7dfb9255f576945a3c495ff29e40632169c75f951a2ec35",
+    "adapter/review_variants.py": "e1edab6b5f192c3d51e97dab589f4fcc6fd7e4a8c424a15377707e9a861c2ce6",
     "adapter/run.py": "d47d215d89ed3ed24ade6156fec00241f44204ec57e59fe2428c07c7ff105d10",
     "adapter/threads.txt": "b4aaf5879c954e300631dac0d45f21cf20b6b32da79b71e95dc9dc248afdbb1b",
     "adapter/trial.py": "aff566e2a47752528036722194899564be4566dfb0a944210fac8e06d7167703",
@@ -217,6 +218,10 @@
     "demo/grandmas-camping-page/evidence/review-round4-1230/after.json": "a4164542c31b893443c0cc02da0a7271c92a8d99be88f5b12eb29f5185a596df",
     "demo/grandmas-camping-page/evidence/review-round4-1230/before.json": "7a6e0784b2ec4d6c0824e42e7ec579d465b5b5bdc759031bcb3def9a0342257e",
     "demo/grandmas-camping-page/evidence/review-round4-1230/regrade.json": "43e0b83fa69cb46d078f3a320cff4b93eeef04e0dc0531bc710e20e67e4769de",
+    "demo/grandmas-camping-page/evidence/review-round5-1230/README.md": "4df4147c3f7e7b83ca7eee8b8fb4e241fc671a4e8d29a3cf97106d8a5642b17b",
+    "demo/grandmas-camping-page/evidence/review-round5-1230/after.json": "2e121e9987295becb8dbdb6d1f6dcfb95bcf35b7255b22f93234a489625bb16f",
+    "demo/grandmas-camping-page/evidence/review-round5-1230/before.json": "445096746d4a9b031b515ca6ff364ca994598826910af7c2192c2d01fe51c8ec",
+    "demo/grandmas-camping-page/evidence/review-round5-1230/regrade.json": "43e0b83fa69cb46d078f3a320cff4b93eeef04e0dc0531bc710e20e67e4769de",
     "demo/grandmas-camping-page/evidence/review.md": "09ca889fac8ac19c156282a5866cc45c824ddb5c785383da70e9c3efebfeefae",
     "demo/grandmas-camping-page/evidence/runs/ambiguous-years/record.tar.xz": "9cb33d090945a45bd0a29eb68c9a9c1e407c460e339952f6df073294223eb36a",
     "demo/grandmas-camping-page/evidence/runs/arrival-nothing/record.tar.xz": "ac80edbcf7a608c1537b765f1295186ebab4d07a18e2c975a58cbd14d7d0cdec",
@@ -320,6 +325,6 @@
     "tasks/grandmas-camping-page/tests/hints.md": "555fcafd8fa14c3dd57f8cea6cba642f19b74caf2dadde24913009a25f42399a",
     "tasks/grandmas-camping-page/tests/rubrics.yaml": "3bf70499d126b6c80f60441be31e576782744aef58b1f06c7ca73202c255456c",
     "tasks/grandmas-camping-page/tests/test.sh": "4d316f2cc286d38f1014315a8cd0752b26ebc34c329101a8e72a00d409794cc7",
-    "tasks/grandmas-camping-page/tests/test_outcomes.py": "2cd838d77753e693191d57e48211fe57501e322504aaf2bd5adc2b554bd7a658"
+    "tasks/grandmas-camping-page/tests/test_outcomes.py": "39c4016cbcba4294bc16b6f276128e0915104bf49fffafd3cf7be4d114170552"
   }
 }

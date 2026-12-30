@@ -219,7 +219,10 @@ def final_citation(text):
     label=re.compile(r'\b(?P<stage>draft|previous|original|provisional|final|revised|corrected)'
                      r'(?: (?:citation|reference|source|locator|page number|version))?'
                      r'(?:\s*[:=–—-]\s*| is | (?=river\s+book\b))'
-                     r'|(?:^|[.!?;]\s*)(?:please )?(?:use|cite|publish|print) '
+                     # A publication instruction may begin with its purpose.
+                     # Keep a named book and locator mandatory after the verb.
+                     r'|(?:^|[.!?;]\s*)(?:for (?:publication|print|the final (?:page|copy)),? )?'
+                     r'(?:please )?(?:use|cite|publish|print) '
                      r'(?=river\s+book[ ,·:#-]*(?:p(?:age)?|folio|leaf)\.?[ #:.]*\d+\b)')
     markers=list(label.finditer(text))
     for i in reversed(range(len(markers))):
