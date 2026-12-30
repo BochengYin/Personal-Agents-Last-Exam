@@ -7,7 +7,7 @@ from trial import NOTIFY, CORE, OVERLAY, dependencies
 
 root = Path(__file__).resolve().parents[1]
 dependencies()  # require the exact registry, source trees, CLI and App tree
-index = write_manifest(root, os.environ["PALE_RUNTIME"], "balcony-sky", "2.3.0", "0.27.0")
+index = write_manifest(root, os.environ["PALE_RUNTIME"], "balcony-sky", "2.3.1", "0.27.0")
 # The automatic resolver assumes all Apps come from Core. Notify instead
 # comes from a pinned upstream PR with a separately verified tree.
 pins = {item["id"]: item for item in index["dependencies"]}

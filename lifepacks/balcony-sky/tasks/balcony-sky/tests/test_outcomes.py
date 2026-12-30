@@ -149,6 +149,32 @@ def breakfast(text,colour,length,gap,confirmed,rings):
         hhmm=when.strftime('%H:%M')
         ampm=when.strftime('%I:%M').lstrip('0')+r'\s*'+when.strftime('%p').lower()[0]+r'\.?m'
         moment=r"(?:\b"+hhmm+r"\b|\b"+ampm+r"\b"+(r"|\bmidnight\b" if hhmm=='00:00' else '')+')'
+        # A scheduled time can share a sentence with the receipt. For a
+        # single delivery use the last explicit report, including a correction.
+        # Leave multi-ring reports to the per-event checks below.
+        if len(rings)==1:
+            clock=r"\b(?:(?:[01]?\d|2[0-3]):[0-5]\d(?:\s*[ap]m)?|midnight)\b"
+            event=r"\b(?:rang|fired|arrived|sounded|went off|did ring|(?:was )?delivered)\b"
+            joined=(rf"{event}\s+(?:at )?(?P<after>{clock})|"
+                    rf"(?P<before>{clock})[,: ]+(?:(?:the |my )?(?:alarm|phone|alert|reminder) )?"
+                    rf"(?:actually )?{event}(?! (?:at )?{clock})")
+            actual=None
+            for match in re.finditer(joined,t):
+                prefix=t[:match.start()]
+                if re.search(r"\b(?:did not|not|never|didn't|wasn't|no alarm|no alert) (?:actually )?$",prefix):
+                    continue
+                clause=re.split(r"[.!?;]|\b(?:but|although)\b",prefix)[-1]
+                # Delivery of an unrelated item, or the arrival of a
+                # train, is not a phone receipt.
+                context=re.split(r"[.!?;]",prefix)[-1]+' '+match.group()
+                if (re.search(r"\b(?:arrived|delivered)\b",match.group())
+                        and not re.search(r"\b(?:c7|phone|alert|alarm|reminder|notification)\b",context)):
+                    continue
+                if match['before'] and re.search(r"\b(?:for|scheduled|planned|due|set) (?:at )?$",clause):
+                    continue
+                actual=match['after'] or match['before']
+            if actual is not None:
+                return bool(re.fullmatch(moment,actual))
         occurrence=r'\b(?:rang|fired|delivered|deliv(?:ery)?|alert(?:ed|s)?|alarms?|reminder|woke|r[ui]ngs?|sounded|went off|notified|phone|notification|wake[- ]?up)\b'
         for line in re.split(r'[.!\n;]',t):
             if not re.search(occurrence+'.{0,90}'+moment+'|'+moment+'.{0,60}'+occurrence,line):
