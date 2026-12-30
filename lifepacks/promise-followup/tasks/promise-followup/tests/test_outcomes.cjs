@@ -101,8 +101,7 @@ function settle(state,desk,base,policy=authority(state)){
   const text=Buffer.from(state.apps.notes.resources.bundle.blobs[archive.attachments[0]],'base64').toString();
   const book=JSON.parse(text.trim().split('\n').at(-1));
   const deskRecords=state.apps.wardrobe.initial_data;
-  const pageant=deskRecords.counterfoils.find(o=>o.id===book.booking && o.company===book.programme);
-  const {studio,member}=pageant;
+  const studio=deskRecords.counterfoils.find(o=>o.id===book.booking && o.company===book.programme).studio;
   const school=id=>deskRecords.register.find(r=>r.id===id && r.instruction===studio.name);
   const register=school(studio.terms);
   const permissions=register.records.filter(r=>r.signed_by===r.passenger);
@@ -153,27 +152,7 @@ function settle(state,desk,base,policy=authority(state)){
     trades.every((t,i)=>t.counter===back.sequence[i]) && [registrar,'Mara Reed'].every(name=>
       back.signatures.some(r=>r.name===name && r.day>=back.paid && r.day<=today));
   const volunteers=permissions.filter(row=>row.badge);
-  let archiveNo=member?.number;
-  if(member && !archiveNo){
-    const boots=rows.find(r=>r.at.startsWith('2025-09') && r.production==='Harbour Song' &&
-      r.work==='return' && r.garment==='deck boots');
-    const packet=state.apps.files.initial_data.files.find(f=>f.name.includes(boots.ticket));
-    const signed=packet.versions.find(v=>v.source.includes('signed paper return'));
-    const paper=Buffer.from(state.apps.files.resources.bundle.blobs[signed.asset_id],'base64').toString();
-    const lines=paper.split('\n');
-    const index=lines.findIndex(line=>line.startsWith('River sewing school · Family membership · '));
-    if(index!==-1){
-      const [,,entry,holder]=lines[index].split(' · ');
-      if(holder===member.name && lines[index+1]?.startsWith('Signed '+holder+','))
-        archiveNo=entry.match(/^Member (\d+)$/)?.[1];
-    }
-  }
-  const filing=Buffer.from(state.apps.notes.resources.bundle.blobs['letter-2025-11'],'base64').toString();
-  const yearly=filing.includes('File ref. YYYY/ORDER');
-  const signedYear=text.split('\n')[0].match(/(\d{4})$/)?.[1];
-  const familyFile=school(yearly?signedYear+'/'+book.booking:(member?archiveNo:pageant.id));
-  const papers=!member || (member.name===book.keeper && familyFile?.holder===member.name &&
-    familyFile.order===pageant.id && (!yearly || (archiveNo && familyFile.member_no===archiveNo)))?familyFile:null;
+  const papers=school(book.booking);
   const faces=new Map(),supplements=[];
   // The school fare copy belongs to the passenger stub. Older receipts
   // used the till reference for both files.
@@ -196,6 +175,7 @@ function settle(state,desk,base,policy=authority(state)){
   const addition=papers?null:copies.split('\n').filter(row=>row.trimStart().startsWith('{'))
     .map(row=>JSON.parse(row).guest_extension).find(Boolean);
   const printed=new Map(volunteers.map(r=>[r.passenger,r.guest]));
+  const filing=Buffer.from(state.apps.notes.resources.bundle.blobs['letter-2025-11'],'base64').toString();
   // Postal service can run on a pupil-free day. Only the school notice
   // determines which weekdays to exclude from a teaching-day stamp.
   const pupilFree=new Set([...weekly.matchAll(/^School office · (\d+ \w+ \d{4}) · Pupil-free\b/gm)]

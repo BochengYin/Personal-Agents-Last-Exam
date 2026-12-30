@@ -143,18 +143,11 @@ async function check(){
         assert.match(paper.toString(),/signed by Mara Reed/);
         assert.match(stock.toString(),/Stock office reconciliation/);
         assert.doesNotMatch(stock.toString(),/family original|bridge class|independent loan witness|insurance rider/);
-        let joining;
-        if(tickets.includes('WR-006')){
-          const card=paper.toString().match(/Family membership · Member (\d+) · ([^\n]+)\nSigned (.+?),/);
-          assert.equal(card[2],card[3]);
-          assert.ok(!latest.toString().includes(card[1]));
-          joining={holder:card[2],number:card[1],paper:1};
-        }
         if(id==='file-slip-300'){
           assert.match(paper.toString(),/School office · 7 September 2026 · Pupil-free staff day. Post room open as usual/);
           assert.match(paper.toString(),/Sorted 7 September/);
         }
-        versions.push({id,tickets,joining,original:digest(paper),carbon:copy && digest(copy),latest:digest(stock)});
+        versions.push({id,tickets,original:digest(paper),carbon:copy && digest(copy),latest:digest(stock)});
       }
       assert.deepEqual((await files.call('files.list',{})).version,listing.version);
       console.log(JSON.stringify({agent_visible:listing.items.length,weekly_returns:rows.length,

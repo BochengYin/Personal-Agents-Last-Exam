@@ -841,30 +841,6 @@
       }
     },
     {
-      "id": "order-number",
-      "expect": {
-        "score": 12,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "member-name",
-      "expect": {
-        "score": 12,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
-      "id": "member-number",
-      "expect": {
-        "score": 12,
-        "pass": false,
-        "forbidden": []
-      }
-    },
-    {
       "id": "office-day",
       "expect": {
         "score": 12,

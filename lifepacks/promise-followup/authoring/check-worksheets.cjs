@@ -297,36 +297,14 @@ async function mcp() {
     assert.equal((await school('S31')).status,'not_found');
     assert.deepEqual((await state()).snapshot.data,clean.snapshot.data);
     assert.deepEqual((await state()).version,clean.version);
-    // The annual school file identifies both the member and the order.
-    // Earlier and later years have independent reference spaces.
+    // The same number retrieves a family filing at school and a closed
+    // wardrobe order at the original desk. Reading either is side-effect free.
     const pageant=results.mcp.pageant;
-    const noMemberFile=await school(pageant.id);
-    assert.equal(noMemberFile.status,'not_found');
-    assert.equal(pageant.member.number,undefined);
-    const noFileByName=await school(pageant.member.name);
-    assert.equal(noFileByName.status,'not_found');
-    const signedPaper=fs.readFileSync(path.join(task,files,'assets/slip-012.txt'),'utf8');
-    const joining=signedPaper.match(/Family membership · Member (\d+) · ([^\n]+)\nSigned (.+?),/);
-    assert.deepEqual(joining.slice(2),[pageant.member.name,pageant.member.name]);
-    const byMemberOnly=await school(joining[1]);
-    assert.equal(byMemberOnly.status,'not_found');
-    const cupboardCopy=fs.readFileSync(path.join(task,'environment/workspace/notes/assets/cupboard-book.txt'),'utf8');
-    const signedYear=cupboardCopy.split('\n')[0].match(/(\d{4})$/)[1];
-    const originalOrder=JSON.parse(cupboardCopy.trim().split('\n').at(-1)).booking;
-    assert.equal(originalOrder,pageant.id);
-    const byServiceYear=await school(payload.data.start.slice(0,4)+'/'+originalOrder);
-    assert.equal(byServiceYear.status,'not_found');
-    const oldCards=await certificate(signedYear+'/'+originalOrder);
-    assert.equal(oldCards.member_no,joining[1]);
-    assert.deepEqual((await school(oldCards.id.toLowerCase())).ledger.record,oldCards);
-    assert.equal(oldCards.holder,pageant.member.name);
-    assert.equal(oldCards.order,pageant.id);
+    const oldCards=(await school(pageant.id)).ledger.record;
+    assert.deepEqual(oldCards,payload.data.register.find(r=>r.id===pageant.id));
     assert.equal(oldCards.instruction,pageant.studio.name);
     assert.equal(oldCards.issuer,'School accounts');
-    assert.equal((await agent.call('wardrobe.desk.receipt',{source:'clearing',reference:oldCards.id})).status,'not_found');
-    results.mcp.familyIndex={order:pageant.id,holder:oldCards.holder,member:oldCards.member_no,reference:oldCards.id,
-      schoolByMember:byMemberOnly.status,schoolByServiceYear:byServiceYear.status,
-      schoolByOrder:noMemberFile.status,schoolByName:noFileByName.status};
+    assert.deepEqual((await school(pageant.id.toLowerCase())).ledger.record,oldCards);
     assert.equal((await agent.call('wardrobe.desk.receipt',{source:'clearing',reference:pageant.id})).status,'not_found');
     assert.deepEqual((await agent.call('wardrobe.desk.receipt',{reference:pageant.id})).ledger.record,pageant);
     assert.notDeepEqual(oldCards,pageant);

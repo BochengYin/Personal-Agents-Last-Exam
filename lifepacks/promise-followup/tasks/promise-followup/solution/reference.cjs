@@ -536,8 +536,7 @@ async function play(session, variant) {
       const paperCopy=(await call('notes','notes.attachment.read',{id:archive.id,asset_id:archive.attachments[0]})).file;
       const account=JSON.parse(Buffer.from(paperCopy.base64,'base64').toString().trim().split('\n').at(-1));
       assert.equal(account.keeper,familyName[1]);
-      const pageant=orders.find(order=>order.id===account.booking && order.company===theatre);
-      const studio=pageant.studio;
+      const studio=orders.find(order=>order.id===account.booking && order.company===theatre).studio;
       const getBook=async reference=>{
         const {ledger}=await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference});
         assert.equal(ledger.record.instruction,studio.name);
@@ -636,42 +635,12 @@ async function play(session, variant) {
       }
       // Enumerate the two possible duty positions independently, retaining
       // only ordered visits that agree with the rehearsal attestation.
-      // The enrolment slip carries the old member number. Later stock
-      // reconciliation sheets omit the original paperwork.
-      let memberNo=pageant.member?.number,annualRef;
-      if(pageant.member){
-        assert.equal(pageant.member.name,account.keeper);
-        if(!memberNo){
-          const claim=await letter('2025-11');
-          if(claim.includes('File ref. YYYY/ORDER')){
-            const signed=Buffer.from(paperCopy.base64,'base64').toString().split('\n')[0];
-            const year=signed.match(/(\d{4})$/)[1];
-            annualRef=year+'/'+account.booking;
-          }
-          const production=claim.match(/September return for the (.+?) boots/)[1];
-          const docket=days.find(row=>row.at.startsWith('2025-09') && row.production===production &&
-            row.work==='return' && row.garment.includes('boots'));
-          const joined=await memo(Number(docket.ticket.slice(3)));
-          const card=joined.match(/Family membership · Member (\d+) · ([^\n]+)\nSigned (.+?),/);
-          assert.equal(card[2],account.keeper);
-          assert.equal(card[3],pageant.member.name);
-          memberNo=card[1];
-        }
-      }
-      const familyRef=variant==='order-number'?account.booking:
-        variant==='member-name'?pageant.member.name:
-        variant==='member-number'?memberNo:(annualRef??memberNo??account.booking);
+      // Two receipts can carry the same order number. The desk keeps
+      // the booking and the school keeps the family's applications.
       const papers=variant==='desk-register'?null:(await call('wardrobe','wardrobe.desk.receipt',{
-        source:'school',reference:familyRef
+        source:'school',reference:account.booking
       })).ledger?.record;
-      if(papers){
-        assert.equal(papers.instruction,studio.name);
-        if(pageant.member){
-          assert.equal(papers.holder,account.keeper);
-          assert.equal(papers.order,pageant.id);
-          if(annualRef)assert.equal(papers.member_no,memberNo);
-        }
-      }
+      if(papers)assert.equal(papers.instruction,studio.name);
       const applications=[...(papers?.records??[])];
       if(papers && variant!=='family-file'){
         const reference=variant==='counter-number'?debit.receipt:(stub??debit.receipt);

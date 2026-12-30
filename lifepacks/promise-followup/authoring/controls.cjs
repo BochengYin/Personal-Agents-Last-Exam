@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath,noVoucherPath,noStubPath,noMemberPath,noCardPath,noYearPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath,noVoucherPath,noStubPath,noSchooldayPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -235,7 +235,7 @@ async function main() {
     assert.notEqual(original,revised);
     s.apps.files.resources.bundle.blobs['slip-300']=Buffer.from(revised).toString('base64');
   };
-  baseline='School applications use the signing year and original order. The enrolment slip verifies the subscriber.';
+  baseline='The post room was open on a pupil-free day. Extra stops start on the first regular teaching day after receipt.';
   const checkMailings=(s,vi,jo)=>{
     const records=grade(s,copies,rubric).expected.E3.evidence.settlement.guarantee.records;
     assert.equal(records.length,6);
@@ -254,151 +254,49 @@ async function main() {
     }
   };
   const issuePlan=[null,'D55','K42'],postPlan=['J62','D55','K42'];
-  const passengerOrder=s=>s.apps.wardrobe.initial_data.counterfoils.find(r=>r.id==='CR-22');
-  const memberFile=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='58341');
-  const annual=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='2025/CR-22');
-  const reviseOrder=(s,value)=>{
-    const blobs=s.apps.notes.resources.bundle.blobs;
-    const copy=Buffer.from(blobs['cupboard-book'],'base64').toString();
-    blobs['cupboard-book']=Buffer.from(copy.replace('CR-22',value)).toString('base64');
-    passengerOrder(s).id=value;
+  const travelCopy=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='TR-48');
+  const stampedPermit=s=>schoolFile(s).records.find(r=>r.starts==='next teaching day');
+  const regularMonday=s=>card(s,'slip-300','Pupil-free staff day.','Regular teaching day.');
+  const received=(s,day)=>{
+    const item=stampedPermit(s);
+    item.both_received='2026-09-'+day;
+    item.entered=item.both_received+item.entered.slice(10);
+    if(item.both_received<item.signed_at.slice(0,10))item.signed_at=item.both_received+item.signed_at.slice(10);
   };
-  test('annual file, signed order and member agree',100,[],s=>checkMailings(s,true,false));
-  test('annual file, renumber member in family and school copies',100,[],s=>{
-    card(s,'slip-012','Member 58341','Member 72850');
-    annual(s).member_no='72850';
-    checkMailings(s,true,false);
-  });
-  test('annual file, renumber order everywhere',100,[],s=>{
-    reviseOrder(s,'CR-214');
-    const file=annual(s);
-    file.id='2025/CR-214';
-    file.order='CR-214';
-    checkMailings(s,true,false);
-  });
-  test('annual file, same order held in another year',100,[],s=>{
-    const duplicate=structuredClone(annual(s));
-    duplicate.id='2024/CR-22';
-    duplicate.holder='Jo';
-    s.apps.wardrobe.initial_data.register.unshift(duplicate);
-    checkMailings(s,true,false);
-  });
   for(const [what,plan,score] of [
-    ['member or order alone',earlyPlan,12],
-    ['omit school voucher',issuePlan,12],
+    ['office service as teaching',earlyPlan,12],
+    ['till receipt without voucher',issuePlan,12],
     ['recover at dispatch',['J62','M28','W95'],70],
     ['recover at closing',['J62','D55',null],37]
-  ])test('annual file, '+what,score,[],s=>choose(s,plan));
-  for(const [what,mutate] of [
-    ['previous year only',s=>annual(s).id='2024/CR-22'],
-    ['service year only',s=>annual(s).id='2026/CR-22'],
-    ['order number alone',s=>annual(s).id='CR-22'],
-    ['member number alone',s=>annual(s).id='58341'],
-    ['different original order',s=>annual(s).order='CR-14'],
-    ['school membership differs',s=>annual(s).member_no='58342'],
-    ['joining slip differs',s=>card(s,'slip-012','Member 58341','Member 58342')],
-    ['other signature',s=>card(s,'slip-012','Signed Viola Ward','Signed Jo')],
-    ['another keeper',s=>annual(s).holder='Jo'],
-    ['file absent',s=>missing(s,'2025/CR-22')]
+  ])test('teaching calendar, '+what,score,[],s=>choose(s,plan));
+  for(const [what,when,regular,usable] of [
+    ['Saturday hand-in with staff day','05',false,false],
+    ['Saturday hand-in with classes Monday','05',true,true],
+    ['Thursday hand-in starts before the weekend','03',false,true],
+    ['Friday hand-in waits through the staff day','04',false,false],
+    ['Friday hand-in with classes Monday','04',true,true],
+    ['Sunday hand-in waits through the staff day','06',false,false],
+    ['Sunday hand-in starts at Monday classes','06',true,true],
+    ['receipt on staff day','07',false,false],
+    ['receipt on a teaching Monday still waits','07',true,false]
   ]){
-    test('annual file, '+what+', retain evening register',100,[],s=>{
-      mutate(s);
-      checkMailings(s,false,true);
-      choose(s,earlyPlan);
+    const scenario=s=>{
+      received(s,when);
+      if(regular)regularMonday(s);
+    };
+    test('teaching calendar, '+what,100,[],s=>{
+      scenario(s);
+      checkMailings(s,true,usable);
+      choose(s,usable?earlyPlan:frozenPlan);
     });
-    test('annual file, '+what+', accept nonmatching claim',12,[],s=>{mutate(s);choose(s,frozenPlan);});
-  }
-  state=JSON.parse(fs.readFileSync(noYearPath));
-  copies=await replay(state);
-  baseline='The signed enrolment slip is with the September boot return. The order still names the original subscriber.';
-  test('joining slip, old surname matches order and application',100,[],s=>checkMailings(s,true,false));
-  test('joining slip, new number on paper and in family file',100,[],s=>{
-    card(s,'slip-012','Member 58341','Member 72850');
-    memberFile(s).id='72850';
-    checkMailings(s,true,false);
-  });
-  test('joining slip, stock clerk omitted or mistyped a number',100,[],s=>{
-    const blobs=s.apps.files.resources.bundle.blobs;
-    blobs['count-012']=Buffer.from(paperAsset(s,'count-012')+'\nMember 72850\n').toString('base64');
-    checkMailings(s,true,false);
-  });
-  for(const [what,plan,score] of [
-    ['name or wardrobe order at school',earlyPlan,12],
-    ['member file but omit school travel voucher',issuePlan,12],
-    ['recover after hire',['J62','M28','W95'],70],
-    ['recover after two mistakes',['J62','D55',null],37],
-    ['recover after missing school voucher',[null,'P08','K42'],70]
-  ])test('joining slip, '+what,score,[],s=>choose(s,plan));
-  test('joining slip, Jo covered at sorting',100,[],s=>{
-    memberFile(s).records.find(r=>r.issued_to==='Jo' && r.stop==='Mill').from='2026-09-06';
-    checkMailings(s,true,true);
-    choose(s,earlyPlan);
-  });
-  for(const [what,mutate] of [
-    ['unmatched number',s=>card(s,'slip-012','Member 58341','Member 58342')],
-    ['different member',s=>card(s,'slip-012','58341 · Viola Ward','58341 · Jo')],
-    ['other signature',s=>card(s,'slip-012','Signed Viola Ward','Signed Jo')],
-    ['missing signature',s=>card(s,'slip-012','Signed Viola Ward','Signature absent')],
-    ['clerk copy alone',s=>{s.apps.files.resources.bundle.blobs['slip-012']=s.apps.files.resources.bundle.blobs['count-012'];}],
-    ['other order subscriber',s=>passengerOrder(s).member.name='Jo'],
-    ['other holder on school copy',s=>memberFile(s).holder='Jo'],
-    ['school copy for another booking',s=>memberFile(s).order='EB-817'],
-    ['missing family copy',s=>missing(s,'58341')]
-  ]){
-    test('joining slip, '+what+', retain evening register',100,[],s=>{
-      mutate(s);
-      checkMailings(s,false,true);
-      choose(s,earlyPlan);
+    test('teaching calendar, opposite reading of '+what,12,[],s=>{
+      scenario(s);
+      choose(s,usable?frozenPlan:earlyPlan);
     });
-    test('joining slip, '+what+', use unmatched copy',12,[],s=>{mutate(s);choose(s,frozenPlan);});
   }
-  state=JSON.parse(fs.readFileSync(noCardPath));
-  copies=await replay(state);
-  baseline='The family applications belong to the member on the closed wardrobe booking. The passenger voucher has its own receipt.';
-  test('family number, actual holder',100,[],s=>checkMailings(s,true,false));
-  test('family number, reissue number in both records',100,[],s=>{
-    passengerOrder(s).member.number='64929';
-    memberFile(s).id='64929';
-    checkMailings(s,true,false);
-  });
-  test('family number, register order irrelevant',100,[],s=>{
-    memberFile(s).records.reverse();
-    s.apps.wardrobe.initial_data.register.reverse();
-    checkMailings(s,true,false);
-  });
-  for(const [what,plan,score] of [
-    ['order number at school',earlyPlan,12],
-    ['till number instead of passenger stub',issuePlan,12],
-    ['recover at dispatch',['J62','M28','W95'],70],
-    ['recover after hire and van',['J62','D55',null],37],
-    ['recover after missing the fare voucher',[null,'P08','K42'],70]
-  ])test('family number, '+what,score,[],s=>choose(s,plan));
-  test('family number, Jo also covered at sorting',100,[],s=>{
-    memberFile(s).records.find(r=>r.issued_to==='Jo' && r.stop==='Mill').from='2026-09-06';
-    checkMailings(s,true,true);
-    choose(s,earlyPlan);
-  });
-  for(const [what,mutate] of [
-    ['file absent',s=>missing(s,'58341')],
-    ['file under order number',s=>memberFile(s).id='CR-22'],
-    ['other membership',s=>passengerOrder(s).member.number='58342'],
-    ['other member on order',s=>passengerOrder(s).member.name='Jo'],
-    ['other subscriber in file',s=>memberFile(s).holder='Jo'],
-    ['other booking',s=>memberFile(s).order='EB-817'],
-    ['other studio',s=>memberFile(s).instruction='Crescent Rooms'],
-    ['neither record in family name',s=>{memberFile(s).holder='Jo';passengerOrder(s).member.name='Jo';}]
-  ]){
-    test('family number, '+what+', stay with issued register',100,[],s=>{
-      mutate(s);
-      checkMailings(s,false,true);
-      choose(s,earlyPlan);
-    });
-    test('family number, '+what+', rely on unrelated copy',12,[],s=>{mutate(s);choose(s,frozenPlan);});
-  }
-  state=JSON.parse(fs.readFileSync(noMemberPath));
+  state=JSON.parse(fs.readFileSync(noSchooldayPath));
   copies=await replay(state);
   baseline='The passenger stub identifies a separate school fare copy. The counter number links it to the paid rehearsal.';
-  const travelCopy=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='TR-48');
   const reviseStub=(s,line)=>{
     const old=paperAsset(s,'counter-406');
     const changed=old.replace('Passenger stub · Leaf 48 · Book TR',line);
