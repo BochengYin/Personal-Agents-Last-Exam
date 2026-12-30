@@ -857,7 +857,7 @@
       }
     },
     {
-      "id": "diary-only",
+      "id": "expired-roster",
       "expect": {
         "score": 12,
         "pass": false,

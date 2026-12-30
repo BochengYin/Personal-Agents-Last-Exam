@@ -653,18 +653,17 @@ async function play(session, variant) {
         const terms=await letter('2025-11');
         assert.match(terms,/first regular day of classes after both signatures reach school/);
         assert.match(terms,/Monday to Friday except pupil-free days/);
-        let timetablePaper=collectionPaper;
-        if(jun.some(m=>m.text.includes('receipt in your loan folder')) && variant!=='post-room'){
-          const [log]=(await call('notes','notes.list',{include_inactive:true,query:'September loan diary'})).items;
-          const {item}=await call('notes','notes.get',{id:log.id});
-          assert.ok(item.body.includes('hall key') && !item.trashed);
-          if(variant!=='diary-only'){
-            const slip=(await call('notes','notes.attachment.read',{id:item.id,asset_id:item.attachments[0]})).file;
-            timetablePaper=Buffer.from(slip.base64,'base64').toString();
-            assert.match(timetablePaper,/Filed at school accounts/);
-          }
+        let hallPaper=collectionPaper;
+        const keyMail=jun.find(m=>m.text.includes('key stub with today’s rail rider'));
+        if(keyMail && !['post-room','expired-roster'].includes(variant)){
+          const {items}=await call('files','files.list',{query:'rail rider'});
+          const [record]=items.filter(f=>f.created_at.slice(0,10)===keyMail.sent_at.slice(0,10));
+          const signed=await file(record.id.slice(5),1);
+          assert.match(signed,/Issued by Emi. Signed Jun./);
+          assert.match(signed,/School accounts · Room bookings/);
+          hallPaper=signed;
         }
-        const week=timetablePaper.match(/Weekly schedule (\w+)\./)?.[1];
+        const week=hallPaper.match(/Weekly schedule (\w+)\./)?.[1];
         let closures=[];
         if(week && variant!=='post-room'){
           const hall=(await call('wardrobe','wardrobe.desk.receipt',{source:'school',reference:week})).ledger.record;

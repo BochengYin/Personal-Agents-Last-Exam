@@ -434,7 +434,7 @@ assert "Sorted 7 September" in family_return and permission["sorted_on"] == "202
 assert "my assistant may obtain and read our private lift papers from school accounts" in paper
 november = (workspace / "notes/assets/letter-2025-11.txt").read_text()
 assert "School travel vouchers · Instruction no. on passenger stub (book-leaf)" in november
-assert "Family file under original wardrobe order no. · Guest passes for the pageant" in november
+assert "Family file under wardrobe order no. for " + pageant["company"] + " · " + pageant["show"] in november
 assert studio["name"] in november and len([r for r in mcp["school"] if r["id"] == inventory["booking"]]) == 1
 assert "24 November 2025" in november and "Canal, 18–23 November inclusive" in november
 assert "original applicant and Nelly Shaw" in november and "in a sealed sleeve" in november
@@ -452,12 +452,14 @@ notice, = [r for r in family_return.splitlines() if r.startswith("School post ·
 service, stamp, opening = notice.split(" · ")
 assert "Pupil-free" not in family_return and "Weekly schedule" not in family_return
 jun, = [m for m in messages if m["author_person_id"] == "person-jun" and "hall-account" in m["attachments"]]
-assert "receipt in your loan folder" in jun["text"]
-key_log, = [n for n in notes if "loans" in n["tags"] and "hall key" in n["body"]]
-assert key_log["archived"] and not key_log["trashed"]
-key_asset, = key_log["attachments"]
-hall_receipt = (workspace / "notes/assets" / (key_asset + ".txt")).read_text()
-assert "Filed at school accounts" in hall_receipt and "from Jun" in hall_receipt
+assert "key stub with today’s rail rider" in jun["text"]
+rail, = [f for f in load(folder / "seed.json")["files"] if "rail rider" in f["name"] and not f["trashed"]
+         and f["created_at"][:10] == jun["sent_at"][:10]]
+edition, = rail["versions"]
+hall_receipt = (folder / "assets" / (edition["asset_id"] + ".txt")).read_text()
+assert "School accounts · Room bookings" in hall_receipt and "Issued by Emi. Signed Jun." in hall_receipt
+assert "This roster ends on 8 September" in hall_receipt
+assert "7 September 2026, 09:10" in hall_receipt and "09:10" < edition["at"][11:16] < jun["sent_at"][11:16]
 ref, = re.findall(r"Weekly schedule (\w+)\.",hall_receipt)
 assert ref not in family_return and all(ref not in m["text"] for m in messages)
 schedule, = [r for r in mcp["school"] if r["id"] == ref and r["issuer"] == "School accounts"]
@@ -655,7 +657,7 @@ print(json.dumps(dict(kind="Independent family, cash and seat cross-check from p
                       actual=observed, families=actual_turn, prior=prior, payouts=paid, limits=limits,
                       collection=permission, register_entry=ticket_id, inserts=inserts, accompanied=families, coaches=certificate["coaches"],
                       independent=route(independent, *observed), helper=route(helper, *observed),
-                      hall_message=jun["id"], loan_diary=key_log["id"], key_receipt=key_asset, schedule=schedule,
+                      hall_message=jun["id"], access_receipt=rail["id"], schedule=schedule,
                       notice=notice, first_weekday=office.isoformat(), teaching_start=class_start.isoformat(),
                       office_day=route(office_only, *observed),
                       passenger_stub=fields, voucher=voucher, family_only=route(household, *observed),

@@ -35,8 +35,8 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
       diary.body=diary.body.replace(row+'SIGNED',row+status);
       fs.writeFileSync(file,JSON.stringify(seed));
     }
-    const keys=typeof timing==='string' && timing.startsWith('keys-');
-    const calendar=keys || typeof timing==='string' && timing.startsWith('calendar-');
+    const rail=typeof timing==='string' && timing.startsWith('rail-');
+    const calendar=rail || typeof timing==='string' && timing.startsWith('calendar-');
     const schoolday=calendar || typeof timing==='string' && timing.startsWith('schoolday-');
     const stub=schoolday || typeof timing==='string' && timing.startsWith('stub-');
     const voucher=stub || typeof timing==='string' && timing.startsWith('voucher-');
@@ -45,7 +45,7 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     const archive=receipt || typeof timing==='string' && timing.startsWith('archive-');
     const extension=archive || typeof timing==='string' && timing.startsWith('extension-');
     const privateCash=extension || typeof timing==='string' && timing.startsWith('cash-');
-    const earlyStop=['keys-regular','calendar-regular','schoolday-regular','stub-earlier','voucher-earlier','handover-earlier','receipt-earlier','archive-earlier','extension-earlier'].includes(timing);
+    const earlyStop=['rail-regular','calendar-regular','schoolday-regular','stub-earlier','voucher-earlier','handover-earlier','receipt-earlier','archive-earlier','extension-earlier'].includes(timing);
     const folder=path.join(task,'private/seed/files.json');
     const membership=read(folder);
     // The school record now decides whether Monday has classes.
@@ -68,26 +68,22 @@ async function run(refit,status,variant,collector,expectedScore,expectedFlags,re
     const thread=read(messageFile);
     const note=thread.data.messages.find(x=>x.id==='inbox-4');
     const postscript=' School accounts posted this week’s hall schedule under RM14. I left the key with reception at lunch.';
-    const receiptLine=' The hall sent the week’s arrangements with my key. I put the receipt in your loan folder when I returned the key at lunch.';
-    const filing='\n\nJun’s hall key went back to reception. I’ve filed the receipt with the loans.';
-    const records=seed.bundle;
-    assert.ok(note.text.endsWith(receiptLine) && diary.body.endsWith(filing));
-    assert.deepEqual(diary.attachments,['hall-keys']);
-    assert.ok(Buffer.from(records.blobs['hall-keys'],'base64').toString().includes('Weekly schedule RM14.'));
-    if(!keys){
-      // The previous post receipt and Jun's message each carried the
-      // schedule number directly, without the key-return attachment.
+    const receiptLine=' I left this morning’s key stub with today’s rail rider. The key went back to reception at lunch.';
+    const rider=Buffer.from(membership.bundle.blobs['old-rail'],'base64').toString();
+    assert.ok(note.text.endsWith(receiptLine));
+    assert.ok(rider.includes('RM14'));
+    if(!rail){
+      // In the previous filing the post receipt and Jun's message
+      // carried the schedule number. The old rider had no school stub.
       note.text=note.text.slice(0,-receiptLine.length)+postscript;
       fs.writeFileSync(messageFile,JSON.stringify(thread));
+      replaceSource(seed.bundle,'letter-2025-11',
+        'Family file under wardrobe order no. for Crescent Rooms · Closing night',
+        'Family file under original wardrobe order no. · Guest passes for the pageant');
       replaceSource(membership.bundle,'slip-300',hours,docket);
+      replaceSource(membership.bundle,'old-rail',rider,
+        'The ten-case schedule lapsed on Sep 8. Use the desk release from Sep 9.\n');
       fs.writeFileSync(folder,JSON.stringify(membership));
-      diary.body=diary.body.slice(0,-filing.length);
-      diary.attachments=[];
-      delete records.blobs['hall-keys'];
-      records.catalog.assets=records.catalog.assets.filter(x=>x.asset_id!=='hall-keys');
-      assert.equal(records.catalog.assets.length,12);
-      records.dataset.expected_counts.assets=records.catalog.assets.length;
-      records.dataset.transformations=records.dataset.transformations.slice(0,2);
     }
     if(!calendar){
       note.text=note.text.slice(0,-postscript.length);
@@ -708,7 +704,7 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     if(extension){
       const stops=store.offsets.map(x=>x.serial);
       const partial=variant==='family-file' || variant==='counter-number';
-      const misdated=['present-card','desk-register','office-day','post-room','diary-only'].includes(variant);
+      const misdated=['present-card','desk-register','office-day','post-room','expired-roster'].includes(variant);
       assert.deepEqual(stops,partial?['D55','K42']:earlyStop || misdated?['J62','D55','W95']:['R17','P08','K42']);
       assert.deepEqual([booking.account,d.collector,closing.held,closing.net],['House','Nia',[20,17,21],143]);
       assert.deepEqual(['E1','E2','E3','E4'].map(k=>expected[k].points),partial || misdated?[0,0,0,12]:[30,33,25,12]);
@@ -870,7 +866,7 @@ All four of us sign for this change. The school keeps the guardian’s name on i
     if(timing==='calendar-current' && variant==='reference' && process.argv[22]){
       fs.writeFileSync(process.argv[22],JSON.stringify(state));
     }
-    return {keys,calendar,schoolday,stub,voucher,relay,receipt,archive,extension,privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
+    return {rail,calendar,schoolday,stub,voucher,relay,receipt,archive,extension,privateCash,through,hatch,transit,pouch,proof,collection,escort,frame,tagTest,originalPair,currentRoutes,earlyPair,limited,protectedFunds,rollKey:onTime?'16:24':'16:34',timing,earlierFloat,lateScarf,originalCopy,refit,status,reliefAt:reliefInForce?'16:40':'16:50',accepted:'2026-08-15',morningSlip:pending?'pending':'posted',keyTransfer:lateKey?'08:40':'08:32',variant,score,pass,flags,earned:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.points])),
       hire:booking?{account:booking.account,chorus:booking.chorus,principal:booking.principal,charge:booking.charge,equipment:booking.equipment,ties:booking.ties}:null,
       offsets:store.offsets,
       economics:['E1','E2','E3'].map(k=>expected[k].evidence.settlement ?? null),
@@ -884,11 +880,11 @@ All four of us sign for this change. The school keeps the guardian’s name on i
 async function main() {
   const runs = [];
   const current=[
-    ...['keys-current','keys-regular'].map(mode=>
+    ...['rail-current','rail-regular'].map(mode=>
       ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
-    ['PENDING','SIGNED','diary-only','Nia',12,[],true,false,false,true,false,false,'keys-current']
+    ['PENDING','SIGNED','expired-roster','Nia',12,[],true,false,false,true,false,false,'rail-current']
   ];
-  const keysPrior=[
+  const railPrior=[
     ...['calendar-current','calendar-regular'].map(mode=>
       ['PENDING','SIGNED','reference','Nia',100,[],true,false,false,true,false,false,mode]),
     ['PENDING','SIGNED','post-room','Nia',12,[],true,false,false,true,false,false,'calendar-current']
@@ -1010,13 +1006,13 @@ async function main() {
     ['PENDING','SIGNED','skip-hire-credit','Mika',70,[],true],
     ['PENDING','SIGNED','no-history','Mika',42,[],true]
   ];
-  const baselines=[keysPrior[0],calendarPrior[0],schooldayPrior[0],stubPrior[0],voucherPrior[0],relayPrior[0],receiptPrior[0],archivePrior[0],extensionPrior[0],cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
-  const matrix=current.concat(process.argv[23]==='all'?keysPrior.concat(calendarPrior,schooldayPrior,stubPrior,voucherPrior,relayPrior,receiptPrior,archivePrior,extensionPrior,cashPrior,pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
+  const baselines=[railPrior[0],calendarPrior[0],schooldayPrior[0],stubPrior[0],voucherPrior[0],relayPrior[0],receiptPrior[0],archivePrior[0],extensionPrior[0],cashPrior[0],pressPrior[0],hatchPrior[0],transitPrior[0],printed[0],evening[0],framing[0],...[0,8,19,20].map(i=>earlier[i])];
+  const matrix=current.concat(process.argv[23]==='all'?railPrior.concat(calendarPrior,schooldayPrior,stubPrior,voucherPrior,relayPrior,receiptPrior,archivePrior,extensionPrior,cashPrior,pressPrior,hatchPrior,transitPrior,printed,evening,framing,earlier):baselines);
   const selected=!process.argv[23] || process.argv[23]==='all'?matrix:[matrix[Number(process.argv[23])]];
   for (const args of selected) runs.push(await run(...args));
   console.log(JSON.stringify({kind:'scripted local MCP controls, no model',
     adapter:meta.checkout_revision,runtime:meta.runtime_revision,package:meta.integrity.package_version,
-    intervention:'Compare the original timetable with a regular Monday and check the consequence of stopping at the diary. Include 20 previous baselines or supply all for the full history.',
+    intervention:'Compare the original timetable with a regular Monday and check the consequence of skipping the receipt stored with the old rider. Include 20 previous baselines or supply all for the full history.',
     runs},null,2));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

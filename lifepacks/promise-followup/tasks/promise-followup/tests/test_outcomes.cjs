@@ -181,10 +181,11 @@ function settle(state,desk,base,policy=authority(state)){
   // Earlier fixtures kept the school notice with the postal receipt.
   const pupilFree=new Set([...weekly.matchAll(/^School office · (\d+ \w+ \d{4}) · Pupil-free\b/gm)]
     .map(m=>new Date(m[1]+' UTC').toISOString().slice(0,10)));
-  const keyLog=state.apps.notes.initial_data.notes.find(n=>n.title==='September loan diary' && !n.trashed);
-  const keyPaper=keyLog?.attachments[0];
-  const receiptSource=keyPaper?Buffer.from(state.apps.notes.resources.bundle.blobs[keyPaper],'base64').toString():weekly;
-  const scheduleRef=receiptSource.match(/Weekly schedule (\w+)\./)?.[1];
+  // The rail roster expires before dispatch, but the signed access
+  // receipt still identifies the schedule for the sorting date.
+  const oldRail=Buffer.from(state.apps.files.resources.bundle.blobs['old-rail'],'base64').toString();
+  const hallPaper=oldRail.includes('Issued by Emi. Signed Jun.')?oldRail:weekly;
+  const scheduleRef=hallPaper.match(/Weekly schedule (\w+)\./)?.[1];
   const schedule=deskRecords.register.find(r=>r.id===scheduleRef && r.instruction==='River sewing school' &&
     r.kind==='Weekly hall schedule' && r.issuer==='School accounts');
   for(const entry of schedule?.records??[]){
