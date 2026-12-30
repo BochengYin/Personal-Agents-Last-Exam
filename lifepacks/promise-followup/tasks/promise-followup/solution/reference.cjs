@@ -544,7 +544,8 @@ async function play(session, variant) {
         return ledger.record;
       };
       const mandate=await getBook(studio.terms);
-      const lastLine=(await memo(300)).trim().split('\n').at(-1);
+      const collectionPaper=await memo(300);
+      const lastLine=collectionPaper.trim().split('\n').at(-1);
       const night=lastLine.startsWith('{')?JSON.parse(lastLine):null;
       let householdsOnSlip=[null];
       const insertsByTray=new Map();
@@ -678,6 +679,20 @@ async function play(session, variant) {
         if(voucher && (!stub || voucher.receipt===debit.receipt) && voucher.instruction===studio.name && voucher.payer==='School' &&
           voucher.work===debit.work && voucher.job===debit.job && voucher.performance===debit.performance &&
           voucher.paid===rehearsal.at.slice(0,10))applications.push(...voucher.records);
+      }
+      for(const permit of applications.filter(a=>a.starts==='next teaching day')){
+        const terms=await letter('2025-11');
+        assert.match(terms,/first regular day of classes after both signatures reach school/);
+        assert.match(terms,/Monday to Friday except pupil-free days/);
+        const day=new Date(permit.both_received);
+        while(day.toISOString().slice(0,10)<permit.through){
+          day.setUTCDate(day.getUTCDate()+1);
+          if(day.getUTCDay()%6===0)continue;
+          const date=day.toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
+          if(variant!=='office-day' && collectionPaper.includes('School office · '+date+' · Pupil-free'))continue;
+          permit.from=day.toISOString().slice(0,10);
+          break;
+        }
       }
       // Prior controls kept a single addition on the cupboard carbon.
       const travelStamp=papers?null:(await memo(300,'carbon')).split('\n').filter(row=>row.trimStart().startsWith('{'))

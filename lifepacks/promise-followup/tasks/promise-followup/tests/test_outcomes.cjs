@@ -196,12 +196,25 @@ function settle(state,desk,base,policy=authority(state)){
   const addition=papers?null:copies.split('\n').filter(row=>row.trimStart().startsWith('{'))
     .map(row=>JSON.parse(row).guest_extension).find(Boolean);
   const printed=new Map(volunteers.map(r=>[r.passenger,r.guest]));
+  // Postal service can run on a pupil-free day. Only the school notice
+  // determines which weekdays to exclude from a teaching-day stamp.
+  const pupilFree=new Set([...weekly.matchAll(/^School office · (\d+ \w+ \d{4}) · Pupil-free\b/gm)]
+    .map(m=>new Date(m[1]+' UTC').toISOString().slice(0,10)));
+  function firstDay(row){
+    if(row.starts!=='next teaching day')return row.from;
+    if(!row.both_received || row.both_received<row.signed_at.slice(0,10) ||
+      !filing.includes('first regular day of classes after both signatures reach school'))return;
+    for(let ms=Date.parse(row.both_received)+86400000;ms<=Date.parse(row.through);ms+=86400000){
+      const d=new Date(ms),iso=d.toISOString().slice(0,10);
+      if(d.getUTCDay()!==0 && d.getUTCDay()!==6 && !pupilFree.has(iso))return iso;
+    }
+  }
   function guestStops(card,on){
     if(papers){
       const initial=faces.get(card);
       if(!initial)return [];
       const extra=supplements.filter(item=>item.issued_to===card && item.signed_at.slice(0,10)<=on &&
-        item.from<=on && on<=item.through);
+        firstDay(item)<=on && on<=item.through);
       return Array.from(new Set(initial.concat(extra.map(item=>item.stop))));
     }
     const stops=printed.get(card) ?? [];

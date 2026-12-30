@@ -1519,12 +1519,13 @@
           "action": "add stop",
           "issued_to": "Jo",
           "stop": "Mill",
-          "from": "2026-09-08",
           "through": "2026-09-30",
           "signed_by": "Jo",
           "countersigned_by": "Nelly Shaw",
           "signed_at": "2026-09-05T10:00:00+10:00",
-          "entered": "2026-09-05T11:10:00+10:00"
+          "entered": "2026-09-05T11:10:00+10:00",
+          "starts": "next teaching day",
+          "both_received": "2026-09-05"
         }
       ],
       "holder": "Viola Ward",

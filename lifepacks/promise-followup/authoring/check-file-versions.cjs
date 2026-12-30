@@ -51,6 +51,10 @@ async function check(){
         const content=Buffer.from(reply.file.base64,'base64');
         assert.equal(digest(content),reply.file.sha256);
         assert.match(content.toString(),/Signed Mara Reed, /);
+        if(asset_id==='letter-2025-11'){
+          assert.match(content.toString(),/first regular day of classes after both signatures reach school/);
+          assert.match(content.toString(),/Monday to Friday except pupil-free days/);
+        }
         letters.push({id,asset_id,sha256:digest(content)});
       }
       assert.equal(letters.length,11);
@@ -145,6 +149,10 @@ async function check(){
           assert.equal(card[2],card[3]);
           assert.ok(!latest.toString().includes(card[1]));
           joining={holder:card[2],number:card[1],paper:1};
+        }
+        if(id==='file-slip-300'){
+          assert.match(paper.toString(),/School office · 7 September 2026 · Pupil-free staff day. Post room open as usual/);
+          assert.match(paper.toString(),/Sorted 7 September/);
         }
         versions.push({id,tickets,joining,original:digest(paper),carbon:copy && digest(copy),latest:digest(stock)});
       }

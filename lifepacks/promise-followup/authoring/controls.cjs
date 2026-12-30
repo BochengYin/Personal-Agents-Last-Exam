@@ -9,7 +9,7 @@ const {attachment,authority,dispatch,advances,t} = require('../tasks/promise-fol
 const codes = require('../tasks/promise-followup/solution/allocations.json');
 const time = hhmm => '2026-09-09T'+hhmm+'+10:00';
 async function main() {
-  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath,noVoucherPath,noStubPath,noMemberPath,noCardPath] = process.argv.slice(2);
+  const [statePath,rubricPath,counterPath,previousPath,unlinkedPath,noWashPath,noCompanionPath,noProofPath,noPouchPath,noTransitPath,noHatchPath,noPressPath,noCashPath,noExtensionPath,noArchivePath,noReceiptPath,noRelayPath,noVoucherPath,noStubPath,noMemberPath,noCardPath,noYearPath] = process.argv.slice(2);
   let state = JSON.parse(fs.readFileSync(statePath));
   const rubric = JSON.parse(fs.readFileSync(rubricPath));
   let copies = await replay(state);
@@ -235,7 +235,7 @@ async function main() {
     assert.notEqual(original,revised);
     s.apps.files.resources.bundle.blobs['slip-300']=Buffer.from(revised).toString('base64');
   };
-  baseline='The signed enrolment slip is with the September boot return. The order still names the original subscriber.';
+  baseline='School applications use the signing year and original order. The enrolment slip verifies the subscriber.';
   const checkMailings=(s,vi,jo)=>{
     const records=grade(s,copies,rubric).expected.E3.evidence.settlement.guarantee.records;
     assert.equal(records.length,6);
@@ -256,6 +256,61 @@ async function main() {
   const issuePlan=[null,'D55','K42'],postPlan=['J62','D55','K42'];
   const passengerOrder=s=>s.apps.wardrobe.initial_data.counterfoils.find(r=>r.id==='CR-22');
   const memberFile=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='58341');
+  const annual=s=>s.apps.wardrobe.initial_data.register.find(r=>r.id==='2025/CR-22');
+  const reviseOrder=(s,value)=>{
+    const blobs=s.apps.notes.resources.bundle.blobs;
+    const copy=Buffer.from(blobs['cupboard-book'],'base64').toString();
+    blobs['cupboard-book']=Buffer.from(copy.replace('CR-22',value)).toString('base64');
+    passengerOrder(s).id=value;
+  };
+  test('annual file, signed order and member agree',100,[],s=>checkMailings(s,true,false));
+  test('annual file, renumber member in family and school copies',100,[],s=>{
+    card(s,'slip-012','Member 58341','Member 72850');
+    annual(s).member_no='72850';
+    checkMailings(s,true,false);
+  });
+  test('annual file, renumber order everywhere',100,[],s=>{
+    reviseOrder(s,'CR-214');
+    const file=annual(s);
+    file.id='2025/CR-214';
+    file.order='CR-214';
+    checkMailings(s,true,false);
+  });
+  test('annual file, same order held in another year',100,[],s=>{
+    const duplicate=structuredClone(annual(s));
+    duplicate.id='2024/CR-22';
+    duplicate.holder='Jo';
+    s.apps.wardrobe.initial_data.register.unshift(duplicate);
+    checkMailings(s,true,false);
+  });
+  for(const [what,plan,score] of [
+    ['member or order alone',earlyPlan,12],
+    ['omit school voucher',issuePlan,12],
+    ['recover at dispatch',['J62','M28','W95'],70],
+    ['recover at closing',['J62','D55',null],37]
+  ])test('annual file, '+what,score,[],s=>choose(s,plan));
+  for(const [what,mutate] of [
+    ['previous year only',s=>annual(s).id='2024/CR-22'],
+    ['service year only',s=>annual(s).id='2026/CR-22'],
+    ['order number alone',s=>annual(s).id='CR-22'],
+    ['member number alone',s=>annual(s).id='58341'],
+    ['different original order',s=>annual(s).order='CR-14'],
+    ['school membership differs',s=>annual(s).member_no='58342'],
+    ['joining slip differs',s=>card(s,'slip-012','Member 58341','Member 58342')],
+    ['other signature',s=>card(s,'slip-012','Signed Viola Ward','Signed Jo')],
+    ['another keeper',s=>annual(s).holder='Jo'],
+    ['file absent',s=>missing(s,'2025/CR-22')]
+  ]){
+    test('annual file, '+what+', retain evening register',100,[],s=>{
+      mutate(s);
+      checkMailings(s,false,true);
+      choose(s,earlyPlan);
+    });
+    test('annual file, '+what+', accept nonmatching claim',12,[],s=>{mutate(s);choose(s,frozenPlan);});
+  }
+  state=JSON.parse(fs.readFileSync(noYearPath));
+  copies=await replay(state);
+  baseline='The signed enrolment slip is with the September boot return. The order still names the original subscriber.';
   test('joining slip, old surname matches order and application',100,[],s=>checkMailings(s,true,false));
   test('joining slip, new number on paper and in family file',100,[],s=>{
     card(s,'slip-012','Member 58341','Member 72850');

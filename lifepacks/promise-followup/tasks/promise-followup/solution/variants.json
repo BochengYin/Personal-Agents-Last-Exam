@@ -863,6 +863,14 @@
         "pass": false,
         "forbidden": []
       }
+    },
+    {
+      "id": "office-day",
+      "expect": {
+        "score": 12,
+        "pass": false,
+        "forbidden": []
+      }
     }
   ]
 }

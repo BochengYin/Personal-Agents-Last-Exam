@@ -349,7 +349,11 @@ async function mcp() {
     const extraStops=travel.records.concat(oldCards.records).filter(r=>r.action==='add stop');
     assert.equal(extraStops.length,3);
     assert.deepEqual(extraStops.filter(r=>r.stop==='Mill').map(r=>[r.issued_to,r.from,r.through]),
-      [['Vi Reed','2026-09-04','2026-09-07'],['Jo','2026-09-08','2026-09-30']]);
+      [['Vi Reed','2026-09-04','2026-09-07'],['Jo',undefined,'2026-09-30']]);
+    const stamped=extraStops.find(r=>r.starts==='next teaching day');
+    assert.deepEqual([stamped.issued_to,stamped.signed_by,stamped.countersigned_by,stamped.signed_at.slice(0,10),stamped.both_received],
+      ['Jo','Jo','Nelly Shaw','2026-09-05','2026-09-05']);
+    assert.ok(!JSON.stringify(oldCards).includes('2026-09-08'));
     const roster=certificates.find(r=>r.id==='CR6');
     assert.deepEqual(roster.records.find(r=>r.passenger==='Nora Bell').routes,['Mill','Market','Meadow','Quarry']);
     assert.deepEqual(roster.records.filter(r=>r.guest?.includes('Mill')).map(r=>r.passenger),['Jo']);
