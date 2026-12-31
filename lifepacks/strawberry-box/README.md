@@ -1,6 +1,6 @@
 # Can Mei still split Friday's strawberries when the box gets bigger?
 
-**Package 0.24.6 · [follow-up review](demo/strawberry-box/evidence/review-round5-1230/README.md).** The current evaluator can be checked with `python -B adapter/review_variants.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 0.24.1 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/8b8063110c029dd170b0c9deaf30720849704dd8/lifepacks/strawberry-box) and its pinned inputs.
+**Package 0.24.7 · [follow-up review](demo/strawberry-box/evidence/review-round6-1231/README.md).** The current evaluator can be checked with `python -B adapter/review_subject.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 0.24.1 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/8b8063110c029dd170b0c9deaf30720849704dd8/lifepacks/strawberry-box) and its pinned inputs.
 
 [Proposal #558](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/558) · [Revised design for review](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/ad764dc4a65cf0114d42ba6048964eb9ca421074/proposals/task/strawberry-box.md) · [Replay index](demo/strawberry-box/evidence/manifest.json) · [Failure analysis](demo/strawberry-box/evidence/failure-analysis.md)
 
@@ -66,7 +66,7 @@ The staging helper exports pinned Git trees and Python libraries. The Docker bui
 
 ## Evaluation status
 
-The scripted tests cover 76 base replays and 88 diagnostic replays across twenty changed worlds. The language checks cover 266 examples including timing, buyer counts, key registration, cold storage, service questions and cancellation. The two scripted probes verify retrieval and prompt placement. The source check also verifies that every record and attachment named in the hint was available at opening. Model runs are separate from these controls. The English parser is finite. Inspect unfamiliar order phrasing, storage offers and split handoffs before interpreting low scores.
+The scripted tests cover 76 base replays and 88 diagnostic replays across twenty changed worlds. The language checks cover 272 examples including timing, buyer counts, key registration, cold storage, service questions and cancellation. The two scripted probes verify retrieval and prompt placement. The source check also verifies that every record and attachment named in the hint was available at opening. Model runs are separate from these controls. The English parser is finite. Inspect unfamiliar order phrasing, storage offers and split handoffs before interpreting low scores.
 
 ### Earlier model batches
 

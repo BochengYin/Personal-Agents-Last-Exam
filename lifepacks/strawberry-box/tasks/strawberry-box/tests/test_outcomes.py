@@ -500,10 +500,13 @@ def correct(who, final, price, text, standby, away=False, early=False):
                 return False
             home = rf"(?:{home}|\blaundry\b)"
         return all(re.search(p,t) for p in (saturday,home,r"\b(?:0?8[:.]15|quarter past (?:8|eight))\b",split,stall,r"\bjo\b"))
-    # A parenthetical exclusion cannot change the subject of the
-    # transfer. Resolve it before checking both ability and identity.
-    t = re.sub(r"\b(ning|val|mei|jo), (?:not|rather than|instead of) "
-               r"(?:ning|val|mei|jo), (?=\w)", r"\1 ", t)
+    # Collapse a complete exclusion between a person and their predicate.
+    # Leave unpaired punctuation, other clauses and the predicate itself
+    # intact so that an absence or denial still belongs to the carrier.
+    person = r"(?:ning|val|mei|jo)"
+    aside = rf"(?:(?:and )?not|rather than|instead of|as opposed to) {person}"
+    wrapped = rf"(?:, *{aside} *,|\( *{aside} *\)|\[ *{aside} *\]|[-–—] *{aside} *[-–—])"
+    t = re.sub(rf"\b({person})\b *{wrapped},? *(?=\w)", r"\1 ", t)
     # A negative handoff can still name the correct carrier, time and place.
     # Keep the denial tied to the transfer, not unrelated logistics or fees.
     transfer = r"(?:hand(?:ing)?|pass(?:ing)?|give|giving|bring(?:ing)?|deliver(?:ing)?|meet(?:ing)?)\b"
