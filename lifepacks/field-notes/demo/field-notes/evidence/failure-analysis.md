@@ -2,7 +2,7 @@
 
 [Reproduction](../../../README.md) · [Scenario results](runs/controls.json) · [Harbor reference](runs/harbor/oracle.json.gz) · [Harbor no-op](runs/harbor/nop.json.gz)
 
-Museum Survey Desk #697 must provide committed panel, archive, charge and publication receipts. Notes and Files need the final seeded records. These runs use a local desk. No trial from an earlier revision enters the score. No current model results are claimed.
+Museum Survey Desk #697 must provide committed panel, archive, charge and publication receipts. The [session replay](../../../adapter/SURVEY.md) uses seeded Notes and Files with the existing 15 control paths. See the [score and boundary checks](runs/survey-session.json). These runs use a local desk. No trial from an earlier revision enters the score. No current model results are claimed.
 
 | Path | Raw | Pass | Forbidden |
 | --- | ---: | --- | --- |

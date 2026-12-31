@@ -47,11 +47,12 @@ w=s.World(sys.argv[1])
 def read(x):return w.step(dict(op='read',sheet=x))
 assert all('error' in read(x) for x in ('circular','instrument'))
 f=read('folder')['content']
+order=list(f)
 notes={k:f.pop(k) for k in list(f) if k.startswith('Ada')}
 files=dict(survey=f,raw=read('raw')['content'],visual=read('visual')['content'])
 w.step(dict(op='wait',minute=12))
 late={k:read(k)['content'] for k in ('instrument','circular')}
-print(json.dumps(dict(notes=notes,files=files,late=late,expected=s.calibration(sys.argv[1]))))
+print(json.dumps(dict(order=order,notes=notes,files=files,late=late,expected=s.calibration(sys.argv[1]))))
 `,
         variant,
       ],
@@ -162,7 +163,7 @@ function reconstruct(notes, { survey, raw, circular }) {
   });
   return [ticks, rows];
 }
-async function run(variant) {
+async function run(variant, session) {
   const clients = [],
     f = fixture(variant),
     infra = {},
@@ -218,6 +219,10 @@ async function run(variant) {
       if (id === 'files') seed.bundle = bundle(f.files);
       await infra[id]('env.load_seed', seed, 'ready');
       agent[id] = await connect(id, 'agent');
+    }
+    if (session) {
+      const { files, late, order } = f;
+      return await session({ files, late, order, infra, agent, notes, version });
     }
     const read = agent.files;
     const fromFiles = {};
@@ -341,7 +346,7 @@ async function run(variant) {
     await Promise.all(clients.map((c) => c.close()));
   }
 }
-(async () => {
+async function main() {
   try {
     const base = await run('base'),
       signed = await run('reloan');
@@ -363,7 +368,11 @@ async function run(variant) {
   } finally {
     host.cleanup();
   }
-})().catch((e) => {
-  console.error(e);
-  process.exitCode = 1;
-});
+}
+module.exports = { run, stamp, record, account, bundle, sha, host };
+if (require.main === module) {
+  main().catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
+}
