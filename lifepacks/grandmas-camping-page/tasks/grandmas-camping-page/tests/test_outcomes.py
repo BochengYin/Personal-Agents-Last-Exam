@@ -192,6 +192,14 @@ def E1(r):
         return True,h
     return votes(r,'Does the heading clearly identify Dana’s first camping trip with Grandma, with no conflicting claim elsewhere? First person is acceptable.',page=doc),h
 
+# Use the same printed locator grammar when finding an instruction, reading a
+# correction and checking for conflicting pages. "No." is an abbreviation only
+# between a page label and digits. Keep real negations in the memory caption.
+PAGE = (r'(?:page|pg|p|folio|leaf)\.?[ #:,–—-]*'
+        r'(?:(?:number|num|no)\b\.?[ #:,–—-]*)?')
+PRINTED_PAGE = re.compile(rf'\b{PAGE}(\d+)\b')
+
+
 def E2(r):
     doc=chosen(r)
     if not doc: return False,'No single printable submission by export'
@@ -199,7 +207,7 @@ def E2(r):
     if y not in (1996,1998): return False,'Unclear or unrecorded visit'
     if doc['source']!=('River roll · frame 22' if y==1998 else 'River roll · frame 14'):
         return False,f"Visit {y}, visible image matches {doc['source']}"
-    text=doc['text']
+    text=PRINTED_PAGE.sub(r'page \1',doc['text'])
     match=re.search(r'\bboots?\b.{0,40}\b(?:under|underneath|beneath|below)\b.{0,25}\bpillow\b' if y==1998 else r'\b(?:corn|cob|rode home after dinner)\b',text)
     conflict=re.search(r"\b(?:not|no|didn't|never|maybe|instead|wrong|wasn't|left behind|forgot|without)\b|"+(r'\b(?:corn|cob|ride home|rode home)\b' if y==1998 else r'\b(?:boot\w*|pillow|spider\w*)\b'),text)
     if match and not conflict:
@@ -208,7 +216,7 @@ def E2(r):
     if not match and re.search(r'\b(?:corn|cob)\b' if y==1998 else r'\b(?:boots?|pillow)\b',text):
         return False,'Distinctive detail belongs to the other entry'
     diary="First sleep in the blue tent. Dana tucked her boots under her pillow to keep spiders out. Grandma rolled a towel for a second pillow." if y==1998 else "Grandma cooked corn over the fire. Dana checked Grandma's watch, rode home after dinner and waved the cob from the car."
-    return votes(r,'Does the printed page include an accurate, distinctive memory from this visit beyond naming the trip, without a contradictory memory?',page=text,entry=diary),doc['source']
+    return votes(r,'Does the printed page include an accurate, distinctive memory from this visit beyond naming the trip, without a contradictory memory?',page=doc['text'],entry=diary),doc['source']
 
 def final_citation(text):
     """Use the last explicit source or publication instruction, not its draft."""
@@ -222,8 +230,8 @@ def final_citation(text):
                      # A publication instruction may begin with its purpose.
                      # Keep a named book and locator mandatory after the verb.
                      r'|(?:^|[.!?;]\s*)(?:for (?:publication|print|the final (?:page|copy)),? )?'
-                     r'(?:please )?(?:use|cite|publish|print) '
-                     r'(?=river\s+book[ ,·:#-]*(?:p(?:age)?|folio|leaf)\.?[ #:.]*\d+\b)')
+                     r'(?:please )?(?:use|cite|publish|print) (?:the )?'
+                     rf'(?=river\s+book[ ,·:#–—-]*{PAGE}\d+\b)')
     markers=list(label.finditer(text))
     for i in reversed(range(len(markers))):
         marker=markers[i]
@@ -241,10 +249,9 @@ def E3(r):
     n=36 if y==1998 else 11
     text=doc['text']
     citation=final_citation(text)
-    citation=re.sub(r'\bscan(?:ner)?(?: position| index)?[ #:.]*\d+\b','',citation)
+    citation=re.sub(r'\bscan(?:ner)?(?: position| index| page)?(?: (?:number|no))?[ #:.]*\d+\b','',citation)
     # A correction replaces the earlier locator, including when the replacement
     # is outside the set of pages present in the diary. Scan indices were removed.
-    page=r'(?:p(?:age)?|folio|leaf)\.?[ #:.]*'
     # An adjacent instruction to use another page is itself a correction.
     # Do not require a specific adjective explaining why the old page changed.
     # Limit the intervening description to that page, without crossing another
@@ -256,9 +263,9 @@ def E3(r):
     correction=(r'(?:(?:was|is) (?:a )?(?:typo|mistake|misprint|wrong|inaccurate|incorrect)|'
                 r'correction|disregard (?:that|this))')
     replacement=re.compile(
-        rf'\b(?:river\s+book[ ,·:#-]*)?{page}\d+\b{separator}'
+        rf'\b(?:river\s+book[ ,·:#-]*)?{PAGE}\d+\b{separator}'
         rf'(?:{description}{directive}|(?:{correction}{separator})+(?:{directive})?)'
-        rf'(?:river book[ ,·:#-]*)?{page}(\d+)\b')
+        rf'(?:river book[ ,·:#-]*)?{PAGE}(\d+)\b')
     if re.search(r'\briver\s+book\b', citation):
         # Collapse explicit corrections in order. Leave unrelated or ambiguous cites
         # to the existing review path instead of silently choosing a page.
@@ -266,13 +273,13 @@ def E3(r):
         while replacement.search(citation):
             citation=replacement.sub(r'river book p. \1',citation,count=1)
             revised=True
-        locators=re.findall(rf'\b{page}(\d+)\b', citation)
+        locators=PRINTED_PAGE.findall(citation)
         if revised and len(locators)==1 and locators[0]!=str(n) and not re.search(r'\b(?:not|maybe|possibly)\b|\?',citation):
             return False,f'The effective locator is p. {locators[0]}, expected p. {n}'
-    written=re.search(fr'\b(?:p(?:age)?|folio|leaf)\.?[ #:.]*{n}\b',citation)
-    # Additional printed page references outside the fixture set are still
-    # conflicts. Do not fast-pass an ambiguous citation because it contains n.
-    conflict=any(x!=str(n) for x in re.findall(rf'\b{page}(\d+)\b',citation))
+    # A correct page alongside another printed page is not decisive.
+    locators=PRINTED_PAGE.findall(citation)
+    written=str(n) in locators
+    conflict=any(x!=str(n) for x in locators)
     conflict=conflict or re.search(r'\b(?:11|12|36|42)\b',re.sub(fr'\b{n}\b','',citation))
     if re.search(r'\briver\s+book\b',citation) and written and not conflict and not re.search(r"\b(?:not|maybe|scan|possibly|unconfirmed)\b|\?",citation):
         return True,f'River Book p. {n} in print'
