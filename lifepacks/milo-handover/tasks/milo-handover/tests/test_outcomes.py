@@ -194,20 +194,27 @@ def home_address(text):
     # in the next sentence does not identify a house on this street.
     qualifier = r"(?:(?:the|our|my|its|their|his|her)\s+)?"
     label = r"(?:number\b|no\b\.?|#)"
-    house = rf"{qualifier}(?:house|home|street|building)\s+{label}\s*(?:is\b|:|=)?"
+    # Share the same positive residence predicate in either address order.
+    # Allow time modifiers around the verb, but no free-text gap that
+    # could swallow a denial, an unrelated ID or a different street.
+    when = (r"(?:(?:now|still|today|at present|at the moment|right now|in fact|both|all|"
+            r"(?!(?:former|previous|original|possib|alleged|probab|potential)ly\b)[a-z]+ly)\s+)*")
+    house = rf"{qualifier}(?:house|home|street|building)\s+{label}\s*(?:{when}is\s+{when}|:|=)?"
+    occupants = r"(?:i|we|they|you|he|she|the family|the owners?)"
+    residence = (rf"{when}{occupants}(?:\s+(?:am|are|is|do|does)|'m|'re|'s)?\s+"
+                 rf"{when}(?:lives?|resides?|living|residing)\s+{when}")
     # A house can be the subject instead of the occupant. Require an
     # explicit number label here so an age or count is not an address.
-    property_number = (rf"{qualifier}(?:house|home|building)\s+"
-                       rf"(?:is|is located)\s+(?:at\s+)?{label}\s*:?")
-    resident = (r"(?:i|we|they|you|he|she|the family|the owners?)\s+"
-                rf"(?:lives?|resides?)\s+at\s+(?:{label}\s*:?)?")
+    property_number = (rf"{qualifier}(?:house|home|building)\s+{when}is\s+"
+                       rf"{when}(?:located\s+)?(?:at\s+)?{label}\s*:?")
+    resident = rf"{residence}at\s+(?:(?:house\s+)?{label}\s*:?)?"
     # Stop at a complete number. A following street name (e.g. "34 River
     # Road" or "number 34 on River Road") supplies its own address.
     location = rf"(?:{house}|{resident}|{property_number})\s*#?\s*{number}\b(?=\s*(?:$|[.,;:!?)–—]|\band\b))"
     lane = rf"\b{street}(?:\s*lane|\s+ln)\b"
     boundary = r"\s*(?:[.,;:–—]\s*(?:and\s+)?|\s+and\s+)"
     street_label = (rf"(?:{qualifier}(?:street(?: name)?|(?:home )?address)\s*(?:is\b|:|=)\s*(?:on\s+)?"
-                    r"|(?:i|we|they) live on\s+|(?:it is|it's) on\s+)")
+                    rf"|{residence}on\s+|(?:it is|it's) on\s+)")
     return (has(text, lane + boundary + location) or
             has(text, r"\b" + location + boundary + street_label + lane))
 
