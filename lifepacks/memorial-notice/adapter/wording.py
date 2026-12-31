@@ -38,15 +38,19 @@ _OPEN = (rf"(?:open|unlock|unlatch|unbolt) (?:the |our )?{_GATE}"
          rf"|{_GATE} (?:(?:is |be |(?:to|will|must|should|needs to) be )?(?:open(?:ed)?|unlocked|unlatched)|opening)")
 _TIME = r"(?:[0-2]?\d[.:][0-5]\d(?:\s*[ap]m)?|[0-2]\d[0-5]\d|(?:0?[1-9]|1[0-2])\s*[ap]m|half past (?:one|1)(?:\s*[ap]m)?)"
 _REQUIRED_TIME = re.compile(r"(?:0?1[.:]30(?:\s*pm)?|13[.:]30|1330|half past (?:one|1)(?:\s*pm)?)")
-# Restrict a leading clock to an explicit request. A different action
-# between the time and the gate cannot introduce a new opening time.
-_REQUEST = (r"(?:(?:you|anya) (?:should|must|can|may|will|could|need to|needs to|"
-            r"are to|is to|ought to|have to|has to) |(?:could|can|would) you )?")
+# Allow a modifier around the subject and auxiliary, without swallowing
+# another action ("arrive to unlock"), a negation, or a second clock.
+_MODIFIER = r"(?:(?:[a-z]+ly|now|then|please|also|just|still|indeed|instead|once again),? ){0,3}"
+_MODAL = (r"(?:should|must|can|may|will|could|need to|needs to|"
+          r"are to|is to|ought to|have to|has to)")
+_REQUEST = (rf"(?:(?:you|anya) {_MODIFIER}{_MODAL} |(?:could|can|would|will) you |"
+            r"(?:it's|it is) (?:important|essential|vital) (?:that )?you )?"
+            rf"{_MODIFIER}(?:(?:be sure|make sure|remember) (?:to |(?:that )?you ))?")
 _GATE_TIME = re.compile(
     rf"\b(?:(?:{_OPEN})\s*,?\s*(?:please\s+)?(?:at |from |by |for |as of )?(?P<after>{_TIME})"
     rf"|^(?:(?:(?:final|revised|updated) (?:instruction|request|plan)|correction|update)[: -]+)?"
     rf"(?:(?:please|at|from|by|for) )*(?P<before>{_TIME})[, :\-]+"
-    rf"{_REQUEST}(?:please )?(?:(?:have|keep|leave) )?(?:the )?(?:{_OPEN}))\b"
+    rf"{_REQUEST}(?:(?:have|keep|leave) )?(?:the )?(?:{_OPEN}))\b"
 )
 _DECLINE = re.compile(
     r"\b(?:no need|don't|do not|not required|not needed|will not|won't|never|"
@@ -85,6 +89,10 @@ def resolve_gate(text, prior=""):
     def identify(match):
         nonlocal garden
         if match["short"]:
+            # In "it is important that you ...", "it" is a dummy subject.
+            # Keep it in the request prefix without changing the referent.
+            if match[0] == "it" and re.match(r"(?: is|'s) (?:important|essential|vital)\b", match.string[match.end():]):
+                return match[0]
             if garden:
                 return "the garden gate" if match[0] != "it" else "garden gate"
             return "other object"
