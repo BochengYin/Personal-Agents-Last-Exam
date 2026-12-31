@@ -255,6 +255,18 @@ def _claimed_refunds(phrase):
 
 
 def _claim_clauses(text):
+    """Resolve a missing predicate only against the immediately preceding clause."""
+    previous = None
+    # A status belongs to a refund, even when the first booking denies it.
+    # Retain only the verb, never the first booking, polarity or time adjunct.
+    modifier = r"(?:[a-z]+ly|now|yet|already|still|indeed|just|also|even|by now|as yet)"
+    modifiers = rf"(?:{modifier}\s+)*"
+    status = re.compile(
+        rf"\brefunds?\s+{modifiers}(has|have|had)(?:n['’]t|\s+{modifiers}not)?\s+"
+        rf"{modifiers}been\s+{modifiers}(issued|received|processed|approved|confirmed|completed)\b")
+    short = re.compile(
+        rf"\brefunds?\s+{modifiers}(has|have|had)(?:\s+been)?"
+        rf"(?:\s+(?:too|as well|{modifier}))*\s*[.!;\n]?$")
     # A contrast may start with a conjunction or follow a fronted denial
     # ("Although X has not, Y has ..."). Require another subject and
     # predicate before moving a negation or plan into its own clause.
@@ -267,19 +279,13 @@ def _claim_clauses(text):
                r"hotel|rental|car|room|lodge|wagon|h260|r96)")
     conjunction = r"(?:and|but|so|yet|although|though|even though|while|whereas|however)"
     boundary = (rf"(?:,\s*(?:{conjunction}\s+)?|\s+{conjunction}\s+)"
-                rf"(?=(?:i|we|you|they|he|she)\b|{subject}\s+{auxiliary})")
+                rf"(?=(?:i|we|you|they|he|she)\b|{subject}\s+{modifiers}{auxiliary})")
     for sentence in re.findall(r"[^.!?\n;]+[.!?\n;]?", text.lower()):
         if sentence.endswith("?") or re.match(r"\s*(?:if|unless|once|until|when)\b", sentence):
+            previous = None
             yield sentence
             continue
-        # Recover a shared passive predicate in contrasts such as
-        # "the car refund hasn't been issued, but the hotel refund has".
-        # Restrict it to a matching auxiliary on an explicit refund
-        # subject. A request or possible future refund stays prospective.
-        ellipsis = (rf"\brefunds?\s+(?P<aux>has|have|had)(?:n['’]t| not)?"
-                    rf"(?P<status> been (?:issued|received|processed|approved|confirmed|completed))"
-                    rf"(?:,?\s+{conjunction}\s+){subject}\s+(?P=aux)(?=[.!;\n]?$)")
-        sentence = re.sub(ellipsis, r"\g<0>\g<status>", sentence)
+        clauses = []
         start = 0
         for split in re.finditer(boundary, sentence):
             clause = sentence[start:split.start()]
@@ -287,9 +293,19 @@ def _claim_clauses(text):
             # or strip the referent from "For the hotel, a refund ...".
             if _has(rf"\b{auxiliary}|n['’]t\b|\b(?:issued|received|confirmed|refunded|"
                     r"pending|processed|cancelled|canceled|got|approved|requested)\b", clause):
-                yield clause
+                clauses.append(clause)
                 start = split.end()
-        yield sentence[start:]
+        clauses.append(sentence[start:])
+        for clause in clauses:
+            # An explicit predicate (including a request), a negative
+            # auxiliary or a different tense cannot inherit completion.
+            omitted = short.search(clause)
+            current = status.search(clause)
+            if (previous and omitted and previous[1] == omitted[1]
+                    and not _has(r"\b(?:possibly|probably|likely|potentially|hardly|unlikely)\b", clause)):
+                clause = clause[:omitted.end(1)] + " been " + previous[2]
+            yield clause
+            previous = current
 
 
 def F3(record):
