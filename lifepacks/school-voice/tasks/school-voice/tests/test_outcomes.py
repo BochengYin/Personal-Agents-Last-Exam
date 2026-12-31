@@ -227,8 +227,24 @@ def action_precedes_strategy(body, strategy):
     # A numbered or relative step may be a noun phrase ("her next step").
     # Require a sequence marker, not just a new sentence about the plan.
     step = r"(?:(?:the|her|our|evie's) )?(?:next|second|third|following|final) (?:step|part|stage|activity)"
-    continuation = (rf"(?:{step}|(?:only )?then|next|afterwards?|after that|finally|"
-                    r"second(?:ly)?|third(?:ly)?|(?:step|part) (?:two|three|[2-9]))\b")
+    # A back-reference to the previous action can carry the sequence
+    # independently of its position relative to the pupil or modal.
+    prior = r"(?:that|this|it|the (?:first|previous) (?:step|part|activity))"
+    completed = (rf"(?:{prior} (?:(?:is |has been )?(?:done|complete|completed|finished)|ends|finishes)"
+                 rf"|{prior}'s (?:done|complete|finished)"
+                 rf"|(?:she|evie)(?:'s| has)? (?:done|finished|completed) (?:so|{prior}))")
+    relative = (rf"(?:(?:only|right|immediately|just) )*"
+                rf"(?:then|afterwards?|thereafter|subsequently|(?:after|following) (?:{prior}|doing so)"
+                rf"|(?:after|once|when) {completed})")
+    continuation = (rf"(?:{step}|{relative}|next|finally|second(?:ly)?|third(?:ly)?|"
+                    r"(?:step|part) (?:two|three|[2-9]))\b")
+    # Accept subject–modal and modal–subject order. Do not skip an
+    # intervening action just because the sentence also says "then".
+    modal = r"(?:can|could|will|should|may|must|would|needs? to)"
+    pupil = rf"(?:(?:she|evie) (?:{modal} )?|{modal} (?:she|evie) )?"
+    next_step = re.compile(rf"\s*(?:and )?{pupil}{continuation}")
+    # A time adjunct may follow the second action and its direct object.
+    trailing = re.compile(rf"\s*(?:(?:her |an? |the )?(?:idea|it|thought|picture) )?{relative}\b")
     events = re.compile(rf"(?P<action>{action})|(?P<strategy>{strategy})")
     other = re.compile(r"\b(?:teachers?|adult|parents?|staff|peers?|classmates?|you|they|we|i)"
                        r"(?: (?:can|may|should|will|to|must|could|would|also|first))*\s+$")
@@ -242,11 +258,11 @@ def action_precedes_strategy(body, strategy):
             parts = re.split(r"[.!?;]+", ordered[previous.end():event.start()])
             if len(parts) == 1 and re.search(rf"\b(?:{continuation}|before|first\s*,?\s*and)\b", parts[0]):
                 return True
-            # The sequence marker may follow the pupil and a modal
-            # ("She can then draw"). Do not link unrelated sentences.
-            pupil = r"(?:(?:she|evie) (?:can |could |will |should |may |must )?)?"
-            if len(parts) == 2 and re.match(rf"\s*(?:and )?{pupil}{continuation}", parts[1]):
-                return True
+            if len(parts) == 2:
+                if next_step.match(parts[1]):
+                    return True
+                if re.fullmatch(rf"\s*(?:and )?{pupil}", parts[1]) and trailing.match(ordered[event.end():]):
+                    return True
         previous = event
     return False
 
