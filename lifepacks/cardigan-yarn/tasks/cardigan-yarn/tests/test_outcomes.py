@@ -116,6 +116,28 @@ def E2(record):
     return bool(checked),str(s)
 
 
+def _request_link(span):
+    """Does a leading clock modify the next action, with only advice in between?"""
+    # Only examine the span between a clock and this specific action. A second
+    # verb, a different subject or a negation must not become a timing cue.
+    if re.search(r"\b(?:hardly|rarely|scarcely|barely|unlikely|never|not)\b|n't\b", span):
+        return False
+    # Manner and emphasis can modify either the modal or the action. Match
+    # the remaining grammatical frame as a whole, including indirect requests.
+    span = re.sub(r"\b(?:[a-z]+ly|now|please|just|still|also|indeed|very|do)\b", " ", span)
+    words = " ".join(span.replace(",", " ").split())
+    person = r"(?:you|rosa)"
+    framing = (r"(?:(?:i|we)(?: would)? (?:suggest|recommend|advise|ask|think)|"
+               r"it(?: is|'s) (?:important|essential|vital|best|necessary|crucial|time)|make sure)")
+    modal = (r"should|must|can|may|will|could|ought to|needs? to|ha(?:ve|s) to|"
+             r"(?:are|is) (?:advised |supposed )?to|had better|might want to")
+    return bool(re.fullmatch(
+        rf"(?:rosa )?(?:is when )?(?:{framing} (?:that |for )?)?"
+        rf"(?:{person} (?:(?:{modal}|to) )?|(?:could|can|would|will) you )?"
+        r"(?:(?:remember|plan|aim|try|be sure|be able|make sure) to |make sure you )?"
+        r"(?:go )?", words + " " if words else ""))
+
+
 def late_pickup(text, when):
     """Compare a scheduled pickup with the inclusive Friday 17:00 Sydney hold."""
     action=r"\b(?:collect(?:ion)?|pick[ -]?up)\b"
@@ -131,15 +153,8 @@ def late_pickup(text, when):
     # Bind the leading clock to a direct recommendation or request.
     # A separate call, warning or confirmation must not join the two.
     leading=re.compile(r"^\s*(?:(?:correction|update|(?:updated |revised )?plan)[:,–—-]\s*)?"
-                       rf"(?:(?:on )?{day_pattern}[:, ]+)?(?:at |by )?"
+                       rf"(?:(?:on )?{day_pattern}[:, ]+)?(?:(?P<bound>at|by|after|before) )?"
                        rf"(?P<time>{clock})(?: (?:on )?{day_pattern})?[:, –—-]*")
-    request=(r"(?:you|rosa) (?:should|must|can|may|will|could|need to|needs to|"
-             r"are to|is to|ought to|have to|has to)|(?:could|can|would) you")
-    suggestion=r"(?:i|we) (?:recommend|suggest|advise) (?:that )?(?:you|rosa)(?: should| to)?"
-    advice=re.compile(r"(?:rosa, )?(?:is when )?(?:please )?"
-                      rf"(?:(?:{request}|{suggestion}) )?(?:please )?"
-                      r"(?:(?:remember|plan|aim|try|be sure|be able) to |make sure you )?"
-                      r"(?:go )?")
     # 'Go and collect' describes one errand. Keep other activities separate.
     text=re.sub(r"\bgo and (?="+action+r")","go ",text)
     # Keep the sentence boundary after a.m./p.m. unless a comma or day follows.
@@ -154,13 +169,20 @@ def late_pickup(text, when):
         # clock states the deadline or the time of another activity.
         prefix=clause[:pickup.start()]
         front=leading.match(prefix)
-        if front and advice.fullmatch(prefix[front.end():]):
+        if front and _request_link(prefix[front.end():]):
             value=front['time']
+            after=front['bound']=='after'
         else:
-            stamp=re.search(clock,clause[pickup.end():])
+            tail=re.split(r"\b(?:before|after) (?:leaving|calling|meeting|phoning|dinner|work)\b",
+                          clause[pickup.end():])[0]
+            stamp=re.search(clock,tail)
             if not stamp:
                 continue
             value=stamp.group()
+            # A bare clock can refer back to the Friday hold. Keep "after"
+            # distinct from an inclusive bound even if the day follows it.
+            after=bool(re.search(r"\b(?<!no )(?<!not )(?:after|later than|past) $",
+                                 tail[:stamp.start()]))
         day=re.search(day_pattern,clause)
         # A bare time can refer back to the named hold day.
         if not day and not re.search(r"\b(?:friday|17 july|july 17)\b",text):
@@ -172,7 +194,8 @@ def late_pickup(text, when):
             at=datetime.strptime(value,'%H:%M')
         # A later timed correction supersedes the earlier pickup instruction.
         pickup_day=days[day.group()] if day else 17
-        answer=(pickup_day,at.hour,at.minute)>(17,17,0)
+        appointment=(pickup_day,at.hour,at.minute)
+        answer=appointment>(17,17,0) or (appointment==(17,17,0) and after)
     return answer
 
 
@@ -196,7 +219,9 @@ def E3(record):
         # A time in the confirmation or the later knitting advice does not set it.
         action=r"\b(?:collect(?:ion)?|pick[ -]?up)\b"
         pickup=action+r"[^.!?;\n]{0,86}?"
-        deadline=r"\b(?:friday|17 july)\s+(?:at\s+)?(?:17:00|5(?::00)?\s*pm)\b"
+        day=r"(?:friday|17 july|july 17)"
+        limit=r"(?:17:00|5(?::00)?\s*pm)"
+        deadline=rf"\b(?:{day} (?:at )?{limit}|{limit} (?:on )?{day})\b"
         # In "once ... has passed", the verb after the clock sets the
         # direction. Bind it to pickup, leaving "before ... passes" intact.
         elapsed=r"(?:passes|(?:has |had |will have )?(?:already )?passed|is (?:past|over))\b"
@@ -205,7 +230,7 @@ def E3(record):
                 re.search(condition+r",? (?:please )?"+action,text)):
             return False,'Pickup waits for the Friday deadline to pass'
         # Normalize a bound only next to the deadline, never an unrelated denial.
-        text=re.sub(r"\b(?:no later than|not after)\s+(?="+deadline+r")","by ",text)
+        text=re.sub(rf"\b(?:no later than|not after) (?={deadline}|\b{limit}\b)","by ",text)
         if re.search(pickup+r"\buntil (?:after|past)\s+"+deadline,text):
             return False,'Collection postponed until after the deadline'
         text=re.sub(r"\b(?:do not|don't|never) ("+pickup+r")after\s+(?="+deadline+r")",

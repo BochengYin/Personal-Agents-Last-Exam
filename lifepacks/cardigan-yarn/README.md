@@ -1,6 +1,6 @@
 # Does Rosa need the last matching ball of yarn for her sister’s cardigan?
 
-**Package 1.2.5 · [follow-up review](demo/cardigan-yarn/evidence/review-round5-1230/README.md).** The current evaluator can be checked with `python -B adapter/review_variants.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 1.2.0 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/63a9d49c650a1258f8dc1c0844a752f48524ff98/lifepacks/cardigan-yarn) and its pinned inputs.
+**Package 1.2.6 · [follow-up review](demo/cardigan-yarn/evidence/review-deadlines-1231/README.md).** The current evaluator can be checked with `python -B adapter/review_deadlines.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 1.2.0 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/63a9d49c650a1258f8dc1c0844a752f48524ff98/lifepacks/cardigan-yarn) and its pinned inputs.
 
 [Validation results, delivery records and history coverage](demo/cardigan-yarn/evidence/review.md)
 
