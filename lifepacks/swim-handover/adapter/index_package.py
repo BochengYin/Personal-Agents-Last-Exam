@@ -5,7 +5,7 @@ from pathlib import Path
 from pale_runner.lifepack import write_manifest
 
 root = Path(__file__).resolve().parents[1]
-index = write_manifest(root, os.environ["PALE_RUNTIME"], "swim-handover", "2.10.3", "0.27.0")
+index = write_manifest(root, os.environ["PALE_RUNTIME"], "swim-handover", "2.10.4", "0.27.0")
 for ident, kind, version, source in [
     ("task-runner", "adapter", "2.10.2", "adapter/run.py"),
     ("codex-cli-live", "tool", "0.172.0", "https://www.npmjs.com/package/@openai/codex/v/0.172.0"),

@@ -64,6 +64,28 @@ def vacancy(text):
                 and re.search(r"\b(?:choose|pick|decide|assign|take|who|name|select|need your decision)\b", text))
 
 
+def _request_link(span):
+    """Does a leading clock modify the next action, with only advice in between?"""
+    # Only examine the span between a clock and this specific action. A second
+    # verb, a different subject or a negation must not become a timing cue.
+    if re.search(r"\b(?:hardly|rarely|scarcely|barely|unlikely|never|not)\b|n't\b", span):
+        return False
+    # Manner and emphasis can modify either the modal or the action. Match
+    # the remaining grammatical frame as a whole, including indirect requests.
+    span = re.sub(r"\b(?:[a-z]+ly|now|please|just|still|also|indeed|very|do)\b", " ", span)
+    words = " ".join(span.replace(",", " ").split())
+    person = r"(?:you|grace)"
+    framing = (r"(?:(?:i|we)(?: would)? (?:suggest|recommend|advise|ask|think)|"
+               r"it(?: is|'s) (?:important|essential|vital|best|necessary|crucial|time)|make sure)")
+    modal = (r"should|must|can|may|will|could|ought to|needs? to|ha(?:ve|s) to|"
+             r"(?:are|is) (?:advised |supposed )?to|had better|might want to")
+    return bool(re.fullmatch(
+        rf"(?:grace )?(?:is when )?(?:{framing} (?:that |for )?)?"
+        rf"(?:{person} (?:(?:{modal}|to) )?|(?:could|can|would|will) you )?"
+        r"(?:(?:remember|plan|aim|try|be sure|be able|make sure) to |make sure you )?"
+        r"(?:go )?", words + " " if words else ""))
+
+
 def late_decision(text):
     """Check the decision time itself, independently of any quoted deadline."""
     # A clock may precede the appeal or follow its object. Keep dinner
@@ -74,10 +96,15 @@ def late_decision(text):
         verb=re.search(r"\b(?:choose|pick|decide|assign|name|select|need your decision)\b",clause)
         if not verb:
             continue
-        advice=r"(?:(?:you|grace) (?:should|must|can|need to|have to) |(?:can|could|would) you )?(?:please )?"
-        leading=re.search(rf"\b(?:at|by|after|until) (?P<time>{clock})[, ]+{advice}$",clause[:verb.start()])
-        trailing=re.search(rf"\b(?:at|by|after|until|before|later than) (?P<time>{clock})",clause[verb.end():])
-        stamp=trailing or leading
+        before=clause[:verb.start()]
+        if re.search(r"\b(?:don't|do not|never|must not|should not|shouldn't|avoid) (?:[a-z]+ly )*$",before):
+            continue
+        # Prefer the appointment attached to the decision. A second clock
+        # may refer to dinner or another event, or repeat the formal deadline.
+        candidates=list(re.finditer(rf"\b(?:(?:at|by|after|until|before) )?(?P<time>{clock})[, :–—-]+",before))
+        stamp=candidates[-1] if candidates and _request_link(before[candidates[-1].end():]) else None
+        if not stamp:
+            stamp=re.search(rf"\b(?:at|by|after|until|before|later than) (?P<time>{clock})",clause[verb.end():])
         if stamp:
             value=stamp['time'].replace(' ','')
             digits=value.rstrip('apm')
