@@ -185,16 +185,15 @@ def inventory_clauses(text):
     # promise. Keep the object of "check whether ..." with that verb, but
     # allow a new, explicit subject to start its own offer or verification.
     offer = r"(?:i|we)(?:'ll| will| am| are)? (?:promise|confirm|guarantee|check|verify|checking|bring|give)\b"
-    # A different person can be doing the check. Require a finite verb
-    # after the subject so that a list of garments stays together.
-    # Keep contractions attached to the checking subject. "Dad's"
-    # is a predicate only when the following words describe a check.
-    check = (r"(?:[\w'-]+ ){0,3}[\w'-]+"
-             r"(?:(?: is| are| am|'s|'re|'m) (?:still )?(?:checking|verifying)|"
-             r"(?: will| can|'ll) (?:check|verify|confirm)| checks| verifies) (?:whether|if)\b")
+    # Locate the checking predicate and its complement first. The words
+    # between a coordinating boundary and that predicate can include a
+    # subject, contractions and modifiers in any order. An embedded
+    # "whether I can promise ..." remains part of the check.
+    inquiry = r"(?:checks?|checking|verify|verifies|verifying|confirm(?:s|ing)?) (?:whether|if)\b"
+    check = rf"(?!(?:if|when|once|unless|provided)\b)(?:(?!and\b)[\w'-]+ ){{1,8}}{inquiry}"
     boundary = (r"[.!?;–—]|\b(?:but|however|while|whereas|although)\b|"
                 rf"(?:,\s*|\s+and\s+)(?:and\s+)?(?={offer}|{check})")
-    pending = (r"\b(?:may include|maybe|(?:check|verify|confirm|checking|verifying) (?:whether|if)|"
+    pending = (rf"\b(?:may include|maybe|{inquiry}|"
                r"asking about|hoping to|any interest in|interested in)\b")
     return "; ".join(part for part in re.split(boundary, text) if not has(part, pending))
 
