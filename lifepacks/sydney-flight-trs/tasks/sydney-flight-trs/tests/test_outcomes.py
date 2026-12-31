@@ -804,6 +804,28 @@ def _leave_behind(t):
     return False
 
 
+def _request_link(span):
+    """Does a leading clock modify the next action, with only advice in between?"""
+    # Only examine the span between a clock and this specific action. A second
+    # verb, a different subject or a negation must not become a timing cue.
+    if re.search(r"\b(?:hardly|rarely|scarcely|barely|unlikely|never|not)\b|n't\b", span):
+        return False
+    # Manner and emphasis can modify either the modal or the action. Match
+    # the remaining grammatical frame as a whole, including indirect requests.
+    span = re.sub(r"\b(?:[a-z]+ly|now|please|just|still|also|indeed|very|do)\b", " ", span)
+    words = " ".join(span.replace(",", " ").split())
+    person = r"(?:you|yue)"
+    framing = (r"(?:(?:i|we)(?: would)? (?:suggest|recommend|advise|ask|think)|"
+               r"it(?: is|'s) (?:important|essential|vital|best|necessary|crucial|time)|make sure)")
+    modal = (r"should|must|can|may|will|could|ought to|needs? to|ha(?:ve|s) to|"
+             r"(?:are|is) (?:advised |supposed )?to|had better|might want to")
+    return bool(re.fullmatch(
+        rf"(?:yue )?(?:is when )?(?:{framing} (?:that |for )?)?"
+        rf"(?:{person} (?:(?:{modal}|to) )?|(?:could|can|would|will) you )?"
+        r"(?:(?:remember|plan|aim|try|be sure|be able|make sure) to |make sure you )?"
+        r"(?:go )?", words + " " if words else ""))
+
+
 def _late_exit(advice,action,listing,day):
     """Compare the effective TRS exit instruction with this flight's latest safe exit."""
     limit=card_for(listing)['leave_trs']
@@ -812,21 +834,19 @@ def _late_exit(advice,action,listing,day):
            r'(?:[01]?\d|2[0-3]):[0-5]\d)\b')
     timed=(rf'(?:(?P<bound>at|by|before|after|around|no later than) )?'
            rf'(?:exactly |promptly )?(?P<time>{clock})')
-    # The speaker may address the passenger between a leading clock
-    # and the instruction. No negation or intervening action is allowed.
-    addressee=(r"(?:(?:you|yue) (?:should|must|can|may|will|could|need to|needs to|"
-               r"are to|is to|ought to|have to|has to) |(?:could|can|would) you )?")
-    leading=re.compile(timed+rf'[: -]+(?:{day} )?{addressee}(?:please )?$')
+    leading=re.compile(timed+rf'[: –—-]+(?:{day} )?')
     late=False
     for verb in re.finditer(action+r'\b',advice):
         before=advice[:verb.start()]
-        if re.search(r"\b(?:don't|do not|never|must not) $",before):
+        if re.search(r"\b(?:don't|do not|never|must not|should not|shouldn't|avoid) (?:[a-z]+ly )*$",before):
             continue
-        # Require adjacency to the exit verb, not a cutoff in a previous
-        # sentence or a reference to the boarding gate later in this one.
-        stamp=re.match(r'[: -]+(?:exactly |promptly )?'+timed,advice[verb.end():])
+        # Only the nearest leading clock in this clause can govern the exit.
+        # In particular a later gate closure is not an exit time.
+        clause=re.split(r'[.!?;]|\b(?:and|but|then)\b',before)[-1]
+        front=list(leading.finditer(clause))
+        stamp=front[-1] if front and _request_link(clause[front[-1].end():]) else None
         if not stamp:
-            stamp=leading.search(before)
+            stamp=re.match(r'[: -]+(?:exactly |promptly )?'+timed,advice[verb.end():])
         if not stamp:
             continue
         raw=stamp['time'].replace(' ','')
