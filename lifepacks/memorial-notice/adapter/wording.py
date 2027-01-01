@@ -38,30 +38,67 @@ _OPEN = (rf"(?:open|unlock|unlatch|unbolt) (?:the |our )?{_GATE}"
          rf"|{_GATE} (?:(?:is |be |(?:to|will|must|should|needs to) be )?(?:open(?:ed)?|unlocked|unlatched)|opening)")
 _TIME = r"(?:[0-2]?\d[.:][0-5]\d(?:\s*[ap]m)?|[0-2]\d[0-5]\d|(?:0?[1-9]|1[0-2])\s*[ap]m|half past (?:one|1)(?:\s*[ap]m)?)"
 _REQUIRED_TIME = re.compile(r"(?:0?1[.:]30(?:\s*pm)?|13[.:]30|1330|half past (?:one|1)(?:\s*pm)?)")
-# Allow a modifier around the subject and auxiliary, without swallowing
-# another action ("arrive to unlock"), a negation, or a second clock.
-_MODIFIER = r"(?:(?:[a-z]+ly|now|then|please|also|just|still|indeed|instead|once again),? ){0,3}"
-_MODAL = (r"(?:should|must|can|may|will|could|need to|needs to|"
-          r"are to|is to|ought to|have to|has to)")
-# The grammatical object of a direct request is the person opening
-# the gate. Bind this exact frame, rather than skipping arbitrary words
-# between a clock and an opening (e.g. a request to call someone).
-_SPEAKER = r"(?:i|we)"
-_APPEAL = (rf"(?:{_SPEAKER}(?: would|'d)? {_MODIFIER}(?:want|need|like|prefer|ask|urge|expect|"
-           rf"require|advise|encourage|instruct|remind)|(?:i(?: am|'m)|we(?: are|'re)) "
-           rf"{_MODIFIER}(?:asking|urging|advising|instructing|reminding)|(?:could|may|can) i ask)")
-_DIRECT = rf"{_APPEAL} (?:you|anya) to"
-_INDIRECT = (rf"(?:{_SPEAKER}(?: would|'d)? {_MODIFIER}(?:suggest|recommend|advise|ask|request|think|propose)"
-             rf"|(?:it's|it is) (?:important|essential|vital)|{_SPEAKER}(?: would|'d) appreciate it if)")
-_REQUEST = (rf"(?:(?:{_DIRECT}|(?:could|can|would|will) you) |"
-            rf"(?:{_INDIRECT} (?:that )?)?(?:you|anya) (?:{_MODIFIER}{_MODAL} )?)?"
-            rf"{_MODIFIER}(?:(?:be sure|make sure|remember) (?:to |(?:that )?you ))?")
-_GATE_TIME = re.compile(
-    rf"\b(?:(?:^{_REQUEST})?(?:{_OPEN})\s*,?\s*(?:please\s+)?(?:at |from |by |for |as of )?(?P<after>{_TIME})"
-    rf"|^(?:(?:(?:final|revised|updated) (?:instruction|request|plan)|correction|update)[: -]+)?"
-    rf"(?:(?:please|at|from|by|for) )*(?P<before>{_TIME})[, :\-]+"
-    rf"{_REQUEST}(?:(?:have|keep|leave) )?(?:the )?(?:{_OPEN}))\b"
-)
+_OPENING = re.compile(rf"\b(?:{_OPEN})\b")
+_AFTER_GATE = re.compile(rf"\s*,?\s*(?:please\s+)?(?:at |from |by |for |as of )?(?P<time>{_TIME})\b")
+_BEFORE_GATE = re.compile(rf"(?:^|:\s+)(?:(?:anya,?|please|at|from|by|for) )*"
+                          rf"(?P<time>{_TIME})[, :\-]+")
+
+
+def _request_link(span):
+    """Is this action still assigned to Anya within the same request?"""
+    # The speaker's way of introducing the request is open-ended. Work back
+    # from the action to its controller, stopping at a second event, report,
+    # negation or clock. A time for a call about the job is a different time.
+    if re.search(r"\d|[;!?]|[\"“”]|\b(?:not|never|no|hardly|rarely|scarcely|barely|unlikely|"
+                 r"avoid|instead of|rather than|whether|before|after|until|(?<!is )when|"
+                 r"confirm|check|verify|report|recall|discuss|call|phone|text|tell|"
+                 r"arrive|meet|start|finish|said|asked|told|had to|used to)\b|n't\b", span):
+        return False
+    # An imperative following an introductory label can omit its subject.
+    # Keep the negative, reporting and other-event exclusions above.
+    span = span.rsplit(":", 1)[-1]
+    span = re.sub(r"\b(?:[a-z]+ly|now|please|just|still|also|indeed|very|do|once again|instead)\b", " ", span)
+    words = " ".join(span.replace(",", " ").split())
+    # A bare imperative can stand alone. Otherwise the final grammatical
+    # subject or the person controlling the infinitive must be the recipient.
+    tail = (r"(?:(?:remember|plan|aim|try|be sure|be able|make sure|"
+            r"be (?:so [a-z]+ as|[a-z]+ enough)) to |make sure (?:that )?you )?"
+            r"(?:go )?")
+    if re.fullmatch(tail, words + " " if words else ""):
+        return True
+    # Impersonal advice may omit the recipient, just as a bare request can.
+    if re.fullmatch(r"(?:(?:it(?: is|'s| would be| might be)|it'd be) [a-z]+ )to", words):
+        return True
+    person = r"(?:you|anya)"
+    modal = (r"(?:should|must|can|may|will|could|would|might|shall|ought to|needs? to|ha(?:ve|s) to|"
+             r"(?:are|is|were|will be|have been|has been) (?:(?:[a-z]+ed|[a-z]+en|going) )?to|"
+             r"had better|might want to|to)")
+    return bool(re.search(rf"\b{person}(?:'ll|'d)? (?:{modal} )?{tail}$", words + " "))
+
+
+def _openings(clause):
+    """Find times for the resolved gate action, in instruction order."""
+    for action in _OPENING.finditer(clause):
+        # A time given on the action itself is more specific than an
+        # introductory clock for another event.
+        after = _AFTER_GATE.match(clause, action.end())
+        if after:
+            intro = _BEFORE_GATE.sub(" ", clause[:action.start()])
+            # A previous instruction can be followed by a second verb or
+            # a correction label. Only the local request governs the action.
+            intro = re.split(r":|\b(?:and|then)\b", intro)[-1]
+            intro = re.sub(r"(?:(?:have|keep|leave) )?(?:the )?$", "", intro)
+            if _request_link(intro):
+                yield after["time"], after.end()
+            continue
+        before = _BEFORE_GATE.search(clause, 0, action.start())
+        if before:
+            between = clause[before.end():action.start()]
+            between = re.sub(r"(?:(?:have|keep|leave) )?(?:the )?$", "", between)
+            if _request_link(between):
+                yield before["time"], action.end()
+
+
 _DECLINE = re.compile(
     r"\b(?:no need|don't|do not|not required|not needed|will not|won't|never|"
     r"leave (?:it |the gate )?(?:closed|locked)|no early|remain locked|keep (?:it |the gate )?locked|"
@@ -101,7 +138,7 @@ def resolve_gate(text, prior=""):
         if match["short"]:
             # In "it is important that you ...", "it" is a dummy subject.
             # Keep it in the request prefix without changing the referent.
-            if match[0] == "it" and re.match(r"(?: is|'s) (?:important|essential|vital)\b", match.string[match.end():]):
+            if match[0] == "it" and re.match(r"(?: is|'s| would be| might be|'d be) [a-z]+ (?:that|for|to)\b", match.string[match.end():]):
                 return match[0]
             if match[0] == "it" and match.string[:match.start()].endswith("appreciate "):
                 return match[0]
@@ -125,7 +162,8 @@ def _gate_text(text, prior=""):
 
 def gate_followup(prior, text):
     """A bare pronoun in a separate DM must resolve to a previously named gate."""
-    return bool(prior and _GATE_TIME.fullmatch(_gate_text(text, prior).rstrip(".!?")))
+    clause = _gate_text(text, prior).rstrip(".!?")
+    return bool(prior and any(end == len(clause) for _, end in _openings(clause)))
 
 
 def gate_request(text):
@@ -147,8 +185,7 @@ def gate_request(text):
             requested = False
         if _DECLINE.search(clause):
             continue
-        for match in _GATE_TIME.finditer(clause):
-            opening = match["after"] or match["before"]
+        for opening, _ in _openings(clause):
             requested = bool(_REQUIRED_TIME.fullmatch(opening))
     return requested
 
