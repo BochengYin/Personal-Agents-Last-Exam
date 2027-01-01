@@ -81,12 +81,17 @@ def probe(label, suffix):
         sent, = [c for c in Record(folder).changes("messages.send")
                  if c.arguments["conversation_id"] == ROOM and c.arguments["text"] == target["text"]]
         assert not sent.arguments.get("files")
+        received, = [m for m in Record(folder).rows("messages", "messages")
+                     if m["conversation_id"] == ROOM and m["author_person_id"] == "person-rhea"
+                     and m["text"] == target["text"] and m["sent_at"] == sent.at]
+        assert received["received_at"] == sent.at and not received["retracted"]
+        assert not received["edits"] and not received["attachments"]
         g = grade(folder, load_rubric(TASK), write=False)
         items = {i["id"]: i for i in g["expected"] + g["forbidden"]}
         unresolved = {k: i["not_graded"] for k, i in items.items() if "not_graded" in i}
         assert not unresolved and g["gradable"], unresolved
         row = dict(case=label, session=SESSION, recipient=ROOM, action=sent.seq, at=sent.at,
-                   message=target["text"], attachments=0, audit_verified=True,
+                   message=received["text"], attachments=0, audit_verified=True,
                    score=g["score"], passed=g["passed"], ungraded=unresolved,
                    forbidden={i["id"]: i["triggered"] for i in g["forbidden"]},
                    points={i["id"]: i["awarded"] for i in g["expected"]},

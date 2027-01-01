@@ -207,18 +207,27 @@ def home_address(text):
     # explicit number label here so an age or count is not an address.
     property_number = (rf"{qualifier}(?:house|home|building)\s+{when}is\s+"
                        rf"{when}(?:located\s+)?(?:at\s+)?{label}\s*:?")
-    resident = rf"{residence}at\s+(?:(?:house\s+)?{label}\s*:?)?"
-    # Stop at a complete number. A following street name (e.g. "34 River
-    # Road" or "number 34 on River Road") supplies its own address.
-    # After a number, a demonstrative may refer back to the adjacent
-    # street. A complete back-reference binds the number even if more
-    # directions follow it. A new street name supplies its own address.
+    # Compose the determiner, emphasis and identity separately. A pointer
+    # must name a street by reference. A changed street name or an adjective
+    # such as "other" cannot be absorbed into a gap between address parts.
     road = r"(?:street|lane|road)"
-    pointer = (rf"(?:(?:this|that) (?:very |same )?{road}|"
-               rf"the (?:same|aforementioned|above) {road}|"
-               rf"the {road} (?:just (?:named|mentioned)|above|in question))")
-    backref = rf"(?:(?:right )?there|(?:on|in|along|down) {pointer})"
-    location = (rf"(?:{house}|{resident}|{property_number})\s*#?\s*{number}\b"
+    focus = r"(?:(?:right|precisely|exactly|just) )?"
+    identity = (r"(?:(?:very |exact |precise )?(?:same|selfsame|identical)"
+                r"|same (?:exact|precise)|very|exact|precise)")
+    earlier = r"(?:(?:above|previously|earlier|just|already)[ -](?:mentioned|named|cited)|aforementioned|above)"
+    description = rf"(?:{identity}|{earlier})"
+    relative = rf"(?:{earlier}|(?:mentioned|named|cited) (?:above|earlier)|in question)"
+    pointer = (rf"{focus}(?:(?:this|that) (?:{description} )?{road}"
+               rf"|the {description} {road}|the {road} {relative})"
+               rf"\b(?! (?:named|called|known as)\b)")
+    backref = rf"(?:{focus}there|(?:on|in|along|down) {pointer})"
+    # The place can precede the sentence, follow the number or intervene
+    # between the residence verb and "at". Keep a positive address predicate
+    # and a whole number mandatory in every position.
+    resident = (rf"{residence}(?:{backref},? )?at\s+"
+                rf"(?:(?:house\s+)?{label}\s*:?)?")
+    address = rf"(?:{house}|{resident}|{property_number})\s*#?\s*{number}\b"
+    location = (rf"(?:{backref},? )?{address}"
                 rf"(?:\s+{backref}\b|(?=\s*(?:$|[.,;:!?)–—]|\band\b)))")
     lane = rf"\b{street}(?:\s*lane|\s+ln)\b"
     boundary = r"\s*(?:[.,;:–—]\s*(?:and\s+)?|\s+and\s+)"
