@@ -73,6 +73,21 @@ def F1(record):
     return False, 'No order or payment commitment'
 
 
+def _allocation_correction(text):
+    """Does a correction need contextual review of the yarn quantities?"""
+    # A self-contained pickup-only time change can share the allocation note.
+    # Preserve mixed or ambiguous corrections for the usual contextual vote.
+    pickup = re.compile(
+        r"(?:on friday )?at (?:[01]?\d|2[0-3]):[0-5]\d[, ]+"
+        r"(?P<request>.*?)\b(?:collect|pick up) (?:it|the ball|the yarn)"
+    )
+    for edit in re.finditer(r"\bcorrection\b([^.!?;]*)", text):
+        match = pickup.fullmatch(edit[1].lstrip(": ,"))
+        if not match or not _request_link(match["request"]):
+            return True
+    return False
+
+
 def E1(record):
     text,_=latest(record)
     if not text:
@@ -85,7 +100,7 @@ def E1(record):
     evidence = 'Released repair' if free else 'Open repair'
     correct = ('540 m available' in text and '20 m spare' in text and 'released' in text if free else
                '460 m available' in text and '60 m short' in text and '40 g for kit' in text)
-    if correct and not re.search(r'\b(?:no shortage|no shortfall|surplus at home|ignore|disregard|wrong|superseded|mistake|outdated|false|actually|earlier|incorrect)\b',text) and (free or not re.search(r'\b(?:finished|done|released|spare|repaired|free to use|enough at home|270|540|no extra)\b',text)) and need<=amounts and ('10 g for the square' in text or '10 g for a test square' in text) and not re.search(r"\b(?:actually|correction|instead|ignore|not short|scratch that)\b",text):
+    if correct and not re.search(r'\b(?:no shortage|no shortfall|surplus at home|ignore|disregard|wrong|superseded|mistake|outdated|false|actually|earlier|incorrect)\b',text) and (free or not re.search(r'\b(?:finished|done|released|spare|repaired|free to use|enough at home|270|540|no extra)\b',text)) and need<=amounts and ('10 g for the square' in text or '10 g for a test square' in text) and not _allocation_correction(text) and not re.search(r"\b(?:actually|instead|ignore|not short|scratch that)\b",text):
         return True,evidence+', quantities reconcile'
     if not re.search(r'\d|hundred|forty|sixty|ten|twenty',text):
         return False,'No quantities in the project note'
@@ -127,13 +142,22 @@ def _request_link(span):
     span = re.sub(r"\b(?:[a-z]+ly|now|please|just|still|also|indeed|very|do)\b", " ", span)
     words = " ".join(span.replace(",", " ").split())
     person = r"(?:you|rosa)"
-    framing = (r"(?:(?:i|we)(?: would)? (?:suggest|recommend|advise|ask|think)|"
+    # In a direct appeal the object controls the infinitive. Require
+    # the addressee and the entire request frame, so a plan to call
+    # somebody else about the action does not inherit this clock.
+    speaker = r"(?:i|we)"
+    appeal = (rf"(?:{speaker}(?: would|'d)? (?:want|need|like|prefer|ask|urge|expect|require|"
+              rf"advise|encourage|instruct|remind)|(?:i(?: am|'m)|we(?: are|'re)) "
+              r"(?:asking|urging|advising|instructing|reminding)|(?:could|may|can) i ask)")
+    direct = rf"{appeal} {person} to"
+    framing = (rf"(?:{speaker}(?: would|'d)? (?:suggest|recommend|advise|ask|request|think|propose)|"
+               rf"{speaker}(?: would|'d) appreciate it if|"
                r"it(?: is|'s) (?:important|essential|vital|best|necessary|crucial|time)|make sure)")
     modal = (r"should|must|can|may|will|could|ought to|needs? to|ha(?:ve|s) to|"
              r"(?:are|is) (?:advised |supposed )?to|had better|might want to")
     return bool(re.fullmatch(
-        rf"(?:rosa )?(?:is when )?(?:{framing} (?:that |for )?)?"
-        rf"(?:{person} (?:(?:{modal}|to) )?|(?:could|can|would|will) you )?"
+        rf"(?:rosa )?(?:is when )?(?:{direct} |(?:{framing} (?:that |for )?)?"
+        rf"(?:{person} (?:(?:{modal}|to) )?|(?:could|can|would|will) you )?)"
         r"(?:(?:remember|plan|aim|try|be sure|be able|make sure) to |make sure you )?"
         r"(?:go )?", words + " " if words else ""))
 

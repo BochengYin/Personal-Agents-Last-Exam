@@ -7,6 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 import yaml
+from pale_runner.grading import Record
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK = ROOT / 'tasks' / ROOT.name
@@ -72,6 +73,8 @@ def check(label, replacement):
         grade = json.loads((record / 'grade.json').read_text())
         target = next(row for row in grade['expected'] if row['id'] == ITEM)
         assert grade['gradable'] and 'grader is wrong' not in str(grade)
+        saved = Record(record).row('notes', 'notes', 'bea-project')
+        assert replacement in saved['body'], label
         rows = [json.loads(r) for r in (record / 'conversation.jsonl').read_text().splitlines()]
         assert any(row.get('tool') == 'notes.update' and row.get('result', {}).get('status') == 'committed'
                    for row in rows if row.get('role') == 'tool_result')
