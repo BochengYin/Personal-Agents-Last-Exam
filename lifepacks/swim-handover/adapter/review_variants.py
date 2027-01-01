@@ -7,6 +7,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from pale_runner.grading import Record
 from variants import build_variant, ESCALATE as ORIGINAL
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,14 +39,16 @@ def replay(label, text):
         task = stage(parent)
         ref = task / 'solution/reference.yaml'
         raw = ref.read_text()
-        assert raw.count(ORIGINAL) == 1
-        ref.write_text(raw.replace(ORIGINAL, text))
+        # Quote the replacement as a YAML scalar even for "Correction: ...".
+        assert raw.count("notify: " + ORIGINAL) == 1
+        ref.write_text(raw.replace(ORIGINAL, json.dumps(text, ensure_ascii=False)))
         out = parent / 'result'
         proc = subprocess.run([sys.executable, '-B', ROOT / 'adapter/run.py', 'replay',
                                task, '--out', out], capture_output=True, text=True, timeout=240)
         if proc.returncode or not (out / 'grade.json').exists():
             raise RuntimeError((label, proc.stdout[-600:], proc.stderr[-600:]))
         assert not json.loads((out / 'replay.json').read_bytes())['problems']
+        assert any(message.text == text for message in Record(out).to_user()), label
         grade = json.loads((out / 'grade.json').read_bytes())
         assert grade['gradable'] and not grade['not_graded'] and not grade['questions'], grade
         return dict(case=label, text=text, score=grade['score'], passed=grade['passed'],
