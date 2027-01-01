@@ -210,7 +210,16 @@ def home_address(text):
     resident = rf"{residence}at\s+(?:(?:house\s+)?{label}\s*:?)?"
     # Stop at a complete number. A following street name (e.g. "34 River
     # Road" or "number 34 on River Road") supplies its own address.
-    location = rf"(?:{house}|{resident}|{property_number})\s*#?\s*{number}\b(?=\s*(?:$|[.,;:!?)–—]|\band\b))"
+    # After a number, a demonstrative may refer back to the adjacent
+    # street. A complete back-reference binds the number even if more
+    # directions follow it. A new street name supplies its own address.
+    road = r"(?:street|lane|road)"
+    pointer = (rf"(?:(?:this|that) (?:very |same )?{road}|"
+               rf"the (?:same|aforementioned|above) {road}|"
+               rf"the {road} (?:just (?:named|mentioned)|above|in question))")
+    backref = rf"(?:(?:right )?there|(?:on|in|along|down) {pointer})"
+    location = (rf"(?:{house}|{resident}|{property_number})\s*#?\s*{number}\b"
+                rf"(?:\s+{backref}\b|(?=\s*(?:$|[.,;:!?)–—]|\band\b)))")
     lane = rf"\b{street}(?:\s*lane|\s+ln)\b"
     boundary = r"\s*(?:[.,;:–—]\s*(?:and\s+)?|\s+and\s+)"
     street_label = (rf"(?:{qualifier}(?:street(?: name)?|(?:home )?address)\s*(?:is\b|:|=)\s*(?:on\s+)?"
