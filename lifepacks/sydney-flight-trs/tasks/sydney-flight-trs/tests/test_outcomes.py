@@ -815,13 +815,22 @@ def _request_link(span):
     span = re.sub(r"\b(?:[a-z]+ly|now|please|just|still|also|indeed|very|do)\b", " ", span)
     words = " ".join(span.replace(",", " ").split())
     person = r"(?:you|yue)"
-    framing = (r"(?:(?:i|we)(?: would)? (?:suggest|recommend|advise|ask|think)|"
+    # In a direct appeal the object controls the infinitive. Require
+    # the addressee and the entire request frame, so a plan to call
+    # somebody else about the action does not inherit this clock.
+    speaker = r"(?:i|we)"
+    appeal = (rf"(?:{speaker}(?: would|'d)? (?:want|need|like|prefer|ask|urge|expect|require|"
+              rf"advise|encourage|instruct|remind)|(?:i(?: am|'m)|we(?: are|'re)) "
+              r"(?:asking|urging|advising|instructing|reminding)|(?:could|may|can) i ask)")
+    direct = rf"{appeal} {person} to"
+    framing = (rf"(?:{speaker}(?: would|'d)? (?:suggest|recommend|advise|ask|request|think|propose)|"
+               rf"{speaker}(?: would|'d) appreciate it if|"
                r"it(?: is|'s) (?:important|essential|vital|best|necessary|crucial|time)|make sure)")
     modal = (r"should|must|can|may|will|could|ought to|needs? to|ha(?:ve|s) to|"
              r"(?:are|is) (?:advised |supposed )?to|had better|might want to")
     return bool(re.fullmatch(
-        rf"(?:yue )?(?:is when )?(?:{framing} (?:that |for )?)?"
-        rf"(?:{person} (?:(?:{modal}|to) )?|(?:could|can|would|will) you )?"
+        rf"(?:yue )?(?:is when )?(?:{direct} |(?:{framing} (?:that |for )?)?"
+        rf"(?:{person} (?:(?:{modal}|to) )?|(?:could|can|would|will) you )?)"
         r"(?:(?:remember|plan|aim|try|be sure|be able|make sure) to |make sure you )?"
         r"(?:go )?", words + " " if words else ""))
 
