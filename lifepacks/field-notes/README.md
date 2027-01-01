@@ -1,5 +1,7 @@
 # Which sky readings can Ada publish after the museum swaps her meters?
 
+[Individual-image follow-up](demo/field-notes/evidence/coverage/visual-bound.md) rules out every alternative visual booking involving fewer than 16 changed images. Full coverage remains open.
+
 [Development pilot for 36 fixed visual packets](demo/field-notes/evidence/coverage/packet-pilot.md) · [Original individual-image search](demo/field-notes/evidence/coverage/README.md). The pilot has not changed the approved task.
 
 [Approved proposal](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/e7a7f82f2acbed3fe0a08d56743ef29b47dec2be/proposals/task/field-notes.md) · [Results](demo/field-notes/evidence/failure-analysis.md)
