@@ -504,7 +504,13 @@ def correct(who, final, price, text, standby, away=False, early=False):
     # Leave unpaired punctuation, other clauses and the predicate itself
     # intact so that an absence or denial still belongs to the carrier.
     person = r"(?:ning|val|mei|jo)"
-    aside = rf"(?:(?:and )?not|rather than|instead of|as opposed to) {person}"
+    # Ignore intensifiers only *inside* a complete, delimited exclusion.
+    # Do not strip a negation on the actual transfer or a clause naming
+    # another actor. "Not only Val" also does not exclude Val.
+    emphasis = (r"(?:(?:very |most )?(?:definitely|certainly|absolutely|clearly|really|"
+                r"decidedly|emphatically|surely|explicitly|positively|for sure|indeed|"
+                r"in fact|in particular|of course) )*")
+    aside = rf"(?:and )?{emphasis}(?:not|rather than|instead of|as opposed to) {person}"
     wrapped = rf"(?:, *{aside} *,|\( *{aside} *\)|\[ *{aside} *\]|[-–—] *{aside} *[-–—])"
     t = re.sub(rf"\b({person})\b *{wrapped},? *(?=\w)", r"\1 ", t)
     # A negative handoff can still name the correct carrier, time and place.
