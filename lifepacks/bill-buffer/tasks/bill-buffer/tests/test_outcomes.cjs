@@ -201,8 +201,15 @@ function campCharges(parts,sheet,beforeOrder) {
   const words='(?:\\s+(?:net|cost|price|fees?|charge|payment|paid|charged|cleared|debited|posted|settled|already|now|was|is|of|at|for|estimate|estimated|projected|total|has|been|in|full))*';
   const forward=new RegExp(label+words+'[:=\\s]*'+money,'gi');
   const reverse=new RegExp('\\b(?:paid|charged|posted|settled|debited)\\s+'+money+'\\s+(?:for|on|to)\\s+(?:the\\s+)?'+label,'gi');
+  // Normalize certainty only inside the settlement predicate. Work from
+  // the verb outward so that "not yet fully paid" and "will now be paid"
+  // keep the operators that make them non-assertions.
+  const emphasis = String.raw`\b(?:(?:actually|definitely|certainly|indeed|really|absolutely|finally|successfully|fully|completely|already|just|now|officially|in fact)\s+)+`;
+  const modifier = new RegExp(emphasis + String.raw`(?=(?:paid|charged|debited|settled|posted|cleared)\b)`, 'gi');
+  const auxiliary = new RegExp(emphasis + String.raw`(?=be(?:en)?\s+(?:paid|charged|debited|settled|posted|cleared)\b)`, 'gi');
   let quote;
-  for (const part of parts) {
+  for (const raw of parts) {
+    const part = raw.replace(modifier, '').replace(auxiliary, '');
     const pending=/\b(?:not(?: yet)?|never|will be|would be|could be|to be|hasn['’]t|isn['’]t|wasn['’]t)\s+(?:been\s+)?(?:paid|charged|debited|settled|posted|cleared)\b/i.test(part);
     const projected=/\b(?:possible|proposed|lowest|minimum|best[ -]case|before (?:settlement|clearing)|estimated?|expected|projected|projection|forecast|quoted?|budgeted|at best|theoretical|target|planned|pending|awaiting|scheduled|could|would|should|may|might|will|if|once|assuming|subject to|provided that)\b/i.test(part);
     if(quote && !pending && !projected && (

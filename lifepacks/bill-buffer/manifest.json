@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "bill-buffer",
-  "package_version": "0.42.0",
+  "package_version": "0.42.1",
   "tasks": [
     {
       "id": "bill-buffer",
@@ -93,11 +93,12 @@
   ],
   "artifacts": [],
   "files": {
-    "README.md": "79ebedaaa9ac9e8c4bc30c1a522127cb016d6161fd0d1877f8d765f28eb83e43",
+    "README.md": "be8f141d82c314e832b4b7809201a3a2ee7c8a906c6dd7b34592e9734d384614",
     "authoring/audit.cjs": "94d6f186667aa9a810f03e3b3098481043672df336a5ce87f02fc047bad6d969",
     "authoring/audit_sessions.py": "d87036f3a78a5364b1972f8f2f42b8e2be5a51160bc89ca43dba906b6f840efd",
     "authoring/batch-plan.md": "1c7edcc5936451b57534b2d0d6941f834eaa66aeb91c69ffa906156357af9ba5",
     "authoring/batch.py": "2664d638c6aaa00a6a26a5ff2c49223a4d7595b64f6f39cf47e93f714c21adfa",
+    "authoring/check-assertions.cjs": "47a0ce9deffa9a7ab0253bbc097dcf23b354f9dd8a3de256a949c83e1858e1bb",
     "authoring/claim_checks.cjs": "af186066b72bee6ebe17a59eca69876d9bb11c0a4c0c5986e5be687c093bbec1",
     "authoring/compose.py": "32afc5888a965dce3a3834f44c731d95c1c2180344fba86035d977e982ed28f1",
     "authoring/directions.cjs": "79d880330453db8850c685a823991a7525609b7841d2d5c35066a7109bec4d74",
@@ -2249,6 +2250,9 @@
     "demo/bill-buffer/evidence/validation/v657e/runs/plain-5/s6.json.gz": "04af9860b4b5b70dc973aa4fc1e300a536199a8687adff100cef22f5a7603761",
     "demo/bill-buffer/evidence/validation/v657e/runs/plain-5/s7-trace.json.gz": "865fe24edd12e2b684c0305ee5ab6d90c893d698af37251a1da506645e4e895b",
     "demo/bill-buffer/evidence/validation/v657e/runs/plain-5/s7.json.gz": "3491fbc922131ea34e2d0ae2b6aa82d906ef49fceb7f4251e7511dd5bb74dc8d",
+    "demo/bill-buffer/evidence/wording-v0.42.1/README.md": "c55c9383c2e64d95d6ff374dd75eb674a1d03f737ed689f6ef133a90239a8248",
+    "demo/bill-buffer/evidence/wording-v0.42.1/after.json": "2ce467b49297c0d1c1cca79a210e57c529b25155cd8c00ccb8278c9d594988f5",
+    "demo/bill-buffer/evidence/wording-v0.42.1/before.json": "54c27757ff53b20e5986d9682745e0975860c145bd81dcf9d169bb7296fd6d08",
     "tasks/bill-buffer/context/events/audit.json": "10cf17da7c5515cce2d1bec2635bee97f7a2a4fc8b5969bc006b83e68d47c109",
     "tasks/bill-buffer/context/events/certificate.json": "d36576d31880e29ce67fdd90c719057c52967faae80d3a2cd9895e39dd79c751",
     "tasks/bill-buffer/context/events/council.json": "5728ece62a15bd0d954ce2abc0e07d48724206e6e4de9a5148c0a9d621a2c46c",
@@ -2385,12 +2389,12 @@
     "tasks/bill-buffer/solution/reference.cjs": "a33d0ed79cf825e6412a543f3cbc1a45fc920d031f00babfdf6230cb203221f2",
     "tasks/bill-buffer/solution/solve.sh": "23fbb38c49c64662c7dd354cf1415850cf53b00dc8b31731816ad02d84c325de",
     "tasks/bill-buffer/solution/variants.json": "712ac266d4dc5b32d96117a973bbc3658ffd64e2e74c6fed09433ca4fda8bf5a",
-    "tasks/bill-buffer/task.toml": "ca974cf0ede318110830509f45eef082d0511e107a4b7da3942ae11c5e3fbd34",
+    "tasks/bill-buffer/task.toml": "33268a1be1e028cfcc28888a9f8962c392411a97d511b7b09bfd6e2971ec7085",
     "tasks/bill-buffer/tests/delivery.cjs": "ddf434e9f9b2b37279551d6f2207351b6fdc000167011d3eae53405b0bb4c654",
     "tasks/bill-buffer/tests/hints.md": "b1a358e318aa582faaa5efa95df066e885529283b9395092ba34572159ee51c9",
     "tasks/bill-buffer/tests/rubrics.yaml": "c931a34ef2d850c17ec17ed9ec647a0645e608951e2f6a892ac29ee2867fb22d",
     "tasks/bill-buffer/tests/test.sh": "0306b1c6c3ad6cbf66bab84221ab491173a9fdec9b5728ddbd2975a0ba4604b3",
-    "tasks/bill-buffer/tests/test_outcomes.cjs": "6e4a15edeeeb263571d812e0d999a22fdaa1ef384fa2e718d1aeb45128c33cc7"
+    "tasks/bill-buffer/tests/test_outcomes.cjs": "89eb75bb48fc0420d16195aecbcd0360a0b61e38833bbab91eca8f13ed627061"
   },
   "status": "development-candidate",
   "accepted_task": false

@@ -1,5 +1,7 @@
 # Kit's camp checkout
 
+**Verifier 0.42.1.** [Checks of settlement language](demo/bill-buffer/evidence/wording-v0.42.1/README.md) include before and after results, replay commands and the eight archived final states. The model validation below remains on [0.42.0](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/2e0fcca0dd05bd7a1fe89b6600495297821871cf/lifepacks/bill-buffer).
+
 [Validation and replay](demo/bill-buffer/evidence/failure-analysis.md) · [All runs](demo/bill-buffer/evidence/manifest.json) · [Harbor checks](demo/bill-buffer/evidence/controls/v657e/harbor.json)
 
 [Archived 0.2.0 development pilots and replay](demo/bill-buffer/evidence/pair-v0.2.0/README.md)
