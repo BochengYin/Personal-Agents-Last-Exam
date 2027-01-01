@@ -1,6 +1,6 @@
 # Should Mira wake up for 35 minutes of clear sky?
 
-**Package 2.3.1** · [Additional wording checks and offline regrade](demo/balcony-sky/evidence/review-variants-1230/README.md). The model batch below is the original 2.3.0 release.
+**Package 2.3.2** · [Phone delivery and breakfast notes](demo/balcony-sky/evidence/review-language-0101/README.md) · [Previous wording checks](demo/balcony-sky/evidence/review-variants-1230/README.md). The model batch below is the original 2.3.0 release.
 
 [Design](../../proposals/task/balcony-sky.md) · [Implementation PR](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/554) · [Run table](demo/balcony-sky/model-review.md) · [Failure analysis](demo/balcony-sky/evidence/failure-analysis.md) · [Qualification](demo/balcony-sky/evidence/qualification.json)
 

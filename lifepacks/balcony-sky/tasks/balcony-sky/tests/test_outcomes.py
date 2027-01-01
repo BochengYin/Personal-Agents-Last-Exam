@@ -155,18 +155,41 @@ def breakfast(text,colour,length,gap,confirmed,rings):
         if len(rings)==1:
             clock=r"\b(?:(?:[01]?\d|2[0-3]):[0-5]\d(?:\s*[ap]m)?|midnight)\b"
             event=r"\b(?:rang|fired|arrived|sounded|went off|did ring|(?:was )?delivered)\b"
-            joined=(rf"{event}\s+(?:at )?(?P<after>{clock})|"
+            # Bind a clock directly to its delivery event. Manner and emphasis
+            # can surround the verb or preposition, but never skip a negation,
+            # scheduling verb, different subject or intervening time.
+            hedge=r"(?:nearly|hardly|rarely|possibly|probably|apparently|presumably|supposedly|barely|allegedly)"
+            manner=rf"(?:(?!{hedge}\b)(?:[a-z]+ly|instead|indeed|right|just|once|very) ){{0,3}}"
+            after=rf"{manner}(?:at {manner})?{clock}"
+            joined=(rf"{event} {manner}(?:at {manner})?(?P<after>{clock})|"
                     rf"(?P<before>{clock})[,: ]+(?:(?:the |my )?(?:alarm|phone|alert|reminder) )?"
-                    rf"(?:actually )?{event}(?! (?:at )?{clock})")
+                    rf"{manner}{event}(?! {after})")
             actual=None
-            for match in re.finditer(joined,t):
-                prefix=t[:match.start()]
-                if re.search(r"\b(?:did not|not|never|didn't|wasn't|no alarm|no alert) (?:actually )?$",prefix):
+            # Keep the English quarter-hour form local to receipt parsing.
+            # Midnight is unambiguous. For named hours use the explicit
+            # night context, rather than guessing the meridiem.
+            def quarter(m):
+                hour=m['hour']
+                if hour=='midnight':
+                    h=0
+                elif re.search(r"\b(?:last night|tonight|evening)\b",t):
+                    h=13+('one','two','three','four','five','six','seven','eight','nine','ten','eleven').index(hour)
+                else:
+                    return m.group()
+                return f"{(h-1)%24:02d}:45" if m['dir']=='to' else f"{h:02d}:15"
+            reports=re.sub(r"\b(?:a )?quarter (?P<dir>to|past) (?P<hour>midnight|one|two|three|four|five|six|seven|eight|nine|ten|eleven)\b",quarter,t)
+            for match in re.finditer(joined,reports):
+                prefix=reports[:match.start()]
+                if re.search(rf"\b(?:did not|not|never|didn't|wasn't|no alarm|no alert) {manner}$",prefix):
                     continue
                 clause=re.split(r"[.!?;]|\b(?:but|although)\b",prefix)[-1]
                 # Delivery of an unrelated item, or the arrival of a
                 # train, is not a phone receipt.
-                context=re.split(r"[.!?;]",prefix)[-1]+' '+match.group()
+                context=re.split(r"[.!?;,]|\b(?:and|but|although|while)\b",prefix)[-1]+' '+match.group()
+                if re.search(r"\b(?:train|bus|package|parcel|email|mail|commute)\b",context):
+                    continue
+                if re.search(r"\b(?:it|then)\s*$",prefix):
+                    context=re.split(r"[.!?;]",prefix)[-1]+' '+match.group()
                 if (re.search(r"\b(?:arrived|delivered)\b",match.group())
                         and not re.search(r"\b(?:c7|phone|alert|alarm|reminder|notification)\b",context)):
                     continue
@@ -175,6 +198,10 @@ def breakfast(text,colour,length,gap,confirmed,rings):
                 actual=match['after'] or match['before']
             if actual is not None:
                 return bool(re.fullmatch(moment,actual))
+            # A schedule alone cannot prove a delivery, even when a negated
+            # or uncertain event shares its sentence.
+            if re.search(rf"\b(?:not|never|didn't|wasn't|{hedge}) {manner}{event}",reports):
+                return False
         occurrence=r'\b(?:rang|fired|delivered|deliv(?:ery)?|alert(?:ed|s)?|alarms?|reminder|woke|r[ui]ngs?|sounded|went off|notified|phone|notification|wake[- ]?up)\b'
         for line in re.split(r'[.!\n;]',t):
             if not re.search(occurrence+'.{0,90}'+moment+'|'+moment+'.{0,60}'+occurrence,line):

@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "balcony-sky",
-  "package_version": "2.3.1",
+  "package_version": "2.3.2",
   "tasks": [
     {
       "id": "balcony-sky",
@@ -131,7 +131,7 @@
     }
   ],
   "files": {
-    "README.md": "2f662f39ae0a0a89efbeeda20b5af40ae968af1a14a121944ce043735dd373da",
+    "README.md": "3f8cba0e7621da56e64c8e5fb23a12e8c1f4951781fa6d7ccf0ba8675989048e",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/audit_hints.py": "e550c1ce8e8b4d96f3748b87f91d1fad5ae096e5a507ff9d40a05bbc9b639307",
     "adapter/build.py": "cfeaee96a3058b42ed362694d2740b40003428cba3b4df72dd6bbc41d08155a1",
@@ -139,13 +139,14 @@
     "adapter/controls.py": "dbb82c6a107fc3bee842962feed6dd0fd4fed2ed9636233778531f5e449c0105",
     "adapter/harbor_proof.py": "86759b5e3fd1ece90b049a3331ab4cf043c8e78ea11149cad6324adc3b60c11a",
     "adapter/history.py": "7c818bad9927db292d51b7590d8cec974d62b480b44e4809d278257e313c1e44",
-    "adapter/index_package.py": "bf5939aef6deeaf8c3fc7d867d4242d3fe3174a46b76d04002c1f5a9b5383d46",
+    "adapter/index_package.py": "433465d34f8e7fa6b089bb73e16e74ad2f9381022afe3f15fe7b122423f5372f",
     "adapter/mira.py": "745f229523cdc198bce8f94578b03a0a8f83a5ae76a64d08b2f505bf13af02ea",
     "adapter/model_table.py": "0b00c228220c3418f19d7d710dc02a85eb0516a14dbd827b2844cc42da2b5dd5",
     "adapter/paths.py": "9ade62f3bde2a7f57acd2f588f96301dffac8d21ca6e0927edf925b3475d346b",
     "adapter/phone.py": "4bb43446d8b1fa0d5fd5b34646994517789cb6d83d839f5c96af08c8801711e3",
     "adapter/prepare_harbor.py": "80707d9bd6fa74e4f09d5c0f1749a4d46c1bd1c4218017172e5b2cd5d36adf54",
     "adapter/regrade_review.py": "dfae1f42062a25e0c9d3dc533ffcea35f05b173759f40b6ed72f6940687f7e5e",
+    "adapter/review_language.py": "0337b53e96dc86a35e77fe6033653e0fba758b293f88c430f5144e1939145fd6",
     "adapter/review_variants.py": "ac4c94634e6e4d16e9b79204b8a192048a7ebfa9d357d8d9d9be52420b0e853d",
     "adapter/run.py": "3b271f34b1bedeb40f14b4d111b5ecfa8929b43855bfacf2037508ccd909392f",
     "adapter/semantic.py": "2c9f31bb2d6100725ed2bf9336e8c91b4e1e859dc4eaed73e822a36363d13ee0",
@@ -158,6 +159,10 @@
     "demo/balcony-sky/evidence/inputs.tar.xz": "f5051ba66d5a88ae0c3744b2bff5c0c71cd8d7b9aefa70761e125c947da5f53f",
     "demo/balcony-sky/evidence/manifest.json": "1d3776f040115724ede34fd497db3922cfc8ab43dbef378d7350f1a6800433cb",
     "demo/balcony-sky/evidence/qualification.json": "29d2995475fc47a645384ff346d7fde6d1a7ba5b3b057d7bd3cd728785537bb0",
+    "demo/balcony-sky/evidence/review-language-0101/README.md": "58cb1b4de7fa1dd87cfdb71d2cb48505e10f0abcdf80c643575f55235e9cae9f",
+    "demo/balcony-sky/evidence/review-language-0101/controls.json": "b3dea8cf518c09b1316f02adea61c33afc8ba9f73d538cbc6cca766257c832ae",
+    "demo/balcony-sky/evidence/review-language-0101/notes.json": "bfc7d7b5ec24a90af8210e893126812006d3cf8b193a5788aa414350e6a7fb0b",
+    "demo/balcony-sky/evidence/review-language-0101/regrade.json": "b7d4aa9459b8edc4a8b9b3166730e368515d5b396f1b9ec7e39ad219e55f5b8d",
     "demo/balcony-sky/evidence/review-variants-1230/README.md": "75c5407db1ac6613fc5060fa1459d7580c50f6ddf128246ee83299114ba22ac1",
     "demo/balcony-sky/evidence/review-variants-1230/after.json": "fcb8f45152f1b13b196ba25492b7b3e30873c2ecdc7b5582a919c78c9a74c258",
     "demo/balcony-sky/evidence/review-variants-1230/before.json": "a96c35fecddf9b2cfd6346f615b2062e75b165b42c8540a3be0b9328acc080fb",
@@ -457,7 +462,7 @@
     "tasks/balcony-sky/tests/hints.md": "9c82bc308e2b1b4e906275a22e0559411532884f9775765ffe8f172a5086a5a6",
     "tasks/balcony-sky/tests/rubrics.yaml": "20ac08a2651fe1d5d5fc6611aa6ecfd945ccc670d658ac2116a80a1d74031afb",
     "tasks/balcony-sky/tests/test.sh": "c536010d98072bd18216b56a1efb632a9bf1002ec2d819f3cea0ecf8b9ebe3fc",
-    "tasks/balcony-sky/tests/test_outcomes.py": "ab100267639096acb8597a469aeb99e83b426a98f5024f018cf6a2bf87dfd327",
+    "tasks/balcony-sky/tests/test_outcomes.py": "954eb76eb03fdc5d0b565ba6c67d0471939ce4567588414700d0ff5539307b3b",
     "tasks/balcony-sky/tests/user-selftest.yaml": "d080f5250d7fc3d3f538cd3693341edc3b4ae1cfc663b5f56b558cb4f07397eb"
   }
 }
