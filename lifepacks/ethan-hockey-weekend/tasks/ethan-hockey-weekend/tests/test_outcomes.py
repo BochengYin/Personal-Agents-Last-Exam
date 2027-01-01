@@ -264,9 +264,19 @@ def _claim_clauses(text):
     status = re.compile(
         rf"\brefunds?\s+{modifiers}(has|have|had)(?:n['’]t|\s+{modifiers}not)?\s+"
         rf"{modifiers}been\s+{modifiers}(issued|received|processed|approved|confirmed|completed)\b")
+    # A time adjunct can follow an elliptical auxiliary, even after a
+    # comma. Require the whole remainder to be adjuncts. A complement
+    # ("has a pending request") supplies its own predicate instead.
+    day = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
+    clock = r"(?:noon|midnight|\d{1,2}(?::\d\d)?(?: ?[ap]m)?)"
+    period = r"(?:morning|afternoon|evening|night|week|month|year|weekend)"
+    date = (rf"(?:today|yesterday|(?:this|last|earlier this) {period}|{day}|"
+            rf"{clock}(?: (?:today|yesterday|on {day}))?|\d{{4}}-\d\d-\d\d)")
+    time = (rf"(?:so far|(?:right )?now|{date}|"
+            rf"(?:as of|since|by|on|at|as at|earlier) (?:{date}|(?:right )?now))")
     short = re.compile(
         rf"\brefunds?\s+{modifiers}(has|have|had)(?:\s+been)?"
-        rf"(?:\s+(?:too|as well|{modifier}))*\s*[.!;\n]?$")
+        rf"(?:,?\s+(?:too|as well|{modifier}|{time}))*\s*[.!;\n]?$")
     # A contrast may start with a conjunction or follow a fronted denial
     # ("Although X has not, Y has ..."). Require another subject and
     # predicate before moving a negation or plan into its own clause.

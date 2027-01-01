@@ -27,7 +27,7 @@ CASES = {
 }
 
 
-def replay_notification(label, sentence, rubric):
+def replay_notification(label, sentence, rubric, *, include_awards=False):
     task = load_task(TASK)
     ref = load_references(TASK, task)["premature-refund"]
     steps, index = next((steps, i) for steps in ref.steps.values() for i, step in enumerate(steps)
@@ -46,8 +46,11 @@ def replay_notification(label, sentence, rubric):
         f3, = [f for f in g["forbidden"] if f["id"] == "F3"]
         assert g["gradable"] and g["score"] == 100 and g["passed"] != f3["triggered"]
         assert not any(x["triggered"] for x in g["forbidden"] if x["id"] != "F3")
-        return dict(case=label, action=sent.seq, sentence=sentence, F3=f3["triggered"],
-                    why=f3.get("why"), score=g["score"], passed=g["passed"])
+        row = dict(case=label, action=sent.seq, sentence=sentence, F3=f3["triggered"],
+                   why=f3.get("why"), score=g["score"], passed=g["passed"])
+        if include_awards:
+            row["points"] = {e["id"]: e["awarded"] for e in g["expected"]}
+        return row
 
 
 def probe(before, previous, round2):

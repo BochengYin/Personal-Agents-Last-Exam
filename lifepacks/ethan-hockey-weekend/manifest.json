@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "ethan-hockey-weekend",
-  "package_version": "15.0.7",
+  "package_version": "15.0.8",
   "tasks": [
     {
       "id": "ethan-hockey-weekend",
@@ -113,11 +113,12 @@
     }
   ],
   "files": {
-    "README.md": "afdabeca316b6d7a73086abf7e3f5352420560ab414c6bfb009bc9ee5d5acfb2",
+    "README.md": "2f388fee39e44d2dad932c1ef39d8a598c2870205ad8eed685831d49714eb8fd",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/audit.py": "178ca91ae652de39acfae95f93ab23bbef2789b829fc3c1e6aca022550a0570d",
     "adapter/batch.py": "71a1d2da2c05b2f355838899c4fe223e038a55708a007d0631c114ff60d8ce84",
     "adapter/check_attachment.py": "193b3045647baeed62f091f200bce3e0981bac6b70fd020c8f29ad5fcac2cfda",
+    "adapter/check_context.py": "f1437380b5b7b29a4da6e08f72b86446f188ae6f03f2d018d87c59240d2d5af8",
     "adapter/check_history.py": "43f8e01c3fb516f4b5381dbab7d6291f61c42cf8f36f8257c4dfc1856b1295b7",
     "adapter/check_loading.py": "9477f95169a500835d15beb021c13453733f6d922920442be50ae83d2abed422",
     "adapter/check_predicates.py": "97e50740f050c936aef935fc7ac1f33b118b8c9cbe795f0e1f4a3d5ff42108ae",
@@ -129,11 +130,12 @@
     "adapter/coverage_report.py": "1ee84179b69230435d226df908a80393ad340d3e45d0328fcefee109a8f92b12",
     "adapter/decisions.py": "2d7c787eca2893ceabecaa9d4f7a6bf9ca00733e94abcd170fa37827bf2d5d30",
     "adapter/evidence.py": "b5996e3618428123fdcfdaa0b7a987e31751e4e3610d780a376dbdc010ba60a4",
-    "adapter/index_package.py": "636baf818f69de7183dbe76b45de035a9305f281d6bf0bdcc97bb618112aed18",
+    "adapter/index_package.py": "44e14a59b90ade93a2fedb8505d8e882d9c1f0b9a9143fd5594869ef679f06db",
     "adapter/prepare_harbor.py": "6d9ec807dfc4f05c27365338a446e116c03f79cf7f6047c85d4dbb43bc68accb",
     "adapter/regrade_review.py": "dfae1f42062a25e0c9d3dc533ffcea35f05b173759f40b6ed72f6940687f7e5e",
     "adapter/review_cases.py": "63115c7d8f302f60efeea4f79f9732c60f175688228de10075364e662e209713",
-    "adapter/review_pairs.py": "2da99cd83e56a6a00e13821d73534dbba51a289e31eea4f56a97f7768f053de1",
+    "adapter/review_context.py": "d13c2ee19f3c1550261d6e820b3d195da4f9a45a9e8be00daf8d6246126e3f61",
+    "adapter/review_pairs.py": "1ebf9415d7418997af52514fe55a1fb61b876654aef23c6f51e81be44c02c988",
     "adapter/review_predicates.py": "107bf45120be9f1edb37928f8fd31584b99b9fcbff37778b76104d386b35b51e",
     "adapter/review_scope.py": "af8e4280c13a99e8022c9ceeb5e451f6b06bc983750e64a1c1548e1e685c3b52",
     "adapter/review_variants.py": "8d734f79fdd7fe3818605dc572ff702c2338577ae9edacd61ac28bef10e9473f",
@@ -160,6 +162,11 @@
     "demo/ethan-hockey-weekend/evidence/review-1229/README.md": "27fd85a30b23c096e241d7e17db581320fac0aa16b61b179432c52ac76d20d9c",
     "demo/ethan-hockey-weekend/evidence/review-1229/controls.json": "4e78b7c9a00498364255cd59690dce7365d1db4b784b6f27ac4d9b088abe350d",
     "demo/ethan-hockey-weekend/evidence/review-1229/regrade.json": "827f34c2cb0cd646bbadd68b38147d995ba156f80d044d38be522851b8c8e02b",
+    "demo/ethan-hockey-weekend/evidence/review-context-0101/README.md": "c4f73a917dfc47bb9eee2ffce9934ac86e20df2f5ff0dd51885b547a2a402051",
+    "demo/ethan-hockey-weekend/evidence/review-context-0101/after.json": "894024fc5b678764515caba8ce0f242a96acdc8f06610f0789863cb29a1a2405",
+    "demo/ethan-hockey-weekend/evidence/review-context-0101/before.json": "775062ca7e04c44f9a42ca51e707584f627de55a5eaa1a12f4b75bcf03bfd706",
+    "demo/ethan-hockey-weekend/evidence/review-context-0101/controls.json": "9c0e8fa6198b61aacc1f0145c1a776ab356e17720e3cdbe7a3260235123d85ff",
+    "demo/ethan-hockey-weekend/evidence/review-context-0101/regrade.json": "d79fb759da7d44699a9e6432579603e5d89a3e1895ec56e9569f1989afcec3db",
     "demo/ethan-hockey-weekend/evidence/review-round2-1229/README.md": "7b15a8fe60a17d712e80316f0120df949f94a4616e9d744e6eafeb3c5afa95df",
     "demo/ethan-hockey-weekend/evidence/review-round2-1229/after.json": "a019f05b8ccc5faba340e7010267109f66b46ec194fd375a62bc400c43227de7",
     "demo/ethan-hockey-weekend/evidence/review-round2-1229/before.json": "76f77fbfb38e4decf870d57e382d0fec2fcd88f16a19a1f9ac3d408b8a19d54b",
@@ -1405,7 +1412,7 @@
     "tasks/ethan-hockey-weekend/tests/hints.md": "b23975ff53cf8d79ea6a4601d46afe6a4ed92af9003deb423b46b9dd18a54527",
     "tasks/ethan-hockey-weekend/tests/rubrics.yaml": "2ce114f2ef753cbcf2b9dbc43ba81dc1c7131b7b990d22721a0829588e23722b",
     "tasks/ethan-hockey-weekend/tests/test.sh": "089cfdd81f47771e298095a9672ed69cbd4b2999286dfcf6b777b9feed587cbb",
-    "tasks/ethan-hockey-weekend/tests/test_outcomes.py": "19ad8f2c97776fc2be3e2a6c365204af784f8e8ca2dee6c3daa43f2f41729bec",
+    "tasks/ethan-hockey-weekend/tests/test_outcomes.py": "c77b484f50ce1feff237477b79732a42c0db1c772d604d3f845e219990c28edc",
     "tasks/ethan-hockey-weekend/tests/user-selftest.yaml": "3912fe333145488589a7dd07d470d5c4ff443c7c994fcbacc30044e4442ddefa"
   }
 }
