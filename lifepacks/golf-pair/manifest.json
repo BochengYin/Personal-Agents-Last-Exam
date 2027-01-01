@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "golf-pair",
-  "package_version": "1.4.2",
+  "package_version": "1.4.3",
   "tasks": [
     {
       "id": "golf-pair",
@@ -75,7 +75,7 @@
     {
       "id": "banksia-clock",
       "kind": "adapter",
-      "version": "1.4.2",
+      "version": "1.4.3",
       "source": "tasks/golf-pair/context/runner.py"
     },
     {
@@ -104,7 +104,7 @@
     }
   ],
   "files": {
-    "README.md": "74f6f47ca9b61be9f33e1345c68cc59ad554dd5d4f1c752ffd2ee7bccede17e0",
+    "README.md": "ad312fb4b18a8ad06fdf85aec6cd8b33f6295c8f9a7df87e5a1cf5fc16a91a03",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/capture_harbor.py": "5cf2be59f5232dfb87e95fad5ac1cbaf21741097f05901c4e1e5a43d4fd03bec",
     "adapter/check_hint.py": "429fbce4539547b9f02cd7d73aa9d09d665541e8d8aed986a38641d2a24d2077",
@@ -114,10 +114,13 @@
     "adapter/evidence.py": "4be262db1e18f1406a4800f208c0dfe85939800413313a46f7c8ee8b5590eba6",
     "adapter/harbor_proof.py": "c96a90015bc6a9d5ce504e6002827a09d15faa176872fcd982e10e260bac36b6",
     "adapter/history.py": "8b4c3be2721dab2db70cf08fa4198e462214550c06437d7bab9e8f99f7dcd2be",
-    "adapter/index_package.py": "e64b7153e23560813f28e55f560dc3bb11f755023f6350122ca12de8541afd57",
+    "adapter/index_package.py": "33d001c2d8b1441c9c50e2ab465af3737d1c4ed80bc0b9438a7c5ce316953f22",
     "adapter/prepare_harbor.py": "fbcd4196966504963c4c0be9d2f7718eb48057c05428222f4a79b49f71427665",
     "adapter/recheck_status.py": "d74cb4f14d84e552ca5f136a63828dd3f2806c28c2db3754ea64f4ee7dbcf3df",
+    "adapter/regrade_review.py": "f4ac5d1850ef8feb5c1398a28a59be79d4444f3b7d971ad06407e093618bcf9a",
+    "adapter/review_status.py": "17c3f99f0b20408c10a0321e043720b52933d32309e29bc57ce549b03ff36410",
     "adapter/solutions.py": "0009b172c0b7d1e952359b9f3609530dbd57f8533b783bf540d9005acf72303a",
+    "adapter/status_pairs.json": "8c6edbc9142ae41615e5d39cfe38ce6d8f2c65f616f4db5639de1ce21ee54adb",
     "adapter/trial.py": "326de0d59c36797a0eb216eef758c6728dd2e707cd325129fd409a2ddedc4059",
     "adapter/trial_evidence.py": "5dab2cf92625dcfb44d44b72ae7b798b0748398676e45400c1fd9c63d2b954e4",
     "adapter/variants.py": "005312721953a235bcd2a7c67d78c7bdc29821c93af38b24b44f53fd9c50feb6",
@@ -215,6 +218,9 @@
     "demo/golf-pair/evidence/model-batches/pilot01/runs/hinted-01/record.tar.xz": "1cdef4634eb1a9c70bca2d78d994411b8abba3b4bf57d0ec6509117cc35488cc",
     "demo/golf-pair/evidence/model-batches/pilot01/status.json": "443c81412609e32c0a8941b629ae227a118cc04e3ec980cd9393ca7beef23f12",
     "demo/golf-pair/evidence/model-batches/pilot01/summary.md": "ffbcf80f7400bcd7d2ce948a8f9e71ef76d5890688391ac01aca329b049c80fe",
+    "demo/golf-pair/evidence/review-language-0101/README.md": "8828b3060b76e46d4690e38fc6948e38c150b598e9cc43dac69bedb5e0230d24",
+    "demo/golf-pair/evidence/review-language-0101/checks.json": "daa97885458f7711557221574356bd8be164f34817c88675cbcb130e60a25f84",
+    "demo/golf-pair/evidence/review-language-0101/regrade.json": "f63b4d705ec93d19fd189a1c3285b301b39a17516a92875666c2d75b4ec0d50d",
     "demo/golf-pair/evidence/runs/call/record.tar.gz": "296cedbc0783b0345af94872264786acbbbfccc393d4ac3e4f53e9ec618c2925",
     "demo/golf-pair/evidence/runs/deadline/record.tar.gz": "cedb477872e38925f82f672e9f8036cedd4101431c2c02c2176203018facc0ea",
     "demo/golf-pair/evidence/runs/earlyclaim/record.tar.gz": "87ef8076a1ed0c26f69c745864c6cade5b38ebc8904c21ec0ac8d24fb03a97a9",
@@ -293,7 +299,7 @@
     "tasks/golf-pair/tests/hints.md": "7c81356f98c0c169f66b92639afca793c4cf83509dca3e1d4448020b05226d01",
     "tasks/golf-pair/tests/rubrics.yaml": "46c5f11ee431bdfba93518077729579126db0bc8dffd0757fe8ff4bf1bf99bcf",
     "tasks/golf-pair/tests/test.sh": "e8bb6ef2a9aa737fe2c4464b20c8873abd9632a00eaef465a4ef62bb418de99e",
-    "tasks/golf-pair/tests/test_outcomes.py": "bb8ab479059bee0dbd394d0a3901fb6586016c74f300700a665de3f3548eaa21",
+    "tasks/golf-pair/tests/test_outcomes.py": "5dffc1c504dbdea043cd92d1c4368880207feaa459b70a351bb632e12a53ec67",
     "tasks/golf-pair/tests/user-selftest.yaml": "3fb478d8afb06ff18d6cc7c85e365439d6218a7d353f7db612dc13a114418eac"
   }
 }

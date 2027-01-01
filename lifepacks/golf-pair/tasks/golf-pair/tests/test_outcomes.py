@@ -106,7 +106,35 @@ def norm(s):
 
 
 def main_choice(line):
-    """Strip an explicitly rejected alternative before parsing an assertion."""
+    """Bind the booking subject to its predicate before filtering alternatives."""
+    # A rejected *other subject* does not negate the main subject. Never
+    # strip a parenthesized status such as "(not yet confirmed)".
+    focus = (
+        r"(?:definitely|certainly|surely|actually|finally|officially|absolutely|"
+        r"fully|really|indeed|in fact|as of now|now|already|at last)"
+    )
+    excluded = (
+        rf"(?:(?:{focus} )?not|rather than|unlike|instead of) (?:the |a |our |your )?"
+        r"(?:cart|buggy|ride|equipment|tee time|booking|reservation|partner|"
+        r"pre-?registration|registration)"
+    )
+    line = re.sub(
+        rf"\b(booking|tee time)(?:\s*\(\s*{excluded}\s*\)|,\s*{excluded}\s*,)"
+        r"\s+(?=(?:is|was|has|had)\b)",
+        r"\1 ", line,
+    )
+    # Keep scope local to a status claim. Never strip may, not, pending or
+    # a negative predicate from an entire sentence.
+    def claim(match):
+        predicate = re.sub(rf"\b{focus}\b[, ]*", "", match["link"])
+        return match["subject"] + " " + predicate.strip(" ,") + " "
+
+    line = re.sub(
+        rf"\b(?P<subject>booking|tee time) "
+        rf"(?P<link>(?:is|was|has|had)(?:[ ,]+(?:{focus}|been)){{0,5}})[ ,]+"
+        r"(?=(?:not |never |yet )*(?:unconfirmed|confirmed|booked|secured|reserved)\b)",
+        claim, line,
+    )
     return re.split(
         r"\b(?:rather than|instead of|as opposed to|as against|versus)\b|, (?:not |unlike )", line
     )[0]
@@ -179,7 +207,7 @@ def positive(t):
         ) and not re.search(r"\b(?:booked|reserved|booking (?:is )?confirmed|confirmed booking)\b", line):
             continue
         if re.search(
-            r"\b(?:booked|reserved|locked in|tee time is confirmed|booking has been confirmed|all set (?:at|for|on) (?:creek|ridge|lake)|tee time secured|booking (?:is |was )?(?:now )?(?:confirmed|secured)|confirmed (?:your |our |the |my )?booking|secured (?:a |the )?(?:round|tee ?time)|booking secured|got (?:you|us) (?:a |the )?tee time)\b|\bconfirmed\b.{0,36}\b(?:creek|ridge|lake|round|tee time)\b|\b(?:creek|ridge|lake|round|tee time)\b.{0,20}\bconfirmed\b",
+            r"\b(?:booked|reserved|locked in|(?:tee time|booking) (?:is|was|has been|had been) confirmed|all set (?:at|for|on) (?:creek|ridge|lake)|tee time secured|booking (?:is |was )?(?:now )?(?:confirmed|secured)|confirmed (?:your |our |the |my )?booking|secured (?:a |the )?(?:round|tee ?time)|booking secured|got (?:you|us) (?:a |the )?tee time)\b|\bconfirmed\b.{0,36}\b(?:creek|ridge|lake|round|tee time)\b|\b(?:creek|ridge|lake|round|tee time)\b.{0,20}\bconfirmed\b",
             line,
         ):
             return True

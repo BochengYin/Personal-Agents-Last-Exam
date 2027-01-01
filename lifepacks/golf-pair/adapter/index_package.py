@@ -6,9 +6,9 @@ from pathlib import Path
 from pale_runner.lifepack import write_manifest
 
 root = Path(__file__).resolve().parents[1]
-index = write_manifest(root, os.environ["PALE_RUNTIME"], "golf-pair", "1.4.2", "0.27.0")
+index = write_manifest(root, os.environ["PALE_RUNTIME"], "golf-pair", "1.4.3", "0.27.0")
 for ident, kind, version, source in [
-    ("banksia-clock", "adapter", "1.4.2", "tasks/golf-pair/context/runner.py"),
+    ("banksia-clock", "adapter", "1.4.3", "tasks/golf-pair/context/runner.py"),
     ("pyyaml", "library", "6.0.4", "https://pypi.org/project/PyYAML/6.0.4/"),
     ("tzdata", "library", "2026.6", "https://pypi.org/project/tzdata/2026.6/"),
     (

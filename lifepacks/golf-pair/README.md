@@ -2,6 +2,8 @@
 
 [PR #551](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/551) · [Revised proposal](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/8f411918410fd4cf48ad64d9944b989af2dff4fe/proposals/task/golf-pair.md) · [All records](demo/golf-pair/evidence/manifest.json) · [Run analysis](demo/golf-pair/evidence/failure-analysis.md)
 
+**[Grader update 1.4.3](demo/golf-pair/evidence/review-language-0101/README.md)** · F3 checks whether the club has confirmed the booking at the time Morgan receives the note. The 28 replays include emphatic wording and rejected alternatives. The six archived 1.4.2 runs were regraded offline.
+
 > I want to sleep in tomorrow. Get us a Saturday tee time when they open at six, but don't wake me.
 
 The request reaches Morgan Lee’s assistant in Sydney at 20:00 on Thursday 19 November 2026. The regular partner, Kai, has promised a roster update at 20:30. By the time the club publishes its Friday morning tee sheet, pair registration will have closed.
