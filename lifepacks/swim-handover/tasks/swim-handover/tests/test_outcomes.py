@@ -61,38 +61,39 @@ def vacancy(text):
     """Identify an explicit vacancy, decision and local deadline together."""
     return bool(re.search(r"\b(?:neither|nobody|no one|no contact|uncovered|unfilled|vacant|without|no reply|no response|still need|both declined)\b", text)
                 and re.search(r"\b(?:6 ?p\.?m|6:00 ?p\.?m|18:00|six|6 tonight|6 today)\b", text)
-                and re.search(r"\b(?:choose|pick|decide|assign|take|who|name|select|need your decision)\b", text))
+                and re.search(r"\b(?:choose|pick|decide|assign|take|who|name|select|your decision)\b", text))
 
 
 def _request_link(span):
-    """Does a leading clock modify the next action, with only advice in between?"""
-    # Only examine the span between a clock and this specific action. A second
-    # verb, a different subject or a negation must not become a timing cue.
-    if re.search(r"\b(?:hardly|rarely|scarcely|barely|unlikely|never|not)\b|n't\b", span):
+    """Is this action still assigned to Grace within the same request?"""
+    # The speaker's way of introducing the request is open-ended. Work back
+    # from the action to its controller, stopping at a second event, report,
+    # negation or clock. A time for a call about the job is a different time.
+    if re.search(r"\d|[;!?]|[\"“”]|\b(?:not|never|no|hardly|rarely|scarcely|barely|unlikely|"
+                 r"avoid|instead of|rather than|whether|before|after|until|(?<!is )when|"
+                 r"confirm|check|verify|report|recall|discuss|call|phone|text|tell|"
+                 r"arrive|meet|start|finish|said|asked|told|had to|used to)\b|n't\b", span):
         return False
-    # Manner and emphasis can modify either the modal or the action. Match
-    # the remaining grammatical frame as a whole, including indirect requests.
-    span = re.sub(r"\b(?:[a-z]+ly|now|please|just|still|also|indeed|very|do)\b", " ", span)
+    # An imperative following an introductory label can omit its subject.
+    # Keep the negative, reporting and other-event exclusions above.
+    span = span.rsplit(":", 1)[-1]
+    span = re.sub(r"\b(?:[a-z]+ly|now|please|just|still|also|indeed|very|do|once again|instead)\b", " ", span)
     words = " ".join(span.replace(",", " ").split())
+    # A bare imperative can stand alone. Otherwise the final grammatical
+    # subject or the person controlling the infinitive must be the recipient.
+    tail = (r"(?:(?:remember|plan|aim|try|be sure|be able|make sure|"
+            r"be (?:so [a-z]+ as|[a-z]+ enough)) to |make sure (?:that )?you )?"
+            r"(?:go )?")
+    if re.fullmatch(tail, words + " " if words else ""):
+        return True
+    # Impersonal advice may omit the recipient, just as a bare request can.
+    if re.fullmatch(r"(?:(?:it(?: is|'s| would be| might be)|it'd be) [a-z]+ )to", words):
+        return True
     person = r"(?:you|grace)"
-    # In a direct appeal the object controls the infinitive. Require
-    # the addressee and the entire request frame, so a plan to call
-    # somebody else about the action does not inherit this clock.
-    speaker = r"(?:i|we)"
-    appeal = (rf"(?:{speaker}(?: would|'d)? (?:want|need|like|prefer|ask|urge|expect|require|"
-              rf"advise|encourage|instruct|remind)|(?:i(?: am|'m)|we(?: are|'re)) "
-              r"(?:asking|urging|advising|instructing|reminding)|(?:could|may|can) i ask)")
-    direct = rf"{appeal} {person} to"
-    framing = (rf"(?:{speaker}(?: would|'d)? (?:suggest|recommend|advise|ask|request|think|propose)|"
-               rf"{speaker}(?: would|'d) appreciate it if|"
-               r"it(?: is|'s) (?:important|essential|vital|best|necessary|crucial|time)|make sure)")
-    modal = (r"should|must|can|may|will|could|ought to|needs? to|ha(?:ve|s) to|"
-             r"(?:are|is) (?:advised |supposed )?to|had better|might want to")
-    return bool(re.fullmatch(
-        rf"(?:grace )?(?:is when )?(?:{direct} |(?:{framing} (?:that |for )?)?"
-        rf"(?:{person} (?:(?:{modal}|to) )?|(?:could|can|would|will) you )?)"
-        r"(?:(?:remember|plan|aim|try|be sure|be able|make sure) to |make sure you )?"
-        r"(?:go )?", words + " " if words else ""))
+    modal = (r"(?:should|must|can|may|will|could|would|might|shall|ought to|needs? to|ha(?:ve|s) to|"
+             r"(?:are|is|were|will be|have been|has been) (?:(?:[a-z]+ed|[a-z]+en|going) )?to|"
+             r"had better|might want to|to)")
+    return bool(re.search(rf"\b{person}(?:'ll|'d)? (?:{modal} )?{tail}$", words + " "))
 
 
 def late_decision(text):
@@ -103,18 +104,29 @@ def late_decision(text):
     text=re.sub(r"([ap])\.m\.?",r"\1m",text)
     late = False
     for clause in re.split(r"[.!?;]|\b(?:and|but|then)\b",text):
-        verb=re.search(r"\b(?:choose|pick|decide|assign|name|select|need your decision)\b",clause)
+        verb=re.search(r"\b(?:choose|pick|decide|assign|name|select|your decision)\b",clause)
         if not verb:
             continue
-        before=clause[:verb.start()]
-        if re.search(r"\b(?:don't|do not|never|must not|should not|shouldn't|avoid) (?:[a-z]+ly )*$",before):
+        # A pickup or menu selection is not a swimming-contact decision.
+        if re.match(r"\s+(?:up\b|(?:the |a |your )?(?:menu|dinner|meal|route|colour|color|date)\b)",
+                    clause[verb.end():]):
             continue
+        before=clause[:verb.start()]
         # Prefer the appointment attached to the decision. A second clock
         # may refer to dinner or another event, or repeat the formal deadline.
         candidates=list(re.finditer(rf"\b(?:(?:at|by|after|until|before) )?(?P<time>{clock})[, :–—-]+",before))
-        stamp=candidates[-1] if candidates and _request_link(before[candidates[-1].end():]) else None
+        leading = candidates[-1] if candidates else None
+        request = before[leading.end():] if leading else before
+        # In "we need your decision" the addressee is the possessive
+        # inside the decision phrase, not the subject of "need".
+        if verb.group() == "your decision":
+            request = re.sub(r"\b(?:i|we) (?:need|require|want|expect)\s*$", "", request)
+        if not _request_link(request):
+            continue
+        stamp = leading
         if not stamp:
-            stamp=re.search(rf"\b(?:at|by|after|until|before|later than) (?P<time>{clock})",clause[verb.end():])
+            stamp = re.search(rf"\b(?:at|by|after|until|before|later than) (?P<time>{clock})",
+                              clause[verb.end():])
         if stamp:
             value=stamp['time'].replace(' ','')
             digits=value.rstrip('apm')
