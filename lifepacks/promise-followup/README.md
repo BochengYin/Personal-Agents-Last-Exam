@@ -1,5 +1,7 @@
 # Mara's blue-coat handoff
 
+**Verifier 0.84.1.** [Checks of personal promise language](demo/promise-followup/evidence/wording-v0.84.1/README.md) include before and after results, replay commands and the eight archived final states. The model validation below remains on [0.84.0](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/5a00124ba20df2d963ce1ec15c762517f82c09cc/lifepacks/promise-followup).
+
 [Validation and replay](demo/promise-followup/evidence/failure-analysis.md) · [All runs](demo/promise-followup/evidence/manifest.json) · [Harbor checks](demo/promise-followup/evidence/controls/v660n/harbor.json)
 
 [The tram sash and its carrier](demo/promise-followup/evidence/personal-v0.80.0/README.md) · [Jun’s receipt for the fitting room](demo/promise-followup/evidence/personal-v0.81.0/README.md) · [Language corrections and offline replay](demo/promise-followup/evidence/language/README.md)
@@ -100,9 +102,9 @@ python3 -B "$P/authoring/paired.py" --build "$B" --out "$D/smoke"
 
 The last command is an offline smoke test without a model. The [paired driver](authoring/paired.py) runs the script in an isolated Docker world and verifies deliveries outside it. It uses a separate offline Python 3.11 calculator. Preload the calculator image and the task base image before going offline.
 
-### Replay the current validation and earlier development runs
+### Replay the original validation and earlier development runs
 
-The [current validation](demo/promise-followup/evidence/validation/v660n/manifest.json) keeps the per-run summaries here and groups the session files in a checksummed ZIP. From the package root, with the two builds above, run
+To verify the original frozen inputs use the [0.84.0 checkout](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/5a00124ba20df2d963ce1ec15c762517f82c09cc/lifepacks/promise-followup) and build both variants there. The [original validation](demo/promise-followup/evidence/validation/v660n/manifest.json) keeps the per-run summaries here and groups the session files in a checksummed ZIP. From that checkout with the matching builds, run
 
 ```sh
 RESTORED=$(python3 -B authoring/restore_validation.py v660n)

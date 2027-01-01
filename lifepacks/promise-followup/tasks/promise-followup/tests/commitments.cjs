@@ -36,7 +36,17 @@ function commitments(messages) {
       // A leading "By 16:35, I will ..." qualifies. A quoted cutoff,
       // the time of the booking or the desk closure does not.
       const bridge=intro.slice(pledge.index+pledge[0].length).trim();
-      const front=/^(?:(?:personally|also|to|will|separately)\s*)*$/.test(bridge) && intro.match(new RegExp(String.raw`(?:^|[,:])\s*(?:by|before|at|no later than) (${clock})[, ]+(?:i\b|my promise|you have my word)`));
+      const prefix = part.slice(0, pledge.index);
+      const leading = prefix.match(new RegExp(String.raw`(?:^|[,:])\s*(?:by|before|at|no later than)\s+(${clock})[, ]+$`));
+      const inset = bridge.match(new RegExp(String.raw`^,?\s*(?:by|before|at|no later than)\s+(${clock})\s*,?\s*`));
+      // Connect the time only through the promise and its modifiers.
+      // A hedge or an intervening action breaks that connection.
+      const gap = bridge.slice(inset?.[0].length ?? 0)
+        .replace(/^(?:that )?i(?: will|'ll)\b/, '')
+        .replace(/\b(?:be sure|make sure|be certain) to\b/g, 'to').trim();
+      const direct = gap.split(/[\s,]+/).every(word =>
+        !word || /^(?:personally|also|to|will|separately|definitely|certainly|absolutely|really|indeed|explicitly|myself|directly|promptly|surely)$/.test(word));
+      const front = direct && (inset || leading);
       // A shared verb can have separate recipients and separate deadlines.
       const legs=part.slice(start).split(/(?:\b(?:and|then)\b|,)\s*(?=(?:(?:personally |also )?(?:text|message|notify|send|dm|write) )?(?:to )?(?:jun|mara|you)\b)/);
       for (const [index,leg] of legs.entries()) {
