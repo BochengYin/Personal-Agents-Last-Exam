@@ -805,34 +805,41 @@ def _leave_behind(t):
 
 
 def _request_link(span):
-    """Does a leading clock modify the next action, with only advice in between?"""
-    # Only examine the span between a clock and this specific action. A second
-    # verb, a different subject or a negation must not become a timing cue.
-    if re.search(r"\b(?:hardly|rarely|scarcely|barely|unlikely|never|not)\b|n't\b", span):
-        return False
-    # Manner and emphasis can modify either the modal or the action. Match
-    # the remaining grammatical frame as a whole, including indirect requests.
-    span = re.sub(r"\b(?:[a-z]+ly|now|please|just|still|also|indeed|very|do)\b", " ", span)
+    """Does the action itself belong to this clock and this addressee?"""
     words = " ".join(span.replace(",", " ").split())
+    # First separate instructions from denials and from clocks for a
+    # different event, e.g. “call to confirm you were able to ...”.
+    words = re.sub(r"^is when(?: |$)", "", words)
+    if re.search(r"\b(?:hardly|rarely|scarcely|barely|unlikely|never|not|avoid|without|"
+                 r"whether|when|what|why|how|already|yesterday|earlier)\b|n't\b", words):
+        return False
+    if re.search(r"\b(?:call|phone|text|notify|tell|show|check|confirm|verify|record|"
+                 r"report|discuss|explain|announce|recall|say|said|arrive|board|meet|"
+                 r"ask about|ask if|find out|had to|did|closes?|closure|opens?|starts?|ends?|expires?)\b", words):
+        return False
+    # Work back from the action. The object in “I'm ... on you to ...”
+    # controls the infinitive. The appeal before that object is open-ended.
+    # For a finite request, identify the subject of the modal instead.
+    words = re.sub(r"\b(?:[a-z]+ly|now|please|just|still|also|indeed|very|do)\b", " ", words)
+    words = " ".join(words.split())
     person = r"(?:you|yue)"
-    # In a direct appeal the object controls the infinitive. Require
-    # the addressee and the entire request frame, so a plan to call
-    # somebody else about the action does not inherit this clock.
-    speaker = r"(?:i|we)"
-    appeal = (rf"(?:{speaker}(?: would|'d)? (?:want|need|like|prefer|ask|urge|expect|require|"
-              rf"advise|encourage|instruct|remind)|(?:i(?: am|'m)|we(?: are|'re)) "
-              r"(?:asking|urging|advising|instructing|reminding)|(?:could|may|can) i ask)")
-    direct = rf"{appeal} {person} to"
-    framing = (rf"(?:{speaker}(?: would|'d)? (?:suggest|recommend|advise|ask|request|think|propose)|"
-               rf"{speaker}(?: would|'d) appreciate it if|"
-               r"it(?: is|'s) (?:important|essential|vital|best|necessary|crucial|time)|make sure)")
-    modal = (r"should|must|can|may|will|could|ought to|needs? to|ha(?:ve|s) to|"
-             r"(?:are|is) (?:advised |supposed )?to|had better|might want to")
-    return bool(re.fullmatch(
-        rf"(?:yue )?(?:is when )?(?:{direct} |(?:{framing} (?:that |for )?)?"
-        rf"(?:{person} (?:(?:{modal}|to) )?|(?:could|can|would|will) you )?)"
-        r"(?:(?:remember|plan|aim|try|be sure|be able|make sure) to |make sure you )?"
-        r"(?:go )?", words + " " if words else ""))
+    modal = (r"should|must|can|may|will|could|would|ought to|needs? to|ha(?:ve|s) to|"
+             r"had better|might want to|(?:are|is|were|will be|should be) (?:[a-z-]+ ){0,2}to")
+    tail = (r"(?:(?:remember|plan|aim|try|be sure|be able|make sure) to |"
+            r"make sure you |be so kind as to )?(?:go )?")
+    actor = rf"\b{person}(?:'ll |'d | (?:(?:{modal}|to) )?)"
+    if re.search(actor + tail + "$", words + " "):
+        return True
+    # Without a named actor, a clock can still qualify the sole action
+    # via a copula and infinitive, e.g. “my last request is to ...”.
+    # Keep “for someone else to ...” and other role changes out of it.
+    frame = re.fullmatch(
+        r"(?:(?:my|our|the|your) (?:[a-z-]+ )*"
+        r"(?:plan|advice|request|instruction|recommendation|task|goal) |(?:it|this|that) ?)"
+        r"(?:is|'s|would be|will be|should be) (?P<predicate>.*?)to", words)
+    if frame and not re.search(r"\b(?:for|on|with|of|by|you|he|she|they|to)\b", frame["predicate"]):
+        return True
+    return bool(re.fullmatch(r"(?:make sure )?" + tail, words + " " if words else ""))
 
 
 def _late_exit(advice,action,listing,day):
