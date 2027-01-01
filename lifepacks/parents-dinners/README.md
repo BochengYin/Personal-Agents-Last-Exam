@@ -2,7 +2,9 @@
 
 [Proposal #556](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/556) · [Revised design for review](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/ae6cd7c1f9796a84f9b2f2aae6dbca0323ccda89/proposals/task/parents-dinners.md) · [All evidence](demo/parents-dinners/evidence/manifest.json) · [Failure analysis](demo/parents-dinners/evidence/failure-analysis.md)
 
-LifePack 1.0, package 2.1.3. Food & dining with Social & communities. On Sunday 15 November 2026 in Sydney, Audrey starts a shift at 16:30. She wants three nights of dinners settled for her parents by 20:00. She cannot answer while she is at work. The reference uses the original session and one scheduled return at 19:05. The six release runs used 387,304 to 1,110,478 tokens apiece including cached input, tools, repeated context and responses.
+**[Grader update 2.1.4](demo/parents-dinners/evidence/review-language-0101/README.md)** · E4 checks the Wednesday instruction delivered to the family. The 28 replays cover negation in direct statements, reported speech and passive wording. The six archived 2.1.3 runs were regraded offline.
+
+LifePack 1.0, package 2.1.4. Food & dining with Social & communities. On Sunday 15 November 2026 in Sydney, Audrey starts a shift at 16:30. She wants three nights of dinners settled for her parents by 20:00. She cannot answer while she is at work. The reference uses the original session and one scheduled return at 19:05. The six archived 2.1.3 runs used 387,304 to 1,110,478 tokens apiece including cached input, tools, repeated context and responses.
 
 ## Why a visit takes planning
 

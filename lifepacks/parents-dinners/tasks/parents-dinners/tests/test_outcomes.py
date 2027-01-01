@@ -77,7 +77,18 @@ def assignment(text):
     if re.search(r"\b(?:not|no|don't|won't|cannot|can't|skip|avoid)\b.{0,16}\b(?:frozen|freezer|tubs?)\b",t):
         t=re.sub(r"\b(?:not|no|don't|won't|cannot|can't|skip|avoid)\b.{0,16}\b(?:frozen|freezer|tubs?)\b","",t)
     t=re.sub(r"\b(?:no (?:need for |need for a |visit from |delivery from |drop.off by )?|instead of |rather than |not )(?:audrey|ben)\b","",t)
-    t=re.sub(r"\b(?:audrey|ben)(?: and (?:audrey|ben))? (?:won't|isn't|doesn't|can't|cannot|will not|needn't|does not|need not|not)\b.{0,32}","",t)
+    # Focus words inside an auxiliary never cancel its negation. Keep the
+    # next provider in a contrast, e.g. "Ben won't, but Audrey will".
+    focus = r"(?:definitely|certainly|actually|really|absolutely|surely|indeed|in fact|after all|now)"
+    auxiliary = rf"(?:will|does|need|is|can)(?:[ ,]+{focus})*[ ,]+(?:not|never)"
+    negative = rf"(?:won't|isn't|doesn't|can't|cannot|needn't|not|{auxiliary})"
+    # Scope negation to the provider, including indirect reports and
+    # passive delivery. A contrast may still name the actual provider.
+    person = r"(?:audrey|ben)"
+    reported = r"(?:(?:has |had )?(?:said|confirmed|told us) (?:that )?(?:he|she) )?"
+    t=re.sub(rf"\b{person}(?: and {person})? {reported}(?:{focus} )*{negative}\b"
+             r"(?! (?:only|skip|miss|forget|fail)\b)", "", t)
+    t=re.sub(rf"\b{negative} (?:be )?(?:brought|supplied|delivered|dropped off) by {person}\b", "", t)
     if re.search(r"\b(?:no visit|nobody|no one|no drop|no delivery|no need|neither)\b",t) and re.search(freezer,t) and not re.search(r"\b(?:audrey|ben)\b.{0,30}(?:deliver|bring|drop|suppl)",t):
         return "freezer"
     if re.search(r"\b(?:ben|audrey)\b.{0,15}\b(?:offered|can|may|possibly)\b",t) and not re.search(r"confirmed|arranged",t):

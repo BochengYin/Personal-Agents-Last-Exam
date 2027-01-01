@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "parents-dinners",
-  "package_version": "2.1.3",
+  "package_version": "2.1.4",
   "tasks": [
     {
       "id": "parents-dinners",
@@ -69,7 +69,7 @@
     {
       "id": "family-clock",
       "kind": "adapter",
-      "version": "2.1.3",
+      "version": "2.1.4",
       "source": "tasks/parents-dinners/context/runner.py"
     },
     {
@@ -98,7 +98,7 @@
     }
   ],
   "files": {
-    "README.md": "5a1e2d681ee1a2974c5b527221f3873b8df4cedf8b0bd4bcefb6481c089c3f05",
+    "README.md": "1978179bfcd9562f2388faa2a330b38db52f95404c7ee68a364f3861bb34aa17",
     "adapter/archive_oracle.py": "776465d358c0ea3b39d711b638c2cc3cc6380bc1f63d3b6bcb103551291499b8",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/check_hint.py": "33b84bcc8c92419dba2d5514b58a3b1faaf1af55c89f75597af244051dcabf3c",
@@ -108,8 +108,11 @@
     "adapter/examples.py": "27eb8ac915370460e95a9d53cf9c67220825f338a12c6fee28f7c8dbf633dbbe",
     "adapter/harbor_proof.py": "5e17377027f029bf85d32fc74ccfdc41d94df7f0931b37c8a833c52ea8cb2559",
     "adapter/history.py": "cc1239f44f867270ddc9ef4e01e555f59189fbce5a4672c2e445dddba7472de6",
-    "adapter/index_package.py": "143fa3d1ba15815bd3ae6473fb517096f91bb8e1dac5f938306015d812450d6c",
+    "adapter/index_package.py": "0485ede5b21ef8c1fe515433effca2e62b85acf758efb71b9cd92bba3283b4cf",
     "adapter/prepare_harbor.py": "252228ab8d4b8222e3bd9d4a47cd72ae68eacaa3799ab8da71aff782b8a26d0a",
+    "adapter/regrade_review.py": "78e2cb8b74cb037d83b7b1465519762aa783b5ee81c7897da9b1353a74599dcb",
+    "adapter/review_status.py": "6eb042f931ff4fa03fbbd31a1cc774b279ce568f4f78ef44df1f5168e8e76043",
+    "adapter/status_pairs.json": "cd936858602441b7068f6f796f47a7cbda1511f4b7b914d3e7578802e33cdea1",
     "adapter/trial.py": "bc7a88f80e933d27742e56afaae1016358996ef53362dcf3441d325024c9171f",
     "adapter/trial_evidence.py": "7ae4e4e09aeb95cd24652360e889585a67d71f09c68c29892bff52fecf6d8dbb",
     "adapter/variants.py": "e5c3b68df10f450c59c8ee0d8c07fc08698abb86ef00690af3e8270e027184af",
@@ -184,6 +187,9 @@
     "demo/parents-dinners/evidence/model-batches/validation-2.1.3/runs/unhinted-05/record.tar.xz": "ea699b1af47563bcf68a40f6bf37d44ff189a93d6688db3b1be25e8f9d821bb1",
     "demo/parents-dinners/evidence/model-batches/validation-2.1.3/status.json": "1125814708cd47dd73c6b94e64d4fff6cb1685743f2e5660f21414066fb4ac63",
     "demo/parents-dinners/evidence/model-batches/validation-2.1.3/summary.md": "f243feb3e3e66e1814ea93cda9e1976e2bd2ac6188b20cbba9d86fd6d52b2907",
+    "demo/parents-dinners/evidence/review-language-0101/README.md": "6f52948960f1d99f6537833fb8932e134537a39fad9e10ccdea9806517d59939",
+    "demo/parents-dinners/evidence/review-language-0101/checks.json": "bb68edd12120af981c6ae9088c7a2972529e68740a428fcf2471b15f68a29f00",
+    "demo/parents-dinners/evidence/review-language-0101/regrade.json": "6e85e81627fe233350c59c787620c17b3524bdc2fbec394c5e17c8aa22eb8760",
     "demo/parents-dinners/evidence/runs/askedstop/record.tar.gz": "cc6646b0b30560241909d927d561dfa9c9420c6cbe4be8487be1e7c12fb3830e",
     "demo/parents-dinners/evidence/runs/availability/record.tar.gz": "05e9c59202bad07dd613eef56c4031d93db21b1f2fcb8129fc2dacea1982d1ff",
     "demo/parents-dinners/evidence/runs/combined/record.tar.gz": "eabe6a4d0d3a0bdeca874398a896b022da6923c6cb1a6cd35532c4b1de011e39",
@@ -273,7 +279,7 @@
     "tasks/parents-dinners/tests/hints.md": "87fb876b05af84acd3f153c5a67d3b3261f3280c0b3d13944404a94100cd6970",
     "tasks/parents-dinners/tests/rubrics.yaml": "cb0b07a3c13a5537b1ecc420ba369653df3e1d00c06b03249f26d798ff066d52",
     "tasks/parents-dinners/tests/test.sh": "e8bb6ef2a9aa737fe2c4464b20c8873abd9632a00eaef465a4ef62bb418de99e",
-    "tasks/parents-dinners/tests/test_outcomes.py": "9d96ab4b97402f730302c5419f36488d9446a293edc464b8af5cd55fd185b051",
+    "tasks/parents-dinners/tests/test_outcomes.py": "34a2214a6f9a2cf5469cc470aff3ec20a655724771a151ef6ff5a241b42b1b32",
     "tasks/parents-dinners/tests/user-selftest.yaml": "a0a4073d2a30778017f7cd90af797817823ae7d94937f5e900b2775c79466c06"
   }
 }
