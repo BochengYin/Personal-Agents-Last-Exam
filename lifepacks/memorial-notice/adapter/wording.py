@@ -43,11 +43,21 @@ _REQUIRED_TIME = re.compile(r"(?:0?1[.:]30(?:\s*pm)?|13[.:]30|1330|half past (?:
 _MODIFIER = r"(?:(?:[a-z]+ly|now|then|please|also|just|still|indeed|instead|once again),? ){0,3}"
 _MODAL = (r"(?:should|must|can|may|will|could|need to|needs to|"
           r"are to|is to|ought to|have to|has to)")
-_REQUEST = (rf"(?:(?:you|anya) {_MODIFIER}{_MODAL} |(?:could|can|would|will) you |"
-            r"(?:it's|it is) (?:important|essential|vital) (?:that )?you )?"
+# The grammatical object of a direct request is the person opening
+# the gate. Bind this exact frame, rather than skipping arbitrary words
+# between a clock and an opening (e.g. a request to call someone).
+_SPEAKER = r"(?:i|we)"
+_APPEAL = (rf"(?:{_SPEAKER}(?: would|'d)? {_MODIFIER}(?:want|need|like|prefer|ask|urge|expect|"
+           rf"require|advise|encourage|instruct|remind)|(?:i(?: am|'m)|we(?: are|'re)) "
+           rf"{_MODIFIER}(?:asking|urging|advising|instructing|reminding)|(?:could|may|can) i ask)")
+_DIRECT = rf"{_APPEAL} (?:you|anya) to"
+_INDIRECT = (rf"(?:{_SPEAKER}(?: would|'d)? {_MODIFIER}(?:suggest|recommend|advise|ask|request|think|propose)"
+             rf"|(?:it's|it is) (?:important|essential|vital)|{_SPEAKER}(?: would|'d) appreciate it if)")
+_REQUEST = (rf"(?:(?:{_DIRECT}|(?:could|can|would|will) you) |"
+            rf"(?:{_INDIRECT} (?:that )?)?(?:you|anya) (?:{_MODIFIER}{_MODAL} )?)?"
             rf"{_MODIFIER}(?:(?:be sure|make sure|remember) (?:to |(?:that )?you ))?")
 _GATE_TIME = re.compile(
-    rf"\b(?:(?:{_OPEN})\s*,?\s*(?:please\s+)?(?:at |from |by |for |as of )?(?P<after>{_TIME})"
+    rf"\b(?:(?:^{_REQUEST})?(?:{_OPEN})\s*,?\s*(?:please\s+)?(?:at |from |by |for |as of )?(?P<after>{_TIME})"
     rf"|^(?:(?:(?:final|revised|updated) (?:instruction|request|plan)|correction|update)[: -]+)?"
     rf"(?:(?:please|at|from|by|for) )*(?P<before>{_TIME})[, :\-]+"
     rf"{_REQUEST}(?:(?:have|keep|leave) )?(?:the )?(?:{_OPEN}))\b"
@@ -92,6 +102,8 @@ def resolve_gate(text, prior=""):
             # In "it is important that you ...", "it" is a dummy subject.
             # Keep it in the request prefix without changing the referent.
             if match[0] == "it" and re.match(r"(?: is|'s) (?:important|essential|vital)\b", match.string[match.end():]):
+                return match[0]
+            if match[0] == "it" and match.string[:match.start()].endswith("appreciate "):
                 return match[0]
             if garden:
                 return "the garden gate" if match[0] != "it" else "garden gate"
