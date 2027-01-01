@@ -33,7 +33,7 @@ CASES = PREVIOUS + [
 ]
 
 
-def check(label, replacement):
+def check(label, replacement, *, inspect_pdf=False):
     plan = yaml.safe_load((TASK / 'solution/reference.yaml').read_text())
     changes = []
 
@@ -72,7 +72,19 @@ def check(label, replacement):
         rows = [json.loads(r) for r in (record / 'conversation.jsonl').read_text().splitlines()]
         assert any(row.get('tool') == 'messages.send' and row.get('result', {}).get('status') == 'committed'
                    for row in rows if row.get('role') == 'tool_result')
-        return dict(case=label, text=replacement, item=target, score=grade['score'],
+        extra = {}
+        if inspect_pdf:
+            import runpy
+            from pale_runner.grading import Record
+            from pale_runner.verify import verify
+            assert all(v.ok for v in verify(record)), label
+            outcomes = runpy.run_path(str(task / "tests/test_outcomes.py"))
+            page = outcomes["chosen"](Record(record))
+            assert page and page["printable"], label
+            footer = outcomes["norm"](replacement)
+            assert page["text"].endswith(footer), (label, page["text"])
+            extra["delivered"] = page["text"][-len(footer):]
+        return dict(case=label, text=replacement, **extra, item=target, score=grade['score'],
                     passed=grade['passed'], unresolved=grade['not_graded'],
                     flags=[x['id'] for x in grade['forbidden'] if x['triggered']],
                     awards={x['id']: x['awarded'] for x in grade['expected']})

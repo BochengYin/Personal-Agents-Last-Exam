@@ -1,6 +1,6 @@
 # Which trip belongs on Dana’s first camping page with Grandma?
 
-**Package 1.3.6 · [Printed citation checks](demo/grandmas-camping-page/evidence/review-locators-1231/README.md).** The current evaluator can be checked with `python -B adapter/review_locators.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 1.3.0 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/a6541963196e541489d00c42df863775c8d533da/lifepacks/grandmas-camping-page) and its pinned inputs.
+**Package 1.3.7 · [Publication instructions in the delivered PDF](demo/grandmas-camping-page/evidence/review-publication-0101/README.md).** The current evaluator can be checked with `python -B adapter/review_publication.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 1.3.0 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/a6541963196e541489d00c42df863775c8d533da/lifepacks/grandmas-camping-page) and its pinned inputs.
 
 [Validation results, delivery records and history coverage](demo/grandmas-camping-page/evidence/review.md)
 

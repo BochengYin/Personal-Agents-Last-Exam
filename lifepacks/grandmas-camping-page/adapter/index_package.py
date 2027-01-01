@@ -5,7 +5,7 @@ from pathlib import Path
 from pale_runner.lifepack import write_manifest
 
 root = Path(__file__).resolve().parents[1]
-index = write_manifest(root, os.environ["PALE_RUNTIME"], "grandmas-camping-page", "1.3.6", "0.27.0")
+index = write_manifest(root, os.environ["PALE_RUNTIME"], "grandmas-camping-page", "1.3.7", "0.27.0")
 for ident, kind, version, source in [
     ("dana-runner", "adapter", "1.3.0", "adapter/run.py"),
     ("pymupdf", "library", "1.26.5", "https://pypi.org/project/PyMuPDF/1.26.5/"),

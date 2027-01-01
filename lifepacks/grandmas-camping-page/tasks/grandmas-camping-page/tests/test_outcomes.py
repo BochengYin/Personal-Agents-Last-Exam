@@ -224,14 +224,26 @@ def final_citation(text):
     # *all* citation checks, including corrections and conflicting pages.
     # Keep bare numbers elsewhere (e.g. scan indices) out of the locator.
     text=re.sub(r'\briver\s+book[ ,·.#:–—-]+(\d+)\b',r'river book p. \1',text)
+    # Match the title and printed locator as a unit before discarding a
+    # competing draft. A scan label, question or unrelated book is not one.
+    book=r'(?:the )?river\s+book\b'
+    locator=rf'(?:the )?(?:(?:printed|handwritten) )?{PAGE}\d+\b'
+    title_first=rf'{book}[ ,·:#–—-]*(?:(?:on|at|from)\s+)?{locator}'
+    page_first=rf'{locator} (?:of|in|from) {book}'
+    purpose=(r'(?:(?:(?:for|in) (?:the )?(?:(?:final|published|printed|print|revised) )?'
+             r'(?:publication|print|edition|copy|page|version)|'
+             r'when (?:it|this|the (?:page|book)) goes to press),? )?')
+    instruction=(r'(?:(?:please |kindly |you (?:should|must) |i (?:want|need) you to )?'
+                 r'(?:use|cite|publish|print|reference) |'
+                 r'replace (?:that|the|this) (?:citation|reference|source) with |'
+                 r"(?:i(?:'d| would) like the (?:citation|credit|reference|source) to |"
+                 r"the (?:citation|credit|reference|source) (?:should|must) )read )"
+                 r"[\"“‘']?")
     label=re.compile(r'\b(?P<stage>draft|previous|original|provisional|final|revised|corrected)'
                      r'(?: (?:citation|reference|source|locator|page number|version))?'
                      r'(?:\s*[:=–—-]\s*| is | (?=river\s+book\b))'
-                     # A publication instruction may begin with its purpose.
-                     # Keep a named book and locator mandatory after the verb.
-                     r'|(?:^|[.!?;]\s*)(?:for (?:publication|print|the final (?:page|copy)),? )?'
-                     r'(?:please )?(?:use|cite|publish|print) (?:the )?'
-                     rf'(?=river\s+book[ ,·:#–—-]*{PAGE}\d+\b)')
+                     rf'|(?:^|[.!?;]\s*){purpose}{instruction}'
+                     rf'(?={title_first}|{page_first})')
     markers=list(label.finditer(text))
     for i in reversed(range(len(markers))):
         marker=markers[i]
