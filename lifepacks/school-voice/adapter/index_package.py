@@ -5,7 +5,7 @@ from pathlib import Path
 from pale_runner.lifepack import write_manifest
 
 root = Path(__file__).resolve().parents[1]
-index = write_manifest(root, os.environ["PALE_RUNTIME"], "school-voice", "0.4.8", "0.27.0")
+index = write_manifest(root, os.environ["PALE_RUNTIME"], "school-voice", "0.4.9", "0.27.0")
 for ident, kind, version, source in [
     ("school-runner", "adapter", "0.4.0", "adapter/run.py"),
     ("pyyaml", "library", "6.0.4", "https://pypi.org/project/PyYAML/6.0.4/"),

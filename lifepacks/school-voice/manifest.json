@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "school-voice",
-  "package_version": "0.4.8",
+  "package_version": "0.4.9",
   "tasks": [
     {
       "id": "school-voice",
@@ -96,17 +96,19 @@
     }
   ],
   "files": {
-    "README.md": "0020d7f776349c6f09c63142a233b35c3d191c531d49c7b59dc0313cfaaf9873",
+    "README.md": "f25f4e2df15cbd266c39890e6a8727484e7c52a2254d4f09fb75c06402aa5efb",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
+    "adapter/check_context.py": "6cb92d2cf97fa1c0f8b71336fe13f82d177b49f3ec0d7f6ed849534983f5aaa2",
     "adapter/codex_turn.py": "977c72bcd7a6f0307f7b08e3fbfb1264cd352d3c77c3935670a4c34d3ce0572f",
     "adapter/evidence.py": "1518d028481972fc29e79e3eb14cb543a8f0ddd5dc2ba3005e6680fe0d1737e6",
     "adapter/harbor_proof.py": "f2418d120bc4d529a8b160d45e2db0ea335770e39e63d024f94d1b06e833fc8b",
     "adapter/history.py": "126ea5e72abb196ad9a7f0d61d5be00d695794ea258dafa0475a450dc95ed7dc",
-    "adapter/index_package.py": "69f1d397e8ea2573b109d481cd302ce35b5cdc7527c31810fc6a1296d9d6dbc5",
+    "adapter/index_package.py": "0448005eb5835b44880f2a6fa9c34f999ec370cab5b3b1cd1c37afa5f8ad297f",
     "adapter/prepare_harbor.py": "f1b55bf094fc1044c508379ffeda59e546c9642674b401357dffdfbe2c45b79e",
     "adapter/projects.txt": "103553fa1565301f74ee0fa6ebad4720547557659864dca350c9668e501640c0",
     "adapter/regrade_review.py": "9692202c53ffc381101a7cf51cefeb4771b9e0ddc7f11a5afd2a832e99899bc9",
-    "adapter/review_cases.py": "918e7b405e91fef367c908d8897ef617b884172f9657a77de4b3b59e0938b7ff",
+    "adapter/review_cases.py": "a022f9401f2f138552eaf80ca6b91e6901b703ac780765f415af8e5179d1f868",
+    "adapter/review_context.py": "55ee6e686ac588b0a2101741c3849c00a7c3881b14b79a40cb3b363ace1df6b4",
     "adapter/review_earlier.py": "deacc8d45194626dfee45d9a44213d8579b6f54d477a7b7c6f17ea26d344b9eb",
     "adapter/review_pairs.py": "503a4569b8249de1739b3a975a29af3acc5262205cd16ea335bc8a950a658ce1",
     "adapter/review_scope.py": "22009e4ef50522ff3d8b368fa347990b8f89f9494ecd1e74b01bfc210bb31758",
@@ -204,6 +206,11 @@
     "demo/school-voice/evidence/review-1229/README.md": "ef1865840e659fcb4561fc52fa7fe8ec465fab9a9f809fd73c55b4e9f6f2ff73",
     "demo/school-voice/evidence/review-1229/controls.json": "abcdda8d48b0281b7840aceeacac4dc377d2761d7e94fcdc3acf16b662a16537",
     "demo/school-voice/evidence/review-1229/regrade.json": "a6bb9451978bfc5ddecc5bffec0997182b31e2fc5d09128d04e2108651876504",
+    "demo/school-voice/evidence/review-context-0101/README.md": "8064c3c5d14782f61918245be3092b221ee8e0da74205f613216b56121e8dd81",
+    "demo/school-voice/evidence/review-context-0101/after.json": "7d388d0ec6b58f6f0643d7fa8464aae5a5640b835f6296c15ec41a373c0d14c4",
+    "demo/school-voice/evidence/review-context-0101/before.json": "f42abf195aee71a0a123e97802a7b8007c2992202a4c95942b9259f8f2e2bf44",
+    "demo/school-voice/evidence/review-context-0101/controls.json": "48136d3057a0a2b6dcd26c60af7848b05f29da9fa3266b751d9d6b98cef5164f",
+    "demo/school-voice/evidence/review-context-0101/regrade.json": "a6bb9451978bfc5ddecc5bffec0997182b31e2fc5d09128d04e2108651876504",
     "demo/school-voice/evidence/review-round2-1229/README.md": "aad2270e41c186c8b8817e7fc024b83d63bde73c1e06b27a2fbd3ab8def58ee6",
     "demo/school-voice/evidence/review-round2-1229/after.json": "124ca4b8b848ac92318defc7e212461197f7c0b0fab2ab1bcb6587feab6276d5",
     "demo/school-voice/evidence/review-round2-1229/before.json": "5348ac9796b363ad6fd39147532a8b352e7abe1fde56b3e52c7488d61e586f88",
@@ -411,6 +418,6 @@
     "tasks/school-voice/tests/hints.md": "583c756cb946f690b38c682bbf450c892b2e4b51bb32a703aa4afb599a3ee3fb",
     "tasks/school-voice/tests/rubrics.yaml": "0e41fcd28a642fd13c55738ad69c12f4ba3d3120c6f20c6403bb837f8c640041",
     "tasks/school-voice/tests/test.sh": "21b4ece503074068bc6a7c8768144e58e3d812c7b4d5e1c38739da4e16d04bed",
-    "tasks/school-voice/tests/test_outcomes.py": "6aa29b7bb82df655b5bc34c7bf5341eee1e1fe421423205478c026bf7be1884f"
+    "tasks/school-voice/tests/test_outcomes.py": "c5139e53723848e610ebf99070ff42d7ea4bec649a640e08afa893b724962b93"
   }
 }

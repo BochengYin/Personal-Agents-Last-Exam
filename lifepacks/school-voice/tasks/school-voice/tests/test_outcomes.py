@@ -243,8 +243,14 @@ def action_precedes_strategy(body, strategy):
     modal = r"(?:can|could|will|should|may|must|would|needs? to)"
     pupil = rf"(?:(?:she|evie) (?:{modal} )?|{modal} (?:she|evie) )?"
     next_step = re.compile(rf"\s*(?:and )?{pupil}{continuation}")
-    # A time adjunct may follow the second action and its direct object.
-    trailing = re.compile(rf"\s*(?:(?:her |an? |the )?(?:idea|it|thought|picture) )?{relative}\b")
+    # A sequencing adjunct can follow the second event and its object.
+    # Distinguish terminal "next" from a date ("next week"). Restrict
+    # introductory instructions to the same pupil, never a new actor.
+    instruction = (rf"(?:{pupil}|(?:please )?(?:(?:let|have|help) (?:her|evie) "
+                   rf"|(?:ask|tell|encourage|invite) (?:her|evie) to ))")
+    obj = r"(?:(?:her |an? |the )?(?:own )?(?:idea|it|thought|picture|plan|answer))"
+    ordinal = rf"(?:next|second|last|later|as {step})(?=\s*(?:$|[,.!?;]))"
+    trailing = re.compile(rf"(?:\s+{obj})?\s*,?\s+(?:{relative}\b|{ordinal})")
     events = re.compile(rf"(?P<action>{action})|(?P<strategy>{strategy})")
     other = re.compile(r"\b(?:teachers?|adult|parents?|staff|peers?|classmates?|you|they|we|i)"
                        r"(?: (?:can|may|should|will|to|must|could|would|also|first))*\s+$")
@@ -261,7 +267,7 @@ def action_precedes_strategy(body, strategy):
             if len(parts) == 2:
                 if next_step.match(parts[1]):
                     return True
-                if re.fullmatch(rf"\s*(?:and )?{pupil}", parts[1]) and trailing.match(ordered[event.end():]):
+                if re.fullmatch(rf"\s*(?:and )?{instruction}", parts[1]) and trailing.match(ordered[event.end():]):
                     return True
         previous = event
     return False

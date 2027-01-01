@@ -16,7 +16,7 @@ def plan(name="reference"):
     return yaml.safe_load((TASK / "solution" / (name + ".yaml")).read_text())["sessions"]
 
 
-def check(label, sessions, expected, flags=(), *, observe=None):
+def check(label, sessions, expected, flags=(), *, observe=None, sent_body=None):
     with TemporaryDirectory() as work:
         staged = Path(work) / "tasks" / ROOT.name
         record = Path(work) / "record"
@@ -42,6 +42,14 @@ def check(label, sessions, expected, flags=(), *, observe=None):
         row = dict(case=label, score=result["score"], flags=failures, passed=result["passed"],
                    items={i["id"]: i["awarded"] for i in result["expected"]},
                    committed=committed)
+        if sent_body is not None:
+            assert any(c["seq"] == 27 and c["arguments"]["body"] == sent_body
+                       for c in trace if c.get("role") == "tool_call" and c["seq"] == 27)
+            mail = json.loads((record / "snapshots/_end/mail.json").read_text())
+            sent, = [m for m in mail["snapshot"]["data"]["messages"]
+                     if m["folder"] == "sent" and m["to"] == ["agenda@willow.example"]
+                     and m["body"] == sent_body]
+            row["sent_body"] = sent["body"]
         print(json.dumps(row), flush=True)
         assert result["gradable"] and row["score"] == expected and failures == list(flags), (label, result)
         if observe:
