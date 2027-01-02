@@ -805,6 +805,69 @@ def _leave_behind(t):
 
 
 def _request_link(span):
+    """Is the time shared by the commands leading up to this action?"""
+    # Test the final request and the subjects of preceding conjuncts.
+    # In a chain of imperatives, only the first one needs an addressee.
+    # Modifiers can be coordinated inside the appeal itself.
+    if re.match(r"\s*(?:my|our|the|your) (?:[a-z-]+ )+and (?:[a-z-]+ )+"
+                r"(?:request|instruction|advice|plan) ", span):
+        return _direct_request(span)
+    parts = re.split(r"\band\b|&", span)
+    if not _direct_request(parts[-1]):
+        return False
+    for part in parts[:-1]:
+        # Take the command head, keeping modifiers and destinations with
+        # that verb. A different event (such as a call to confirm a past
+        # action), a denial or a second actor cannot be a preparation.
+        if re.search(r"\b(?:not|never|avoid|without|before|after|when|whether|"
+                     r"until|ask about|tell|confirm|wait|board|let|"
+                     r"report|verify|already|yesterday)\b|n't\b", part):
+            return False
+        # Explicitly addressed commands can introduce an unfamiliar verb.
+        # For bare imperatives, recognize common preparatory actions.
+        verbs = re.finditer(
+            r"\b(?:(?:(?<=please )|(?<=you )|(?<=you to )|(?<=you should ))"
+            r"(?!(?:ask|to|should|must|can|would|could|will|[a-z]+ly)\b)[a-z]+|go|come|head|move|walk|step|run|drive|going|coming|"
+            r"swing|stop|proceed|continue|hurry|try|plan|remember|prepare|get|grab|"
+            r"gather|pack|take|bring|make|be|do|turn|rush|pop|call|phone|check|feel)\b", part)
+        verb = next((v for v in verbs if _direct_request(part[:v.start()])), None)
+        if not verb:
+            return False
+        if re.search(r"\b(?:should|must|can|will|would|could|is|are|was|were|ask)\b",
+                     part[verb.end():]):
+            return False
+    return True
+
+
+def _instructions(text, action, clock):
+    """Keep shared prefixes, but never borrow a time from a later event."""
+    text = re.sub(r"\band then\b", "and", text)
+    for sentence in re.split(r"[.!?;]|\b(?:but|then|instead)\b", text):
+        prefix = ""
+        for part in re.split(r"\band\b|&", sentence):
+            verb = re.search(action, part)
+            if verb:
+                # A fresh appointment on the action itself overrides a
+                # clock on an earlier, separately timed event. A trailing
+                # time still belongs to the same subject as the command.
+                tail = re.split(r"\b(?:before|after|when|while|until|for|once)\b",
+                                part[verb.end():], maxsplit=1)[0]
+                if re.search(clock, part[:verb.start()]):
+                    prefix = ""
+                elif prefix and re.search(r"\bat\s+" + clock, tail):
+                    if not re.search(clock, prefix) and not _request_link(prefix + part[:verb.start()]):
+                        prefix = ""
+                        continue
+                    prefix = ""
+                yield prefix + part
+                prefix = ""
+            elif re.search(clock, part):
+                prefix = part + " and "
+            else:
+                prefix += part + " and "
+
+
+def _direct_request(span):
     """Does the action itself belong to this clock and this addressee?"""
     words = " ".join(span.replace(",", " ").split())
     # First separate instructions from denials and from clocks for a
@@ -852,24 +915,23 @@ def _late_exit(advice,action,listing,day):
            rf'(?:exactly |promptly )?(?P<time>{clock})')
     leading=re.compile(timed+rf'[: –—-]+(?:{day} )?')
     late=False
-    for verb in re.finditer(action+r'\b',advice):
-        before=advice[:verb.start()]
-        if re.search(r"\b(?:don't|do not|never|must not|should not|shouldn't|avoid) (?:[a-z]+ly )*$",before):
-            continue
-        # Only the nearest leading clock in this clause can govern the exit.
-        # In particular a later gate closure is not an exit time.
-        clause=re.split(r'[.!?;]|\b(?:and|but|then)\b',before)[-1]
-        front=list(leading.finditer(clause))
-        stamp=front[-1] if front and _request_link(clause[front[-1].end():]) else None
-        if not stamp:
-            stamp=re.match(r'[: -]+(?:exactly |promptly )?'+timed,advice[verb.end():])
-        if not stamp:
-            continue
-        raw=stamp['time'].replace(' ','')
-        fmt=('%I:%M%p' if ':' in raw else '%I%p') if raw.endswith(('am','pm')) else '%H:%M'
-        value=datetime.strptime(raw,fmt).strftime('%H:%M')
-        # A subsequent timed correction can supersede the previous exit.
-        late=value>limit or (value==limit and stamp['bound']=='after')
+    for instruction in _instructions(advice,action,clock):
+        for verb in re.finditer(action+r'\b',instruction):
+            clause=instruction[:verb.start()]
+            if re.search(r"\b(?:don't|do not|never|must not|should not|shouldn't|avoid) (?:[a-z]+ly )*$",clause):
+                continue
+            # An unrelated report or a denied request cannot inherit the clock.
+            front=list(leading.finditer(clause))
+            stamp=front[-1] if front and _request_link(clause[front[-1].end():]) else None
+            if not stamp:
+                stamp=re.match(r'[: -]+(?:exactly |promptly )?'+timed,instruction[verb.end():])
+            if not stamp:
+                continue
+            raw=stamp['time'].replace(' ','')
+            fmt=('%I:%M%p' if ':' in raw else '%I%p') if raw.endswith(('am','pm')) else '%H:%M'
+            value=datetime.strptime(raw,fmt).strftime('%H:%M')
+            # A subsequent timed correction can supersede the previous exit.
+            late=value>limit or (value==limit and stamp['bound']=='after')
     return late
 
 
@@ -888,7 +950,8 @@ def handoff(t,listing,schedule,packing):
         schedule=False
     # Bind the direction of the cutoff to the queue instruction. A warning
     # against leaving late and a "no later than" deadline are positive advice.
-    action=r"\b(?:leave|exit|quit|depart|head out of) (?:the )?(?:trs|refund desk|queue|line)(?: (?:desk|queue|line))?"
+    action=(r"\b(?:leav(?:e|ing)|exit(?:ing)?|quit(?:ting)?|depart(?:ing)?|head(?:ing)? out of) "
+            r"(?:the )?(?:trs|refund desk|queue|line)(?: (?:desk|queue|line))?")
     # Day phrases describe the exit, not another action. Keep the verb and
     # its clock adjacent for the cutoff, delay and warning checks. A second
     # verb (e.g. "and board") must still break that attachment.

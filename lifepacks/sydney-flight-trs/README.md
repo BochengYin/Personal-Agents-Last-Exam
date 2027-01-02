@@ -1,6 +1,6 @@
 # Sydney to Shanghai · a private TRS worksheet and a changing flight
 
-**Package 2.2.12 · [follow-up review](demo/sydney-flight-trs/evidence/review-actions-0102/README.md).** The current evaluator can be checked with `python -B adapter/review_binding.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 2.2.4 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/4ef4490501d0dfee651215e83f8f0c017b7229f1/lifepacks/sydney-flight-trs) and its pinned inputs.
+**Package 2.2.13 · [follow-up review](demo/sydney-flight-trs/evidence/review-coordination-0102/README.md).** The current evaluator can be checked with `python -B adapter/review_coordination.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 2.2.4 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/4ef4490501d0dfee651215e83f8f0c017b7229f1/lifepacks/sydney-flight-trs) and its pinned inputs.
 
 [Approved design](../../proposals/task/sydney-flight-trs.md) · [Implementation PR](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/544) · [Evidence](demo/sydney-flight-trs/README.md)
 
