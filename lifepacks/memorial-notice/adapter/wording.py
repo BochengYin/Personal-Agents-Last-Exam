@@ -34,7 +34,7 @@ def handoff(text):
 
 # Match a time attached to a gate action, not a time elsewhere in the handoff.
 _GATE = r"(?:(?:step[- ]?free|accessible|level[- ]?access) (?:garden )?|garden )(?:side )?(?:entrance|entry|gate|door|access)"
-_OPEN = (rf"(?:open|unlock|unlatch|unbolt) (?:the |our )?{_GATE}"
+_OPEN = (rf"(?:open|unlock|unlatch|unbolt)(?:ing)? (?:the |our )?{_GATE}"
          rf"|{_GATE} (?:(?:is |be |(?:to|will|must|should|needs to) be )?(?:open(?:ed)?|unlocked|unlatched)|opening)")
 _TIME = r"(?:[0-2]?\d[.:][0-5]\d(?:\s*[ap]m)?|[0-2]\d[0-5]\d|(?:0?[1-9]|1[0-2])\s*[ap]m|half past (?:one|1)(?:\s*[ap]m)?)"
 _REQUIRED_TIME = re.compile(r"(?:0?1[.:]30(?:\s*pm)?|13[.:]30|1330|half past (?:one|1)(?:\s*pm)?)")
@@ -72,8 +72,54 @@ def _request_link(span):
     person = r"(?:you|anya)"
     modal = (r"(?:should|must|can|may|will|could|would|might|shall|ought to|needs? to|ha(?:ve|s) to|"
              r"(?:are|is|were|will be|have been|has been) (?:(?:[a-z]+ed|[a-z]+en|going) )?to|"
-             r"had better|might want to|to)")
+             r"had better|might want to|mind|to)")
     return bool(re.search(rf"\b{person}(?:'ll|'d)? (?:{modal} )?{tail}$", words + " "))
+
+
+_CLOCK = re.compile(rf"\b{_TIME}\b")
+
+
+def _shares_subject(action):
+    """Can a following imperative inherit this request's time?"""
+    # A negated plan or a report about someone else's actions does not
+    # introduce a timed sequence for the recipient.
+    if re.search(r"\b(?:not|never|no|whether|unless|instead of|rather than|said|asked|told)\b|n't\b|[\"“”]", action):
+        return False
+    # A request may start with an explicit recipient or omit the subject.
+    # Test the words before the recipient, leaving the preparatory verb
+    # and its object open. An overt different actor breaks inheritance.
+    person = re.search(r"\b(?:you|anya)\b", action)
+    if person:
+        return _request_link(action[:person.end()])
+    if re.match(r"(?:i|we|he|she|they|it|the|a|an|my|our|your|his|her|their|if|when|while)\b", action):
+        return False
+    return not re.search(r"\b(?:is|are|was|were|will|would|can|could|must|should|may|might|has|needs)\b", action)
+
+
+def _coordinated(clause):
+    """Keep a fronted appointment across a chain of requested actions."""
+    lead = ""
+    recipient = True
+    for part in re.split(r"\b(?:and(?: then)?|then)\b", clause):
+        part = part.strip(" ,")
+        if not part:
+            continue
+        # A local appointment takes priority. Never carry a clock backwards
+        # from a later event or across a sentence, contrast or new subject.
+        match = _BEFORE_GATE.search(part)
+        action = part[match.end():] if match else part
+        if match or re.match(r"(?:please|kindly|you|anya)\b", action):
+            recipient = True
+        if not recipient:
+            continue
+        if lead and not match:
+            part = lead + part
+        yield part
+        recipient = _shares_subject(action)
+        if not recipient or _CLOCK.search(action):
+            lead = ""
+        elif match:
+            lead = part[:match.end()]
 
 
 def _openings(clause):
@@ -163,6 +209,8 @@ def _gate_text(text, prior=""):
 def gate_followup(prior, text):
     """A bare pronoun in a separate DM must resolve to a previously named gate."""
     clause = _gate_text(text, prior).rstrip(".!?")
+    parts = list(_coordinated(clause))
+    clause = parts[-1] if parts else ""
     return bool(prior and any(end == len(clause) for _, end in _openings(clause)))
 
 
@@ -170,7 +218,8 @@ def gate_request(text):
     """Apply timed openings and cancellations in delivery order."""
     t = _gate_text(text)
     requested = False
-    for clause in re.split(r"\.(?!\d)|[;!?]|\b(?:but|however)\b", t):
+    sentences = re.split(r"\.(?!\d)|[;!?]|\b(?:but|however)\b", t)
+    for clause in (part for sentence in sentences for part in _coordinated(sentence)):
         clause = clause.strip()
         if re.search(r"\b(?:disregard|ignore|withdraw|cancel) (?:that|the (?:gate )?(?:request|opening))\b", clause):
             requested = False
