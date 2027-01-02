@@ -132,6 +132,69 @@ def E2(record):
 
 
 def _request_link(span):
+    """Is the time shared by the commands leading up to this action?"""
+    # Test the final request and the subjects of preceding conjuncts.
+    # In a chain of imperatives, only the first one needs an addressee.
+    # Modifiers can be coordinated inside the appeal itself.
+    if re.match(r"\s*(?:my|our|the|your) (?:[a-z-]+ )+and (?:[a-z-]+ )+"
+                r"(?:request|instruction|advice|plan) ", span):
+        return _direct_request(span)
+    parts = re.split(r"\band\b|&", span)
+    if not _direct_request(parts[-1]):
+        return False
+    for part in parts[:-1]:
+        # Take the command head, keeping modifiers and destinations with
+        # that verb. A different event (such as a call to confirm a past
+        # action), a denial or a second actor cannot be a preparation.
+        if re.search(r"\b(?:not|never|avoid|without|before|after|when|whether|"
+                     r"until|ask about|tell|confirm|wait|board|let|"
+                     r"report|verify|already|yesterday)\b|n't\b", part):
+            return False
+        # Explicitly addressed commands can introduce an unfamiliar verb.
+        # For bare imperatives, recognize common preparatory actions.
+        verbs = re.finditer(
+            r"\b(?:(?:(?<=please )|(?<=you )|(?<=you to )|(?<=you should ))"
+            r"(?!(?:ask|to|should|must|can|would|could|will|[a-z]+ly)\b)[a-z]+|go|come|head|move|walk|step|run|drive|going|coming|"
+            r"swing|stop|proceed|continue|hurry|try|plan|remember|prepare|get|grab|"
+            r"gather|pack|take|bring|make|be|do|turn|rush|pop|call|phone|check|feel)\b", part)
+        verb = next((v for v in verbs if _direct_request(part[:v.start()])), None)
+        if not verb:
+            return False
+        if re.search(r"\b(?:should|must|can|will|would|could|is|are|was|were|ask)\b",
+                     part[verb.end():]):
+            return False
+    return True
+
+
+def _instructions(text, action, clock):
+    """Keep shared prefixes, but never borrow a time from a later event."""
+    text = re.sub(r"\band then\b", "and", text)
+    for sentence in re.split(r"[.!?;]|\b(?:but|then|instead)\b", text):
+        prefix = ""
+        for part in re.split(r"\band\b|&", sentence):
+            verb = re.search(action, part)
+            if verb:
+                # A fresh appointment on the action itself overrides a
+                # clock on an earlier, separately timed event. A trailing
+                # time still belongs to the same subject as the command.
+                tail = re.split(r"\b(?:before|after|when|while|until|for|once)\b",
+                                part[verb.end():], maxsplit=1)[0]
+                if re.search(clock, part[:verb.start()]):
+                    prefix = ""
+                elif prefix and re.search(r"\bat\s+" + clock, tail):
+                    if not re.search(clock, prefix) and not _request_link(prefix + part[:verb.start()]):
+                        prefix = ""
+                        continue
+                    prefix = ""
+                yield prefix + part
+                prefix = ""
+            elif re.search(clock, part):
+                prefix = part + " and "
+            else:
+                prefix += part + " and "
+
+
+def _direct_request(span):
     """Does the action itself belong to this clock and this addressee?"""
     words = " ".join(span.replace(",", " ").split())
     # First separate instructions from denials and from clocks for a
@@ -171,7 +234,7 @@ def _request_link(span):
 
 def late_pickup(text, when):
     """Compare a scheduled pickup with the inclusive Friday 17:00 Sydney hold."""
-    action=r"\b(?:collect(?:ion)?|pick[ -]?up)\b"
+    action=r"\b(?:collect(?:ion|ing)?|pick(?:ing)?[ -]?up)\b"
     clock=(r"\b(?:(?:0?[1-9]|1[0-2])(?::[0-5]\d)? ?[ap]m|"
            r"(?:[01]?\d|2[0-3]):[0-5]\d)\b")
     # Scope clocks to one instruction. The shop's hold, an earlier
@@ -186,13 +249,12 @@ def late_pickup(text, when):
     leading=re.compile(r"^\s*(?:rosa[, ]+)?(?:(?:correction|update|(?:updated |revised )?plan)[:,–—-]\s*)?"
                        rf"(?:(?:on )?{day_pattern}[:, ]+)?(?:(?P<bound>at|by|after|before) )?"
                        rf"(?P<time>{clock})(?: (?:on )?{day_pattern})?[:, –—-]*")
-    # 'Go and collect' describes one errand. Keep other activities separate.
-    text=re.sub(r"\bgo and (?="+action+r")","go ",text)
     # Keep the sentence boundary after a.m./p.m. unless a comma or day follows.
     text=re.sub(r"\b([ap])\.\s*m\b",r"\1m",text)
     text=re.sub(r"([ap]m)\.(?=,| (?:on )?"+day_pattern+r")",r"\1",text)
     answer=False
-    for clause in re.split(r"[.!?;]|\b(?:and|but|then|knit|start|expires?|hold|closes?)\b",text):
+    text=re.sub(r"\b(?:knit|start|expires?|hold|closes?)\b", ";", text)
+    for clause in _instructions(text,action,clock):
         pickup=re.search(action,clause)
         if not pickup or re.search(r"\b(?:do not|don't|never|avoid|after) $",clause[:pickup.start()]):
             continue
