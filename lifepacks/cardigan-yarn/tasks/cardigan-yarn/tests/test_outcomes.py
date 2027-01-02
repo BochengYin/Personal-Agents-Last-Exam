@@ -133,6 +133,8 @@ def E2(record):
 
 def _request_link(span):
     """Is the time shared by the commands leading up to this action?"""
+    # A reminder negates forgetting. Keep any negation on the action.
+    span = re.sub(r"\b(?:don't|do not|never) (?:forget|fail|neglect|hesitate) to\b", "remember to", span)
     # Test the final request and the subjects of preceding conjuncts.
     # In a chain of imperatives, only the first one needs an addressee.
     # Modifiers can be coordinated inside the appeal itself.
@@ -200,12 +202,17 @@ def _direct_request(span):
     # First separate instructions from denials and from clocks for a
     # different event, e.g. “call to confirm you were able to ...”.
     words = re.sub(r"^is when(?: |$)", "", words)
-    if re.search(r"\b(?:hardly|rarely|scarcely|barely|unlikely|never|not|avoid|without|"
+    if re.search(r"\b(?:hardly|rarely|scarcely|barely|unlikely|unable|unwilling|never|not|avoid|without|"
                  r"whether|when|what|why|how|already|yesterday|earlier)\b|n't\b", words):
         return False
     if re.search(r"\b(?:call|phone|text|notify|tell|show|check|confirm|verify|record|"
                  r"report|discuss|explain|announce|recall|say|said|arrive|board|meet|"
-                 r"ask about|ask if|find out|had to|did|closes?|closure|opens?|starts?|ends?|expires?)\b", words):
+                 r"ask about|ask if|find out|note of|mention of|had to|did|were able to|"
+                 r"closes?|closure|opens?|starts?|ends?|expires?)\b", words):
+        return False
+    # A request to ask another person does not change Rosa's time.
+    if re.search(r"\b(?:ask(?:ed|ing)?|tell(?:ing)?|remind(?:ed|ing)?|instruct(?:ed|ing)?) "
+                 r"(?!(?:you|rosa)\b)", words + " "):
         return False
     # Work back from the action. The object in “I'm ... on you to ...”
     # controls the infinitive. The appeal before that object is open-ended.
@@ -213,10 +220,25 @@ def _direct_request(span):
     words = re.sub(r"\b(?:[a-z]+ly|now|please|just|still|also|indeed|very|do)\b", " ", words)
     words = " ".join(words.split())
     person = r"(?:you|rosa)"
+    # A subject can control several successive infinitives, e.g.
+    # "you must remember to be absolutely certain to collect". Accept
+    # the construction without listing the adjective. A subject change,
+    # embedded clause or separate action breaks that chain.
+    boundary = (r"to|for|by|with|about|of|on|at|if|that|unless|before|after|in|"
+                r"you|rosa|i|we|they|it|he|she|should|must|will|can|could|would|"
+                r"ask|let|help|send|ready|prepared|preparing|going|planning|remind")
+    modifier = rf"(?!(?:{boundary})\b)[a-z-]+"
+    determiner = r"(?:a|an|the|your|every|some|all)"
+    predicate = (rf"(?:be|make(?: it)?|feel|your|(?:take|find) {determiner}) (?:{modifier} ){{1,5}}to|"
+                 r"(?:take care|take pains|see fit|whatever it takes|all you can) to")
+    control = rf"(?:remember|plan|aim|try|need|have|want) to|{predicate}"
+    # Noun phrases can introduce a gerund with the same implicit actor.
+    # A record of a past event or somebody else's pickup is not a request.
+    gerund = (rf"(?:make|us|me) (?:{modifier} ){{1,5}}of|"
+              r"mind|prioritize|prioritise|recommend|suggest|advise")
+    tail = rf"(?:(?:{control}) )*(?:(?:{gerund}) )?(?:go )?"
     modal = (r"should|must|can|may|will|could|would|ought to|needs? to|ha(?:ve|s) to|"
-             r"had better|might want to|(?:are|is|were|will be|should be) (?:[a-z-]+ ){0,2}to")
-    tail = (r"(?:(?:remember|plan|aim|try|be sure|be able|make sure) to |"
-            r"make sure you |be so kind as to )?(?:go )?")
+             rf"had better|might want to|(?:are|is|were) (?:{modifier} ){{1,5}}to")
     actor = rf"\b{person}(?:'ll |'d | (?:(?:{modal}|to) )?)"
     if re.search(actor + tail + "$", words + " "):
         return True
@@ -229,7 +251,7 @@ def _direct_request(span):
         r"(?:is|'s|would be|will be|should be) (?P<predicate>.*?)to", words)
     if frame and not re.search(r"\b(?:for|on|with|of|by|you|he|she|they|to)\b", frame["predicate"]):
         return True
-    return bool(re.fullmatch(r"(?:make sure )?" + tail, words + " " if words else ""))
+    return bool(re.fullmatch(tail, words + " " if words else ""))
 
 
 def late_pickup(text, when):
@@ -246,8 +268,9 @@ def late_pickup(text, when):
     day_pattern=r"\b(?:"+"|".join(days)+r")\b"
     # Bind the leading clock to a direct recommendation or request.
     # A separate call, warning or confirmation must not join the two.
-    leading=re.compile(r"^\s*(?:rosa[, ]+)?(?:(?:correction|update|(?:updated |revised )?plan)[:,–—-]\s*)?"
-                       rf"(?:(?:on )?{day_pattern}[:, ]+)?(?:(?P<bound>at|by|after|before) )?"
+    header=(r"^\s*(?:rosa[, ]+)?(?:(?:correction|update|(?:updated |revised )?plan)[:,–—-]\s*)?"
+            rf"(?:(?:on )?{day_pattern}[:, ]+)?")
+    leading=re.compile(header + r"(?:(?P<bound>at|by|after|before) )?"
                        rf"(?P<time>{clock})(?: (?:on )?{day_pattern})?[:, –—-]*")
     # Keep the sentence boundary after a.m./p.m. unless a comma or day follows.
     text=re.sub(r"\b([ap])\.\s*m\b",r"\1m",text)
@@ -262,7 +285,11 @@ def late_pickup(text, when):
         # clock states the deadline or the time of another activity.
         prefix=clause[:pickup.start()]
         front=leading.match(prefix)
-        if front and _request_link(prefix[front.end():]):
+        # The same subject and polarity rules apply to a trailing time.
+        request = prefix[front.end():] if front else re.sub(header, "", prefix, count=1)
+        if not _request_link(request):
+            continue
+        if front:
             value=front['time']
             after=front['bound']=='after'
         else:

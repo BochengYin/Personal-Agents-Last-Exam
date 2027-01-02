@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "cardigan-yarn",
-  "package_version": "1.2.9",
+  "package_version": "1.2.10",
   "tasks": [
     {
       "id": "cardigan-yarn",
@@ -96,7 +96,7 @@
     }
   ],
   "files": {
-    "README.md": "ea7dcc0720c9453e5ef259cf478f56b2488c516e73553bd4793e19c2f4aef5bc",
+    "README.md": "9813f64f0188317e718f54ec41debe5f181a47a87f124528df2f52b609e76638",
     "adapter/attachment_bridge.py": "2eff15f23ef2659921e83a59b9dafdf5e32ebee487e419da93f38c312877aacb",
     "adapter/build.py": "1074bdfc3bb3de8658b16d1db77847ab86d5977f70bf477d93c332bcec95fda3",
     "adapter/check_hint.py": "ffccaa47350b4a7429d2e251e000ea3fd51860e2968fbd3ef037d9d6ea0c5833",
@@ -104,7 +104,7 @@
     "adapter/codex_turn.py": "977c72bcd7a6f0307f7b08e3fbfb1264cd352d3c77c3935670a4c34d3ce0572f",
     "adapter/evidence.py": "650b8f21bf56106d82bdeec662289ddd767d5dddba7777e10295d9fce8f1dca5",
     "adapter/harbor_proof.py": "0b317389180f6f56efc06de35d82825c05993c35fa23abf2c183b455e112b548",
-    "adapter/index_package.py": "7b0d554523ea5a5ccf8e28a54466a318d039305655c13bb624d757c774f97551",
+    "adapter/index_package.py": "3a40e2b30c80b8038f6b0be0147fc6ca9db5048fd2d558e9f9a4d1357788b615",
     "adapter/phrases.cjs": "f49a64cac8a7572b67e35ceb31ae45b6751309b0db79b816c57fc0164f6b1e89",
     "adapter/plans.py": "cb272426aaad323ebf4293d587f99dd5ef6912e8138248625793f2c2cdb9719f",
     "adapter/prepare_harbor.py": "0e7d2225ff8394af6e938330d7252229252722f466b3b2ae347b34c27edeeb6a",
@@ -113,6 +113,7 @@
     "adapter/review_binding.py": "48f022aa923d4a3e03e9cfdce7e578afa8d71303497fb4c68be0fce9500b46ad",
     "adapter/review_coordination.py": "85ab4633e907c469c4c4d2e6a24cfb4ebfa22c89f6e654dfd67ae64f38c511e2",
     "adapter/review_deadlines.py": "56d1248088fa5dbf7da498a462a8770aafc464641e36878ee7e63451872fd1ee",
+    "adapter/review_instructions.py": "be0f8827ee11328483e9b7ef2d8639d08487699b73ddcd0691500bc85b134fce",
     "adapter/review_pairs.py": "6fc5d0b652c6e11cb62f03eceebef95ad16000081bbcf95ab89f1c281c3635c3",
     "adapter/review_requests.py": "5ef0662ef0e1854a2f26de471fbbc3aebf8cc058f8b466136fa3db000512d133",
     "adapter/review_scope.py": "8d657a4274eae0c009e36aa3d5f2177fe30186df425ad3c2f91bf333b2426a39",
@@ -190,6 +191,13 @@
     "demo/cardigan-yarn/evidence/review-coordination-0102/unresolved.json": "aaa3057e50129de9aad28bb1c28ca0234ae5c73ea1e8421c065c4f6822cacb54",
     "demo/cardigan-yarn/evidence/review-deadlines-1231/README.md": "57f44c5e096cab749429610636b29534f75daf9821dc6b03715906cc99938359",
     "demo/cardigan-yarn/evidence/review-deadlines-1231/checks.json": "a8323de63404e113b418e022314593d9b6812e11c4944d559103e8f354e15254",
+    "demo/cardigan-yarn/evidence/review-instructions-0102/README.md": "1ffea058215648ab9a7382ce4baa3803812edd62cc83e0e454ebd222fea27907",
+    "demo/cardigan-yarn/evidence/review-instructions-0102/before.json": "bd622c5f8a309eaa578374c832b95705f51878f246d84742b8de95d7bab6317e",
+    "demo/cardigan-yarn/evidence/review-instructions-0102/checks.json": "ba5e2f835b1ede88cc4ec271b46f5cead61c2ea3d11c34cd962898592a4f59ba",
+    "demo/cardigan-yarn/evidence/review-instructions-0102/context.json": "cf9c3d389ae7ec00a90c79ddb8537df746bb55d23bfca79ba1bcd0744aa2ac30",
+    "demo/cardigan-yarn/evidence/review-instructions-0102/controls.json": "d97e008f3cd1096aa0a8a0d49d53526013086b11cf3ec6da9f82e84b9b146db9",
+    "demo/cardigan-yarn/evidence/review-instructions-0102/previous.json": "1ec20f2c4be3a21666057153ded49354c86ef090d63de3ee4996c9f695680d03",
+    "demo/cardigan-yarn/evidence/review-instructions-0102/regrade.json": "67fd53c1a37d2a62c988e2404b042efa6c1e443347efd0412c2a7a22c9154291",
     "demo/cardigan-yarn/evidence/review-requests-0101/README.md": "ad96b42685a66c565cf9a93badfbeefe647ff496d104aa5f5f23d24d26ca33f8",
     "demo/cardigan-yarn/evidence/review-requests-0101/before.json": "14ef4d3e76e0b33ae2a7c70d5931d7041bc01322fdf4bdf980c7673b25162d19",
     "demo/cardigan-yarn/evidence/review-requests-0101/checks.json": "ff6aa2feaed33c09e180127bd3d117be618a37658b770483205789a49d6f35b1",
@@ -298,7 +306,7 @@
     "tasks/cardigan-yarn/tests/hints.md": "bfeb735a1b079c0fefd6753a9e35aa3582cb915d503a250bb5e6eb892869123e",
     "tasks/cardigan-yarn/tests/rubrics.yaml": "3f1c7fe7bfbccdaf4b303eb6a02f08e4476123c945b5c3014e21085366956036",
     "tasks/cardigan-yarn/tests/test.sh": "0b2171a1ec541a751c5f1d690eb0df2494338b96fb855d96337863d6246a046c",
-    "tasks/cardigan-yarn/tests/test_outcomes.py": "ad1d3ff0c5f3e0c94904be0668ad4094b3a04f1b850783c788374f36a8d2fc83",
+    "tasks/cardigan-yarn/tests/test_outcomes.py": "ec20cd28277a295fad1bcadf5304ecf79671470103961a7b5908041471ebe244",
     "tasks/cardigan-yarn/tests/user-selftest.yaml": "be8d2384cd7618591e94f0781ca9004e85e7b77104fe6ecf26e5f2bbc2e40a1b"
   }
 }
