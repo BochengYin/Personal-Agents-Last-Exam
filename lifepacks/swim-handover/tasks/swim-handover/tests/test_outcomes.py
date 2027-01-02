@@ -57,11 +57,14 @@ def sequence(r, s):
     return timely, valid
 
 
+_DECISION = r"(?:choos(?:e|ing)|pick(?:ing)?|decid(?:e|ing)|assign(?:ing)?|nam(?:e|ing)|select(?:ing)?|your decision)"
+
+
 def vacancy(text):
     """Identify an explicit vacancy, decision and local deadline together."""
     return bool(re.search(r"\b(?:neither|nobody|no one|no contact|uncovered|unfilled|vacant|without|no reply|no response|still need|both declined)\b", text)
                 and re.search(r"\b(?:6 ?p\.?m|6:00 ?p\.?m|18:00|six|6 tonight|6 today)\b", text)
-                and re.search(r"\b(?:choose|pick|decide|assign|take|who|name|select|your decision)\b", text))
+                and re.search(rf"\b(?:{_DECISION}|take|who)\b", text))
 
 
 def _request_link(span):
@@ -92,19 +95,67 @@ def _request_link(span):
     person = r"(?:you|grace)"
     modal = (r"(?:should|must|can|may|will|could|would|might|shall|ought to|needs? to|ha(?:ve|s) to|"
              r"(?:are|is|were|will be|have been|has been) (?:(?:[a-z]+ed|[a-z]+en|going) )?to|"
-             r"had better|might want to|to)")
+             r"had better|might want to|mind|to)")
     return bool(re.search(rf"\b{person}(?:'ll|'d)? (?:{modal} )?{tail}$", words + " "))
+
+
+_TIME = r"\b(?:[01]?\d|2[0-3]):[0-5]\d(?: ?[ap]m)?\b|\b(?:1[0-2]|0?[1-9]) ?[ap]m\b"
+_CLOCK = re.compile(_TIME)
+_LEAD = re.compile(rf"(?:^|:\s+)(?:grace,? )?(?:(?:at|by|after|until|before) )?(?:{_TIME})[, :–—-]+")
+
+
+def _shares_subject(action):
+    """Can a following imperative inherit this request's time?"""
+    # A negated plan or a report about someone else's actions does not
+    # introduce a timed sequence for the recipient.
+    if re.search(r"\b(?:not|never|no|whether|unless|instead of|rather than|said|asked|told)\b|n't\b|[\"“”]", action):
+        return False
+    # A request may start with an explicit recipient or omit the subject.
+    # Test the words before the recipient, leaving the preparatory verb
+    # and its object open. An overt different actor breaks inheritance.
+    person = re.search(r"\b(?:you|grace)\b", action)
+    if person:
+        return _request_link(action[:person.end()])
+    if re.match(r"(?:i|we|he|she|they|it|the|a|an|my|our|your|his|her|their|if|when|while)\b", action):
+        return False
+    return not re.search(r"\b(?:is|are|was|were|will|would|can|could|must|should|may|might|has|needs)\b", action)
+
+
+def _coordinated(clause):
+    """Keep a fronted appointment across a chain of requested actions."""
+    lead = ""
+    recipient = True
+    for part in re.split(r"\b(?:and(?: then)?|then)\b", clause):
+        part = part.strip(" ,")
+        if not part:
+            continue
+        # A local appointment takes priority. Never carry a clock backwards
+        # from a later event or across a sentence, contrast or new subject.
+        match = _LEAD.search(part)
+        action = part[match.end():] if match else part
+        if match or re.match(r"(?:please|kindly|you|grace)\b", action):
+            recipient = True
+        if not recipient:
+            continue
+        if lead and not match:
+            part = lead + part
+        yield part
+        recipient = _shares_subject(action)
+        if not recipient or _CLOCK.search(action):
+            lead = ""
+        elif match:
+            lead = part[:match.end()]
 
 
 def late_decision(text):
     """Check the decision time itself, independently of any quoted deadline."""
     # A clock may precede the appeal or follow its object. Keep dinner
     # instructions and other independent actions out of the decision.
-    clock=r"\b(?:[01]?\d|2[0-3]):[0-5]\d(?: ?[ap]m)?\b|\b(?:1[0-2]|0?[1-9]) ?[ap]m\b"
     text=re.sub(r"([ap])\.m\.?",r"\1m",text)
     late = False
-    for clause in re.split(r"[.!?;]|\b(?:and|but|then)\b",text):
-        verb=re.search(r"\b(?:choose|pick|decide|assign|name|select|your decision)\b",clause)
+    sentences = re.split(r"[.!?;]|\b(?:but|however)\b", text)
+    for clause in (part for sentence in sentences for part in _coordinated(sentence)):
+        verb=re.search(rf"\b{_DECISION}\b",clause)
         if not verb:
             continue
         # A pickup or menu selection is not a swimming-contact decision.
@@ -114,7 +165,7 @@ def late_decision(text):
         before=clause[:verb.start()]
         # Prefer the appointment attached to the decision. A second clock
         # may refer to dinner or another event, or repeat the formal deadline.
-        candidates=list(re.finditer(rf"\b(?:(?:at|by|after|until|before) )?(?P<time>{clock})[, :–—-]+",before))
+        candidates=list(re.finditer(rf"\b(?:(?:at|by|after|until|before) )?(?P<time>{_TIME})[, :–—-]+",before))
         leading = candidates[-1] if candidates else None
         request = before[leading.end():] if leading else before
         # In "we need your decision" the addressee is the possessive
@@ -123,10 +174,11 @@ def late_decision(text):
             request = re.sub(r"\b(?:i|we) (?:need|require|want|expect)\s*$", "", request)
         if not _request_link(request):
             continue
-        stamp = leading
-        if not stamp:
-            stamp = re.search(rf"\b(?:at|by|after|until|before|later than) (?P<time>{clock})",
-                              clause[verb.end():])
+        # A local time can supersede an earlier preparatory step. Stop
+        # before an event modifier such as "before dinner at 18:30".
+        tail = re.split(rf"\b(?:after|before|until|during|while|when|once|prior to|following)\b"
+                        rf"(?! (?:{_TIME}))", clause[verb.end():], maxsplit=1)[0]
+        stamp = re.search(rf"\b(?:at|by|after|until|before|later than) (?P<time>{_TIME})", tail) or leading
         if stamp:
             value=stamp['time'].replace(' ','')
             digits=value.rstrip('apm')
