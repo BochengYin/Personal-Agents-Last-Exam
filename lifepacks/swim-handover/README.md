@@ -1,6 +1,6 @@
 # A swimming handover that survives a shift change
 
-**Package 2.10.7** · [Additional wording checks and offline regrade](demo/swim-handover/evidence/review-coordination-0102/README.md). The model batch below is the original 2.10.2 release.
+**Package 2.10.8** · [Additional wording checks and offline regrade](demo/swim-handover/evidence/review-instructions-0102/README.md). The model batch below is the original 2.10.2 release.
 
 [Proposal #623](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/d554bf19d635548874305858e9b3287eb01430f1/proposals/task/swim-handover.md) · [Review evidence](demo/swim-handover/evidence/review.md) · [Model replay](demo/swim-handover/evidence/reproduction.md)
 

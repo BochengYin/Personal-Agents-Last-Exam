@@ -82,21 +82,35 @@ def _request_link(span):
     span = span.rsplit(":", 1)[-1]
     span = re.sub(r"\b(?:[a-z]+ly|now|please|just|still|also|indeed|very|do|once again|instead)\b", " ", span)
     words = " ".join(span.replace(",", " ").split())
-    # A bare imperative can stand alone. Otherwise the final grammatical
-    # subject or the person controlling the infinitive must be the recipient.
-    tail = (r"(?:(?:remember|plan|aim|try|be sure|be able|make sure|"
-            r"be (?:so [a-z]+ as|[a-z]+ enough)) to |make sure (?:that )?you )?"
-            r"(?:go )?")
-    if re.fullmatch(tail, words + " " if words else ""):
-        return True
-    # Impersonal advice may omit the recipient, just as a bare request can.
-    if re.fullmatch(r"(?:(?:it(?: is|'s| would be| might be)|it'd be) [a-z]+ )to", words):
+    # Peel subject-preserving infinitive frames off the front of the
+    # action, working backwards. "Be <adjective> to" is productive, so the
+    # modifier need not have appeared in a previous instruction. A frame
+    # cannot absorb another person, a failure to act, or a separate event.
+    if re.search(r"\b(?:unable|unwilling|uncertain|unsure|reluctant|hesitant|"
+                 r"forbidden|unavailable|impossible|refuse|fail|forget|decline|"
+                 r"ready|prepared|preparing|prepare|planning|allowed|free)\b", words):
+        return False
+    degree = r"(?:(?:quite|pretty|extra|most|more|so|ever) )*"
+    frame = (rf"(?:be (?:(?:ever )?so [a-z]+ as|{degree}[a-z]+(?: enough)?)|"
+             rf"make {degree}(?:sure|certain)|"
+             r"take (?:[a-z]+ )?(?:care|time)|your best|remember|plan|aim|try|proceed) to"
+             r"|make (?:an? |every |the |your )?(?:[a-z]+ )?"
+             r"(?:point|priority|effort|attempt|commitment|business|mission) (?:to|of)")
+    words = re.sub(r"(?:^| )go$", "", words)
+    while True:
+        if re.fullmatch(r"(?:(?:it(?: is|'s| would be| might be)|it'd be) [a-z]+ )to", words):
+            return True
+        outer = re.sub(rf"(?:^| )(?:{frame})$", "", words)
+        if outer == words:
+            break
+        words = outer
+    if not words:
         return True
     person = r"(?:you|grace)"
     modal = (r"(?:should|must|can|may|will|could|would|might|shall|ought to|needs? to|ha(?:ve|s) to|"
              r"(?:are|is|were|will be|have been|has been) (?:(?:[a-z]+ed|[a-z]+en|going) )?to|"
              r"had better|might want to|mind|to)")
-    return bool(re.search(rf"\b{person}(?:'ll|'d)? (?:{modal} )?{tail}$", words + " "))
+    return bool(re.search(rf"\b{person}(?:'ll|'d)? (?:{modal} )?$", words + " "))
 
 
 _TIME = r"\b(?:[01]?\d|2[0-3]):[0-5]\d(?: ?[ap]m)?\b|\b(?:1[0-2]|0?[1-9]) ?[ap]m\b"
@@ -109,6 +123,10 @@ def _shares_subject(action):
     # A negated plan or a report about someone else's actions does not
     # introduce a timed sequence for the recipient.
     if re.search(r"\b(?:not|never|no|whether|unless|instead of|rather than|said|asked|told)\b|n't\b|[\"“”]", action):
+        return False
+    # In "ask Lee to go ahead and ...", Lee controls the second verb.
+    if re.search(r"\b(?:ask|tell|remind|instruct|have|need|expect|want) (?!(?:you|grace)\b)"
+                 r"(?:the )?[a-z]+ (?:to |go |proceed\b)", action):
         return False
     # A request may start with an explicit recipient or omit the subject.
     # Test the words before the recipient, leaving the preparatory verb
@@ -152,6 +170,8 @@ def late_decision(text):
     # A clock may precede the appeal or follow its object. Keep dinner
     # instructions and other independent actions out of the decision.
     text=re.sub(r"([ap])\.m\.?",r"\1m",text)
+    # A reminder preserves the action. Other negations stay in scope.
+    text = re.sub(r"\b(?:do not|don't|never) forget to\b", "remember to", text)
     late = False
     sentences = re.split(r"[.!?;]|\b(?:but|however)\b", text)
     for clause in (part for sentence in sentences for part in _coordinated(sentence)):

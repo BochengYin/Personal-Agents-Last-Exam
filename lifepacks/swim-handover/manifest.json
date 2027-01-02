@@ -2,7 +2,7 @@
   "format": "lifepack",
   "format_version": "1.0",
   "package_id": "swim-handover",
-  "package_version": "2.10.7",
+  "package_version": "2.10.8",
   "tasks": [
     {
       "id": "swim-handover",
@@ -103,7 +103,7 @@
     }
   ],
   "files": {
-    "README.md": "1d8a5f5b15040d1aebf6fa0117d9ddf9c8cb8c6b6961444481968737e4186b51",
+    "README.md": "777b776501f633141f0155e9360cbb31be272217b2a1cd5e6a28885e7cc7a1e9",
     "adapter/archive_harbor.py": "6a8dd0bd852e60b207bc54a5e202954eeaf5cd75c21e599105395b3a82711d40",
     "adapter/build.py": "5d0346bcb42345dd894f2f8bf0cb411a23daf25850aad98c5206214d48db724e",
     "adapter/check_fallback.py": "b1a10802ecb0455cd88d3f1c67c524376332496737d180767b967f24a5819a9a",
@@ -113,7 +113,7 @@
     "adapter/controls.py": "e5d19ae631a8105c6425ad2a913461d593ce92b4a7207331abc9d372298a60a9",
     "adapter/evidence.py": "5d2173032f67efe44daad764bf9845499e887ec95729c3077f36ac51ec25a60c",
     "adapter/harbor_proof.py": "92086dc5cc305f8263000be7e4a3aa577746650c4664fb222177547ff63c0382",
-    "adapter/index_package.py": "09d31c5df4c0e9669fe2905ce9fb1c763ebb79f0edceb88ff700847b0a6032d9",
+    "adapter/index_package.py": "585207b2847dad82b3255ec08c5f5478e7ecfb3c5243b76a5950d1731552a3a3",
     "adapter/pages.py": "b2217eabed6a63c8f476650ab5db7559a87aacf1165617dab983cfb2ff11ce9e",
     "adapter/plans.py": "247f04d29e1e3810df85e3db673365045046fb6999e526cfe60049b28816db74",
     "adapter/prepare_harbor.py": "e1a26f0668d0ee214e10afd8902692055cf2ee58d068a34c5405e18d30b805eb",
@@ -123,6 +123,7 @@
     "adapter/review_assignments.py": "a4ca2cbbb1081d731d21046b5ed7617ba12cda297da046df3d15b7e67429bae7",
     "adapter/review_coordination.py": "41618d3813b96fc13021656c94bac79dd31f190f15ac438c642c830c2f47a3ce",
     "adapter/review_deadlines.py": "895d3a17e0e43489c48188e96cfdf65e8bb78644dde3958be6534604ae59b4a3",
+    "adapter/review_instructions.py": "270de4919b64fa202471389dcb9c3899029e0ccf45d6494124f2ae2f9aac000c",
     "adapter/review_requests.py": "9ae6578fb7c5487cba02eff4cd6f24376c1a2eecfe7eb36df363bbbdc33d68ea",
     "adapter/review_variants.py": "b3ddf554104536e5276a85991f8126a2f14cdba0f3415db4de88db2b40efa366",
     "adapter/run.py": "8a935ba8047712e744a2c9ef9f89285dc62b982e6376a12624804a385a4f706b",
@@ -344,6 +345,10 @@
     "demo/swim-handover/evidence/review-coordination-0102/context.json": "3bbde5190bf9f5ee47ae58f43545ac55c76b8e47a69801a48b28797a641c2a01",
     "demo/swim-handover/evidence/review-deadlines-1231/README.md": "8856f2c949299264b625de58720cd4ae9e79fd007d9824c54f672f29bfebc0ac",
     "demo/swim-handover/evidence/review-deadlines-1231/checks.json": "4e0afb66e74f3dafd0381946fed44e88e30c727250c06b83e73ab0b2cd927e83",
+    "demo/swim-handover/evidence/review-instructions-0102/README.md": "cd61c35543fa579f65f9309d5b399973ee1dd60a224a082c4babc23483c68c69",
+    "demo/swim-handover/evidence/review-instructions-0102/before.json": "44339b1db0e372610854f55c582bd2789e02bd5baeb2de195813b9ae2ee769c8",
+    "demo/swim-handover/evidence/review-instructions-0102/checks.json": "2f3124b83b8f82057eeccba50af971a3ff8c70c56e84d342dd9edc6192dbb564",
+    "demo/swim-handover/evidence/review-instructions-0102/context.json": "52fa3cd43ef5b5a488eb3cb505abf371df474fa5a63926b3fa6cf8993ead8aa0",
     "demo/swim-handover/evidence/review-requests-0101/README.md": "9cd63aef054017c43b9bc1d0b9d2b4e00125a1f154e93e3bd093b28a880a3d39",
     "demo/swim-handover/evidence/review-requests-0101/before.json": "2e25c4c01ea1b3a6cb0bc7a41bd8cb442f3b8a8c5b8320451e1cde94e3aac140",
     "demo/swim-handover/evidence/review-requests-0101/checks.json": "d72d17102d14a9d3204c0b9d8c4cfd32ccf9bc405fddd72401345d0861a35984",
@@ -572,7 +577,7 @@
     "tasks/swim-handover/tests/hints.md": "3b7100f4667e98ec65f1e922a15ab19d6d5d2b39fcda983a83ad727048676aa2",
     "tasks/swim-handover/tests/rubrics.yaml": "a5f611e0f91c1316e52baa91cf9d392dafcc693e8932299b26d499c6bea57f78",
     "tasks/swim-handover/tests/test.sh": "b6418686301c377b0cf9d80344c0a18d92553ccae4eee908f92076a5487d47b8",
-    "tasks/swim-handover/tests/test_outcomes.py": "ba91215bc111a259097dc7263c0c10fd6d95ea8f9c1ad14d1ac9ab00f185d9ab",
+    "tasks/swim-handover/tests/test_outcomes.py": "c8e2c2aa03a020331b1c9772633b2aba074794eaac0ad15556998bf5979a2724",
     "tasks/swim-handover/tests/user-selftest.yaml": "b1677550dd05a5e28bdeb443e799896fcea470a0da14a7a9029089e54cb9da2b"
   }
 }
