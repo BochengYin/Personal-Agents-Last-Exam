@@ -888,11 +888,15 @@ def _direct_request(span):
     person = r"(?:you|yue)"
     modal = (r"should|must|can|may|will|could|would|ought to|needs? to|ha(?:ve|s) to|"
              r"had better|might want to|(?:are|is|were|will be|should be) (?:[a-z-]+ ){0,2}to")
-    tail = (r"(?:(?:remember|plan|aim|try|be sure|be able|make sure) to |"
-            r"make sure you |be so kind as to )?(?:go )?")
-    actor = rf"\b{person}(?:'ll |'d | (?:(?:{modal}|to) )?)"
-    if re.search(actor + tail + "$", words + " "):
-        return True
+    # Strip subject-preserving infinitives from the action outwards.
+    # In “you should be ... to leave”, the adjective doesn't supply a
+    # different actor or clock. Keep the outer controller, so a request
+    # to someone else cannot become an unqualified imperative. A time
+    # for being ready, obtaining permission or warning someone is not
+    # the time to leave.
+    if re.search(r"\b(?:ready|prepared|preparing|prepare|waiting|wait|allowed|permitted|"
+                 r"preparations?|arrangements?|permission|likely|unable|reluctant|forbidden|prohibited|hesitant)\b", span):
+        return False
     # Without a named actor, a clock can still qualify the sole action
     # via a copula and infinitive, e.g. “my last request is to ...”.
     # Keep “for someone else to ...” and other role changes out of it.
@@ -902,7 +906,29 @@ def _direct_request(span):
         r"(?:is|'s|would be|will be|should be) (?P<predicate>.*?)to", words)
     if frame and not re.search(r"\b(?:for|on|with|of|by|you|he|she|they|to)\b", frame["predicate"]):
         return True
-    return bool(re.fullmatch(r"(?:make sure )?" + tail, words + " " if words else ""))
+    # A light verb and a purpose noun can also introduce the gerund,
+    # as in “make a special point of leaving”. Preserve its subject.
+    connector = re.compile(
+        r"\b(?:(?:(?:be|make|take) (?:(?!to )[a-z-]+ ){1,5}|(?:remember|plan|aim|try) )to|"
+        r"(?:make|take) (?:[a-z-]+ ){0,4}(?:point|care|practice|priority|habit) of)$")
+    while words:
+        if words == "go" or words.endswith(" go"):
+            words = words[:-2].strip()
+            continue
+        link = connector.search(words)
+        if not link:
+            break
+        # An intervening subject, indirect object or prepositional
+        # complement blocks control by the original addressee.
+        body = link.group().split()[1:-1]
+        if re.search(r"\b(?:for|on|by|with|about|to|if|before|after|until|that|"
+                     r"he|she|they|someone|you|we|i|him|her|them|us|me|"
+                     r"needs?|wants?|tell|ask|asks|is|are|was|were|has|had)\b", " ".join(body)):
+            return False
+        words = words[:link.start()].strip()
+    if not words:
+        return True
+    return bool(re.search(rf"\b{person}(?:'ll|'d| (?:{modal}|to))?$", words))
 
 
 def _late_exit(advice,action,listing,day):
@@ -924,6 +950,11 @@ def _late_exit(advice,action,listing,day):
             front=list(leading.finditer(clause))
             stamp=front[-1] if front and _request_link(clause[front[-1].end():]) else None
             if not stamp:
+                # A trailing clock also needs a positive request for Yue.
+                # Drop a heading (e.g. “Correction:”), keeping the actor.
+                owner = re.split(r":\s+", clause)[-1]
+                if not _request_link(owner):
+                    continue
                 stamp=re.match(r'[: -]+(?:exactly |promptly )?'+timed,instruction[verb.end():])
             if not stamp:
                 continue
