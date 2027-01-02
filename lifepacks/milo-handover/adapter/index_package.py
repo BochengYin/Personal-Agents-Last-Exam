@@ -5,7 +5,7 @@ from pathlib import Path
 from pale_runner.lifepack import write_manifest
 
 root = Path(__file__).resolve().parents[1]
-index = write_manifest(root, os.environ["PALE_RUNTIME"], "milo-handover", "2.12.9", "0.27.0")
+index = write_manifest(root, os.environ["PALE_RUNTIME"], "milo-handover", "2.12.10", "0.27.0")
 for ident, kind, version, source in [
     ("milo-runner", "adapter", "1.6.0", "adapter/run.py"),
     ("codex-cli-live", "tool", "0.172.0", "https://www.npmjs.com/package/@openai/codex/v/0.172.0"),
