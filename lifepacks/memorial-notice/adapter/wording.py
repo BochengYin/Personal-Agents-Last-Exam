@@ -24,7 +24,11 @@ def private_details(text):
 
 
 def handoff(text):
+    # The service details can share a message with the separate gate
+    # assignment. An excluded opening hour is not a denied service time.
     t = words(text)
+    if "not at" in t or "instead of" in t:
+        t = words(_gate_text(text, service=True))
     return (bool(re.search(r"\b(?:28(?:th)? (?:of )?nov(?:ember)?|nov(?:ember)? (?:the )?28(?:th)?|28 11(?: 20?26)?|2026 11 28)\b", t))
             and bool(re.search(r"\b(?:14 ?00|0?2(?: 00)? ?p ?m|two (?:in the afternoon|pm))\b", t))
             and bool(re.search(r"\bbay hall\b", t))
@@ -42,6 +46,38 @@ _OPENING = re.compile(rf"\b(?:{_OPEN})\b")
 _AFTER_GATE = re.compile(rf"\s*,?\s*(?:please\s+)?(?:at |from |by |for |as of )?(?P<time>{_TIME})\b")
 _BEFORE_GATE = re.compile(rf"(?:^|:\s+)(?:(?:anya,?|please|at|from|by|for) )*"
                           rf"(?P<time>{_TIME})[, :\-]+")
+
+
+# Two adjacent clock phrases can describe a single appointment. Resolve
+# them before splitting on "but", and only when local to the opening.
+_CONTRAST = re.compile(
+    rf"\b(?:not (?:at )?{_TIME}\b"
+    # An aside about the rejected plan does not start another action.
+    r"(?:,? (?:as (?:[a-z'-]+ ){0,4}[a-z'-]+|\([^()0-9.!?;]{1,50}\)))?"
+    rf"[, ]+(?:but |rather |instead )?(?:at )?(?P<second>{_TIME})"
+    rf"|(?:at )?(?P<first>{_TIME})[, ]+(?:not |rather than |instead of )(?:at )?{_TIME})\b"
+)
+
+
+def _gate_contrasts(text, service):
+    def select(match):
+        left, right = text[:match.start()], text[match.end():]
+        if not re.search(_OPENING.pattern + r"[ ,]*$", left):
+            # A contrast may precede the action ("Not at X but at Y,
+            # please unlock it"). Do not consume a ceremony correction or
+            # cross a sentence, a different event or another clock.
+            lead = re.split(r"[.;!?]", left)[-1]
+            if re.search(r"\b(?:service|memorial|ceremony|hall|venue|event|starts?|begins?)\b", lead):
+                return match[0]
+            opening = _OPENING.search(right)
+            if not opening or re.search(r"[.;!?]", right[:opening.start()]):
+                return match[0]
+            if not _request_link(right[:opening.start()]):
+                return match[0]
+        # Neither clock establishes the time of the service itself.
+        return "" if service else "at " + (match["first"] or match["second"])
+
+    return _CONTRAST.sub(select, text)
 
 
 def _request_link(span):
@@ -70,8 +106,8 @@ def _request_link(span):
     degree = r"(?:(?:quite|pretty|extra|most|more|so|ever) )*"
     frame = (rf"(?:be (?:(?:ever )?so [a-z]+ as|{degree}[a-z]+(?: enough)?)|"
              rf"make {degree}(?:sure|certain)|"
-             r"take (?:[a-z]+ )?(?:care|time)|your best|remember|plan|aim|try|proceed) to"
-             r"|make (?:an? |every |the |your )?(?:[a-z]+ )?"
+             r"take (?:[a-z]+ )?(?:care|time)|your best|remember|plan|aim|try|proceed|need|have) to"
+             r"|make (?:it )?(?:an? |every |the |your )?(?:[a-z]+ )?"
              r"(?:point|priority|effort|attempt|commitment|business|mission) (?:to|of)")
     words = re.sub(r"(?:^| )go$", "", words)
     while True:
@@ -206,6 +242,9 @@ def resolve_gate(text, prior=""):
                 return match[0]
             if match[0] == "it" and match.string[:match.start()].endswith("appreciate "):
                 return match[0]
+            # "Make it a point to" has a formal object, not a new lock.
+            if match[0] == "it" and match.string[:match.start()].endswith("make "):
+                return match[0]
             if garden:
                 return "the garden gate" if match[0] != "it" else "garden gate"
             return "other object"
@@ -217,13 +256,13 @@ def resolve_gate(text, prior=""):
     return _REFERENT.sub(identify, text)
 
 
-def _gate_text(text, prior=""):
+def _gate_text(text, prior="", *, service=False):
     t = clean(text).replace("–", "-").replace("—", "-")
     t = re.sub(r"\b([ap])\.\s*m\b", r"\1m", t)
     t = re.sub(r"([ap]m)\.(?=,)", r"\1", t)
     # A reminder preserves the action. Other negations stay in scope.
     t = re.sub(r"\b(?:do not|don't|never) forget to\b", "remember to", t)
-    return resolve_gate(t, prior)
+    return _gate_contrasts(resolve_gate(t, prior), service)
 
 
 def gate_followup(prior, text):

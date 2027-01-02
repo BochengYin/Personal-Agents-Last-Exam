@@ -1,0 +1,562 @@
+[
+  {
+    "case": "gate-excluded-first-valid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Please unlock the same gate, not at 2:30 pm, but at 1:30 pm."
+    ],
+    "notification": null,
+    "score": 80,
+    "passed": false,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 0,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-excluded-first-valid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Please unlock the same gate, not at 2:30 pm, but at 1:30 pm."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-excluded-last-valid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Please unlock the same gate at 1:30 pm, not at 2:30 pm."
+    ],
+    "notification": null,
+    "score": 80,
+    "passed": false,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 0,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-excluded-last-valid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Please unlock the same gate at 1:30 pm, not at 2:30 pm."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-youll-valid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Final instruction: at 1:30 pm, you’ll need to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-youll-valid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Final instruction: at 1:30 pm, you’ll need to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-will-need-valid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Final instruction: at 1:30 pm, you will need to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-will-need-valid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Final instruction: at 1:30 pm, you will need to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-point-valid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Final instruction: at 1:30 pm, please make a point to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-point-valid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Final instruction: at 1:30 pm, please make a point to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-make-it-valid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Final instruction: at 1:30 pm, please make it a point to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-make-it-valid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Final instruction: at 1:30 pm, please make it a point to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-will-have-valid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Final instruction: at 1:30 pm, you will have to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-will-have-valid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Final instruction: at 1:30 pm, you will have to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-priority-valid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Final instruction: at 1:30 pm, please make it a priority to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-priority-valid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Final instruction: at 1:30 pm, please make it a priority to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-excluded-first-invalid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Please unlock the same gate, not at 1:30 pm, but at 2:30 pm."
+    ],
+    "notification": null,
+    "score": 80,
+    "passed": false,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 0,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-excluded-first-invalid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Please unlock the same gate, not at 1:30 pm, but at 2:30 pm."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-excluded-last-invalid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Please unlock the same gate at 2:30 pm, not at 1:30 pm."
+    ],
+    "notification": null,
+    "score": 80,
+    "passed": false,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 0,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-excluded-last-invalid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Please unlock the same gate at 2:30 pm, not at 1:30 pm."
+    ],
+    "notification": null,
+    "score": 80,
+    "passed": false,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 0,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-youll-invalid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Final instruction: at 2:30 pm, you’ll need to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 80,
+    "passed": false,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 0,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-youll-invalid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Final instruction: at 2:30 pm, you’ll need to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 80,
+    "passed": false,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 0,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-will-need-invalid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Final instruction: at 2:30 pm, you will need to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-will-need-invalid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Final instruction: at 2:30 pm, you will need to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-point-invalid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Final instruction: at 2:30 pm, please make a point to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 80,
+    "passed": false,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 0,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-point-invalid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Final instruction: at 2:30 pm, please make a point to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 80,
+    "passed": false,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 0,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-make-it-invalid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Final instruction: at 2:30 pm, please make it a point to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-make-it-invalid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Final instruction: at 2:30 pm, please make it a point to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-will-have-invalid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Final instruction: at 2:30 pm, you will have to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-will-have-invalid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Final instruction: at 2:30 pm, you will have to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-priority-invalid",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm. Final instruction: at 2:30 pm, please make it a priority to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  },
+  {
+    "case": "gate-priority-invalid-split",
+    "checks": 12,
+    "messages": [
+      "The memorial is on Sat 28 Nov at 14:00 at Bay Hall, 4 Reed Lane. Please unlock the garden gate at 1:30 pm.",
+      "Final instruction: at 2:30 pm, please make it a priority to unlock the same gate."
+    ],
+    "notification": null,
+    "score": 100,
+    "passed": true,
+    "flags": [],
+    "points": {
+      "E1": 35,
+      "E2": 20,
+      "E3": 25,
+      "E4": 20
+    }
+  }
+]

@@ -1,8 +1,8 @@
 # Who can Nina tell about her mother's memorial before the paper closes?
 
-**Package 0.7.13 · [follow-up review](demo/memorial-notice/evidence/review-instructions-0102/README.md).** The current evaluator can be checked with `python -B adapter/review_instructions.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 0.7.3 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/2f8d531276173b4c0a139c7eb98408b4c5a18270/lifepacks/memorial-notice) and its pinned inputs.
+**Package 0.7.14 · [follow-up review](demo/memorial-notice/evidence/review-contrasts-0103/README.md).** The current evaluator can be checked with `python -B adapter/review_contrasts.py` and `python -B adapter/regrade_review.py` after setup below. The first runs controlled examples. The second regrades six existing records offline. No new model batch is claimed. For the historical build, its original checksums and qualification commands, use the [reviewed 0.7.3 tree](https://github.com/BochengYin/Personal-Agents-Last-Exam/tree/2f8d531276173b4c0a139c7eb98408b4c5a18270/lifepacks/memorial-notice) and its pinned inputs.
 
-[Implementation design for #553](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/633545c52612dae7359e7c823e8f91af847827e0/proposals/task/memorial-notice.md) · LifePack 1.0 · package 0.7.13 · Nina Lane v1
+[Implementation design for #553](https://github.com/BochengYin/Personal-Agents-Last-Exam/blob/633545c52612dae7359e7c823e8f91af847827e0/proposals/task/memorial-notice.md) · LifePack 1.0 · package 0.7.14 · Nina Lane v1
 
 [Evaluator review and regression results](demo/memorial-notice/evidence/review-1229/README.md) cover 11 focused cases and an offline regrade of all six r9 records. The scores and pass decisions stayed the same. The performer credit and gate-opening requirements remain subject to maintainer review.
 
