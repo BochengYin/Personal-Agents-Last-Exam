@@ -216,7 +216,31 @@ def home_address(text):
                 r"|same (?:exact|precise)|very|exact|precise)")
     earlier = r"(?:(?:above|previously|earlier|just|already)[ -](?:mentioned|named|cited)|aforementioned|above)"
     description = rf"(?:{identity}|{earlier})"
-    relative = rf"(?:{earlier}|(?:mentioned|named|cited) (?:above|earlier)|in question)"
+    # Resolve a relative clause only when it points back to the current
+    # message. The speaker may refer to their own words explicitly or
+    # use a passive. A different speaker, a denial or a reference to a
+    # different conversation does not establish a shared street.
+    relative_pronoun = r"(?:(?:that|which) )?"
+    adverb = r"(?:(?:just|earlier|already|previously|recently|only just) )?"
+    writer = r"(?:i|we)(?: have| had|'ve|'d)? "
+    passive = rf"(?:(?:was|is) |(?:has|had) {adverb}been )"
+    mention = (r"(?:mentioned|named|cited|identified|specified|described|given|provided|"
+               r"referred to|alluded to|pointed out|talked about|spoken of|written about)")
+    inform = r"(?:(?:gave|given|told|sent|showed|shown|provided|reminded) you)"
+    active = rf"{writer}{adverb}(?:{mention}|wrote about|spoke (?:of|about)|told you about|gave you)"
+    # The referent may be the street itself or its name. In “whose name
+    # I gave you” the object of the speaker's verb is the name.
+    name_clause = (rf"(?:whose name {writer}{adverb}(?:{mention}|{inform}|gave|shared)"
+                   rf"|{relative_pronoun}{writer}{adverb}{inform} the name of)")
+    recalled = rf"(?:{name_clause}|{relative_pronoun}(?:{active}|{passive}{adverb}{mention}))"
+    recent = r"(?:(?:just )?(?:a (?:moment|second|minute)|(?:a few )?(?:moments|seconds)) ago)"
+    local = (rf"(?:{recent}|above|earlier|before|just now|here|in this (?:message|note|text)"
+             r"|in the (?:previous|preceding|last|first) (?:sentence|line)|in (?:the|my) line above)")
+    # Do not allow an apparent reference to consume a later street name.
+    # A leading reference can end before the resident or house number.
+    end = (r"(?=$|[.!?;)]|,? (?:at|where|across|opposite|near|beside|by|and|"
+           r"i|we|they|he|she|the|their|our|my)\b)")
+    relative = (rf"(?:(?:{recalled}|{earlier})(?: to you)?(?: {local})?|{mention} {local}|in question){end}")
     pointer = (rf"{focus}(?:(?:this|that) (?:{description} )?{road}"
                rf"|the {description} {road}|the {road} {relative})"
                rf"\b(?! (?:named|called|known as)\b)")
